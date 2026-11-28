@@ -58,3 +58,19 @@ Switching models (also in `../../11-build-phases.md`):
 
 - Groq and Workers AI free limits and terms on their own pages.
 - Judge accuracy, latency and injection resistance on the golden set before Phase 1 ends.
+
+## Revision on 29 November 2026
+
+Digit guard (D-007, built in P1-06). A fuzzy match is refused when the two forms differ in their digits, so `gpt-5` never fuzzy-matches `gpt-4`. Exact and alias matches are unaffected. It is a match-policy option in the scoring package, on by default and not part of the frozen `PolicyConfig`.
+
+Cache rules (D-012, D-021). Built and merged in P1-24, in the scoring package's `scoreAnswer`:
+
+- A cache hit is re-checked against the current answer list. A matched entry counts only if its id is still in the prompt, and it is served at the lower of the stored and current tiers. An entry stored at or under the unlisted cap whose answer now sits above it is a miss, and the judge decides. An unlisted entry stays capped at `unlistedMaxTier`.
+- A judge-claimed match above the unlisted cap is scored this time only. The scorer never caches it; only the weekly review may write that entry once it confirms the match.
+- The judge request is validated before the daily budget is spent.
+
+Not built yet, to be done in P1-08:
+
+- A judge `hall` verdict is scored once and never cached. Today the code still caches it and serves it from the cache.
+- A matched bank hit is served at the lower of its stored bank tier and the current curated tier. Today the code serves the stored bank tier.
+- When the unlisted cap changes, judge-written cache entries are flushed first (an ops step in P1-08's runbook notes and the weekly review). The frozen `CachedScore` has no confirmed marker, so an entry above the cap counts as review-confirmed. A confirmed marker is on the Phase 2 contract list (P1-18).
