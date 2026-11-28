@@ -1,0 +1,20 @@
+# Licences accepted for dependencies. Read by `npm run audit:licences`.
+#
+# One SPDX identifier per line. Blank lines and lines starting with # are ignored.
+# An expression such as "(MIT OR Apache-2.0)" passes when any OR branch is allowed;
+# "A AND B" passes only when both are. Adding a line here is an owner decision.
+
+MIT
+MIT-0
+ISC
+Apache-2.0
+BSD-2-Clause
+BSD-3-Clause
+0BSD
+BlueOak-1.0.0
+CC0-1.0
+CC-BY-4.0
+Unlicense
+Python-2.0
+# Weak, file-level copyleft. Fine for unmodified use; revisit if we patch a package.
+MPL-2.0

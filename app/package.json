@@ -25,7 +25,12 @@
     "metrics": "node --no-warnings --experimental-strip-types tools/ops/src/cli.ts metrics",
     "worktrees:prune": "node --no-warnings --experimental-strip-types tools/ops/src/cli.ts prune",
     "worktrees:check": "node --no-warnings --experimental-strip-types tools/ops/src/cli.ts worktrees-check",
-    "typecheck:ops": "tsc -p tools/ops"
+    "typecheck:ops": "tsc -p tools/ops",
+    "typecheck:security": "tsc -p tools/security",
+    "audit:static": "node --no-warnings --experimental-strip-types tools/security/src/cli.ts static",
+    "audit:dast": "node --no-warnings --experimental-strip-types tools/security/src/cli.ts dast",
+    "audit:headers": "node --no-warnings --experimental-strip-types tools/security/src/cli.ts headers",
+    "audit:licences": "node --no-warnings --experimental-strip-types tools/security/src/cli.ts licences"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",

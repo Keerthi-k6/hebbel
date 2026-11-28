@@ -1,0 +1,85 @@
+rules:
+  - id: hebbel-html-sink-with-variable
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: HTML is set from a value that is not a string literal. Answers are echoed back in cards, so player input here is cross-site scripting (T1).
+    patterns:
+      - pattern-either:
+          - pattern: $EL.innerHTML = $X
+          - pattern: $EL.outerHTML = $X
+          - pattern: $EL.insertAdjacentHTML($POS, $X)
+          - pattern: document.write($X)
+          - pattern: document.writeln($X)
+      - pattern-not: $EL.innerHTML = "..."
+      - pattern-not: $EL.outerHTML = "..."
+      - pattern-not: $EL.insertAdjacentHTML($POS, "...")
+      - pattern-not: document.write("...")
+      - pattern-not: document.writeln("...")
+    metadata:
+      severity: high
+      fix: Set textContent, or render through React, which escapes text. If HTML is needed, sanitise it with an allowlist first.
+
+  - id: hebbel-dangerously-set-inner-html
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: dangerouslySetInnerHTML with a value that is not a string literal. If it holds player input, it is cross-site scripting (T1).
+    patterns:
+      - pattern: "<$C ... dangerouslySetInnerHTML={{ __html: $X }} ... />"
+      - pattern-not: '<$C ... dangerouslySetInnerHTML={{ __html: "..." }} ... />'
+    metadata:
+      severity: high
+      fix: Render the text as a React child. Never pass player input or model output as __html.
+
+  - id: hebbel-cors-allow-any-origin
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: CORS allows any origin. Hono's cors() with no options does this too.
+    pattern-either:
+      - pattern: cors()
+      - pattern: 'cors({ ..., origin: "*", ... })'
+      - pattern: '{ ..., "Access-Control-Allow-Origin": "*", ... }'
+      - pattern: $H.set("Access-Control-Allow-Origin", "*")
+      - pattern: $H.header("Access-Control-Allow-Origin", "*")
+      - pattern: $H.append("Access-Control-Allow-Origin", "*")
+    metadata:
+      severity: medium
+      fix: Pass an explicit origin list, such as the game's own site, and never combine a wildcard with credentials.
+
+  - id: hebbel-redirect-to-variable
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: A redirect target is not a string literal. If it comes from the request, attackers can send players to another site.
+    patterns:
+      - pattern-either:
+          - pattern: Response.redirect($URL, ...)
+          - pattern: $C.redirect($URL, ...)
+          - pattern: location.assign($URL)
+          - pattern: location.replace($URL)
+          - pattern: window.location.assign($URL)
+          - pattern: window.location.replace($URL)
+          - pattern: location.href = $URL
+          - pattern: window.location.href = $URL
+          - pattern: window.location = $URL
+      - pattern-not: $F("...", ...)
+      - pattern-not: $L = "..."
+    metadata:
+      severity: medium
+      fix: Redirect only to a fixed path or an allowlist of known destinations, and reject anything else.
+
+  - id: hebbel-post-message-any-origin
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: postMessage with target origin "*" sends data to whatever page is in the frame.
+    pattern: $W.postMessage($M, "*", ...)
+    metadata:
+      severity: medium
+      fix: Pass the exact origin of the receiving page.
+
+  - id: hebbel-message-listener-no-origin-check
+    languages: [typescript, javascript]
+    severity: INFO
+    message: A message event listener should check event.origin before it trusts event.data.
+    pattern: window.addEventListener("message", ...)
+    metadata:
+      severity: low
+      fix: Compare event.origin with the expected origin first and return early on a mismatch.

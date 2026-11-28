@@ -10,6 +10,10 @@ npm ci
 # Dockerfile as root (no runtime sudo), and run `npx playwright install chromium` here;
 # browsers go to the playwright volume and need cdn.playwright.dev through the firewall.
 
-# Audit tools live in the audit-tools volume. P0-12 owns the full list and scan configs;
-# Semgrep is installed here because the ADR-015 audit program needs it.
-pipx install semgrep || echo "WARN: semgrep install failed" >&2
+# Audit tools live in the audit-tools volume. Semgrep is pinned (PyPI, via pypi.org and
+# files.pythonhosted.org, both on the firewall list). OWASP ZAP is pinned in the Dockerfile.
+# Scan rules are local files in app/tools/security/semgrep; nothing here needs semgrep.dev.
+SEMGREP_VERSION=1.187.0
+pipx install --force "semgrep==${SEMGREP_VERSION}" || echo "WARN: semgrep install failed" >&2
+semgrep --version | grep -qx "${SEMGREP_VERSION}" \
+  || echo "WARN: semgrep is not ${SEMGREP_VERSION}; run npm run audit:static to find out why" >&2

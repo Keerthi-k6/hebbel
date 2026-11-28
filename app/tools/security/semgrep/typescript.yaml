@@ -1,0 +1,68 @@
+rules:
+  - id: hebbel-eval-or-function
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: eval() or new Function() runs text as code. If the text can include player input, that is code execution (T1, T8).
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+      - pattern: Function(...)
+    metadata:
+      severity: high
+      fix: Remove it. Parse data with JSON.parse and branch in normal code.
+
+  - id: hebbel-shell-with-variable-input
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: A shell command is built from a value that is not a string literal. Variable input in a shell string allows command injection.
+    patterns:
+      - pattern-either:
+          - pattern: exec($CMD, ...)
+          - pattern: execSync($CMD, ...)
+          - pattern: $CP.exec($CMD, ...)
+          - pattern: $CP.execSync($CMD, ...)
+          - pattern: "spawn($CMD, $ARGS, { ..., shell: true, ... })"
+          - pattern: "spawnSync($CMD, $ARGS, { ..., shell: true, ... })"
+      - pattern-not: $F("...", ...)
+      - metavariable-regex:
+          metavariable: $CP
+          regex: ^(child_process|childProcess|cp|proc)$
+    metadata:
+      severity: high
+      fix: Use execFile or spawn with an argument array and no shell, and validate each argument.
+
+  - id: hebbel-tls-verification-off
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: TLS certificate checks are switched off. Traffic can be intercepted.
+    pattern-either:
+      - pattern: process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"
+      - pattern: "{ ..., rejectUnauthorized: false, ... }"
+    metadata:
+      severity: high
+      fix: Remove the override. Trust the right certificate authority instead.
+
+  - id: hebbel-sql-built-from-text
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: A SQL statement is built by joining text. Values from players or requests can change the query.
+    pattern-either:
+      - pattern: $DB.prepare(`...${$X}...`)
+      - pattern: $DB.prepare($A + $B)
+      - pattern: $DB.exec(`...${$X}...`)
+    metadata:
+      severity: medium
+      fix: Use prepare("... ?") with bind(value) so values never become SQL text.
+
+  - id: hebbel-math-random-for-secret
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: Math.random() is not secure. Do not use it for tokens, session ids or salts (T10).
+    patterns:
+      - pattern: $V = <... Math.random() ...>
+      - metavariable-regex:
+          metavariable: $V
+          regex: (?i).*(token|secret|salt|session|nonce|key).*
+    metadata:
+      severity: medium
+      fix: Use crypto.getRandomValues() or crypto.randomUUID().
