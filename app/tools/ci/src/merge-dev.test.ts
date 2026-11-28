@@ -24,6 +24,10 @@ import {
 
 const ID = "P9-01";
 
+// Git-based tests spawn many git processes and time out at the default 5000 ms when
+// several agents share the machine (D-020).
+const GIT_TEST_TIMEOUT_MS = 30_000;
+
 function taskFile(risk: string): string {
   return [
     "---",
@@ -171,7 +175,7 @@ async function refusal(promise: Promise<unknown>): Promise<string> {
   throw new Error("expected a refusal, but the merge was allowed");
 }
 
-describe("merge:dev success path", () => {
+describe("merge:dev success path", { timeout: GIT_TEST_TIMEOUT_MS }, () => {
   it("merges with --no-ff, cleans up and writes the audit entry", async () => {
     const { dir, head } = setup({ worktree: true });
     const result = await mergeDev({ id: ID, cwd: dir, ...quiet });
@@ -285,7 +289,7 @@ describe("merge:dev success path", () => {
   });
 });
 
-describe("merge:dev refusals", () => {
+describe("merge:dev refusals", { timeout: GIT_TEST_TIMEOUT_MS }, () => {
   it("refuses an invalid task id", async () => {
     const { dir } = setup();
     expect(await refusal(mergeDev({ id: "../x", cwd: dir, ...quiet }))).toMatch(
