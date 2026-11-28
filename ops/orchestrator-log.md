@@ -44,3 +44,4 @@ One line per task, added by the session that runs the queue (`playbook/orchestra
 - 2026-11-28 P1-26 reviews pass at 5bcc026 (D-020 fix, tests only). Merging.
 - 2026-11-28 P1-26 merged (275fc2fe4d). Started P1-08 and P1-27.
 - 2026-11-28 P1-08 blocked on D-024 (hono, wrangler, workers-types and a test runtime need the lockfile). P1-12 security review still running; P1-27 building.
+- 2026-11-28 P1-12 reviews pass at 2c0e47d (12 new packages checked: pixi.js@8.23.0 plus 11 transitive, no install scripts, audit 0). Merging.
