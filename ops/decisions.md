@@ -65,3 +65,13 @@ Entry format:
 - answer: Approved. After D-001 to D-004 are applied: run `npm run ci` in the task worktree so a CI pass is recorded for the new head, run the `planner` agent (Opus) to review the contracts against the task and the ADRs, then run both reviews again on the new head. If all pass, record the freeze date in `docs/architecture/contracts/README.md` in the same task branch, and merge as usual. The planner's review file goes in `ops/reviews/`.
 - answered-by: owner (relayed by the assistant), 2026-11-28
 - applied: 2026-11-28 on task/P1-01 (head 170d556), see ops/orchestrator-log.md
+
+## D-006 Motion dependency for P1-10
+- task: P1-10
+- status: open
+- asked: 2026-11-28
+- question: P1-10 says card, tag and counter animations use Motion, but `motion` is not installed. Adding it means editing `app/web/package.json` and `app/package-lock.json`, which are outside P1-10's allowed files. The builder used CSS keyframes meanwhile (they respect `prefers-reduced-motion`). Should the task add Motion?
+- recommendation: allow `app/web/package.json` and `app/package-lock.json` (the `motion` entry only) for P1-10, pinned to an exact version as ADR-011 requires, and let the builder swap the keyframes for Motion. Alternative: accept the CSS keyframes now, drop the Motion criterion from P1-10, and add Motion in P1-14 or P1-17.
+- answer:
+- answered-by:
+- applied:
