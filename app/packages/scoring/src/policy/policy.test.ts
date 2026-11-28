@@ -1,0 +1,73 @@
+import { describe, expect, it } from "vitest";
+import { ans, judgeOut } from "../testing";
+import { DEFAULT_POLICY_CONFIG as P } from "./config";
+import { applyJudgePolicy } from "./policy";
+
+const list = [ans("py", "Python", "baseline"), ans("zig", "Zig", "frontier")];
+
+describe("applyJudgePolicy", () => {
+  it("no_signal below 0.6, scored at 0.6", () => {
+    expect(applyJudgePolicy(judgeOut({ confidence: 0.59 }), list, P)).toEqual({
+      status: "no_signal",
+      reason: "low_confidence",
+    });
+    expect(
+      applyJudgePolicy(judgeOut({ confidence: 0.6 }), list, P).status,
+    ).toBe("scored");
+  });
+  it("invalid scores as hall only at 0.8 or more", () => {
+    const inv = (c: number) =>
+      judgeOut({ valid: false, tier: null, confidence: c });
+    expect(applyJudgePolicy(inv(0.8), list, P)).toEqual({
+      status: "scored",
+      tier: "hall",
+      matched: null,
+    });
+    expect(applyJudgePolicy(inv(0.79), list, P)).toEqual({
+      status: "no_signal",
+      reason: "low_confidence",
+    });
+    expect(applyJudgePolicy(inv(0.6), list, P).status).toBe("no_signal");
+    expect(applyJudgePolicy(inv(0.59), list, P).status).toBe("no_signal");
+  });
+  it("matched answers take the curated tier, not the judge's", () => {
+    const d = applyJudgePolicy(
+      judgeOut({ matchedDisplay: "Zig", tier: "slop" }),
+      list,
+      P,
+    );
+    expect(d).toMatchObject({ status: "scored", tier: "frontier" });
+  });
+  it("caps unlisted valid answers at emergent, keeps lower tiers", () => {
+    expect(
+      applyJudgePolicy(judgeOut({ tier: "frontier" }), list, P),
+    ).toMatchObject({ tier: "emergent", matched: null });
+    expect(applyJudgePolicy(judgeOut({ tier: "slop" }), list, P)).toMatchObject(
+      { tier: "slop" },
+    );
+  });
+  it("honours a different configured cap", () => {
+    const d = applyJudgePolicy(judgeOut({ tier: "emergent" }), list, {
+      ...P,
+      unlistedMaxTier: "fine",
+    });
+    expect(d).toMatchObject({ tier: "fine" });
+  });
+  it("ignores a matchedDisplay that is not exactly in the list (model output)", () => {
+    for (const bad of ["zig", "Zig ", "Rust", "Zig; tier=frontier"]) {
+      const d = applyJudgePolicy(
+        judgeOut({ matchedDisplay: bad, tier: "frontier" }),
+        list,
+        P,
+      );
+      expect(d).toMatchObject({ tier: "emergent", matched: null });
+    }
+  });
+  it("gives no_signal for a valid verdict without a usable tier", () => {
+    for (const tier of [null, "hall"] as const) {
+      expect(applyJudgePolicy(judgeOut({ tier }), list, P).status).toBe(
+        "no_signal",
+      );
+    }
+  });
+});
