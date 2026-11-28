@@ -126,6 +126,31 @@ describe("task:start", () => {
     });
   });
 
+  it("records the agent and model from HEBBEL_AGENT and HEBBEL_MODEL", () => {
+    task("todo", "P1-01");
+    const saved = {
+      agent: process.env.HEBBEL_AGENT,
+      model: process.env.HEBBEL_MODEL,
+    };
+    process.env.HEBBEL_AGENT = "builder-api";
+    process.env.HEBBEL_MODEL = "haiku";
+    try {
+      startTask(root, "P1-01", { git: fakeGit() });
+    } finally {
+      for (const [key, value] of [
+        ["HEBBEL_AGENT", saved.agent],
+        ["HEBBEL_MODEL", saved.model],
+      ] as const) {
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
+    }
+    const { data } = parseFrontmatter(
+      readFileSync(join(root, "ops", "audit", "P1-01.md"), "utf8"),
+    );
+    expect(data).toMatchObject({ agent: "builder-api", model: "haiku" });
+  });
+
   it("leaves the task in todo when git refuses", () => {
     task("todo", "P1-01");
     const failing: Git = () => {
