@@ -93,19 +93,21 @@ describe("CanvasRenderer", () => {
   });
 
   it("applies the weight deltas by the end of the backward pass", async () => {
-    const { r, clock, host } = await setup();
-    r.setNetwork(makeState());
-    let done = false;
-    const run = r.playBatch(makePlan("fine")).then(() => {
-      done = true;
-    });
-    await clock.until(() => done, 4000);
-    await run;
-    // The line width of the strengthened edge is wider than the starting 0.1 weight would give.
-    const widths =
-      host.children[0]?.context.calls.filter((c) => c.name === "stroke")
-        .length ?? 0;
-    expect(widths).toBeGreaterThan(0);
+    for (const hallucination of [false, true]) {
+      const { r, clock } = await setup();
+      r.setNetwork(makeState());
+      const plan = makePlan(hallucination ? "hall" : "fine", hallucination);
+      const ref = plan.weightDeltas[0]?.edge;
+      if (!ref) throw new Error("plan has no deltas");
+      expect(r.getEdgeWeight(ref)).toBeCloseTo(0.1);
+      let done = false;
+      const run = r.playBatch(plan).then(() => {
+        done = true;
+      });
+      await clock.until(() => done, 4000);
+      await run;
+      expect(r.getEdgeWeight(ref)).toBeCloseTo(hallucination ? 0.04 : 0.5);
+    }
   });
 
   it("cancels the previous batch when a new one starts, without its hooks", async () => {

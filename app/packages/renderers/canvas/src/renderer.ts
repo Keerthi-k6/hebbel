@@ -217,6 +217,11 @@ export class CanvasRenderer implements SceneRenderer {
     return this.phase;
   }
 
+  /** Test aid: the weight currently drawn for an edge. */
+  getEdgeWeight(ref: EdgeRef): number | undefined {
+    return this.edgeAt(ref)?.w;
+  }
+
   /** Test aid: layout used by the last resize. */
   getLayoutInfo(): {
     portrait: boolean;
@@ -546,7 +551,6 @@ export class CanvasRenderer implements SceneRenderer {
         this.ringAt(dead.sx, dead.sy, TIER_STYLE.hall.rgb, 46 * this.unit);
       }
       if (!this.options.reducedMotion) this.shakeUntil = this.t + 400;
-      this.mascot = { ...this.mascot, mood: "sad" };
     } else {
       const strong = TIER_STYLE[plan.tier].weight >= 0.7;
       this.burst(
