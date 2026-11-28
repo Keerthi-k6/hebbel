@@ -1,0 +1,126 @@
+import { existsSync, readdirSync } from "node:fs";
+import { type Day, DaySchema } from "@hebbel/contracts";
+import { writeBank } from "./bank.ts";
+import { generate } from "./generate.ts";
+import {
+  ContentError,
+  defaultRoot,
+  dirs,
+  readJson,
+  writeJsonInside,
+} from "./paths.ts";
+import { fixtureProvider, providerFromEnv } from "./provider.ts";
+import { publishDay } from "./publish.ts";
+import { runReader } from "./reader.ts";
+import { DUPLICATE_WINDOW_DAYS, verifyDay } from "./verify.ts";
+
+const [command, ...args] = process.argv.slice(2);
+
+function flag(name: string): string | undefined {
+  const i = args.indexOf(`--${name}`);
+  return i >= 0 ? args[i + 1] : undefined;
+}
+
+function loadDays(dir: string): Day[] {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((f) => f.endsWith(".json"))
+    .sort()
+    .map((f) => DaySchema.parse(readJson(`${dir}/${f}`)));
+}
+
+async function main(): Promise<number> {
+  const root = defaultRoot;
+  const d = dirs(root);
+  switch (command) {
+    case "generate": {
+      const provider = providerFromEnv(process.env);
+      if (!provider) {
+        console.error(
+          "No model key (GROQ_API_KEY) in the environment. Stopping before generating; nothing written. (Q4 is open.)",
+        );
+        return 1;
+      }
+      const files = await generate(root, {
+        provider,
+        from: flag("from") ?? new Date().toISOString().slice(0, 10),
+        days: Number(flag("days") ?? "14"),
+        firstNumber: Number(flag("number") ?? "1"),
+      });
+      console.log(`drafted ${files.length} days into content/staging/days/`);
+      return 0;
+    }
+    case "verify": {
+      const batch = loadDays(d.stagingDays);
+      if (batch.length === 0) {
+        console.error(
+          "No staged days to verify (content/staging/days/ is empty). Failing on purpose.",
+        );
+        return 1;
+      }
+      const useFixture = args.includes("--fixture");
+      const recheck = useFixture
+        ? fixtureProvider()
+        : providerFromEnv(process.env);
+      if (!recheck) {
+        console.error(
+          "No model key for the second-model check. Failing closed; use --fixture for a dry run.",
+        );
+        return 1;
+      }
+      const urls = batch.flatMap((day) =>
+        day.prompts.flatMap((p) =>
+          p.answers.flatMap((a) => a.sources.map((s) => s.url)),
+        ),
+      );
+      const extracts = await runReader(root, urls, `verify-${Date.now()}`);
+      const history = [...loadDays(d.days), ...batch];
+      let failed = 0;
+      for (const day of batch) {
+        const report = await verifyDay(day, { extracts, recheck, history });
+        writeJsonInside(
+          d.staging,
+          `${d.stagingReports}/${day.dayId}.json`,
+          report,
+        );
+        console.log(
+          `${day.dayId}: ${report.passed ? "pass" : `FAIL (${report.issues.length} issues)`}`,
+        );
+        for (const i of report.issues.slice(0, 10))
+          console.log(`  [${i.code}] ${i.message}`);
+        if (!report.passed) failed++;
+      }
+      console.log(`window: ${DUPLICATE_WINDOW_DAYS} days`);
+      return failed === 0 ? 0 : 1;
+    }
+    case "bank": {
+      const batch = loadDays(d.stagingDays);
+      if (batch.length === 0) {
+        console.error("No staged days to bank.");
+        return 1;
+      }
+      for (const day of batch)
+        console.log(`bank written: ${writeBank(root, day)}`);
+      return 0;
+    }
+    case "publish": {
+      const dayId = args.find((a) => !a.startsWith("--"));
+      if (!dayId)
+        throw new ContentError(
+          "usage: content:publish <dayId> --approved-by <name>",
+        );
+      console.log(publishDay(root, { dayId, approvedBy: flag("approved-by") }));
+      return 0;
+    }
+    default:
+      console.error("usage: cli.ts generate|verify|bank|publish");
+      return 2;
+  }
+}
+
+try {
+  process.exitCode = await main();
+} catch (e) {
+  console.error(e instanceof Error ? e.message : "content tool error");
+  process.exitCode = 1;
+}
