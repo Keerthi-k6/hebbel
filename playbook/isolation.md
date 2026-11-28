@@ -9,7 +9,7 @@ Builds, tests, audits and hands-off agent runs happen inside a Docker dev contai
 | `devcontainer.json` | Mounts, volumes, ports, capabilities, the Claude Code Feature |
 | `Dockerfile` | Node 22 (Debian bookworm), Git, GitHub CLI, firewall tools, Python for audit tools |
 | `hebbel-firewall.sh` | Egress firewall, started on every container start |
-| `post-create.sh` | `npm ci`, Playwright Chromium, Semgrep (first create only) |
+| `post-create.sh` | `npm ci`, Semgrep (first create only; Playwright arrives with P1-16) |
 | `isolation-snapshot.sh` | Run on the Mac to prove nothing leaked (see below) |
 
 ## Start it
@@ -85,6 +85,19 @@ From the Claude Code dev container docs: even with the firewall, a container run
 - Never put Groq or Cloudflare keys in the container environment. They go in Worker secrets or a gitignored `.dev.vars`, and the guard hook blocks agents from reading those.
 - Revoke the container's logins (`claude /logout`, `gh auth logout`, remove the `hebbel-claude-config` volume) if you suspect a bad dependency or file.
 
+## Verified in a running container (28 November 2026)
+
+Run by the owner on the Mac with Docker Desktop, using the Dev Containers CLI 0.91.0.
+
+| Check | Result |
+|---|---|
+| Container builds and starts | Passed, after four fixes: sudo rule for post-create permissions, renamed scripts (the Claude Code Feature overwrote `init-firewall.sh`), Playwright install removed, and test git identity |
+| Firewall refuses an unlisted host (`curl https://example.com`) | Passed: connection refused |
+| `npm ci && npm run ci` inside the container | Passed: lint, type check, tests, secret scan; the audit step prints its known warning (Astro, esbuild, sharp) |
+| Allowed host reachable (registry.npmjs.org) | Passed: `npm ci` installed 351 packages |
+| Ports 4321 and 8787 reachable from the Mac | Not yet run: `npm run dev` does not exist until Phase 1 |
+| Semgrep installed | Not confirmed in the output reviewed |
+
 ## Proof of isolation
 
 Method: on the Mac, before the container run, `.devcontainer/isolation-snapshot.sh before`. Do a full run: build the container, `npm ci`, `npm run ci`, `npm run dev` (open both ports), Playwright, Semgrep. Then `.devcontainer/isolation-snapshot.sh after`. It lists files under your home folder outside `game/` that are newer than the marker, and highlights any that mention the project or its tools.
@@ -94,4 +107,4 @@ Method: on the Mac, before the container run, `.devcontainer/isolation-snapshot.
 | Before | not yet run | - | - |
 | After | not yet run | - | - |
 
-Status: not yet run. The container could not be built in the sandbox where this task was written (Docker daemon unavailable). The owner or a Docker-enabled session runs the steps above and fills in the table. Docker Desktop's own files (its VM disk and settings) change when it runs, and they are expected to appear in the listing; they are Docker's, not the project's.
+Status: the snapshot comparison is not yet run. No "before" listing was taken ahead of the first container run, so a valid comparison needs a fresh before-and-after pair. The owner runs the steps above and fills in the table. Docker Desktop's own files (its VM disk and settings) change when it runs, and they are expected to appear in the listing; they are Docker's, not the project's.
