@@ -19,9 +19,12 @@ RUN mkdir -p /home/node/.cache/npm /home/node/.cache/ms-playwright \
     && chown -R node:node /home/node /commandhistory
 
 # Firewall script: root-owned, runnable by node through sudo with no password, and nothing else.
-COPY init-firewall.sh /usr/local/bin/init-firewall.sh
-RUN chmod 755 /usr/local/bin/init-firewall.sh \
-    && echo "node ALL=(root) NOPASSWD: /usr/local/bin/init-firewall.sh" > /etc/sudoers.d/node-firewall \
+COPY init-firewall.sh fix-perms.sh /usr/local/bin/
+RUN chmod 755 /usr/local/bin/init-firewall.sh /usr/local/bin/fix-perms.sh \
+    && printf '%s\n' \
+      "node ALL=(root) NOPASSWD: /usr/local/bin/init-firewall.sh" \
+      "node ALL=(root) NOPASSWD: /usr/local/bin/fix-perms.sh" \
+      > /etc/sudoers.d/node-firewall \
     && chmod 0440 /etc/sudoers.d/node-firewall
 
 ENV npm_config_cache=/home/node/.cache/npm \

@@ -31,7 +31,7 @@
     "8787": { "label": "API (Wrangler)", "onAutoForward": "notify" }
   },
   "postStartCommand": "sudo /usr/local/bin/init-firewall.sh",
-  "postCreateCommand": "sudo chown -R node:node /workspace/app/node_modules /home/node/.cache /home/node/.audit-tools /home/node/.claude && bash /workspace/.devcontainer/post-create.sh",
+  "postCreateCommand": "sudo /usr/local/bin/fix-perms.sh && bash /workspace/.devcontainer/post-create.sh",
   "waitFor": "postStartCommand",
   "customizations": {
     "vscode": {
