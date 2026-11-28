@@ -11,6 +11,8 @@ describe("game-core public surface", () => {
       "PromptTimer",
       "loadState",
       "freshState",
+      "shareText",
+      "encodeChallenge",
     ]) {
       expect(names[key], key).toBeDefined();
     }
