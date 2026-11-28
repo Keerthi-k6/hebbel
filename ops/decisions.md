@@ -85,3 +85,13 @@ Entry format:
 - answer:
 - answered-by:
 - applied:
+
+## D-008 Package index exports and lockfile refresh
+- task: P1-02, P1-03, P1-04, P1-05
+- status: open
+- asked: 2026-11-28
+- question: `app/packages/game-core/src/index.ts` and `app/packages/scoring/src/index.ts` are outside the allowed files of every task that adds a module (P1-02 network, P1-03 round and state, P1-04 share, P1-05 normalise and match). Nothing else can import `@hebbel/game-core` or `@hebbel/scoring` until they re-export. P1-02 also added a dependency on `@hebbel/contracts` without refreshing `app/package-lock.json`.
+- recommendation: add one chore task (P1-00b) that writes both index files and refreshes the lockfile, and run it after P1-03 to P1-05 merge. Alternative: add `src/index.ts` to the allowed files of P1-03 and P1-05.
+- answer:
+- answered-by:
+- applied:
