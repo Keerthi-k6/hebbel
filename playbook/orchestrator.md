@@ -20,15 +20,15 @@ docker exec -it -u node -w /workspace $(docker ps -q --filter label=devcontainer
 Repeat until a stop condition.
 
 1. **Pick.** From `tasks/todo/`, take tasks whose `depends_on` are all in `tasks/done/` and whose `risk` is `low` or `medium` and whose `autonomy` does not start with `L0`. Take at most three at once, and only if their allowed files do not overlap. A `high` risk or `L0` task is handled as in "Owner gates" below.
-2. **Start.** `cd app && npm run task:start <id>`. It creates `.worktrees/<id>` on `task/<id>`.
+2. **Start.** `cd app && HEBBEL_AGENT=<agent> HEBBEL_MODEL=<model> npm run task:start <id>`. It creates `.worktrees/<id>` on `task/<id>`. `<agent>` is the builder's name from the table below, and `<model>` is the model from that agent's definition in `.claude/agents/` (`sonnet` or `haiku`). `task:start` writes both into the audit entry, and `npm run metrics` shows them. Without the variables the entry says `unassigned`.
 3. **Build.** Start the builder agent for the task's `workstream` (table below) with the task file `.worktrees/<id>/tasks/todo/<id>-*.md` and the worktree path. The builder commits on `task/<id>` with a message starting `<id>:`, does not push, and does not create `ops/audit/<id>.md`.
 4. **Finish.** `cd app && npm run task:finish <id>`. It runs the task's Checks in the worktree, which records a CI pass for the head commit, and moves the task to `tasks/review/`. If the Checks fail, send the failure to the builder once, then run `task:finish` again. A second failure is a stop condition.
 5. **Review.** `node tools/ops/review.mjs prepare <id> --json` from `app/`. Start the `reviewer` and the `security-reviewer` agents in fresh contexts, each with its own prompt and no access to the other's output. They read the recorded CI result and do not re-run CI. Then `combine <id>` and `check <id>`.
    - Both pass: continue.
    - Any block: send the blocking findings to the builder once. It adds a fix commit on the branch. Run `npm run ci` in `.worktrees/<id>/app` so a CI pass is recorded for the new head, then run both reviews again. A second block is a stop condition.
 6. **Commit the queue state.** On `dev`: `git add tasks ops/audit/<id>.md ops/reviews/<id>.md ops/orchestrator-log.md` and commit with the message `<id>: queue state, audit entry and passing reviews`.
-7. **Merge.** From `app/` on `dev`: `npm run merge:dev <id>`. Never from another branch.
-8. **Close.** `git mv tasks/review/<id>-*.md tasks/done/`, commit with the message `<id>: done`. Tasks that depend on this one unlock only when its file is in `tasks/done/`. (Housekeeping task P1-00 makes `merge:dev` do this.)
+7. **Merge.** From `app/` on `dev`: `npm run merge:dev <id>`. It refuses to run on any other branch. It merges, then in one commit with the message `audit: merge result for <id>` it moves the task file from `tasks/review/` to `tasks/done/` and sets the audit status to `done`. Tasks that depend on this one unlock once the file is in `tasks/done/`, so nothing else is needed to close the task.
+8. **Close.** Nothing to do by hand. `merge:dev` has closed the task. Check with `ls tasks/done/<id>-*.md`. If the file is still in `tasks/review/`, stop and report it.
 9. **Do not push.** The container holds no GitHub credential, on purpose: the repository is private on a plan without branch protection, so a token in the container could reach `main`. The owner's Mac session pushes `dev`. Note in the log how many commits are waiting (`git rev-list --count origin/dev..dev`), and carry on. Never push `main`.
 10. **Log.** Add one line to `ops/orchestrator-log.md`: time, id, result, merge commit, retries, anything a person did or should do.
 

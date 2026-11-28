@@ -6,6 +6,7 @@ import {
   checkReviews,
   expandBraces,
   isAllowedFile,
+  markAuditDone,
   mergeDev,
   parseAllowedFiles,
   parseFrontMatter,
@@ -82,6 +83,7 @@ type Setup = {
   ci?: "recorded" | "none";
   noBranch?: boolean;
   worktree?: boolean;
+  taskDir?: string;
 };
 
 const dirs: string[] = [];
@@ -100,8 +102,14 @@ function setup(options: Setup = {}) {
   );
   write(dir, "README.md", "readme\n");
   if (!options.noTaskFile)
-    write(dir, `tasks/review/${ID}-demo.md`, taskFile(options.risk ?? "low"));
+    write(
+      dir,
+      `tasks/${options.taskDir ?? "review"}/${ID}-demo.md`,
+      taskFile(options.risk ?? "low"),
+    );
   commitAll(dir, "base");
+  // merge:dev runs from the checkout on dev, so the queue checkout is dev.
+  git(dir, "checkout", "-q", "-b", "dev");
 
   let head = git(dir, "rev-parse", "HEAD");
   if (!options.noBranch) {
@@ -114,7 +122,7 @@ function setup(options: Setup = {}) {
     git(dir, "add", "-A");
     git(dir, "commit", "-q", "--allow-empty", "-m", "task work");
     head = git(dir, "rev-parse", "HEAD");
-    git(dir, "checkout", "-q", "main");
+    git(dir, "checkout", "-q", "dev");
   }
   if (options.worktree) {
     git(
@@ -164,9 +172,8 @@ async function refusal(promise: Promise<unknown>): Promise<string> {
 }
 
 describe("merge:dev success path", () => {
-  it("merges with --no-ff, creates dev, cleans up and writes the audit entry", async () => {
+  it("merges with --no-ff, cleans up and writes the audit entry", async () => {
     const { dir, head } = setup({ worktree: true });
-    expect(git(dir, "branch", "--list", "dev")).toBe("");
     const result = await mergeDev({ id: ID, cwd: dir, ...quiet });
 
     expect(result.ci).toBe("recorded result");
@@ -196,9 +203,41 @@ describe("merge:dev success path", () => {
     expect(git(dir, "status", "--porcelain")).toBe("");
   });
 
+  it("moves the task file to tasks/done and sets the audit status, in the merge result commit", async () => {
+    const { dir } = setup();
+    await mergeDev({ id: ID, cwd: dir, ...quiet });
+    expect(existsSync(join(dir, `tasks/review/${ID}-demo.md`))).toBe(false);
+    expect(existsSync(join(dir, `tasks/done/${ID}-demo.md`))).toBe(true);
+    const audit = readFileSync(join(dir, "ops/audit", `${ID}.md`), "utf8");
+    expect(audit).toMatch(/^status: done$/m);
+    expect(audit).toContain(`moved to tasks/done/${ID}-demo.md`);
+    // one commit carries the audit entry and the task move
+    const files = git(
+      dir,
+      "show",
+      "--name-only",
+      "--no-renames",
+      "--format=",
+      "HEAD",
+    )
+      .split("\n")
+      .sort();
+    expect(files).toEqual(
+      [
+        `ops/audit/${ID}.md`,
+        `tasks/done/${ID}-demo.md`,
+        `tasks/review/${ID}-demo.md`,
+      ].sort(),
+    );
+  });
+
   it("appends to an existing audit entry and deletes the remote branch", async () => {
     const { dir } = setup();
-    write(dir, `ops/audit/${ID}.md`, "# Audit\n\nstarted\n");
+    write(
+      dir,
+      `ops/audit/${ID}.md`,
+      "---\nid: P9-01\nstatus: review\n---\n\n# Audit\n\nstarted\n",
+    );
     commitAll(dir, "audit start");
     const remote = makeScratch("remote");
     dirs.push(remote);
@@ -212,7 +251,9 @@ describe("merge:dev success path", () => {
     await mergeDev({ id: ID, cwd: dir, ...quiet });
     expect(git(remote, "branch", "--list", `task/${ID}`)).toBe("");
     const audit = readFileSync(join(dir, "ops/audit", `${ID}.md`), "utf8");
-    expect(audit.startsWith("# Audit\n\nstarted\n")).toBe(true);
+    expect(audit).toContain("# Audit\n\nstarted\n");
+    expect(audit).toMatch(/^status: done$/m);
+    expect(audit).not.toMatch(/status: review/);
     expect(audit).toContain("## Merge result");
   });
 
@@ -262,7 +303,6 @@ describe("merge:dev refusals", () => {
       expect(
         await refusal(mergeDev({ id: ID, target, cwd: dir, ...quiet })),
       ).toMatch(/only merges into dev/);
-      expect(git(dir, "branch", "--list", "dev")).toBe("");
       expect(existsSync(join(dir, "src/a.ts"))).toBe(false);
     },
   );
@@ -431,13 +471,51 @@ describe("merge:dev refusals", () => {
     );
   });
 
+  it.each(["main", `task/${ID}`])(
+    "refuses to run from the checkout on %j",
+    async (branch) => {
+      const { dir } = setup();
+      const devBefore = git(dir, "rev-parse", "dev");
+      git(dir, "checkout", "-q", branch);
+      expect(await refusal(mergeDev({ id: ID, cwd: dir, ...quiet }))).toMatch(
+        new RegExp(`current branch is "${branch}", not dev`),
+      );
+      expect(git(dir, "rev-parse", "dev")).toBe(devBefore);
+      expect(git(dir, "branch", "--list", `task/${ID}`)).toContain(
+        `task/${ID}`,
+      );
+    },
+  );
+
+  it("refuses a detached HEAD", async () => {
+    const { dir } = setup();
+    git(dir, "checkout", "-q", "--detach");
+    expect(await refusal(mergeDev({ id: ID, cwd: dir, ...quiet }))).toMatch(
+      /current branch is "HEAD", not dev/,
+    );
+  });
+
+  it("refuses a task file that is not in tasks/review", async () => {
+    const { dir } = setup({ taskDir: "doing" });
+    expect(await refusal(mergeDev({ id: ID, cwd: dir, ...quiet }))).toMatch(
+      /is not in tasks\/review\/: run task:finish first/,
+    );
+    expect(existsSync(join(dir, "src/a.ts"))).toBe(false);
+  });
+
+  it("refuses when the task file is already in tasks/done", async () => {
+    const { dir } = setup();
+    write(dir, `tasks/done/${ID}-demo.md`, "old\n");
+    commitAll(dir, "old copy in done");
+    expect(await refusal(mergeDev({ id: ID, cwd: dir, ...quiet }))).toMatch(
+      /tasks\/done\/P9-01-demo.md already exists/,
+    );
+  });
+
   it("aborts and refuses when the merge conflicts", async () => {
     const { dir } = setup({ changes: { "src/a.ts": "from task\n" } });
-    git(dir, "branch", "dev", "main");
-    git(dir, "checkout", "-q", "dev");
     write(dir, "src/a.ts", "from dev\n");
     commitAll(dir, "conflicting change on dev");
-    git(dir, "checkout", "-q", "main");
     const before = git(dir, "rev-parse", "dev");
     expect(await refusal(mergeDev({ id: ID, cwd: dir, ...quiet }))).toMatch(
       /failed and was aborted/,
@@ -445,6 +523,26 @@ describe("merge:dev refusals", () => {
     expect(git(dir, "rev-parse", "dev")).toBe(before);
     expect(git(dir, "status", "--porcelain")).toBe("");
     expect(git(dir, "branch", "--list", `task/${ID}`)).toContain(`task/${ID}`);
+  });
+});
+
+describe("audit status", () => {
+  it("sets status to done in an existing front matter", () => {
+    expect(
+      markAuditDone("---\nid: P9-01\nstatus: review\n---\n\nbody\n", ID),
+    ).toBe("---\nid: P9-01\nstatus: done\n---\n\nbody\n");
+  });
+
+  it("adds a status line when front matter has none", () => {
+    expect(markAuditDone("---\nid: P9-01\n---\n\nbody\n", ID)).toBe(
+      "---\nid: P9-01\nstatus: done\n---\n\nbody\n",
+    );
+  });
+
+  it("adds front matter when the entry has none", () => {
+    expect(markAuditDone("# Audit\n", ID)).toBe(
+      "---\nid: P9-01\nstatus: done\n---\n\n# Audit\n",
+    );
   });
 });
 

@@ -2,7 +2,7 @@
 // mergeDev() merges task/<id> into dev with --no-ff, only when every check passes.
 // It never merges into anything but dev. Every refusal throws a Refusal.
 import { spawnSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { dirtyFiles, git, repoRoot } from "./git.mjs";
@@ -12,12 +12,32 @@ import { globToRegExp } from "./secret-scan.mjs";
 export const REVIEWERS = ["reviewer", "security-reviewer"];
 export const MERGE_TARGET = "dev";
 const ALLOWED_RISK = new Set(["low", "medium"]);
+const REVIEW_DIR = "tasks/review";
+const DONE_DIR = "tasks/done";
 const TASK_DIRS = [
-  "tasks/review",
+  REVIEW_DIR,
   "tasks/doing",
   "tasks/todo",
   "docs/architecture/tasks",
 ];
+
+/**
+ * Sets `status: done` in an audit entry's front matter. An entry without front matter gets
+ * one, so `npm run metrics` can read it.
+ * @param {string} text
+ * @param {string} id
+ * @returns {string}
+ */
+export function markAuditDone(text, id) {
+  const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
+  if (!match)
+    return `---\nid: ${id}\nstatus: done\n---\n\n${text.replace(/^\n+/, "")}`;
+  const front = /** @type {string} */ (match[1]);
+  const next = /^status:/m.test(front)
+    ? front.replace(/^status:.*$/m, "status: done")
+    : `${front}\nstatus: done`;
+  return `---\n${next}\n---${text.slice(match[0].length)}`;
+}
 
 export class Refusal extends Error {
   /** @param {string} message */
@@ -259,6 +279,15 @@ export async function mergeDev(options) {
       `refusing to merge into "${target}": merge:dev only merges into ${MERGE_TARGET}`,
     );
   }
+  const current = git(["rev-parse", "--abbrev-ref", "HEAD"], {
+    cwd: root,
+    allowFail: true,
+  });
+  if (current !== MERGE_TARGET) {
+    throw new Refusal(
+      `current branch is "${current ?? "unknown"}", not ${MERGE_TARGET}: run merge:dev from the checkout on ${MERGE_TARGET}`,
+    );
+  }
   const branch = `task/${id}`;
   if (!branchExists(root, branch))
     throw new Refusal(`branch ${branch} does not exist`);
@@ -269,14 +298,6 @@ export async function mergeDev(options) {
     );
   }
 
-  // Create dev if it is missing (from main when it exists, else from the current HEAD).
-  if (!branchExists(root, MERGE_TARGET)) {
-    git(
-      ["branch", MERGE_TARGET, branchExists(root, "main") ? "main" : "HEAD"],
-      { cwd: root },
-    );
-    log(`created branch ${MERGE_TARGET}`);
-  }
   const head = /** @type {string} */ (
     git(["rev-parse", branch], { cwd: root })
   );
@@ -296,6 +317,14 @@ export async function mergeDev(options) {
   })[0];
   if (!taskFile)
     throw new Refusal(`no task file for ${id} in ${TASK_DIRS.join(", ")}`);
+  // The task moves to tasks/done/ in the merge commit, so it must be in review first.
+  if (!taskFile.startsWith(`${REVIEW_DIR}/`))
+    throw new Refusal(
+      `task file ${taskFile} is not in ${REVIEW_DIR}/: run task:finish first`,
+    );
+  const doneRel = `${DONE_DIR}/${taskFile.slice(REVIEW_DIR.length + 1)}`;
+  if (existsSync(join(root, doneRel)))
+    throw new Refusal(`${doneRel} already exists`);
   const taskText = readFileSync(join(root, taskFile), "utf8");
   const risk = parseFrontMatter(taskText).risk ?? "";
   if (!ALLOWED_RISK.has(risk)) {
@@ -373,8 +402,6 @@ export async function mergeDev(options) {
   }
 
   // 5. Merge with --no-ff.
-  const current = git(["rev-parse", "--abbrev-ref", "HEAD"], { cwd: root });
-  if (current !== MERGE_TARGET) git(["checkout", MERGE_TARGET], { cwd: root });
   try {
     git(
       [
@@ -431,12 +458,12 @@ export async function mergeDev(options) {
     }
   }
 
-  // 7. Append the result to the audit entry and commit it on dev.
+  // 7. Mark the audit entry done, append the result, move the task file to tasks/done/,
+  // and commit all three together on dev.
   const auditRel = `ops/audit/${id}.md`;
   const auditFile = join(root, auditRel);
   mkdirSync(dirname(auditFile), { recursive: true });
   const entry = [
-    existsSync(auditFile) ? "" : `# Audit: ${id}\n`,
     "## Merge result",
     `- merged at: ${now().toISOString()}`,
     `- branch: ${branch} @ ${head}`,
@@ -445,14 +472,32 @@ export async function mergeDev(options) {
     `- ci: passed (${ci})`,
     `- reviews: ${REVIEWERS.map((r) => `${r} pass`).join(", ")}`,
     `- files changed: ${files.length}`,
+    `- task file: moved to ${doneRel}`,
     ...warnings.map((w) => `- warning: ${w}`),
     "",
   ].join("\n");
-  appendFileSync(auditFile, `\n${entry}`);
+  const existing = existsSync(auditFile)
+    ? readFileSync(auditFile, "utf8")
+    : `---\nid: ${id}\n---\n\n# Audit: ${id}\n`;
+  writeFileSync(
+    auditFile,
+    `${markAuditDone(existing, id).trimEnd()}\n\n${entry}`,
+  );
+  mkdirSync(dirname(join(root, doneRel)), { recursive: true });
+  git(["mv", taskFile, doneRel], { cwd: root });
   git(["add", auditRel], { cwd: root });
-  git(["commit", "-m", `audit: merge result for ${id}`, "--", auditRel], {
-    cwd: root,
-  });
+  git(
+    [
+      "commit",
+      "-m",
+      `audit: merge result for ${id}`,
+      "--",
+      auditRel,
+      taskFile,
+      doneRel,
+    ],
+    { cwd: root },
+  );
 
   log(`merged ${branch} into ${MERGE_TARGET} (${mergeCommit.slice(0, 10)})`);
   for (const w of warnings) log(`warning: ${w}`);
