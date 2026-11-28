@@ -228,12 +228,12 @@ Entry format:
 
 ## D-021 Open questions from the P1-06 and P1-24 reviews (planner and owner)
 - task: P1-24 (and P1-08)
-- status: open
+- status: answered
 - asked: 2026-11-28
 - question: Four points the reviews flagged that need a decision, not code in P1-24: (1) a judge `hall` verdict is still cached, so one wrong verdict becomes a lasting zero for that string (D-012 only covered above-cap matches). (2) The frozen `CachedScore` has no "confirmed" marker, so a review-written entry cannot be told from a forged one; the rule today is "an entry above the cap counts as review-confirmed". If the cap is lowered later, a judge-written entry from under the old cap would then count as confirmed. (3) Bank hits are served at the stored bank tier without the lower-tier rule. (4) ADR-006 needs a note for the D-007 digit guard and the cache rules (outside every builder's allowed files).
 - recommendation: (1) score a judge `hall` this time only and do not cache it, in P1-08. (2) when the cap changes, flush judge-written cache entries as an ops step in P1-08 and the weekly review; do not change the frozen contract now, and put a "confirmed" marker on the Phase 2 contract list. (3) apply the lower-tier rule to the bank in P1-08. (4) the planner adds the ADR-006 note.
-- answer:
-- answered-by:
+- answer: Approved as recommended, all four. P1-24 is merged (the owner approved it with this). (1) In P1-08, a judge `hall` verdict is scored this time only and is never cached. (2) Do not change the frozen `CachedScore` contract. When the cap changes, flush judge-written cache entries as an ops step in P1-08's runbook notes and the weekly review, and put a "confirmed" marker on the Phase 2 contract list in the queue copy of P1-18. (3) In P1-08, a matched bank hit is served at the lower of its stored bank tier and the current curated tier. (4) The `planner` agent adds a dated revision note to ADR-006 covering the digit guard (D-007) and the cache rules (D-012, this entry). The assistant added acceptance bullets for (1) to (3) to the queue copy of P1-08.
+- answered-by: owner (relayed by the assistant), 2026-11-29
 - applied:
 
 ## D-022 Split the screenshot step out of the Checks of P1-12 and P1-13

@@ -25,6 +25,9 @@ Build the Cloudflare Worker in `app/api/` with every v1 endpoint, running locall
 
 ## Acceptance criteria
 
+- (D-021) A judge `hall` verdict is scored for this request only and is never written to the cache. A test covers it.
+- (D-021) A matched bank hit is served at the lower of its stored bank tier and the current curated tier. A test covers a stale bank entry that is higher than the curated list.
+- (D-021) The runbook notes for the weekly review say that when the unlisted cap changes, the judge-written cache entries are flushed first, because the frozen cache entry has no confirmed marker.
 - (D-011) When the judge is unavailable or the budget is exhausted, the `no_signal` response says which (`judge_unavailable` or `budget_exhausted`) in a field the client can read. If the frozen API contract has no such field, do not change it: write `ops/reviews/contract-change-<n>.md` for the planner. A test covers both reasons.
 - Hono app with `GET /api/v1/day/today`, `GET /api/v1/day/:dayId`, `POST /api/v1/answer`, `POST /api/v1/timeout`, `POST /api/v1/report`, `GET /api/v1/health`. Every body validated with the contract schemas; unknown fields rejected; bodies over 2 KB rejected.
 - Content loaded from bundled day files in `content/days/`, falling back to `content/fixtures/` when no published day exists (build step validates them). `GET day` returns the public view only, asserted by a test that no answer, alias or tier leaves the Worker before scoring.

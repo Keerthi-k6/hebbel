@@ -24,6 +24,7 @@ Check Phase 1 against its exit criteria, update the docs, and hand the owner a d
 
 ## Acceptance criteria
 
+- (D-021) The Phase 2 contract list names a "confirmed" marker on `CachedScore`, so a review-confirmed cache entry can be told from a judge-written one.
 - Each exit criterion marked met or not, with evidence links.
 - ADRs updated where reality differed from the plan.
 - The owner's renderer choice and judge-model choice recorded.
