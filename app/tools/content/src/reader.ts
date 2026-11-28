@@ -13,6 +13,8 @@ import { dirs, insideOrThrow, writeJsonInside } from "./paths.ts";
  */
 
 export const MAX_BYTES = 500_000; // working value
+export const MAX_REDIRECTS = 5; // working value
+export const CONCURRENCY = 6; // working value
 export const MAX_TEXT = 20_000; // characters kept per page, working value
 export const TIMEOUT_MS = 10_000; // working value
 
@@ -44,6 +46,23 @@ export function isPrivateHost(host: string): boolean {
     /^172\.(1[6-9]|2\d|3[01])\./.test(h) ||
     /^f[cd][0-9a-f]{2}:/.test(h)
   );
+}
+
+/** Reads at most MAX_BYTES from the body stream, then cancels it. */
+async function readCapped(res: Response): Promise<string> {
+  if (!res.body) return (await res.text()).slice(0, MAX_BYTES);
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let out = "";
+  let bytes = 0;
+  while (bytes < MAX_BYTES) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    bytes += value.byteLength;
+    out += decoder.decode(value, { stream: true });
+  }
+  await reader.cancel().catch(() => undefined);
+  return out.slice(0, MAX_BYTES);
 }
 
 export function stripHtml(html: string): { title?: string; text: string } {
@@ -94,14 +113,30 @@ export async function fetchSource(
     return fail(url, "private or local host not allowed");
   }
   try {
-    const res = await (opts.fetchImpl ?? fetch)(url, {
-      method: "GET",
-      redirect: "follow",
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-      headers: { "user-agent": "hebbel-content-reader/0" },
-    });
+    // redirects are followed by hand so every hop is checked like the first URL
+    let current = url;
+    let res: Response;
+    for (let hop = 0; ; hop++) {
+      res = await (opts.fetchImpl ?? fetch)(current, {
+        method: "GET",
+        redirect: "manual",
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+        headers: { "user-agent": "hebbel-content-reader/0" },
+      });
+      const loc = res.headers.get("location");
+      if (res.status < 300 || res.status >= 400 || !loc) break;
+      if (hop >= MAX_REDIRECTS) return fail(url, "too many redirects");
+      const next = new URL(loc, current);
+      if (next.protocol !== "http:" && next.protocol !== "https:") {
+        return fail(url, `redirect protocol not allowed: ${next.protocol}`);
+      }
+      if (!opts.allowLocal && isPrivateHost(next.hostname)) {
+        return fail(url, "redirect to private or local host not allowed");
+      }
+      current = next.href;
+    }
     if (!res.ok) return fail(url, `HTTP ${res.status}`, res.status);
-    const body = (await res.text()).slice(0, MAX_BYTES);
+    const body = await readCapped(res);
     const { title, text } = stripHtml(body);
     return {
       url,
@@ -130,9 +165,13 @@ export async function readerMain(
   }
   const allowLocal = env.HEBBEL_READER_ALLOW_LOCAL === "1";
   const extracts: Extract[] = [];
-  for (const u of new Set(urls as string[])) {
-    extracts.push(await fetchSource(u, { allowLocal }));
-  }
+  const queue = [...new Set(urls as string[])];
+  const worker = async () => {
+    for (let u = queue.shift(); u !== undefined; u = queue.shift()) {
+      extracts.push(await fetchSource(u, { allowLocal }));
+    }
+  };
+  await Promise.all(Array.from({ length: CONCURRENCY }, worker));
   writeJsonInside(stagingDir, outputPath, extracts);
   return extracts.length;
 }
@@ -141,6 +180,13 @@ const loader = fileURLToPath(new URL("./register.mjs", import.meta.url));
 const childEntry = fileURLToPath(new URL("./reader-child.ts", import.meta.url));
 
 /** Runs the reader as a child process with an empty environment. Returns extracts keyed by URL. */
+/** The child's whole environment: nothing from the parent, so no keys or tokens. */
+export function readerEnv(
+  extra: Record<string, string> = {},
+): Record<string, string> {
+  return { ...extra };
+}
+
 export async function runReader(
   root: string,
   urls: string[],
@@ -171,7 +217,11 @@ export async function runReader(
         output,
       ],
       // explicit empty environment: no keys, no tokens, no PATH
-      { env: { ...extraEnv }, encoding: "utf8", timeout: 600_000 },
+      {
+        env: readerEnv(extraEnv),
+        encoding: "utf8",
+        timeout: Math.max(120_000, urls.length * TIMEOUT_MS),
+      },
     );
   } catch (e) {
     const err = e as { stderr?: string };

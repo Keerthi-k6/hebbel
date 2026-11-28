@@ -3,7 +3,13 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { describe, expect, it } from "vitest";
 import { ContentError, dirs, insideOrThrow, writeJsonInside } from "./paths.ts";
-import { fetchSource, isPrivateHost, runReader, stripHtml } from "./reader.ts";
+import {
+  fetchSource,
+  isPrivateHost,
+  readerEnv,
+  runReader,
+  stripHtml,
+} from "./reader.ts";
 import { tmpRoot } from "./testkit.ts";
 
 describe("fetchSource", () => {
@@ -52,6 +58,56 @@ describe("fetchSource", () => {
     expect(r.text).not.toContain("x()");
     expect(r.injection_suspected).toBe(true);
     expect(stripHtml("<b>a</b>").text).toBe("a");
+  });
+});
+
+describe("redirects and env", () => {
+  it("refuses a redirect to a private host", async () => {
+    const r = await fetchSource("https://example.com/x", {
+      fetchImpl: async () =>
+        new Response(null, {
+          status: 302,
+          headers: { location: "http://169.254.169.254/" },
+        }),
+    });
+    expect(r.ok).toBe(false);
+    expect(r.error).toMatch(/private/);
+  });
+
+  it("follows a public redirect and stops redirect loops", async () => {
+    let n = 0;
+    const ok = await fetchSource("https://example.com/a", {
+      fetchImpl: async () =>
+        n++ === 0
+          ? new Response(null, { status: 301, headers: { location: "/b" } })
+          : new Response("<p>hi</p>"),
+    });
+    expect(ok.ok).toBe(true);
+    const loop = await fetchSource("https://example.com/a", {
+      fetchImpl: async () =>
+        new Response(null, { status: 302, headers: { location: "/a" } }),
+    });
+    expect(loop.error).toBe("too many redirects");
+  });
+
+  it("caps the body size", async () => {
+    const big = "a".repeat(2_000_000);
+    const r = await fetchSource("https://example.com/big", {
+      fetchImpl: async () => new Response(big),
+    });
+    expect(r.text.length).toBeLessThanOrEqual(20_000);
+  });
+
+  it("child env never inherits the parent's keys", () => {
+    process.env.GROQ_API_KEY = "secret";
+    try {
+      expect(readerEnv()).toEqual({});
+      expect(readerEnv({ HEBBEL_READER_ALLOW_LOCAL: "1" })).toEqual({
+        HEBBEL_READER_ALLOW_LOCAL: "1",
+      });
+    } finally {
+      delete process.env.GROQ_API_KEY;
+    }
   });
 });
 

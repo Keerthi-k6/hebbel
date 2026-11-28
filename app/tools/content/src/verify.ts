@@ -70,6 +70,24 @@ export function jaccard(a: string, b: string): number {
 const pageKey = (s: string) =>
   s.normalize("NFKC").toLowerCase().replace(/&/g, " and ").replace(/\s+/g, " ");
 
+/** Index of the first whole-word mention of any form, or -1. "go" must not match "google". */
+export function findMention(text: string, forms: string[]): number {
+  let best = -1;
+  for (const f of forms) {
+    const re = new RegExp(
+      `(^|[^a-z0-9])${f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^a-z0-9])`,
+    );
+    const m = re.exec(text);
+    if (m && (best < 0 || m.index < best)) best = m.index;
+  }
+  return best;
+}
+
+/** About 3000 characters centred on the mention, so the second model sees the evidence. */
+export function excerptAround(text: string, at: number): string {
+  return text.slice(Math.max(0, at - 1500), at + 1500);
+}
+
 function dayDistance(a: string, b: string): number {
   return Math.abs(
     (new Date(`${a}T00:00:00Z`).getTime() -
@@ -186,6 +204,7 @@ export async function verifyDay(
         return n.ok ? [n.norm] : [];
       });
       let mentioned: Extract | undefined;
+      let excerpt = "";
       let loaded = false;
       for (const s of a.sources) {
         const ex = ctx.extracts.get(s.url);
@@ -200,8 +219,13 @@ export async function verifyDay(
         }
         if (!ex?.ok) continue;
         loaded = true;
-        const text = pageKey(ex.text);
-        if (!mentioned && forms.some((f) => text.includes(f))) mentioned = ex;
+        if (!mentioned) {
+          const at = findMention(pageKey(ex.text), forms);
+          if (at >= 0) {
+            mentioned = ex;
+            excerpt = excerptAround(pageKey(ex.text), at);
+          }
+        }
       }
       if (!loaded) {
         issues.push({
@@ -226,7 +250,7 @@ export async function verifyDay(
         const raw = await ctx.recheck.complete({
           task: "recheck",
           system: RECHECK_SYSTEM,
-          user: `Prompt: ${prompt.text}\nAnswer: ${a.display}\n<untrusted>${mentioned.text.slice(0, 4000)}</untrusted>`,
+          user: `Prompt: ${prompt.text}\nAnswer: ${a.display}\n<untrusted>${excerpt}</untrusted>`,
         });
         verdict = parseRecheck(raw);
       } catch {

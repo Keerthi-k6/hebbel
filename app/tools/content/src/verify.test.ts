@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { fixtureProvider } from "./provider.ts";
 import { allAnswersPage, pageMentioning, testDay } from "./testkit.ts";
-import { jaccard, parseRecheck, verifyDay } from "./verify.ts";
+import {
+  excerptAround,
+  findMention,
+  jaccard,
+  parseRecheck,
+  verifyDay,
+} from "./verify.ts";
 
 const ctx = (over = {}) => ({
   extracts: new Map([["https://example.com/source", allAnswersPage()]]),
@@ -131,5 +137,19 @@ describe("helpers", () => {
   it("jaccard measures overlap", () => {
     expect(jaccard("Name a vector database", "name a vector database")).toBe(1);
     expect(jaccard("Name a language", "Name a framework")).toBeLessThan(0.8);
+  });
+});
+
+describe("mention matching", () => {
+  it("matches whole words only", () => {
+    expect(findMention("i like google search", ["go"])).toBe(-1);
+    expect(findMention("written in go and rust", ["go"])).toBeGreaterThan(0);
+    expect(findMention("c++ and c# are old", ["c++"])).toBe(0);
+    expect(findMention("see abc here", ["c"])).toBe(-1);
+  });
+  it("centres the excerpt on the mention", () => {
+    const text = `${"x".repeat(9000)} qdrant ${"y".repeat(9000)}`;
+    const at = findMention(text, ["qdrant"]);
+    expect(excerptAround(text, at)).toContain("qdrant");
   });
 });

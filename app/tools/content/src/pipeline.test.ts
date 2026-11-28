@@ -2,11 +2,11 @@ import { existsSync, readFileSync } from "node:fs";
 import { BankEntrySchema, DaySchema } from "@hebbel/contracts";
 import { describe, expect, it } from "vitest";
 import { buildBank, typoVariants, writeBank } from "./bank.ts";
-import { draftDay, generate } from "./generate.ts";
+import { draftDay, generate, uniqueIds } from "./generate.ts";
 import { contentHash } from "./hash.ts";
 import { dirs, writeJsonInside } from "./paths.ts";
 import { fixtureProvider, providerFromEnv } from "./provider.ts";
-import { publishDay } from "./publish.ts";
+import { loadVerifiedDay, publishDay } from "./publish.ts";
 import { testDay, tmpRoot } from "./testkit.ts";
 import type { VerifyReport } from "./verify.ts";
 
@@ -59,6 +59,22 @@ describe("generate", () => {
   it("has no provider without a key", () => {
     expect(providerFromEnv({})).toBeNull();
     expect(providerFromEnv({ GROQ_API_KEY: "k" })?.name).toMatch(/^groq:/);
+  });
+});
+
+describe("answer ids", () => {
+  it("keeps C, C++ and C# apart", () => {
+    const ids = uniqueIds([
+      "C",
+      "C++",
+      "C#",
+      "F#",
+      ".NET",
+      "日本語",
+      "日本語2",
+    ]);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids.slice(0, 3)).toEqual(["c", "cplusplus", "csharp"]);
   });
 });
 
@@ -163,6 +179,14 @@ describe("publish", () => {
     expect(() =>
       publishDay(edited, { dayId: "2026-12-01", approvedBy: "o" }),
     ).toThrow(/changed/);
+  });
+
+  it("loadVerifiedDay (the bank gate) refuses a failed report", () => {
+    const root = tmpRoot();
+    stage(root, (r) => {
+      r.passed = false;
+    });
+    expect(() => loadVerifiedDay(root, "2026-12-01")).toThrow(/did not pass/);
   });
 
   it("refuses when nothing is staged", () => {

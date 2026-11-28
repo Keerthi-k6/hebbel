@@ -36,8 +36,23 @@ const slug = (s: string) =>
   s
     .normalize("NFKC")
     .toLowerCase()
+    .replace(/\+/g, "plus")
+    .replace(/#/g, "sharp")
+    .replace(/\./g, "dot")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "") || "answer";
+
+/** Stable ids that stay unique within a prompt (C, C++ and C# must not collide). */
+export function uniqueIds(displays: string[]): string[] {
+  const taken = new Set<string>();
+  return displays.map((d) => {
+    const base = slug(d);
+    let id = base;
+    for (let n = 2; taken.has(id); n++) id = `${base}-${n}`;
+    taken.add(id);
+    return id;
+  });
+}
 
 function seedsFor(index: number): string[] {
   return Array.from(
@@ -65,6 +80,7 @@ export function draftDay(
   }
   const prompts = list.map((p: Loose, i: number) => {
     const answers: Loose[] = Array.isArray(p?.answers) ? p.answers : [];
+    const ids = uniqueIds(answers.map((a) => String(a?.display ?? "")));
     return {
       id: `${meta.dayId}-${i + 1}`,
       dayId: meta.dayId,
@@ -75,8 +91,8 @@ export function draftDay(
       accessible: p?.accessible,
       explanation:
         typeof p?.explanation === "string" ? p.explanation : undefined,
-      answers: answers.map((a) => ({
-        id: slug(String(a?.display ?? "")),
+      answers: answers.map((a, n) => ({
+        id: ids[n],
         display: a?.display,
         aliases: a?.aliases ?? [],
         tier: a?.tier,
