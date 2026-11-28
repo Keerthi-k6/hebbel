@@ -1,0 +1,34 @@
+/*
+ * Retro design tokens. One source of truth for the interface and the renderers
+ * (renderers read the CSS variables, for example getComputedStyle(...).getPropertyValue("--color-hb-cyan")).
+ * Tier colours mirror TIERS in @hebbel/contracts; keep them in step.
+ */
+@theme static {
+  --color-hb-bg: #05080a;
+  --color-hb-panel: #0d1511;
+  --color-hb-line: #1d2a22;
+  --color-hb-fg: #d8ffe6;
+  --color-hb-muted: #9db8a6;
+  --color-hb-green: #3dff7a;
+  --color-hb-cyan: #4de2ff;
+  --color-hb-warn: #ffb347;
+  --color-hb-send: #b0285f;
+  --color-hb-tier-hall: #e5484d;
+  --color-hb-tier-slop: #a9825b;
+  --color-hb-tier-baseline: #2fbf6a;
+  --color-hb-tier-fine: #3b82f6;
+  --color-hb-tier-emergent: #b57bff;
+  --color-hb-tier-frontier: #f5c542;
+  --font-hb-mono:
+    ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+  --shadow-hb-glow: 0 0 18px
+    color-mix(in srgb, var(--hb-accent, #3dff7a) 70%, transparent);
+  --hb-scanlines: repeating-linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 0.03) 0,
+    rgb(255 255 255 / 0.03) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  --hb-touch: 44px;
+}
