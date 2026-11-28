@@ -24,6 +24,10 @@ Check Phase 1 against its exit criteria, update the docs, and hand the owner a d
 
 ## Acceptance criteria
 
+- (D-029, P1-08 security review) Before the first deploy, each of these is fixed or scheduled with an owner decision: the fixture day is never served as today in production if a day fails to publish; the rate limits, kept in memory per isolate, move to D1 or a binding; the committed dev seed `SESSION_SALT_SEED` and the fixture judge cannot reach a deploy; the base64 `bundled.generated.ts` is covered by a leak check that decodes it; control and bidi characters in report notes are cleaned; retention covers more than the `submissions` table.
+- (D-029) The L0 decision on whether player-typed answers appear in the public top list after 3 sessions (ADR-012) is recorded. Until it is, only listed answers are shown.
+- (D-029) The Phase 1 exit list records two items the P1-08 builder left open: sessions that answer every prompt in under one second are not yet excluded from the counts (ADR-012), and deleting old raw submissions after 30 days is a documented manual query, not a job. Each is either done or scheduled for Phase 2 with an owner decision.
+- (D-029) The Phase 2 audit gate: the dev-only advisories and LGPL builds accepted in `ops/security/2026-11-29-api-dev-dependency-acceptance.md` are fixed, or re-accepted in writing, before launch.
 - (D-021) The Phase 2 contract list names a "confirmed" marker on `CachedScore`, so a review-confirmed cache entry can be told from a judge-written one.
 - Each exit criterion marked met or not, with evidence links.
 - ADRs updated where reality differed from the plan.

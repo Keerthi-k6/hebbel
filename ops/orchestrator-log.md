@@ -50,3 +50,16 @@ One line per task, added by the session that runs the queue (`playbook/orchestra
 - 2026-11-28 P1-27 merged (05abc042a0); dev server restarted on the merged config: up on 4321, / and /dev/renderers return 200. The live 403 check on a denied path was blocked by the guard hook (it blocks any command containing a secret file name), so it is still open for the owner or the assistant. Not worked around.
 - 2026-11-29 D-026: starting P1-28 (gallery startup fix), then P1-29 (/dev/ui preview). P1-13 reviews running.
 - 2026-11-29 P1-13 reviews pass at f4f4479 (8 new packages checked: three@0.187.0 plus @types/three@0.187.0 and its 6 dev-only packages; owner to note @types/three counts under D-016). Merging.
+- 2026-11-29 P1-13 merged (1735bbee24). Dev server restarted after npm ci (200 on / and /dev/renderers). P1-08 resumed (D-024), P1-28 building; P1-29 follows P1-28, P1-09 after P1-08 (lockfile order).
+- 2026-11-29 P1-28 reviews pass at e2e8243. Notes for P1-18 (route deletion): the production stub now loads a tiny React island; build test could also check no dist file is named after the gallery or a renderer. Merging, then P1-29.
+- 2026-11-29 P1-29 reviews pass at a9f3f9c. Merging.
+- 2026-11-29 P1-29 merged (f83681c222). Gallery and UI preview ready for the owner's review: dev server on 4321 serves / , /dev/renderers and /dev/ui (all 200). D-019 stays open for the owner's sign-off. P1-14 must not start before the owner records a real-browser pass for the canvas renderer.
+- 2026-11-29 D-027 and D-028: started P1-31 (gallery mounts and loops by itself) and P1-32 (title overflow); P1-30 after P1-31 and after P1-08 frees the lockfile. P1-14 not started.
+- 2026-11-29 P1-08 built (f1d1471). task:finish refused (unparsable Checks line); waiting on D-029. Reviews running on the head meanwhile.
+- 2026-11-29 P1-32 reviews pass at 46b6d5f. P1-31 round 1 blocked (watchdog overwrites the error), fixes sent to the builder once. P1-08 in review (security review written, reviewer pending).
+- 2026-11-29 P1-32 merged (3ac47adf3b). P1-08 security review blocks on D-029 (dev-only advisories, LGPL builds); recommendation added to D-029 (scoped overrides, needs owner permission for app/package.json).
+- 2026-11-29 P1-08 code review passes (15 non-blocking); security review blocks on D-029 only. Waiting on D-029 for the overrides decision and re-review. P1-31 fix round running.
+- 2026-11-29 P1-31 round 2 reviews pass at b2f6e95. Merging.
+- 2026-11-29 P1-31 merged (c89a23062e). gallery now animates by itself: owner to look at /dev/renderers (dev server on 4321 picks up the merged files, 200). Starting P1-30 (pixi and three in the gallery).
+- 2026-11-29 P1-30 reviews pass at 94d9b9c. Follow-ups (not blocking): add pixi and three markers to build.test.ts (renderer-pixi, renderer-three, PixiRenderer, ThreeRenderer, 8.23.0, three revision 187); dispose the renderer when mount throws and test the mount-failure path in RendererGallery. Merging.
+- 2026-11-29 P1-30 merged (c7eb0d5604). frontend fixes merged, ready for the owner's second review: /dev/renderers (canvas, pixi and three selectable, auto-looping demo) and /dev/ui (result card titles fixed). Dev server restarted after npm ci, all three pages 200. D-019 stays open for the owner. P1-14 not started.
