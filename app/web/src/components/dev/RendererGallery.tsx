@@ -1,18 +1,8 @@
 import { type SceneRenderer, TIER_IDS, type TierId } from "@hebbel/contracts";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fakeMascot, fakeNetwork, fakePlan, galleryOptions } from "./fixtures";
-import {
-  type HookName,
-  isBuilt,
-  orderProblem,
-  VARIANTS,
-  type VariantId,
-} from "./variants";
-
-interface LogLine {
-  ms: number;
-  text: string;
-}
+import { BatchController, type LogLine } from "./batchController";
+import { fakeMascot, fakeNetwork, galleryOptions } from "./fixtures";
+import { isBuilt, VARIANTS, type VariantId } from "./variants";
 
 type Status = "idle" | "loading" | "ready" | "error";
 
@@ -21,9 +11,19 @@ export default function RendererGallery() {
   const hostRef = useRef<HTMLDivElement>(null);
   const rendererRef = useRef<SceneRenderer | null>(null);
   const runRef = useRef(0); // guards against stale async mounts
-  const [active, setActive] = useState<VariantId | null>(null);
+  // The first built renderer mounts on page load, so the animation needs no click.
+  const [active, setActive] = useState<VariantId | null>(
+    VARIANTS.find(isBuilt)?.id ?? null,
+  );
+  const controllerRef = useRef<BatchController | null>(null);
+  const [paused, setPaused] = useState(false);
+  const optionsRef = useRef({
+    tier: "baseline" as TierId,
+    deadEnd: false,
+    reduced: false,
+  });
   const [status, setStatus] = useState<Status>("idle");
-  const [message, setMessage] = useState("Pick a renderer to load it.");
+  const [message, setMessage] = useState("Loading the renderer.");
   const [reduced, setReduced] = useState(false);
   const [tier, setTier] = useState<TierId>("baseline");
   const [deadEnd, setDeadEnd] = useState(false);
@@ -33,6 +33,7 @@ export default function RendererGallery() {
 
   const teardown = useCallback(() => {
     runRef.current += 1;
+    controllerRef.current?.dispose();
     rendererRef.current?.dispose();
     rendererRef.current = null;
     if (hostRef.current) hostRef.current.replaceChildren();
@@ -98,48 +99,46 @@ export default function RendererGallery() {
     setLog([]);
   };
 
-  const play = async () => {
-    const r = rendererRef.current;
-    if (!r || playing) return;
-    setPlaying(true);
-    setLog([]);
-    const t0 = performance.now();
-    const calls: HookName[] = [];
-    const note = (name: HookName) => () => {
-      calls.push(name);
-      setLog((l) => [
-        ...l,
-        { ms: Math.round(performance.now() - t0), text: name },
-      ]);
+  optionsRef.current = { tier, deadEnd, reduced };
+
+  // One controller per mounted renderer. It loops demo batches until paused.
+  useEffect(() => {
+    const renderer = rendererRef.current;
+    if (status !== "ready" || !renderer) return;
+    const controller = new BatchController(renderer, {
+      now: () => performance.now(),
+      sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+      onLog: (lines) => setLog([...lines]),
+      onStatus: setMessage,
+      onPlaying: setPlaying,
+    });
+    controller.setOptions(optionsRef.current);
+    controllerRef.current = controller;
+    return () => {
+      controller.dispose();
+      controllerRef.current = null;
     };
-    try {
-      await r.playBatch(fakePlan(tier, deadEnd), {
-        onRouteLaid: note("onRouteLaid"),
-        onSignalArrived: note("onSignalArrived"),
-        onBackwardDone: note("onBackwardDone"),
-      });
-      const problem = orderProblem(calls);
-      const done = Math.round(performance.now() - t0);
-      setLog((l) => [
-        ...l,
-        {
-          ms: done,
-          text: problem
-            ? `order problem: ${problem}`
-            : "playBatch resolved, order ok",
-        },
-      ]);
-    } catch (err) {
-      setLog((l) => [
-        ...l,
-        {
-          ms: 0,
-          text: `playBatch failed: ${err instanceof Error ? err.message : String(err)}`,
-        },
-      ]);
-    } finally {
-      setPlaying(false);
-    }
+  }, [status]);
+
+  useEffect(() => {
+    controllerRef.current?.setOptions({ tier, deadEnd, reduced });
+  }, [tier, deadEnd, reduced]);
+
+  useEffect(() => {
+    if (status !== "ready" || paused) return;
+    void controllerRef.current?.startLoop();
+  }, [status, paused]);
+
+  const pause = () => {
+    setPaused(true);
+    controllerRef.current?.pause();
+  };
+
+  const play = () => {
+    const c = controllerRef.current;
+    if (!c) return;
+    setPaused(true);
+    void c.playOnce();
   };
 
   const ready = status === "ready";
@@ -166,6 +165,22 @@ export default function RendererGallery() {
       </ul>
 
       <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          className={btn}
+          disabled={!ready || paused}
+          onClick={pause}
+        >
+          Pause
+        </button>
+        <button
+          type="button"
+          className={btn}
+          disabled={!ready || !paused}
+          onClick={() => setPaused(false)}
+        >
+          Resume loop
+        </button>
         <button
           type="button"
           className={btn}
@@ -214,14 +229,15 @@ export default function RendererGallery() {
         </label>
       </div>
 
-      <p role="status" aria-live="polite">
-        {message}
-      </p>
-
-      <div
-        ref={hostRef}
-        className="aspect-[390/844] w-[390px] max-w-full overflow-hidden rounded border border-hebbel-accent md:aspect-video md:w-full"
-      />
+      <div className="mx-auto w-full max-w-5xl rounded-lg border-2 border-hebbel-accent p-3 md:p-5">
+        <div
+          ref={hostRef}
+          className="relative mx-auto aspect-[390/844] w-[390px] max-w-full overflow-hidden rounded border border-hebbel-accent md:aspect-video md:w-full"
+        />
+        <p role="status" aria-live="polite" className="mt-3">
+          {message}
+        </p>
+      </div>
 
       <div>
         <p>Frame rate: {fps === null ? "no data" : `${fps} fps`}</p>

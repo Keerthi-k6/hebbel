@@ -37,18 +37,26 @@ export function fakeNetwork(): NetworkVisualState {
 
 export const fakeMascot: MascotVisual = { stage: 2, mood: "awake" };
 
-/** One route from input 1 to the output. A dead end stops at layer 2. */
-export function fakePlan(tier: TierId, deadEnd: boolean): BatchPlan {
+/** One route from the input for the given position (default 1) to the output. A dead end stops at layer 2. */
+export function fakePlan(
+  tier: TierId,
+  deadEnd: boolean,
+  position = 1,
+): BatchPlan {
   const last = deadEnd ? 2 : LAYERS.length - 1;
   const path: NeuronRef[] = [];
   const activeEdges: EdgeRef[] = [];
   for (let layer = 0; layer <= last; layer++) {
-    path.push({ layer, index: layer === 0 ? 0 : 1 });
+    path.push({ layer, index: layer === 0 ? position - 1 : 1 });
     if (layer > 0)
-      activeEdges.push({ layer, from: layer === 1 ? 0 : 1, to: 1 });
+      activeEdges.push({
+        layer,
+        from: layer === 1 ? position - 1 : 1,
+        to: 1,
+      });
   }
   return {
-    position: 1,
+    position,
     tier,
     activeEdges,
     path,
