@@ -18,50 +18,50 @@ Entry format:
 
 ## D-001 The lockfile in P1-01
 - task: P1-01
-- status: answered
+- status: applied
 - asked: 2026-11-28
 - question: `app/package-lock.json` changed because the contracts package now depends on `zod`. It is not in P1-01's allowed files, so the merge would be refused.
 - recommendation: allow it, because the lockfile must change whenever a dependency is added.
 - answer: Approved. Add `app/package-lock.json` and `app/packages/contracts/package.json` to the "Allowed files" of the queue copy of the P1-01 task file, and write the change in `ops/orchestrator-log.md` as an accepted intervention. Pin `zod` to an exact version, as ADR-011 requires.
 - answered-by: owner (relayed by the assistant), 2026-11-28
-- applied:
+- applied: 2026-11-28 on task/P1-01 (head 170d556), see ops/orchestrator-log.md
 
 ## D-002 Source links accept javascript: and data: URLs
 - task: P1-01
-- status: answered
+- status: applied
 - asked: 2026-11-28
 - question: `z.url()` accepts `javascript:` and `data:` URLs for source links (`content.ts` around line 122, `api.ts` around line 46). A source link is rendered as a link, so this is a cross-site scripting risk.
 - recommendation: allow only http and https, and fix it before the freeze.
 - answer: Approved. Use `z.url({ protocol: /^https?$/ })` in both places, and add invalid-URL fixtures and tests for `javascript:`, `data:` and `ftp:` URLs. The builder folds this into P1-01 before the freeze.
 - answered-by: owner (relayed by the assistant), 2026-11-28
-- applied:
+- applied: 2026-11-28 on task/P1-01 (head 170d556), see ops/orchestrator-log.md
 
 ## D-003 What `RarityReveal.top[].display` may contain
 - task: P1-01
-- status: answered
+- status: applied
 - asked: 2026-11-28
 - question: whether `display` in the rarity reveal may echo raw player input.
 - recommendation: no. Answers are echoed back in cards, which is threat T1.
 - answer: `display` must never be raw player text. It is the bank's display form when the answer matched, otherwise the normalised answer, which is trimmed and at most 60 characters. It is plain text with no markup. The UI renders it as text only, never as HTML. Write this in the schema comment and in the contract notes, and add a test that a string with markup is carried as inert text.
 - answered-by: owner (relayed by the assistant), 2026-11-28
-- applied:
+- applied: 2026-11-28 on task/P1-01 (head 170d556), see ops/orchestrator-log.md
 
 ## D-004 Maximum length of the judge request's answer
 - task: P1-01
-- status: answered
+- status: applied
 - asked: 2026-11-28
 - question: the judge request's `answer` has no maximum, while the API request allows 1 to 60 characters.
 - recommendation: add a 60-character maximum.
 - answer: Approved. Add `.max(60)` to the judge request `answer`, matching `api.ts`, with a failure-path test.
 - answered-by: owner (relayed by the assistant), 2026-11-28
-- applied:
+- applied: 2026-11-28 on task/P1-01 (head 170d556), see ops/orchestrator-log.md
 
 ## D-005 The contracts freeze
 - task: P1-01
-- status: answered
+- status: applied
 - asked: 2026-11-28
 - question: the task needs the planner's Opus review before the freeze, and the freeze date is not recorded.
 - recommendation: freeze only after D-001 to D-004 are in.
 - answer: Approved. After D-001 to D-004 are applied: run `npm run ci` in the task worktree so a CI pass is recorded for the new head, run the `planner` agent (Opus) to review the contracts against the task and the ADRs, then run both reviews again on the new head. If all pass, record the freeze date in `docs/architecture/contracts/README.md` in the same task branch, and merge as usual. The planner's review file goes in `ops/reviews/`.
 - answered-by: owner (relayed by the assistant), 2026-11-28
-- applied:
+- applied: 2026-11-28 on task/P1-01 (head 170d556), see ops/orchestrator-log.md
