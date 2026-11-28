@@ -58,3 +58,4 @@ One line per task, added by the session that runs the queue (`playbook/orchestra
 - 2026-11-29 P1-08 built (f1d1471). task:finish refused (unparsable Checks line); waiting on D-029. Reviews running on the head meanwhile.
 - 2026-11-29 P1-32 reviews pass at 46b6d5f. P1-31 round 1 blocked (watchdog overwrites the error), fixes sent to the builder once. P1-08 in review (security review written, reviewer pending).
 - 2026-11-29 P1-32 merged (3ac47adf3b). P1-08 security review blocks on D-029 (dev-only advisories, LGPL builds); recommendation added to D-029 (scoped overrides, needs owner permission for app/package.json).
+- 2026-11-29 P1-08 code review passes (15 non-blocking); security review blocks on D-029 only. Waiting on D-029 for the overrides decision and re-review. P1-31 fix round running.
