@@ -107,10 +107,19 @@ export default function RendererGallery() {
     if (status !== "ready" || !renderer) return;
     const controller = new BatchController(renderer, {
       now: () => performance.now(),
-      sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+      sleep: (ms, signal) =>
+        new Promise<void>((resolve) => {
+          if (signal.aborted) return resolve();
+          const id = setTimeout(resolve, ms);
+          signal.addEventListener("abort", () => {
+            clearTimeout(id);
+            resolve();
+          });
+        }),
       onLog: (lines) => setLog([...lines]),
       onStatus: setMessage,
       onPlaying: setPlaying,
+      onLoopStopped: () => setPaused(true),
     });
     controller.setOptions(optionsRef.current);
     controllerRef.current = controller;
@@ -181,12 +190,7 @@ export default function RendererGallery() {
         >
           Resume loop
         </button>
-        <button
-          type="button"
-          className={btn}
-          disabled={!ready || playing}
-          onClick={play}
-        >
+        <button type="button" className={btn} disabled={!ready} onClick={play}>
           Play batch
         </button>
         <button

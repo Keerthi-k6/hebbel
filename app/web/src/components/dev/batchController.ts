@@ -15,11 +15,16 @@ export interface BatchOptions {
 
 export interface ControllerDeps {
   now: () => number;
-  /** Resolves after the given milliseconds. Injected so tests run without waiting. */
-  sleep: (ms: number) => Promise<void>;
+  /**
+   * Resolves after the given milliseconds, or at once when the signal aborts (the timer
+   * must be cleared). Injected so tests run without waiting.
+   */
+  sleep: (ms: number, signal: AbortSignal) => Promise<void>;
   onLog: (lines: readonly LogLine[]) => void;
   onStatus: (text: string) => void;
   onPlaying: (playing: boolean) => void;
+  /** The loop ended because a batch failed. The page uses it to enable Resume loop. */
+  onLoopStopped: () => void;
 }
 
 export const BATCHES_PER_DAY = 7;
@@ -40,9 +45,12 @@ export function batchStatus(n: number, reduced: boolean): string {
  * stops quietly and writes nothing.
  */
 export class BatchController {
-  private gen = 0;
+  private loopGen = 0; // bumped to end the loop
+  private runGen = 0; // bumped when a newer run or dispose makes older output stale
   private position = 0;
   private lines: LogLine[] = [];
+  private loopAc = new AbortController();
+  private runAc: AbortController | null = null;
   private opts: BatchOptions = {
     tier: "baseline",
     deadEnd: false,
@@ -58,40 +66,56 @@ export class BatchController {
     this.opts = opts;
   }
 
+  private endLoop(): number {
+    this.loopAc.abort();
+    this.loopAc = new AbortController();
+    return ++this.loopGen;
+  }
+
   /** Loops batches until paused, disposed or one fails. */
   async startLoop(): Promise<void> {
-    const gen = ++this.gen;
-    while (gen === this.gen) {
-      const outcome = await this.run(gen);
-      if (outcome !== "done" || gen !== this.gen) return;
-      await this.deps.sleep(PAUSE_MS);
+    const loop = this.endLoop();
+    while (loop === this.loopGen) {
+      const outcome = await this.run();
+      if (loop !== this.loopGen) return;
+      if (outcome === "failed") {
+        this.deps.onLoopStopped();
+        return;
+      }
+      if (outcome !== "done") return;
+      await this.deps.sleep(PAUSE_MS, this.loopAc.signal);
     }
   }
 
-  /** Stops the loop. A batch already on screen is left to finish. */
+  /** Ends the loop. A batch on screen finishes and keeps logging. */
   pause(): void {
-    this.gen++;
-    this.deps.onPlaying(false);
+    this.endLoop();
     this.deps.onStatus("Paused. Play batch runs one batch.");
   }
 
-  /** Stops the loop and runs a single batch. */
+  /** Ends the loop and runs one batch. A batch still on screen is replaced quietly. */
   async playOnce(): Promise<void> {
-    const gen = ++this.gen;
-    await this.run(gen);
+    this.endLoop();
+    await this.run();
   }
 
   dispose(): void {
-    this.gen++;
+    this.endLoop();
+    this.runGen++;
+    this.runAc?.abort();
   }
 
-  private push(gen: number, line: LogLine): void {
-    if (gen !== this.gen) return;
-    this.lines = [...this.lines, line];
-    this.deps.onLog(this.lines);
-  }
-
-  private async run(gen: number): Promise<"done" | "stale" | "failed"> {
+  private async run(): Promise<"done" | "stale" | "failed"> {
+    const gen = ++this.runGen;
+    this.runAc?.abort();
+    const ac = new AbortController();
+    this.runAc = ac;
+    const current = () => gen === this.runGen;
+    const push = (line: LogLine) => {
+      if (!current()) return;
+      this.lines = [...this.lines, line];
+      this.deps.onLog(this.lines);
+    };
     this.position = (this.position % BATCHES_PER_DAY) + 1;
     const { tier, deadEnd, reduced } = this.opts;
     const { now, onStatus, onPlaying } = this.deps;
@@ -99,15 +123,16 @@ export class BatchController {
     const calls: HookName[] = [];
     const note = (name: HookName) => () => {
       calls.push(name);
-      this.push(gen, { ms: Math.round(now() - t0), text: name });
+      push({ ms: Math.round(now() - t0), text: name });
     };
     this.lines = [];
     this.deps.onLog(this.lines);
     onPlaying(true);
     onStatus(batchStatus(this.position, reduced));
     // The timeline runs on animation frames. If none arrive, say so instead of sitting silent.
-    void this.deps.sleep(WATCHDOG_MS).then(() => {
-      if (gen === this.gen && calls.length === 0)
+    // The timer is cleared once the batch settles, so it cannot overwrite a result.
+    void this.deps.sleep(WATCHDOG_MS, ac.signal).then(() => {
+      if (!ac.signal.aborted && current() && calls.length === 0)
         onStatus(
           "No hook calls after 5 seconds. The frame loop may be paused, for example in a background tab.",
         );
@@ -118,27 +143,27 @@ export class BatchController {
         onSignalArrived: note("onSignalArrived"),
         onBackwardDone: note("onBackwardDone"),
       });
-      if (gen !== this.gen) return "stale";
+      if (!current()) return "stale";
       const problem = orderProblem(calls);
       const missing = calls.length < 3 && !problem;
-      const text = problem
-        ? `order problem: ${problem}`
-        : missing
-          ? `only ${calls.length} of 3 hooks fired`
-          : "playBatch resolved, order ok";
-      this.push(gen, { ms: Math.round(now() - t0), text });
-      onPlaying(false);
+      push({
+        ms: Math.round(now() - t0),
+        text: problem
+          ? `order problem: ${problem}`
+          : missing
+            ? `only ${calls.length} of 3 hooks fired`
+            : "playBatch resolved, order ok",
+      });
       return "done";
     } catch (err) {
-      if (gen !== this.gen) return "stale";
+      if (!current()) return "stale";
       const msg = err instanceof Error ? err.message : String(err);
-      this.push(gen, {
-        ms: Math.round(now() - t0),
-        text: `playBatch failed: ${msg}`,
-      });
+      push({ ms: Math.round(now() - t0), text: `playBatch failed: ${msg}` });
       onStatus(`playBatch failed: ${msg}`);
-      onPlaying(false);
       return "failed";
+    } finally {
+      ac.abort(); // settled: stop the watchdog
+      if (current()) onPlaying(false);
     }
   }
 }
