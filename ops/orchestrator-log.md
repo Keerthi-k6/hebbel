@@ -13,3 +13,4 @@ One line per task, added by the session that runs the queue (`playbook/orchestra
 - 2026-11-28 P1-02 reviews pass at 1c7931c, merging. Lockfile not refreshed for game-core's @hebbel/contracts dependency and network export missing from game-core index (both outside allowed files; follow-ups for P1-03).
 - 2026-11-28 P1-02 merged (b3df72167f). Waiting on D-006 (Motion), D-007 (fuzzy digits), D-008 (package index and lockfile). Starting P1-03 and P1-11. 12 commits waiting to push.
 - 2026-11-28 P1-05 reviews pass at f603807; merging. Non-blocking for P1-06: fuzzy limit uses the input length (settle with a test), digit guard (D-007), normaliser O(n^2) on adversarial trailing runs (API caps at 60 first).
+- 2026-11-28 P1-04 reviews pass at e6ff239 (builder edited game-core index.ts out of scope, reverted; see D-008). Merging.
