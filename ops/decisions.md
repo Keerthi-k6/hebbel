@@ -208,10 +208,20 @@ Entry format:
 
 ## D-020 A flaky merge-dev test fails CI under load
 - task: P1-07, P1-21 (any task, while several builders run)
-- status: open
+- status: answered
 - asked: 2026-11-28
 - question: `tools/ci/src/merge-dev.test.ts` (3 of its git-based tests: "merges with --no-ff...", "moves the task file to tasks/done...", "appends to an existing audit entry...") times out at the default 5000 ms when the full suite runs while other agents are working. It passes alone (42 of 42, about 33 s) and passes on a quiet re-run. It blocked `npm run ci` and `task:finish` for P1-07 twice and P1-21 twice; P1-21 passed on the third run. The file is outside every Phase 1 task's allowed files.
 - recommendation: a small chore task (P1-26, `chore` agent, allowed files `app/tools/ci/**`) that sets a per-file `testTimeout` of 30000 ms for the git-based tests, with no change to behaviour. Until then the session retries `task:finish` when the machine is quiet.
-- answer:
-- answered-by:
+- answer: Approved ("do as you approve"), with one change: use the `builder-core` agent (Sonnet), not `chore` (Haiku), because this is tooling code that gates every merge. Task P1-26 is now in `tasks/todo/`. Run it when the machine is quiet, and do not run it alongside another task that edits `app/tools/ci/**`. Until it merges, keep retrying `task:finish` when quiet.
+- answered-by: owner (relayed by the assistant), 2026-11-29
+- applied:
+
+## D-021 Start the web dev server now so the owner can see the frontend
+- task: all (supports D-019)
+- status: answered
+- asked: 2026-11-29
+- question: nothing is serving on port 4321, so the owner cannot see the local build.
+- recommendation: n/a, the owner asked to see the local build.
+- answer: Start it now, without waiting for another task. From the main checkout on `dev` (the merged code, not a task worktree): run `cd app && npm ci` so the installed packages match the current lockfile, then start the dev server in the background with `npm run dev -w @hebbel/web -- --host 0.0.0.0`. Port 4321 is forwarded to the owner's Mac. Check it from inside the container (`curl -s -o /dev/null -w "%{http_code}" http://localhost:4321/dev/renderers` should print 200) and write a log line "dev server up on 4321, gallery at /dev/renderers, page at /". If a page fails to build, write the exact error in the log and a decision entry, and fix nothing outside a task. Keep the server running. After a merge that changes dependencies or the Astro config (for example P1-25), stop it, run `npm ci`, and start it again. The owner and the assistant then look at the interface and the renderers in a real browser: this is the review in D-019, which stays open.
+- answered-by: owner (relayed by the assistant), 2026-11-29
 - applied:
