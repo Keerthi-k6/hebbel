@@ -178,10 +178,30 @@ Entry format:
 
 ## D-017 P1-22: a stub route remains in the production build
 - task: P1-22
-- status: open
+- status: answered
 - asked: 2026-11-28
 - question: P1-22 is built (`npm run ci` passes), but the production build still writes an empty stub page at `dist/dev/renderers/index.html` saying "Not available in this build." All gallery and renderer code is gone from the bundle (a test proves it). Removing the stub route needs `app/web/astro.config.mjs`, which is outside the allowed files. Not met as written: "the page is not in a production build".
 - recommendation: accept the stub for now (no code, no data, deleted before launch) and add "delete the dev gallery route" to the P1-18 exit list. Alternative: allow `app/web/astro.config.mjs` for P1-22 so a dev-only integration injects the route.
+- answer: Accept the stub for now, as recommended: it holds no code and no data, and a test proves the gallery and renderer code are gone from the production bundle. Add "delete the dev gallery route and its stub page" to the queue copy of P1-18 (Phase 1 exit). Do not edit `app/web/astro.config.mjs` for P1-22. P1-22 merges as it is once its reviews pass.
+- answered-by: the assistant, under the owner's standing instruction to keep building until the frontend is approved, 2026-11-29. The owner can reverse this.
+- applied:
+
+## D-018 Standing orders: keep building, no key needed
+- task: all
+- status: answered
+- asked: 2026-11-29
+- question: how long the session keeps building, and what it does without the Groq key.
+- recommendation: n/a, the owner gave the instruction.
+- answer: Keep working through the queue. Do not wait for the Groq key (open Q4 in `docs/architecture/05-questions-for-owner.md`): use the fixture judge and fixture content everywhere, and treat "generate and verify the 14 days" as an owner-run follow-up. Do not wait for the owner on anything the mailbox does not name: only high-risk merges, L0 tasks and `main` are the owner's gates. The only extra hold is the frontend gate in D-019.
+- answered-by: owner (relayed by the assistant), 2026-11-29
+- applied:
+
+## D-019 Frontend sign-off (the owner marks the frontend right)
+- task: P1-14 and everything that depends on it (P1-16, P1-17, P1-18, P1-19, P1-20)
+- status: open
+- asked: 2026-11-29
+- question: the owner reviews how the frontend looks and behaves in a real browser before it is wired into the game: the interface shell (P1-10) and each renderer (canvas, then pixi and three as they land), at 390 wide and 1440 wide, through the dev gallery at `/dev/renderers`. The assistant takes screenshots and a real-browser check on the Mac, and the owner also looks.
+- recommendation: do not start P1-14 until this entry says approved. Keep building every other task in the meantime, including P1-12, P1-13, P1-22, P1-24 and P1-25. Start the web dev server in the container as soon as P1-22 has merged, so the owner and the assistant can open the gallery.
 - answer:
 - answered-by:
 - applied:

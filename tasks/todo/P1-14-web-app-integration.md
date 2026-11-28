@@ -10,6 +10,10 @@ depends_on: [P1-03, P1-04, P1-08, P1-10, P1-11, P1-21, P1-23, P1-25]
 turn_budget: 100
 ---
 
+## Gate
+
+Do not start this task until decision D-019 in `ops/decisions.md` has `status: answered` with an answer that says the frontend is approved. The owner reviews the interface shell and each renderer in a real browser first. Everything else in the queue keeps going in the meantime.
+
 ## Goal
 
 Wire the interface, game core, the API and the renderers into the playable game in `app/web/`.
