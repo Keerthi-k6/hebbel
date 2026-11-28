@@ -2,7 +2,7 @@
 # SESSION_SALT_SEED comes from `wrangler dev --var` (see package.json) or a gitignored .dev.vars,
 # and GROQ_API_KEY (Phase 2) from a Worker secret.
 name = "hebbel-api"
-main = "src/index.ts"
+main = "src/worker.ts"
 compatibility_date = "2026-08-01"
 
 [[d1_databases]]
