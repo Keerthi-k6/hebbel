@@ -85,6 +85,29 @@ Copy this block for each entry.
 - How it was caught: A person compared the review with the recorded CI result.
 - Fix: The reviewer prompt now says to read the recorded result for the head commit and not to re-run CI in a restricted sandbox.
 
+### 2026-11-28: Claude Code would not start in the container
+
+- Date: 2026-11-28
+- What went wrong: The project settings turn Claude Code's own Bash sandbox on and refuse to start without it. That is right on the Mac. On Linux the sandbox needs bubblewrap, socat and namespace rights that Docker does not grant, so Claude Code exited with no output in the container. A managed settings file meant to override it was ignored.
+- How it was caught: A person started Claude Code in the container and it exited. A non-interactive run with the settings warnings filtered out showed the real message.
+- Fix: A `claude` wrapper, first on the container's PATH, starts it with the sandbox off through the `--settings` flag. The container, the firewall, the non-root user, the guard hook and the permission rules are the isolation there.
+- Follow-up: The same run showed that `Write(...)` permission rules are never matched (only `Edit(...)` rules are, and they cover writes), and that `Bash(git push * main:*)` never matches. Both are in `.claude/settings.json`, which the owner changes.
+
+### 2026-11-28: the container had no git identity, and no way to push
+
+- Date: 2026-11-28
+- What went wrong: The first commit inside the container failed with "unable to auto-detect email address". A builder worked around it with a one-off author. Later, the push failed because the container holds no GitHub credential.
+- How it was caught: The hands-off session stopped and reported both, as its prompt required.
+- Fix: The container sets a separate git identity through environment variables, so the repo config shared with the Mac is untouched. The push stays with the owner until a decision is made about a scoped token in the container.
+
+### 2026-11-28: `merge:dev` left a worktree holding `dev`
+
+- Date: 2026-11-28
+- What went wrong: Run from a checkout that was not on `dev`, `merge:dev` did the merge in the task's worktree, removed the task branch and left the worktree on `dev`. A later `git checkout dev` in the main checkout was refused.
+- How it was caught: A person's checkout failed.
+- Fix: Run `merge:dev` from a checkout on `dev`; the second dry run did, and left nothing behind. A person removed the leftover worktree once.
+- Follow-up: Make `merge:dev` refuse to run unless the current branch is `dev`, with a test.
+
 ### 2026-11-28: the guard hook read a sed script as a file path
 
 - Date: 2026-11-28

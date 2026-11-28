@@ -6,7 +6,7 @@ Status: in progress. This file records what was proven live, what is covered by 
 
 | # | What must be proven | State | Evidence |
 |---|---|---|---|
-| 1 | Good run: a small real change goes through the whole cycle with no manual step | To run | Throwaway task `tasks/todo/P0-91-dry-run-good.md`; steps below |
+| 1 | Good run: a small real change goes through the whole cycle with no manual step | Proven inside the container, except the push, which needs a credential the container does not hold | Task P0-92 below. The first attempt (P0-91) found two rule gaps that were fixed |
 | 2 | A failing test blocks CI | Proven | Run 2 below |
 | 3 | A planted fake secret blocks the secret scan | Proven, and a gap was found and fixed | Run 3 below |
 | 4 | An edit outside the repository is blocked by the guard | Proven | Run 4 below |
@@ -102,6 +102,44 @@ Other notes:
 
 - The `chore` agent is Haiku, while the task file says Sonnet. Pick the agent whose model matches the task.
 - The Stop hook looks for the task file under `tasks/doing/` in its own folder, and `task:start` moves it in the queue checkout, not in the worktree. Whether the hook ran the checks was not observed. Check it on the repeat run.
+
+## Good path, hands-off repeat (run 1, task P0-92)
+
+Run in one Claude Code session inside the dev container, on `dev`, by following a written prompt. The builder was `builder-scoring`, a Sonnet agent, matching the task's model.
+
+| Step | Result |
+|---|---|
+| `task:start P0-92` | Passed. Worktree, branch and audit entry created |
+| Builder | Passed. One file, `app/packages/scoring/README.md`, committed on `task/P0-92`. It did not commit the audit entry |
+| `task:finish P0-92` | Passed. The task's Checks ran and a CI pass was recorded for the head commit |
+| Reviewers | Both passed the head commit. Neither re-ran CI, and both used the recorded result |
+| `combine` and `check` | Passed |
+| Commit of the queue state and review on `dev` | Passed, after the container got a git identity |
+| `merge:dev P0-92` | Passed. Merge commit `96c353d`, one file changed, the merge result appended to the audit entry. No worktree was left behind |
+| Push of `dev` | Not possible from the container: no GitHub credential, by design. The owner's Mac session pushed it |
+| `npm run metrics` | Passed. The generated file lists both dry runs. See the notes below the table |
+
+What needed a person:
+
+- The container had no git identity, so the first commit failed. The builder worked around it with a one-off author, and the session stopped and asked, as instructed. Fixed: the container now sets a separate "Hebbel agent" identity through environment variables.
+- The push, as above. This is a design choice. Giving the container a credential means a token inside it, and ADR-015 says to keep that minimal. Until the owner decides, the owner's session pushes `dev`.
+
+Metrics (`npm run metrics`, generated from three audit entries: P0-02, P0-91 and P0-92):
+
+| Task | Status | Minutes | Interventions | Retries |
+|---|---|---|---|---|
+| P0-91 | review | 4 | 0 | 0 |
+| P0-92 | review | 1 | 0 | 0 |
+
+The average is 2.5 minutes over the two runs with a measured time. The file reflects the runs, with these gaps, which are follow-ups and not blockers for the exit:
+
+- **Finished tasks stay in review.** `merge:dev` merges and appends the merge result, but it does not move the task from `tasks/review/` to `tasks/done/` or set the audit status to done. So the file shows "Tasks done: 0" for two merged tasks.
+- **No agent or tokens.** Builders no longer write the audit entry (see the failure log), so `agent` stays "unassigned" and tokens stay empty. Fix: let `task:start` or `task:finish` record the agent and model, for example from arguments or from the commit author.
+- **Things outside the tools are not counted.** The missing git identity and the missing push credential were real interventions, but the tools did not see them, so the file shows zero.
+
+Tool-level counts from the audit entry: zero retries and zero interventions. The two items above are not counted there because they happened around the tools.
+
+What the first attempt found, now fixed: see the failure log for the audit-entry conflict and the reviewer that judged CI from the wrong evidence. Running `merge:dev` from a checkout that is not on `dev` left a stale worktree holding `dev`. Running it from a checkout on `dev` did not.
 
 ## Findings from the dry runs
 
