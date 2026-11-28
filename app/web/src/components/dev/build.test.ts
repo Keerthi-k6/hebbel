@@ -14,7 +14,8 @@ const webRoot = resolve(
   fileURLToPath(new URL(".", import.meta.url)),
   "../../..",
 );
-const cacheDir = resolve(webRoot, "../.cache");
+// Inside web/ so the prerender entry resolves web/node_modules (Astro 7 needs devalue there).
+const cacheDir = resolve(webRoot, ".cache");
 mkdirSync(cacheDir, { recursive: true });
 const out = mkdtempSync(join(cacheDir, "gallery-build-"));
 
