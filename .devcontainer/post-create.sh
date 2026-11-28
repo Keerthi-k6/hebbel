@@ -5,6 +5,9 @@ cd /workspace/app
 
 npm ci
 
+# Claude Code cannot start in the container with the project's sandbox setting; see the script.
+bash /workspace/.devcontainer/install-claude-wrapper.sh
+
 # Playwright is not a project dependency yet (task P1-16 adds it). Until then there is
 # nothing to install here. When P1-16 lands, install the browsers' system libraries in the
 # Dockerfile as root (no runtime sudo), and run `npx playwright install chromium` here;

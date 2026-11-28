@@ -10,7 +10,7 @@ Builds, tests, audits and hands-off agent runs happen inside a Docker dev contai
 | `Dockerfile` | Node 22 (Debian bookworm), Git, GitHub CLI, firewall tools, Python for audit tools |
 | `hebbel-firewall.sh` | Egress firewall, started on every container start |
 | `post-create.sh` | `npm ci`, pinned Semgrep (first create only; Playwright arrives with P1-16). OWASP ZAP and Java are installed in the `Dockerfile` |
-| Managed settings in the image | `/etc/claude-code/managed-settings.json` switches Claude Code's own sandbox off inside the container only. The project settings turn it on for the Mac, and on Linux it needs tools and namespace rights that Docker does not grant. In the container the isolation is the container, the firewall, the non-root user, the guard hook and the permission rules |
+| `install-claude-wrapper.sh` | Puts a `claude` wrapper first on the container's PATH that starts Claude Code with its own sandbox off. The project settings turn it on for the Mac, and on Linux it needs tools and namespace rights that Docker does not grant. A managed settings file did not override it; the `--settings` flag does. In the container the isolation is the container, the firewall, the non-root user, the guard hook and the permission rules |
 | `isolation-snapshot.sh` | Run on the Mac to prove nothing leaked (see below) |
 
 ## Start it

@@ -42,16 +42,6 @@ RUN chmod 755 /usr/local/bin/hebbel-firewall.sh /usr/local/bin/hebbel-fix-perms.
       > /etc/sudoers.d/node-firewall \
     && chmod 0440 /etc/sudoers.d/node-firewall
 
-# Claude Code's own Bash sandbox is on in the project settings, for sessions on the Mac, and
-# it refuses to start without its Linux tools (bubblewrap needs namespace rights that Docker
-# does not grant by default). Inside this container the isolation is the container itself,
-# the default-deny egress firewall, the non-root user, the guard hook and the permission
-# rules (ADR-015). A managed settings file, which outranks project settings and exists only
-# in the image, switches the inner sandbox off here and leaves the Mac untouched.
-RUN mkdir -p /etc/claude-code \
-    && printf '%s\n' '{' '  "sandbox": { "enabled": false }' '}' > /etc/claude-code/managed-settings.json \
-    && chmod 644 /etc/claude-code/managed-settings.json
-
 ENV npm_config_cache=/home/node/.cache/npm \
     PLAYWRIGHT_BROWSERS_PATH=/home/node/.cache/ms-playwright \
     WRANGLER_LOG_PATH=/home/node/.cache/wrangler/logs \
