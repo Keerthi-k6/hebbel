@@ -1,5 +1,5 @@
 ---
-id: P1-00b
+id: P1-21
 title: Package index exports and lockfile refresh
 phase: 1
 workstream: core

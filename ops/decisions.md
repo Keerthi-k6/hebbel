@@ -121,7 +121,7 @@ Entry format:
 - status: open
 - asked: 2026-11-28
 - question: (1) P1-03 defaults `sound` to true, but `docs/09-theme-and-visuals.md` (lines 96 and 123) says sound is off by default. (2) After the third `no_signal` the player can only wait for the timer, which stores a timeout, trains as a hallucination and scores 0. If the cause was `judge_unavailable` or `budget_exhausted`, that is the unfair zero CLAUDE.md rules out. (3) Stored state with a newer version is backed up to the single `hebbel.state.corrupt` slot and then replaced, so a web app rollback loses the player's data after the next corrupt load.
-- recommendation: (1) default `sound` to false, fixed in the P1-00b chore or P1-14. (2) when the server marks a no_signal as `judge_unavailable` or `budget_exhausted`, let the player skip the prompt with no penalty (no training, no streak loss); decide in P1-08 and P1-14. (3) keep one backup slot per stored version, so a rollback can still read the newer data.
+- recommendation: (1) default `sound` to false, fixed in the P1-21 chore or P1-14. (2) when the server marks a no_signal as `judge_unavailable` or `budget_exhausted`, let the player skip the prompt with no penalty (no training, no streak loss); decide in P1-08 and P1-14. (3) keep one backup slot per stored version, so a rollback can still read the newer data.
 - answer:
 - answered-by:
 - applied:
