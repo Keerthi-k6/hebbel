@@ -389,6 +389,44 @@ describe("cache hardening (D-012)", () => {
       provenance: { scoredBy: "cache" },
     });
   });
+  it("a stored fine match whose answer was later lifted to frontier is a miss", async () => {
+    const stored = ans("zig", "Zig", "fine");
+    const cache = new Map([
+      ["p1|rust", cachedEntry({ tier: "fine", matched: stored })],
+    ]);
+    const deps = makeDeps({
+      cache,
+      script: { rust: judgeOut({ matchedDisplay: "Zig", tier: "slop" }) },
+    });
+    const o = await run("rust", deps); // prompt lists Zig as frontier
+    expect(o).toMatchObject({ provenance: { scoredBy: "judge" } });
+    expect(deps.provider.calls).toHaveLength(1);
+  });
+  it("a tier raised after caching is never served above the stored tier", async () => {
+    const stored = ans("pytorch", "PyTorch", "slop");
+    const cache = new Map([
+      ["p1|rust", cachedEntry({ tier: "slop", matched: stored })],
+    ]); // current list has PyTorch at fine
+    expect(await run("rust", makeDeps({ cache }))).toMatchObject({
+      tier: "slop",
+      provenance: { scoredBy: "cache" },
+    });
+  });
+  it("a tier lowered after caching is served at the lower current tier", async () => {
+    const stored = ans("zig", "Zig", "frontier");
+    const p = testPrompt([ans("zig", "Zig", "slop")]);
+    const cache = new Map([
+      ["p1|rust", cachedEntry({ tier: "frontier", matched: stored })],
+    ]);
+    const o = await scoreAnswer(
+      { prompt: p, rawAnswer: "rust" },
+      makeDeps({ cache }),
+    );
+    expect(o).toMatchObject({
+      tier: "slop",
+      provenance: { scoredBy: "cache" },
+    });
+  });
   it("a hit for another prompt (id not in this prompt) never counts", async () => {
     const other = ans("other-prompt-answer", "Odin", "frontier");
     const cache = new Map([

@@ -30,6 +30,13 @@ const noSignal = (
  * ADR-006 order: normalise, exact or alias, fuzzy, cache, bank, budget, judge chain, policy.
  * Never throws for bad input or a failing dependency; it returns `no_signal` instead.
  * The third argument holds match-policy options that are not in the frozen PolicyConfig.
+ *
+ * Cache contract (for P1-08, D-012): only `scoreAnswer` and the weekly review write the
+ * cache. No request path reaches `cache.put` with caller data. An entry stored above
+ * `unlistedMaxTier` counts as review-confirmed, because `scoreAnswer` never writes one.
+ * Hit rule for a matched entry: the id must still be listed; the served tier is the lower of
+ * the stored and current tiers (a raised tier never lifts a cached score); and an entry
+ * stored at or under the cap whose answer now sits above it is a miss, so the judge decides.
  */
 export const scoreAnswer: ScoreAnswer = (input, deps) =>
   scoreAnswerWith(input, deps, DEFAULT_SCORE_OPTIONS);
@@ -77,7 +84,8 @@ export async function scoreAnswerWith(
   }
 
   // 4. score cache. A failing or malformed entry is a miss. A hit is re-checked
-  // against the current answer list (D-012), so a stale or forged entry never raises a score.
+  // against the current answer list (D-012), so a stale entry does not raise a score. An
+  // entry stored above the cap is trusted as review-written; the cache write path is the guard.
   try {
     const raw = await deps.cache.get(prompt.id, norm);
     if (raw) {
@@ -87,12 +95,18 @@ export async function scoreAnswerWith(
         const provenance = { ...o.provenance, scoredBy: "cache" as const };
         if (o.matched) {
           // The matched id must still be in this prompt. Use the current answer and its
-          // current tier, never the stored copy.
+          // current object; the tier is the lower of the stored and current tiers.
           const current = prompt.answers.find((a) => a.id === o.matched?.id);
-          if (current) {
+          // An entry stored at or under the cap must not serve a tier above it, for example
+          // after curation lifted the answer. That hit is a miss and the judge decides.
+          const cap = TIERS[deps.policy.unlistedMaxTier].index;
+          const liftedAboveCap =
+            TIERS[current?.tier ?? "hall"].index > cap &&
+            TIERS[o.tier].index <= cap;
+          if (current && !liftedAboveCap) {
             return {
               status: "scored",
-              tier: current.tier,
+              tier: capTier(current.tier, o.tier), // never above the stored tier
               matched: current,
               normalised: norm,
               provenance,
