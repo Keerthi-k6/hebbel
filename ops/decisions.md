@@ -68,30 +68,30 @@ Entry format:
 
 ## D-006 Motion dependency for P1-10
 - task: P1-10
-- status: open
+- status: answered
 - asked: 2026-11-28
 - question: P1-10 says card, tag and counter animations use Motion, but `motion` is not installed. Adding it means editing `app/web/package.json` and `app/package-lock.json`, which are outside P1-10's allowed files. The builder used CSS keyframes meanwhile (they respect `prefers-reduced-motion`). Should the task add Motion?
 - recommendation: allow `app/web/package.json` and `app/package-lock.json` (the `motion` entry only) for P1-10, pinned to an exact version as ADR-011 requires, and let the builder swap the keyframes for Motion. Alternative: accept the CSS keyframes now, drop the Motion criterion from P1-10, and add Motion in P1-14 or P1-17.
-- answer:
-- answered-by:
+- answer: Approved as recommended. Add `app/web/package.json` and `app/package-lock.json` to the "Allowed files" of the queue copy of P1-10, for the `motion` dependency only. Pin it to an exact version (ADR-011). Let the builder replace the CSS keyframes with Motion for the card, tag and counter animations, keeping the reduced-motion behaviour and its test. Record the change in the log as an accepted intervention.
+- answered-by: owner (relayed by the assistant), 2026-11-28
 - applied:
 
 ## D-007 Should digit differences block a fuzzy match?
 - task: P1-05
-- status: open
+- status: answered
 - asked: 2026-11-28
 - question: P1-05's fuzzy matcher has no digit guard, so `gpt-5` fuzzy-matches a lone `gpt-4` answer at distance 1. That would credit a wrong version number. ADR-006 does not say. This is a policy choice, not a P1-05 blocker; P1-05 can merge as is and the guard can be added in P1-06.
 - recommendation: block a fuzzy match when the two forms differ in their digits (exact and alias matches are unaffected). Add it in P1-06 (judge chain and policy), which owns match policy.
-- answer:
-- answered-by:
+- answer: Approved as recommended. A fuzzy match is refused when the two forms differ in their digits, so `gpt-5` never matches `gpt-4` by distance. Exact and alias matches are unaffected. P1-05 merges as it is. Add the guard in P1-06, which owns match policy, with tests for a differing digit, an added digit and a missing digit, plus a test that an alias still matches. Write the rule in ADR-006 as a note if P1-06's allowed files cover it, otherwise mention it in the P1-06 review for the planner.
+- answered-by: owner (relayed by the assistant), 2026-11-28
 - applied:
 
 ## D-008 Package index exports and lockfile refresh
 - task: P1-02, P1-03, P1-04, P1-05
-- status: open
+- status: answered
 - asked: 2026-11-28
 - question: `app/packages/game-core/src/index.ts` and `app/packages/scoring/src/index.ts` are outside the allowed files of every task that adds a module (P1-02 network, P1-03 round and state, P1-04 share, P1-05 normalise and match). Nothing else can import `@hebbel/game-core` or `@hebbel/scoring` until they re-export. P1-02 also added a dependency on `@hebbel/contracts` without refreshing `app/package-lock.json`.
 - recommendation: add one chore task (P1-00b) that writes both index files and refreshes the lockfile, and run it after P1-03 to P1-05 merge. Alternative: add `src/index.ts` to the allowed files of P1-03 and P1-05.
-- answer:
-- answered-by:
+- answer: Approved as recommended. Create one chore task, P1-00b, with the `builder-core` agent: it writes `app/packages/game-core/src/index.ts` and `app/packages/scoring/src/index.ts` so each re-exports every public module, refreshes `app/package-lock.json` for the `@hebbel/contracts` dependency, and adds a test that imports the public names from each package. Its allowed files are those two index files, the two packages' `package.json` files, and `app/package-lock.json`. Run it after P1-03 and P1-05 have merged, and before any task that imports `@hebbel/game-core` or `@hebbel/scoring`, which includes P1-14. Tasks that add a module afterwards, such as P1-06, list their package `src/index.ts` in their own allowed files.
+- answered-by: owner (relayed by the assistant), 2026-11-28
 - applied:
