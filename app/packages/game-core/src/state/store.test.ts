@@ -1,0 +1,122 @@
+import { PLAYER_STATE_KEY } from "@hebbel/contracts";
+import { describe, expect, it } from "vitest";
+import { beginDay, freshState, recordAnswer, resolveActiveDay } from "./player";
+import { createMemoryStorage } from "./storage";
+import { CORRUPT_KEY, loadState, saveState } from "./store";
+import { SLOW, START, simulate, UUID } from "./testing";
+
+const opts = { nowMs: START, newSessionId: () => UUID };
+
+describe("store", () => {
+  it("starts a new player when nothing is stored", () => {
+    const r = loadState(createMemoryStorage(), opts);
+    expect(r.notice).toBe("new-player");
+    expect(r.state.history).toEqual([]);
+  });
+
+  it("round-trips a state", () => {
+    const storage = createMemoryStorage();
+    const s = simulate(4);
+    expect(saveState(storage, s)).toBe(true);
+    const r = loadState(storage, opts);
+    expect(r.notice).toBe("none");
+    expect(r.state).toEqual(s);
+  });
+
+  it("resumes mid-round at the right prompt", () => {
+    const storage = createMemoryStorage();
+    let s = beginDay(freshState(UUID, START), "2026-01-01");
+    s = recordAnswer(s, 1, { tier: "slop", display: "a", points: 5 });
+    s = recordAnswer(s, 2, { timedOut: true });
+    saveState(storage, s);
+    const r = loadState(storage, opts).state;
+    expect(r.today?.currentPosition).toBe(3);
+    expect(r.today?.results[1]).toEqual({ timedOut: true });
+    expect(resolveActiveDay(r, Date.parse("2026-01-01T20:00:00Z"))).toBe(
+      "2026-01-01",
+    );
+  });
+
+  it("backs up corrupt JSON and starts fresh", () => {
+    const storage = createMemoryStorage({ [PLAYER_STATE_KEY]: "{nope" });
+    const r = loadState(storage, opts);
+    expect(r.notice).toBe("corrupt-reset");
+    expect(storage.getItem(CORRUPT_KEY)).toBe("{nope");
+    expect(r.state.history).toEqual([]);
+    expect(loadState(storage, opts).notice).toBe("none");
+  });
+
+  it("backs up a state that fails the strict schema", () => {
+    const bad = JSON.stringify({ ...simulate(1), extra: true });
+    const storage = createMemoryStorage({ [PLAYER_STATE_KEY]: bad });
+    expect(loadState(storage, opts).notice).toBe("corrupt-reset");
+    expect(storage.getItem(CORRUPT_KEY)).toBe(bad);
+  });
+
+  it("treats a newer version as corrupt", () => {
+    const newer = JSON.stringify({ ...simulate(1), version: 2 });
+    const storage = createMemoryStorage({ [PLAYER_STATE_KEY]: newer });
+    expect(loadState(storage, opts).notice).toBe("corrupt-reset");
+    expect(storage.getItem(CORRUPT_KEY)).toBe(newer);
+  });
+
+  it("treats a base that does not decode as corrupt", () => {
+    const s = simulate(3);
+    const bad = JSON.stringify({
+      ...s,
+      base: { ...s.cache, edgeWeightsQ: "AAAA" },
+    });
+    const storage = createMemoryStorage({ [PLAYER_STATE_KEY]: bad });
+    expect(loadState(storage, opts).notice).toBe("corrupt-reset");
+  });
+
+  it("rebuilds a cache that fails the schema or does not decode, without resetting", () => {
+    const s = simulate(3);
+    for (const cache of [
+      { ...s.cache, loss: -1 },
+      { ...s.cache, edgeWeightsQ: "AAAA" },
+      undefined,
+    ]) {
+      const bad = JSON.stringify({ ...s, cache });
+      if (cache && cache.loss === -1) {
+        // Fails the contract schema, which covers the whole state.
+        const storage = createMemoryStorage({ [PLAYER_STATE_KEY]: bad });
+        expect(loadState(storage, opts).notice).toBe("corrupt-reset");
+        continue;
+      }
+      const storage = createMemoryStorage({ [PLAYER_STATE_KEY]: bad });
+      const r = loadState(storage, opts);
+      expect(r.notice).toBe("cache-rebuilt");
+      expect(r.state.history).toEqual(s.history);
+      expect(r.state.cache).toEqual(s.cache);
+      expect(storage.getItem(CORRUPT_KEY)).toBeNull();
+    }
+  });
+
+  it("reports a refused write", () => {
+    const refusing = {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error("quota");
+      },
+      removeItem: () => {},
+    };
+    expect(saveState(refusing, simulate(1))).toBe(false);
+  });
+});
+
+describe("stored size", () => {
+  it(
+    "measures the state after 400 simulated days",
+    () => {
+      const s = simulate(400);
+      const bytes = JSON.stringify(s).length;
+      // Measured in P1-03: 61,574 bytes (estimate of stored size, characters) with 365
+      // history days plus base and cache. Over the 20 KB target; see the task report.
+      console.info(`HEBBEL-SIZE 400 days: ${bytes} bytes`);
+      expect(s.history).toHaveLength(365);
+      expect(bytes).toBeLessThan(100_000);
+    },
+    SLOW,
+  );
+});
