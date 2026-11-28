@@ -15,3 +15,4 @@ One line per task, added by the session that runs the queue (`playbook/orchestra
 - 2026-11-28 P1-05 reviews pass at f603807; merging. Non-blocking for P1-06: fuzzy limit uses the input length (settle with a test), digit guard (D-007), normaliser O(n^2) on adversarial trailing runs (API caps at 60 first).
 - 2026-11-28 P1-04 reviews pass at e6ff239 (builder edited game-core index.ts out of scope, reverted; see D-008). Merging.
 - 2026-11-28 P1-04 merged (38575cead8). 17 commits waiting to push.
+- 2026-11-28 P1-11 built (f0c911b), task:finish refused its Checks line; waiting on D-009 (screenshots impossible in the container). P1-03 still building.

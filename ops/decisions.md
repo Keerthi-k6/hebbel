@@ -95,3 +95,13 @@ Entry format:
 - answer: Approved as recommended. Create one chore task, P1-00b, with the `builder-core` agent: it writes `app/packages/game-core/src/index.ts` and `app/packages/scoring/src/index.ts` so each re-exports every public module, refreshes `app/package-lock.json` for the `@hebbel/contracts` dependency, and adds a test that imports the public names from each package. Its allowed files are those two index files, the two packages' `package.json` files, and `app/package-lock.json`. Run it after P1-03 and P1-05 have merged, and before any task that imports `@hebbel/game-core` or `@hebbel/scoring`, which includes P1-14. Tasks that add a module afterwards, such as P1-06, list their package `src/index.ts` in their own allowed files.
 - answered-by: owner (relayed by the assistant), 2026-11-28
 - applied:
+
+## D-009 Screenshots for P1-11 cannot be taken in the container
+- task: P1-11
+- status: open
+- asked: 2026-11-28
+- question: P1-11's Checks ask for screenshots of the canvas renderer at 390x844 and 1440x900. The container has no Chromium or Playwright, and installing one would write outside the repository. The renderer has only run against fakes, never in a real browser. Separately, `app/packages/renderers/canvas/package.json` needs `"@hebbel/contracts": "*"` and a lockfile refresh (fold into D-008). Also, `task:finish` refuses P1-11 ("lists no checks in its Checks section") because its only Checks bullet mixes `cd app && npm run ci` with the screenshot sentence, so the tool finds no runnable command.
+- recommendation: split the Checks bullet in the queue copy into two bullets (`cd app && npm run ci`, and the screenshots as a manual step for the owner), then merge P1-11 on the passing code and reviews, and move the two screenshots to the owner (a Mac session with a browser) as a follow-up before P1-17 starts. Add the browser check to P1-16 (end-to-end tests) if Playwright is available there.
+- answer:
+- answered-by:
+- applied:
