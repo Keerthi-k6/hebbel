@@ -245,3 +245,13 @@ Entry format:
 - answer: Done, as recommended. The assistant applied the split to the queue copies of P1-12 and P1-13: the first bullet is `cd app && npm run ci`, and the second is the manual screenshot step for the owner's Mac session. Run `task:finish P1-12`, the reviews and `merge:dev` now. The screenshots are taken in the browser review (D-019).
 - answered-by: the assistant, under the precedent of D-009 (owner-approved) and the owner's standing instruction to keep building. The owner can reverse this
 - applied:
+
+## D-023 Start the dev server now; harden it before any key file exists
+- task: all (the P1-22 security note, supports D-019 and D-021b)
+- status: answered
+- asked: 2026-11-29
+- question: the P1-22 security review warned that the dev server run with `--host 0.0.0.0` could serve files under `app/` to a program on the forwarded port, because Vite's default deny list covers `.env` but not `.dev.vars`. The session therefore did not start it.
+- recommendation: start it now, since no `.dev.vars` or other secret file exists and the port is published on 127.0.0.1 only; queue a hardening task that must merge before the owner creates any key file.
+- answer: Start the dev server now as D-021b says, from the main checkout on `dev`, after `npm ci`. Do not create, ask for or read any `.dev.vars` while it runs. A new task P1-27 (`builder-ui`, low risk, now in `tasks/todo/`) adds `**/.dev.vars` and the other secret patterns to `vite.server.fs.deny` in `app/web/astro.config.mjs`, with a test. Run it soon. Until it has merged, the owner will not create `app/api/.dev.vars`. Stop the server when the owner and the assistant say the frontend review is finished. Also, your last summary is out of date: P1-07 and P1-24 are merged into dev (do not wait for them), and D-020, D-021, D-021b and D-022 are answered. Re-read `ops/decisions.md`, the log, `tasks/` and `git log`, then continue the queue: P1-12 first (`task:finish`, reviews, `merge:dev`), then P1-08, P1-09, P1-13, P1-26 and P1-27. Remove the worktrees and branches of tasks that are in `tasks/done/`.
+- answered-by: the assistant, under the owner's standing instruction to keep building and to check what is holding the session up, 2026-11-29. The owner can reverse this
+- applied:
