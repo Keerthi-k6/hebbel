@@ -63,3 +63,18 @@ Copy this block for each entry.
 - How it was caught: A builder agent reported it, then a status check after the merge.
 - Fix: The files are ignored and untracked.
 - Follow-up: Check `git ls-files` for generated files after merging branches that were cut from an older base.
+
+### 2026-11-28: the secret scan skipped new files that were not added yet
+
+- Date: 2026-11-28
+- What went wrong: The scan read only tracked and staged files. A planted fake token in a brand-new, unstaged file passed `npm run ci`, so a builder would get no warning until after `git add`.
+- How it was caught: The Phase 0 dry run planted a fake token on purpose.
+- Fix: The scan now also reads untracked files that are not ignored, with a unit test. The merge gate was never exposed, because it runs on committed files.
+
+### 2026-11-28: the guard hook read a sed script as a file path
+
+- Date: 2026-11-28
+- What went wrong: `sed -i -e '/pattern/d' file` was blocked as an edit outside the repository, because the script text after `-e` was read as a target path. It is a false positive that stops legitimate edits and may push agents toward worse workarounds.
+- How it was caught: A person's session hit it while resolving a merge conflict.
+- Fix: Not fixed. The hook is write-protected in agent sessions, so the owner changes it. The work was done with a different tool.
+- Follow-up: Teach `.claude/hooks/guard.mjs` to skip the script argument of `sed -e`, `sed -f` and the first non-option argument of `sed`, and add a test to `app/tools/ci/hooks.test.mjs`.
