@@ -225,3 +225,13 @@ Entry format:
 - answer: Start it now, without waiting for another task. From the main checkout on `dev` (the merged code, not a task worktree): run `cd app && npm ci` so the installed packages match the current lockfile, then start the dev server in the background with `npm run dev -w @hebbel/web -- --host 0.0.0.0`. Port 4321 is forwarded to the owner's Mac. Check it from inside the container (`curl -s -o /dev/null -w "%{http_code}" http://localhost:4321/dev/renderers` should print 200) and write a log line "dev server up on 4321, gallery at /dev/renderers, page at /". If a page fails to build, write the exact error in the log and a decision entry, and fix nothing outside a task. Keep the server running. After a merge that changes dependencies or the Astro config (for example P1-25), stop it, run `npm ci`, and start it again. The owner and the assistant then look at the interface and the renderers in a real browser: this is the review in D-019, which stays open.
 - answered-by: owner (relayed by the assistant), 2026-11-29
 - applied:
+
+## D-021 Open questions from the P1-06 and P1-24 reviews (planner and owner)
+- task: P1-24 (and P1-08)
+- status: open
+- asked: 2026-11-28
+- question: Four points the reviews flagged that need a decision, not code in P1-24: (1) a judge `hall` verdict is still cached, so one wrong verdict becomes a lasting zero for that string (D-012 only covered above-cap matches). (2) The frozen `CachedScore` has no "confirmed" marker, so a review-written entry cannot be told from a forged one; the rule today is "an entry above the cap counts as review-confirmed". If the cap is lowered later, a judge-written entry from under the old cap would then count as confirmed. (3) Bank hits are served at the stored bank tier without the lower-tier rule. (4) ADR-006 needs a note for the D-007 digit guard and the cache rules (outside every builder's allowed files).
+- recommendation: (1) score a judge `hall` this time only and do not cache it, in P1-08. (2) when the cap changes, flush judge-written cache entries as an ops step in P1-08 and the weekly review; do not change the frozen contract now, and put a "confirmed" marker on the Phase 2 contract list. (3) apply the lower-tier rule to the bank in P1-08. (4) the planner adds the ADR-006 note.
+- answer:
+- answered-by:
+- applied:
