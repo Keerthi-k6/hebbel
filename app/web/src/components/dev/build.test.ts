@@ -29,8 +29,12 @@ afterAll(() => rmSync(out, { recursive: true, force: true }));
 describe("production build", () => {
   it("ships no gallery or renderer code", async () => {
     // Vitest sets NODE_ENV=test, which would make import.meta.env.DEV true.
+    // Astro telemetry writes an id to ~/.config/astro and posts to Astro's host.
+    // Turn it off: nothing may touch files or hosts outside the repo (ADR-001, ADR-015).
     const before = process.env.NODE_ENV;
+    const telemetryBefore = process.env.ASTRO_TELEMETRY_DISABLED;
     process.env.NODE_ENV = "production";
+    process.env.ASTRO_TELEMETRY_DISABLED = "1";
     try {
       await build({
         root: webRoot,
@@ -40,6 +44,9 @@ describe("production build", () => {
       });
     } finally {
       process.env.NODE_ENV = before;
+      if (telemetryBefore === undefined)
+        delete process.env.ASTRO_TELEMETRY_DISABLED;
+      else process.env.ASTRO_TELEMETRY_DISABLED = telemetryBefore;
     }
     const markers = [
       "RendererGallery",
