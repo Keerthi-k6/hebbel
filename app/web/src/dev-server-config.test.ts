@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 const REQUIRED = [
   "**/.dev.vars",
@@ -13,6 +13,9 @@ const VITE_DEFAULTS = [".env", ".env.*", "*.{crt,pem}", "**/.git/**"];
 // Variable path keeps tsc from asking for types for the .mjs file.
 const configPath = "../astro.config.mjs";
 
+// Loading the Astro config pulls in Astro and Tailwind, which is slow under load.
+const LOAD_TIMEOUT_MS = 30000;
+
 async function loadDeny(): Promise<string[]> {
   const mod: unknown = await import(/* @vite-ignore */ configPath);
   const config = (
@@ -26,17 +29,21 @@ function missing(deny: string[]): string[] {
 }
 
 describe("dev server fs.deny", () => {
+  let deny: string[] = [];
+
+  beforeAll(async () => {
+    deny = await loadDeny();
+  }, LOAD_TIMEOUT_MS);
+
   it("lists every secret pattern", async () => {
-    expect(missing(await loadDeny())).toEqual([]);
+    expect(missing(deny)).toEqual([]);
   });
 
   it("keeps Vite's own defaults", async () => {
-    const deny = await loadDeny();
     for (const p of VITE_DEFAULTS) expect(deny).toContain(p);
   });
 
   it("fails when a pattern is removed", async () => {
-    const deny = await loadDeny();
     for (const p of REQUIRED) {
       expect(missing(deny.filter((d) => d !== p))).toEqual([p]);
     }
