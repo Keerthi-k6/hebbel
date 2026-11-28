@@ -36,6 +36,8 @@ Build the Cloudflare Worker in `app/api/` with every v1 endpoint, running locall
 - Integration tests on the local Worker runtime for every endpoint and error code.
 - Wrangler state and logs stay inside `app/`; anything that still writes outside the repository is listed in the audit entry.
 
+- The server marks a `no_signal` caused by `judge_unavailable` or `budget_exhausted` so the client can tell it apart from an unrecognised answer (D-011). If the frozen API contract has no field for the reason, do not change it: write `ops/reviews/contract-change-<n>.md`.
+
 ## Checks
 
 - `cd app && npm run ci`, `npm run dev` starts the API locally.

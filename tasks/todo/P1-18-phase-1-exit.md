@@ -30,6 +30,8 @@ Check Phase 1 against its exit criteria, update the docs, and hand the owner a d
 - A list of decisions needed for Phase 2 (domain, Cloudflare account, re-rooting the repository if not done, access protection).
 - Playbook metrics updated, failure log reviewed.
 
+- Decide whether to write a contract-change proposal for a compact history encoding (a 7-character tier string plus a timeout bitmask, estimated 15 to 20 KB) and schedule it before launch (D-010; the 20 KB figure is an estimate).
+
 ## Checks
 
 - The owner signs off in `ops/phase-1-exit.md`.

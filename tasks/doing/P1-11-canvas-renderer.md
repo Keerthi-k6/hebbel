@@ -35,7 +35,8 @@ Port the v7 scene to `app/packages/renderers/canvas/` behind the `SceneRenderer`
 
 ## Checks
 
-- `cd app && npm run ci`, a screenshot at 390 by 844 and at 1440 by 900 attached to the review.
+- `cd app && npm run ci`
+- Manual step for the owner's Mac session (not run by the queue): a screenshot at 390 by 844 and at 1440 by 900 attached to the review, and a real-browser check (D-009).
 
 ## Out of scope
 

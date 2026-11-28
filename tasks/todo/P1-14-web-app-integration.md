@@ -33,6 +33,8 @@ Wire the interface, game core, the API and the renderers into the playable game 
 - Reload mid-round resumes correctly.
 - `npm run dev` gives a full playable round locally against the local API and the fixture judge (or Groq when a key is set).
 
+- When a `no_signal` is marked `judge_unavailable` or `budget_exhausted`, the player can skip that prompt with no training and no streak loss (D-011).
+
 ## Checks
 
 - `cd app && npm run ci`, a manual full round at both sizes recorded in the audit entry.
