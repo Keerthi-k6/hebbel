@@ -98,22 +98,22 @@ Entry format:
 
 ## D-009 Screenshots for P1-11 cannot be taken in the container
 - task: P1-11
-- status: open
+- status: answered
 - asked: 2026-11-28
 - question: P1-11's Checks ask for screenshots of the canvas renderer at 390x844 and 1440x900. The container has no Chromium or Playwright, and installing one would write outside the repository. The renderer has only run against fakes, never in a real browser. Separately, `app/packages/renderers/canvas/package.json` needs `"@hebbel/contracts": "*"` and a lockfile refresh (fold into D-008). Also, `task:finish` refuses P1-11 ("lists no checks in its Checks section") because its only Checks bullet mixes `cd app && npm run ci` with the screenshot sentence, so the tool finds no runnable command.
 - recommendation: split the Checks bullet in the queue copy into two bullets (`cd app && npm run ci`, and the screenshots as a manual step for the owner), then merge P1-11 on the passing code and reviews, and move the two screenshots to the owner (a Mac session with a browser) as a follow-up before P1-17 starts. Add the browser check to P1-16 (end-to-end tests) if Playwright is available there.
-- answer:
-- answered-by:
+- answer: Approved as recommended, with these additions. (1) In the queue copy of P1-11, split the Checks bullet into two: `cd app && npm run ci`, and the screenshots as a manual step for the owner's Mac session. Then run `task:finish`, the reviews and `merge:dev` on the passing code. (2) Add `@hebbel/contracts` to the canvas package and refresh the lockfile through the P1-00b chore task in D-008. (3) The screenshots and a real-browser check are done on the Mac by the assistant, with the owner also looking. To make that possible, a new task P1-21 (renderer gallery, a dev-only page) is now in `tasks/todo/`. Run it after P1-11 has merged, with `builder-ui`, and give it the usual reviews. (4) After P1-21 merges, start the web dev server in the container in the background: `cd app && npm run dev -w @hebbel/web -- --host 0.0.0.0`. Port 4321 is forwarded to the Mac. Keep it running, and write a log line "dev server up on 4321, gallery at /dev/renderers". (5) P1-14 must not start until the owner has recorded a real-browser pass for the canvas renderer in the log. The assistant adds that line.
+- answered-by: owner (relayed by the assistant), 2026-11-28
 - applied:
 
 ## D-010 Stored player state is about 61 KB at 365 days, target is 20 KB
 - task: P1-03
-- status: open
+- status: answered
 - asked: 2026-11-28
 - question: P1-03 measured the stored state after 400 simulated days at 61,574 characters, against an estimated target of under 20 KB. The cause is the frozen contract's verbose `DayRecord` (about 170 bytes a day). P1-03 meets its criterion (measured and recorded) and can merge. Fixing the size needs a contract change, which the frozen contracts forbid without the planner.
 - recommendation: do nothing now. The state fits localStorage (about 5 MB) with a wide margin. If it matters, write a contract-change proposal for a compact history encoding (a 7-character tier string plus a timeout bitmask, estimated 15 to 20 KB) and schedule it before launch. Label the 20 KB target an estimate.
-- answer:
-- answered-by:
+- answer: Decided by the owner's delegation ("do as you wish"), as recommended. Do nothing to the contract now: 61 KB fits localStorage with a wide margin, and P1-03 merges as it is. In the queue copy of P1-03 and in any note that quotes the 20 KB figure, label it an estimate. Add one acceptance bullet to the queue copy of P1-18 (Phase 1 exit): "Decide whether to write a contract-change proposal for a compact history encoding (a 7-character tier string plus a timeout bitmask, estimated 15 to 20 KB) and schedule it before launch." Do not change the frozen contract.
+- answered-by: owner (relayed by the assistant), 2026-11-28
 - applied:
 
 ## D-011 Three product questions from the P1-03 review
