@@ -98,6 +98,8 @@ Run by the owner on the Mac with Docker Desktop, using the Dev Containers CLI 0.
 | Web dev server starts inside the container | Passed: `npm run dev -w @hebbel/web -- --host 0.0.0.0` served port 4321, and the header and ZAP scans reached it |
 | Ports 4321 and 8787 reachable from the Mac browser | Not yet run. The API on 8787 does not exist until Phase 1 |
 | Semgrep 1.187.0 installed and runs | Passed: `npm run audit:static` ran with the local rules |
+| Semgrep rules detect what they claim | Passed on a planted file: 7 findings (HTML sink, eval, three shell-execution forms, key pattern, open CORS) and none on plain string-literal commands. The first run missed interpolated shell commands, and the rule was fixed |
+| `semgrep --validate` | Does not work behind the firewall: it downloads its own rules from semgrep.dev. A malformed rule fails the normal scan instead |
 | OWASP ZAP 2.17.0 installed and runs | Passed: `npm run audit:dast` ran a passive baseline scan |
 | `audit:headers` and `audit:licences` | Passed: both wrote findings files |
 
