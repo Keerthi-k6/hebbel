@@ -7,7 +7,12 @@ import { Controls } from "./Controls";
 import { Hud } from "./Hud";
 import { InputBar, timerFraction, timerState } from "./InputBar";
 import { PromptCard } from "./PromptCard";
-import { ResultCard, rarityLine, resultAnnouncement } from "./ResultCard";
+import {
+  ResultAnnouncer,
+  ResultCard,
+  rarityLine,
+  resultAnnouncement,
+} from "./ResultCard";
 import { ShareCard, safeImageSrc } from "./ShareCard";
 
 const noop = () => {};
@@ -298,6 +303,28 @@ describe("ShareCard", () => {
     expect(safeImageSrc("data:image/png;base64,AAAA")).not.toBeNull();
     expect(
       render(<ShareCard {...share} snapshotSrc="https://example.com/s.png" />),
+    ).not.toContain("<img");
+    expect(safeImageSrc("blob:https://x.test/abc")).not.toBeNull();
+    expect(safeImageSrc("blob:")).toBeNull();
+    expect(safeImageSrc("http://example.com/s.png")).toBeNull();
+    expect(
+      render(<ShareCard {...share} snapshotSrc="data:image/png;base64,AAAA" />),
     ).toContain("<img");
+  });
+});
+
+describe("ResultAnnouncer", () => {
+  it("renders a polite status region with the result", () => {
+    const html = render(
+      <ResultAnnouncer
+        result={{ kind: "scored", tier: "emergent", display: null }}
+      />,
+    );
+    expect(html).toContain('role="status"');
+    expect(html).toContain('aria-live="polite"');
+    expect(html).toContain("Emergent. Plus 70 billion parameters.");
+  });
+  it("stays empty with no result", () => {
+    expect(render(<ResultAnnouncer result={null} />)).toMatch(/><\/div>/);
   });
 });

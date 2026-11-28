@@ -11,7 +11,7 @@ import { isTierId } from "./tiers";
 export interface ShareCardProps extends ShareInput {
   /** Copies the text. Reject to show the failure message. The component never touches the clipboard itself. */
   onCopy: (text: string) => Promise<void>;
-  /** Optional snapshot of the network: a data:image or http(s) URL. Anything else is ignored. */
+  /** Optional snapshot of the network: a data:image or blob: URL. Anything else is ignored. */
   snapshotSrc?: string;
 }
 
@@ -21,12 +21,8 @@ export function safeImageSrc(src: unknown): string | null {
   if (typeof src !== "string") return null;
   if (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(src))
     return src;
-  try {
-    const u = new URL(src);
-    return u.protocol === "http:" || u.protocol === "https:" ? u.href : null;
-  } catch {
-    return null;
-  }
+  // blob: only, no http(s): the snapshot must not trigger a third-party fetch.
+  return /^blob:/.test(src) && src.length > 5 ? src : null;
 }
 
 export function ShareCard({ onCopy, snapshotSrc, ...input }: ShareCardProps) {

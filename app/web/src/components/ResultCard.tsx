@@ -130,9 +130,21 @@ export function ResultCard({
   );
 }
 
-/** A polite live region that announces the result. Mount it once and change its text. */
+/** The spoken text for a result. */
 export function resultAnnouncement(result: ResultCardData): string {
   if (result.kind === "lost") return "Signal lost. The timer ran out.";
   const t = TIERS[result.tier];
   return `${t.name}. Plus ${t.points} billion parameters.`;
+}
+
+/**
+ * A polite live region that announces the result. Mount it once, outside the animated card,
+ * and change `result`; screen readers read the new text.
+ */
+export function ResultAnnouncer({ result }: { result: ResultCardData | null }) {
+  return (
+    <div className="hb-visually-hidden" role="status" aria-live="polite">
+      {result ? resultAnnouncement(result) : ""}
+    </div>
+  );
 }
