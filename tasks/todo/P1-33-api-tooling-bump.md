@@ -14,6 +14,7 @@ From decision D-029. The API's dev dependencies (`wrangler`, `miniflare`, with `
 
 ## Goal
 
+(Update, D-029: P1-08 adds scoped `overrides` for `undici` and `sharp`, which should already make `npm audit` clean. If so, this task only removes those overrides once wrangler and miniflare ship fixed versions. Do the full bump only if the overrides turn out not to be enough.)
 Upgrade the Worker tooling so the advisories are fixed, keeping every direct dependency at an exact version and the API working.
 
 ## Read first

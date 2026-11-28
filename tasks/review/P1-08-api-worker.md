@@ -20,7 +20,7 @@ Build the Cloudflare Worker in `app/api/` with every v1 endpoint, running locall
 
 ## Allowed files
 
-- `app/api/**` (including `wrangler` config, D1 migrations, tests), `app/package.json` (scripts only)
+- `app/api/**` (including `wrangler` config, D1 migrations, tests), `app/package.json` (scripts only, and the `overrides` for `undici@7.30.2` and `sharp@0.35.5` only, D-029)
 - `app/package-lock.json` (the new `hono`, `wrangler`, `@cloudflare/workers-types` and `miniflare` entries only), exact version pins (ADR-011) (D-024). The security review checks each new package
 - `content/fixtures/**` (new): one valid day built from the seven v7 demo prompts, so the API does not wait for P1-09
 
