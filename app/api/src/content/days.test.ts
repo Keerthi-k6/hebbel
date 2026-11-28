@@ -18,7 +18,7 @@ describe("bundled content", () => {
   });
 
   it("falls back to the fixture day when no published day exists", () => {
-    const set = loadContent();
+    const set = loadContent([], BUNDLED_FIXTURES_B64);
     expect(set.days.size).toBe(0);
     const clock = {
       now: new Date("2027-03-04T10:00:00Z"),

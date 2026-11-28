@@ -76,7 +76,7 @@ function harness(
   });
   const app = createApp({
     now: () => now,
-    ...(content ? { content } : {}),
+    content: content ?? loadContent([], BUNDLED_FIXTURES_B64),
     judge: () => ({
       chain: createJudgeChain({ providers: [provider] }),
       providers: [{ provider: "fixture", healthy: true }],
@@ -587,7 +587,10 @@ describe("validation, errors and limits", () => {
     expect(nf.status).toBe(404);
     expect(((await json(nf)).error as { code: string }).code).toBe("not_found");
 
-    const app = createApp({ now: () => NOON });
+    const app = createApp({
+      now: () => NOON,
+      content: loadContent([], BUNDLED_FIXTURES_B64),
+    });
     const broken = await app.fetch(new Request("http://local/api/v1/health"), {
       ...testEnv(kit.db),
       SESSION_SALT_SEED: "",
@@ -667,7 +670,7 @@ describe("timeout, report and health", () => {
 
 describe("bundled content", () => {
   it("validates with the contract schema and has the fixture day", () => {
-    const set = loadContent();
+    const set = loadContent([], BUNDLED_FIXTURES_B64);
     expect(set.fixture?.prompts).toHaveLength(7);
   });
 });

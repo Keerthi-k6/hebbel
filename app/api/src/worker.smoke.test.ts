@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Miniflare } from "miniflare";
@@ -13,9 +13,10 @@ const outDir = join(apiDir, ".cache", "wrangler", "smoke-dist");
 let mf: Miniflare;
 
 beforeAll(async () => {
+  mkdirSync(join(apiDir, ".cache", "tmp"), { recursive: true });
   const build = spawnSync(
-    "npx",
-    ["wrangler", "deploy", "--dry-run", "--outdir", outDir],
+    join(apiDir, "..", "node_modules", ".bin", "wrangler"),
+    ["deploy", "--dry-run", "--outdir", outDir],
     {
       cwd: apiDir,
       encoding: "utf8",
@@ -25,6 +26,7 @@ beforeAll(async () => {
         WRANGLER_LOG_PATH: join(apiDir, ".cache", "wrangler", "logs"),
         XDG_CONFIG_HOME: join(apiDir, ".cache", "wrangler", "xdg-config"),
         XDG_CACHE_HOME: join(apiDir, ".cache", "wrangler", "xdg-cache"),
+        TMPDIR: join(apiDir, ".cache", "tmp"),
         XDG_STATE_HOME: join(apiDir, ".cache", "wrangler", "xdg-state"),
       },
     },
@@ -59,6 +61,7 @@ describe("Worker in workerd", () => {
     expect(health.status).toBe(200);
     expect(((await health.json()) as { ok: boolean }).ok).toBe(true);
 
+    // Content-agnostic: the day may be the fixture or a published one.
     const day = (await (await get("/api/v1/day/today")).json()) as {
       dayId: string;
       prompts: { id: string }[];
