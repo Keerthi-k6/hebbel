@@ -10,11 +10,39 @@ import type { StateStorage } from "./storage";
 
 export const CORRUPT_KEY = `${PLAYER_STATE_KEY}.corrupt`;
 
+/** Backup slot for stored data from a newer version, one slot per version. */
+export function newerVersionKey(version: number): string {
+  return `${PLAYER_STATE_KEY}.v${version}`;
+}
+
+/** The version of stored text if it is newer than this app understands, else null. */
+function newerVersion(text: string): number | null {
+  try {
+    const raw: unknown = JSON.parse(text);
+    if (typeof raw !== "object" || raw === null) return null;
+    const v = (raw as Record<string, unknown>).version;
+    return Number.isInteger(v) && (v as number) > CURRENT_VERSION
+      ? (v as number)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 export type LoadNotice =
   | "none"
   | "new-player"
-  /** Stored data could not be used. A copy sits under hebbel.state.corrupt. Show the player a notice. */
+  /**
+   * Stored data could not be used. A copy sits under hebbel.state.corrupt, or under
+   * hebbel.state.v<N> for data from a newer version. Show the player a notice.
+   */
   | "corrupt-reset"
+  /**
+   * Stored data could not be used and the backup write failed, so no copy exists.
+   * The old data stays in place until the first save overwrites it. Warn the
+   * player, and consider holding off saving.
+   */
+  | "corrupt-unsaved"
   /** The cache was missing, stale or unreadable and has been rebuilt from history. */
   | "cache-rebuilt";
 
@@ -41,8 +69,9 @@ function parse(text: string): PlayerStateV1 {
 }
 
 /**
- * Reads the stored state. Corrupt, unversioned or newer-version data is backed up
- * and the player starts fresh. A bad cache is derived data, so it is rebuilt instead.
+ * Reads the stored state. Corrupt or unversioned data is backed up to
+ * hebbel.state.corrupt, newer-version data to its own hebbel.state.v<N> slot, and
+ * the player starts fresh. A bad cache is derived data, so it is rebuilt instead.
  */
 export function loadState(
   storage: StateStorage,
@@ -60,12 +89,14 @@ export function loadState(
     state = parse(text);
   } catch {
     const fresh = freshState(opts.newSessionId(), opts.nowMs);
+    const newer = newerVersion(text);
+    const slot = newer === null ? CORRUPT_KEY : newerVersionKey(newer);
     try {
-      storage.setItem(CORRUPT_KEY, text);
+      storage.setItem(slot, text);
     } catch {
       // No backup, so leave the stored data alone. The player plays on a fresh
       // state in memory and the next successful save is the caller's call.
-      return { state: fresh, notice: "corrupt-reset" };
+      return { state: fresh, notice: "corrupt-unsaved" };
     }
     saveState(storage, fresh);
     return { state: fresh, notice: "corrupt-reset" };
