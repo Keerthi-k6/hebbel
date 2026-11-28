@@ -46,6 +46,9 @@ export const WorkerEnvSchema = z.object({
   SUBMISSION_RETENTION_DAYS: int("30").pipe(z.number().positive()),
   CONTENT_SOURCE: z.enum(["bundled", "d1"]).default("bundled"),
 });
+/** Raw environment as the Worker receives it (strings). */
+export type WorkerEnv = z.input<typeof WorkerEnvSchema>;
+/** Parsed configuration (numbers, defaults applied). */
 export type WorkerConfig = z.output<typeof WorkerEnvSchema>;
 
 export function parseWorkerConfig(env: unknown): WorkerConfig {
@@ -70,4 +73,11 @@ export const ToolsEnvSchema = z.object({
   EVAL_JUDGE_CHAIN: z.string().min(1),
   EVAL_THROTTLE_MS: int("0").pipe(z.number().nonnegative()),
 });
-export type ToolsEnv = z.output<typeof ToolsEnvSchema>;
+/** Raw tools environment (strings). */
+export type ToolsEnv = z.input<typeof ToolsEnvSchema>;
+/** Parsed tools configuration. */
+export type ToolsConfig = z.output<typeof ToolsEnvSchema>;
+
+export function parseToolsConfig(env: unknown): ToolsConfig {
+  return ToolsEnvSchema.parse(env);
+}

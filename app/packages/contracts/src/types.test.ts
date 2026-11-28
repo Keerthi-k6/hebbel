@@ -1,6 +1,7 @@
 import { describe, expectTypeOf, it } from "vitest";
 import type { z } from "zod";
 import type { AnswerRequestSchema, ErrorResponseSchema } from "./api";
+import type { ToolsConfig, ToolsEnv } from "./config";
 import type { DaySchema, PublicDaySchema, TierId } from "./content";
 import type { JudgeOutputSchema } from "./judge";
 import type {
@@ -70,5 +71,11 @@ describe("inferred types match the drafts", () => {
     expectTypeOf<z.infer<typeof ChallengePayloadSchema>["t"]>().toEqualTypeOf<
       (0 | 1 | 2 | 3 | 4 | 5)[]
     >();
+  });
+  it("ToolsEnv is raw strings, ToolsConfig is parsed", () => {
+    expectTypeOf<ToolsEnv["EVAL_THROTTLE_MS"]>().toEqualTypeOf<
+      string | undefined
+    >();
+    expectTypeOf<ToolsConfig["EVAL_THROTTLE_MS"]>().toEqualTypeOf<number>();
   });
 });
