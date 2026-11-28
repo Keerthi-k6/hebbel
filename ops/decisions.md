@@ -288,13 +288,13 @@ Entry format:
 
 ## D-027 Frontend review 1: three fixes queued
 - task: P1-30, P1-31, P1-32 (supports D-019)
-- status: answered
+- status: applied
 - asked: 2026-11-29
 - question: the real-browser review of the fixed gallery and the UI preview (`ops/frontend-review-1.md`) found three problems: pixi and three are not selectable in the gallery, Play batch shows no hook calls, and the HALLUCINATION title overflows its card at 1440 wide.
 - recommendation: queue one low-risk task for each, with `builder-ui`.
 - answer: Three tasks are in `tasks/todo/`: P1-30 (wire pixi and three into the gallery), then P1-31 (find why Play batch shows no hook calls and fix the readout), then P1-32 (stop result card titles overflowing). P1-30 and P1-31 both edit `app/web/src/components/dev/**`, so run them in that order; P1-32 edits different files and can run alongside. Run them before P1-09 and P1-13's leftovers, and before P1-14. They add no third-party packages. P1-30 changes `app/web/package.json` and the lockfile for two workspace links only, so run it when no other lockfile task is in progress. When all three have merged, write the log line "frontend fixes merged, ready for the owner's second review". D-019 stays open: the owner marks the frontend right after looking at `/dev/renderers` and `/dev/ui`, reading `ops/frontend-review-1.md`, and judging the items listed for the owner's eye.
 - answered-by: the assistant, under the owner's standing instruction to keep building and to review the frontend, 2026-11-29. The owner can reverse this
-- applied:
+- applied: 2026-11-29, P1-30 (c7eb0d5604), P1-31 (c89a23062e) and P1-32 (3ac47adf3b) merged; dev server restarted, pages return 200.
 
 ## D-028 The owner cannot see the network animation: run P1-31 first
 - task: P1-31, P1-30, P1-32 (supports D-019)
