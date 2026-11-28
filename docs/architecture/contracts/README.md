@@ -2,6 +2,8 @@
 
 These TypeScript files are the draft interface contracts. Task P1-01 implements them as runtime schemas (zod) in `app/packages/contracts/`, exports JSON Schema where useful, and freezes them. After the freeze, a change needs a proposal in `ops/reviews/contract-change-<n>.md` and the planner's approval, because several workstreams build against them in parallel.
 
+**Frozen on 2026-11-28** (P1-01, planner approval in `ops/reviews/P1-01.planner.md`). Runtime schemas: `app/packages/contracts/`.
+
 | File | Contract | Used by |
 |---|---|---|
 | `content.ts` | Tiers, day content, public day, answer bank | content tools, scoring, API, eval |
@@ -18,4 +20,6 @@ Conventions:
 - Day ids are UTC dates, `YYYY-MM-DD`.
 - Times are ISO 8601 strings in UTC.
 - Tier ids are `hall`, `slop`, `baseline`, `fine`, `emergent`, `frontier`. Display names come from `TIERS`.
+- `RarityReveal.top[].display` is never raw player text. It is the bank's display form when the answer matched, otherwise the normalised answer (trimmed, at most 60 characters). Plain text with no markup; the UI renders it as text only, never as HTML.
+- URLs in sources and answers are `http` or `https` only.
 - All numbers in `TIERS` are working values from `../../10-locked-theme.md`, to be tuned with real data.
