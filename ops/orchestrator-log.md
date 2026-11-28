@@ -16,3 +16,4 @@ One line per task, added by the session that runs the queue (`playbook/orchestra
 - 2026-11-28 P1-04 reviews pass at e6ff239 (builder edited game-core index.ts out of scope, reverted; see D-008). Merging.
 - 2026-11-28 P1-04 merged (38575cead8). 17 commits waiting to push.
 - 2026-11-28 P1-11 built (f0c911b), task:finish refused its Checks line; waiting on D-009 (screenshots impossible in the container). P1-03 still building.
+- 2026-11-28 P1-03 built (51d68b5), reviews running. Open: D-010 (stored size 61 KB vs 20 KB estimate). P1-06 and P1-09 building.

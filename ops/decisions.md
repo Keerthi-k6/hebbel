@@ -105,3 +105,13 @@ Entry format:
 - answer:
 - answered-by:
 - applied:
+
+## D-010 Stored player state is about 61 KB at 365 days, target is 20 KB
+- task: P1-03
+- status: open
+- asked: 2026-11-28
+- question: P1-03 measured the stored state after 400 simulated days at 61,574 characters, against an estimated target of under 20 KB. The cause is the frozen contract's verbose `DayRecord` (about 170 bytes a day). P1-03 meets its criterion (measured and recorded) and can merge. Fixing the size needs a contract change, which the frozen contracts forbid without the planner.
+- recommendation: do nothing now. The state fits localStorage (about 5 MB) with a wide margin. If it matters, write a contract-change proposal for a compact history encoding (a 7-character tier string plus a timeout bitmask, estimated 15 to 20 KB) and schedule it before launch. Label the 20 KB target an estimate.
+- answer:
+- answered-by:
+- applied:
