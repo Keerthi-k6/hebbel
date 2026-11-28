@@ -6,7 +6,7 @@ workstream: renderer
 model: sonnet
 risk: medium
 autonomy: L2
-depends_on: [P1-02, P1-11]
+depends_on: [P1-02, P1-11, P1-12]
 turn_budget: 90
 ---
 
@@ -21,6 +21,7 @@ Build the `three` variant in `app/packages/renderers/three/`: the network in rea
 ## Allowed files
 
 - `app/packages/renderers/three/**`
+- `app/package-lock.json` (the new three entry only), exact version pin (D-016). The security review must approve the new package
 
 ## Acceptance criteria
 

@@ -2,7 +2,7 @@ import { PLAYER_STATE_KEY } from "@hebbel/contracts";
 import { describe, expect, it } from "vitest";
 import { beginDay, freshState, recordAnswer, resolveActiveDay } from "./player";
 import { createMemoryStorage } from "./storage";
-import { CORRUPT_KEY, loadState, saveState } from "./store";
+import { CORRUPT_KEY, loadState, newerVersionKey, saveState } from "./store";
 import { SLOW, START, simulate, UUID } from "./testing";
 
 const opts = { nowMs: START, newSessionId: () => UUID };
@@ -53,11 +53,51 @@ describe("store", () => {
     expect(storage.getItem(CORRUPT_KEY)).toBe(bad);
   });
 
-  it("treats a newer version as corrupt", () => {
+  it("backs up a newer version to its own slot and keeps it readable", () => {
     const newer = JSON.stringify({ ...simulate(1), version: 2 });
     const storage = createMemoryStorage({ [PLAYER_STATE_KEY]: newer });
+    const r = loadState(storage, opts);
+    expect(r.notice).toBe("corrupt-reset");
+    expect(storage.getItem(newerVersionKey(2))).toBe(newer);
+    expect(storage.getItem(CORRUPT_KEY)).toBeNull();
+    // Replaced by a fresh state, which now loads normally.
+    expect(loadState(storage, opts).notice).toBe("none");
+    expect(storage.getItem(newerVersionKey(2))).toBe(newer);
+  });
+
+  it("does not let another version or a corrupt load overwrite a slot", () => {
+    const v2 = JSON.stringify({ ...simulate(1), version: 2 });
+    const v3 = JSON.stringify({ ...simulate(2), version: 3 });
+    const storage = createMemoryStorage({ [PLAYER_STATE_KEY]: v2 });
+    loadState(storage, opts);
+    storage.setItem(PLAYER_STATE_KEY, v3);
+    loadState(storage, opts);
+    storage.setItem(PLAYER_STATE_KEY, "{nope");
+    loadState(storage, opts);
+    expect(storage.getItem(newerVersionKey(2))).toBe(v2);
+    expect(storage.getItem(newerVersionKey(3))).toBe(v3);
+    expect(storage.getItem(CORRUPT_KEY)).toBe("{nope");
+  });
+
+  it("keeps the stored data when a newer-version backup cannot be written", () => {
+    const newer = JSON.stringify({ ...simulate(1), version: 2 });
+    const mem = createMemoryStorage({ [PLAYER_STATE_KEY]: newer });
+    const noBackup = {
+      getItem: (k: string) => mem.getItem(k),
+      setItem: () => {
+        throw new Error("quota");
+      },
+      removeItem: (k: string) => mem.removeItem(k),
+    };
+    expect(loadState(noBackup, opts).notice).toBe("corrupt-unsaved");
+    expect(mem.getItem(PLAYER_STATE_KEY)).toBe(newer);
+  });
+
+  it("treats a non-integer or older-than-1 version as plain corrupt", () => {
+    const bad = JSON.stringify({ ...simulate(1), version: 2.5 });
+    const storage = createMemoryStorage({ [PLAYER_STATE_KEY]: bad });
     expect(loadState(storage, opts).notice).toBe("corrupt-reset");
-    expect(storage.getItem(CORRUPT_KEY)).toBe(newer);
+    expect(storage.getItem(CORRUPT_KEY)).toBe(bad);
   });
 
   it("treats a base that does not decode as corrupt", () => {
@@ -100,7 +140,7 @@ describe("store", () => {
       removeItem: (k: string) => mem.removeItem(k),
     };
     const r = loadState(noBackup, opts);
-    expect(r.notice).toBe("corrupt-reset");
+    expect(r.notice).toBe("corrupt-unsaved");
     expect(mem.getItem(PLAYER_STATE_KEY)).toBe("{nope");
   });
 
@@ -130,4 +170,14 @@ describe("stored size", () => {
     },
     SLOW,
   );
+});
+
+describe("stored sound setting", () => {
+  it("keeps a stored value of true", () => {
+    const s = freshState(UUID, START);
+    const on = { ...s, settings: { ...s.settings, sound: true } };
+    const storage = createMemoryStorage();
+    saveState(storage, on);
+    expect(loadState(storage, opts).state.settings.sound).toBe(true);
+  });
 });

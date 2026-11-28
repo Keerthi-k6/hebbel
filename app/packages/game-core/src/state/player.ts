@@ -31,7 +31,7 @@ export const DEFAULT_SETTINGS: PlayerStateV1["settings"] = {
   fastMode: false,
   reduceEffects: false,
   waitForContinue: true,
-  sound: true,
+  sound: false,
 };
 
 export function freshState(sessionId: string, nowMs: number): PlayerStateV1 {

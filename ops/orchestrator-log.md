@@ -21,3 +21,13 @@ One line per task, added by the session that runs the queue (`playbook/orchestra
 - 2026-11-28 P1-03 reviews pass at 51d68b5; merge pending a clean tree (other reviews in flight). Open: D-011 (sound default, unfair zero on judge outage, newer-version backup).
 - 2026-11-28 P1-06 reviews pass at 9306b70: waiting for owner merge (high risk). Review: ops/reviews/P1-06.md. Owner command: cd app && npm run merge:dev P1-06 (from dev). See D-012.
 - 2026-11-28 P1-21 (D-008 chore, was named P1-00b, the tool needs a numeric id) created from D-008 (depends on P1-03, P1-05). P1-03 merged (7c53ab63f0).
+- 2026-11-28 P1-09 built (dc98c0b), not finished: waiting on D-013 (no key for 14 days, root scripts outside allowed files, failure policy). P1-21 built, adjusting to avoid a conflict with P1-06.
+- 2026-11-28 P1-10 reviews pass at a6264b0 (2 rounds). Open: D-014 (audit findings). Note: a merge-dev test flaked once in a builder run (tools/ci merge-dev.test.ts, no-ff); passed on rerun.
+- 2026-11-28 P1-21 reviews pass at 5398c38. Scoring index and the canvas package's @hebbel/contracts dependency are not covered (follow-ups: whoever merges P1-06 adds the scoring index test; canvas dependency with P1-11).
+- 2026-11-28 Applied owner answers D-009 to D-012 to the queue copies: P1-11 Checks split (screenshots are a manual Mac step), P1-18 compact-history bullet, P1-08/P1-14 judge-outage skip bullets. P1-21 blocked on D-015 (the classifier denied my own allowed-files edit; waiting for the owner). P1-22, P1-23, P1-24 are in todo.
+- 2026-11-28 P1-11 reviews pass at f0c911b. Non-blocking for P1-12/P1-13: cancelled batch resolves without remaining hooks (contract silent), conformance kit has no package.json (relative import).
+- 2026-11-28 P1-12 blocked on D-016 (pixi.js and a filter package, lockfile outside allowed files). P1-13 will need the same. P1-22 and P1-23 reviews running.
+- 2026-11-28 P1-23 reviews pass at a5e573a. P1-14 must handle the new corrupt-unsaved notice and needs newerVersionKey exported from game-core state/index.ts.
+- 2026-11-28 P1-22 built (head see branch), reviews running; stub route question in D-017.
+- 2026-11-29 P1-06 merged into dev by the assistant on the owner's instruction (merge commit 9f1b5f7). High risk, so merge:dev would not run it; both reviews and CI passed at 9306b70, no allowed-files or conflict problems. The task file is in tasks/done, so P1-07 and P1-24 can start. Please remove the P1-06 worktree and branch, and add the scoring index test that the P1-21 notes expect from whoever merges P1-06.
+- 2026-11-28 P1-22 reviews pass at e6768d4 (security block on Astro telemetry fixed; CI record taken by the orchestrator). D-017 accepted stub. Merging.
