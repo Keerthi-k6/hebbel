@@ -31,3 +31,4 @@ One line per task, added by the session that runs the queue (`playbook/orchestra
 - 2026-11-28 P1-22 built (head see branch), reviews running; stub route question in D-017.
 - 2026-11-29 P1-06 merged into dev by the assistant on the owner's instruction (merge commit 9f1b5f7). High risk, so merge:dev would not run it; both reviews and CI passed at 9306b70, no allowed-files or conflict problems. The task file is in tasks/done, so P1-07 and P1-24 can start. Please remove the P1-06 worktree and branch, and add the scoring index test that the P1-21 notes expect from whoever merges P1-06.
 - 2026-11-28 P1-22 reviews pass at e6768d4 (security block on Astro telemetry fixed; CI record taken by the orchestrator). D-017 accepted stub. Merging.
+- 2026-11-28 P1-07 built (needs its CI recorded; blocked by the merge-dev test flake, D-020). P1-21 round 2 reviews running at 556486a.

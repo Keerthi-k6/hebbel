@@ -205,3 +205,13 @@ Entry format:
 - answer:
 - answered-by:
 - applied:
+
+## D-020 A flaky merge-dev test fails CI under load
+- task: P1-07, P1-21 (any task, while several builders run)
+- status: open
+- asked: 2026-11-28
+- question: `tools/ci/src/merge-dev.test.ts` (3 of its git-based tests: "merges with --no-ff...", "moves the task file to tasks/done...", "appends to an existing audit entry...") times out at the default 5000 ms when the full suite runs while other agents are working. It passes alone (42 of 42, about 33 s) and passes on a quiet re-run. It blocked `npm run ci` and `task:finish` for P1-07 twice and P1-21 twice; P1-21 passed on the third run. The file is outside every Phase 1 task's allowed files.
+- recommendation: a small chore task (P1-26, `chore` agent, allowed files `app/tools/ci/**`) that sets a per-file `testTimeout` of 30000 ms for the git-based tests, with no change to behaviour. Until then the session retries `task:finish` when the machine is quiet.
+- answer:
+- answered-by:
+- applied:
