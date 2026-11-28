@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Miniflare } from "miniflare";
@@ -25,6 +25,18 @@ export function statements(sql: string): string[] {
     .filter(Boolean);
 }
 
+/** Miniflare writes temp files under os.tmpdir(). Keep them inside the repository. */
+export function useLocalTmp(): void {
+  const dir = join(
+    dirname(fileURLToPath(import.meta.url)),
+    "..",
+    ".cache",
+    "tmp",
+  );
+  mkdirSync(dir, { recursive: true });
+  process.env.TMPDIR = dir;
+}
+
 export interface TestDb {
   db: D1Database;
   dispose(): Promise<void>;
@@ -32,6 +44,7 @@ export interface TestDb {
 
 /** A real D1 database from Miniflare (workerd), in memory, with the migration applied. */
 export async function openDb(): Promise<TestDb> {
+  useLocalTmp();
   const mf = new Miniflare({
     modules: true,
     script: "export default { fetch() { return new Response('ok'); } }",

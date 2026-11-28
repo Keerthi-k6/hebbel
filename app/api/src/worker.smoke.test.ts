@@ -1,10 +1,10 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Miniflare } from "miniflare";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { statements } from "./testkit";
+import { statements, useLocalTmp } from "./testkit";
 
 // Bundles the real entry with wrangler (offline dry run) and runs it in workerd, so the
 // Worker runtime is exercised end to end: bundling, D1 binding, config and routes.
@@ -13,7 +13,7 @@ const outDir = join(apiDir, ".cache", "wrangler", "smoke-dist");
 let mf: Miniflare;
 
 beforeAll(async () => {
-  mkdirSync(join(apiDir, ".cache", "tmp"), { recursive: true });
+  useLocalTmp();
   const build = spawnSync(
     join(apiDir, "..", "node_modules", ".bin", "wrangler"),
     ["deploy", "--dry-run", "--outdir", outDir],
