@@ -50,3 +50,4 @@ One line per task, added by the session that runs the queue (`playbook/orchestra
 - 2026-11-28 P1-27 merged (05abc042a0); dev server restarted on the merged config: up on 4321, / and /dev/renderers return 200. The live 403 check on a denied path was blocked by the guard hook (it blocks any command containing a secret file name), so it is still open for the owner or the assistant. Not worked around.
 - 2026-11-29 D-026: starting P1-28 (gallery startup fix), then P1-29 (/dev/ui preview). P1-13 reviews running.
 - 2026-11-29 P1-13 reviews pass at f4f4479 (8 new packages checked: three@0.187.0 plus @types/three@0.187.0 and its 6 dev-only packages; owner to note @types/three counts under D-016). Merging.
+- 2026-11-29 P1-13 merged (1735bbee24). Dev server restarted after npm ci (200 on / and /dev/renderers). P1-08 resumed (D-024), P1-28 building; P1-29 follows P1-28, P1-09 after P1-08 (lockfile order).
