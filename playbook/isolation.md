@@ -8,7 +8,7 @@ Builds, tests, audits and hands-off agent runs happen inside a Docker dev contai
 |---|---|
 | `devcontainer.json` | Mounts, volumes, ports, capabilities, the Claude Code Feature |
 | `Dockerfile` | Node 22 (Debian bookworm), Git, GitHub CLI, firewall tools, Python for audit tools |
-| `init-firewall.sh` | Egress firewall, started on every container start |
+| `hebbel-firewall.sh` | Egress firewall, started on every container start |
 | `post-create.sh` | `npm ci`, Playwright Chromium, Semgrep (first create only) |
 | `isolation-snapshot.sh` | Run on the Mac to prove nothing leaked (see below) |
 
@@ -49,7 +49,7 @@ Everything else is rejected at once (the connection fails fast) and logged with 
 sudo dmesg | grep HEBBEL-FW-DROP
 ```
 
-To allow a new host, add it to `ALLOWED_DOMAINS` in `init-firewall.sh`, then rebuild or run `sudo /usr/local/bin/init-firewall.sh`. Limits to know: addresses are resolved once at start, so a host that moves IPs needs a restart; a CDN-hosted allowed domain can share addresses with other sites. The script ends with a self-test (`example.com` must fail, the npm registry must work) and fails the container start if either is wrong.
+To allow a new host, add it to `ALLOWED_DOMAINS` in `hebbel-firewall.sh`, then rebuild or run `sudo /usr/local/bin/hebbel-firewall.sh`. Limits to know: addresses are resolved once at start, so a host that moves IPs needs a restart; a CDN-hosted allowed domain can share addresses with other sites. The script ends with a self-test (`example.com` must fail, the npm registry must work) and fails the container start if either is wrong.
 
 ## Ports
 

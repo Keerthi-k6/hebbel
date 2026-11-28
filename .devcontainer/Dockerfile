@@ -19,11 +19,11 @@ RUN mkdir -p /home/node/.cache/npm /home/node/.cache/ms-playwright \
     && chown -R node:node /home/node /commandhistory
 
 # Firewall script: root-owned, runnable by node through sudo with no password, and nothing else.
-COPY init-firewall.sh fix-perms.sh /usr/local/bin/
-RUN chmod 755 /usr/local/bin/init-firewall.sh /usr/local/bin/fix-perms.sh \
+COPY hebbel-firewall.sh hebbel-fix-perms.sh /usr/local/bin/
+RUN chmod 755 /usr/local/bin/hebbel-firewall.sh /usr/local/bin/hebbel-fix-perms.sh \
     && printf '%s\n' \
-      "node ALL=(root) NOPASSWD: /usr/local/bin/init-firewall.sh" \
-      "node ALL=(root) NOPASSWD: /usr/local/bin/fix-perms.sh" \
+      "node ALL=(root) NOPASSWD: /usr/local/bin/hebbel-firewall.sh" \
+      "node ALL=(root) NOPASSWD: /usr/local/bin/hebbel-fix-perms.sh" \
       > /etc/sudoers.d/node-firewall \
     && chmod 0440 /etc/sudoers.d/node-firewall
 
