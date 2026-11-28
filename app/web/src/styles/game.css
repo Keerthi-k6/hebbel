@@ -269,8 +269,11 @@
   animation: none;
 }
 .hb-rtier {
-  font-size: clamp(22px, 5vw, 32px);
-  letter-spacing: 0.22em;
+  /* cqi follows the card's own width inside the gallery; viewport otherwise. */
+  font-size: clamp(16px, 7cqi, 32px);
+  letter-spacing: 0.12em;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   text-transform: uppercase;
   color: var(--rc);
   text-shadow: 0 0 18px color-mix(in srgb, var(--rc) 80%, transparent);
@@ -354,6 +357,10 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+.hb-gallery > li {
+  min-width: 0;
+  container-type: inline-size;
 }
 
 /* Share card */

@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { type RarityReveal, TIER_IDS, TIERS } from "@hebbel/contracts";
 import { renderToStaticMarkup as render } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -160,6 +162,33 @@ describe("CardGallery", () => {
     const html = render(<CardGallery />);
     for (const id of TIER_IDS) expect(html).toContain(TIERS[id].name);
     expect(html).toContain("Signal lost");
+  });
+});
+
+describe("result card title overflow", () => {
+  const css = readFileSync(
+    fileURLToPath(new URL("../styles/game.css", import.meta.url)),
+    "utf8",
+  );
+  const rule = (sel: string) =>
+    css.match(new RegExp(`${sel.replace(/[.>]/g, "\\$&")} \\{([^}]*)\\}`))?.[1];
+
+  it("gives the title a fluid size, a wrap point and a container", () => {
+    const title = rule(".hb-rtier") ?? "";
+    expect(title).toMatch(/font-size: clamp\(.*cqi.*\)/);
+    expect(title).toContain("overflow-wrap: anywhere");
+    expect(title).not.toMatch(/letter-spacing: 0\.2/);
+    expect(rule(".hb-gallery > li")).toContain("container-type: inline-size");
+  });
+
+  it("renders the longest titles in the title element", () => {
+    const html = render(<CardGallery />);
+    expect(html).toMatch(/class="hb-rtier"[^>]*>.*Hallucination/);
+    expect(html).toMatch(/class="hb-rtier"[^>]*>.*Signal lost/);
+  });
+
+  it("fails when the title rule is missing", () => {
+    expect(rule(".hb-nope")).toBeUndefined();
   });
 });
 
