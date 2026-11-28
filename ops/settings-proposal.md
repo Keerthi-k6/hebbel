@@ -25,6 +25,6 @@ For the owner to apply. Agent sessions cannot edit these files, by design. Nothi
 - Do not read the script text of `sed -e`, `sed -f` or the first non-option argument of `sed` as a path. Today `sed -i -e '/x/d' file` is blocked as an edit outside the repository. Add a test to `app/tools/ci/hooks.test.mjs`.
 - Optional: block `git commit` and `git merge` on `main`, so a session cannot move `main` by committing on it.
 
-## Also worth doing on GitHub
+## Branch protection on GitHub
 
-Turn on branch protection for `main` (Settings, Branches): require a pull request and block force pushes. If the container ever gets a push token, this stops it from reaching `main` even if a guard rule is bypassed.
+Tried on 28 November 2026 and refused: "Upgrade to GitHub Pro or make this repository public to enable this feature." Private repositories need a paid plan for it. So the container gets no push token, and the guard hook plus the deny rules are the only things between a session and `main`. Revisit if the plan changes: with protection on (a pull request required, force pushes blocked, `enforce_admins` true), a repo-only token with Contents write could be given to the container so it pushes `dev` itself.

@@ -13,7 +13,7 @@ docker exec -it -u node -w /workspace $(docker ps -q --filter label=devcontainer
 ## Before the first task
 
 - The checkout is on `dev` with a clean tree, and `ops/STOP` does not exist.
-- `git log origin/dev..dev` shows what is waiting to be pushed. The container holds no push credential, so pushes may fail. A failed push is not a stop condition. Note it in the log and carry on.
+- `git log origin/dev..dev` shows what is waiting to be pushed. The container holds no push credential and does not push; the owner's Mac session does. The container cannot fetch either, so `origin/dev` there can be out of date.
 
 ## The loop
 
@@ -29,7 +29,7 @@ Repeat until a stop condition.
 6. **Commit the queue state.** On `dev`: `git add tasks ops/audit/<id>.md ops/reviews/<id>.md ops/orchestrator-log.md` and commit with the message `<id>: queue state, audit entry and passing reviews`.
 7. **Merge.** From `app/` on `dev`: `npm run merge:dev <id>`. Never from another branch.
 8. **Close.** `git mv tasks/review/<id>-*.md tasks/done/`, commit with the message `<id>: done`. Tasks that depend on this one unlock only when its file is in `tasks/done/`. (Housekeeping task P1-00 makes `merge:dev` do this.)
-9. **Push.** `git push origin dev`. Never push `main`.
+9. **Do not push.** The container holds no GitHub credential, on purpose: the repository is private on a plan without branch protection, so a token in the container could reach `main`. The owner's Mac session pushes `dev`. Note in the log how many commits are waiting (`git rev-list --count origin/dev..dev`), and carry on. Never push `main`.
 10. **Log.** Add one line to `ops/orchestrator-log.md`: time, id, result, merge commit, retries, anything a person did or should do.
 
 ## Builder agent by workstream
