@@ -268,10 +268,10 @@ Entry format:
 
 ## D-024 Dependencies for the API worker (P1-08)
 - task: P1-08 (high risk)
-- status: open
+- status: answered
 - asked: 2026-11-28
 - question: The builder stopped before writing code. `app/api/package.json` has no dependencies and `app/package-lock.json` has no `hono`, `wrangler`, `miniflare` or `@cloudflare/*` entries, so the Worker cannot be built or tested. `app/package-lock.json` is outside P1-08's allowed files. It needs: `hono` (runtime), `wrangler` and `@cloudflare/workers-types` (dev), and one local Worker and D1 test runtime. Two options for the runtime: `@cloudflare/vitest-pool-workers` (standard, but it pins its own vitest range and may clash with the root `vitest@5.1.2`) or `miniflare` driven from plain Vitest (least change to the root config). State and logs must stay inside `app/`. Settled already: no contract change is needed for D-011 (the frozen `AnswerResponse` has the `judge_unavailable` and `budget_exhausted` reasons); the Worker must project `ScoreOutcome` to the public schemas and never send aliases, sources or the judge `reason`; the budget counts chain runs, not provider calls.
 - recommendation: add `app/package.json` (scripts only, already allowed), `app/api/package.json` and `app/package-lock.json` (the new entries only) to P1-08's allowed files, with exact pins (ADR-011), and choose `miniflare` with plain Vitest. The security review checks each new package as for pixi in D-016. Run P1-08 only after P1-12 and P1-09 have merged, so the lockfile edits never collide.
-- answer:
-- answered-by:
+- answer: Approved as recommended. Use `miniflare` driven from plain Vitest, not `@cloudflare/vitest-pool-workers`, so the root `vitest@5.1.2` is untouched. The assistant added `app/package-lock.json` (the new `hono`, `wrangler`, `@cloudflare/workers-types` and `miniflare` entries only) to the allowed files of the queue copy of P1-08; `app/api/**` already covers the Worker's own `package.json`, and `app/package.json` is allowed for scripts only. Pin every new direct dependency to an exact version (ADR-011). The security review checks each new package: its maintainer, licence against the allowlist, install scripts and advisories, as for pixi. Keep Worker state, logs and the D1 test data inside `app/` (set the wrangler and miniflare paths; never write under the home folder). Lockfile order: start P1-08's dependency step only when no other task that changes `app/package-lock.json` is in progress, so wait for P1-12 to merge. P1-09 (high risk) waits for the owner and does not have to go first; if P1-09 is still in progress when P1-12 has merged, do P1-08 first and P1-09 after.
+- answered-by: owner (relayed by the assistant), 2026-11-29
 - applied:
