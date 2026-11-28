@@ -1,0 +1,1094 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hebbel v5a demo: down the stack</title>
+<style>
+:root{
+  --bg:#05080a; --panel:#0d1511; --line:#1d2a22; --fg:#d8ffe6; --muted:#9db8a6; --green:#3dff7a; --cyan:#4de2ff;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--mono);line-height:1.5;
+  padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0);overflow-x:hidden}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 16px 48px;display:flex;flex-direction:column;gap:24px}
+h1{margin:4px 0 8px;font-size:22px;color:var(--green);letter-spacing:1px;line-height:1.25}
+h2{margin:0 0 6px;font-size:16px;color:var(--green)}
+.eyebrow{margin:0;font-size:12px;color:var(--muted)}
+.lede{margin:0 0 12px;max-width:72ch;font-size:13px;color:var(--muted)}
+.g{color:var(--green)}
+.panel{border:1px solid var(--line);background:var(--panel);padding:14px}
+
+/* the game window */
+.game{position:relative;height:clamp(580px,82vh,740px);border:1px solid var(--line);background:#05080a;overflow:hidden}
+.game canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.hudTop{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:10px;pointer-events:none;gap:8px}
+.hbox{background:rgba(13,21,17,.88);border:1px solid var(--line);padding:5px 10px;min-width:96px}
+.hbox.r{text-align:right}
+.hbox .l{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.14em}
+.hbox .v{display:block;font-size:22px;line-height:1.1;color:var(--cyan)}
+.progWrap{display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:4px}
+.strip{display:flex;gap:4px}
+.sq{width:24px;height:24px;border:1px solid var(--line);background:rgba(13,21,17,.85);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#0a0f0c}
+.sq.on{border-color:transparent}
+.sq.cur{border-color:var(--green)}
+#count{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.14em}
+
+.promptCard{position:absolute;left:50%;top:92px;transform:translateX(-50%);width:min(560px,92%);background:rgba(10,16,22,.9);border:1px solid #2a3a4a;padding:14px 16px;transition:opacity .35s}
+.kicker{font-size:11px;color:var(--green);text-transform:uppercase;letter-spacing:.2em;margin-bottom:6px}
+.pq{font-size:clamp(18px,3.4vw,26px);line-height:1.25}
+.hint{margin-top:8px;font-size:11px;color:var(--muted)}
+
+.inputBar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(640px,94%);display:flex;gap:10px;align-items:center;transition:opacity .3s}
+.timer{--p:1;flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(var(--cyan) calc(var(--p) * 1turn),#16323a 0)}
+.timer::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#05080a}
+.timer span{position:relative;color:var(--cyan);font-size:17px}
+.field{flex:1;min-width:0;min-height:54px;border:2px solid #2aa6c4;background:rgba(5,12,16,.92);padding:0 14px;font-size:18px;display:flex;align-items:center;overflow:hidden;white-space:nowrap}
+.field.shake{animation:shake .4s}
+.send{flex:none;min-height:54px;padding:0 16px;background:#b0285f;color:#fff;display:grid;place-items:center;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.msg{position:absolute;left:0;right:0;bottom:70px;text-align:center;font-size:13px;color:#ffb347;min-height:1.2em;pointer-events:none}
+.caret{animation:blink 1s steps(2,start) infinite;color:var(--green)}
+
+.tag{position:absolute;left:0;top:0;pointer-events:none;background:rgba(10,16,30,.94);border:1px solid #3a4a6a;padding:3px 10px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;transform:translate(-50%,-190%) rotate(-4deg);white-space:nowrap;will-change:left,top}
+[hidden]{display:none!important}
+
+/* result cards */
+.reveal{--rc:61,255,122;position:absolute;left:50%;top:57%;transform:translate(-50%,-50%);width:min(440px,90%);text-align:center;background:rgba(5,8,10,.88);border:1px solid rgb(var(--rc));padding:16px 16px 18px;display:flex;flex-direction:column;align-items:center;gap:7px;animation:cardIn .45s ease-out both}
+.reveal.static{position:static;transform:none;width:auto;animation:none}
+.rIcon{height:72px;display:flex;align-items:center}
+.rTier{font-size:clamp(22px,5vw,32px);letter-spacing:.22em;text-transform:uppercase;color:rgb(var(--rc));text-shadow:0 0 18px rgba(var(--rc),.8)}
+.rAns{font-size:18px}
+.rPts{font-size:14px;color:#cfe8d8}
+.rLine{font-size:13px;color:var(--muted)}
+.rRare{font-size:11px;color:#7f9a8a}
+.cta{margin-top:6px;min-height:46px;padding:0 22px;border:2px solid var(--cyan);background:#0b1624;color:var(--fg);font:inherit;font-size:13px;letter-spacing:.2em;text-transform:uppercase;cursor:pointer}
+.cta:hover{background:#12263a}
+.reveal.hallc{border-style:dashed}
+.reveal.hallc .rTier{animation:glitch .9s steps(2,end) infinite}
+.reveal.hallc .rAns{opacity:.6;text-decoration:line-through}
+.reveal.hallc .rPts{opacity:.55}
+.reveal.lostc{border-style:dotted;opacity:.9}
+.reveal.lostc .rTier{opacity:.7}
+
+.caption{margin:10px 0 0;min-height:3em;font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px}
+button.b{font:inherit;font-size:13px;min-height:44px;padding:6px 14px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+button.b:hover{border-color:var(--green)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+label.opt{display:flex;align-items:center;gap:6px;font-size:13px;min-height:44px}
+label.opt input{width:20px;height:20px;accent-color:var(--green)}
+.note{margin:0;font-size:12px;color:var(--muted)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.shareGrid{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:start}
+.sharebox{border:1px solid var(--line);padding:12px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+#shText{font-size:14px;white-space:pre-wrap;word-break:break-word}
+#shImg{width:260px;max-width:100%;border:1px solid var(--line);background:var(--bg);display:block}
+.sharebox .strip .sq{width:28px;height:28px;font-size:15px}
+
+@keyframes blink{to{visibility:hidden}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@keyframes cardIn{from{opacity:0;transform:translate(-50%,-46%)}to{opacity:1;transform:translate(-50%,-50%)}}
+@keyframes glitch{0%{transform:translate(0);text-shadow:none}25%{transform:translate(-3px,1px);text-shadow:2px 0 #4de2ff,-2px 0 #ff4fd8}50%{transform:translate(3px,-1px)}75%{transform:translate(-1px,0);text-shadow:-2px 0 #4de2ff,2px 0 #ff4fd8}100%{transform:translate(0)}}
+@media (max-width:760px){
+  .wrap{padding:16px 10px 40px}
+  .game{height:clamp(560px,84svh,760px)}
+  .hbox{min-width:76px;padding:4px 8px}
+  .hbox .v{font-size:17px}
+  .sq{width:20px;height:20px;font-size:11px}
+  .promptCard{top:78px}
+  .shareGrid{grid-template-columns:1fr}
+  h1{font-size:19px}
+}
+@media (prefers-reduced-motion: reduce){.caret,.reveal.hallc .rTier,.reveal{animation:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <p class="eyebrow">Hebbel, working title · v5a demo</p>
+    <h1>Down the stack</h1>
+    <p class="lede">Your mascot is a data packet. Each answer lays a cable down through the layers of a computer, and only then does the packet ride it to the depth you earned. Rare answers go deeper, towards bare metal. A hallucination frays the cable, the packet short-circuits and falls back up. Tap Continue on each card, or let it run. Demo data only.</p>
+  </header>
+
+  <section class="panel">
+    <h2>1. One round</h2>
+    <div class="game" id="game">
+      <canvas id="cv" role="img" aria-label="A cutaway of a computer from browser down to bare metal. A pixel data packet rides cables down through the layers."></canvas>
+      <div class="hudTop">
+        <div class="hbox"><span class="l">Model</span><span class="v" id="hudTotal">1750B</span></div>
+        <div class="progWrap"><div class="strip" id="strip" aria-hidden="true"></div><div id="count">Prompt 0 of 7</div></div>
+        <div class="hbox r"><span class="l">Today</span><span class="v" id="params">+0B</span></div>
+      </div>
+      <div class="promptCard" id="promptCard" hidden>
+        <div class="kicker" id="pk">Prompt 1 of 7</div>
+        <div class="pq" id="pq"></div>
+        <div class="hint">▼ rarer answers go deeper down the stack ▼</div>
+      </div>
+      <div class="tag" id="tag" hidden></div>
+      <div class="reveal" id="reveal" hidden></div>
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+      <div class="inputBar" id="inputBar" hidden>
+        <div class="timer" id="timerC"><span id="timerN">25</span></div>
+        <div class="field" id="field"><span id="typed"></span><span class="caret">_</span></div>
+        <div class="send">Send</div>
+      </div>
+    </div>
+    <p class="caption" id="caption" role="status" aria-live="polite">Loading the demo.</p>
+    <div class="controls">
+      <button type="button" class="b" id="btnReplay">Replay</button>
+      <button type="button" class="b" id="btnSkip">Skip animation</button>
+      <label class="opt"><input type="checkbox" id="stepMode" autocomplete="off"> Wait for me to tap Continue</label>
+      <label class="opt"><input type="checkbox" id="fastMode" autocomplete="off"> Fast mode</label>
+      <label class="opt"><input type="checkbox" id="lowFx" autocomplete="off"> Reduce effects</label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>2. Every card</h2>
+    <p class="lede">The seven result cards. The mascot reacts: sad on a hallucination, unimpressed on slop, pleased otherwise. The last card shows what happens when the timer runs out.</p>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <section class="panel">
+    <h2>3. The share card</h2>
+    <p class="lede">The strip and the text paste anywhere. The picture is a snapshot of today's stack. Finish the round above to fill it in.</p>
+    <div class="shareGrid">
+      <div class="sharebox">
+        <div class="strip" id="shStrip"></div>
+        <div id="shText" class="g">Finish the round above to see your share card.</div>
+        <div class="note">The share version shows tiers and size, never your answers.</div>
+      </div>
+      <img id="shImg" alt="Snapshot of today's stack" hidden>
+    </div>
+  </section>
+
+  <p class="note">Demo data. Prompts, answers, percentages and point values are illustrative working values, not real scores.</p>
+  <noscript><p class="note">This demo needs JavaScript.</p></noscript>
+</main>
+
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+function store(k, v){ try{ if(v === undefined) return window.localStorage.getItem(k); window.localStorage.setItem(k, v); }catch(e){} return null; }
+function clamp(x, a, b){ return Math.max(a === undefined ? 0 : a, Math.min(b === undefined ? 1 : b, x)); }
+function ease(k){ return 1 - Math.pow(1 - k, 3); }
+function easeIO(k){ return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }
+function lerp(a, b, t){ return a + (b - a) * t; }
+function seeded(s){ return function(){ s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; }; }
+var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+/* ---------- data ---------- */
+var TIERS = {
+  hall:     {name:"Hallucination", idx:0, rgb:"255,79,216",  sq:"#e5484d", glyph:"×", pts:0,   mood:"sad",   sub:"signal lost",              line:"The model made that one up."},
+  slop:     {name:"Slop",          idx:1, rgb:"140,126,102", sq:"#a9825b", glyph:"■", pts:5,   mood:"meh",   sub:"a dull layer",             line:"Pure slop. The stack barely noticed."},
+  baseline: {name:"Baseline",      idx:2, rgb:"47,143,91",   sq:"#2fbf6a", glyph:"□", pts:20,  mood:"awake", sub:"a steady layer",           line:"Solid. The server nods and moves on."},
+  fine:     {name:"Fine-tuned",    idx:3, rgb:"61,255,122",  sq:"#3b82f6", glyph:"▨", pts:45,  mood:"awake", sub:"a sharper layer",          line:"Nice pick. The weights shift."},
+  emergent: {name:"Emergent",      idx:4, rgb:"77,226,255",  sq:"#b57bff", glyph:"◆", pts:70,  mood:"awake", sub:"a dense, glowing layer",   line:"Emergent ability unlocked."},
+  frontier: {name:"Frontier",      idx:5, rgb:"255,233,160", sq:"#f5c542", glyph:"✚", pts:100, mood:"awake", sub:"the whole stack lights up", line:"Frontier. Every layer lights up."}
+};
+var ROUND = [
+  {p:"name a programming language",         a:"python",   t:"slop",     pct:41,  top:"python 41%, javascript 22%, java 11%"},
+  {p:"name a vector database",              a:"qdrant",   t:"fine",     pct:6,   top:"pinecone 34%, chroma 18%, weaviate 12%"},
+  {p:"name an AI benchmark",                a:"bananas",  t:"hall",     pct:0,   top:"mmlu 44%, humaneval 17%, gsm8k 9%", retry:"asdfgh"},
+  {p:"name a company that makes AI chips",  a:"cerebras", t:"emergent", pct:2,   top:"nvidia 71%, amd 14%, intel 6%"},
+  {p:"name an open-weight model family",    a:"qwen",     t:"baseline", pct:12,  top:"llama 38%, mistral 20%, qwen 12%"},
+  {p:"name a developer tool that uses AI",  a:"zed",      t:"emergent", pct:3,   top:"cursor 46%, copilot 31%, windsurf 7%"},
+  {p:"name a GPU programming framework",    a:"triton",   t:"frontier", pct:0.8, top:"cuda 62%, rocm 11%, opencl 7%"}
+];
+var STAGE_AT = [0,1,500,2000,6000], STAGE_NAME = ["init","tiny","small","large","frontier"], START_TOTAL = 1750;
+function stageFor(total){ var s = 0; for(var i = 0; i < STAGE_AT.length; i++){ if(total >= STAGE_AT[i]) s = i; } return s; }
+function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+
+/* ---------- mascot ---------- */
+function mascotCells(stage, mood){
+  var G = "#3dff7a", L = "#8dffb4", D = "#1fbf57", K = "#07100b", GOLD = "#ffe9a0", TEAR = "#4de2ff", out = [];
+  if(mood === "sleep" || mood === "sad"){ G = "#2f8f5b"; L = "#3fae72"; D = "#226b44"; }
+  function R(x, y, w, h, f){ out.push([x, y, w, h, f]); }
+  if(stage === 0){ R(4, 4, 1, 1, G); return out; }
+  var x0, y0, x1, y1, skip = function(){ return false; }, x, y;
+  if(stage === 1){ x0 = 3; y0 = 3; x1 = 5; y1 = 5; }
+  else if(stage === 2){ x0 = 2; y0 = 2; x1 = 6; y1 = 6; skip = function(a, b){ return (a === 2 || a === 6) && (b === 2 || b === 6); }; }
+  else { x0 = 1; y0 = 1; x1 = 7; y1 = 7; skip = function(a, b){ return (a === 1 || a === 7) && (b === 1 || b === 7); }; }
+  for(y = y0; y <= y1; y++){ for(x = x0; x <= x1; x++){ if(!skip(x, y)) R(x, y, 1, 1, y === y0 ? L : (y === y1 ? D : G)); } }
+  if(mood === "sleep" || stage === 1){
+    var ey = stage === 1 ? 4.6 : (stage === 2 ? 3.6 : 4.1);
+    R(3, ey, 1, 0.3, K); R(5, ey, 1, 0.3, K);
+  } else if(stage === 2){
+    R(3, 3, 1, 1, K); R(5, 3, 1, 1, K);
+    if(mood === "sad"){ R(3, 4.1, 0.5, 0.7, TEAR); R(3.5, 5.2, 2, 0.3, K); }
+  } else {
+    R(3, 3, 1, 2, K); R(5, 3, 1, 2, K);
+    if(mood === "sad"){ R(3, 5.6, 1, 0.3, K); R(4, 5.3, 1, 0.3, K); R(5, 5.6, 1, 0.3, K); R(2.2, 4.3, 0.5, 0.9, TEAR); }
+    else if(mood === "meh"){ R(3, 5.5, 3, 0.3, K); }
+    else { R(3, 5.3, 1, 0.3, K); R(4, 5.6, 1, 0.3, K); R(5, 5.3, 1, 0.3, K); }
+  }
+  if(stage === 3) R(4, 0, 1, 1, G);
+  if(stage === 4){ R(2, 0, 1, 1, GOLD); R(4, 0, 1, 1, GOLD); R(6, 0, 1, 1, GOLD); }
+  return out;
+}
+function mascotSVG(stage, mood, size){
+  var s = '<svg viewBox="0 0 9 9" width="' + size + '" height="' + size + '" shape-rendering="crispEdges" aria-hidden="true">';
+  mascotCells(stage, mood).forEach(function(c){ s += '<rect x="' + c[0] + '" y="' + c[1] + '" width="' + c[2] + '" height="' + c[3] + '" fill="' + c[4] + '"/>'; });
+  return s + '</svg>';
+}
+
+/* ---------- result cards ---------- */
+function cardInner(key, ans, rare, stage){
+  var lost = key === "lost";
+  var T = lost ? {name:"Signal lost", glyph:"◌", pts:0, idx:0, mood:"sad", sub:"no answer", line:"The timer ran out before anything arrived."} : TIERS[key];
+  var pts = "+" + T.pts + "B · " + T.sub;
+  return '<div class="rIcon">' + mascotSVG(stage, T.mood, 72) + '</div>' +
+    '<div class="rTier">' + T.glyph + ' ' + T.name + '</div>' +
+    (ans ? '<div class="rAns">“' + cap(ans) + '”</div>' : '') +
+    '<div class="rPts">' + pts + '</div>' +
+    '<div class="rLine">' + T.line + '</div>' +
+    (rare ? '<div class="rRare">' + rare + '</div>' : '');
+}
+function cardRgb(key){ return key === "lost" ? "157,184,166" : TIERS[key].rgb; }
+function buildGallery(){
+  var box = $("gallery"); box.innerHTML = "";
+  ["hall","slop","baseline","fine","emergent","frontier","lost"].forEach(function(k){
+    var d = document.createElement("div");
+    d.className = "reveal static" + (k === "hall" ? " hallc" : (k === "lost" ? " lostc" : ""));
+    d.style.setProperty("--rc", cardRgb(k));
+    d.innerHTML = cardInner(k, k === "lost" ? "" : "example", "", 3);
+    box.appendChild(d);
+  });
+}
+
+/* ---------- the stack: layers, markers, depth rules ---------- */
+var WH = 900, Y0 = 84, CELL = 2, S = 3, GAUGE_R = 96, SHAFT = 22;
+var LAYERS = [
+  {n:"The browser",          g:"BROWSER",  joke:"works on my machine",                      y0:0,   y1:130, base:"#16253d", dk:"#12203a", alt:"#1d3253", gc:"#4de2ff"},
+  {n:"The app layer",        g:"APP",      joke:"ships on friday, regrets on monday",       y0:130, y1:250, base:"#16281f", dk:"#122219", alt:"#1d3829", gc:"#3dff7a"},
+  {n:"The API gateway",      g:"API",      joke:"429: too many requests, also meetings",    y0:250, y1:360, base:"#231b38", dk:"#1c162d", alt:"#2d2349", gc:"#b57bff"},
+  {n:"The database",         g:"DB",       joke:"nobody has touched this since 2014",       y0:360, y1:500, base:"#2e2118", dk:"#251a13", alt:"#3a2a1d", gc:"#ffb347"},
+  {n:"The operating system", g:"OS",       joke:"47 background updates, none of them yours", y0:500, y1:600, base:"#14303a", dk:"#102730", alt:"#1b3f4b", gc:"#5ec8d7"},
+  {n:"The kernel",           g:"KERNEL",   joke:"here be segfaults",                        y0:600, y1:700, base:"#331a22", dk:"#28141b", alt:"#43222d", gc:"#e5484d"},
+  {n:"Firmware",             g:"FIRMWARE", joke:"written once, read never",                 y0:700, y1:780, base:"#26261a", dk:"#1d1d13", alt:"#33331f", gc:"#c8c86e"},
+  {n:"Bare metal",           g:"METAL",    joke:"just sand, thinking very hard",            y0:780, y1:900, base:"#070a10", dk:"#05070b", alt:"#0e1624", gc:"#f5c542"}
+];
+var MARKERS = [
+  {y:118, t:"tab 47 of 112 is this one"},
+  {y:168, t:"a div, centred (probably)"},
+  {y:218, t:"todo: delete this todo"},
+  {y:296, t:"a wild rate limit appears"},
+  {y:338, t:"the load balancer is balancing, tragically"},
+  {y:402, t:"select * from regrets"},
+  {y:450, t:"backups: allegedly"},
+  {y:486, t:"a table named final_v2_real_final"},
+  {y:540, t:"pid 1 is doing its best"},
+  {y:578, t:"swap space: the emotional kind"},
+  {y:640, t:"malloc(hope)"},
+  {y:680, t:"ring zero: no shoes past this point"},
+  {y:738, t:"bios: please do not make eye contact"},
+  {y:766, t:"a 12 kb program runs the toaster"},
+  {y:826, t:"transistors: tiny, many, unionised"},
+  {y:868, t:"the bottom. there is no more computer"}
+];
+var DROPU = {hall:0, slop:100, baseline:250, fine:400, emergent:600, frontier:900};
+function dropFor(k){ return k === "hall" ? 0 : 14 + DROPU[k] * 0.105; }
+var TIER_ORDER = ["hall","slop","baseline","fine","emergent","frontier"];
+var RIDE = {hall:1000, slop:1700, baseline:1250, fine:1000, emergent:800, frontier:520};
+var XOFF = [-10, 11, -4, 13, -12, 8, 0];
+function layerAt(y){ for(var i = LAYERS.length - 1; i >= 0; i--){ if(y >= LAYERS[i].y0) return i; } return 0; }
+
+/* ---------- canvas plumbing ---------- */
+var game = $("game"), cv = $("cv"), ctx = cv.getContext("2d");
+var W = 300, H = 300, DPR = 1, LW = 100, LH = 100, PW = 80, cx = 40;
+var px = document.createElement("canvas"), pxc = px.getContext("2d");
+var px2 = document.createElement("canvas"), p2c = px2.getContext("2d");
+var wc = null, G = pxc;
+var scan = null;
+function R(x, y, w, h, c){ G.fillStyle = c; G.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); }
+function boxO(x, y, w, h, fill, stroke){ R(x, y, w, h, stroke); R(x + 1, y + 1, w - 2, h - 2, fill); }
+function mix(rgb, br, w){
+  var c = rgb.split(","), o = [], i, v;
+  for(i = 0; i < 3; i++){ v = c[i] * br; v = v + (255 - v) * w; o.push(Math.round(clamp(v, 0, 255))); }
+  return "rgb(" + o.join(",") + ")";
+}
+var leds = [], fans = [], gears = [], lanes = [], packets = [], bugs = [], dust = [];
+
+/* ---------- building the world once per size ---------- */
+function buildWorld(){
+  wc = document.createElement("canvas"); wc.width = LW; wc.height = WH;
+  var g = wc.getContext("2d"); G = g;
+  leds = []; fans = []; gears = []; lanes = []; packets = []; bugs = [];
+  var i, k, x, y, w, h, rnd, DEN = clamp(PW / 100, 1, 3.2);
+  function sx(w){ return Math.round(2 + rnd() * Math.max(2, PW - 4 - w)); }
+  LAYERS.forEach(function(L, li){
+    rnd = seeded(31 + li * 977);
+    R(0, L.y0, LW, L.y1 - L.y0, L.base);
+    for(i = 0; i < LW * (L.y1 - L.y0) / 20; i++){ R(rnd() * LW, L.y0 + rnd() * (L.y1 - L.y0), 1, 1, rnd() < .55 ? L.alt : L.dk); }
+    if(li === 0){
+      /* the browser: sky of loading clouds, a window and a tiny laptop */
+      for(i = 0; i < 6; i++){ x = rnd() * PW; y = 6 + rnd() * 32; R(x, y, 18, 4, L.alt); R(x + 3, y - 3, 11, 3, L.alt); R(x + 9, y - 5, 6, 2, "#27406a"); }
+      var wx0 = Math.max(2, Math.round(cx - 50)), wx1 = Math.min(PW + 4, Math.round(cx + 50));
+      boxO(wx0, 50, wx1 - wx0, 62, "#0f1722", "#4a6178");
+      R(wx0 + 1, 51, wx1 - wx0 - 2, 9, "#2c3b4d");
+      R(wx0 + 4, 54, 2, 2, "#e5484d"); R(wx0 + 8, 54, 2, 2, "#ffb347"); R(wx0 + 12, 54, 2, 2, "#3dff7a");
+      R(wx0 + 36, 53, wx1 - wx0 - 40, 5, "#0f1722");
+      for(i = 0; i < 4; i++) R(wx0 + 6, 66 + i * 4, 18 + (i * 7) % 15, 1, "#24344a");
+      R(wx1 - 22, 66, 16, 8, "#1c2c44"); R(wx1 - 20, 68, 12, 1, "#3a5a88");
+      R(wx0 + 1, 94, wx1 - wx0 - 2, 1, "#2c3b4d");
+      /* laptop, left of the start spot */
+      var lx = Math.max(wx0 + 3, Math.round(cx - 42));
+      R(lx + 1, 76, 24, 15, "#4a6178"); R(lx + 3, 78, 20, 11, "#0b1a12");
+      R(lx, 91, 26, 3, "#8fa6b8"); R(lx + 2, 93, 22, 1, "#4a6178");
+      R(lx + 5, 80, 2, 1, "#3dff7a"); R(lx + 7, 81, 2, 1, "#3dff7a"); R(lx + 5, 82, 2, 1, "#3dff7a");
+      R(lx + 10, 82, 4, 1, "#3dff7a"); R(lx + 5, 85, 12, 1, "#1f6b3a");
+      leds.push({x: lx + 16, y: 82, c: "#3dff7a", ph: 0, rate: .0016, big: true});
+      /* a small dialog, right of the start spot */
+      var dx = Math.round(cx + 24);
+      boxO(dx, 78, 22, 15, "#16222f", "#4a6178"); R(dx + 1, 79, 20, 3, "#4a6178");
+      R(dx + 3, 84, 14, 1, "#2c3b4d"); R(dx + 3, 86, 9, 1, "#2c3b4d"); R(dx + 12, 89, 7, 3, "#1fbf57");
+    }
+    if(li === 1){
+      for(i = 0; i < Math.round(9 * DEN); i++){
+        w = 16 + Math.floor(rnd() * 14); h = 12 + Math.floor(rnd() * 12); x = sx(w); y = L.y0 + 28 + Math.floor(rnd() * (L.y1 - L.y0 - 56));
+        boxO(x, y, w, h, L.dk, "#2d5a40"); R(x + 2, y + 2, w - 6, 2, "#2d5a40"); R(x + 2, y + 6, w - 10, 1, "#24473a");
+        if(h > 16) boxO(x + 2, y + h - 6, 8, 4, "#1d6b3f", "#3dff7a");
+        if(rnd() < .5) leds.push({x: x + w - 4, y: y + 2, c: "#3dff7a", ph: rnd(), rate: .0007 + rnd() * .001});
+      }
+    }
+    if(li === 2){
+      [36, 64, 92].forEach(function(o){
+        var ly = L.y0 + o;
+        R(0, ly - 2, LW, 6, "#0b0f14"); R(0, ly - 1, LW, 4, "#2d2349");
+        for(k = 0; k < LW; k += 8) R(k, ly, 4, 1, "#4a3a7a");
+        lanes.push({y: ly + 1, c: ["#b57bff", "#4de2ff", "#ffb347"][lanes.length % 3]});
+      });
+      [[5, 24], [PW - 22, 52]].forEach(function(p){
+        boxO(p[0], L.y0 + p[1], 16, 14, "#3a2d5c", "#0b0f14"); R(p[0] + 2, L.y0 + p[1] + 2, 12, 2, "#4a3a7a");
+        for(k = 0; k < 3; k++) leds.push({x: p[0] + 3 + k * 4, y: L.y0 + p[1] + 8, c: ["#3dff7a", "#ffb347", "#4de2ff"][k], ph: rnd(), rate: .001 + rnd() * .002});
+      });
+      var sxp = Math.max(4, PW - 34), syp = L.y0 + 80;
+      boxO(sxp, syp, 22, 11, "#5a1d2a", "#e5484d"); R(sxp + 3, syp + 3, 2, 5, "#ffd0d4"); R(sxp + 7, syp + 3, 4, 2, "#ffd0d4"); R(sxp + 7, syp + 6, 4, 2, "#ffd0d4"); R(sxp + 13, syp + 3, 2, 5, "#ffd0d4"); R(sxp + 16, syp + 3, 3, 2, "#ffd0d4");
+    }
+    if(li === 3){
+      function cyl(cx0, cy0, cw, ch){
+        R(cx0, cy0 + 2, cw, ch - 2, "#4a3626"); R(cx0, cy0 + ch / 2, cw, 1, "#2e2118");
+        R(cx0 + 1, cy0, cw - 2, 3, "#8a6a45"); R(cx0 + 2, cy0 + 1, cw - 4, 1, "#c4a06a"); R(cx0 + 1, cy0 + ch - 1, cw - 2, 1, "#251a13");
+      }
+      [[4, 20], [PW - 28, 32], [6, 78], [PW - 26, 96], [2, 118]].forEach(function(p, pi){
+        for(k = 0; k < 3; k++) cyl(p[0], L.y0 + p[1] + k * 11, 22, 12);
+        leds.push({x: p[0] + 18, y: L.y0 + p[1] + 6, c: "#ffb347", ph: pi / 5, rate: .0012});
+      });
+      for(i = 0; i < Math.round(2 * DEN); i++){
+        x = sx(30); y = L.y0 + 24 + (i % 4) * 28 + Math.floor(rnd() * 8); boxO(x, y, 30, 20, "#251a13", "#6b4d33");
+        for(k = 0; k < 4; k++) R(x + 1, y + 4 + k * 4, 28, 1, "#4a3626");
+        for(k = 1; k < 4; k++) R(x + k * 7, y + 1, 1, 18, "#4a3626");
+      }
+      var dxx = PW - 32, dyy = L.y0 + 54;
+      for(k = 0; k < 4; k++){ boxO(dxx, dyy + k * 10, 26, 9, "#3a2a1d", "#6b4d33"); R(dxx + 9, dyy + k * 10 + 3, 8, 2, "#c4a06a"); R(dxx + 3, dyy + k * 10 + 2, 4, 1, "#8a6a45"); }
+      for(k = 0; k < 9; k++){ R(2 + k, L.y0 + 3 + k, 1, 1, "#7a6a58"); R(2 + k, L.y0 + 3 + k / 2, 1, 1, "#5a4a3a"); }
+    }
+    if(li === 4){
+      function win(wx, wy, ww, wh){
+        boxO(wx, wy, ww, wh, "#0f2229", "#4a6178"); R(wx + 1, wy + 1, ww - 2, 3, "#4a6178");
+        R(wx + 2, wy + 2, 1, 1, "#e5484d"); R(wx + 4, wy + 2, 1, 1, "#ffb347"); R(wx + 6, wy + 2, 1, 1, "#3dff7a");
+        R(wx + 3, wy + 7, ww - 10, 1, "#1b3f4b"); R(wx + 3, wy + 10, ww - 14, 1, "#1b3f4b");
+      }
+      win(3, L.y0 + 24, 30, 22); win(10, L.y0 + 36, 28, 20); win(PW - 34, L.y0 + 60, 30, 22);
+      for(k = 0; k < Math.round(DEN) - 1; k++){ win(sx(30), L.y0 + 14 + Math.floor(rnd() * 60), 28 + Math.floor(rnd() * 6), 20); }
+      for(k = 0; k < Math.round(5 * DEN); k++){ x = sx(9); R(x, L.y0 + 80 + (k % 2) * 10, 9, 6, "#c9a227"); R(x, L.y0 + 79 + (k % 2) * 10, 4, 1, "#c9a227"); }
+      [[PW - 12, L.y0 + 22, 7], [14, L.y0 + 82, 6]].forEach(function(f){
+        R(f[0] - f[2] - 1, f[1] - f[2] - 1, f[2] * 2 + 3, f[2] * 2 + 3, "#0b0f14"); R(f[0] - f[2], f[1] - f[2], f[2] * 2 + 1, f[2] * 2 + 1, "#102730");
+        fans.push({x: f[0], y: f[1], r: f[2] - 1, ph: rnd()});
+      });
+    }
+    if(li === 5){
+      [[10, L.y0 + 30, 9, 1], [PW - 16, L.y0 + 50, 11, -1], [18, L.y0 + 74, 7, -1]].forEach(function(p){ gears.push({x: p[0], y: p[1], r: p[2], d: p[3], ph: rnd() * 6}); });
+      for(k = 0; k < 5; k++) R(PW - 40 + k * 2, L.y0 + 62 + k * 2, 30 - k * 4, 22 - k * 4, k % 2 ? L.dk : "#4a2230");
+      boxO(PW - 40 + 8, L.y0 + 62 + 8, 14, 6, "#331a22", "#e5484d");
+      for(k = 0; k < 3; k++) leds.push({x: 6 + k * 4, y: L.y0 + 8, c: "#e5484d", ph: k / 3, rate: .0018});
+      for(k = 0; k < Math.round(DEN) - 1; k++){ gears.push({x: Math.round(sx(24)) + 12, y: L.y0 + 20 + Math.floor(rnd() * 70), r: 6 + Math.floor(rnd() * 6), d: k % 2 ? 1 : -1, ph: rnd() * 6}); }
+      bugs.push({x: 20, y: L.y1 - 9, vx: .012, ph: 0}); bugs.push({x: PW - 30, y: L.y0 + 46, vx: -.009, ph: 1});
+    }
+    if(li === 6){
+      for(i = 0; i < Math.round(7 * DEN); i++){
+        w = 14 + Math.floor(rnd() * 10); h = 9 + Math.floor(rnd() * 8); x = sx(w); y = L.y0 + 12 + Math.floor(rnd() * (L.y1 - L.y0 - 40));
+        for(k = 0; k < w - 3; k += 3){ R(x + 2 + k, y - 2, 1, 2, "#8fa6b8"); R(x + 2 + k, y + h, 1, 2, "#8fa6b8"); }
+        boxO(x, y, w, h, "#16160e", "#52522a"); R(x + 2, y + 2, 2, 2, "#52522a");
+        R(x, y + h + 2, 1, 8, "#6b6b2e"); R(x, y + h + 10, 14, 1, "#6b6b2e");
+        leds.push({x: x + w - 4, y: y + h - 3, c: ["#3dff7a", "#ffb347", "#e5484d"][i % 3], ph: rnd(), rate: .001 + rnd() * .003});
+      }
+      [[PW - 10, L.y0 + 60, 5], [8, L.y0 + 14, 5]].forEach(function(f){
+        R(f[0] - 6, f[1] - 6, 13, 13, "#0b0f14"); fans.push({x: f[0], y: f[1], r: f[2], ph: rnd()});
+      });
+    }
+    if(li === 7){
+      for(y = L.y0 + 6; y < L.y1 - 8; y += 7){ for(x = 3; x < PW - 4; x += 7){ R(x, y, 6, 6, rnd() < .15 ? "#16243a" : L.alt); R(x + 1, y + 1, 4, 4, L.dk); if(rnd() < .12) R(x + 2, y + 2, 2, 2, "#8a7020"); } }
+      [26, 62, 98].forEach(function(o){ R(0, L.y0 + o, LW, 1, "#8a7020"); R(0, L.y0 + o + 1, LW, 1, "#3a2f10"); lanes.push({y: L.y0 + o, c: "#f5c542", metal: true}); });
+      for(k = 0; k < 18; k++){ G.fillStyle = "rgba(245,197,66," + (k / 55).toFixed(3) + ")"; G.fillRect(0, L.y1 - 18 + k, LW, 1); }
+    }
+  });
+  /* floor slabs between layers, each with a doorway for the shaft */
+  for(i = 0; i < LAYERS.length - 1; i++){
+    y = LAYERS[i].y1;
+    R(0, y - 2, LW, 5, "#0b0f14"); R(0, y - 2, LW, 1, "#4a6178"); R(0, y + 2, LW, 1, "#1d2a38");
+    for(k = 4; k < LW; k += 9) R(k, y, 2, 1, "#4a6178");
+    if(i === 4) for(k = 0; k < LW; k += 6){ R(k, y - 2, 3, 5, "#ffb347"); }
+  }
+  /* the shaft */
+  G.fillStyle = "rgba(4,7,10,.42)"; G.fillRect(Math.round(cx - SHAFT), 112, SHAFT * 2, WH - 112);
+  R(cx - SHAFT - 1, 112, 1, WH - 112, "#0b0f14"); R(cx + SHAFT, 112, 1, WH - 112, "#0b0f14");
+  for(y = 118; y < WH; y += 18){ R(cx - SHAFT, y, 3, 1, "#2c3b4d"); R(cx + SHAFT - 3, y, 3, 1, "#2c3b4d"); }
+  for(i = 0; i < LAYERS.length - 1; i++){
+    y = LAYERS[i].y1;
+    R(cx - SHAFT, y - 3, SHAFT * 2, 7, "#070b10"); R(cx - SHAFT - 3, y - 3, 3, 7, "#4a6178"); R(cx + SHAFT, y - 3, 3, 7, "#4a6178");
+    R(cx - SHAFT - 3, y - 3, 1, 7, "#8fa6b8"); R(cx + SHAFT + 2, y - 3, 1, 7, "#8fa6b8");
+  }
+  /* the start pad */
+  R(cx - 13, Y0 + 10, 27, 4, "#0b0f14"); R(cx - 12, Y0 + 10, 25, 1, "#8fa6b8"); R(cx - 12, Y0 + 11, 25, 2, "#2c3b4d");
+  /* free drifting packets: lanes, plus a few loose ones */
+  lanes.forEach(function(l, n){
+    for(k = 0; k < (l.metal ? 2 : 3); k++) packets.push({x: Math.random() * LW, y: l.y, vx: (n % 2 ? -1 : 1) * (.018 + Math.random() * .03), c: l.c});
+  });
+  for(k = 0; k < 4; k++) packets.push({x: Math.random() * LW, y: 520 + k * 22, vx: (k % 2 ? -1 : 1) * .01, c: "#5ec8d7", loose: true});
+  G = pxc;
+}
+
+function resize(){
+  var r = game.getBoundingClientRect(), oldCx = cx;
+  W = Math.max(200, r.width); H = Math.max(260, r.height);
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  S = 3; LW = Math.ceil(W / S); LH = Math.ceil(H / S);
+  px.width = px2.width = LW; px.height = px2.height = LH;
+  PW = Math.floor((W - GAUGE_R) / S); cx = PW / 2;
+  var dust0 = []; var rr = seeded(7); for(var i = 0; i < 26; i++) dust0.push({x: rr() * LW, y: rr() * LH, v: .003 + rr() * .006, ph: rr() * 6});
+  dust = dust0;
+  if(travel === undefined) return;
+  if(Math.abs(cx - oldCx) > .01 && oldCx !== 40) shiftX(cx - oldCx);
+  else if(oldCx === 40 && !pipes.length){ rest.x = cx; avatar.x = cx; }
+  buildWorld();
+  var sc = document.createElement("canvas"); sc.width = 1; sc.height = 3;
+  var sg = sc.getContext("2d"); sg.fillStyle = "rgba(0,0,0,.16)"; sg.fillRect(0, 2, 1, 1);
+  scan = ctx.createPattern(sc, "repeat");
+}
+function shiftX(dx){
+  pipes.forEach(function(p){ p.pts.forEach(function(q){ q[0] += dx; }); });
+  pads.forEach(function(p){ p.x += dx; });
+  rest.x += dx; avatar.x += dx;
+}
+if(window.ResizeObserver){ new ResizeObserver(resize).observe(game); }
+window.addEventListener("resize", resize);
+
+/* ---------- actors and state ---------- */
+var pipes = [], pads = [], sparks = [], rings = [], travel = null, rest = {x: 40, y: Y0};
+var avatar = {x: 40, y: Y0, stage: 2, mood: "awake", alpha: 1, popT: -9999, sx: 0, sy: 0};
+var cam = -6, focusR = .38, focusT = .38, reachA = 0, reachT = 0, flash = 0, shakeUntil = 0, labelUntil = 0, toast = null;
+var maxY = Y0, lowFx = false, tagVisible = false, surge = null, prevY = Y0;
+
+function addSpark(x, y, vx, vy, life, col, sz){
+  if(sparks.length > 280 || (lowFx && Math.random() < .5)) return;
+  sparks.push({x: x, y: y, vx: vx, vy: vy, t: 0, life: life, col: col, sz: sz || 1});
+}
+function burst(x, y, n, cols, sp){
+  for(var i = 0; i < n; i++){
+    var a = Math.random() * 6.2832, v = (.3 + Math.random() * .7) * sp;
+    addSpark(x, y, Math.cos(a) * v, Math.sin(a) * v, 400 + Math.random() * 500, cols[i % cols.length], Math.random() < .3 ? 2 : 1);
+  }
+}
+function buildPath(x0, y0, x1, y1){
+  var ym = y0 + (y1 - y0) * .5, pts = [[x0, y0]];
+  function push(x, y){ var l = pts[pts.length - 1]; if(Math.abs(l[0] - x) > .01 || Math.abs(l[1] - y) > .01) pts.push([x, y]); }
+  push(x0, ym); push(x1, ym); push(x1, y1);
+  var cum = [0], i;
+  for(i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.abs(pts[i][0] - pts[i - 1][0]) + Math.abs(pts[i][1] - pts[i - 1][1]));
+  return {pts: pts, cum: cum, len: cum[cum.length - 1]};
+}
+function pointAt(p, s){
+  s = clamp(s, 0, p.len);
+  for(var k = 0; k < p.pts.length - 1; k++){
+    if(s <= p.cum[k + 1] || k === p.pts.length - 2){
+      var t = (s - p.cum[k]) / Math.max(.001, p.cum[k + 1] - p.cum[k]);
+      return {x: lerp(p.pts[k][0], p.pts[k + 1][0], t), y: lerp(p.pts[k][1], p.pts[k + 1][1], t), k: k};
+    }
+  }
+  return {x: p.pts[0][0], y: p.pts[0][1], k: 0};
+}
+function drawRange(p, a, b, br){
+  var rgb = p.rgb, body = mix(rgb, br, 0), hi = mix(rgb, br, .5), k, s0, s1, lo, up, A, B, t0, t1, u1, u2, o;
+  if(b <= a) return;
+  for(k = 0; k < p.pts.length - 1; k++){
+    s0 = p.cum[k]; s1 = p.cum[k + 1]; lo = Math.max(a, s0); up = Math.min(b, s1);
+    if(up <= lo || s1 <= s0) continue;
+    A = p.pts[k]; B = p.pts[k + 1]; t0 = (lo - s0) / (s1 - s0); t1 = (up - s0) / (s1 - s0);
+    if(Math.abs(A[0] - B[0]) < .01){
+      u1 = lerp(A[1], B[1], t0); u2 = lerp(A[1], B[1], t1); o = Math.min(u1, u2);
+      R(A[0] - 2, o, 5, Math.abs(u2 - u1) + 1, "#0b0f14"); R(A[0] - 1, o, 3, Math.abs(u2 - u1) + 1, body); R(A[0] - 1, o, 1, Math.abs(u2 - u1) + 1, hi);
+    } else {
+      u1 = lerp(A[0], B[0], t0); u2 = lerp(A[0], B[0], t1); o = Math.min(u1, u2);
+      R(o, A[1] - 2, Math.abs(u2 - u1) + 1, 5, "#0b0f14"); R(o, A[1] - 1, Math.abs(u2 - u1) + 1, 3, body); R(o, A[1] - 1, Math.abs(u2 - u1) + 1, 1, hi);
+    }
+  }
+  /* collars with rivets */
+  for(var s = 14; s < p.len; s += 14){
+    if(s < a || s > b) continue;
+    var near = false; for(k = 1; k < p.cum.length - 1; k++){ if(Math.abs(p.cum[k] - s) < 6) near = true; }
+    if(near) continue;
+    var q = pointAt(p, s), vert = Math.abs(p.pts[q.k][0] - p.pts[q.k + 1][0]) < .01;
+    if(vert){ R(q.x - 3, q.y, 7, 2, "#4a6178"); R(q.x - 3, q.y, 1, 1, "#d8e6f0"); R(q.x + 3, q.y, 1, 1, "#d8e6f0"); }
+    else { R(q.x, q.y - 3, 2, 7, "#4a6178"); R(q.x, q.y - 3, 1, 1, "#d8e6f0"); R(q.x, q.y + 3, 1, 1, "#d8e6f0"); }
+  }
+  /* elbows */
+  for(k = 1; k < p.pts.length - 1; k++){
+    if(p.cum[k] < a || p.cum[k] > b) continue;
+    var j = p.pts[k];
+    R(j[0] - 3, j[1] - 3, 7, 7, "#0b0f14"); R(j[0] - 2, j[1] - 2, 5, 5, "#4a6178"); R(j[0] - 1, j[1] - 1, 3, 3, body);
+    R(j[0] - 2, j[1] - 2, 1, 1, "#d8e6f0"); R(j[0] + 2, j[1] - 2, 1, 1, "#d8e6f0"); R(j[0] - 2, j[1] + 2, 1, 1, "#d8e6f0"); R(j[0] + 2, j[1] + 2, 1, 1, "#d8e6f0");
+  }
+}
+function drawPad(p, t){
+  R(p.x - 13, p.y + 10, 27, 4, "#0b0f14"); R(p.x - 12, p.y + 10, 25, 1, "#8fa6b8"); R(p.x - 12, p.y + 11, 25, 2, "#2c3b4d");
+  R(p.x - 11, p.y + 11, 1, 1, "#d8e6f0"); R(p.x + 11, p.y + 11, 1, 1, "#d8e6f0");
+  var on = p.lit && (reduceMotion || Math.floor(t / 400) % 2 === 0 || true);
+  R(p.x - 2, p.y + 11, 5, 1, on ? "rgb(" + p.rgb + ")" : "#1d2a38");
+}
+
+/* ---------- travel: lay the cable first, then ride it ---------- */
+function startTravel(i, tkey){
+  var fail = tkey === "hall", x0 = rest.x, y0 = rest.y, dy = fail ? 60 : dropFor(tkey);
+  var x1 = fail ? clamp(x0 + (x0 > cx ? -13 : 13), cx - 16, cx + 16) : cx + XOFF[i % XOFF.length];
+  var path = buildPath(x0, y0, x1, y0 + dy);
+  var pipe = {pts: path.pts, cum: path.cum, len: path.len, rgb: TIERS[tkey].rgb, laid: 0, heat: 1, cool: false, alpha: 1, fail: fail, tier: tkey, g0: path.len * .58, g1: path.len * .70, done: false};
+  pipes.push(pipe);
+  travel = {i: i, tier: tkey, fail: fail, pipe: pipe, phase: "lay", pt: 0, s: 0, stopS: pipe.g0 - 4, x1: x1, y1: y0 + dy};
+  avatar.mood = "awake"; avatar.alpha = 1;
+}
+function arrive(tr){
+  var T = TIERS[tr.tier], idx = T.idx, cols = ["rgb(" + T.rgb + ")", "#ffffff", "#ffe9a0"];
+  rest = {x: tr.x1, y: tr.y1}; avatar.x = tr.x1; avatar.y = tr.y1; avatar.popT = performance.now();
+  maxY = Math.max(maxY, tr.y1);
+  pads.forEach(function(p){ if(Math.abs(p.x - tr.x1) < 1 && Math.abs(p.y - tr.y1) < 1) p.lit = true; });
+  if(idx === 5){ burst(tr.x1, tr.y1, lowFx ? 24 : 60, cols, .12); rings.push({x: tr.x1, y: tr.y1, t0: performance.now(), rgb: T.rgb, big: true}); flash = 1; shakeUntil = performance.now() + 260; }
+  else if(idx === 4){ burst(tr.x1, tr.y1, 26, cols, .08); rings.push({x: tr.x1, y: tr.y1, t0: performance.now(), rgb: T.rgb, big: false}); flash = .35; }
+  else if(idx === 3){ burst(tr.x1, tr.y1, 16, cols, .06); }
+  else if(idx === 2){ burst(tr.x1, tr.y1, 9, cols, .045); }
+  else { burst(tr.x1, tr.y1, 5, ["rgb(" + T.rgb + ")", "#6b5a48"], .025); }
+  tr.pipe.cool = true;
+}
+function updateTravel(dt, t){
+  var tr = travel, f = factor(), d, k, e, pt, T = TIERS[tr.tier], pipe = tr.pipe, pp;
+  tr.pt += dt;
+  if(tr.phase === "lay"){
+    d = Math.max(1, 820 * f); k = clamp(tr.pt / d);
+    pipe.laid = ease(k) * pipe.len;
+    pp = pointAt(pipe, pipe.laid);
+    var gapNow = pipe.fail && pipe.laid > pipe.g0 && pipe.laid < pipe.g1;
+    if(!gapNow){ addSpark(pp.x, pp.y, (Math.random() - .5) * .05, (Math.random() - .5) * .05, 300, Math.random() < .4 ? "#ffffff" : "rgb(" + pipe.rgb + ")", 1); }
+    if(k >= 1){
+      pipe.laid = pipe.len;
+      if(!tr.fail){ pads.push({x: tr.x1, y: tr.y1, rgb: T.rgb, lit: false}); }
+      tr.phase = "ride"; tr.pt = 0;
+    }
+  } else if(tr.phase === "ride"){
+    d = Math.max(1, RIDE[tr.tier] * f); k = clamp(tr.pt / d);
+    e = tr.tier === "slop" ? lerp(k, easeIO(k), .35) : easeIO(k);
+    tr.s = e * (tr.fail ? tr.stopS : pipe.len);
+    pt = pointAt(pipe, tr.s); avatar.x = pt.x; avatar.y = pt.y;
+    var col = tr.fail ? "rgb(255,79,216)" : (tr.tier === "slop" ? "#8c7e66" : "rgb(" + T.rgb + ")");
+    addSpark(pt.x + (Math.random() - .5) * 8, pt.y + (Math.random() - .5) * 8, (Math.random() - .5) * .02, (Math.random() - .5) * .02, tr.tier === "frontier" ? 500 : 340, Math.random() < .3 ? "#ffffff" : col, 1);
+    if(tr.tier === "frontier" || tr.tier === "emergent") addSpark(pt.x + (Math.random() - .5) * 12, pt.y - 3, (Math.random() - .5) * .02, -.03, 400, col, 2);
+    if(k >= 1){
+      if(tr.fail){ tr.phase = "glitch"; tr.pt = 0; shakeUntil = performance.now() + 450; }
+      else { tr.phase = "arrive"; tr.pt = 0; arrive(tr); }
+    }
+  } else if(tr.phase === "arrive"){
+    d = Math.max(1, (tr.tier === "frontier" ? 700 : 380) * f);
+    if(tr.pt >= d){ travel = null; }
+  } else if(tr.phase === "glitch"){
+    d = Math.max(1, 1150 * f); k = clamp(tr.pt / d);
+    if(k > .1) avatar.mood = "sad";
+    avatar.alpha = Math.random() < .45 ? .3 : 1;
+    pp = pointAt(pipe, pipe.g0);
+    if(Math.random() < .6){ addSpark(pp.x, pp.y + 2, (Math.random() - .5) * .08, (Math.random() - .2) * .06, 350, Math.random() < .5 ? "#ff4fd8" : "#ffffff", 1); }
+    pp = pointAt(pipe, pipe.g1);
+    if(Math.random() < .5){ addSpark(pp.x, pp.y - 2, (Math.random() - .5) * .08, (Math.random() - .8) * .06, 350, Math.random() < .5 ? "#4de2ff" : "#ffffff", 1); }
+    if(k >= 1){ tr.phase = "fall"; tr.pt = 0; avatar.alpha = 1; }
+  } else if(tr.phase === "fall"){
+    d = Math.max(1, 560 * f); k = clamp(tr.pt / d);
+    tr.s = tr.stopS * (1 - k * k);
+    pt = pointAt(pipe, tr.s); avatar.x = pt.x; avatar.y = pt.y;
+    pipe.alpha = 1 - k;
+    addSpark(pt.x, pt.y, (Math.random() - .5) * .03, .02, 300, "rgb(255,79,216)", 1);
+    if(k >= 1){
+      pipes.splice(pipes.indexOf(pipe), 1);
+      avatar.x = rest.x; avatar.y = rest.y; travel = null;
+    }
+  }
+}
+
+/* ---------- drawing ---------- */
+function drawMascot(g, x, y, cell, stage, mood, o){
+  o = o || {};
+  var cells = mascotCells(stage, mood), ox = Math.round(x - 4.5 * cell), oy = Math.round(y - 4.5 * cell);
+  cells.forEach(function(c){
+    var cxp = ox + Math.round(c[0] * cell) + (o.dx || 0), cyp = oy + Math.round(c[1] * cell);
+    if(o.slice) cxp += o.slice(cyp);
+    g.fillStyle = o.tint || c[4];
+    g.fillRect(cxp, cyp, Math.max(1, Math.round(c[2] * cell)), Math.max(1, Math.round(c[3] * cell)));
+  });
+}
+function drawAmbient(at, dt){
+  var top = cam - 6, bot = cam + LH + 6, i, a, p;
+  leds.forEach(function(l){
+    if(l.y < top || l.y > bot) return;
+    var on = ((at * l.rate + l.ph) % 1) < .5;
+    if(l.big){ if(on) R(l.x, l.y, 2, 5, l.c); }
+    else { R(l.x, l.y, 2, 2, on ? l.c : "#2a2a2a"); }
+  });
+  fans.forEach(function(f){
+    if(f.y < top - 10 || f.y > bot + 10) return;
+    var st = Math.floor((at / 80 + f.ph * 4)) % 2;
+    var c = "#8fa6b8";
+    if(st === 0){ R(f.x - f.r, f.y, f.r * 2 + 1, 1, c); R(f.x, f.y - f.r, 1, f.r * 2 + 1, c); }
+    else { for(i = -f.r + 1; i < f.r; i++){ R(f.x + i, f.y + i, 1, 1, c); R(f.x + i, f.y - i, 1, 1, c); } }
+    R(f.x - 1, f.y - 1, 3, 3, "#2c3b4d");
+  });
+  gears.forEach(function(g){
+    if(g.y < top - 16 || g.y > bot + 16) return;
+    var col = "#5a2a38", r = g.r, dy, dx;
+    for(dy = -r; dy <= r; dy++){ dx = Math.floor(Math.sqrt(r * r - dy * dy)); R(g.x - dx, g.y + dy, dx * 2 + 1, 1, col); }
+    a = g.ph + at * .0007 * g.d;
+    for(i = 0; i < 8; i++){ var an = a + i * .7854; R(g.x + Math.cos(an) * (r + 1) - 1, g.y + Math.sin(an) * (r + 1) - 1, 3, 3, "#7a3a4a"); }
+    R(g.x - 2, g.y - 2, 5, 5, "#28141b"); R(g.x, g.y, 1, 1, "#e5484d");
+    var sa = a * 2; for(i = 0; i < 2; i++){ R(g.x + Math.cos(sa + i * 3.1416) * (r - 3), g.y + Math.sin(sa + i * 3.1416) * (r - 3), 2, 2, "#8a4a5a"); }
+  });
+  bugs.forEach(function(b){
+    b.x += b.vx * dt * (reduceMotion ? 0 : 1); if(b.x > PW - 4) b.vx = -Math.abs(b.vx); if(b.x < 4) b.vx = Math.abs(b.vx);
+    if(b.y < top - 6 || b.y > bot + 6) return;
+    var leg = Math.floor(at / 140) % 2;
+    R(b.x, b.y, 5, 3, "#e5484d"); R(b.x + 1, b.y - 1, 3, 1, "#ff8a8e"); R(b.x + 1, b.y, 1, 1, "#0b0f14"); R(b.x + 3, b.y, 1, 1, "#0b0f14");
+    R(b.x + leg, b.y + 3, 1, 1, "#e5484d"); R(b.x + 3 - leg, b.y + 3, 1, 1, "#e5484d");
+  });
+  packets.forEach(function(q){
+    q.x += q.vx * dt * (reduceMotion ? 0 : 1); if(q.x > LW + 4) q.x = -6; if(q.x < -6) q.x = LW + 4;
+    if(q.y < top || q.y > bot) return;
+    if(q.loose){ R(q.x, q.y, 2, 2, "rgba(94,200,215,.5)"); return; }
+    var dir = q.vx > 0 ? 1 : -1;
+    R(q.x - dir * 3, q.y, 3, 1, q.c); R(q.x, q.y - 1, 3, 3, q.c); R(q.x + 1, q.y, 1, 1, "#ffffff");
+  });
+  /* the cursor, drifting in the sky */
+  if(cam < 60){
+    var ROWS = ["X.......","XX......","XWX.....","XWWX....","XWWWX...","XWWWWX..","XWWWWWX.","XWWWXXXX","XWXWX...","XX.XWX..","X..XWX..","....XX.."];
+    var cxp = 12 + (Math.sin(at / 2600) * .5 + .5) * Math.max(10, PW - 34), cyp = 8 + (Math.cos(at / 1900) * .5 + .5) * 30;
+    ROWS.forEach(function(r, ry){ for(var rx = 0; rx < 8; rx++){ var ch = r.charAt(rx); if(ch !== ".") R(cxp + rx, cyp + ry, 1, 1, ch === "X" ? "#0b0f14" : "#f2f7fa"); } });
+    if(!reduceMotion && (Math.floor(at / 1000) % 6) === 5){ var kk = (at % 1000) / 1000; G.strokeStyle = "rgba(77,226,255," + (1 - kk) + ")"; G.lineWidth = 1; G.strokeRect(Math.round(cxp - kk * 7), Math.round(cyp - kk * 7), Math.round(kk * 14), Math.round(kk * 14)); }
+  }
+}
+function drawReach(t){
+  if(reachA <= .01) return;
+  G.globalAlpha = reachA * .8;
+  TIER_ORDER.forEach(function(k){
+    var y = Math.round(rest.y + dropFor(k)), rgb = k === "slop" ? "190,170,140" : TIERS[k].rgb;
+    if(k === "hall") return;
+    for(var x = 2; x < PW; x += 5) R(x, y, 3, 1, "rgb(" + rgb + ")");
+    R(2, y - 2, 1, 5, "rgb(" + rgb + ")");
+  });
+  G.globalAlpha = 1;
+}
+function drawActor(t, dt){
+  var cell = CELL, ax = Math.round(avatar.x), bob = (!travel && !reduceMotion && Math.floor(t / 520) % 2) ? 1 : 0, ay = Math.round(avatar.y) + bob;
+  var k = (t - avatar.popT) / 700, c = cell, tr = travel;
+  if(k >= 0 && k < 1 && !reduceMotion) c = k < .4 ? 3 : 2;
+  G.globalAlpha = avatar.alpha;
+  if(tr && !lowFx && (tr.phase === "ride" || tr.phase === "arrive")){
+    var tc = tr.fail ? "255,79,216" : TIERS[tr.tier].rgb;
+    G.fillStyle = "rgba(" + tc + ",.10)"; G.fillRect(ax - 17, ay - 17, 35, 35);
+    G.fillStyle = "rgba(" + tc + ",.14)"; G.fillRect(ax - 13, ay - 13, 27, 27);
+  }
+  if(tr && tr.phase === "glitch"){
+    var seed = Math.floor(t / 70);
+    drawMascot(G, ax, ay, c, avatar.stage, "sad", {tint: "#4de2ff", dx: -2});
+    drawMascot(G, ax, ay, c, avatar.stage, "sad", {tint: "#ff4fd8", dx: 2});
+    drawMascot(G, ax, ay, c, avatar.stage, avatar.mood, {slice: function(yy){ var b = Math.floor(yy / 3) + seed; return ((b * 7919) % 5 === 0) ? ((b % 2) ? 4 : -4) : 0; }});
+    for(var n = 0; n < 16; n++){ G.fillStyle = Math.random() < .5 ? "#d8e6f0" : "#4a6178"; G.fillRect(ax - 9 + Math.floor(Math.random() * 18), ay - 9 + Math.floor(Math.random() * 18), 2, 1); }
+  } else {
+    drawMascot(G, ax, ay, c, avatar.stage, avatar.mood);
+  }
+  G.globalAlpha = 1;
+  avatar.sx = ax * S; avatar.sy = (ay - Math.round(cam)) * S;
+  sparks.forEach(function(s){
+    var a = 1 - s.t / s.life; if(a <= 0) return;
+    G.globalAlpha = a; G.fillStyle = s.col; G.fillRect(Math.round(s.x), Math.round(s.y), s.sz, s.sz);
+  });
+  G.globalAlpha = 1;
+  rings.forEach(function(r){
+    var kk = (t - r.t0) / (r.big ? 900 : 650); if(kk < 0 || kk > 1) return;
+    var rad = Math.round(ease(kk) * (r.big ? 60 : 36));
+    G.globalAlpha = (1 - kk) * .9; G.strokeStyle = "rgb(" + r.rgb + ")"; G.lineWidth = r.big ? 2 : 1;
+    G.strokeRect(Math.round(r.x - rad) + .5, Math.round(r.y - rad) + .5, rad * 2, rad * 2);
+    if(r.big && kk > .15){ var r2 = Math.round(ease(kk - .15) * 46); G.strokeStyle = "#ffffff"; G.lineWidth = 1; G.strokeRect(Math.round(r.x - r2) + .5, Math.round(r.y - r2) + .5, r2 * 2, r2 * 2); }
+    G.globalAlpha = 1;
+  });
+}
+function tplate(text, x, y, font, col, align, alpha){
+  ctx.font = font; ctx.textAlign = align;
+  var w = ctx.measureText(text).width, px0 = align === "right" ? x - w : x;
+  ctx.fillStyle = "rgba(5,8,10," + (.62 * alpha) + ")"; ctx.fillRect(px0 - 4, y - 11, w + 8, 16);
+  ctx.globalAlpha = alpha; ctx.fillStyle = col; ctx.fillText(text, x, y); ctx.globalAlpha = 1;
+}
+var MONO = "ui-monospace,Menlo,Consolas,monospace";
+function drawWorldText(t){
+  var camI = Math.round(cam), top = camI - 10, bot = camI + LH + 10;
+  if("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+  LAYERS.forEach(function(L){
+    if(L.y1 < top || L.y0 > bot) return;
+    var sy = (L.y0 + (L.y0 === 0 ? 26 : 13) - camI) * S;
+    if("letterSpacing" in ctx) ctx.letterSpacing = "2px";
+    tplate(L.n.toUpperCase(), 10, sy, "700 12px " + MONO, L.gc, "left", 1);
+    if("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+    tplate(L.joke, 10, sy + 18, "11px " + MONO, "#d8ffe6", "left", .9);
+  });
+  MARKERS.forEach(function(m){
+    if(m.y < top || m.y > bot) return;
+    var passed = maxY >= m.y, sy = (m.y - camI) * S;
+    R2(10, sy - 4, 6, 2, passed ? "#3dff7a" : "#4a6178");
+    tplate(m.t, 22, sy + 1, "10px " + MONO, passed ? "#d8ffe6" : "#9db8a6", "left", passed ? 1 : .6);
+  });
+  /* the little url in the window */
+  var wx0 = Math.max(2, Math.round(cx - 50));
+  if(camI < 70){ ctx.font = "9px " + MONO; ctx.textAlign = "left"; ctx.fillStyle = "#9db8a6"; ctx.fillText("hebbel.fun/today", (wx0 + 38) * S, (57 - camI) * S + 2); }
+  /* reach labels: what each tier is worth from here */
+  if(reachA > .01){
+    TIER_ORDER.forEach(function(k){
+      var T = TIERS[k], y = (rest.y + dropFor(k) - camI) * S, rgb = k === "slop" ? "200,180,150" : T.rgb;
+      if(k === "hall") y = (rest.y + 11 - camI) * S;
+      ctx.font = "700 10px " + MONO;
+      if("letterSpacing" in ctx) ctx.letterSpacing = "1px";
+      tplate(T.glyph + " " + T.name.toUpperCase() + (k === "hall" ? " +0" : " +" + T.pts), W - GAUGE_R - 6, y - (k === "hall" ? -4 : 4), "700 10px " + MONO, "rgb(" + rgb + ")", "right", reachA);
+      if("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+    });
+  }
+}
+function R2(x, y, w, h, c){ ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); }
+function drawGauge(t){
+  var gx = W - 42, gy0 = 76, gy1 = H - 96, gh = gy1 - gy0, youY = gy0 + gh * clamp(avatar.y / WH), maxF = clamp(maxY / WH);
+  ctx.fillStyle = "rgba(5,8,10,.7)"; ctx.fillRect(gx - 3, gy0 - 3, 14, gh + 6);
+  LAYERS.forEach(function(L){
+    var a = gy0 + gh * L.y0 / WH, b = gy0 + gh * L.y1 / WH;
+    ctx.globalAlpha = .28; ctx.fillStyle = L.gc; ctx.fillRect(gx, a, 8, b - a - 1);
+    var reach = Math.min(b, gy0 + gh * maxF);
+    if(reach > a){ ctx.globalAlpha = .95; ctx.fillRect(gx, a, 8, reach - a - 1); }
+    ctx.globalAlpha = 1;
+    ctx.font = "700 9px " + MONO; ctx.textAlign = "right"; ctx.fillStyle = L.gc;
+    ctx.globalAlpha = maxY >= L.y0 ? 1 : .6;
+    ctx.fillText(L.g, gx - 6, (a + b) / 2 + 3); ctx.globalAlpha = 1;
+  });
+  MARKERS.forEach(function(m){ var y = gy0 + gh * m.y / WH; ctx.fillStyle = maxY >= m.y ? "#d8ffe6" : "#4a6178"; ctx.fillRect(gx + 8, y, 2, 1); });
+  ctx.fillStyle = "#3dff7a"; ctx.beginPath(); ctx.moveTo(gx + 10, youY); ctx.lineTo(gx + 17, youY - 5); ctx.lineTo(gx + 17, youY + 5); ctx.closePath(); ctx.fill();
+  ctx.fillRect(gx + 16, youY - 6, 24, 12);
+  ctx.fillStyle = "#05140a"; ctx.font = "700 9px " + MONO; ctx.textAlign = "left"; ctx.fillText("YOU", gx + 19, youY + 3);
+}
+function drawOverlay(t){
+  var tr = travel;
+  if(tr && tr.phase === "glitch"){
+    var txt = (Math.floor(t / 150) % 3 === 2) ? "NaN" : "404", bx = clamp(avatar.sx + 58, 40, W - GAUGE_R - 30), by = avatar.sy + 4;
+    ctx.fillStyle = "rgba(20,5,20,.92)"; ctx.fillRect(bx - 26, by - 13, 52, 26);
+    ctx.strokeStyle = "#ff4fd8"; ctx.lineWidth = 2; ctx.strokeRect(bx - 26, by - 13, 52, 26);
+    ctx.fillStyle = "#ff4fd8"; ctx.font = "700 15px " + MONO; ctx.textAlign = "center"; ctx.fillText(txt, bx + (Math.random() < .3 ? 2 : 0), by + 5);
+  }
+  if(toast && t < toast.until){
+    var a = clamp((toast.until - t) / 300), a2 = clamp((t - toast.t0) / 200), al = Math.min(a, a2);
+    ctx.font = "700 11px " + MONO; ctx.textAlign = "center";
+    var tw = ctx.measureText(toast.text).width + 20, ty = 92;
+    ctx.globalAlpha = al; ctx.fillStyle = "rgba(5,8,10,.85)"; ctx.fillRect((W - GAUGE_R) / 2 - tw / 2, ty - 14, tw, 22);
+    ctx.strokeStyle = toast.col; ctx.lineWidth = 1; ctx.strokeRect((W - GAUGE_R) / 2 - tw / 2 + .5, ty - 13.5, tw - 1, 21);
+    ctx.fillStyle = toast.col; ctx.fillText(toast.text, (W - GAUGE_R) / 2, ty + 1); ctx.globalAlpha = 1;
+  }
+  if(labelUntil > t){
+    ctx.fillStyle = "#9db8a6"; ctx.font = "11px " + MONO; ctx.textAlign = "center";
+    ctx.fillText("stage " + avatar.stage + ": " + STAGE_NAME[avatar.stage], clamp(avatar.sx, 56, W - GAUGE_R - 20), Math.min(avatar.sy + 44, H - 70));
+  }
+  if(flash > .01){ ctx.fillStyle = "rgba(255,244,190," + (flash * .45) + ")"; ctx.fillRect(0, 0, W, H); }
+}
+function render(t, dt){
+  var at = reduceMotion ? 0 : t, camI = Math.round(cam);
+  G = pxc; G.setTransform(1, 0, 0, 1, 0, 0); G.globalAlpha = 1;
+  G.fillStyle = "#070a10"; G.fillRect(0, 0, LW, LH);
+  G.save(); G.translate(0, -camI);
+  G.fillStyle = LAYERS[0].base; G.fillRect(0, -160, LW, 160);
+  G.drawImage(wc, 0, 0);
+  drawAmbient(at, dt);
+  drawReach(t);
+  pads.forEach(function(p){ drawPad(p, t); });
+  pipes.forEach(function(p){
+    var br = p.cool || p.done ? .42 + .58 * p.heat : 1, a = p.alpha;
+    G.globalAlpha = a;
+    if(p.fail){
+      var fl = (Math.random() < .3) ? .5 : 1;
+      drawRange(p, 0, Math.min(p.laid, p.g0), fl);
+      if(p.laid > p.g1) drawRange(p, p.g1, p.laid, fl);
+      if(p.laid > p.g1){ var e2 = pointAt(p, p.len); R(e2.x - 2, e2.y, 5, 1, Math.random() < .5 ? "#ff4fd8" : "#ffffff"); }
+    } else {
+      drawRange(p, 0, p.laid, br);
+    }
+    G.globalAlpha = 1;
+    if(travel && travel.pipe === p && travel.phase === "lay"){ var hp = pointAt(p, p.laid); R(hp.x - 2, hp.y - 2, 5, 5, "#ffffff"); R(hp.x - 1, hp.y - 1, 3, 3, "rgb(" + p.rgb + ")"); }
+    if(surge){
+      for(var s = 0; s < p.laid; s += 2){
+        var q = pointAt(p, s), dd = Math.abs(q.y - surge.y);
+        if(dd < 12){ G.globalAlpha = (1 - dd / 12) * .9; R(q.x - 1, q.y, 3, 2, "#ffffff"); }
+      }
+      G.globalAlpha = 1;
+    }
+  });
+  if(surge){ G.globalAlpha = .5; R(cx - SHAFT, surge.y, SHAFT * 2, 1, "#3dff7a"); G.globalAlpha = 1; }
+  if(!lowFx && !reduceMotion){
+    dust.forEach(function(d){ d.y -= d.v * dt; if(d.y < 0) d.y = LH; R(d.x + Math.sin(t / 1300 + d.ph) * 2, d.y + camI, 1, 1, "rgba(216,255,230,.3)"); });
+  }
+  G.restore();
+  G = p2c; G.setTransform(1, 0, 0, 1, 0, 0); G.clearRect(0, 0, LW, LH);
+  G.save(); G.translate(0, -camI); drawActor(t, dt); G.restore();
+  /* composite at screen resolution */
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = "#05080a"; ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  if(!reduceMotion && t < shakeUntil){ var sh = 3 * (shakeUntil - t) / 400; ctx.translate((Math.random() - .5) * 2 * sh, (Math.random() - .5) * 2 * sh); }
+  ctx.drawImage(px, 0, 0, LW * S, LH * S);
+  if(!lowFx && scan){ ctx.fillStyle = scan; ctx.fillRect(0, 0, W, H); }
+  drawWorldText(t);
+  ctx.drawImage(px2, 0, 0, LW * S, LH * S);
+  ctx.restore();
+  drawGauge(t);
+  drawOverlay(t);
+}
+
+var lastT = 0, ema = 16, slowFrames = 0;
+function frame(t){
+  var dt = Math.min(50, lastT ? t - lastT : 16); lastT = t;
+  ema = ema * .95 + dt * .05;
+  if(!lowFx && ema > 34){ if(++slowFrames > 120){ lowFx = true; $("lowFx").checked = true; } } else if(ema <= 34){ slowFrames = 0; }
+  if(travel) updateTravel(dt, t);
+  if(surge){
+    surge.p = Math.min(1, surge.p + dt / Math.max(1, 2600 * factor()));
+    surge.y = lerp(Y0 - 8, rest.y + 6, ease(surge.p));
+    pipes.forEach(function(p){ if(p.pts[0][1] < surge.y){ p.heat = 1; p.cool = false; p.done = false; p.lit = true; } });
+    if(surge.p >= 1){ pipes.forEach(function(p){ p.cool = true; }); surge = null; }
+  }
+  pipes.forEach(function(p){ if(p.cool && p.heat > 0) p.heat = Math.max(0, p.heat - dt / 2400); });
+  var tau = Math.max(8, 260 * factor());
+  focusR += (focusT - focusR) * (1 - Math.exp(-dt / tau));
+  var fy = surge ? surge.y : avatar.y;
+  var target = clamp(fy - focusR * LH, -50, WH - LH + 12);
+  cam += (target - cam) * (1 - Math.exp(-dt / (tau * .7)));
+  reachA += (reachT - reachA) * (1 - Math.exp(-dt / 160));
+  flash = Math.max(0, flash - dt / 500);
+  sparks.forEach(function(s){ s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; });
+  sparks = sparks.filter(function(s){ return s.t < s.life; });
+  rings = rings.filter(function(r){ return t - r.t0 < 950; });
+  /* entering a new layer */
+  var li = layerAt(avatar.y), lp = layerAt(prevY);
+  if(li > lp && (travel || surge)){ toast = {text: "▼ Entering " + LAYERS[li].n.charAt(0).toLowerCase() + LAYERS[li].n.slice(1), col: LAYERS[li].gc, t0: t, until: t + 2000}; }
+  prevY = avatar.y;
+  render(t, dt);
+  if(tagVisible){ var tg = $("tag"); tg.style.left = avatar.sx + "px"; tg.style.top = avatar.sy + "px"; }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- runner plumbing ---------- */
+function Abort(){ this.name = "Abort"; }
+Abort.prototype = Object.create(Error.prototype);
+var runTok = 0, skipping = false, fastMode = false, stepMode = false, timerIv = null, continueFlag = false;
+function factor(){ return skipping ? 0.02 : (fastMode ? 0.35 : 1); }
+function sleep(ms, tok){
+  return new Promise(function(res, rej){
+    var elapsed = 0;
+    (function tick(){
+      if(tok !== runTok){ rej(new Abort()); return; }
+      if(elapsed >= ms * factor()){ res(); return; }
+      setTimeout(function(){ elapsed += 20; tick(); }, 20);
+    })();
+  });
+}
+async function type(el, str, cps, tok){
+  for(var i = 0; i < str.length; i++){ el.textContent += str.charAt(i); await sleep(1000 / cps, tok); }
+}
+
+/* ---------- ui ---------- */
+var total = 0, curStage = 2;
+function caption(t){ $("caption").textContent = t; }
+function show(id){ $(id).hidden = false; }
+function hide(id){ $(id).hidden = true; }
+function setCount(n){ $("count").textContent = "Prompt " + n + " of 7"; }
+function setHud(){ $("hudTotal").textContent = (START_TOTAL + total) + "B"; $("params").textContent = "+" + total + "B"; }
+function drawTimer(secs){
+  $("timerN").textContent = String(Math.max(0, Math.ceil(secs)));
+  $("timerC").style.setProperty("--p", String(clamp(secs / 25)));
+}
+function startTimer(){
+  stopTimer();
+  var t0 = Date.now(), dur = Math.max(7000 * factor(), 300);
+  timerIv = setInterval(function(){ drawTimer(25 * Math.max(0, 1 - (Date.now() - t0) / dur)); }, 80);
+}
+function stopTimer(){ if(timerIv){ clearInterval(timerIv); timerIv = null; } }
+function buildStrip(){
+  var s = $("strip"); s.innerHTML = "";
+  for(var i = 0; i < 7; i++){ var d = document.createElement("div"); d.className = "sq"; s.appendChild(d); }
+}
+function markCurrent(i){
+  var kids = $("strip").children;
+  for(var j = 0; j < kids.length; j++) kids[j].classList.toggle("cur", j === i);
+}
+function fillSquare(i, t){
+  var d = $("strip").children[i], T = TIERS[t];
+  d.className = "sq on"; d.style.background = T.sq; d.textContent = T.glyph; d.title = T.name;
+}
+function setStage(stage, pop){
+  avatar.stage = stage; curStage = stage;
+  if(pop) avatar.popT = performance.now();
+}
+
+/* ---------- share card ---------- */
+function fillShare(){
+  var strip = $("shStrip"), glyphs = [];
+  strip.innerHTML = "";
+  ROUND.forEach(function(r){
+    var T = TIERS[r.t], d = document.createElement("div");
+    d.className = "sq on"; d.style.background = T.sq; d.textContent = T.glyph; d.title = T.name;
+    strip.appendChild(d); glyphs.push(T.glyph);
+  });
+  $("shText").textContent = "HEBBEL #1  " + total + "B  " + glyphs.join(" ") + "\nmascot: stage " + curStage + " (" + STAGE_NAME[curStage] + ")";
+  try{ $("shImg").src = cv.toDataURL("image/png"); $("shImg").hidden = false; }catch(e){}
+}
+function clearShare(){
+  $("shStrip").innerHTML = ""; $("shText").textContent = "Finish the round above to see your share card.";
+  $("shImg").hidden = true; $("shImg").removeAttribute("src");
+}
+
+/* ---------- scenes ---------- */
+async function waitContinue(tok){
+  continueFlag = false;
+  var elapsed = 0;
+  while(!continueFlag){
+    await sleep(30, tok); elapsed += 30;
+    if(!stepMode && elapsed >= 2800) break;
+  }
+}
+async function promptStep(i, tok, quick){
+  var r = ROUND[i], T = TIERS[r.t], typed = $("typed");
+  avatar.mood = "awake"; avatar.alpha = 1; focusT = .38; reachT = 1;
+  setCount(i + 1); markCurrent(i);
+  $("pk").textContent = "Prompt " + (i + 1) + " of 7"; $("pq").textContent = cap(r.p);
+  $("msg").textContent = ""; typed.textContent = "";
+  show("promptCard"); show("inputBar");
+  drawTimer(25); startTimer();
+  await sleep(quick ? 400 : 900, tok);
+  if(r.retry){
+    await type(typed, r.retry, 12, tok);
+    await sleep(350, tok);
+    $("msg").textContent = "“" + r.retry + "”: no signal. try again";
+    var fld = $("field"); fld.classList.remove("shake"); void fld.offsetWidth; fld.classList.add("shake");
+    await sleep(900, tok);
+    typed.textContent = ""; $("msg").textContent = "";
+    await sleep(300, tok);
+  }
+  await type(typed, r.a, quick ? 16 : 9, tok);
+  await sleep(quick ? 250 : 450, tok);
+  stopTimer();
+  /* send: the answer becomes a tag on the packet, the cable is laid, then the packet rides it */
+  hide("inputBar"); hide("promptCard"); reachT = 0;
+  var tg = $("tag"); tg.textContent = r.a; tg.hidden = false; tagVisible = true;
+  startTravel(i, r.t);
+  while(travel){ await sleep(30, tok); }
+  tagVisible = false; tg.hidden = true;
+  fillSquare(i, r.t);
+  total += T.pts; setHud();
+  focusT = .17;
+  var rare = (r.t === "hall" ? "invalid answer" : "est. " + r.pct + "% said this") + " (estimated) · top: " + r.top;
+  var rv = $("reveal");
+  rv.className = "reveal" + (T.idx === 0 ? " hallc" : "");
+  rv.style.setProperty("--rc", T.rgb);
+  rv.innerHTML = cardInner(r.t, r.a, rare, avatar.stage) + '<button class="cta" id="btnNext" type="button">Continue ▼</button>';
+  rv.hidden = false;
+  $("btnNext").addEventListener("click", function(){ continueFlag = true; });
+  await sleep(500, tok);
+  await waitContinue(tok);
+  rv.hidden = true;
+  await sleep(quick ? 150 : 300, tok);
+}
+async function sceneBoot(tok){
+  caption("Meet your packet. It starts in the browser, next to a very small laptop.");
+  setStage(2, false); avatar.mood = "awake"; focusT = .38;
+  setHud(); setCount(0);
+  await sleep(1200, tok);
+}
+async function scenePrompts(tok){
+  for(var i = 0; i < 7; i++){
+    if(i === 0) caption("Each answer lays a cable down the stack. Then the packet rides it.");
+    if(i === 2) caption("A hallucination frays the cable. The packet short-circuits and falls back.");
+    if(i === 3) caption("Rare answers ride faster and go deeper.");
+    if(i === 6) caption("A frontier answer is a straight run to the metal.");
+    await promptStep(i, tok, i >= 4);
+  }
+  markCurrent(-1);
+  await sleep(300, tok);
+}
+async function sceneForward(tok){
+  caption("A pulse runs back down the whole route. Use Skip animation or Fast mode on repeat plays.");
+  await sleep(400, tok);
+  focusT = .5; reachT = 0;
+  surge = {p: 0, y: Y0 - 8};
+  while(surge){ await sleep(30, tok); }
+  focusT = .45;
+  skipping = false;
+  await sleep(250, tok);
+}
+async function sceneEvolve(tok){
+  var newTotal = START_TOTAL + total, newStage = stageFor(newTotal);
+  await sleep(300, tok);
+  if(newStage > curStage){
+    setStage(newStage, true); avatar.mood = "awake"; labelUntil = performance.now() + 5000;
+    if(!reduceMotion){
+      rings.push({x: avatar.x, y: avatar.y, t0: performance.now(), rgb: "61,255,122", big: true});
+      burst(avatar.x, avatar.y, lowFx ? 30 : 80, ["#3dff7a", "#8dffb4", "#ffe9a0", "#ffffff"], .14); flash = .8;
+    }
+    caption("Your mascot evolved to stage " + newStage + ": " + STAGE_NAME[newStage] + ". It keeps this form tomorrow. Scroll down for the cards and the share card.");
+  } else {
+    caption("Your mascot grows closer to its next stage. Scroll down for the cards and the share card.");
+  }
+  await new Promise(function(res){ setTimeout(res, 1000); });
+  if(tok !== runTok) return;
+  fillShare();
+}
+var scenes = [sceneBoot, scenePrompts, sceneForward, sceneEvolve];
+function resetUI(){
+  stopTimer(); tagVisible = false;
+  pipes = []; pads = []; sparks = []; rings = []; travel = null; surge = null; toast = null;
+  rest = {x: cx, y: Y0}; avatar.x = cx; avatar.y = Y0; prevY = Y0; maxY = Y0;
+  avatar.stage = 2; avatar.mood = "awake"; avatar.alpha = 1; curStage = 2;
+  labelUntil = 0; focusT = focusR = .38; reachT = reachA = 0; flash = 0;
+  total = 0; skipping = false;
+  cam = clamp(Y0 - focusR * LH, -50, WH - LH + 12);
+  ["promptCard", "inputBar", "tag", "reveal"].forEach(hide);
+  $("msg").textContent = ""; $("typed").textContent = "";
+  setHud(); setCount(0); drawTimer(25); buildStrip(); clearShare();
+}
+async function play(tok){
+  try{ for(var i = 0; i < scenes.length; i++){ await scenes[i](tok); } }
+  catch(err){ if(!(err instanceof Abort)) throw err; }
+}
+function start(){ runTok++; resetUI(); play(runTok); }
+
+$("btnReplay").addEventListener("click", start);
+$("btnSkip").addEventListener("click", function(){ skipping = true; });
+$("stepMode").addEventListener("change", function(){ stepMode = this.checked; store("hebbel.v5a.step", stepMode ? "1" : "0"); });
+$("fastMode").addEventListener("change", function(){ fastMode = this.checked; store("hebbel.v5a.fast", fastMode ? "1" : "0"); });
+$("lowFx").addEventListener("change", function(){ lowFx = this.checked; slowFrames = 0; });
+stepMode = store("hebbel.v5a.step") === "1"; $("stepMode").checked = stepMode;
+fastMode = store("hebbel.v5a.fast") === "1"; $("fastMode").checked = fastMode;
+if(reduceMotion || (window.innerWidth < 420 && (window.devicePixelRatio || 1) < 2)){ lowFx = true; $("lowFx").checked = true; }
+
+buildGallery(); resize();
+requestAnimationFrame(frame);
+start();
+})();
+</script>
+</body>
+</html>

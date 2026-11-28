@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hebbel v2 demo: tier shapes, persistent mascot, skip mode</title>
+<style>
+:root{
+  --bg:#0a0f0c; --panel:#0d1511; --line:#1d2a22; --fg:#d8ffe6; --muted:#9db8a6; --green:#3dff7a; --cyan:#4de2ff;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--mono);line-height:1.5}
+.wrap{max-width:1040px;margin:0 auto;padding:32px 20px 56px;display:flex;flex-direction:column;gap:28px}
+h1{margin:4px 0 8px;font-size:24px;color:var(--green);letter-spacing:1px}
+h2{margin:0 0 6px;font-size:17px;color:var(--green)}
+.eyebrow{margin:0;font-size:13px;color:var(--muted)}
+.lede{margin:0 0 12px;max-width:70ch;font-size:14px;color:var(--muted)}
+.dim{color:var(--muted)}
+.g{color:var(--green)}
+.panel{border:1px solid var(--line);background:var(--panel);padding:18px}
+.screen{position:relative;background:var(--bg);border:1px solid var(--line);overflow:hidden;
+  background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0,rgba(255,255,255,.025) 1px,transparent 1px,transparent 3px)}
+.chrome{display:flex;justify-content:space-between;padding:8px 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.body{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);min-height:340px}
+.term{padding:16px 18px;display:flex;flex-direction:column;gap:7px;font-size:14px;min-width:0;border-right:1px solid var(--line)}
+.term .q{display:block;font-size:24px;line-height:1.15;color:var(--fg)}
+.term .res{font-weight:700}
+.term .pts{color:var(--muted);margin-left:8px}
+.term .rv{font-size:12px;color:var(--muted)}
+.fadein{animation:fadein .3s ease-out both}
+.cur{animation:blink 1s steps(2,start) infinite;color:var(--green)}
+.viz{padding:10px;display:flex;align-items:center;justify-content:center;min-width:0}
+.viz svg{width:100%;height:auto;display:block;overflow:visible}
+.hud{display:grid;grid-template-columns:1.2fr 1fr .8fr;gap:16px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);background:var(--panel)}
+.lbl{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
+#timerBar{font-size:13px;letter-spacing:1px;color:var(--green);white-space:nowrap;overflow:hidden}
+#timerNum{margin-left:8px;color:var(--muted);font-size:12px}
+.strip{display:flex;gap:6px;flex-wrap:wrap}
+.sq{width:28px;height:28px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#0a0f0c}
+.sq.on{border-color:transparent}
+.params{font-size:34px;line-height:1;color:var(--green);text-align:right}
+.caption{margin:12px 0 0;min-height:3em;font-size:15px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+button{font:inherit;font-size:13px;min-height:40px;padding:6px 14px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--green)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+label.opt{display:flex;align-items:center;gap:6px;font-size:13px;min-height:40px}
+label.opt input{width:18px;height:18px;accent-color:var(--green)}
+.note{margin:0;font-size:12px;color:var(--muted)}
+body.gray .gs{filter:grayscale(1)}
+
+.shareGrid{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:start}
+.sharebox{border:1px solid var(--line);padding:12px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+#shText{font-size:14px;white-space:pre-wrap;word-break:break-word}
+#shThumb{width:220px;height:126px;border:1px solid var(--line);background:var(--bg);display:block}
+
+.mrow{display:flex;gap:28px;flex-wrap:wrap;align-items:center}
+.mbig{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:160px}
+#mZ{height:18px;color:var(--muted);font-size:14px}
+.mmeta{display:flex;flex-direction:column;gap:8px;min-width:260px}
+.mmeta .big{font-size:22px;color:var(--green)}
+.mmeta input[type=range]{width:220px;accent-color:#3dff7a}
+.stages{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.stg{border:1px solid var(--line);padding:8px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--muted);min-width:84px}
+.stg.cur{border-color:var(--green);color:var(--green)}
+.pop{animation:pop .6s ease-out}
+
+@keyframes blink{to{visibility:hidden}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+#net .layer-in .n,#net .layer-in line{animation:fadein .45s ease-out both}
+#net .n{transform-box:fill-box;transform-origin:center;transition:transform .2s}
+#net .hot .n{transform:scale(1.6)}
+#pulse{transition:transform .3s linear,opacity .2s}
+@media (max-width:760px){
+  .body{grid-template-columns:minmax(0,1fr)}
+  .term{border-right:0;border-bottom:1px solid var(--line)}
+  .hud{grid-template-columns:1fr 1fr}
+  .shareGrid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="0.35" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+</svg>
+<main class="wrap">
+  <header>
+    <p class="eyebrow">Hebbel, working title · v2 demo</p>
+    <h1>Shapes, a persistent mascot, and a skip button</h1>
+    <p class="lede">Three changes from the evaluation. Each tier now has its own node shape, so tiers read without color. The mascot carries over between days and evolves. And the long forward-pass animation can be skipped or shortened. All data here is made up.</p>
+  </header>
+
+  <section class="panel">
+    <h2>1. One round: tiers differ by shape, not just color</h2>
+    <p class="lede">Hallucination is a crossed-out dashed box, Slop a big solid block, Baseline a hollow square, Fine-tuned a striped square, Emergent a diamond, Frontier a cross with a bright core. Tick "Grayscale" to prove it still reads without color. Your mascot starts this round at stage 2 and may evolve at the end.</p>
+    <div class="screen" id="screen">
+      <div class="chrome"><span>hebbel.sh</span><span id="count">prompt 0/7</span></div>
+      <div class="body">
+        <div class="term" id="term" aria-hidden="true"></div>
+        <div class="viz gs">
+          <svg id="net" viewBox="0 0 560 320" role="img" aria-label="Network that grows one layer per answer, ending at the mascot" shape-rendering="crispEdges">
+            <g id="edgesG"></g>
+            <g id="layersG"></g>
+            <g id="mascot" transform="translate(454,128) scale(7)"></g>
+            <text id="mLabel" x="485" y="210" text-anchor="middle" font-size="11" fill="#9db8a6" font-family="monospace"></text>
+            <rect id="pulse" x="0" y="0" width="8" height="8" fill="#3dff7a" style="opacity:0"/>
+          </svg>
+        </div>
+      </div>
+      <div class="hud">
+        <div><span class="lbl">timer (demo is sped up)</span><span id="timerBar" aria-hidden="true">░░░░░░░░░░░░░░░░░░░░</span><span id="timerNum">0:25</span></div>
+        <div><span class="lbl">tiers</span><div class="strip gs" id="strip" aria-hidden="true"></div></div>
+        <div><span class="lbl">model size today</span><div class="params" id="params">0B</div></div>
+      </div>
+    </div>
+    <p class="caption" id="caption" role="status" aria-live="polite">Loading the demo.</p>
+    <div class="controls">
+      <button type="button" id="btnReplay">Replay</button>
+      <button type="button" id="btnSkip">Skip animation</button>
+      <label class="opt"><input type="checkbox" id="fastMode"> Fast mode (remembered for next time)</label>
+      <label class="opt"><input type="checkbox" id="grayMode"> Grayscale test</label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>2. The share card, at real size</h2>
+    <p class="lede">The seven-square strip is the main share artifact, colored on a heat ramp: blue is common, red is rarest, dark with a cross is a miss. The text version pastes anywhere, so pick the format below that reads best with no explanation. The small network picture is a bonus, shown at thumbnail size to check it stays legible. Finish the round above to fill it in.</p>
+    <div class="shareGrid">
+      <div class="sharebox gs">
+        <div class="strip" id="shStrip"></div>
+        <div class="controls" style="margin-top:0" role="group" aria-label="Share text format">
+          <label class="opt"><input type="radio" name="shFmt" value="bars" checked> Bars (taller = rarer)</label>
+          <label class="opt"><input type="radio" name="shFmt" value="emoji"> Color squares</label>
+          <label class="opt"><input type="radio" name="shFmt" value="words"> Bars + best answer</label>
+        </div>
+        <div id="shText" class="g">Finish the round above to see your share card.</div>
+        <div class="note">Strip colors: blue = common, green, yellow, orange, red = rarest, dark cross = miss.</div>
+        <div class="note" id="shNote">The share version shows tiers and size, never your answers.</div>
+      </div>
+      <svg id="shThumb" viewBox="0 0 560 320" class="gs" shape-rendering="crispEdges" role="img" aria-label="Thumbnail of today's network"></svg>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>3. The mascot over days</h2>
+    <p class="lede">One pixel creature that persists and evolves with your total model size, instead of resetting each day. Drag the slider to move through the days. If you miss a day it sleeps. It never shrinks or dies, so a missed day doesn't punish you.</p>
+    <div class="mrow">
+      <div class="mbig">
+        <svg id="mBig" viewBox="0 0 9 9" width="144" height="144" shape-rendering="crispEdges" role="img" aria-label="Your mascot"></svg>
+        <div id="mZ" aria-hidden="true"></div>
+      </div>
+      <div class="mmeta">
+        <div class="big" id="mName"></div>
+        <div class="dim" id="mStats"></div>
+        <label class="opt">Day <input type="range" id="day" min="1" max="30" value="3"> <span id="dayNum">3</span></label>
+        <label class="opt"><input type="checkbox" id="missed"> Missed yesterday</label>
+        <div class="dim" id="mNext"></div>
+      </div>
+    </div>
+    <div class="stages" id="stages"></div>
+  </section>
+
+  <p class="note">Demo data. Prompts, answers, percentages, point values and evolution thresholds are illustrative working values, not real scores.</p>
+  <noscript><p class="note">This demo needs JavaScript.</p></noscript>
+</main>
+
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+function store(k, v){ try{ if(v === undefined) return window.localStorage.getItem(k); window.localStorage.setItem(k, v); }catch(e){} return null; }
+
+/* ---------- data ---------- */
+var TIERS = {
+  hall:     {name:"Hallucination", idx:0, col:"#ff4fd8", sq:"#4a4f4c", glyph:"×", pts:0},
+  slop:     {name:"Slop",          idx:1, col:"#8c7e66", sq:"#3b82f6", glyph:"■", pts:5},
+  baseline: {name:"Baseline",      idx:2, col:"#2f8f5b", sq:"#2fbf6a", glyph:"□", pts:20},
+  fine:     {name:"Fine-tuned",    idx:3, col:"#3dff7a", sq:"#f5c542", glyph:"▨", pts:45},
+  emergent: {name:"Emergent",      idx:4, col:"#4de2ff", sq:"#ff8a3d", glyph:"◆", pts:70},
+  frontier: {name:"Frontier",      idx:5, col:"#ffe9a0", sq:"#ef4444", glyph:"✚", pts:100}
+};
+var ROUND = [
+  {p:"name a programming language",         a:"python",   t:"slop",     pct:41,  top:"python 41%, javascript 22%, java 11%"},
+  {p:"name a vector database",              a:"qdrant",   t:"fine",     pct:6,   top:"pinecone 34%, chroma 18%, weaviate 12%"},
+  {p:"name an AI benchmark",                a:"bananas",  t:"hall",     pct:0,   top:"mmlu 44%, humaneval 17%, gsm8k 9%"},
+  {p:"name a company that makes AI chips",  a:"cerebras", t:"emergent", pct:2,   top:"nvidia 71%, amd 14%, intel 6%"},
+  {p:"name an open-weight model family",    a:"qwen",     t:"baseline", pct:12,  top:"llama 38%, mistral 20%, qwen 12%"},
+  {p:"name a developer tool that uses AI",  a:"zed",      t:"emergent", pct:3,   top:"cursor 46%, copilot 31%, windsurf 7%"},
+  {p:"name a GPU programming framework",    a:"triton",   t:"frontier", pct:0.8, top:"cuda 62%, rocm 11%, opencl 7%"}
+];
+var NET = {
+  hall:     {n:3, px:13, ew:1.0, eo:.35},
+  slop:     {n:2, px:22, ew:1.0, eo:.25},
+  baseline: {n:3, px:15, ew:1.1, eo:.35},
+  fine:     {n:4, px:13, ew:1.3, eo:.45},
+  emergent: {n:5, px:12, ew:1.6, eo:.60},
+  frontier: {n:6, px:14, ew:1.8, eo:.70}
+};
+var LX = [36,98,160,222,284,346,408];
+var STAGE_AT = [0,1,500,2000,6000];
+var STAGE_NAME = ["init","tiny","small","large","frontier"];
+var START_TOTAL = 1750;
+
+function stageFor(total){ var s = 0; for(var i = 0; i < STAGE_AT.length; i++){ if(total >= STAGE_AT[i]) s = i; } return s; }
+
+/* ---------- mascot ---------- */
+function mascotRects(stage, mood){
+  var G = "#3dff7a", L = "#8dffb4", D = "#1fbf57", K = "#07100b", GOLD = "#ffe9a0";
+  if(mood === "sleep"){ G = "#2f8f5b"; L = "#3fae72"; D = "#226b44"; }
+  function R(x, y, w, h, f){ return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + f + '"/>'; }
+  if(stage === 0) return R(4, 4, 1, 1, G);
+  var x0, y0, x1, y1, skip = function(){ return false; };
+  if(stage === 1){ x0 = 3; y0 = 3; x1 = 5; y1 = 5; }
+  else if(stage === 2){ x0 = 2; y0 = 2; x1 = 6; y1 = 6; skip = function(x, y){ return (x === 2 || x === 6) && (y === 2 || y === 6); }; }
+  else { x0 = 1; y0 = 1; x1 = 7; y1 = 7; skip = function(x, y){ return (x === 1 || x === 7) && (y === 1 || y === 7); }; }
+  var s = "", x, y;
+  for(y = y0; y <= y1; y++){ for(x = x0; x <= x1; x++){ if(skip(x, y)) continue; s += R(x, y, 1, 1, y === y0 ? L : (y === y1 ? D : G)); } }
+  var asleep = (mood === "sleep");
+  if(asleep || stage === 1){
+    var ey = stage === 1 ? 4.6 : (stage === 2 ? 3.6 : 4.1);
+    s += R(3, ey, 1, 0.3, K) + R(5, ey, 1, 0.3, K);
+  } else if(stage === 2){
+    s += R(3, 3, 1, 1, K) + R(5, 3, 1, 1, K);
+  } else {
+    s += R(3, 3, 1, 2, K) + R(5, 3, 1, 2, K);
+    s += R(3, 5.3, 1, 0.3, K) + R(4, 5.6, 1, 0.3, K) + R(5, 5.3, 1, 0.3, K);
+  }
+  if(stage === 3) s += R(4, 0, 1, 1, G);
+  if(stage === 4) s += R(2, 0, 1, 1, GOLD) + R(4, 0, 1, 1, GOLD) + R(6, 0, 1, 1, GOLD);
+  if(stage >= 3 && !asleep) return '<g filter="url(#glow)">' + s + '</g>';
+  return s;
+}
+
+/* ---------- node shapes: one per tier, readable without color ---------- */
+function nodeMarkup(t, x, y, px){
+  var c = TIERS[t].col, h = px / 2, s = "", a;
+  function R(rx, ry, w, hh, f){ return '<rect x="' + rx + '" y="' + ry + '" width="' + w + '" height="' + hh + '" fill="' + f + '"/>'; }
+  if(t === "hall"){
+    s = '<rect x="' + (x - h) + '" y="' + (y - h) + '" width="' + px + '" height="' + px + '" fill="none" stroke="' + c + '" stroke-width="2" stroke-dasharray="3 3"/>' +
+        '<line x1="' + (x - h) + '" y1="' + (y - h) + '" x2="' + (x + h) + '" y2="' + (y + h) + '" stroke="' + c + '" stroke-width="2"/>' +
+        '<line x1="' + (x + h) + '" y1="' + (y - h) + '" x2="' + (x - h) + '" y2="' + (y + h) + '" stroke="' + c + '" stroke-width="2"/>';
+  } else if(t === "slop"){
+    s = R(x - h, y - h, px, px, c);
+  } else if(t === "baseline"){
+    s = R(x - h, y - h, px, px, c) + R(x - h / 2, y - h / 2, h, h, "#0a0f0c");
+  } else if(t === "fine"){
+    s = R(x - h, y - h, px, px, c) + R(x - h, y - h * 0.55, px, px * 0.14, "#0a0f0c") + R(x - h, y + h * 0.2, px, px * 0.14, "#0a0f0c");
+  } else if(t === "emergent"){
+    var d = h * 1.35;
+    s = '<polygon points="' + x + ',' + (y - d) + ' ' + (x + d) + ',' + y + ' ' + x + ',' + (y + d) + ' ' + (x - d) + ',' + y + '" fill="' + c + '"/>';
+  } else {
+    a = px * 0.34;
+    s = R(x - a / 2, y - h, a, px, c) + R(x - h, y - a / 2, px, a, c) + R(x - a / 2, y - a / 2, a, a, "#ffffff");
+  }
+  return '<g class="n">' + s + '</g>';
+}
+
+/* ---------- runner plumbing ---------- */
+function Abort(){ this.name = "Abort"; }
+Abort.prototype = Object.create(Error.prototype);
+var runTok = 0, skipping = false, fastMode = false, timerIv = null;
+function factor(){ return skipping ? 0.02 : (fastMode ? 0.35 : 1); }
+function sleep(ms, tok){
+  return new Promise(function(res, rej){
+    var elapsed = 0;
+    (function tick(){
+      if(tok !== runTok){ rej(new Abort()); return; }
+      if(elapsed >= ms * factor()){ res(); return; }
+      setTimeout(function(){ elapsed += 20; tick(); }, 20);
+    })();
+  });
+}
+async function type(el, str, cps, tok){
+  for(var i = 0; i < str.length; i++){ el.textContent += str.charAt(i); await sleep(1000 / cps, tok); }
+}
+
+/* ---------- ui ---------- */
+var term = $("term"), edgesG = $("edgesG"), layersG = $("layersG"), pulse = $("pulse");
+var layers = [], total = 0, curStage = 2;
+function caption(t){ $("caption").textContent = t; }
+function setCount(n){ $("count").textContent = "prompt " + n + "/7"; }
+function clearTerm(){ term.innerHTML = ""; }
+function line(html){ var d = document.createElement("div"); d.className = "fadein"; d.innerHTML = html; term.appendChild(d); return d; }
+function drawTimer(secs){
+  var f = Math.max(0, Math.min(20, Math.round(secs / 25 * 20)));
+  $("timerBar").textContent = new Array(f + 1).join("█") + new Array(20 - f + 1).join("░");
+  $("timerNum").textContent = "0:" + String(Math.ceil(secs)).padStart(2, "0");
+  $("timerBar").style.color = secs < 8 ? "#ffb347" : "#3dff7a";
+}
+function startTimer(){
+  stopTimer();
+  var t0 = Date.now(), dur = Math.max(7000 * factor(), 300);
+  timerIv = setInterval(function(){ drawTimer(25 * Math.max(0, 1 - (Date.now() - t0) / dur)); }, 80);
+}
+function stopTimer(){ if(timerIv){ clearInterval(timerIv); timerIv = null; } }
+function buildStrip(){
+  var s = $("strip"); s.innerHTML = "";
+  for(var i = 0; i < 7; i++){ var d = document.createElement("div"); d.className = "sq"; s.appendChild(d); }
+}
+function fillSquare(i, t){
+  var d = $("strip").children[i], T = TIERS[t];
+  d.className = "sq on"; d.style.background = T.sq; d.textContent = T.idx === 0 ? "×" : ""; d.title = T.name;
+}
+function setMascot(stage, mood, animate){
+  curStage = stage;
+  var g = $("mascot");
+  g.innerHTML = mascotRects(stage, mood);
+  $("mLabel").textContent = "stage " + stage + ": " + STAGE_NAME[stage];
+  if(animate){
+    g.classList.remove("pop"); void g.getBoundingClientRect(); g.classList.add("pop");
+  }
+}
+
+/* ---------- network ---------- */
+function seeded(s){ return function(){ s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; }; }
+function addLayer(t, i){
+  var cfg = NET[t], T = TIERS[t], rnd = seeded(i * 31 + 7), pts = [], k;
+  for(k = 0; k < cfg.n; k++){
+    var x = LX[i], y = 52 + k * (216 / (cfg.n - 1));
+    if(t === "hall"){ x += Math.round((rnd() - .5) * 12); y += Math.round((rnd() - .5) * 18); }
+    pts.push([x, y]);
+  }
+  var html = '<g class="layer-in">';
+  if(layers.length){
+    var prev = layers[layers.length - 1];
+    var strong = prev.idx >= 4 && T.idx >= 4;
+    var lowKey = prev.idx <= T.idx ? prev.tier : t;
+    var ec = strong ? "#a6f2ff" : TIERS[lowKey].col;
+    var eo = strong ? .9 : NET[lowKey].eo, ew = strong ? 2 : NET[lowKey].ew;
+    var dash = (lowKey === "hall" || t === "hall") ? ' stroke-dasharray="4 4"' : "";
+    prev.pts.forEach(function(a){
+      pts.forEach(function(b){
+        html += '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="' + ec + '" stroke-opacity="' + eo + '" stroke-width="' + ew + '"' + dash + '/>';
+      });
+    });
+  }
+  pts.forEach(function(pt){ html += nodeMarkup(t, pt[0], pt[1], cfg.px); });
+  html += '</g>';
+  layersG.insertAdjacentHTML("beforeend", html);
+  layers.push({tier: t, idx: T.idx, pts: pts, el: layersG.lastElementChild});
+}
+
+/* ---------- share card ---------- */
+var BAR = {hall:"×", slop:"▂", baseline:"▃", fine:"▅", emergent:"▆", frontier:"█"};
+var EMO = {};
+["hall","slop","baseline","fine","emergent","frontier"].forEach(function(k, i){
+  EMO[k] = String.fromCodePoint([0x2B1B, 0x1F7E6, 0x1F7E9, 0x1F7E8, 0x1F7E7, 0x1F7E5][i]);
+});
+var shareData = null;
+function shareFormat(){
+  var r = document.querySelector('input[name="shFmt"]:checked');
+  return r ? r.value : "bars";
+}
+function shareText(mode){
+  var tiers = shareData.tiers, head = "HEBBEL #1 · " + shareData.total + "/700B", row, tail = "";
+  var best = 0, bestCount = 0, misses = 0;
+  tiers.forEach(function(t){
+    var i = TIERS[t].idx;
+    if(i === 0) misses++;
+    if(i > best){ best = i; bestCount = 1; } else if(i === best && i > 0){ bestCount++; }
+  });
+  var bestName = "";
+  Object.keys(TIERS).forEach(function(k){ if(TIERS[k].idx === best) bestName = TIERS[k].name; });
+  if(mode === "emoji"){
+    row = tiers.map(function(t){ return EMO[t]; }).join("");
+    tail = EMO.hall + " miss · " + EMO.slop + " common → " + EMO.frontier + " rarest";
+  } else {
+    row = tiers.map(function(t){ return BAR[t]; }).join(" ");
+    tail = mode === "words"
+      ? "best: " + bestName + " ×" + bestCount + (misses ? " · " + misses + " miss" + (misses > 1 ? "es" : "") : "")
+      : "taller bar = rarer answer";
+  }
+  return head + "\n" + row + "\n" + tail;
+}
+function renderShare(){
+  if(!shareData){ return; }
+  $("shText").textContent = shareText(shareFormat());
+}
+function fillShare(){
+  var strip = $("shStrip"), tiers = [];
+  strip.innerHTML = "";
+  ROUND.forEach(function(r){
+    var T = TIERS[r.t], d = document.createElement("div");
+    d.className = "sq on"; d.style.background = T.sq; d.textContent = T.idx === 0 ? "×" : ""; d.title = T.name;
+    strip.appendChild(d); tiers.push(r.t);
+  });
+  shareData = {tiers: tiers, total: total};
+  renderShare();
+  $("shThumb").innerHTML = edgesG.innerHTML + layersG.innerHTML;
+}
+function clearShare(){
+  shareData = null;
+  $("shStrip").innerHTML = "";
+  $("shText").textContent = "Finish the round above to see your share card.";
+  $("shThumb").innerHTML = "";
+}
+Array.prototype.forEach.call(document.querySelectorAll('input[name="shFmt"]'), function(el){ el.addEventListener("change", renderShare); });
+
+/* ---------- scenes ---------- */
+async function promptStep(i, tok, quick){
+  var r = ROUND[i], T = TIERS[r.t];
+  clearTerm(); setCount(i + 1);
+  line('<span class="dim">prompt ' + (i + 1) + '/7</span>');
+  line('<span class="q">' + r.p + '</span>');
+  drawTimer(25); startTimer();
+  await sleep(quick ? 300 : 700, tok);
+  var inp = line('<span class="g">&gt;</span> <span class="ans g"></span><span class="cur">_</span>');
+  await type(inp.querySelector(".ans"), r.a, quick ? 16 : 8, tok);
+  await sleep(quick ? 200 : 450, tok);
+  stopTimer();
+  line('<span class="res" style="color:' + T.col + '">' + T.glyph + ' tier: ' + T.name + '</span><span class="pts">+' + T.pts + 'B</span>');
+  line('<span class="rv">' + (r.t === "hall" ? "invalid answer" : "est. " + r.pct + "% said this") + ' (estimated) · top: ' + r.top + '</span>');
+  addLayer(r.t, i);
+  fillSquare(i, r.t);
+  total += T.pts; $("params").textContent = total + "B";
+  await sleep(quick ? 600 : 1500, tok);
+}
+async function sceneBoot(tok){
+  clearTerm(); setCount(0);
+  caption("Your mascot is waiting at stage 2. Today's round trains it.");
+  setMascot(2, "awake", false);
+  var l = line('<span class="g">&gt;</span> <span id="cmd"></span><span class="cur">_</span>');
+  await type($("cmd"), "hebbel", 8, tok);
+  await sleep(350, tok); line('<span class="dim">loading model: stage 2 (small), ' + START_TOTAL + 'B total</span>');
+  await sleep(350, tok); line('<span class="dim">loading prompts: 7</span>');
+  await sleep(900, tok);
+}
+async function scenePrompts(tok){
+  caption("Each tier adds a layer with its own node shape.");
+  for(var i = 0; i < 7; i++){
+    if(i === 2) caption("Slop is a big solid block. Fine-tuned is striped. Hallucination is crossed out.");
+    if(i === 3) caption("Emergent is a diamond.");
+    if(i === 6) caption("Frontier is a cross with a bright core.");
+    await promptStep(i, tok, i >= 4);
+  }
+  await sleep(300, tok);
+}
+async function sceneForward(tok){
+  clearTerm(); setCount(7);
+  line('<span class="g">&gt;</span> <span class="dim">running forward pass...</span>');
+  caption("The forward pass runs. Use Skip animation, or Fast mode, once you've seen it.");
+  var last = layers[layers.length - 1], e = '<g class="layer-in">';
+  last.pts.forEach(function(p){ e += '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="485" y2="160" stroke="#3dff7a" stroke-opacity=".5" stroke-width="1.5"/>'; });
+  edgesG.insertAdjacentHTML("beforeend", e + '</g>');
+  await sleep(500, tok);
+  for(var i = 0; i < layers.length; i++){
+    var L = layers[i];
+    pulse.setAttribute("width", 8); pulse.setAttribute("height", 8);
+    pulse.setAttribute("fill", TIERS[L.tier].col);
+    pulse.style.transform = "translate(" + (LX[i] - 4) + "px,156px)";
+    pulse.style.opacity = L.idx === 0 ? .3 : (L.idx === 1 ? .5 : 1);
+    await sleep(L.tier === "slop" ? 480 : 320, tok);
+    if(L.idx >= 3) L.el.classList.add("hot");
+    if(L.tier === "hall"){ pulse.style.opacity = .1; await sleep(120, tok); pulse.style.opacity = .5; await sleep(120, tok); }
+  }
+  pulse.style.opacity = 0;
+  layers.forEach(function(L){ L.el.classList.remove("hot"); });
+  skipping = false;
+  await sleep(300, tok);
+}
+async function sceneEvolve(tok){
+  var newTotal = START_TOTAL + total, newStage = stageFor(newTotal);
+  clearTerm();
+  stopTimer();
+  $("timerBar").textContent = "round complete"; $("timerBar").style.color = "#9db8a6"; $("timerNum").textContent = "";
+  line('<span class="g">&gt;</span> <span class="dim">saving model...</span>');
+  await sleep(500, tok);
+  line('<span>today: <span class="g">+' + total + 'B</span></span>');
+  line('<span>total: ' + START_TOTAL + 'B → <span class="g">' + newTotal + 'B</span></span>');
+  await sleep(600, tok);
+  if(newStage > curStage){
+    var from = curStage;
+    setMascot(newStage, "awake", true);
+    line('<span class="g">mascot evolved: ' + STAGE_NAME[from] + ' → ' + STAGE_NAME[newStage] + '</span>');
+    caption("Your mascot evolved to stage " + newStage + ". It keeps this form tomorrow. Scroll down for the share card.");
+  } else {
+    caption("Your mascot grows a little closer to its next stage. Scroll down for the share card.");
+  }
+  fillShare();
+  if(!store("hebbel.v2.seen")){
+    store("hebbel.v2.seen", "1");
+    line('<span class="rv">tip: tick Fast mode to shorten this on repeat plays</span>');
+  }
+  await sleep(500, tok);
+}
+var scenes = [sceneBoot, scenePrompts, sceneForward, sceneEvolve];
+
+function resetUI(){
+  stopTimer(); clearTerm(); layersG.innerHTML = ""; edgesG.innerHTML = "";
+  layers = []; total = 0; skipping = false;
+  pulse.style.opacity = 0; $("params").textContent = "0B"; setCount(0); drawTimer(25); buildStrip();
+  setMascot(2, "awake", false); clearShare();
+}
+async function play(tok){
+  try{
+    for(var i = 0; i < scenes.length; i++){ await scenes[i](tok); }
+  }catch(err){
+    if(!(err instanceof Abort)) throw err;
+  }
+}
+function start(){
+  runTok++;
+  resetUI();
+  play(runTok);
+}
+$("btnReplay").addEventListener("click", start);
+$("btnSkip").addEventListener("click", function(){ skipping = true; });
+$("fastMode").addEventListener("change", function(){ fastMode = this.checked; store("hebbel.v2.fast", fastMode ? "1" : "0"); });
+$("grayMode").addEventListener("change", function(){ document.body.classList.toggle("gray", this.checked); });
+fastMode = store("hebbel.v2.fast") === "1";
+$("fastMode").checked = fastMode;
+
+/* ---------- mascot over days ---------- */
+function renderStages(cur){
+  var box = $("stages"); box.innerHTML = "";
+  for(var s = 0; s < STAGE_NAME.length; s++){
+    var d = document.createElement("div");
+    d.className = "stg" + (s === cur ? " cur" : "");
+    d.innerHTML = '<svg viewBox="0 0 9 9" width="54" height="54" shape-rendering="crispEdges">' + mascotRects(s, "awake") + '</svg>' +
+      '<span>stage ' + s + '</span><span>' + STAGE_NAME[s] + '</span><span>' + STAGE_AT[s] + 'B+</span>';
+    box.appendChild(d);
+  }
+}
+function renderDays(){
+  var day = parseInt($("day").value, 10), missed = $("missed").checked;
+  var tot = day * 210, st = stageFor(tot);
+  $("dayNum").textContent = String(day);
+  $("mBig").innerHTML = mascotRects(st, missed ? "sleep" : "awake");
+  $("mZ").textContent = missed ? "z z z" : "";
+  $("mName").textContent = "stage " + st + ": " + STAGE_NAME[st];
+  $("mStats").textContent = missed
+    ? "streak: 0 days (was " + (day - 1) + "). Total: " + tot + "B. Sleeping. Play today to wake it."
+    : "streak: " + day + " days. Total: " + tot + "B.";
+  if(st < STAGE_AT.length - 1){
+    var need = STAGE_AT[st + 1] - tot;
+    $("mNext").textContent = "next evolution at " + STAGE_AT[st + 1] + "B (" + need + "B to go)";
+  } else {
+    $("mNext").textContent = "final stage reached. Streak and total keep growing.";
+  }
+  renderStages(st);
+}
+$("day").addEventListener("input", renderDays);
+$("missed").addEventListener("change", renderDays);
+renderDays();
+
+start();
+})();
+</script>
+</body>
+</html>

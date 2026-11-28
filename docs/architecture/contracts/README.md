@@ -1,0 +1,21 @@
+# Contracts (drafts)
+
+These TypeScript files are the draft interface contracts. Task P1-01 implements them as runtime schemas (zod) in `app/packages/contracts/`, exports JSON Schema where useful, and freezes them. After the freeze, a change needs a proposal in `ops/reviews/contract-change-<n>.md` and the planner's approval, because several workstreams build against them in parallel.
+
+| File | Contract | Used by |
+|---|---|---|
+| `content.ts` | Tiers, day content, public day, answer bank | content tools, scoring, API, eval |
+| `scoring.ts` | Normaliser, scoring function, cache, bank, policy | scoring, API, eval |
+| `judge.ts` | Judge request and output, provider interface, chain | scoring, providers, eval |
+| `api.ts` | HTTP endpoints, bodies, responses, errors | API, web app, e2e tests |
+| `golden.ts` | Golden-set case format | eval, content |
+| `player-state.ts` | Stored player state, challenge link | game core, web app |
+| `renderer.ts` | Network topology, batch plan, scene renderer interface | game core, renderers, web app |
+| `config.ts` | Configuration and secrets: names, defaults, where they live | API, tools, ops |
+
+Conventions:
+
+- Day ids are UTC dates, `YYYY-MM-DD`.
+- Times are ISO 8601 strings in UTC.
+- Tier ids are `hall`, `slop`, `baseline`, `fine`, `emergent`, `frontier`. Display names come from `TIERS`.
+- All numbers in `TIERS` are working values from `../../10-locked-theme.md`, to be tuned with real data.

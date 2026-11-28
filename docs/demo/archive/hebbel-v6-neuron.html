@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hebbel v6 demo: one artificial neuron</title>
+<style>
+:root{
+  --bg:#05080a; --panel:#0d1511; --line:#1d2a22; --fg:#d8ffe6; --muted:#9db8a6; --green:#3dff7a; --cyan:#4de2ff;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;line-height:1.5;
+  padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 16px 48px;display:flex;flex-direction:column;gap:24px}
+h1{margin:4px 0 8px;font-size:22px;color:var(--green);letter-spacing:1px;line-height:1.25}
+h2{margin:0 0 6px;font-size:16px;color:var(--green)}
+.eyebrow{margin:0;font-size:12px;color:var(--muted)}
+.lede{margin:0 0 12px;max-width:74ch;font-size:13px;color:var(--muted)}
+.g{color:var(--green)}
+.panel{border:1px solid var(--line);background:var(--panel);padding:14px}
+
+.game{position:relative;height:clamp(580px,82vh,740px);border:1px solid var(--line);background:#05080a;overflow:hidden}
+.game canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.hudTop{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:10px;pointer-events:none;gap:8px}
+.hbox{background:rgba(13,21,17,.88);border:1px solid var(--line);padding:5px 10px;min-width:96px}
+.hbox.r{text-align:right}
+.hbox .l{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.14em}
+.hbox .v{display:block;font-size:22px;line-height:1.1;color:var(--cyan)}
+.progWrap{display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:4px}
+.strip{display:flex;gap:4px}
+.sq{width:24px;height:24px;border:1px solid var(--line);background:rgba(13,21,17,.85);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#0a0f0c}
+.sq.on{border-color:transparent}
+.sq.cur{border-color:var(--green)}
+#count{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.14em}
+
+.promptCard{position:absolute;left:50%;top:92px;transform:translateX(-50%);width:min(560px,92%);background:rgba(10,16,22,.9);border:1px solid #2a3a4a;padding:14px 16px}
+.kicker{font-size:11px;color:var(--green);text-transform:uppercase;letter-spacing:.2em;margin-bottom:6px}
+.pq{font-size:clamp(18px,3.4vw,26px);line-height:1.25}
+.hint{margin-top:8px;font-size:11px;color:var(--muted)}
+
+.inputBar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(640px,94%);display:flex;gap:10px;align-items:center}
+.timer{--p:1;flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(var(--cyan) calc(var(--p) * 1turn),#16323a 0)}
+.timer::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#05080a}
+.timer span{position:relative;color:var(--cyan);font-size:17px}
+.field{flex:1;min-width:0;min-height:54px;border:2px solid #2aa6c4;background:rgba(5,12,16,.92);padding:0 14px;font-size:18px;display:flex;align-items:center;overflow:hidden;white-space:nowrap}
+.field.shake{animation:shake .4s}
+.send{flex:none;min-height:54px;padding:0 16px;background:#b0285f;color:#fff;display:grid;place-items:center;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.msg{position:absolute;left:0;right:0;bottom:70px;text-align:center;font-size:13px;color:#ffb347;min-height:1.2em;pointer-events:none}
+.cur{animation:blink 1s steps(2,start) infinite;color:var(--green)}
+
+.tag{position:absolute;left:0;top:0;pointer-events:none;background:rgba(10,16,30,.94);border:1px solid #3a4a6a;padding:3px 10px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;transform:translate(-50%,-190%) rotate(-3deg);white-space:nowrap;will-change:left,top}
+
+.reveal{--rc:61,255,122;position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:min(440px,90%);text-align:center;background:rgba(5,8,10,.84);border:1px solid rgb(var(--rc));padding:16px 16px 18px;display:flex;flex-direction:column;align-items:center;gap:7px;animation:cardIn .45s ease-out both}
+.reveal.static{position:static;transform:none;width:auto;animation:none}
+.rIcon{height:72px;display:flex;align-items:center}
+.rTier{font-size:clamp(22px,5vw,32px);letter-spacing:.22em;text-transform:uppercase;color:rgb(var(--rc));text-shadow:0 0 18px rgba(var(--rc),.8)}
+.rAns{font-size:18px}
+.rPts{font-size:14px;color:#cfe8d8}
+.rLine{font-size:13px;color:var(--muted)}
+.rRare{font-size:11px;color:#7f9a8a}
+.cta{margin-top:6px;min-height:46px;padding:0 22px;border:2px solid var(--cyan);background:#0b1624;color:var(--fg);font:inherit;font-size:13px;letter-spacing:.2em;text-transform:uppercase;cursor:pointer}
+.cta:hover{background:#12263a}
+.reveal.hallc{border-style:dashed}
+.reveal.hallc .rTier{animation:glitch .9s steps(2,end) infinite}
+.reveal.hallc .rAns{opacity:.6;text-decoration:line-through}
+.reveal.hallc .rPts{opacity:.55}
+.reveal.lostc{border-style:dotted;opacity:.9}
+.reveal.lostc .rTier{opacity:.7}
+
+.caption{margin:10px 0 0;min-height:3em;font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px}
+button.b{font:inherit;font-size:13px;min-height:44px;padding:6px 14px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+button.b:hover{border-color:var(--green)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+label.opt{display:flex;align-items:center;gap:6px;font-size:13px;min-height:44px}
+label.opt input{width:20px;height:20px;accent-color:var(--green)}
+.note{margin:0;font-size:12px;color:var(--muted)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.shareGrid{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:start}
+.sharebox{border:1px solid var(--line);padding:12px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+#shText{font-size:14px;white-space:pre-wrap;word-break:break-word}
+#shImg{width:260px;max-width:100%;border:1px solid var(--line);background:var(--bg);display:block}
+.sharebox .strip .sq{width:28px;height:28px;font-size:15px}
+
+@keyframes blink{to{visibility:hidden}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@keyframes cardIn{from{opacity:0;transform:translate(-50%,-46%)}to{opacity:1;transform:translate(-50%,-50%)}}
+@keyframes glitch{0%{transform:translate(0);text-shadow:none}25%{transform:translate(-3px,1px);text-shadow:2px 0 #4de2ff,-2px 0 #ff4fd8}50%{transform:translate(3px,-1px)}75%{transform:translate(-1px,0);text-shadow:-2px 0 #4de2ff,2px 0 #ff4fd8}100%{transform:translate(0)}}
+@media (max-width:760px){
+  .wrap{padding:16px 10px 40px}
+  .game{height:clamp(560px,84svh,760px)}
+  .hbox{min-width:76px;padding:4px 8px}
+  .hbox .v{font-size:17px}
+  .sq{width:20px;height:20px;font-size:11px}
+  .promptCard{top:78px}
+  .shareGrid{grid-template-columns:1fr}
+  h1{font-size:19px}
+}
+@media (prefers-reduced-motion: reduce){.cur,.reveal.hallc .rTier,.reveal{animation:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <p class="eyebrow">Hebbel, working title · v6 demo</p>
+    <h1>One artificial neuron</h1>
+    <p class="lede">Your seven answers are the inputs of a single artificial neuron. How rare an answer is sets its weight. Each connection is wired first, then the signal travels along it into the sum. The sum goes through an activation curve, and the result is how hard your neuron fires today. A hallucination is a dead input. Demo data only.</p>
+  </header>
+
+  <section class="panel">
+    <h2>1. One round</h2>
+    <div class="game" id="game">
+      <canvas id="cv" role="img" aria-label="An artificial neuron: seven inputs with weighted connections feed a sum, then an activation curve, then the output"></canvas>
+      <div class="hudTop">
+        <div class="hbox"><span class="l">Model</span><span class="v" id="hudTotal">1750B</span></div>
+        <div class="progWrap"><div class="strip" id="strip" aria-hidden="true"></div><div id="count">Prompt 0 of 7</div></div>
+        <div class="hbox r"><span class="l">Today</span><span class="v" id="params">+0B</span></div>
+      </div>
+      <div class="promptCard" id="promptCard" hidden>
+        <div class="kicker" id="pk">Prompt 1 of 7</div>
+        <div class="pq" id="pq"></div>
+        <div class="hint">▼ rarer answers get heavier weights ▼</div>
+      </div>
+      <div class="tag" id="tag" hidden></div>
+      <div class="reveal" id="reveal" hidden></div>
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+      <div class="inputBar" id="inputBar" hidden>
+        <div class="timer" id="timerC"><span id="timerN">25</span></div>
+        <div class="field" id="field"><span id="typed"></span><span class="cur">_</span></div>
+        <div class="send">Send</div>
+      </div>
+    </div>
+    <p class="caption" id="caption" role="status" aria-live="polite">Loading the demo.</p>
+    <div class="controls">
+      <button type="button" class="b" id="btnReplay">Replay</button>
+      <button type="button" class="b" id="btnSkip">Skip animation</button>
+      <label class="opt"><input type="checkbox" id="stepMode" autocomplete="off"> Wait for me to tap Continue</label>
+      <label class="opt"><input type="checkbox" id="fastMode" autocomplete="off"> Fast mode</label>
+      <label class="opt"><input type="checkbox" id="lowFx" autocomplete="off"> Reduce effects</label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>2. Every card</h2>
+    <p class="lede">The seven result cards. The mascot reacts: sad on a hallucination, unimpressed on slop, pleased otherwise. The last card shows what happens when the timer runs out. Each card names the weight the answer earned.</p>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <section class="panel">
+    <h2>3. The share card</h2>
+    <p class="lede">The strip and the text paste anywhere. The picture is a snapshot of today's neuron. Finish the round above to fill it in.</p>
+    <div class="shareGrid">
+      <div class="sharebox">
+        <div class="strip" id="shStrip"></div>
+        <div id="shText" class="g">Finish the round above to see your share card.</div>
+        <div class="note">The share version shows tiers and size, never your answers.</div>
+      </div>
+      <img id="shImg" alt="Snapshot of today's neuron" hidden>
+    </div>
+  </section>
+
+  <p class="note">Demo data. Prompts, answers, percentages, weights and point values are illustrative working values, not real scores.</p>
+  <noscript><p class="note">This demo needs JavaScript.</p></noscript>
+</main>
+
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+function store(k, v){ try{ if(v === undefined) return window.localStorage.getItem(k); window.localStorage.setItem(k, v); }catch(e){} return null; }
+function clamp(x, a, b){ return Math.max(a === undefined ? 0 : a, Math.min(b === undefined ? 1 : b, x)); }
+function ease(k){ return 1 - Math.pow(1 - k, 3); }
+function easeIO(k){ return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }
+function lin(k){ return k; }
+function lerp(a, b, t){ return a + (b - a) * t; }
+function seeded(s){ return function(){ s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; }; }
+function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+/* ---------- data ---------- */
+var TIERS = {
+  hall:     {name:"Hallucination", idx:0, rgb:"255,79,216",  sq:"#e5484d", glyph:"×", pts:0,   w:0,    ms:1100, mood:"sad",   sub:"weight lost",   line:"The model made that one up."},
+  slop:     {name:"Slop",          idx:1, rgb:"170,150,118", sq:"#a9825b", glyph:"■", pts:5,   w:.05,  ms:1100, mood:"meh",   sub:"weight 0.05",   line:"Pure slop. The weight barely moved the sum."},
+  baseline: {name:"Baseline",      idx:2, rgb:"47,191,106",  sq:"#2fbf6a", glyph:"□", pts:20,  w:.20,  ms:850,  mood:"awake", sub:"weight 0.20",   line:"Solid. A modest weight, a steady signal."},
+  fine:     {name:"Fine-tuned",    idx:3, rgb:"61,255,122",  sq:"#3b82f6", glyph:"▨", pts:45,  w:.45,  ms:750,  mood:"awake", sub:"weight 0.45",   line:"Nice pick. The sum takes notice."},
+  emergent: {name:"Emergent",      idx:4, rgb:"77,226,255",  sq:"#b57bff", glyph:"◆", pts:70,  w:.70,  ms:650,  mood:"awake", sub:"weight 0.70",   line:"Emergent ability unlocked."},
+  frontier: {name:"Frontier",      idx:5, rgb:"255,233,160", sq:"#f5c542", glyph:"✚", pts:100, w:1,    ms:550,  mood:"awake", sub:"weight 1.00",   line:"Frontier. The whole neuron fires."}
+};
+var ROUND = [
+  {p:"name a programming language",         a:"python",   t:"slop",     pct:41,  top:"python 41%, javascript 22%, java 11%"},
+  {p:"name a vector database",              a:"qdrant",   t:"fine",     pct:6,   top:"pinecone 34%, chroma 18%, weaviate 12%"},
+  {p:"name an AI benchmark",                a:"bananas",  t:"hall",     pct:0,   top:"mmlu 44%, humaneval 17%, gsm8k 9%", retry:"asdfgh"},
+  {p:"name a company that makes AI chips",  a:"cerebras", t:"emergent", pct:2,   top:"nvidia 71%, amd 14%, intel 6%"},
+  {p:"name an open-weight model family",    a:"qwen",     t:"baseline", pct:12,  top:"llama 38%, mistral 20%, qwen 12%"},
+  {p:"name a developer tool that uses AI",  a:"zed",      t:"emergent", pct:3,   top:"cursor 46%, copilot 31%, windsurf 7%"},
+  {p:"name a GPU programming framework",    a:"triton",   t:"frontier", pct:0.8, top:"cuda 62%, rocm 11%, opencl 7%"}
+];
+var STAGE_AT = [0,1,500,2000,6000], STAGE_NAME = ["init","tiny","small","large","frontier"], START_TOTAL = 1750;
+function stageFor(total){ var s = 0; for(var i = 0; i < STAGE_AT.length; i++){ if(total >= STAGE_AT[i]) s = i; } return s; }
+function sigmoid(f){ return 1 / (1 + Math.exp(-10 * (f - .5))); }
+
+/* ---------- mascot ---------- */
+function mascotCells(stage, mood){
+  var G = "#3dff7a", L = "#8dffb4", D = "#1fbf57", K = "#07100b", GOLD = "#ffe9a0", TEAR = "#4de2ff", out = [];
+  if(mood === "sleep" || mood === "sad"){ G = "#2f8f5b"; L = "#3fae72"; D = "#226b44"; }
+  function R(x, y, w, h, f){ out.push([x, y, w, h, f]); }
+  if(stage === 0){ R(4, 4, 1, 1, G); return out; }
+  var x0, y0, x1, y1, skip = function(){ return false; }, x, y;
+  if(stage === 1){ x0 = 3; y0 = 3; x1 = 5; y1 = 5; }
+  else if(stage === 2){ x0 = 2; y0 = 2; x1 = 6; y1 = 6; skip = function(a, b){ return (a === 2 || a === 6) && (b === 2 || b === 6); }; }
+  else { x0 = 1; y0 = 1; x1 = 7; y1 = 7; skip = function(a, b){ return (a === 1 || a === 7) && (b === 1 || b === 7); }; }
+  for(y = y0; y <= y1; y++){ for(x = x0; x <= x1; x++){ if(!skip(x, y)) R(x, y, 1, 1, y === y0 ? L : (y === y1 ? D : G)); } }
+  if(mood === "sleep" || stage === 1){
+    var ey = stage === 1 ? 4.6 : (stage === 2 ? 3.6 : 4.1);
+    R(3, ey, 1, 0.3, K); R(5, ey, 1, 0.3, K);
+  } else if(stage === 2){
+    R(3, 3, 1, 1, K); R(5, 3, 1, 1, K);
+    if(mood === "sad"){ R(3, 4.1, 0.5, 0.7, TEAR); R(3.5, 5.2, 2, 0.3, K); }
+  } else {
+    R(3, 3, 1, 2, K); R(5, 3, 1, 2, K);
+    if(mood === "sad"){ R(3, 5.6, 1, 0.3, K); R(4, 5.3, 1, 0.3, K); R(5, 5.6, 1, 0.3, K); R(2.2, 4.3, 0.5, 0.9, TEAR); }
+    else if(mood === "meh"){ R(3, 5.5, 3, 0.3, K); }
+    else { R(3, 5.3, 1, 0.3, K); R(4, 5.6, 1, 0.3, K); R(5, 5.3, 1, 0.3, K); }
+  }
+  if(stage === 3) R(4, 0, 1, 1, G);
+  if(stage === 4){ R(2, 0, 1, 1, GOLD); R(4, 0, 1, 1, GOLD); R(6, 0, 1, 1, GOLD); }
+  return out;
+}
+function mascotSVG(stage, mood, size){
+  var s = '<svg viewBox="0 0 9 9" width="' + size + '" height="' + size + '" shape-rendering="crispEdges" aria-hidden="true">';
+  mascotCells(stage, mood).forEach(function(c){ s += '<rect x="' + c[0] + '" y="' + c[1] + '" width="' + c[2] + '" height="' + c[3] + '" fill="' + c[4] + '"/>'; });
+  return s + '</svg>';
+}
+
+/* ---------- result cards ---------- */
+function cardInner(key, ans, rare, stage){
+  var lost = key === "lost";
+  var T = lost ? {name:"Signal lost", glyph:"◌", pts:0, idx:0, mood:"sad", sub:"no input", line:"The timer ran out before any signal arrived."} : TIERS[key];
+  return '<div class="rIcon">' + mascotSVG(stage, T.mood, 72) + '</div>' +
+    '<div class="rTier">' + T.glyph + ' ' + T.name + '</div>' +
+    (ans ? '<div class="rAns">“' + cap(ans) + '”</div>' : '') +
+    '<div class="rPts">+' + T.pts + 'B · ' + T.sub + '</div>' +
+    '<div class="rLine">' + T.line + '</div>' +
+    (rare ? '<div class="rRare">' + rare + '</div>' : '');
+}
+function buildGallery(){
+  var box = $("gallery"); box.innerHTML = "";
+  ["hall","slop","baseline","fine","emergent","frontier","lost"].forEach(function(k){
+    var d = document.createElement("div");
+    d.className = "reveal static" + (k === "hall" ? " hallc" : (k === "lost" ? " lostc" : ""));
+    d.style.setProperty("--rc", k === "lost" ? "157,184,166" : TIERS[k].rgb);
+    d.innerHTML = cardInner(k, k === "lost" ? "" : "example", "", 3);
+    box.appendChild(d);
+  });
+}
+
+/* ---------- the neuron ---------- */
+var game = $("game"), cv = $("cv"), ctx = cv.getContext("2d");
+var W = 300, H = 300, DPR = 1, portrait = false, bg = null, U = 1, lowFx = false;
+var nodes = [], conns = [], sigma = {x:0, y:0, r:40}, plot = {x0:0, y0:0, x1:0, y1:0}, outp = {x:0, y:0, r:40};
+var S = {sum:0, sigPulse:0, sigBad:0, shake:0, plotX:0, plotY:0, act:0, flow:0};
+var avatar = {stage:2, mood:"awake", popT:-9999, sx:0, sy:0};
+var pix = {on:false, prog:0, i:0, tier:"slop", fail:false, x:0, y:0};
+var parts = [], rings = [], pulses = [], trail = [], tweens = [], idlePulses = [];
+var shakeUntil = 0, labelUntil = 0, finaleDone = false;
+var GLOW = {};
+Object.keys(TIERS).forEach(function(k){
+  var c = document.createElement("canvas"); c.width = c.height = 64;
+  var g = c.getContext("2d"), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, "rgba(" + TIERS[k].rgb + ",1)"); gr.addColorStop(.35, "rgba(" + TIERS[k].rgb + ",.35)"); gr.addColorStop(1, "rgba(" + TIERS[k].rgb + ",0)");
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64); GLOW[k] = c;
+});
+for(var ni = 0; ni < 7; ni++){
+  nodes.push({x:0, y:0, tier:null, lit:0, dead:0});
+  conns.push({tier:null, p:0, la:0, fail:false, dead:false, vis:false});
+}
+
+function layout(){
+  portrait = (W / H) < 0.95;
+  U = clamp(Math.min(W, H) / 430, .9, 1.5);
+  var i;
+  if(portrait){
+    var pad = Math.max(24, W * .07), step = (W - 2 * pad) / 6;
+    for(i = 0; i < 7; i++){ nodes[i].x = pad + i * step; nodes[i].y = H * .31; }
+    sigma.x = W / 2; sigma.y = H * .49; sigma.r = clamp(W * .12, 34, 58);
+    plot.x0 = W * .10; plot.x1 = W * .62; plot.y0 = H * .60; plot.y1 = H * .72;
+    outp.x = W * .82; outp.y = (plot.y0 + plot.y1) / 2; outp.r = clamp(W * .095, 30, 50);
+  } else {
+    var top = H * .30, bot = H * .80;
+    for(i = 0; i < 7; i++){ nodes[i].x = W * .09; nodes[i].y = top + i * (bot - top) / 6; }
+    sigma.x = W * .46; sigma.y = H * .55; sigma.r = clamp(H * .10, 40, 66);
+    plot.x0 = W * .60; plot.x1 = W * .79; plot.y0 = H * .41; plot.y1 = H * .69;
+    outp.x = W * .905; outp.y = H * .55; outp.r = clamp(H * .075, 34, 52);
+  }
+}
+function buildBg(){
+  bg = document.createElement("canvas"); bg.width = Math.max(1, Math.round(W * DPR)); bg.height = Math.max(1, Math.round(H * DPR));
+  var g = bg.getContext("2d"); g.scale(DPR, DPR);
+  g.fillStyle = "#05080a"; g.fillRect(0, 0, W, H);
+  var gr = g.createRadialGradient(sigma.x, sigma.y, 0, sigma.x, sigma.y, Math.max(W, H) * .6);
+  gr.addColorStop(0, "rgba(61,255,122,.07)"); gr.addColorStop(1, "rgba(61,255,122,0)");
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.strokeStyle = "rgba(157,230,255,.05)"; g.lineWidth = 1;
+  for(var x = 0; x < W; x += 32){ g.beginPath(); g.moveTo(x + .5, 0); g.lineTo(x + .5, H); g.stroke(); }
+  for(var y = 0; y < H; y += 32){ g.beginPath(); g.moveTo(0, y + .5); g.lineTo(W, y + .5); g.stroke(); }
+}
+function resize(){
+  var r = game.getBoundingClientRect();
+  W = Math.max(160, r.width); H = Math.max(200, r.height);
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  layout(); buildBg();
+}
+if(window.ResizeObserver){ new ResizeObserver(resize).observe(game); }
+window.addEventListener("resize", resize);
+
+function edge(a, ra, b, rb){
+  var dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
+  return {ax: a.x + dx / len * ra, ay: a.y + dy / len * ra, bx: b.x - dx / len * rb, by: b.y - dy / len * rb, len: len};
+}
+function connGeom(i){ return edge(nodes[i], 15 * U, sigma, sigma.r + 4); }
+function sumColor(f){
+  var a = f < .5 ? [61,255,122] : [77,226,255], b = f < .5 ? [77,226,255] : [255,233,160], k = f < .5 ? f * 2 : (f - .5) * 2;
+  return Math.round(lerp(a[0], b[0], k)) + "," + Math.round(lerp(a[1], b[1], k)) + "," + Math.round(lerp(a[2], b[2], k));
+}
+function curveY(f){ return plot.y1 - sigmoid(f) * (plot.y1 - plot.y0); }
+function curveX(f){ return plot.x0 + f * (plot.x1 - plot.x0); }
+
+/* ---------- tweens, particles ---------- */
+function tween(obj, prop, to, ms, fn){
+  return new Promise(function(res){ tweens.push({o: obj, p: prop, from: obj[prop], to: to, prog: 0, ms: ms, fn: fn || easeIO, res: res}); });
+}
+function burst(x, y, rgb, n, speed, gravity){
+  for(var k = 0; k < n; k++){
+    var a = Math.random() * 6.2832, sp = speed * (.4 + Math.random() * .8);
+    parts.push({x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, g: gravity || 0, life: 1, rgb: rgb, size: (2 + Math.random() * 3) * U});
+  }
+}
+function ringAt(x, y, rgb, max){ rings.push({x: x, y: y, t0: performance.now(), rgb: rgb, max: max}); }
+
+/* ---------- drawing ---------- */
+function drawGlow(tk, x, y, s, a){
+  if(lowFx) return;
+  ctx.globalAlpha = a; ctx.drawImage(GLOW[tk], x - s, y - s, s * 2, s * 2); ctx.globalAlpha = 1;
+}
+function seg(ax, ay, bx, by, p0, p1){
+  ctx.beginPath(); ctx.moveTo(ax + (bx - ax) * p0, ay + (by - ay) * p0); ctx.lineTo(ax + (bx - ax) * p1, ay + (by - ay) * p1); ctx.stroke();
+}
+function label(txt, x, y, color, size, align){
+  ctx.fillStyle = color; ctx.font = (size || 11) + "px ui-monospace,Menlo,Consolas,monospace"; ctx.textAlign = align || "center"; ctx.textBaseline = "middle";
+  ctx.fillText(txt, x, y);
+}
+function drawInputs(t){
+  nodes.forEach(function(n, i){
+    var r = 14 * U, tk = n.tier, T = tk ? TIERS[tk] : null, rgb = T ? T.rgb : "157,184,166";
+    var dim = 1 - n.dead * .8;
+    if(T && n.lit > 0){
+      ctx.globalCompositeOperation = "lighter"; drawGlow(tk, n.x, n.y, r * 3.2 * n.lit * dim, .8 * dim); ctx.globalCompositeOperation = "source-over";
+    }
+    ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, 6.2832);
+    ctx.fillStyle = T ? "rgba(" + rgb + "," + (.18 + .55 * n.lit * dim) + ")" : "rgba(13,21,17,.95)"; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = "rgba(" + rgb + "," + (T ? (.5 + .5 * n.lit * dim) : .35) + ")"; ctx.stroke();
+    if(T && n.lit > .4){ label(T.glyph, n.x, n.y + 1, n.dead > .5 ? "rgb(255,79,216)" : "#05080a", 14 * U, "center"); }
+    else { label(String(i + 1), n.x, n.y + 1, "rgba(157,184,166,.8)", 11 * U, "center"); }
+    if(portrait) label("x" + (i + 1), n.x, n.y - r - 10, "rgba(157,184,166,.6)", 10, "center");
+    else label("x" + (i + 1), n.x - r - 10, n.y, "rgba(157,184,166,.6)", 11, "right");
+  });
+}
+function drawConns(t){
+  ctx.globalCompositeOperation = "lighter";
+  conns.forEach(function(c, i){
+    if(!c.vis || c.p <= 0) return;
+    var g = connGeom(i), T = TIERS[c.tier], w = T.w;
+    var lw = (1.5 + w * 6) * U;
+    if(c.fail){
+      var al = c.dead ? (Math.random() < .3 ? .5 : .12) : .75;
+      ctx.strokeStyle = "rgba(" + T.rgb + "," + al + ")"; ctx.lineWidth = 2 * U;
+      ctx.setLineDash([6 * U, 6 * U]); seg(g.ax, g.ay, g.bx, g.by, 0, c.p); ctx.setLineDash([]);
+    } else {
+      ctx.strokeStyle = "rgba(" + T.rgb + ",.22)"; ctx.lineWidth = lw * 2.4; seg(g.ax, g.ay, g.bx, g.by, 0, c.p);
+      ctx.strokeStyle = "rgba(" + T.rgb + ",.85)"; ctx.lineWidth = lw; seg(g.ax, g.ay, g.bx, g.by, 0, c.p);
+    }
+    if(c.p < 1){ drawGlow(c.tier, g.ax + (g.bx - g.ax) * c.p, g.ay + (g.by - g.ay) * c.p, 12 * U, .9); }
+  });
+  ctx.globalCompositeOperation = "source-over";
+  /* weight labels */
+  conns.forEach(function(c, i){
+    if(!c.vis || c.la <= 0) return;
+    var g = connGeom(i), T = TIERS[c.tier];
+    var mx = lerp(g.ax, g.bx, portrait ? .34 : .40), my = lerp(g.ay, g.by, portrait ? .34 : .40);
+    var nx = -(g.by - g.ay) / g.len, ny = (g.bx - g.ax) / g.len, off = 12 * U;
+    var txt = c.fail ? (Math.random() < .25 ? "n#N" : "NaN") : (portrait ? "" : "w ") + T.w.toFixed(2);
+    ctx.globalAlpha = c.la;
+    label(txt, mx + nx * off, my + ny * off, "rgb(" + (c.fail ? "255,79,216" : T.rgb) + ")", 11, "center");
+    ctx.globalAlpha = 1;
+  });
+}
+function drawSigma(t){
+  var s = sigma, r = s.r, f = clamp(S.sum / 7), col = sumColor(f);
+  var sx = 0, sy = 0;
+  if(S.shake > 0){ sx = (Math.random() - .5) * 6 * S.shake; sy = (Math.random() - .5) * 6 * S.shake; }
+  var x = s.x + sx, y = s.y + sy;
+  ctx.globalCompositeOperation = "lighter";
+  if(!lowFx){
+    var gs = r * (2.2 + f * 1.6 + S.sigPulse * .8);
+    var g = ctx.createRadialGradient(x, y, r * .3, x, y, gs);
+    g.addColorStop(0, "rgba(" + col + "," + (.06 + .34 * f + .3 * S.sigPulse) + ")"); g.addColorStop(1, "rgba(" + col + ",0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, gs, 0, 6.2832); ctx.fill();
+  }
+  ctx.globalCompositeOperation = "source-over";
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fillStyle = "rgba(6,12,10,.96)"; ctx.fill();
+  /* liquid */
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r - 2, 0, 6.2832); ctx.clip();
+  var level = y + r - f * 2 * r;
+  ctx.fillStyle = "rgba(" + col + ",.55)";
+  ctx.beginPath(); ctx.moveTo(x - r, y + r + 2);
+  for(var k = -r; k <= r; k += 4){ ctx.lineTo(x + k, level + Math.sin(t / 260 + k / 11) * 2.2); }
+  ctx.lineTo(x + r, y + r + 2); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  /* rings */
+  ctx.lineWidth = 3; ctx.strokeStyle = S.sigBad > 0 ? "rgba(255,79,216," + (.4 + .5 * S.sigBad) + ")" : "rgba(" + col + ",.9)";
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.stroke();
+  ctx.lineWidth = 4 * U; ctx.strokeStyle = "rgba(" + col + ",.95)"; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.arc(x, y, r + 9 * U, -1.5708, -1.5708 + 6.2832 * f); ctx.stroke(); ctx.lineCap = "butt";
+  ctx.strokeStyle = "rgba(157,184,166,.18)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, r + 9 * U, 0, 6.2832); ctx.stroke();
+  label("Σ", x, y + 2, "rgba(216,255,230,.95)", r * .95, "center");
+  label("sum " + S.sum.toFixed(2), x, y + r + 24 * U, "rgba(" + col + ",.95)", 12, "center");
+}
+function drawPlot(t){
+  var p = plot, w = p.x1 - p.x0, h = p.y1 - p.y0, flow = S.flow;
+  /* arrow from sum to the plot */
+  var tx = portrait ? (p.x0 + p.x1) / 2 : p.x0, ty = portrait ? p.y0 : (p.y0 + p.y1) / 2;
+  var ge = edge(sigma, sigma.r + 12 * U, {x: tx, y: ty}, 4);
+  ctx.strokeStyle = "rgba(157,230,255," + (.18 + .6 * flow) + ")"; ctx.lineWidth = 1.5 * U; ctx.setLineDash([5, 5]);
+  ctx.beginPath(); ctx.moveTo(ge.ax, ge.ay); ctx.lineTo(ge.bx, ge.by); ctx.stroke(); ctx.setLineDash([]);
+  /* box and axes */
+  ctx.fillStyle = "rgba(6,12,10,.78)"; ctx.fillRect(p.x0 - 8, p.y0 - 8, w + 16, h + 16);
+  ctx.strokeStyle = "rgba(157,230,255,.3)"; ctx.lineWidth = 1; ctx.strokeRect(p.x0 - 8 + .5, p.y0 - 8 + .5, w + 16, h + 16);
+  ctx.strokeStyle = "rgba(157,184,166,.4)";
+  ctx.beginPath(); ctx.moveTo(p.x0, p.y0); ctx.lineTo(p.x0, p.y1); ctx.lineTo(p.x1, p.y1); ctx.stroke();
+  /* sigmoid curve */
+  ctx.strokeStyle = "rgba(77,226,255," + (.5 + .4 * flow) + ")"; ctx.lineWidth = 2 * U; ctx.beginPath();
+  for(var k = 0; k <= 40; k++){ var f = k / 40, cx = curveX(f), cy = curveY(f); if(k === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy); }
+  ctx.stroke();
+  label("activation", p.x0 + 2, p.y0 - 17, "rgba(157,184,166,.8)", 10, "left");
+  label("sum", p.x1, p.y1 + 14, "rgba(157,184,166,.6)", 10, "right");
+  /* marker */
+  var f2 = clamp(S.sum / 7);
+  if(S.plotX > 0){
+    var mx = curveX(f2 * S.plotX), my = S.plotY > 0 ? lerp(p.y1, curveY(f2), S.plotY) : p.y1;
+    if(S.plotY > 0){
+      ctx.strokeStyle = "rgba(255,233,160,.7)"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(mx, p.y1); ctx.lineTo(mx, my); ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.globalCompositeOperation = "lighter"; drawGlow("frontier", mx, my, 16 * U, .9); ctx.globalCompositeOperation = "source-over";
+    ctx.fillStyle = "#fff"; ctx.fillRect(mx - 3 * U, my - 3 * U, 6 * U, 6 * U);
+    if(S.act > .05) label("fires at " + Math.round(sigmoid(f2) * 100) + "%", clamp(mx, p.x0 + 30, p.x1 - 24), my - 14 * U, "rgb(255,233,160)", 11, "center");
+  }
+}
+function drawOutput(t){
+  var o = outp, a = S.act * sigmoid(clamp(S.sum / 7));
+  /* line from the plot to the output */
+  var from = portrait ? {x: plot.x1 + 8, y: (plot.y0 + plot.y1) / 2} : {x: plot.x1 + 8, y: (plot.y0 + plot.y1) / 2};
+  var ge = edge(from, 0, o, o.r + 6);
+  ctx.strokeStyle = "rgba(255,233,160," + (.15 + .7 * S.act) + ")"; ctx.lineWidth = (1.5 + 4 * a) * U; ctx.setLineDash(S.act > .02 ? [] : [5, 5]);
+  ctx.beginPath(); ctx.moveTo(from.x, from.y); ctx.lineTo(ge.bx, ge.by); ctx.stroke(); ctx.setLineDash([]);
+  ctx.globalCompositeOperation = "lighter";
+  if(!lowFx){
+    var gs = o.r * (2 + 2 * a);
+    var g = ctx.createRadialGradient(o.x, o.y, o.r * .3, o.x, o.y, gs);
+    g.addColorStop(0, "rgba(255,233,160," + (.1 + .5 * a) + ")"); g.addColorStop(1, "rgba(255,233,160,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(o.x, o.y, gs, 0, 6.2832); ctx.fill();
+  }
+  ctx.globalCompositeOperation = "source-over";
+  ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, 6.2832); ctx.fillStyle = "rgba(6,12,10,.92)"; ctx.fill();
+  ctx.lineWidth = 2.5; ctx.strokeStyle = "rgba(255,233,160," + (.35 + .6 * a) + ")"; ctx.stroke();
+  label("output", o.x, o.y + o.r + 14, "rgba(157,184,166,.7)", 10, "center");
+  /* the mascot lives in the output node */
+  var cell = clamp(Math.min(W, H) / 75, 4, 8), k = (t - avatar.popT) / 600, sc = 1;
+  if(k >= 0 && k < 1) sc = k < .6 ? .6 + .65 * (k / .6) : 1.25 - .25 * ((k - .6) / .4);
+  avatar.sx = o.x; avatar.sy = o.y;
+  ctx.save(); ctx.translate(o.x, o.y); ctx.scale(sc, sc); ctx.translate(-4.5 * cell, -4.5 * cell);
+  if(avatar.stage >= 3 && avatar.mood === "awake" && !lowFx){ ctx.shadowColor = "rgba(61,255,122,.8)"; ctx.shadowBlur = 12; }
+  mascotCells(avatar.stage, avatar.mood).forEach(function(c){ ctx.fillStyle = c[4]; ctx.fillRect(c[0] * cell, c[1] * cell, c[2] * cell, c[3] * cell); });
+  ctx.restore();
+  if(labelUntil > t){ label("stage " + avatar.stage + ": " + STAGE_NAME[avatar.stage], clamp(o.x, 56, W - 56), o.y - o.r - 14, "#9db8a6", 11, "center"); }
+}
+function drawFx(t){
+  ctx.globalCompositeOperation = "lighter";
+  pulses.forEach(function(q){
+    var g = connGeom(q.i), p = clamp((t - q.t0) / q.dur);
+    var x = lerp(g.ax, g.bx, p), y = lerp(g.ay, g.by, p);
+    drawGlow(q.tier, x, y, 8 * U, Math.sin(p * Math.PI) * .7);
+  });
+  trail.forEach(function(q){
+    var age = (t - q.t) / 420; if(age >= 1) return;
+    var sz = 5 * U * (1 - age * .6); ctx.fillStyle = "rgba(" + q.rgb + "," + (.7 * (1 - age)) + ")"; ctx.fillRect(q.x - sz / 2, q.y - sz / 2, sz, sz);
+  });
+  if(pix.on){
+    drawGlow(pix.fail ? "hall" : pix.tier, pix.x, pix.y, 20 * U, 1);
+    ctx.fillStyle = "#fff"; var ps = 8 * U; ctx.fillRect(pix.x - ps / 2, pix.y - ps / 2, ps, ps);
+  }
+  parts.forEach(function(p){ ctx.fillStyle = "rgba(" + p.rgb + "," + clamp(p.life) + ")"; ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size); });
+  rings.forEach(function(r){
+    var k = (t - r.t0) / 800; if(k < 0 || k > 1) return;
+    ctx.strokeStyle = "rgba(" + r.rgb + "," + (1 - k) * .8 + ")"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(r.x, r.y, r.max * ease(k), 0, 6.2832); ctx.stroke();
+  });
+  ctx.globalCompositeOperation = "source-over";
+}
+function draw(t){
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(bg, 0, 0, W, H);
+  ctx.save();
+  if(!reduceMotion && t < shakeUntil){ var a = 4 * (shakeUntil - t) / 400; ctx.translate((Math.random() - .5) * 2 * a, (Math.random() - .5) * 2 * a); }
+  drawConns(t); drawInputs(t); drawSigma(t); drawPlot(t); drawOutput(t); drawFx(t);
+  ctx.restore();
+}
+
+var lastT = 0, ema = 16, slowFrames = 0, tagMode = "off";
+function frame(t){
+  var dt = Math.min(50, lastT ? t - lastT : 16); lastT = t;
+  ema = ema * .95 + dt * .05;
+  if(!lowFx && ema > 34){ if(++slowFrames > 120){ lowFx = true; $("lowFx").checked = true; } } else if(ema <= 34){ slowFrames = 0; }
+  tweens = tweens.filter(function(tw){
+    tw.prog = Math.min(1, tw.prog + dt / Math.max(1, tw.ms * factor()));
+    tw.o[tw.p] = lerp(tw.from, tw.to, tw.fn(tw.prog));
+    if(tw.prog >= 1){ tw.res(); return false; }
+    return true;
+  });
+  if(pix.on){
+    var g = connGeom(pix.i);
+    pix.x = lerp(g.ax, g.bx, pix.prog); pix.y = lerp(g.ay, g.by, pix.prog);
+    trail.push({x: pix.x, y: pix.y, t: t, rgb: pix.fail ? TIERS.hall.rgb : TIERS[pix.tier].rgb});
+  }
+  trail = trail.filter(function(q){ return t - q.t < 420; });
+  parts.forEach(function(p){ p.x += p.vx * dt / 16; p.y += p.vy * dt / 16; p.vy += p.g * dt / 16; p.life -= dt / 800; });
+  parts = parts.filter(function(p){ return p.life > 0; });
+  rings = rings.filter(function(r){ return t - r.t0 < 800; });
+  if(pulses.length < (lowFx ? 12 : 40)){
+    conns.forEach(function(c, i){
+      if(c.vis && c.p >= 1 && !c.fail && Math.random() < (.25 + TIERS[c.tier].w) * dt / 1400) pulses.push({i: i, tier: c.tier, t0: t, dur: 800 + Math.random() * 400});
+    });
+  }
+  pulses = pulses.filter(function(q){ return t - q.t0 < q.dur; });
+  draw(t);
+  if(tagMode !== "off"){
+    var tg = $("tag"), px = tagMode === "pixel" ? pix.x : nodes[tagIndex].x, py = tagMode === "pixel" ? pix.y : nodes[tagIndex].y;
+    tg.style.left = px + "px"; tg.style.top = py + "px";
+  }
+  requestAnimationFrame(frame);
+}
+var tagIndex = 0;
+
+/* ---------- runner plumbing ---------- */
+function Abort(){ this.name = "Abort"; }
+Abort.prototype = Object.create(Error.prototype);
+var runTok = 0, skipping = false, fastMode = false, stepMode = false, timerIv = null, continueFlag = false;
+function factor(){ return skipping ? 0.02 : (fastMode ? 0.35 : 1); }
+function sleep(ms, tok){
+  return new Promise(function(res, rej){
+    var elapsed = 0;
+    (function tick(){
+      if(tok !== runTok){ rej(new Abort()); return; }
+      if(elapsed >= ms * factor()){ res(); return; }
+      setTimeout(function(){ elapsed += 20; tick(); }, 20);
+    })();
+  });
+}
+async function tw(obj, prop, to, ms, tok, fn){
+  await tween(obj, prop, to, ms, fn);
+  if(tok !== runTok) throw new Abort();
+}
+async function type(el, str, cps, tok){
+  for(var i = 0; i < str.length; i++){ el.textContent += str.charAt(i); await sleep(1000 / cps, tok); }
+}
+
+/* ---------- ui ---------- */
+var total = 0, curStage = 2;
+function caption(t){ $("caption").textContent = t; }
+function show(id){ $(id).hidden = false; }
+function hide(id){ $(id).hidden = true; }
+function setCount(n){ $("count").textContent = "Prompt " + n + " of 7"; }
+function setHud(){ $("hudTotal").textContent = (START_TOTAL + total) + "B"; $("params").textContent = "+" + total + "B"; }
+function drawTimer(secs){
+  $("timerN").textContent = String(Math.max(0, Math.ceil(secs)));
+  $("timerC").style.setProperty("--p", String(clamp(secs / 25)));
+}
+function startTimer(){
+  stopTimer();
+  var t0 = Date.now(), dur = Math.max(7000 * factor(), 300);
+  timerIv = setInterval(function(){ drawTimer(25 * Math.max(0, 1 - (Date.now() - t0) / dur)); }, 80);
+}
+function stopTimer(){ if(timerIv){ clearInterval(timerIv); timerIv = null; } }
+function buildStrip(){
+  var s = $("strip"); s.innerHTML = "";
+  for(var i = 0; i < 7; i++){ var d = document.createElement("div"); d.className = "sq"; s.appendChild(d); }
+}
+function markCurrent(i){
+  var kids = $("strip").children;
+  for(var j = 0; j < kids.length; j++) kids[j].classList.toggle("cur", j === i);
+}
+function fillSquare(i, t){
+  var d = $("strip").children[i], T = TIERS[t];
+  d.className = "sq on"; d.style.background = T.sq; d.textContent = T.glyph; d.title = T.name;
+}
+function setStage(stage, pop){
+  avatar.stage = stage; curStage = stage;
+  if(pop) avatar.popT = performance.now();
+}
+
+/* ---------- share card (first version) ---------- */
+function fillShare(){
+  var strip = $("shStrip"), glyphs = [];
+  strip.innerHTML = "";
+  ROUND.forEach(function(r){
+    var T = TIERS[r.t], d = document.createElement("div");
+    d.className = "sq on"; d.style.background = T.sq; d.textContent = T.glyph; d.title = T.name;
+    strip.appendChild(d); glyphs.push(T.glyph);
+  });
+  $("shText").textContent = "HEBBEL #1  " + total + "B  " + glyphs.join(" ") + "\nmascot: stage " + curStage + " (" + STAGE_NAME[curStage] + ")\nneuron fires at " + Math.round(sigmoid(clamp(S.sum / 7)) * 100) + "%";
+  try{ $("shImg").src = cv.toDataURL("image/png"); $("shImg").hidden = false; }catch(e){}
+}
+function clearShare(){
+  $("shStrip").innerHTML = ""; $("shText").textContent = "Finish the round above to see your share card.";
+  $("shImg").hidden = true; $("shImg").removeAttribute("src");
+}
+
+/* ---------- scenes ---------- */
+async function waitContinue(tok){
+  continueFlag = false;
+  var elapsed = 0;
+  while(!continueFlag){
+    await sleep(30, tok); elapsed += 30;
+    if(!stepMode && elapsed >= 2800) break;
+  }
+}
+async function promptStep(i, tok, quick){
+  var r = ROUND[i], T = TIERS[r.t], typed = $("typed"), fail = T.idx === 0, nd = nodes[i], cn = conns[i];
+  avatar.mood = "awake";
+  setCount(i + 1); markCurrent(i);
+  $("pk").textContent = "Prompt " + (i + 1) + " of 7"; $("pq").textContent = cap(r.p);
+  $("msg").textContent = ""; typed.textContent = "";
+  show("promptCard"); show("inputBar");
+  drawTimer(25); startTimer();
+  await sleep(quick ? 400 : 900, tok);
+  if(r.retry){
+    await type(typed, r.retry, 12, tok);
+    await sleep(350, tok);
+    $("msg").textContent = "“" + r.retry + "”: no signal. try again";
+    var fld = $("field"); fld.classList.remove("shake"); void fld.offsetWidth; fld.classList.add("shake");
+    await sleep(900, tok);
+    typed.textContent = ""; $("msg").textContent = "";
+    await sleep(300, tok);
+  }
+  await type(typed, r.a, quick ? 16 : 9, tok);
+  await sleep(quick ? 250 : 450, tok);
+  stopTimer();
+  hide("inputBar"); hide("promptCard");
+  /* 1. the answer lights its input node */
+  nd.tier = r.t; tagIndex = i; tagMode = "node";
+  var tg = $("tag"); tg.textContent = r.a; tg.hidden = false;
+  await tw(nd, "lit", 1, 250, tok);
+  /* 2. the connection is wired first: drawn from the input to the sum, then the weight appears */
+  cn.tier = r.t; cn.fail = fail; cn.dead = false; cn.vis = true; cn.p = 0; cn.la = 0;
+  await tw(cn, "p", 1, quick ? 600 : 950, tok, ease);
+  await tw(cn, "la", 1, 250, tok);
+  await sleep(quick ? 150 : 350, tok);
+  /* 3. only then does the signal travel */
+  pix.tier = r.t; pix.fail = fail; pix.i = i; pix.prog = 0; pix.on = true; tagMode = "pixel";
+  if(fail){
+    await tw(pix, "prog", .6, T.ms * .6, tok, lin);
+    pix.on = false; tagMode = "off"; tg.hidden = true;
+    burst(pix.x, pix.y, TIERS.hall.rgb, 30, 2.4, .08);
+    ringAt(pix.x, pix.y, TIERS.hall.rgb, 40 * U);
+    cn.dead = true; avatar.mood = "sad"; shakeUntil = performance.now() + 400;
+    S.shake = 1; S.sigBad = 1;
+    tween(nd, "dead", 1, 400); tween(S, "shake", 0, 600); tween(S, "sigBad", 0, 1200);
+    await sleep(900, tok);
+  } else {
+    await tw(pix, "prog", 1, T.ms, tok, easeIO);
+    pix.on = false; tagMode = "off"; tg.hidden = true;
+    var g = connGeom(i);
+    burst(g.bx, g.by, T.rgb, T.idx >= 4 ? 28 : 14, T.idx >= 4 ? 2.6 : 1.6, 0);
+    ringAt(g.bx, g.by, T.rgb, sigma.r * 1.5);
+    S.sigPulse = 1; tween(S, "sigPulse", 0, 700);
+    if(T.idx >= 4 && !reduceMotion) ringAt(sigma.x, sigma.y, T.rgb, sigma.r * (T.idx === 5 ? 3 : 2.2));
+    await tw(S, "sum", S.sum + T.w, 650, tok, ease);
+    await sleep(250, tok);
+  }
+  fillSquare(i, r.t);
+  total += T.pts; setHud();
+  var rare = (r.t === "hall" ? "invalid answer" : "est. " + r.pct + "% said this") + " (estimated) · top: " + r.top;
+  var rv = $("reveal");
+  rv.className = "reveal" + (T.idx === 0 ? " hallc" : "");
+  rv.style.setProperty("--rc", T.rgb);
+  rv.innerHTML = cardInner(r.t, r.a, rare, avatar.stage) + '<button class="cta" id="btnNext" type="button">Continue ▼</button>';
+  rv.hidden = false;
+  $("btnNext").addEventListener("click", function(){ continueFlag = true; });
+  await sleep(500, tok);
+  await waitContinue(tok);
+  rv.hidden = true;
+  await sleep(quick ? 150 : 300, tok);
+}
+async function sceneBoot(tok){
+  caption("This is one artificial neuron. Your answers are its inputs.");
+  setStage(2, false); avatar.mood = "awake";
+  setHud(); setCount(0);
+  await sleep(1400, tok);
+}
+async function scenePrompts(tok){
+  for(var i = 0; i < 7; i++){
+    if(i === 0) caption("Each answer is an input. Its rarity sets the weight of the connection.");
+    if(i === 2) caption("A hallucination is a dead input: the weight is lost and the signal breaks.");
+    if(i === 3) caption("Rare answers get heavy weights and push the sum much further.");
+    if(i === 6) caption("A frontier answer carries the heaviest weight there is.");
+    await promptStep(i, tok, i >= 4);
+  }
+  markCurrent(-1);
+  await sleep(300, tok);
+}
+async function sceneForward(tok){
+  caption("The sum goes through an activation curve. The result is how hard your neuron fires.");
+  await sleep(500, tok);
+  tween(S, "flow", 1, 500);
+  await tw(S, "plotX", 1, 900, tok);
+  await sleep(200, tok);
+  await tw(S, "plotY", 1, 800, tok);
+  var a = sigmoid(clamp(S.sum / 7));
+  ringAt(curX(clamp(S.sum / 7)), curY(clamp(S.sum / 7)), "255,233,160", 30 * U);
+  await tw(S, "act", 1, 900, tok, ease);
+  skipping = false;
+  caption("Your neuron fires at " + Math.round(a * 100) + "%.");
+  await sleep(500, tok);
+}
+function curX(f){ return curveX(f); }
+function curY(f){ return curveY(f); }
+async function sceneEvolve(tok){
+  var newTotal = START_TOTAL + total, newStage = stageFor(newTotal);
+  await sleep(300, tok);
+  if(newStage > curStage){
+    setStage(newStage, true); avatar.mood = "awake"; labelUntil = performance.now() + 5000;
+    if(!reduceMotion) ringAt(outp.x, outp.y, "61,255,122", outp.r * 3);
+    burst(outp.x, outp.y, "61,255,122", 24, 2.4, 0);
+    caption("Your neuron fired at " + Math.round(sigmoid(clamp(S.sum / 7)) * 100) + "% and your mascot evolved to stage " + newStage + ": " + STAGE_NAME[newStage] + ". Scroll down for the cards and the share card.");
+  } else {
+    caption("Your mascot grows closer to its next stage. Scroll down for the cards and the share card.");
+  }
+  await new Promise(function(res){ setTimeout(res, 1000); });
+  if(tok !== runTok) return;
+  fillShare();
+}
+var scenes = [sceneBoot, scenePrompts, sceneForward, sceneEvolve];
+function resetUI(){
+  stopTimer(); tagMode = "off"; tweens.forEach(function(t){ t.res(); }); tweens = [];
+  nodes.forEach(function(n){ n.tier = null; n.lit = 0; n.dead = 0; });
+  conns.forEach(function(c){ c.tier = null; c.p = 0; c.la = 0; c.fail = false; c.dead = false; c.vis = false; });
+  S.sum = 0; S.sigPulse = 0; S.sigBad = 0; S.shake = 0; S.plotX = 0; S.plotY = 0; S.act = 0; S.flow = 0;
+  parts = []; rings = []; pulses = []; trail = []; pix.on = false; labelUntil = 0; shakeUntil = 0;
+  avatar.stage = 2; avatar.mood = "awake"; curStage = 2;
+  total = 0; skipping = false;
+  ["promptCard", "inputBar", "tag", "reveal"].forEach(hide);
+  $("msg").textContent = ""; $("typed").textContent = "";
+  setHud(); setCount(0); drawTimer(25); buildStrip(); clearShare();
+}
+async function play(tok){
+  try{ for(var i = 0; i < scenes.length; i++){ await scenes[i](tok); } }
+  catch(err){ if(!(err instanceof Abort)) throw err; }
+}
+function start(){ runTok++; resetUI(); play(runTok); }
+
+$("btnReplay").addEventListener("click", start);
+$("btnSkip").addEventListener("click", function(){ skipping = true; });
+$("stepMode").addEventListener("change", function(){ stepMode = this.checked; store("hebbel.v6.step", stepMode ? "1" : "0"); });
+$("fastMode").addEventListener("change", function(){ fastMode = this.checked; store("hebbel.v6.fast", fastMode ? "1" : "0"); });
+$("lowFx").addEventListener("change", function(){ lowFx = this.checked; slowFrames = 0; });
+stepMode = store("hebbel.v6.step") === "1"; $("stepMode").checked = stepMode;
+fastMode = store("hebbel.v6.fast") === "1"; $("fastMode").checked = fastMode;
+if(reduceMotion || (window.innerWidth < 420 && (window.devicePixelRatio || 1) < 2)){ lowFx = true; $("lowFx").checked = true; }
+
+buildGallery(); resize();
+requestAnimationFrame(frame);
+start();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hebbel v4 demo: the pixel follows the connections</title>
+<style>
+:root{
+  --bg:#05080a; --panel:#0d1511; --line:#1d2a22; --fg:#d8ffe6; --muted:#9db8a6; --green:#3dff7a; --cyan:#4de2ff;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--mono);line-height:1.5;
+  padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 16px 48px;display:flex;flex-direction:column;gap:24px}
+h1{margin:4px 0 8px;font-size:22px;color:var(--green);letter-spacing:1px;line-height:1.25}
+h2{margin:0 0 6px;font-size:16px;color:var(--green)}
+.eyebrow{margin:0;font-size:12px;color:var(--muted)}
+.lede{margin:0 0 12px;max-width:72ch;font-size:13px;color:var(--muted)}
+.g{color:var(--green)}
+.panel{border:1px solid var(--line);background:var(--panel);padding:14px}
+
+/* the game window */
+.game{position:relative;height:clamp(580px,82vh,740px);border:1px solid var(--line);background:#05080a;overflow:hidden}
+.game canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.hudTop{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:10px;pointer-events:none;gap:8px}
+.hbox{background:rgba(13,21,17,.88);border:1px solid var(--line);padding:5px 10px;min-width:96px}
+.hbox.r{text-align:right}
+.hbox .l{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.14em}
+.hbox .v{display:block;font-size:22px;line-height:1.1;color:var(--cyan)}
+.progWrap{display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:4px}
+.strip{display:flex;gap:4px}
+.sq{width:24px;height:24px;border:1px solid var(--line);background:rgba(13,21,17,.85);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#0a0f0c}
+.sq.on{border-color:transparent}
+.sq.cur{border-color:var(--green)}
+#count{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.14em}
+
+.promptCard{position:absolute;left:50%;top:92px;transform:translateX(-50%);width:min(560px,92%);background:rgba(10,16,22,.9);border:1px solid #2a3a4a;padding:14px 16px;transition:opacity .35s}
+.kicker{font-size:11px;color:var(--green);text-transform:uppercase;letter-spacing:.2em;margin-bottom:6px}
+.pq{font-size:clamp(18px,3.4vw,26px);line-height:1.25}
+.hint{margin-top:8px;font-size:11px;color:var(--muted)}
+
+.inputBar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(640px,94%);display:flex;gap:10px;align-items:center;transition:opacity .3s}
+.timer{--p:1;flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(var(--cyan) calc(var(--p) * 1turn),#16323a 0)}
+.timer::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#05080a}
+.timer span{position:relative;color:var(--cyan);font-size:17px}
+.field{flex:1;min-width:0;min-height:54px;border:2px solid #2aa6c4;background:rgba(5,12,16,.92);padding:0 14px;font-size:18px;display:flex;align-items:center;overflow:hidden;white-space:nowrap}
+.field.shake{animation:shake .4s}
+.send{flex:none;min-height:54px;padding:0 16px;background:#b0285f;color:#fff;display:grid;place-items:center;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.msg{position:absolute;left:0;right:0;bottom:70px;text-align:center;font-size:13px;color:#ffb347;min-height:1.2em;pointer-events:none}
+.cur{animation:blink 1s steps(2,start) infinite;color:var(--green)}
+
+.tag{position:absolute;left:0;top:0;pointer-events:none;background:rgba(10,16,30,.94);border:1px solid #3a4a6a;padding:3px 10px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;transform:translate(-50%,-190%) rotate(-4deg);white-space:nowrap;will-change:left,top}
+[hidden]{display:none!important}
+
+/* result cards */
+.reveal{--rc:61,255,122;position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:min(440px,90%);text-align:center;background:rgba(5,8,10,.82);border:1px solid rgb(var(--rc));padding:16px 16px 18px;display:flex;flex-direction:column;align-items:center;gap:7px;animation:cardIn .45s ease-out both}
+.reveal.static{position:static;transform:none;width:auto;animation:none}
+.rIcon{height:72px;display:flex;align-items:center}
+.rTier{font-size:clamp(22px,5vw,32px);letter-spacing:.22em;text-transform:uppercase;color:rgb(var(--rc));text-shadow:0 0 18px rgba(var(--rc),.8)}
+.rAns{font-size:18px}
+.rPts{font-size:14px;color:#cfe8d8}
+.rLine{font-size:13px;color:var(--muted)}
+.rRare{font-size:11px;color:#7f9a8a}
+.cta{margin-top:6px;min-height:46px;padding:0 22px;border:2px solid var(--cyan);background:#0b1624;color:var(--fg);font:inherit;font-size:13px;letter-spacing:.2em;text-transform:uppercase;cursor:pointer}
+.cta:hover{background:#12263a}
+.reveal.hallc{border-style:dashed}
+.reveal.hallc .rTier{animation:glitch .9s steps(2,end) infinite}
+.reveal.hallc .rAns{opacity:.6;text-decoration:line-through}
+.reveal.hallc .rPts{opacity:.55}
+.reveal.lostc{border-style:dotted;opacity:.9}
+.reveal.lostc .rTier{opacity:.7}
+
+.caption{margin:10px 0 0;min-height:3em;font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px}
+button.b{font:inherit;font-size:13px;min-height:44px;padding:6px 14px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+button.b:hover{border-color:var(--green)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+label.opt{display:flex;align-items:center;gap:6px;font-size:13px;min-height:44px}
+label.opt input{width:20px;height:20px;accent-color:var(--green)}
+.note{margin:0;font-size:12px;color:var(--muted)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.shareGrid{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:start}
+.sharebox{border:1px solid var(--line);padding:12px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+#shText{font-size:14px;white-space:pre-wrap;word-break:break-word}
+#shImg{width:260px;max-width:100%;border:1px solid var(--line);background:var(--bg);display:block}
+.sharebox .strip .sq{width:28px;height:28px;font-size:15px}
+
+@keyframes blink{to{visibility:hidden}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@keyframes cardIn{from{opacity:0;transform:translate(-50%,-46%)}to{opacity:1;transform:translate(-50%,-50%)}}
+@keyframes glitch{0%{transform:translate(0);text-shadow:none}25%{transform:translate(-3px,1px);text-shadow:2px 0 #4de2ff,-2px 0 #ff4fd8}50%{transform:translate(3px,-1px)}75%{transform:translate(-1px,0);text-shadow:-2px 0 #4de2ff,2px 0 #ff4fd8}100%{transform:translate(0)}}
+@media (max-width:760px){
+  .wrap{padding:16px 10px 40px}
+  .game{height:clamp(560px,84svh,760px)}
+  .hbox{min-width:76px;padding:4px 8px}
+  .hbox .v{font-size:17px}
+  .sq{width:20px;height:20px;font-size:11px}
+  .promptCard{top:78px}
+  .shareGrid{grid-template-columns:1fr}
+  h1{font-size:19px}
+}
+@media (prefers-reduced-motion: reduce){.cur,.reveal.hallc .rTier,.reveal{animation:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <p class="eyebrow">Hebbel, working title · v4 demo</p>
+    <h1>The pixel follows the connections</h1>
+    <p class="lede">Your pixel is the character. Each answer is sent along the network: the pixel travels, wires a new connection as it goes, and emerges as a new cluster of neurons. A hallucination breaks the connection, the pixel falls back, and you get the sad card. Tap Continue on each card, or let it run. Drag the picture to turn it. Demo data only.</p>
+  </header>
+
+  <section class="panel">
+    <h2>1. One round</h2>
+    <div class="game" id="game">
+      <canvas id="cv" role="img" aria-label="A glowing pixel travels along connections through a neural network and bursts into new neurons"></canvas>
+      <div class="hudTop">
+        <div class="hbox"><span class="l">Model</span><span class="v" id="hudTotal">1750B</span></div>
+        <div class="progWrap"><div class="strip" id="strip" aria-hidden="true"></div><div id="count">Prompt 0 of 7</div></div>
+        <div class="hbox r"><span class="l">Today</span><span class="v" id="params">+0B</span></div>
+      </div>
+      <div class="promptCard" id="promptCard" hidden>
+        <div class="kicker" id="pk">Prompt 1 of 7</div>
+        <div class="pq" id="pq"></div>
+        <div class="hint">▼ rarer answers light up the network ▼</div>
+      </div>
+      <div class="tag" id="tag" hidden></div>
+      <div class="reveal" id="reveal" hidden></div>
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+      <div class="inputBar" id="inputBar" hidden>
+        <div class="timer" id="timerC"><span id="timerN">25</span></div>
+        <div class="field" id="field"><span id="typed"></span><span class="cur">_</span></div>
+        <div class="send">Send</div>
+      </div>
+    </div>
+    <p class="caption" id="caption" role="status" aria-live="polite">Loading the demo.</p>
+    <div class="controls">
+      <button type="button" class="b" id="btnReplay">Replay</button>
+      <button type="button" class="b" id="btnSkip">Skip animation</button>
+      <label class="opt"><input type="checkbox" id="stepMode" autocomplete="off"> Wait for me to tap Continue</label>
+      <label class="opt"><input type="checkbox" id="fastMode" autocomplete="off"> Fast mode</label>
+      <label class="opt"><input type="checkbox" id="lowFx" autocomplete="off"> Reduce effects</label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>2. Every card</h2>
+    <p class="lede">The seven result cards. The mascot reacts: sad on a hallucination, unimpressed on slop, pleased otherwise. The last card shows what happens when the timer runs out.</p>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <section class="panel">
+    <h2>3. The share card</h2>
+    <p class="lede">The strip and the text paste anywhere. The picture is a snapshot of today's network. Finish the round above to fill it in.</p>
+    <div class="shareGrid">
+      <div class="sharebox">
+        <div class="strip" id="shStrip"></div>
+        <div id="shText" class="g">Finish the round above to see your share card.</div>
+        <div class="note">The share version shows tiers and size, never your answers.</div>
+      </div>
+      <img id="shImg" alt="Snapshot of today's network" hidden>
+    </div>
+  </section>
+
+  <p class="note">Demo data. Prompts, answers, percentages and point values are illustrative working values, not real scores.</p>
+  <noscript><p class="note">This demo needs JavaScript.</p></noscript>
+</main>
+
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+function store(k, v){ try{ if(v === undefined) return window.localStorage.getItem(k); window.localStorage.setItem(k, v); }catch(e){} return null; }
+function clamp(x, a, b){ return Math.max(a === undefined ? 0 : a, Math.min(b === undefined ? 1 : b, x)); }
+function ease(k){ return 1 - Math.pow(1 - k, 3); }
+function easeIO(k){ return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; }
+function lerp(a, b, t){ return a + (b - a) * t; }
+function seeded(s){ return function(){ s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; }; }
+var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+/* ---------- data ---------- */
+var TIERS = {
+  hall:     {name:"Hallucination", idx:0, rgb:"255,79,216",  sq:"#e5484d", glyph:"×", pts:0,   n:3,  links:1, r:5, glow:.5,  spread:.6,  dur:1600, mood:"sad",   sub:"signal lost",              line:"The model made that one up."},
+  slop:     {name:"Slop",          idx:1, rgb:"140,126,102", sq:"#a9825b", glyph:"■", pts:5,   n:2,  links:1, r:9, glow:.35, spread:.35, dur:1500, mood:"meh",   sub:"a dull layer",             line:"Pure slop. The network barely noticed."},
+  baseline: {name:"Baseline",      idx:2, rgb:"47,143,91",   sq:"#2fbf6a", glyph:"□", pts:20,  n:3,  links:2, r:6, glow:.6,  spread:.5,  dur:1100, mood:"awake", sub:"a steady layer",           line:"Solid. The model nods and moves on."},
+  fine:     {name:"Fine-tuned",    idx:3, rgb:"61,255,122",  sq:"#3b82f6", glyph:"▨", pts:45,  n:5,  links:2, r:5, glow:.9,  spread:.65, dur:1000, mood:"awake", sub:"a sharper layer",          line:"Nice pick. The weights shift."},
+  emergent: {name:"Emergent",      idx:4, rgb:"77,226,255",  sq:"#b57bff", glyph:"◆", pts:70,  n:7,  links:3, r:5, glow:1.3, spread:.8,  dur:900,  mood:"awake", sub:"a dense, glowing layer",   line:"Emergent ability unlocked."},
+  frontier: {name:"Frontier",      idx:5, rgb:"255,233,160", sq:"#f5c542", glyph:"✚", pts:100, n:10, links:4, r:5, glow:1.8, spread:1,   dur:800,  mood:"awake", sub:"the whole network lights up", line:"Frontier. The whole network lights up."}
+};
+var LINK = {hall:{ew:1,eo:.3}, slop:{ew:1,eo:.22}, baseline:{ew:1.1,eo:.32}, fine:{ew:1.3,eo:.42}, emergent:{ew:1.6,eo:.55}, frontier:{ew:1.8,eo:.65}};
+var ROUND = [
+  {p:"name a programming language",         a:"python",   t:"slop",     pct:41,  top:"python 41%, javascript 22%, java 11%"},
+  {p:"name a vector database",              a:"qdrant",   t:"fine",     pct:6,   top:"pinecone 34%, chroma 18%, weaviate 12%"},
+  {p:"name an AI benchmark",                a:"bananas",  t:"hall",     pct:0,   top:"mmlu 44%, humaneval 17%, gsm8k 9%", retry:"asdfgh"},
+  {p:"name a company that makes AI chips",  a:"cerebras", t:"emergent", pct:2,   top:"nvidia 71%, amd 14%, intel 6%"},
+  {p:"name an open-weight model family",    a:"qwen",     t:"baseline", pct:12,  top:"llama 38%, mistral 20%, qwen 12%"},
+  {p:"name a developer tool that uses AI",  a:"zed",      t:"emergent", pct:3,   top:"cursor 46%, copilot 31%, windsurf 7%"},
+  {p:"name a GPU programming framework",    a:"triton",   t:"frontier", pct:0.8, top:"cuda 62%, rocm 11%, opencl 7%"}
+];
+var STAGE_AT = [0,1,500,2000,6000], STAGE_NAME = ["init","tiny","small","large","frontier"], START_TOTAL = 1750;
+function stageFor(total){ var s = 0; for(var i = 0; i < STAGE_AT.length; i++){ if(total >= STAGE_AT[i]) s = i; } return s; }
+function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+
+/* ---------- mascot ---------- */
+function mascotCells(stage, mood){
+  var G = "#3dff7a", L = "#8dffb4", D = "#1fbf57", K = "#07100b", GOLD = "#ffe9a0", TEAR = "#4de2ff", out = [];
+  if(mood === "sleep" || mood === "sad"){ G = "#2f8f5b"; L = "#3fae72"; D = "#226b44"; }
+  function R(x, y, w, h, f){ out.push([x, y, w, h, f]); }
+  if(stage === 0){ R(4, 4, 1, 1, G); return out; }
+  var x0, y0, x1, y1, skip = function(){ return false; }, x, y;
+  if(stage === 1){ x0 = 3; y0 = 3; x1 = 5; y1 = 5; }
+  else if(stage === 2){ x0 = 2; y0 = 2; x1 = 6; y1 = 6; skip = function(a, b){ return (a === 2 || a === 6) && (b === 2 || b === 6); }; }
+  else { x0 = 1; y0 = 1; x1 = 7; y1 = 7; skip = function(a, b){ return (a === 1 || a === 7) && (b === 1 || b === 7); }; }
+  for(y = y0; y <= y1; y++){ for(x = x0; x <= x1; x++){ if(!skip(x, y)) R(x, y, 1, 1, y === y0 ? L : (y === y1 ? D : G)); } }
+  if(mood === "sleep" || stage === 1){
+    var ey = stage === 1 ? 4.6 : (stage === 2 ? 3.6 : 4.1);
+    R(3, ey, 1, 0.3, K); R(5, ey, 1, 0.3, K);
+  } else if(stage === 2){
+    R(3, 3, 1, 1, K); R(5, 3, 1, 1, K);
+    if(mood === "sad"){ R(3, 4.1, 0.5, 0.7, TEAR); R(3.5, 5.2, 2, 0.3, K); }
+  } else {
+    R(3, 3, 1, 2, K); R(5, 3, 1, 2, K);
+    if(mood === "sad"){ R(3, 5.6, 1, 0.3, K); R(4, 5.3, 1, 0.3, K); R(5, 5.6, 1, 0.3, K); R(2.2, 4.3, 0.5, 0.9, TEAR); }
+    else if(mood === "meh"){ R(3, 5.5, 3, 0.3, K); }
+    else { R(3, 5.3, 1, 0.3, K); R(4, 5.6, 1, 0.3, K); R(5, 5.3, 1, 0.3, K); }
+  }
+  if(stage === 3) R(4, 0, 1, 1, G);
+  if(stage === 4){ R(2, 0, 1, 1, GOLD); R(4, 0, 1, 1, GOLD); R(6, 0, 1, 1, GOLD); }
+  return out;
+}
+function mascotSVG(stage, mood, size){
+  var s = '<svg viewBox="0 0 9 9" width="' + size + '" height="' + size + '" shape-rendering="crispEdges" aria-hidden="true">';
+  mascotCells(stage, mood).forEach(function(c){ s += '<rect x="' + c[0] + '" y="' + c[1] + '" width="' + c[2] + '" height="' + c[3] + '" fill="' + c[4] + '"/>'; });
+  return s + '</svg>';
+}
+
+/* ---------- result cards ---------- */
+function cardInner(key, ans, rare, stage){
+  var lost = key === "lost";
+  var T = lost ? {name:"Signal lost", glyph:"◌", pts:0, idx:0, mood:"sad", sub:"no answer", line:"The timer ran out before anything arrived."} : TIERS[key];
+  var pts = "+" + T.pts + "B · " + T.sub;
+  return '<div class="rIcon">' + mascotSVG(stage, T.mood, 72) + '</div>' +
+    '<div class="rTier">' + T.glyph + ' ' + T.name + '</div>' +
+    (ans ? '<div class="rAns">“' + cap(ans) + '”</div>' : '') +
+    '<div class="rPts">' + pts + '</div>' +
+    '<div class="rLine">' + T.line + '</div>' +
+    (rare ? '<div class="rRare">' + rare + '</div>' : '');
+}
+function cardRgb(key){ return key === "lost" ? "157,184,166" : TIERS[key].rgb; }
+function buildGallery(){
+  var box = $("gallery"); box.innerHTML = "";
+  ["hall","slop","baseline","fine","emergent","frontier","lost"].forEach(function(k){
+    var d = document.createElement("div");
+    d.className = "reveal static" + (k === "hall" ? " hallc" : (k === "lost" ? " lostc" : ""));
+    d.style.setProperty("--rc", cardRgb(k));
+    d.innerHTML = cardInner(k, k === "lost" ? "" : "example", "", 3);
+    box.appendChild(d);
+  });
+}
+
+/* ---------- canvas scene ---------- */
+var game = $("game"), cv = $("cv"), ctx = cv.getContext("2d");
+var W = 300, H = 300, DPR = 1, portrait = false, bg = null, U = 1;
+var neurons = [], links = [], pulses = [], clusters = [], rings = [], stars = [], spines = [], trail = [];
+var wave = -1, waveActive = false, waveProg = 0;
+var shakeUntil = 0, labelUntil = 0, travel = null, lastGood = {u:-1.3, l1:0, l2:0};
+var avatar = {u:-1.3, l1:0, l2:0, stage:2, mood:"awake", alpha:1, popT:-9999, sx:0, sy:0};
+var yaw = 0, pitch = 0, dragYaw = 0, dragPitch = 0, dragging = false, lastX = 0, lastY = 0, lowFx = false;
+var STALL = .5;
+var GLOW = {};
+Object.keys(TIERS).forEach(function(k){
+  var c = document.createElement("canvas"); c.width = c.height = 64;
+  var g = c.getContext("2d"), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, "rgba(" + TIERS[k].rgb + ",1)"); gr.addColorStop(.35, "rgba(" + TIERS[k].rgb + ",.35)"); gr.addColorStop(1, "rgba(" + TIERS[k].rgb + ",0)");
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64); GLOW[k] = c;
+});
+function buildBg(){
+  bg = document.createElement("canvas"); bg.width = Math.max(1, Math.round(W * DPR)); bg.height = Math.max(1, Math.round(H * DPR));
+  var g = bg.getContext("2d"); g.scale(DPR, DPR);
+  g.fillStyle = "#05080a"; g.fillRect(0, 0, W, H);
+  [[.25, .3, .55, "61,255,122", .07], [.78, .7, .6, "77,226,255", .06], [.55, .15, .4, "181,123,255", .04]].forEach(function(b){
+    var r = Math.max(W, H) * b[2], gr = g.createRadialGradient(W * b[0], H * b[1], 0, W * b[0], H * b[1], r);
+    gr.addColorStop(0, "rgba(" + b[3] + "," + b[4] + ")"); gr.addColorStop(1, "rgba(" + b[3] + ",0)");
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  });
+}
+function makeStars(){
+  var rnd = seeded(99); stars = [];
+  for(var i = 0; i < 160; i++) stars.push({x: rnd(), y: rnd(), z: .15 + rnd() * .85, ph: rnd() * 6.28, c: rnd() > .7 ? "157,230,255" : "216,255,230"});
+}
+function resize(){
+  var r = game.getBoundingClientRect();
+  W = Math.max(160, r.width); H = Math.max(200, r.height);
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  portrait = (W / H) < 0.95;
+  U = clamp(Math.min(W, H) / 430, .9, 1.6);
+  buildBg();
+}
+if(window.ResizeObserver){ new ResizeObserver(resize).observe(game); }
+window.addEventListener("resize", resize);
+
+/* the network grows along one axis: left to right on wide screens, top to bottom on phones.
+   The top and bottom ~110px are reserved for the HUD and the input bar. */
+function worldPos(u, l1, l2){
+  var avail = portrait ? Math.max(200, H - 230) : W;
+  var E = portrait ? avail * 0.40 : W * 0.34, L = portrait ? W * 0.34 : Math.max(120, H - 230) * 0.40, Z = Math.min(W, H) * 0.26;
+  var a = u * E, b = l1 * L, c = l2 * Z;
+  return portrait ? [b, a, c] : [a, b, c];
+}
+function wp(c){ return worldPos(c[0], c[1], c[2]); }
+function project(p){
+  var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  var x = p[0] * cy + p[2] * sy, z = -p[0] * sy + p[2] * cy;
+  var y = p[1] * cp - z * sp; z = p[1] * sp + z * cp;
+  var s = 460 / (460 + z);
+  return {x: W / 2 + x * s, y: H / 2 + y * s, s: s};
+}
+function boost(ci){
+  if(!waveActive) return 0;
+  var d = wave - ci; return Math.exp(-d * d / 0.4);
+}
+
+function spawnCluster(i, tkey, t, origin, isFail){
+  var T = TIERS[tkey], rnd = seeded(i * 131 + 17), f = factor(), list = [], k;
+  var prev = clusters.length ? clusters[clusters.length - 1] : null;
+  var uc = -1 + i * 0.3, fly = Math.max(1, (isFail ? 900 : 650) * f), stagger = 60 * f;
+  for(k = 0; k < T.n; k++){
+    var ang = rnd() * 6.2832, rad = Math.sqrt(rnd()) * T.spread, hub = (!isFail && k === 0);
+    var n = {tier: tkey, ci: i, hub: hub,
+             u: hub ? uc : uc + (rnd() - .5) * 0.14, l1: hub ? 0 : Math.cos(ang) * rad, l2: hub ? 0 : Math.sin(ang) * rad,
+             u0: origin[0], l10: origin[1], l20: origin[2],
+             birth: t + (hub ? 0 : (k + 1) * stagger), fly: hub ? 1 : fly, ph: rnd() * 6.28, vis: false, sx: 0, sy: 0, ss: 1};
+    neurons.push(n); list.push(n);
+  }
+  var linkDur = Math.max(1, 550 * f);
+  list.forEach(function(n, idx){
+    var targets = [];
+    if(prev){
+      targets = prev.list.slice().sort(function(a, b){
+        return Math.hypot(a.l1 - n.l1, a.l2 - n.l2) - Math.hypot(b.l1 - n.l1, b.l2 - n.l2);
+      }).slice(0, T.links);
+    }
+    if(idx > 0 && (T.idx >= 4 || !prev)) targets.push(list[idx - 1]);
+    targets.forEach(function(m){
+      var mt = TIERS[m.tier], lowKey = mt.idx <= T.idx ? m.tier : tkey;
+      var strong = mt.idx >= 4 && T.idx >= 4;
+      links.push({a: n, b: m, start: n.birth + n.fly * 0.6, dur: linkDur, low: lowKey, strong: strong,
+                  broken: (mt.idx === 0 || T.idx === 0), rgb: strong ? "166,242,255" : TIERS[lowKey].rgb,
+                  eo: strong ? .9 : LINK[lowKey].eo, ew: strong ? 2 : LINK[lowKey].ew, rate: T.idx >= 3 ? .3 : .08});
+    });
+  });
+  clusters.push({list: list, tier: tkey, ci: i});
+  if(T.idx >= 4 && !reduceMotion) rings.push({ci: i, t0: t + 150 * f, rgb: T.rgb, big: T.idx === 5});
+}
+
+function startTravel(i, tkey){
+  var T = TIERS[tkey], t0 = performance.now(), uc = -1 + i * 0.3;
+  var from = [lastGood.u, lastGood.l1, lastGood.l2], to = [uc, 0, 0], fail = T.idx === 0;
+  var sp = {from: from, to: to, p: 0, rgb: T.rgb, fail: fail, tier: tkey, w: T.idx >= 4 ? 2.8 : 2.2};
+  spines.push(sp);
+  travel = {prog: 0, from: from, to: to, fail: fail, tier: tkey, i: i, burst: false, spine: sp};
+  avatar.mood = "awake"; avatar.alpha = 1;
+}
+
+function drawCore(tkey, x, y, r, alpha){
+  var rgb = TIERS[tkey].rgb;
+  ctx.globalAlpha = alpha; ctx.fillStyle = "rgb(" + rgb + ")"; ctx.strokeStyle = "rgb(" + rgb + ")";
+  if(tkey === "hall"){
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - r, y - r); ctx.lineTo(x + r, y + r); ctx.moveTo(x + r, y - r); ctx.lineTo(x - r, y + r); ctx.stroke();
+  } else if(tkey === "slop"){
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  } else if(tkey === "baseline"){
+    ctx.lineWidth = Math.max(1.5, r * .4); ctx.strokeRect(x - r + 1, y - r + 1, r * 2 - 2, r * 2 - 2);
+  } else if(tkey === "fine"){
+    ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.fillStyle = "#05080a";
+    ctx.fillRect(x - r, y - r * .45, r * 2, Math.max(1, r * .25)); ctx.fillRect(x - r, y + r * .2, r * 2, Math.max(1, r * .25));
+  } else if(tkey === "emergent"){
+    var d = r * 1.4; ctx.beginPath(); ctx.moveTo(x, y - d); ctx.lineTo(x + d, y); ctx.lineTo(x, y + d); ctx.lineTo(x - d, y); ctx.closePath(); ctx.fill();
+  } else {
+    var a = r * .7; ctx.fillRect(x - a / 2, y - r * 1.2, a, r * 2.4); ctx.fillRect(x - r * 1.2, y - a / 2, r * 2.4, a);
+    ctx.fillStyle = "#fff"; ctx.fillRect(x - a / 2, y - a / 2, a, a);
+  }
+  ctx.globalAlpha = 1;
+}
+function seg(ax, ay, bx, by, p0, p1){
+  ctx.beginPath(); ctx.moveTo(ax + (bx - ax) * p0, ay + (by - ay) * p0); ctx.lineTo(ax + (bx - ax) * p1, ay + (by - ay) * p1); ctx.stroke();
+}
+function drawStars(t){
+  var n = lowFx ? 60 : stars.length, i, s, x, y, a;
+  for(i = 0; i < n; i++){
+    s = stars[i];
+    x = ((s.x * W + yaw * s.z * W * 0.5 + t * 0.002 * s.z) % W + W) % W;
+    y = ((s.y * H + pitch * s.z * H * 0.4) % H + H) % H;
+    a = (0.25 + 0.6 * s.z) * (0.7 + 0.3 * Math.sin(t / 700 + s.ph));
+    ctx.fillStyle = "rgba(" + s.c + "," + a + ")";
+    var sz = s.z > .75 ? 2 : 1; ctx.fillRect(Math.round(x), Math.round(y), sz, sz);
+  }
+}
+function avatarPos(){ return project(worldPos(avatar.u, avatar.l1, avatar.l2)); }
+function drawAvatar(t){
+  var p = avatarPos(); avatar.sx = p.x; avatar.sy = p.y;
+  var cell = clamp(Math.min(W, H) / 70, 3.2, 6.5) * p.s;
+  var k = (t - avatar.popT) / 600, sc = 1;
+  if(k >= 0 && k < 1) sc = k < .6 ? .6 + .65 * (k / .6) : 1.25 - .25 * ((k - .6) / .4);
+  if(travel && !lowFx){
+    var tk = travel.fail ? "hall" : travel.tier, gs = cell * 9;
+    ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = .8 * avatar.alpha;
+    ctx.drawImage(GLOW[tk], p.x - gs, p.y - gs, gs * 2, gs * 2); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+  }
+  ctx.save();
+  ctx.globalAlpha = avatar.alpha;
+  ctx.translate(p.x, p.y); ctx.scale(sc, sc); ctx.translate(-4.5 * cell, -4.5 * cell);
+  if(avatar.stage >= 3 && avatar.mood === "awake" && !lowFx){ ctx.shadowColor = "rgba(61,255,122,.8)"; ctx.shadowBlur = 12; }
+  mascotCells(avatar.stage, avatar.mood).forEach(function(c){ ctx.fillStyle = c[4]; ctx.fillRect(c[0] * cell, c[1] * cell, c[2] * cell, c[3] * cell); });
+  ctx.restore();
+  if(labelUntil > t){
+    ctx.fillStyle = "#9db8a6"; ctx.font = "11px ui-monospace,Menlo,monospace"; ctx.textAlign = "center";
+    ctx.fillText("stage " + avatar.stage + ": " + STAGE_NAME[avatar.stage], clamp(p.x, 56, W - 56), Math.min(p.y + 5.8 * cell, H - 70));
+  }
+}
+function draw(t){
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(bg, 0, 0, W, H);
+  ctx.save();
+  if(!reduceMotion && t < shakeUntil){ var a = 4 * (shakeUntil - t) / 400; ctx.translate((Math.random() - .5) * 2 * a, (Math.random() - .5) * 2 * a); }
+  drawStars(t);
+  neurons.forEach(function(n){
+    if(t < n.birth){ n.vis = false; return; }
+    n.vis = true;
+    var k = ease(clamp((t - n.birth) / n.fly));
+    var p = project(worldPos(lerp(n.u0, n.u, k), lerp(n.l10, n.l1, k), lerp(n.l20, n.l2, k)));
+    n.sx = p.x; n.sy = p.y; n.ss = p.s; n.k = k;
+  });
+  ctx.globalCompositeOperation = "lighter";
+  /* the pixel's own path: the spine */
+  spines.forEach(function(sp){
+    if(sp.p <= 0) return;
+    var A = project(wp(sp.from)), B = project(wp([lerp(sp.from[0], sp.to[0], sp.p), lerp(sp.from[1], sp.to[1], sp.p), lerp(sp.from[2], sp.to[2], sp.p)]));
+    var s = (A.s + B.s) / 2, al = sp.fail ? (Math.random() < .3 ? .15 : .8) : .85;
+    ctx.lineWidth = sp.w * U * s; ctx.strokeStyle = "rgba(" + sp.rgb + "," + al + ")";
+    if(sp.fail){ seg(A.x, A.y, B.x, B.y, 0, Math.min(1, .6)); if(sp.p > .35) seg(A.x, A.y, B.x, B.y, .75, 1); }
+    else seg(A.x, A.y, B.x, B.y, 0, 1);
+  });
+  links.forEach(function(l){
+    if(!l.a.vis || !l.b.vis) return;
+    var p = clamp((t - l.start) / l.dur); if(p <= 0) return;
+    var ax = l.a.sx, ay = l.a.sy, bx = l.b.sx, by = l.b.sy;
+    var s = (l.a.ss + l.b.ss) / 2, bo = (boost(l.a.ci) + boost(l.b.ci)) / 2 * (l.low === "slop" ? .3 : 1);
+    var alpha = Math.min(1, l.eo + .8 * bo);
+    ctx.lineWidth = l.ew * s * Math.sqrt(U) * (1 + bo);
+    if(l.broken){
+      if(Math.random() < .25) alpha *= .2;
+      ctx.strokeStyle = "rgba(" + l.rgb + "," + alpha + ")";
+      seg(ax, ay, bx, by, 0, Math.min(p, .35));
+      if(p > .55) seg(ax, ay, bx, by, .55, Math.min(p, .75));
+    } else {
+      ctx.strokeStyle = "rgba(" + l.rgb + "," + alpha + ")";
+      seg(ax, ay, bx, by, 0, p);
+    }
+    if(p < 1 && !lowFx){
+      var hx = ax + (bx - ax) * p, hy = ay + (by - ay) * p, hs = 10 * s * U;
+      ctx.globalAlpha = .9; ctx.drawImage(GLOW[l.low], hx - hs, hy - hs, hs * 2, hs * 2); ctx.globalAlpha = 1;
+    }
+  });
+  if(!lowFx){
+    neurons.forEach(function(n){
+      if(!n.vis) return;
+      var T = TIERS[n.tier], bo = boost(n.ci) * (n.tier === "slop" ? .25 : 1);
+      var a = clamp((t - n.birth) / 250), pul = .75 + .25 * Math.sin(t / 400 + n.ph);
+      var r = T.r * n.ss * U * (1 + .5 * bo), gs = r * (3 + 3 * T.glow * (.5 + bo));
+      var al = a * Math.min(1, (.25 + .3 * T.glow) * pul + bo * .6);
+      if(n.tier === "hall" && Math.random() < .2) al *= .2;
+      ctx.globalAlpha = al; ctx.drawImage(GLOW[n.tier], n.sx - gs, n.sy - gs, gs * 2, gs * 2);
+    });
+    ctx.globalAlpha = 1;
+  }
+  pulses.forEach(function(q){
+    var l = q.l, p = clamp((t - q.t0) / q.dur);
+    if(!l.a.vis || !l.b.vis) return;
+    var x = l.a.sx + (l.b.sx - l.a.sx) * p, y = l.a.sy + (l.b.sy - l.a.sy) * p, s = 7 * U * (l.a.ss + l.b.ss) / 2;
+    ctx.globalAlpha = Math.sin(p * Math.PI); ctx.drawImage(GLOW[l.low], x - s, y - s, s * 2, s * 2); ctx.globalAlpha = 1;
+  });
+  /* pixel trail */
+  trail.forEach(function(q){
+    var age = (t - q.t) / 480; if(age >= 1) return;
+    var p = project(worldPos(q.u, q.l1, q.l2)), sz = 4 * U * p.s * (1 - age * .6);
+    ctx.fillStyle = "rgba(" + q.rgb + "," + (.7 * (1 - age)) + ")"; ctx.fillRect(p.x - sz / 2, p.y - sz / 2, sz, sz);
+  });
+  rings.forEach(function(rg){
+    var k = (t - rg.t0) / 900; if(k < 0 || k > 1) return;
+    var c = rg.ci >= 0 ? project(worldPos(-1 + rg.ci * 0.3, 0, 0)) : avatarPos();
+    ctx.strokeStyle = "rgba(" + rg.rgb + "," + (1 - k) * .8 + ")"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(c.x, c.y, (rg.big ? 120 : 80) * U * ease(k) * c.s, 0, 6.2832); ctx.stroke();
+  });
+  ctx.globalCompositeOperation = "source-over";
+  /* the input node, where the pixel starts */
+  var sn = project(worldPos(-1.3, 0, 0));
+  ctx.strokeStyle = "rgba(157,230,255,.55)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(sn.x, sn.y, 7 * U * sn.s, 0, 6.2832); ctx.stroke();
+  neurons.forEach(function(n){
+    if(!n.vis) return;
+    var T = TIERS[n.tier], bo = boost(n.ci) * (n.tier === "slop" ? .25 : 1);
+    var a = clamp((t - n.birth) / 250);
+    if(n.tier === "hall" && Math.random() < .2) a *= .2;
+    drawCore(n.tier, n.sx, n.sy, T.r * n.ss * U * (1 + .5 * bo), a);
+  });
+  drawAvatar(t);
+  ctx.restore();
+}
+
+var lastT = 0, ema = 16, slowFrames = 0, tagVisible = false;
+function frame(t){
+  var dt = Math.min(50, lastT ? t - lastT : 16); lastT = t;
+  ema = ema * .95 + dt * .05;
+  if(!lowFx && ema > 34){ if(++slowFrames > 120){ lowFx = true; $("lowFx").checked = true; } } else if(ema <= 34){ slowFrames = 0; }
+  if(!dragging){ dragYaw *= .992; dragPitch *= .992; }
+  yaw = dragYaw + (reduceMotion ? 0 : .3 * Math.sin(t / 3500));
+  pitch = dragPitch + (reduceMotion ? 0 : .1 * Math.sin(t / 5200));
+  if(waveActive){
+    waveProg += dt / Math.max(1, 2800 * factor());
+    wave = -.5 + waveProg * 8;
+    if(waveProg >= 1){ waveActive = false; wave = -1; }
+  }
+  if(travel){
+    var tr = travel, T = TIERS[tr.tier], e, k;
+    tr.prog = Math.min(1, tr.prog + dt / Math.max(1, T.dur * factor()));
+    k = tr.prog;
+    if(tr.fail) e = k < .5 ? STALL * ease(k / .5) : (k < .8 ? STALL : STALL * (1 - ease((k - .8) / .2)));
+    else e = easeIO(k);
+    avatar.u = lerp(tr.from[0], tr.to[0], e); avatar.l1 = lerp(tr.from[1], tr.to[1], e); avatar.l2 = lerp(tr.from[2], tr.to[2], e);
+    tr.spine.p = e;
+    trail.push({u: avatar.u, l1: avatar.l1, l2: avatar.l2, t: t, rgb: tr.fail ? TIERS.hall.rgb : T.rgb});
+    if(tr.fail){
+      if(k >= .5 && !tr.burst){
+        tr.burst = true; avatar.mood = "sad"; shakeUntil = t + 400;
+        spawnCluster(tr.i, tr.tier, t, [lerp(tr.from[0], tr.to[0], STALL), lerp(tr.from[1], tr.to[1], STALL), lerp(tr.from[2], tr.to[2], STALL)], true);
+      }
+      avatar.alpha = (k > .5 && k < .8) ? (Math.random() < .5 ? .35 : .9) : (k >= .8 ? .75 : 1);
+      if(k >= 1){ spines.splice(spines.indexOf(tr.spine), 1); avatar.alpha = 1; travel = null; }
+    } else if(k >= 1){
+      tr.spine.p = 1; avatar.popT = t; lastGood = {u: tr.to[0], l1: 0, l2: 0};
+      spawnCluster(tr.i, tr.tier, t, tr.to, false);
+      travel = null;
+    }
+  }
+  trail = trail.filter(function(q){ return t - q.t < 480; });
+  var cap2 = lowFx ? 40 : 120;
+  if(pulses.length < cap2){
+    links.forEach(function(l){
+      if(t > l.start + l.dur && Math.random() < l.rate * dt / 1000) pulses.push({l: l, t0: t, dur: 700 + Math.random() * 500});
+    });
+  }
+  pulses = pulses.filter(function(q){ return t - q.t0 < q.dur; });
+  rings = rings.filter(function(r){ return t - r.t0 < 900; });
+  draw(t);
+  if(tagVisible){ var tg = $("tag"); tg.style.left = avatar.sx + "px"; tg.style.top = avatar.sy + "px"; }
+  requestAnimationFrame(frame);
+}
+cv.addEventListener("pointerdown", function(e){ dragging = true; lastX = e.clientX; lastY = e.clientY; try{ cv.setPointerCapture(e.pointerId); }catch(x){} cv.style.cursor = "grabbing"; });
+cv.addEventListener("pointermove", function(e){
+  if(!dragging) return;
+  dragYaw += (e.clientX - lastX) * .006; dragPitch = clamp(dragPitch + (e.clientY - lastY) * .004, -.5, .5);
+  lastX = e.clientX; lastY = e.clientY;
+});
+function endDrag(){ dragging = false; cv.style.cursor = "grab"; }
+cv.addEventListener("pointerup", endDrag); cv.addEventListener("pointercancel", endDrag);
+
+/* ---------- runner plumbing ---------- */
+function Abort(){ this.name = "Abort"; }
+Abort.prototype = Object.create(Error.prototype);
+var runTok = 0, skipping = false, fastMode = false, stepMode = false, timerIv = null, continueFlag = false;
+function factor(){ return skipping ? 0.02 : (fastMode ? 0.35 : 1); }
+function sleep(ms, tok){
+  return new Promise(function(res, rej){
+    var elapsed = 0;
+    (function tick(){
+      if(tok !== runTok){ rej(new Abort()); return; }
+      if(elapsed >= ms * factor()){ res(); return; }
+      setTimeout(function(){ elapsed += 20; tick(); }, 20);
+    })();
+  });
+}
+async function type(el, str, cps, tok){
+  for(var i = 0; i < str.length; i++){ el.textContent += str.charAt(i); await sleep(1000 / cps, tok); }
+}
+
+/* ---------- ui ---------- */
+var total = 0, curStage = 2;
+function caption(t){ $("caption").textContent = t; }
+function show(id){ $(id).hidden = false; }
+function hide(id){ $(id).hidden = true; }
+function setCount(n){ $("count").textContent = "Prompt " + n + " of 7"; }
+function setHud(){ $("hudTotal").textContent = (START_TOTAL + total) + "B"; $("params").textContent = "+" + total + "B"; }
+function drawTimer(secs){
+  $("timerN").textContent = String(Math.max(0, Math.ceil(secs)));
+  $("timerC").style.setProperty("--p", String(clamp(secs / 25)));
+}
+function startTimer(){
+  stopTimer();
+  var t0 = Date.now(), dur = Math.max(7000 * factor(), 300);
+  timerIv = setInterval(function(){ drawTimer(25 * Math.max(0, 1 - (Date.now() - t0) / dur)); }, 80);
+}
+function stopTimer(){ if(timerIv){ clearInterval(timerIv); timerIv = null; } }
+function buildStrip(){
+  var s = $("strip"); s.innerHTML = "";
+  for(var i = 0; i < 7; i++){ var d = document.createElement("div"); d.className = "sq"; s.appendChild(d); }
+}
+function markCurrent(i){
+  var kids = $("strip").children;
+  for(var j = 0; j < kids.length; j++) kids[j].classList.toggle("cur", j === i);
+}
+function fillSquare(i, t){
+  var d = $("strip").children[i], T = TIERS[t];
+  d.className = "sq on"; d.style.background = T.sq; d.textContent = T.glyph; d.title = T.name;
+}
+function setStage(stage, pop){
+  avatar.stage = stage; curStage = stage;
+  if(pop) avatar.popT = performance.now();
+}
+
+/* ---------- share card ---------- */
+function fillShare(){
+  var strip = $("shStrip"), glyphs = [];
+  strip.innerHTML = "";
+  ROUND.forEach(function(r){
+    var T = TIERS[r.t], d = document.createElement("div");
+    d.className = "sq on"; d.style.background = T.sq; d.textContent = T.glyph; d.title = T.name;
+    strip.appendChild(d); glyphs.push(T.glyph);
+  });
+  $("shText").textContent = "HEBBEL #1  " + total + "B  " + glyphs.join(" ") + "\nmascot: stage " + curStage + " (" + STAGE_NAME[curStage] + ")";
+  try{ $("shImg").src = cv.toDataURL("image/png"); $("shImg").hidden = false; }catch(e){}
+}
+function clearShare(){
+  $("shStrip").innerHTML = ""; $("shText").textContent = "Finish the round above to see your share card.";
+  $("shImg").hidden = true; $("shImg").removeAttribute("src");
+}
+
+/* ---------- scenes ---------- */
+async function waitContinue(tok){
+  continueFlag = false;
+  var elapsed = 0;
+  while(!continueFlag){
+    await sleep(30, tok); elapsed += 30;
+    if(!stepMode && elapsed >= 2800) break;
+  }
+}
+async function promptStep(i, tok, quick){
+  var r = ROUND[i], T = TIERS[r.t], typed = $("typed");
+  avatar.mood = "awake"; avatar.alpha = 1;
+  setCount(i + 1); markCurrent(i);
+  $("pk").textContent = "Prompt " + (i + 1) + " of 7"; $("pq").textContent = cap(r.p);
+  $("msg").textContent = ""; typed.textContent = "";
+  show("promptCard"); show("inputBar");
+  drawTimer(25); startTimer();
+  await sleep(quick ? 400 : 900, tok);
+  if(r.retry){
+    await type(typed, r.retry, 12, tok);
+    await sleep(350, tok);
+    $("msg").textContent = "“" + r.retry + "”: no signal. try again";
+    var fld = $("field"); fld.classList.remove("shake"); void fld.offsetWidth; fld.classList.add("shake");
+    await sleep(900, tok);
+    typed.textContent = ""; $("msg").textContent = "";
+    await sleep(300, tok);
+  }
+  await type(typed, r.a, quick ? 16 : 9, tok);
+  await sleep(quick ? 250 : 450, tok);
+  stopTimer();
+  /* send: the answer becomes a tag on the pixel, and the pixel sets off along a new connection */
+  hide("inputBar"); hide("promptCard");
+  var tg = $("tag"); tg.textContent = r.a; tg.hidden = false; tagVisible = true;
+  startTravel(i, r.t);
+  while(travel){ await sleep(30, tok); }
+  tagVisible = false; tg.hidden = true;
+  fillSquare(i, r.t);
+  total += T.pts; setHud();
+  /* the result card */
+  var rare = (r.t === "hall" ? "invalid answer" : "est. " + r.pct + "% said this") + " (estimated) · top: " + r.top;
+  var rv = $("reveal");
+  rv.className = "reveal" + (T.idx === 0 ? " hallc" : "");
+  rv.style.setProperty("--rc", T.rgb);
+  rv.innerHTML = cardInner(r.t, r.a, rare, avatar.stage) + '<button class="cta" id="btnNext" type="button">Continue ▼</button>';
+  rv.hidden = false;
+  $("btnNext").addEventListener("click", function(){ continueFlag = true; });
+  await sleep(500, tok);
+  await waitContinue(tok);
+  rv.hidden = true;
+  await sleep(quick ? 150 : 300, tok);
+}
+async function sceneBoot(tok){
+  caption("Meet your pixel. It starts at the input node.");
+  setStage(2, false); avatar.mood = "awake";
+  setHud(); setCount(0);
+  await sleep(1200, tok);
+}
+async function scenePrompts(tok){
+  for(var i = 0; i < 7; i++){
+    if(i === 0) caption("Each answer is sent along a new connection. The pixel travels it.");
+    if(i === 2) caption("A hallucination breaks the connection. The pixel falls back.");
+    if(i === 3) caption("Rare answers travel faster and emerge as bigger clusters.");
+    if(i === 6) caption("A frontier answer lights up the whole network.");
+    await promptStep(i, tok, i >= 4);
+  }
+  markCurrent(-1);
+  await sleep(300, tok);
+}
+async function sceneForward(tok){
+  caption("A pulse of light runs through the network. Use Skip animation or Fast mode on repeat plays.");
+  await sleep(400, tok);
+  waveProg = 0; wave = -.5; waveActive = true;
+  while(waveActive){ await sleep(30, tok); }
+  skipping = false;
+  await sleep(250, tok);
+}
+async function sceneEvolve(tok){
+  var newTotal = START_TOTAL + total, newStage = stageFor(newTotal);
+  await sleep(300, tok);
+  if(newStage > curStage){
+    setStage(newStage, true); avatar.mood = "awake"; labelUntil = performance.now() + 5000;
+    if(!reduceMotion) rings.push({ci: -1, t0: performance.now(), rgb: "61,255,122", big: true});
+    caption("Your mascot evolved to stage " + newStage + ": " + STAGE_NAME[newStage] + ". It keeps this form tomorrow. Scroll down for the cards and the share card.");
+  } else {
+    caption("Your mascot grows closer to its next stage. Scroll down for the cards and the share card.");
+  }
+  await new Promise(function(res){ setTimeout(res, 1000); });
+  if(tok !== runTok) return;
+  fillShare();
+}
+var scenes = [sceneBoot, scenePrompts, sceneForward, sceneEvolve];
+function resetUI(){
+  stopTimer(); tagVisible = false;
+  neurons = []; links = []; pulses = []; clusters = []; rings = []; spines = []; trail = []; travel = null;
+  waveActive = false; wave = -1; labelUntil = 0; lastGood = {u:-1.3, l1:0, l2:0};
+  avatar.u = -1.3; avatar.l1 = 0; avatar.l2 = 0; avatar.stage = 2; avatar.mood = "awake"; avatar.alpha = 1; curStage = 2;
+  total = 0; skipping = false;
+  ["promptCard", "inputBar", "tag", "reveal"].forEach(hide);
+  $("msg").textContent = ""; $("typed").textContent = "";
+  setHud(); setCount(0); drawTimer(25); buildStrip(); clearShare();
+}
+async function play(tok){
+  try{ for(var i = 0; i < scenes.length; i++){ await scenes[i](tok); } }
+  catch(err){ if(!(err instanceof Abort)) throw err; }
+}
+function start(){ runTok++; resetUI(); play(runTok); }
+
+$("btnReplay").addEventListener("click", start);
+$("btnSkip").addEventListener("click", function(){ skipping = true; });
+$("stepMode").addEventListener("change", function(){ stepMode = this.checked; store("hebbel.v4.step", stepMode ? "1" : "0"); });
+$("fastMode").addEventListener("change", function(){ fastMode = this.checked; store("hebbel.v4.fast", fastMode ? "1" : "0"); });
+$("lowFx").addEventListener("change", function(){ lowFx = this.checked; slowFrames = 0; });
+stepMode = store("hebbel.v4.step") === "1"; $("stepMode").checked = stepMode;
+fastMode = store("hebbel.v4.fast") === "1"; $("fastMode").checked = fastMode;
+if(reduceMotion || (window.innerWidth < 420 && (window.devicePixelRatio || 1) < 2)){ lowFx = true; $("lowFx").checked = true; }
+
+buildGallery(); makeStars(); resize();
+requestAnimationFrame(frame);
+start();
+})();
+</script>
+</body>
+</html>
