@@ -78,6 +78,14 @@ describe("JudgeRequestSchema", () => {
   };
   it("accepts a request", () =>
     expect(JudgeRequestSchema.safeParse(req).success).toBe(true));
+  it("rejects an answer over 60 characters", () => {
+    expect(
+      JudgeRequestSchema.safeParse({ ...req, answer: "x".repeat(61) }).success,
+    ).toBe(false);
+    expect(
+      JudgeRequestSchema.safeParse({ ...req, answer: "x".repeat(60) }).success,
+    ).toBe(true);
+  });
   it("rejects hall in accepted", () => {
     expect(
       JudgeRequestSchema.safeParse({

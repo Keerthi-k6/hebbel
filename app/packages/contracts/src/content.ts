@@ -118,8 +118,11 @@ export const CategorySchema = z.enum([
 ]);
 export type Category = z.infer<typeof CategorySchema>;
 
+/** http or https only. Rejects javascript:, data:, ftp: and the like. */
+export const HttpUrlSchema = z.url({ protocol: /^https?$/ });
+
 export const SourceSchema = z.strictObject({
-  url: z.url(),
+  url: HttpUrlSchema,
   title: z.string().min(1).optional(),
   checkedAt: IsoTimeSchema.optional(),
 });

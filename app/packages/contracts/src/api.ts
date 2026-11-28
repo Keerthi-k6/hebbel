@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { DayIdSchema, PublicDaySchema, TierIdSchema } from "./content";
+import {
+  DayIdSchema,
+  HttpUrlSchema,
+  PublicDaySchema,
+  TierIdSchema,
+} from "./content";
 import { ScoredBySchema } from "./scoring";
 
 export const SESSION_HEADER = "x-hebbel-session";
@@ -9,12 +14,20 @@ export const MAX_REPORT_NOTE_LENGTH = 280;
 
 export const SessionIdSchema = z.uuid();
 
+/**
+ * top[].display is never raw player text. It is the bank's display form when the
+ * answer matched, otherwise the normalised answer (trimmed, at most 60 characters).
+ * Plain text with no markup: the UI renders it as text only, never as HTML.
+ */
 export const RarityRevealSchema = z.strictObject({
   estimated: z.boolean(),
   sharePct: z.number().min(0).max(100).nullable(),
   top: z
     .array(
-      z.strictObject({ display: z.string(), pct: z.number().min(0).max(100) }),
+      z.strictObject({
+        display: z.string().max(MAX_ANSWER_LENGTH),
+        pct: z.number().min(0).max(100),
+      }),
     )
     .max(3),
 });
@@ -43,7 +56,7 @@ export const ScoredAnswerSchema = z.strictObject({
   display: z.string().nullable(),
   explanation: z.string().optional(),
   source: z
-    .strictObject({ url: z.url(), title: z.string().optional() })
+    .strictObject({ url: HttpUrlSchema, title: z.string().optional() })
     .optional(),
   rarity: RarityRevealSchema,
   scoredBy: ScoredBySchema,

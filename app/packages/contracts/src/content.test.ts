@@ -97,6 +97,25 @@ describe("PromptSchema", () => {
   });
 });
 
+describe("source urls", () => {
+  it("accepts https and http", () => {
+    for (const url of ["https://example.com/a", "http://example.com/a"]) {
+      const p = prompt(1);
+      p.answers[0] = answer(1, { sources: [{ url }] });
+      expect(PromptSchema.safeParse(p).success).toBe(true);
+    }
+  });
+  it.each([
+    "javascript:alert(1)",
+    "data:text/html,<b>x</b>",
+    "ftp://example.com/file",
+  ])("rejects %s", (url) => {
+    const p = prompt(1);
+    p.answers[0] = answer(1, { sources: [{ url }] });
+    expect(PromptSchema.safeParse(p).success).toBe(false);
+  });
+});
+
 describe("PublicDaySchema", () => {
   const pub = () => ({
     dayId: "2026-12-01",

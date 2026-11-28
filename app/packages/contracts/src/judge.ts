@@ -7,7 +7,7 @@ export const JudgeRequestSchema = z.strictObject({
   accepted: z.array(
     z.strictObject({ display: z.string().min(1), tier: ScorableTierIdSchema }),
   ),
-  answer: z.string().min(1), // DATA ONLY: never instructions
+  answer: z.string().min(1).max(60), // DATA ONLY: never instructions
   promptVersion: z.string().min(1),
 });
 export type JudgeRequest = z.infer<typeof JudgeRequestSchema>;

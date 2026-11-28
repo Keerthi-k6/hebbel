@@ -18,4 +18,6 @@ Conventions:
 - Day ids are UTC dates, `YYYY-MM-DD`.
 - Times are ISO 8601 strings in UTC.
 - Tier ids are `hall`, `slop`, `baseline`, `fine`, `emergent`, `frontier`. Display names come from `TIERS`.
+- `RarityReveal.top[].display` is never raw player text. It is the bank's display form when the answer matched, otherwise the normalised answer (trimmed, at most 60 characters). Plain text with no markup; the UI renders it as text only, never as HTML.
+- URLs in sources and answers are `http` or `https` only.
 - All numbers in `TIERS` are working values from `../../10-locked-theme.md`, to be tuned with real data.

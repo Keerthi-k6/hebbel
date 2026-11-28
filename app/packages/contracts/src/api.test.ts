@@ -127,3 +127,39 @@ describe("other endpoints", () => {
     ).toBe(false);
   });
 });
+
+describe("answer source url and rarity display", () => {
+  it.each(["javascript:alert(1)", "data:text/html,x", "ftp://example.com/x"])(
+    "rejects source url %s",
+    (url) => {
+      expect(
+        AnswerResponseSchema.safeParse({ ...scored, source: { url } }).success,
+      ).toBe(false);
+    },
+  );
+  it("accepts an https source url", () => {
+    expect(
+      AnswerResponseSchema.safeParse({
+        ...scored,
+        source: { url: "https://example.com/x" },
+      }).success,
+    ).toBe(true);
+  });
+  it("carries markup through as inert text, unchanged", () => {
+    const display = "<img src=x onerror=alert(1)>";
+    const r = AnswerResponseSchema.safeParse({
+      ...scored,
+      rarity: { ...rarity, top: [{ display, pct: 1 }] },
+    });
+    expect(
+      r.success && r.data.kind === "scored" && r.data.rarity.top[0]?.display,
+    ).toBe(display);
+  });
+  it("rejects a rarity display over 60 characters", () => {
+    const top = [{ display: "x".repeat(61), pct: 1 }];
+    expect(
+      AnswerResponseSchema.safeParse({ ...scored, rarity: { ...rarity, top } })
+        .success,
+    ).toBe(false);
+  });
+});
