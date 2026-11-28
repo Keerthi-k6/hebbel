@@ -55,6 +55,9 @@ describe("production build", () => {
       "CanvasRenderer",
       "onRouteLaid",
       "Hook calls",
+      "UiPreview",
+      "Fake explanation for the preview",
+      "Still learning.",
     ];
     for (const file of files(out)) {
       const text = readFileSync(file, "utf8");
@@ -64,5 +67,7 @@ describe("production build", () => {
     }
     const page = files(out).find((f) => f.endsWith("dev/renderers/index.html"));
     if (page) expect(readFileSync(page, "utf8")).toContain("Not available");
+    const uiPage = files(out).find((f) => f.endsWith("dev/ui/index.html"));
+    if (uiPage) expect(readFileSync(uiPage, "utf8")).toContain("Not available");
   }, 60_000);
 });
