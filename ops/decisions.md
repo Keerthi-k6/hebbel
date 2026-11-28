@@ -75,3 +75,13 @@ Entry format:
 - answer:
 - answered-by:
 - applied:
+
+## D-007 Should digit differences block a fuzzy match?
+- task: P1-05
+- status: open
+- asked: 2026-11-28
+- question: P1-05's fuzzy matcher has no digit guard, so `gpt-5` fuzzy-matches a lone `gpt-4` answer at distance 1. That would credit a wrong version number. ADR-006 does not say. This is a policy choice, not a P1-05 blocker; P1-05 can merge as is and the guard can be added in P1-06.
+- recommendation: block a fuzzy match when the two forms differ in their digits (exact and alias matches are unaffected). Add it in P1-06 (judge chain and policy), which owns match policy.
+- answer:
+- answered-by:
+- applied:
