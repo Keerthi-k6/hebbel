@@ -256,6 +256,16 @@ Entry format:
 - answered-by: the assistant, under the owner's standing instruction to keep building and to check what is holding the session up, 2026-11-29. The owner can reverse this
 - applied:
 
+## D-025 Priority: the dev server goes first, not last
+- task: all (D-021b, D-023)
+- status: answered
+- asked: 2026-11-29
+- question: the session's order puts "the dev server" after P1-12, P1-08, P1-09 and P1-13. The owner is waiting to look at the frontend.
+- recommendation: n/a, the owner asked to see it.
+- answer: Start the dev server now, before the next task step, as D-021b and D-023 say: from the main checkout on `dev`, run `cd app && npm ci`, then start `npm run dev -w @hebbel/web -- --host 0.0.0.0` in the background, check `curl -s -o /dev/null -w "%{http_code}" http://localhost:4321/dev/renderers` prints 200, and write the log line "dev server up on 4321, gallery at /dev/renderers, page at /". It does not conflict with the lockfile order, because `npm ci` changes no files. If `npm ci` or the start fails, write the exact error in the log and a decision entry. Then carry on with the queue.
+- answered-by: the assistant, under the owner's instruction to see the frontend, 2026-11-29. The owner can reverse this
+- applied:
+
 ## D-024 Dependencies for the API worker (P1-08)
 - task: P1-08 (high risk)
 - status: open
