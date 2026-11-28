@@ -56,3 +56,4 @@ One line per task, added by the session that runs the queue (`playbook/orchestra
 - 2026-11-29 P1-29 merged (f83681c222). Gallery and UI preview ready for the owner's review: dev server on 4321 serves / , /dev/renderers and /dev/ui (all 200). D-019 stays open for the owner's sign-off. P1-14 must not start before the owner records a real-browser pass for the canvas renderer.
 - 2026-11-29 D-027 and D-028: started P1-31 (gallery mounts and loops by itself) and P1-32 (title overflow); P1-30 after P1-31 and after P1-08 frees the lockfile. P1-14 not started.
 - 2026-11-29 P1-08 built (f1d1471). task:finish refused (unparsable Checks line); waiting on D-029. Reviews running on the head meanwhile.
+- 2026-11-29 P1-32 reviews pass at 46b6d5f. P1-31 round 1 blocked (watchdog overwrites the error), fixes sent to the builder once. P1-08 in review (security review written, reviewer pending).
