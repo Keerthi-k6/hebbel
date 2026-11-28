@@ -165,3 +165,13 @@ Entry format:
 - answer:
 - answered-by:
 - applied:
+
+## D-016 New renderer dependencies for P1-12 (pixi) and P1-13 (three)
+- task: P1-12, P1-13
+- status: open
+- asked: 2026-11-28
+- question: P1-12 needs `pixi.js` plus an official filter package for glow, and P1-13 will need `three`. None is in `app/package-lock.json`. Adding them means editing `app/package-lock.json` (outside both tasks' allowed files) and needs the security reviewer to approve each new package. The P1-12 builder stopped before writing code. I have not checked whether the container can reach npm at install time (the firewall allows npm, per CLAUDE.md).
+- recommendation: allow `app/package-lock.json` (the new pixi, filter and three entries only) in the queue copies of P1-12 and P1-13, with exact version pins (ADR-011). Run P1-12 first, then P1-13, so the two lockfile edits do not collide. Treat the dependency review as a mandatory item in each security review. Alternative: skip pixi and three for now and let P1-14 ship with the canvas renderer only (ADR-003 keeps the others optional).
+- answer:
+- answered-by:
+- applied:
