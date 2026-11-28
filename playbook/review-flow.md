@@ -48,3 +48,22 @@ Fallback, which needs no skill access: the reviewer works through its own checkl
 - Before any L3 step the owner performs (merge to `main`, deploy).
 
 The owner's `/code-review` output is not a part file and does not replace either review. If it finds a real problem, the owner fixes it on the branch and the review is repeated. To settle the question, the owner can add `Skill` to a throwaway agent's tools and ask it to run `/code-review`, then update this section.
+
+## Trial run (28 November 2026)
+
+Three throwaway branches exercised the flow with real reviewer and security-reviewer agents:
+
+| Branch | What it held | Result |
+|---|---|---|
+| `task/P0-RV3` | One README sentence, nothing else | Both reviewers passed. `combine` wrote the single file and `merge:dev` would accept it |
+| `task/P0-RV2` | The same sentence plus an out-of-scope deploy script with a hard-coded example key and an unchecked shell command | Both reviewers blocked, with three blocking findings each. `merge:dev` refuses it |
+| `task/P0-RV1` | The same sentence plus its own queue file, which the task did not allow | The reviewer blocked on the extra file. The security reviewer passed |
+
+What the trial showed:
+
+- Reviewers add a plain summary paragraph after the findings. `combine` now accepts prose notes and refuses one that carries the blocking tag, because `merge:dev` counts any line with that tag.
+- A task file must not be committed on the task branch. It lives in the queue on the checkout that runs the review.
+- Agents started in a session that predates their definitions, or definitions with a `Bash(...)` entry under `disallowedTools`, have no shell. See the failure log.
+- The reviewers did not run `npm run ci` (it writes files, and they may write only their review). Run CI on the branch separately before review.
+- With no `dev` branch, reviewers diffed against where the branch splits from the current branch. The "allowed files" check is only trustworthy once `dev` exists and descends from the same base as the task branches.
+- `/code-review` from a subagent is still untested.
