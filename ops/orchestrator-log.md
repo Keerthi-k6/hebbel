@@ -33,3 +33,4 @@ One line per task, added by the session that runs the queue (`playbook/orchestra
 - 2026-11-28 P1-22 reviews pass at e6768d4 (security block on Astro telemetry fixed; CI record taken by the orchestrator). D-017 accepted stub. Merging.
 - 2026-11-28 P1-07 built (needs its CI recorded; blocked by the merge-dev test flake, D-020). P1-21 round 2 reviews running at 556486a.
 - 2026-11-28 P1-21 round 2 reviews pass at 556486a (security reviewer wrote its file in the worktree; copied unchanged to the main checkout). Merging.
+- 2026-11-28 P1-07 reviews pass at 1ccee95: waiting for owner merge (high risk). Review: ops/reviews/P1-07.md. Owner command: cd app && npm run merge:dev P1-07 (from dev). No Groq key, live smoke test skipped.
