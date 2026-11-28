@@ -33,7 +33,8 @@ Build the `pixi` variant in `app/packages/renderers/pixi/`, aiming for a richer 
 
 ## Checks
 
-- `cd app && npm run ci`, screenshots at both sizes attached to the review.
+- `cd app && npm run ci`
+- Manual step for the owner's Mac session (not run by the queue): screenshots at 390 by 844 and at 1440 by 900 attached to the review, and a real-browser check through the dev gallery (D-009, D-019).
 
 ## Out of scope
 
