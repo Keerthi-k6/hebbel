@@ -70,20 +70,17 @@ describe("store", () => {
     expect(loadState(storage, opts).notice).toBe("corrupt-reset");
   });
 
-  it("rebuilds a cache that fails the schema or does not decode, without resetting", () => {
+  it("resets when the cache fails the contract schema", () => {
     const s = simulate(3);
-    for (const cache of [
-      { ...s.cache, loss: -1 },
-      { ...s.cache, edgeWeightsQ: "AAAA" },
-      undefined,
-    ]) {
+    const bad = JSON.stringify({ ...s, cache: { ...s.cache, loss: -1 } });
+    const storage = createMemoryStorage({ [PLAYER_STATE_KEY]: bad });
+    expect(loadState(storage, opts).notice).toBe("corrupt-reset");
+  });
+
+  it("rebuilds a cache that passes the schema but does not decode, without resetting", () => {
+    const s = simulate(3);
+    for (const cache of [{ ...s.cache, edgeWeightsQ: "AAAA" }, undefined]) {
       const bad = JSON.stringify({ ...s, cache });
-      if (cache && cache.loss === -1) {
-        // Fails the contract schema, which covers the whole state.
-        const storage = createMemoryStorage({ [PLAYER_STATE_KEY]: bad });
-        expect(loadState(storage, opts).notice).toBe("corrupt-reset");
-        continue;
-      }
       const storage = createMemoryStorage({ [PLAYER_STATE_KEY]: bad });
       const r = loadState(storage, opts);
       expect(r.notice).toBe("cache-rebuilt");
@@ -91,6 +88,20 @@ describe("store", () => {
       expect(r.state.cache).toEqual(s.cache);
       expect(storage.getItem(CORRUPT_KEY)).toBeNull();
     }
+  });
+
+  it("keeps the stored data when the corrupt backup cannot be written", () => {
+    const mem = createMemoryStorage({ [PLAYER_STATE_KEY]: "{nope" });
+    const noBackup = {
+      getItem: (k: string) => mem.getItem(k),
+      setItem: () => {
+        throw new Error("quota");
+      },
+      removeItem: (k: string) => mem.removeItem(k),
+    };
+    const r = loadState(noBackup, opts);
+    expect(r.notice).toBe("corrupt-reset");
+    expect(mem.getItem(PLAYER_STATE_KEY)).toBe("{nope");
   });
 
   it("reports a refused write", () => {

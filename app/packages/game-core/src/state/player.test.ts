@@ -1,4 +1,4 @@
-import { HISTORY_DAYS, PlayerStateV1Schema } from "@hebbel/contracts";
+import { HISTORY_DAYS, PlayerStateV1Schema, TIERS } from "@hebbel/contracts";
 import { describe, expect, it } from "vitest";
 import { rebuild } from "../network";
 import {
@@ -64,12 +64,12 @@ describe("recordAnswer", () => {
   });
 
   it("trains a timeout as a hallucination", () => {
-    const s = playDay(freshState(UUID, START), "2026-01-01", 10);
-    const net = rebuildNetwork(s);
-    const alt = rebuild(
-      s.history.map((d) => ({ dayId: d.dayId, tiers: d.tiers })),
-    );
-    expect(net.loss).toBeCloseTo(alt.loss, 10);
+    let s = beginDay(freshState(UUID, START), "2026-01-01");
+    const before = networkFor(s);
+    s = recordAnswer(s, 1, { timedOut: true });
+    const net = networkFor(s);
+    expect(net.inputs[0]).toBe("hall");
+    expect(net.loss).toBeCloseTo(before.loss * TIERS.hall.lossFactor, 10);
   });
 
   it("refuses a day that is not after the last one", () => {
@@ -134,6 +134,9 @@ describe("network", () => {
   });
 });
 
+// Measured worst edge difference: 0.0019 (one quantisation step is 1/255, about 0.0039).
+const DRIFT_BOUND = 0.01;
+
 describe("history fold", () => {
   const long = () => simulate(HISTORY_DAYS + 3);
 
@@ -179,7 +182,8 @@ describe("history fold", () => {
           Math.abs(w - (folded.edgeWeights[i] as number)),
         );
       });
-      expect(worst).toBeLessThan(0.5);
+      console.info(`HEBBEL-DRIFT worst edge difference: ${worst}`);
+      expect(worst).toBeLessThan(DRIFT_BOUND);
     },
     SLOW,
   );

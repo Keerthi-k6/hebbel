@@ -59,12 +59,14 @@ export function loadState(
   try {
     state = parse(text);
   } catch {
+    const fresh = freshState(opts.newSessionId(), opts.nowMs);
     try {
       storage.setItem(CORRUPT_KEY, text);
     } catch {
-      // The backup is best effort.
+      // No backup, so leave the stored data alone. The player plays on a fresh
+      // state in memory and the next successful save is the caller's call.
+      return { state: fresh, notice: "corrupt-reset" };
     }
-    const fresh = freshState(opts.newSessionId(), opts.nowMs);
     saveState(storage, fresh);
     return { state: fresh, notice: "corrupt-reset" };
   }
