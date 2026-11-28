@@ -12,6 +12,12 @@
   ],
   "scripts": {
     "build": "npm run build --workspaces --if-present",
+    "task:start": "node --no-warnings --experimental-strip-types tools/ops/src/cli.ts start",
+    "task:finish": "node --no-warnings --experimental-strip-types tools/ops/src/cli.ts finish",
+    "metrics": "node --no-warnings --experimental-strip-types tools/ops/src/cli.ts metrics",
+    "worktrees:prune": "node --no-warnings --experimental-strip-types tools/ops/src/cli.ts prune",
+    "worktrees:check": "node --no-warnings --experimental-strip-types tools/ops/src/cli.ts worktrees-check",
+    "typecheck:ops": "tsc -p tools/ops",
     "lint": "biome check .",
     "typecheck": "tsc -b",
     "test": "vitest run",
