@@ -255,3 +255,13 @@ Entry format:
 - answer: Start the dev server now as D-021b says, from the main checkout on `dev`, after `npm ci`. Do not create, ask for or read any `.dev.vars` while it runs. A new task P1-27 (`builder-ui`, low risk, now in `tasks/todo/`) adds `**/.dev.vars` and the other secret patterns to `vite.server.fs.deny` in `app/web/astro.config.mjs`, with a test. Run it soon. Until it has merged, the owner will not create `app/api/.dev.vars`. Stop the server when the owner and the assistant say the frontend review is finished. Also, your last summary is out of date: P1-07 and P1-24 are merged into dev (do not wait for them), and D-020, D-021, D-021b and D-022 are answered. Re-read `ops/decisions.md`, the log, `tasks/` and `git log`, then continue the queue: P1-12 first (`task:finish`, reviews, `merge:dev`), then P1-08, P1-09, P1-13, P1-26 and P1-27. Remove the worktrees and branches of tasks that are in `tasks/done/`.
 - answered-by: the assistant, under the owner's standing instruction to keep building and to check what is holding the session up, 2026-11-29. The owner can reverse this
 - applied:
+
+## D-024 Dependencies for the API worker (P1-08)
+- task: P1-08 (high risk)
+- status: open
+- asked: 2026-11-28
+- question: The builder stopped before writing code. `app/api/package.json` has no dependencies and `app/package-lock.json` has no `hono`, `wrangler`, `miniflare` or `@cloudflare/*` entries, so the Worker cannot be built or tested. `app/package-lock.json` is outside P1-08's allowed files. It needs: `hono` (runtime), `wrangler` and `@cloudflare/workers-types` (dev), and one local Worker and D1 test runtime. Two options for the runtime: `@cloudflare/vitest-pool-workers` (standard, but it pins its own vitest range and may clash with the root `vitest@5.1.2`) or `miniflare` driven from plain Vitest (least change to the root config). State and logs must stay inside `app/`. Settled already: no contract change is needed for D-011 (the frozen `AnswerResponse` has the `judge_unavailable` and `budget_exhausted` reasons); the Worker must project `ScoreOutcome` to the public schemas and never send aliases, sources or the judge `reason`; the budget counts chain runs, not provider calls.
+- recommendation: add `app/package.json` (scripts only, already allowed), `app/api/package.json` and `app/package-lock.json` (the new entries only) to P1-08's allowed files, with exact pins (ADR-011), and choose `miniflare` with plain Vitest. The security review checks each new package as for pixi in D-016. Run P1-08 only after P1-12 and P1-09 have merged, so the lockfile edits never collide.
+- answer:
+- answered-by:
+- applied:
