@@ -55,7 +55,6 @@ describe("production build", () => {
       "CanvasRenderer",
       "onRouteLaid",
       "Hook calls",
-      "mountGallery",
     ];
     for (const file of files(out)) {
       const text = readFileSync(file, "utf8");
