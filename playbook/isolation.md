@@ -2,12 +2,16 @@
 
 Builds, tests, audits and hands-off agent runs happen inside a Docker dev container, so nothing is installed on the Mac and nothing outside `game/` changes. Decision: [ADR-015](../docs/architecture/adr/015-isolation-and-security-audit.md). Threats it covers: T3, T8, T9 in the [threat model](../docs/architecture/04-threat-model.md).
 
+## Node version
+
+Astro 7.4.13 needs Node 22.23.4 or later. The container's Node is 22.23.5, so it meets that. The Mac's Node was 22.17.1, which is too old: run `npm run ci` and `merge:dev` in the container, or update Node on the Mac.
+
 ## What is in `.devcontainer/`
 
 | File | Job |
 |---|---|
 | `devcontainer.json` | Mounts, volumes, ports, capabilities, the Claude Code Feature |
-| `Dockerfile` | Node 22 (Debian bookworm), Git, GitHub CLI, firewall tools, Python for audit tools |
+| `Dockerfile` | Node 22 (Debian bookworm; Astro 7 needs 22.23.4 or later, the container has 22.23.5), Git, GitHub CLI, firewall tools, Python for audit tools |
 | `hebbel-firewall.sh` | Egress firewall, started on every container start |
 | `post-create.sh` | `npm ci`, pinned Semgrep (first create only; Playwright arrives with P1-16). OWASP ZAP and Java are installed in the `Dockerfile` |
 | `install-claude-wrapper.sh` | Puts a `claude` wrapper first on the container's PATH that starts Claude Code with its own sandbox off. The project settings turn it on for the Mac, and on Linux it needs tools and namespace rights that Docker does not grant. A managed settings file did not override it; the `--settings` flag does. In the container the isolation is the container, the firewall, the non-root user, the guard hook and the permission rules |
