@@ -22,3 +22,4 @@ content/staging/
 __pycache__/
 *.pyc
 .env*
+*.tsbuildinfo
