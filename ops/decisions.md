@@ -175,3 +175,13 @@ Entry format:
 - answer:
 - answered-by:
 - applied:
+
+## D-017 P1-22: a stub route remains in the production build
+- task: P1-22
+- status: open
+- asked: 2026-11-28
+- question: P1-22 is built (`npm run ci` passes), but the production build still writes an empty stub page at `dist/dev/renderers/index.html` saying "Not available in this build." All gallery and renderer code is gone from the bundle (a test proves it). Removing the stub route needs `app/web/astro.config.mjs`, which is outside the allowed files. Not met as written: "the page is not in a production build".
+- recommendation: accept the stub for now (no code, no data, deleted before launch) and add "delete the dev gallery route" to the P1-18 exit list. Alternative: allow `app/web/astro.config.mjs` for P1-22 so a dev-only integration injects the route.
+- answer:
+- answered-by:
+- applied:

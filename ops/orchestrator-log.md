@@ -28,3 +28,4 @@ One line per task, added by the session that runs the queue (`playbook/orchestra
 - 2026-11-28 P1-11 reviews pass at f0c911b. Non-blocking for P1-12/P1-13: cancelled batch resolves without remaining hooks (contract silent), conformance kit has no package.json (relative import).
 - 2026-11-28 P1-12 blocked on D-016 (pixi.js and a filter package, lockfile outside allowed files). P1-13 will need the same. P1-22 and P1-23 reviews running.
 - 2026-11-28 P1-23 reviews pass at a5e573a. P1-14 must handle the new corrupt-unsaved notice and needs newerVersionKey exported from game-core state/index.ts.
+- 2026-11-28 P1-22 built (head see branch), reviews running; stub route question in D-017.
