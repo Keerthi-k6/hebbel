@@ -135,3 +135,13 @@ Entry format:
 - answer:
 - answered-by:
 - applied:
+
+## D-013 P1-09 content tools: scripts, failure policy and the 14 days
+- task: P1-09 (high risk, L0 for publishing)
+- status: open
+- asked: 2026-11-28
+- question: The four content tools are built and tested on a fixture provider (head dc98c0b on `task/P1-09`; `npm run ci` passes). Three things need you. (1) No days were generated: Q4 (Groq key) and Q5 in `docs/architecture/05-questions-for-owner.md` are open, so the "14 days pass `content:verify`" Check cannot run in the container, and `task:finish` would fail on it. (2) The Check runs `npm run content:verify` from `app/`, but `app/package.json` is outside the allowed files, so the four `content:*` scripts exist only as `npm run content:verify -w @hebbel/tool-content`. The tool also imports `@hebbel/contracts` and `@hebbel/scoring` without declaring them, and deep-imports the real normaliser, because the scoring index does not export it yet. (3) Verify fails a whole day if any one answer's source is flaky; ADR-007 can be read as "drop invalid answers, reject the prompt only if fewer than 12 remain". Verify also makes about one second-model call per answer (1000 or more for 14 days) with no backoff on 429.
+- recommendation: (1) split the task: merge the tools now (checks: `npm run ci` plus a fixture dry run) and move "generate and verify 14 days" to a follow-up owner-run step once a key exists. (2) add `app/package.json` and `app/package-lock.json` to P1-09's allowed files for the four root script aliases and the two workspace dependencies. (3) switch to the ADR-007 reading (drop invalid answers, reject a prompt under 12), and batch the recheck to one call per prompt with backoff on 429.
+- answer:
+- answered-by:
+- applied:
