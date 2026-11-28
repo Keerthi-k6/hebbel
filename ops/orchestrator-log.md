@@ -51,3 +51,4 @@ One line per task, added by the session that runs the queue (`playbook/orchestra
 - 2026-11-29 D-026: starting P1-28 (gallery startup fix), then P1-29 (/dev/ui preview). P1-13 reviews running.
 - 2026-11-29 P1-13 reviews pass at f4f4479 (8 new packages checked: three@0.187.0 plus @types/three@0.187.0 and its 6 dev-only packages; owner to note @types/three counts under D-016). Merging.
 - 2026-11-29 P1-13 merged (1735bbee24). Dev server restarted after npm ci (200 on / and /dev/renderers). P1-08 resumed (D-024), P1-28 building; P1-29 follows P1-28, P1-09 after P1-08 (lockfile order).
+- 2026-11-29 P1-28 reviews pass at e2e8243. Notes for P1-18 (route deletion): the production stub now loads a tiny React island; build test could also check no dist file is named after the gallery or a renderer. Merging, then P1-29.
