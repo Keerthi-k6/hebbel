@@ -21,6 +21,7 @@ Implement every draft contract as runtime schemas and types in `app/packages/con
 ## Allowed files
 
 - `app/packages/contracts/**`
+- `app/package-lock.json` (only the `zod` entry; owner decision D-001)
 - `docs/architecture/contracts/README.md` (record the freeze)
 
 ## Acceptance criteria
