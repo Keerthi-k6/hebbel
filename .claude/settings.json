@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "env": {
+    "npm_config_cache": "app/.cache/npm",
+    "PLAYWRIGHT_BROWSERS_PATH": "app/.cache/ms-playwright",
+    "WRANGLER_LOG_PATH": "app/.cache/wrangler"
+  },
+  "sandbox": {
+    "enabled": true,
+    "allowUnsandboxedCommands": false,
+    "failIfUnavailable": true,
+    "autoAllowBashIfSandboxed": true,
+    "network": {
+      "allowedDomains": [
+        "registry.npmjs.org",
+        "github.com",
+        "api.github.com",
+        "codeload.github.com",
+        "objects.githubusercontent.com",
+        "api.groq.com",
+        "api.cloudflare.com",
+        "developers.cloudflare.com",
+        "cdn.playwright.dev",
+        "playwright.download.prss.microsoft.com",
+        "code.claude.com",
+        "docs.anthropic.com",
+        "docs.astro.build",
+        "tailwindcss.com",
+        "biomejs.dev",
+        "vitest.dev",
+        "developer.mozilla.org"
+      ]
+    }
+  },
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "Bash(npm ci)",
+      "Bash(npm install)",
+      "Bash(npm run *)",
+      "Bash(npm test *)",
+      "Bash(npm test)",
+      "Bash(npm audit *)",
+      "Bash(npm ls *)",
+      "Bash(npx biome *)",
+      "Bash(npx tsc *)",
+      "Bash(npx vitest *)",
+      "Bash(node --test *)",
+      "Bash(git status *)",
+      "Bash(git status)",
+      "Bash(git diff *)",
+      "Bash(git diff)",
+      "Bash(git log *)",
+      "Bash(git log)",
+      "Bash(git show *)",
+      "Bash(git branch *)",
+      "Bash(git branch)",
+      "Bash(git worktree *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push origin *)",
+      "Bash(ls *)",
+      "Bash(pwd)",
+      "Read(./**)",
+      "Edit(./**)",
+      "Write(./**)"
+    ],
+    "deny": [
+      "Read(**/.dev.vars)",
+      "Read(**/.dev.vars.*)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Edit(**/.dev.vars)",
+      "Edit(**/.dev.vars.*)",
+      "Edit(**/.env)",
+      "Edit(**/.env.*)",
+      "Edit(**/*.pem)",
+      "Edit(**/*.key)",
+      "Write(**/.dev.vars)",
+      "Write(**/.dev.vars.*)",
+      "Write(**/.env)",
+      "Write(**/.env.*)",
+      "Write(**/*.pem)",
+      "Write(**/*.key)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.gnupg/**)",
+      "Read(~/.config/**)",
+      "Read(~/.claude/**)",
+      "Read(~/.npmrc)",
+      "Read(~/.netrc)",
+      "Read(~/.zshrc)",
+      "Read(~/.zsh_history)",
+      "Read(~/.bash_history)",
+      "Read(~/Library/**)",
+      "Edit(//etc/**)",
+      "Write(//etc/**)",
+      "Edit(//tmp/**)",
+      "Write(//tmp/**)",
+      "Edit(//private/**)",
+      "Write(//private/**)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git push * --force*)",
+      "Bash(git push * main)",
+      "Bash(git push * main:*)",
+      "Bash(git push * *:main)",
+      "Bash(sudo *)",
+      "Edit(~/.ssh/**)",
+      "Edit(~/.aws/**)",
+      "Edit(~/.gnupg/**)",
+      "Edit(~/.config/**)",
+      "Edit(~/.claude/**)",
+      "Edit(~/.zshrc)",
+      "Edit(~/.zprofile)",
+      "Edit(~/.bashrc)",
+      "Edit(~/.gitconfig)",
+      "Edit(~/.npmrc)",
+      "Edit(~/Library/**)",
+      "Write(~/.ssh/**)",
+      "Write(~/.aws/**)",
+      "Write(~/.gnupg/**)",
+      "Write(~/.config/**)",
+      "Write(~/.claude/**)",
+      "Write(~/.zshrc)",
+      "Write(~/.zprofile)",
+      "Write(~/.bashrc)",
+      "Write(~/.gitconfig)",
+      "Write(~/.npmrc)",
+      "Write(~/Library/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.mjs\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/format.mjs\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop.mjs\"",
+            "timeout": 900
+          }
+        ]
+      }
+    ]
+  }
+}
