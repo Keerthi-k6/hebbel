@@ -19,3 +19,4 @@ One line per task, added by the session that runs the queue (`playbook/orchestra
 - 2026-11-28 P1-03 built (51d68b5), reviews running. Open: D-010 (stored size 61 KB vs 20 KB estimate). P1-06 and P1-09 building.
 - 2026-11-28 P1-10 accepted intervention (D-006): web package.json and lockfile added to the queue copy's allowed files for the exact-pinned motion dependency. P1-06 built; D-007 digit guard applied there.
 - 2026-11-28 P1-03 reviews pass at 51d68b5; merge pending a clean tree (other reviews in flight). Open: D-011 (sound default, unfair zero on judge outage, newer-version backup).
+- 2026-11-28 P1-06 reviews pass at 9306b70: waiting for owner merge (high risk). Review: ops/reviews/P1-06.md. Owner command: cd app && npm run merge:dev P1-06 (from dev). See D-012.

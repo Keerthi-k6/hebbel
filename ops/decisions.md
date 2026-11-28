@@ -125,3 +125,13 @@ Entry format:
 - answer:
 - answered-by:
 - applied:
+
+## D-012 Judge-claimed matches and the cache (P1-06 review, threat T1)
+- task: P1-06 (high risk; you merge it)
+- status: open
+- asked: 2026-11-28
+- question: Both P1-06 reviews pass, but raise the same T1 point. (1) If an injected answer gets the judge to name a listed display exactly, the player gets that answer's curated tier, Frontier included, and the unlisted cap is skipped (`policy.ts:42`). ADR-006 allows this as written. (2) Every scored judge result is cached (`score-answer.ts:152`), so one string that fools the judge gives the same score to every player with no judge call, and a confident wrong `hall` becomes a lasting unfair zero. (3) Cache hits are not re-checked against the current answer list (`score-answer.ts:77`). Budget is also spent before the request is validated (low, `score-answer.ts:116`).
+- recommendation: merge P1-06 as it is, then fix in a follow-up before P1-08 wires the cache: re-check cache hits (matched id still in the prompt, cap unlisted tiers), cache judge-claimed matches above `unlistedMaxTier` only after the weekly review confirms them, and validate before `tryConsume`. Keep the minimum-confidence bar for judge-claimed matches at the current threshold and let the golden injection gate in P1-15 test it.
+- answer:
+- answered-by:
+- applied:
