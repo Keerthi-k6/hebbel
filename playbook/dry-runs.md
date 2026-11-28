@@ -136,5 +136,6 @@ Gaps found while running are in `failure-log.md`.
 
 Phase 0 is signed off when the owner has read this file and agrees. Rows 1 to 8 are proven; row 9 is the owner’s.
 
-- Owner:
-- Date:
+- Owner: keerthi-k6
+- Date: 28 November 2026
+- Recorded by the assistant, on the owner's instruction ("close Phase 0"). Rows 1 to 8 are proven as described above. The open items are follow-ups, not blockers: `merge:dev` does not move finished tasks to `tasks/done/`, the audit entry does not record the agent, the container cannot push, and the `settings.json` and guard hook fixes in `ops/settings-proposal.md` are for the owner. The owner's merge of `dev` into `main` is a separate step and is not done here.

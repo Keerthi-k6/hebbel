@@ -98,6 +98,10 @@ Definition of done: [`docs/architecture/02-test-plan.md`](docs/architecture/02-t
 - Findings are `- [blocking|non-blocking] <file>:<line> <reason>`; the last line is `verdict: pass` or `verdict: block`; `commit` is the branch head you reviewed.
 - The owner runs `node tools/ops/review.mjs prepare|combine|check <id>` from `app/`. Steps and the `/code-review` fallback: [`playbook/review-flow.md`](playbook/review-flow.md).
 
+## Running the queue
+
+To work through `tasks/todo/` end to end (start, build, check, review, merge, close), follow [`playbook/orchestrator.md`](playbook/orchestrator.md). It lists the stop conditions and the owner gates: high risk and L0 tasks, and `main`, are never merged by a session.
+
 ## Contracts
 
 - Drafts: [`docs/architecture/contracts/`](docs/architecture/contracts/) (`content`, `scoring`, `judge`, `api`, `golden`, `player-state`, `renderer`, `config`). Conventions: [`docs/architecture/contracts/README.md`](docs/architecture/contracts/README.md).
