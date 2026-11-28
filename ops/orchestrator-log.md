@@ -53,3 +53,4 @@ One line per task, added by the session that runs the queue (`playbook/orchestra
 - 2026-11-29 P1-13 merged (1735bbee24). Dev server restarted after npm ci (200 on / and /dev/renderers). P1-08 resumed (D-024), P1-28 building; P1-29 follows P1-28, P1-09 after P1-08 (lockfile order).
 - 2026-11-29 P1-28 reviews pass at e2e8243. Notes for P1-18 (route deletion): the production stub now loads a tiny React island; build test could also check no dist file is named after the gallery or a renderer. Merging, then P1-29.
 - 2026-11-29 P1-29 reviews pass at a9f3f9c. Merging.
+- 2026-11-29 P1-29 merged (f83681c222). Gallery and UI preview ready for the owner's review: dev server on 4321 serves / , /dev/renderers and /dev/ui (all 200). D-019 stays open for the owner's sign-off. P1-14 must not start before the owner records a real-browser pass for the canvas renderer.
