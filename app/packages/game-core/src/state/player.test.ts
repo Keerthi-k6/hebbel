@@ -248,3 +248,14 @@ describe("streak and grace", () => {
     expect(beginDay(s, "2026-01-01")).toBe(s);
   });
 });
+
+describe("settings", () => {
+  it("defaults sound to off for a new player", () => {
+    expect(freshState(UUID, START).settings.sound).toBe(false);
+  });
+
+  it("rejects a non-boolean sound setting", () => {
+    const bad = { ...freshState(UUID, START), settings: { sound: "yes" } };
+    expect(PlayerStateV1Schema.safeParse(bad).success).toBe(false);
+  });
+});
