@@ -44,7 +44,8 @@ Build the Cloudflare Worker in `app/api/` with every v1 endpoint, running locall
 
 ## Checks
 
-- `cd app && npm run ci`, `npm run dev` starts the API locally.
+- `cd app && npm run ci`
+- Manual: `npm run dev` starts the API locally (checked by the builder on port 8787) (D-029).
 
 ## Out of scope
 
