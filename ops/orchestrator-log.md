@@ -22,3 +22,4 @@ One line per task, added by the session that runs the queue (`playbook/orchestra
 - 2026-11-28 P1-06 reviews pass at 9306b70: waiting for owner merge (high risk). Review: ops/reviews/P1-06.md. Owner command: cd app && npm run merge:dev P1-06 (from dev). See D-012.
 - 2026-11-28 P1-21 (D-008 chore, was named P1-00b, the tool needs a numeric id) created from D-008 (depends on P1-03, P1-05). P1-03 merged (7c53ab63f0).
 - 2026-11-28 P1-09 built (dc98c0b), not finished: waiting on D-013 (no key for 14 days, root scripts outside allowed files, failure policy). P1-21 built, adjusting to avoid a conflict with P1-06.
+- 2026-11-28 P1-10 reviews pass at a6264b0 (2 rounds). Open: D-014 (audit findings). Note: a merge-dev test flaked once in a builder run (tools/ci merge-dev.test.ts, no-ff); passed on rerun.

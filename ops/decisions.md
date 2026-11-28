@@ -145,3 +145,13 @@ Entry format:
 - answer:
 - answered-by:
 - applied:
+
+## D-014 Astro, sharp and esbuild audit findings
+- task: none (raised by the P1-01, P1-10 security reviews)
+- status: open
+- asked: 2026-11-28
+- question: `npm audit --omit=dev` reports astro (critical, several XSS and RCE advisories, fixed in 7.4.13 or later), sharp (high) and esbuild (low). They are on `dev` already and no task added them. The audit only warns in Phase 1 and becomes a gate in Phase 2 (ADR-011). Threat T9 asks for a written acceptance or a fix. The security reviewers flag it every time.
+- recommendation: add a dependency task (for example P1-22: upgrade astro to 7.4.13 or later, bump sharp and esbuild, keep exact pins, run CI and the web tests) before P1-14, and record a written acceptance for the interval. This needs the owner's go-ahead because it changes `app/web/package.json` and the lockfile and may change the Astro build.
+- answer:
+- answered-by:
+- applied:
