@@ -1,12 +1,16 @@
+import { motion } from "motion/react";
+import { enterProps, useMotionOff } from "./motion-props";
+
 export interface AnswerTagProps {
   /** Plain text. Rendered as text only, never HTML. */
   answer: string;
 }
 
 export function AnswerTag({ answer }: AnswerTagProps) {
+  const off = useMotionOff();
   return (
-    <span className="hb-tag hb-enter" title={answer}>
+    <motion.span className="hb-tag" title={answer} {...enterProps(off)}>
       {answer}
-    </span>
+    </motion.span>
   );
 }

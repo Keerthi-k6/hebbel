@@ -1,3 +1,5 @@
+import { motion } from "motion/react";
+import { enterProps, useMotionOff } from "./motion-props";
 import { BATCH_COUNT } from "./share-text";
 
 export interface PromptCardProps {
@@ -7,11 +9,13 @@ export interface PromptCardProps {
 }
 
 export function PromptCard({ position, text }: PromptCardProps) {
+  const off = useMotionOff();
   return (
-    <section
-      className="hb-prompt hb-enter"
+    <motion.section
+      className="hb-prompt"
       aria-labelledby="hb-prompt-text"
       key={position}
+      {...enterProps(off)}
     >
       <div className="hb-kicker">
         Batch {position} of {BATCH_COUNT}
@@ -20,6 +24,6 @@ export function PromptCard({ position, text }: PromptCardProps) {
         {text}
       </h2>
       <p className="hb-hint">▼ rarer answers teach the network more ▼</p>
-    </section>
+    </motion.section>
   );
 }

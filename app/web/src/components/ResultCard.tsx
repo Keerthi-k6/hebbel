@@ -1,7 +1,9 @@
 import type { RarityReveal, TierId } from "@hebbel/contracts";
 import { TIERS } from "@hebbel/contracts";
+import { motion } from "motion/react";
 import type { CSSProperties } from "react";
 import { Mascot, type MascotMood, type MascotStage } from "./Mascot";
+import { enterProps, useMotionOff } from "./motion-props";
 import {
   lossText,
   SIGNAL_LOST_LINE,
@@ -70,6 +72,7 @@ export function ResultCard({
   onContinue,
   inGallery = false,
 }: ResultCardProps) {
+  const off = useMotionOff();
   const lost = result.kind === "lost";
   const tierId: TierId = result.kind === "scored" ? result.tier : "hall";
   const tier = TIERS[tierId];
@@ -89,11 +92,12 @@ export function ResultCard({
   const points = lost ? 0 : tier.points;
   const sub = lost ? "no input" : weightText(tierId);
   return (
-    <article
+    <motion.article
       className={`hb-reveal${inGallery ? " hb-static" : ""}`}
       data-tier={lost ? "lost" : tierId}
       style={color ? ({ "--rc": color } as CSSProperties) : undefined}
       aria-label={`${title} result`}
+      {...(inGallery ? {} : enterProps(off))}
     >
       <Mascot stage={mascotStage} mood={lost ? "sad" : MOODS[tierId]} />
       <h3 className="hb-rtier">
@@ -122,7 +126,7 @@ export function ResultCard({
           Continue
         </button>
       ) : null}
-    </article>
+    </motion.article>
   );
 }
 

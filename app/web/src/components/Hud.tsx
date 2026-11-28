@@ -1,4 +1,6 @@
 import { TIERS, type TierId } from "@hebbel/contracts";
+import { motion } from "motion/react";
+import { bumpProps, useMotionOff } from "./motion-props";
 import { BATCH_COUNT, EMPTY_GLYPH } from "./share-text";
 import { isTierId } from "./tiers";
 
@@ -18,6 +20,7 @@ export interface HudProps {
 const num = (n: number) => (Number.isFinite(n) ? n : 0);
 
 export function Hud({ modelB, todayB, strip, epoch, batch, loss }: HudProps) {
+  const off = useMotionOff();
   const size = Math.max(0, Math.round(num(modelB)));
   const today = Math.max(0, Math.round(num(todayB)));
   const done = Math.min(BATCH_COUNT, Math.max(0, Math.round(num(batch))));
@@ -26,10 +29,10 @@ export function Hud({ modelB, todayB, strip, epoch, batch, loss }: HudProps) {
     <header className="hb-hud">
       <div className="hb-hbox">
         <span className="hb-l hb-caps">Model</span>
-        {/* key restarts the bump animation when the value changes; reduced motion switches it off in CSS. */}
-        <span className="hb-v hb-bump" key={`m${size}`}>
+        {/* key restarts the bump animation when the value changes; motion props are empty when motion is off. */}
+        <motion.span className="hb-v" key={`m${size}`} {...bumpProps(off)}>
           {size}B
-        </span>
+        </motion.span>
         <span className="hb-s">+{today}B today</span>
       </div>
       <div className="hb-prog">
@@ -68,9 +71,9 @@ export function Hud({ modelB, todayB, strip, epoch, batch, loss }: HudProps) {
       </div>
       <div className="hb-hbox hb-right">
         <span className="hb-l hb-caps">Loss</span>
-        <span className="hb-v hb-bump" key={`l${lossText}`}>
+        <motion.span className="hb-v" key={`l${lossText}`} {...bumpProps(off)}>
           {lossText}
-        </span>
+        </motion.span>
         <span className="hb-s">
           epoch {Math.max(1, Math.round(num(epoch)))}
         </span>
