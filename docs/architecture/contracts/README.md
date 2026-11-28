@@ -2,6 +2,8 @@
 
 These TypeScript files are the draft interface contracts. Task P1-01 implements them as runtime schemas (zod) in `app/packages/contracts/`, exports JSON Schema where useful, and freezes them. After the freeze, a change needs a proposal in `ops/reviews/contract-change-<n>.md` and the planner's approval, because several workstreams build against them in parallel.
 
+**Frozen on 2026-11-28** (P1-01, planner approval in `ops/reviews/P1-01.planner.md`). Runtime schemas: `app/packages/contracts/`.
+
 | File | Contract | Used by |
 |---|---|---|
 | `content.ts` | Tiers, day content, public day, answer bank | content tools, scoring, API, eval |
