@@ -55,6 +55,12 @@ Run from `app/` unless noted.
 
 Install with `npm ci`. Caches stay inside the repository ([ADR-011](docs/architecture/adr/011-tooling-and-tests.md)). Do not edit `app/.npmrc`.
 
+## Where to run things
+
+- Planning and reviews: on the Mac, with the Bash sandbox on.
+- Builds, tests, audits and hands-off sessions: inside the dev container (`.devcontainer/`, set-up and rules in [`playbook/isolation.md`](playbook/isolation.md)). Its firewall allows only npm, GitHub, Groq, Cloudflare and docs sites; a refused host is logged as `HEBBEL-FW-DROP`.
+- Do not install tools on the Mac. Web app on port 4321, API on 8787.
+
 ## Coding conventions
 
 - TypeScript strict. No `any` without a comment saying why. Prefer `unknown` and narrow it.

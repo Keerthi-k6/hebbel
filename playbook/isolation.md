@@ -1,0 +1,97 @@
+# Isolation: the dev container
+
+Builds, tests, audits and hands-off agent runs happen inside a Docker dev container, so nothing is installed on the Mac and nothing outside `game/` changes. Decision: [ADR-015](../docs/architecture/adr/015-isolation-and-security-audit.md). Threats it covers: T3, T8, T9 in the [threat model](../docs/architecture/04-threat-model.md).
+
+## What is in `.devcontainer/`
+
+| File | Job |
+|---|---|
+| `devcontainer.json` | Mounts, volumes, ports, capabilities, the Claude Code Feature |
+| `Dockerfile` | Node 22 (Debian bookworm), Git, GitHub CLI, firewall tools, Python for audit tools |
+| `init-firewall.sh` | Egress firewall, started on every container start |
+| `post-create.sh` | `npm ci`, Playwright Chromium, Semgrep (first create only) |
+| `isolation-snapshot.sh` | Run on the Mac to prove nothing leaked (see below) |
+
+## Start it
+
+You need Docker Desktop and either VS Code with the Dev Containers extension or the CLI (`npm i -g @devcontainers/cli` would install on the Mac, so use `npx @devcontainers/cli` instead).
+
+```
+npx @devcontainers/cli up --workspace-folder .
+npx @devcontainers/cli exec --workspace-folder . bash
+```
+
+Run from the repository root (`game/hebbel/`). The first create takes a few minutes.
+
+## What lives where
+
+- Repository: bind-mounted at `/workspace`. This is the only host folder the container sees.
+- Named volumes (managed by Docker, not visible in Finder): `hebbel-npm-cache`, `hebbel-playwright`, `hebbel-wrangler`, `hebbel-audit-tools`, `hebbel-node-modules`, `hebbel-claude-config`, `hebbel-shell-history`.
+- `node_modules` is a volume, so Linux binaries never mix with the Mac's.
+- Not mounted: your home folder, `~/.ssh`, `~/.aws`, `~/.config`, the Docker socket. Git authentication inside the container is `gh auth login` with a fine-grained token limited to this repository (never paste a token into a file).
+
+Reset everything: `docker volume rm hebbel-npm-cache hebbel-playwright hebbel-wrangler hebbel-audit-tools hebbel-node-modules hebbel-claude-config hebbel-shell-history`.
+
+## Egress firewall
+
+Default deny for outgoing traffic. Allowed:
+
+- npm registry (`registry.npmjs.org`)
+- GitHub (the ranges GitHub publishes at `api.github.com/meta`)
+- Groq API (`api.groq.com`)
+- Cloudflare: `api.cloudflare.com`, `dash.cloudflare.com`, `developers.cloudflare.com`, `workers.cloudflare.com`
+- Documentation: `docs.astro.build`, `react.dev`, `developer.mozilla.org`, `playwright.dev`
+- Tool plumbing: `cdn.playwright.dev`, `playwright.download.prss.microsoft.com`, `pypi.org`, `files.pythonhosted.org`, and Anthropic's API and telemetry hosts, because Claude Code stops working without them
+
+Everything else is rejected at once (the connection fails fast) and logged with the prefix `HEBBEL-FW-DROP`:
+
+```
+sudo dmesg | grep HEBBEL-FW-DROP
+```
+
+To allow a new host, add it to `ALLOWED_DOMAINS` in `init-firewall.sh`, then rebuild or run `sudo /usr/local/bin/init-firewall.sh`. Limits to know: addresses are resolved once at start, so a host that moves IPs needs a restart; a CDN-hosted allowed domain can share addresses with other sites. The script ends with a self-test (`example.com` must fail, the npm registry must work) and fails the container start if either is wrong.
+
+## Ports
+
+| Port | Service | On the Mac |
+|---|---|---|
+| 4321 | Web app (Astro) | `http://localhost:4321` |
+| 8787 | API (Wrangler) | `http://localhost:8787` |
+
+Both are published on `127.0.0.1` only, so other machines on the network cannot reach them. Servers inside the container must listen on all interfaces, not just localhost: `npm run dev -- --host 0.0.0.0` for Astro and `--ip 0.0.0.0` for Wrangler (if `npm run dev` does not pass these through yet, fix that in the task that owns the dev script). The Chrome DevTools tools on the Mac then work against those URLs. If Vite reloads are slow on the bind mount, that is the macOS file-sharing cost noted in ADR-015.
+
+## A hands-off session without `--dangerously-skip-permissions`
+
+Inside the container, with the project settings and hooks active:
+
+```
+claude --permission-mode acceptEdits
+```
+
+This approves file edits in the repository and runs commands on the project allowlist (`.claude/settings.json`). Anything off the list still asks. For a fully unattended run, use headless mode with an explicit tool list:
+
+```
+claude -p "Do task P0-xx" --permission-mode acceptEdits --allowedTools "Bash(npm run *)" "Bash(git status)" "Bash(git diff *)"
+```
+
+Do not use `--dangerously-skip-permissions`, not even in the container. The firewall limits where data can go; the allowlist and the guard hook limit what the agent can do. You need both.
+
+## Credential warning
+
+From the Claude Code dev container docs: even with the firewall, a container run with `--dangerously-skip-permissions` is not protected against a malicious project, because the project can read the Claude credentials stored in the container and send them out through any allowed host. The same applies to a GitHub token. So:
+
+- Use the container only with repositories you trust. This one is private and agent-written, so review what lands in it.
+- Keep credentials in the container minimal: a Claude login you can revoke, and a GitHub token scoped to this repository only.
+- Never put Groq or Cloudflare keys in the container environment. They go in Worker secrets or a gitignored `.dev.vars`, and the guard hook blocks agents from reading those.
+- Revoke the container's logins (`claude /logout`, `gh auth logout`, remove the `hebbel-claude-config` volume) if you suspect a bad dependency or file.
+
+## Proof of isolation
+
+Method: on the Mac, before the container run, `.devcontainer/isolation-snapshot.sh before`. Do a full run: build the container, `npm ci`, `npm run ci`, `npm run dev` (open both ports), Playwright, Semgrep. Then `.devcontainer/isolation-snapshot.sh after`. It lists files under your home folder outside `game/` that are newer than the marker, and highlights any that mention the project or its tools.
+
+| Listing | Date | Files changed outside `game/` | Project-related |
+|---|---|---|---|
+| Before | not yet run | - | - |
+| After | not yet run | - | - |
+
+Status: not yet run. The container could not be built in the sandbox where this task was written (Docker daemon unavailable). The owner or a Docker-enabled session runs the steps above and fills in the table. Docker Desktop's own files (its VM disk and settings) change when it runs, and they are expected to appear in the listing; they are Docker's, not the project's.

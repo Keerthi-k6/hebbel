@@ -1,0 +1,42 @@
+{
+  "name": "Hebbel",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "args": { "TZ": "${localEnv:TZ:UTC}" }
+  },
+  "features": {
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
+  },
+  "runArgs": ["--cap-add=NET_ADMIN", "--cap-add=NET_RAW"],
+  "remoteUser": "node",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=delegated",
+  "workspaceFolder": "/workspace",
+  "mounts": [
+    "source=hebbel-npm-cache,target=/home/node/.cache/npm,type=volume",
+    "source=hebbel-playwright,target=/home/node/.cache/ms-playwright,type=volume",
+    "source=hebbel-wrangler,target=/home/node/.cache/wrangler,type=volume",
+    "source=hebbel-audit-tools,target=/home/node/.audit-tools,type=volume",
+    "source=hebbel-node-modules,target=/workspace/app/node_modules,type=volume",
+    "source=hebbel-claude-config,target=/home/node/.claude,type=volume",
+    "source=hebbel-shell-history,target=/commandhistory,type=volume"
+  ],
+  "containerEnv": {
+    "NODE_OPTIONS": "--max-old-space-size=4096",
+    "HISTFILE": "/commandhistory/.bash_history"
+  },
+  "appPort": ["127.0.0.1:4321:4321", "127.0.0.1:8787:8787"],
+  "forwardPorts": [4321, 8787],
+  "portsAttributes": {
+    "4321": { "label": "Web app (Astro)", "onAutoForward": "notify" },
+    "8787": { "label": "API (Wrangler)", "onAutoForward": "notify" }
+  },
+  "postStartCommand": "sudo /usr/local/bin/init-firewall.sh",
+  "postCreateCommand": "sudo chown -R node:node /workspace/app/node_modules /home/node/.cache /home/node/.audit-tools /home/node/.claude && bash /workspace/.devcontainer/post-create.sh",
+  "waitFor": "postStartCommand",
+  "customizations": {
+    "vscode": {
+      "extensions": ["biomejs.biome", "astro-build.astro-vscode"],
+      "settings": { "editor.defaultFormatter": "biomejs.biome" }
+    }
+  }
+}
