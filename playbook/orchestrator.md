@@ -43,7 +43,7 @@ Repeat until a stop condition.
 | ui | `builder-ui` |
 | renderer | `builder-renderer` |
 | eval | `builder-eval` |
-| phase-0 | the task names its agent; these are owner-run audits |
+| phase-0 | `builder-core` for tooling tasks such as P1-00, which changes the merge tool. The owner-run audits (P1-18, P1-20) are L0 and are not built by a session |
 
 Use the agent whose model matches the task's `model`. Respect the task's `turn_budget`.
 
