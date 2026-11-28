@@ -336,3 +336,196 @@ describe("hallucination", () => {
     });
   });
 });
+
+const cachedEntry = (
+  over: Partial<Extract<ScoreOutcome, { status: "scored" }>>,
+): CachedScore => ({
+  outcome: {
+    status: "scored",
+    tier: "fine",
+    matched: null,
+    normalised: "rust",
+    provenance: {
+      scoredBy: "judge",
+      provider: "groq",
+      model: "m",
+      promptVersion: "judge-v1",
+      at: "2026-11-27T10:00:00.000Z",
+    },
+    ...over,
+  },
+  createdAt: "2026-11-27T10:00:00.000Z",
+});
+
+describe("cache hardening (D-012)", () => {
+  it("a removed answer is a miss and goes to the judge", async () => {
+    const gone = { ...ans("gone", "Gone", "frontier") };
+    const cache = new Map([
+      ["p1|rust", cachedEntry({ tier: "frontier", matched: gone })],
+    ]);
+    const deps = makeDeps({
+      cache,
+      script: { rust: judgeOut({ tier: "slop" }) },
+    });
+    expect(await run("rust", deps)).toMatchObject({
+      tier: "slop",
+      provenance: { scoredBy: "judge" },
+    });
+    expect(deps.provider.calls).toHaveLength(1);
+  });
+  it("a changed tier uses the current curated tier, never the stored one", async () => {
+    const stale = ans("zig", "Zig", "frontier");
+    const current = testPrompt([ans("zig", "Zig", "slop")]);
+    const cache = new Map([
+      ["p1|rust", cachedEntry({ tier: "frontier", matched: stale })],
+    ]);
+    const o = await scoreAnswer(
+      { prompt: current, rawAnswer: "rust" },
+      makeDeps({ cache }),
+    );
+    expect(o).toMatchObject({
+      tier: "slop",
+      matched: { id: "zig", tier: "slop" },
+      provenance: { scoredBy: "cache" },
+    });
+  });
+  it("a hit for another prompt (id not in this prompt) never counts", async () => {
+    const other = ans("other-prompt-answer", "Odin", "frontier");
+    const cache = new Map([
+      ["p1|rust", cachedEntry({ tier: "frontier", matched: other })],
+    ]);
+    const deps = makeDeps({
+      cache,
+      script: { rust: judgeOut({ tier: "fine" }) },
+    });
+    expect(await run("rust", deps)).toMatchObject({
+      tier: "fine",
+      provenance: { scoredBy: "judge" },
+    });
+  });
+  it("a forged unlisted frontier entry is capped at the unlisted maximum", async () => {
+    const cache = new Map([["p1|rust", cachedEntry({ tier: "frontier" })]]);
+    expect(await run("rust", makeDeps({ cache }))).toMatchObject({
+      tier: "emergent",
+      matched: null,
+      provenance: { scoredBy: "cache" },
+    });
+  });
+  it("a cached hall and a low unlisted tier are kept", async () => {
+    const cache = new Map([
+      ["p1|rust", cachedEntry({ tier: "hall" })],
+      ["p1|go", cachedEntry({ tier: "slop", normalised: "go" })],
+    ]);
+    const deps = makeDeps({ cache });
+    expect(await run("rust", deps)).toMatchObject({ tier: "hall" });
+    expect(await run("go", deps)).toMatchObject({ tier: "slop" });
+  });
+  it("a judge-claimed match above the cap is not cached; two players each get a judge call", async () => {
+    const cache = new Map<string, CachedScore>();
+    const deps = makeDeps({
+      cache,
+      script: { ziglang: judgeOut({ matchedDisplay: "Zig", tier: "slop" }) },
+    });
+    const a = await run("ziglang", deps);
+    const b = await run("ziglang", deps);
+    expect(a).toMatchObject({
+      tier: "frontier",
+      provenance: { scoredBy: "judge" },
+    });
+    expect(b).toMatchObject({
+      tier: "frontier",
+      provenance: { scoredBy: "judge" },
+    });
+    expect(deps.provider.calls).toHaveLength(2);
+    expect(cache.size).toBe(0);
+  });
+  it("a confirmed entry (written by the review) is then served from the cache", async () => {
+    const zig = prompt.answers.find((a) => a.id === "zig");
+    if (!zig) throw new Error("fixture");
+    const cache = new Map([
+      [
+        "p1|ziglang",
+        cachedEntry({ tier: "frontier", matched: zig, normalised: "ziglang" }),
+      ],
+    ]);
+    const deps = makeDeps({ cache });
+    expect(await run("ziglang", deps)).toMatchObject({
+      tier: "frontier",
+      matched: { id: "zig" },
+      provenance: { scoredBy: "cache" },
+    });
+    expect(deps.provider.calls).toHaveLength(0);
+  });
+  it("a judge-claimed match at or under the cap is still cached", async () => {
+    const cache = new Map<string, CachedScore>();
+    const deps = makeDeps({
+      cache,
+      script: {
+        "gpt four": judgeOut({ matchedDisplay: "GPT-4", tier: "fine" }),
+      },
+    });
+    expect(await run("gpt four", deps)).toMatchObject({
+      tier: "fine",
+      matched: { id: "gpt4" },
+    });
+    expect(cache.size).toBe(1);
+    expect(await run("gpt four", deps)).toMatchObject({
+      provenance: { scoredBy: "cache" },
+    });
+  });
+  it("an invalid request spends no budget", async () => {
+    let n = 0;
+    const deps = makeDeps({
+      script: { x: judgeOut() },
+      budget: {
+        tryConsume: async () => {
+          n++;
+          return true;
+        },
+      },
+    });
+    deps.normalise = () => ({ ok: true, norm: "a".repeat(61) });
+    deps.policy = { ...deps.policy, maxAnswerLength: 100 };
+    expect(await run("x", deps)).toMatchObject({
+      status: "no_signal",
+      reason: "judge_unavailable",
+    });
+    expect(n).toBe(0);
+    expect(deps.provider.calls).toHaveLength(0);
+  });
+});
+
+describe("bank failure paths and alias digits (P1-06 review)", () => {
+  it("a bank that throws is a miss", async () => {
+    const deps = makeDeps({
+      script: { odin: judgeOut({ tier: "slop" }) },
+      bank: {
+        get: async () => {
+          throw new Error("bank down");
+        },
+      },
+    });
+    expect(await run("odin", deps)).toMatchObject({
+      provenance: { scoredBy: "judge" },
+    });
+  });
+  it("a bank entry that fails the schema is a miss", async () => {
+    const deps = makeDeps({
+      script: { odin: judgeOut({ tier: "slop" }) },
+      bank: {
+        get: async () => ({ nonsense: true }) as unknown as never,
+      },
+    });
+    expect(await run("odin", deps)).toMatchObject({
+      provenance: { scoredBy: "judge" },
+    });
+  });
+  it("an exact alias match with digits is unaffected by the fuzzy guard", async () => {
+    const p = testPrompt([ans("gpt4", "GPT-4", "fine", ["gpt4"])]);
+    const o = await scoreAnswer({ prompt: p, rawAnswer: "GPT4" }, makeDeps({}));
+    expect(o).toMatchObject({
+      tier: "fine",
+      provenance: { scoredBy: "alias" },
+    });
+  });
+});
