@@ -22,6 +22,7 @@ Build the interface in `app/web/` as React components (the play page's Astro isl
 ## Allowed files
 
 - `app/web/src/components/**`, `app/web/src/styles/**`, their tests
+- `app/web/package.json`, `app/package-lock.json` (the `motion` dependency only, exact version; owner decision D-006)
 
 ## Acceptance criteria
 

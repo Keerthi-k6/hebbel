@@ -17,3 +17,4 @@ One line per task, added by the session that runs the queue (`playbook/orchestra
 - 2026-11-28 P1-04 merged (38575cead8). 17 commits waiting to push.
 - 2026-11-28 P1-11 built (f0c911b), task:finish refused its Checks line; waiting on D-009 (screenshots impossible in the container). P1-03 still building.
 - 2026-11-28 P1-03 built (51d68b5), reviews running. Open: D-010 (stored size 61 KB vs 20 KB estimate). P1-06 and P1-09 building.
+- 2026-11-28 P1-10 accepted intervention (D-006): web package.json and lockfile added to the queue copy's allowed files for the exact-pinned motion dependency. P1-06 built; D-007 digit guard applied there.
