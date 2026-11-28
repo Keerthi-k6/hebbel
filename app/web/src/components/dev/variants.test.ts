@@ -3,14 +3,24 @@ import { fakeNetwork, fakePlan, LAYERS } from "./fixtures";
 import { HOOK_ORDER, isBuilt, orderProblem, VARIANTS } from "./variants";
 
 describe("gallery variants", () => {
-  it("lists canvas, pixi and three, and marks unbuilt ones", () => {
+  it("lists canvas, pixi and three, all built", () => {
     expect(VARIANTS.map((v) => v.id)).toEqual(["canvas", "pixi", "three"]);
-    expect(isBuilt(VARIANTS[0] as (typeof VARIANTS)[number])).toBe(true);
-    expect(VARIANTS.filter((v) => !isBuilt(v)).map((v) => v.id)).toEqual([
-      "pixi",
-      "three",
-    ]);
+    expect(VARIANTS.every(isBuilt)).toBe(true);
   });
+
+  it("reports an unbuilt variant as not built", () => {
+    expect(isBuilt({ id: "pixi", load: null })).toBe(false);
+  });
+
+  it.each(["pixi", "three"] as const)(
+    "loads %s only when asked, and it reports its id",
+    async (id) => {
+      const load = VARIANTS.find((v) => v.id === id)?.load;
+      if (!load) throw new Error(`${id} must be built`);
+      const renderer = await load();
+      expect(renderer.id).toBe(id);
+    },
+  );
 
   it("loads the canvas renderer only when asked, and it reports id canvas", async () => {
     const load = VARIANTS[0]?.load;
