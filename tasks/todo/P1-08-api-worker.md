@@ -1,0 +1,44 @@
+---
+id: P1-08
+title: API Worker
+phase: 1
+workstream: api
+model: sonnet
+risk: high
+autonomy: L1
+depends_on: [P1-06]
+turn_budget: 100
+---
+
+## Goal
+
+Build the Cloudflare Worker in `app/api/` with every v1 endpoint, running locally with `wrangler dev` and local D1.
+
+## Read first
+
+- `../contracts/api.ts`, `../contracts/config.ts`, `../adr/004-api-and-hosting.md`, `../adr/005-data-and-cache.md`, `../adr/012-privacy-anti-cheat-abuse.md`, `../04-threat-model.md`
+
+## Allowed files
+
+- `app/api/**` (including `wrangler` config, D1 migrations, tests), `app/package.json` (scripts only)
+- `content/fixtures/**` (new): one valid day built from the seven v7 demo prompts, so the API does not wait for P1-09
+
+## Acceptance criteria
+
+- Hono app with `GET /api/v1/day/today`, `GET /api/v1/day/:dayId`, `POST /api/v1/answer`, `POST /api/v1/timeout`, `POST /api/v1/report`, `GET /api/v1/health`. Every body validated with the contract schemas; unknown fields rejected; bodies over 2 KB rejected.
+- Content loaded from bundled day files in `content/days/`, falling back to `content/fixtures/` when no published day exists (build step validates them). `GET day` returns the public view only, asserted by a test that no answer, alias or tier leaves the Worker before scoring.
+- D1 migrations for the tables in ADR-005. Score cache, bank and count implementations for the scoring package.
+- One scored attempt per prompt per session (locks), `no_signal` retry counting, grace window, distinct-session counts, rarity with `RARITY_MIN_SAMPLES`.
+- Session id from the `x-hebbel-session` header, stored only as a hash with a daily rotating salt. IPs used only in memory for rate limits.
+- Rate limits per session and IP (working values from `config.ts`), daily judge budget.
+- Config parsed and validated at start-up; secrets from `.dev.vars` locally (gitignored).
+- Integration tests on the local Worker runtime for every endpoint and error code.
+- Wrangler state and logs stay inside `app/`; anything that still writes outside the repository is listed in the audit entry.
+
+## Checks
+
+- `cd app && npm run ci`, `npm run dev` starts the API locally.
+
+## Out of scope
+
+- Deploying (Phase 2), Workers AI binding in production.

@@ -1,0 +1,39 @@
+---
+id: P1-18
+title: Phase 1 exit review
+phase: 1
+workstream: phase-0
+model: opus
+risk: medium
+autonomy: L0
+depends_on: [P1-15, P1-16, P1-17, P1-19, P1-20]
+turn_budget: 40
+---
+
+## Goal
+
+Check Phase 1 against its exit criteria, update the docs, and hand the owner a demo and a decision list for Phase 2.
+
+## Read first
+
+- `../../11-build-phases.md` (Phase 1 exit criteria), every audit entry, `ops/eval/`, `ops/perf/`, `playbook/metrics.md`
+
+## Allowed files
+
+- `docs/architecture/**` (ADR status updates, new ADRs if a decision changed), `playbook/**`, `ops/phase-1-exit.md` (new)
+
+## Acceptance criteria
+
+- Each exit criterion marked met or not, with evidence links.
+- ADRs updated where reality differed from the plan.
+- The owner's renderer choice and judge-model choice recorded.
+- A list of decisions needed for Phase 2 (domain, Cloudflare account, re-rooting the repository if not done, access protection).
+- Playbook metrics updated, failure log reviewed.
+
+## Checks
+
+- The owner signs off in `ops/phase-1-exit.md`.
+
+## Out of scope
+
+- Phase 2 work.

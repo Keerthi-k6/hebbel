@@ -19,7 +19,13 @@
     "lint": "biome check .",
     "typecheck": "tsc -b",
     "test": "vitest run",
-    "ci": "npm run lint && npm run typecheck && npm run test && npm run scan:secrets && npm run audit:report && npm run ci:record"
+    "ci": "npm run lint && npm run typecheck && npm run test && npm run scan:secrets && npm run audit:report && npm run ci:record",
+    "task:start": "node --no-warnings --experimental-strip-types tools/ops/src/cli.ts start",
+    "task:finish": "node --no-warnings --experimental-strip-types tools/ops/src/cli.ts finish",
+    "metrics": "node --no-warnings --experimental-strip-types tools/ops/src/cli.ts metrics",
+    "worktrees:prune": "node --no-warnings --experimental-strip-types tools/ops/src/cli.ts prune",
+    "worktrees:check": "node --no-warnings --experimental-strip-types tools/ops/src/cli.ts worktrees-check",
+    "typecheck:ops": "tsc -p tools/ops"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
