@@ -9,7 +9,7 @@ Builds, tests, audits and hands-off agent runs happen inside a Docker dev contai
 | `devcontainer.json` | Mounts, volumes, ports, capabilities, the Claude Code Feature |
 | `Dockerfile` | Node 22 (Debian bookworm), Git, GitHub CLI, firewall tools, Python for audit tools |
 | `hebbel-firewall.sh` | Egress firewall, started on every container start |
-| `post-create.sh` | `npm ci`, Semgrep (first create only; Playwright arrives with P1-16) |
+| `post-create.sh` | `npm ci`, pinned Semgrep (first create only; Playwright arrives with P1-16). OWASP ZAP and Java are installed in the `Dockerfile` |
 | `isolation-snapshot.sh` | Run on the Mac to prove nothing leaked (see below) |
 
 ## Start it
@@ -95,8 +95,11 @@ Run by the owner on the Mac with Docker Desktop, using the Dev Containers CLI 0.
 | Firewall refuses an unlisted host (`curl https://example.com`) | Passed: connection refused |
 | `npm ci && npm run ci` inside the container | Passed: lint, type check, tests, secret scan; the audit step prints its known warning (Astro, esbuild, sharp) |
 | Allowed host reachable (registry.npmjs.org) | Passed: `npm ci` installed 351 packages |
-| Ports 4321 and 8787 reachable from the Mac | Not yet run: `npm run dev` does not exist until Phase 1 |
-| Semgrep installed | Not confirmed in the output reviewed |
+| Web dev server starts inside the container | Passed: `npm run dev -w @hebbel/web -- --host 0.0.0.0` served port 4321, and the header and ZAP scans reached it |
+| Ports 4321 and 8787 reachable from the Mac browser | Not yet run. The API on 8787 does not exist until Phase 1 |
+| Semgrep 1.187.0 installed and runs | Passed: `npm run audit:static` ran with the local rules |
+| OWASP ZAP 2.17.0 installed and runs | Passed: `npm run audit:dast` ran a passive baseline scan |
+| `audit:headers` and `audit:licences` | Passed: both wrote findings files |
 
 ## Proof of isolation
 
