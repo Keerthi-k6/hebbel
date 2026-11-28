@@ -190,9 +190,21 @@ export function scanRepo(options = {}) {
     ? parseAllowlist(readFileSync(allowlistPath, "utf8"))
     : [];
 
-  const tracked = (git(["ls-files", "-z"], { cwd: root }) ?? "")
-    .split("\0")
-    .filter(Boolean);
+  // Tracked files, plus new files that are not ignored and not yet added. Without the second
+  // list a secret in a brand-new file passes `npm run ci` until the builder runs `git add`.
+  const tracked = [
+    ...new Set(
+      [
+        git(["ls-files", "-z"], { cwd: root }) ?? "",
+        git(["ls-files", "-z", "--others", "--exclude-standard"], {
+          cwd: root,
+        }) ?? "",
+      ]
+        .join("\0")
+        .split("\0")
+        .filter(Boolean),
+    ),
+  ];
   const staged = (
     git(["diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR"], {
       cwd: root,

@@ -131,6 +131,18 @@ describe("secret scan: repository scan", () => {
     ]);
   });
 
+  it("finds a secret in a new file that is not added yet, and skips ignored folders", () => {
+    const dir = repo();
+    write(dir, ".gitignore", "ignored/\n");
+    commitAll(dir, "ignore rules");
+    write(dir, "src/new.ts", `export const k = "${fake.aws}";\n`);
+    write(dir, "ignored/cache.ts", `export const k = "${fake.aws}";\n`);
+    const findings = scanRepo({ root: dir }).findings;
+    expect(findings.map((f) => `${f.path}:${f.rule}`)).toEqual([
+      "src/new.ts:aws-access-key-id",
+    ]);
+  });
+
   it("finds a tracked secret file and a secret in a tracked file", () => {
     const dir = repo();
     write(dir, ".dev.vars", `KEY=${fake.value}\n`);
