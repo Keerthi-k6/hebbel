@@ -60,3 +60,4 @@ One line per task, added by the session that runs the queue (`playbook/orchestra
 - 2026-11-29 P1-32 merged (3ac47adf3b). P1-08 security review blocks on D-029 (dev-only advisories, LGPL builds); recommendation added to D-029 (scoped overrides, needs owner permission for app/package.json).
 - 2026-11-29 P1-08 code review passes (15 non-blocking); security review blocks on D-029 only. Waiting on D-029 for the overrides decision and re-review. P1-31 fix round running.
 - 2026-11-29 P1-31 round 2 reviews pass at b2f6e95. Merging.
+- 2026-11-29 P1-31 merged (c89a23062e). gallery now animates by itself: owner to look at /dev/renderers (dev server on 4321 picks up the merged files, 200). Starting P1-30 (pixi and three in the gallery).

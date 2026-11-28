@@ -298,13 +298,13 @@ Entry format:
 
 ## D-028 The owner cannot see the network animation: run P1-31 first
 - task: P1-31, P1-30, P1-32 (supports D-019)
-- status: answered
+- status: applied
 - asked: 2026-11-29
 - question: the owner opened the dev pages and cannot see the neural network animation. Cause: `/dev/renderers` does not mount a renderer until it is clicked, and Play batch shows nothing (P1-31); `/dev/ui` has no scene by design.
 - recommendation: make P1-31 the first thing that runs, and have the gallery mount canvas and loop a demo batch by itself.
 - answer: Run P1-31 now, before P1-30, P1-32 and before any other task that has not started, and before the rest of P1-09. The assistant changed the queue copies: P1-31 now depends only on P1-28, its acceptance criteria say the canvas mounts on page load in a framed stage and a demo batch loops by itself with a status line, and P1-30 now depends on P1-31. P1-32 is independent of both and can run alongside. The dev server is already up and picks up merged files. When P1-31 merges, write the log line "gallery now animates by itself: owner to look at /dev/renderers". Do not start P1-14.
 - answered-by: the assistant, under the owner's standing instruction to keep building and to review the frontend, 2026-11-29. The owner can reverse this
-- applied:
+- applied: 2026-11-29, P1-31 merged (c89a23062e); P1-30 and P1-32 follow per D-027 (P1-32 merged). P1-14 not started.
 
 ## D-029 P1-08: unparsable Checks line, and what the new dev dependencies bring
 - task: P1-08 (high risk; you merge it)
