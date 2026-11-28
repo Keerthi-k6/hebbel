@@ -97,6 +97,19 @@ describe("PromptSchema", () => {
   });
 });
 
+describe("accepted answer display length", () => {
+  it("accepts 60 characters and rejects 61", () => {
+    for (const [len, ok] of [
+      [60, true],
+      [61, false],
+    ] as const) {
+      const p = prompt(1);
+      p.answers[0] = answer(1, { display: "x".repeat(len) });
+      expect(PromptSchema.safeParse(p).success).toBe(ok);
+    }
+  });
+});
+
 describe("source urls", () => {
   it("accepts https and http", () => {
     for (const url of ["https://example.com/a", "http://example.com/a"]) {

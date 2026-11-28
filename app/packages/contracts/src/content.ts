@@ -118,6 +118,8 @@ export const CategorySchema = z.enum([
 ]);
 export type Category = z.infer<typeof CategorySchema>;
 
+export const MAX_ANSWER_LENGTH = 60;
+
 /** http or https only. Rejects javascript:, data:, ftp: and the like. */
 export const HttpUrlSchema = z.url({ protocol: /^https?$/ });
 
@@ -130,7 +132,7 @@ export type Source = z.infer<typeof SourceSchema>;
 
 export const AcceptedAnswerSchema = z.strictObject({
   id: z.string().min(1),
-  display: z.string().min(1),
+  display: z.string().min(1).max(MAX_ANSWER_LENGTH),
   aliases: z.array(z.string().min(1)),
   tier: ScorableTierIdSchema,
   estShare: z.number().min(0).max(1),

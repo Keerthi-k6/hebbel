@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   DayIdSchema,
   HttpUrlSchema,
+  MAX_ANSWER_LENGTH,
   PublicDaySchema,
   TierIdSchema,
 } from "./content";
