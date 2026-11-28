@@ -15,18 +15,39 @@ rules:
     languages: [typescript, javascript]
     severity: ERROR
     message: A shell command is built from a value that is not a string literal. Variable input in a shell string allows command injection.
-    patterns:
-      - pattern-either:
-          - pattern: exec($CMD, ...)
-          - pattern: execSync($CMD, ...)
-          - pattern: $CP.exec($CMD, ...)
-          - pattern: $CP.execSync($CMD, ...)
-          - pattern: "spawn($CMD, $ARGS, { ..., shell: true, ... })"
-          - pattern: "spawnSync($CMD, $ARGS, { ..., shell: true, ... })"
-      - pattern-not: $F("...", ...)
-      - metavariable-regex:
-          metavariable: $CP
-          regex: ^(child_process|childProcess|cp|proc)$
+    pattern-either:
+      # Bare call, for example `execSync(cmd)` after `import { execSync } from "node:child_process"`.
+      - patterns:
+          - pattern-either:
+              - pattern: $FN(`...${$X}...`, ...)
+              - pattern: $FN($A + $B, ...)
+              - patterns:
+                  - pattern: $FN($ID, ...)
+                  - metavariable-regex:
+                      metavariable: $ID
+                      regex: ^[A-Za-z_$][\w$.]*$
+          - metavariable-regex:
+              metavariable: $FN
+              regex: ^(exec|execSync)$
+      # Member call, for example `cp.execSync(cmd)`.
+      - patterns:
+          - pattern-either:
+              - pattern: $CP.$FN(`...${$X}...`, ...)
+              - pattern: $CP.$FN($A + $B, ...)
+              - patterns:
+                  - pattern: $CP.$FN($ID, ...)
+                  - metavariable-regex:
+                      metavariable: $ID
+                      regex: ^[A-Za-z_$][\w$.]*$
+          - metavariable-regex:
+              metavariable: $FN
+              regex: ^(exec|execSync)$
+          - metavariable-regex:
+              metavariable: $CP
+              regex: ^(child_process|childProcess|cp|proc)$
+      # Any spawn with the shell switched on.
+      - pattern: "spawn($CMD, $ARGS, { ..., shell: true, ... })"
+      - pattern: "spawnSync($CMD, $ARGS, { ..., shell: true, ... })"
     metadata:
       severity: high
       fix: Use execFile or spawn with an argument array and no shell, and validate each argument.
