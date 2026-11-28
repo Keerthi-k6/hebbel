@@ -257,6 +257,30 @@ describe("combine refuses bad parts", () => {
   });
 });
 
+describe("prose notes between the findings and the verdict", () => {
+  it("accepts a plain note that is not a finding", () => {
+    const parts = goodParts();
+    parts[`${ID}.security.md`] = part("security-reviewer", {
+      findings:
+        "- none\n\nChecked against the base commit. No secrets in the added lines.",
+    });
+    const root = repo(parts);
+    const result = lib.combineReview({ root, id: ID, head: HEAD });
+    expect(result.mergeProblems).toEqual([]);
+  });
+
+  it("refuses a note that carries the blocking tag, which merge-dev would count", () => {
+    const parts = goodParts();
+    parts[`${ID}.security.md`] = part("security-reviewer", {
+      findings: "- none\n\nNote: this is a [blocking] concern in prose.",
+    });
+    const root = repo(parts);
+    expect(() => lib.combineReview({ root, id: ID, head: HEAD })).toThrow(
+      /note line holds the blocking tag/,
+    );
+  });
+});
+
 describe("prompts and template", () => {
   it("names distinct output files and the exact head", () => {
     const root = repo({});

@@ -134,6 +134,15 @@ export function checkPart(text, { id, reviewer, head }) {
     const lastIdx = lines.lastIndexOf(last);
     for (const line of lines.slice(findingsIdx + 1, lastIdx)) {
       if (line.trim() === "" || /^\s+\S/.test(line)) continue;
+      if (!/^\s*[-*]\s/.test(line)) {
+        // A plain prose note (for example "Checked against ..."). It is not a finding, but
+        // merge:dev counts any line holding the blocking tag, so a note must not carry it.
+        if (/\[blocking\]/i.test(line))
+          problems.push(
+            `${reviewer}: a note line holds the blocking tag; write it as a finding bullet: ${line.trim().slice(0, 80)}`,
+          );
+        continue;
+      }
       if (/^- none\s*$/.test(line)) continue;
       if (/^- \[(?:blocking|non-blocking)\] \S+:\d+\S*\s+\S/.test(line))
         continue;
