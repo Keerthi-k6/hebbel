@@ -7,5 +7,12 @@
   "types": "src/index.ts",
   "scripts": {
     "build": "tsc -b"
+  },
+  "dependencies": {
+    "@hebbel/contracts": "*",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0"
   }
 }
