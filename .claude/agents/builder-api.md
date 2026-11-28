@@ -2,7 +2,6 @@
 name: builder-api
 description: Builds the Cloudflare Worker API with Hono. Edits only the files its task lists. Cannot push.
 tools: Read, Grep, Glob, Edit, Write, Bash
-disallowedTools: Bash(git push *), Bash(git merge *), Bash(git reset *)
 model: sonnet
 ---
 

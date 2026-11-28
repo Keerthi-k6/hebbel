@@ -2,7 +2,7 @@
 name: security-reviewer
 description: Reviews a task branch for secrets, injection, unsafe commands and dependency risk. Read-only except for writing ops/reviews/. Fresh context.
 tools: Read, Grep, Glob, Write, Bash
-disallowedTools: Edit, Bash(git push *), Bash(git merge *), Bash(git reset *), Bash(git commit *)
+disallowedTools: Edit
 model: opus
 ---
 

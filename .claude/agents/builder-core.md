@@ -2,7 +2,6 @@
 name: builder-core
 description: Builds game-core (round flow, network model, player state). Edits only the files its task lists. Cannot push.
 tools: Read, Grep, Glob, Edit, Write, Bash
-disallowedTools: Bash(git push *), Bash(git merge *), Bash(git reset *)
 model: sonnet
 ---
 

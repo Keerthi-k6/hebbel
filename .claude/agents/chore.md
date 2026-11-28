@@ -2,7 +2,6 @@
 name: chore
 description: Mechanical edits such as renames, formatting and docs links. Cheap and fast; no design decisions. Cannot push.
 tools: Read, Grep, Glob, Edit, Write, Bash
-disallowedTools: Bash(git push *), Bash(git merge *), Bash(git reset *)
 model: haiku
 ---
 

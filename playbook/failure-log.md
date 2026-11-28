@@ -26,4 +26,40 @@ Copy this block for each entry.
 
 ## Entries
 
-No entries yet.
+### 2026-11-28: subagents had no shell because of a deny pattern
+
+- Date: 2026-11-28
+- What went wrong: Eleven agent definitions listed `Bash` under `tools` and also put patterns such as `Bash(git push *)` under `disallowedTools`. Agents started from them had no Bash tool at all. Four reviewer runs stopped without a verdict.
+- How it was caught: The reviewers reported it. Two throwaway probe agents then isolated the cause: one with plain `Bash` ran a command, one with a `Bash(...)` deny pattern had no shell.
+- Fix: Removed the `Bash(...)` patterns from every definition. The git rules stay in each prompt, in the guard hook and in the project permission rules.
+- Follow-up: Nothing now stops a reviewer from running `git commit` on a feature branch except its prompt. Consider a guard-hook rule.
+
+### 2026-11-28: the Claude Code Feature overwrote the firewall script
+
+- Date: 2026-11-28
+- What went wrong: The dev container Feature installs its own `/usr/local/bin/init-firewall.sh` after the Dockerfile runs. It replaced ours, and its version stopped the container start on a host that no longer resolves.
+- How it was caught: A person ran the container and read the trace, which showed rules and domains that were not in our script.
+- Fix: Renamed our scripts with a project prefix so a Feature cannot shadow them.
+
+### 2026-11-28: container setup stopped at a password prompt
+
+- Date: 2026-11-28
+- What went wrong: The post-create step ran `sudo chown`, but the sudo rule covered only the firewall script. A later step also ran `sudo` to install Playwright's system libraries.
+- How it was caught: A person ran the container and saw the prompt.
+- Fix: A root-owned script with no arguments fixes ownership, and sudo may run only that script and the firewall script. The Playwright step was removed until the project depends on it.
+
+### 2026-11-28: tests passed on the Mac and failed in the container
+
+- Date: 2026-11-28
+- What went wrong: Four merge tests relied on a global git identity that a clean container does not have.
+- How it was caught: A person ran CI inside the container.
+- Fix: Each test repository now sets its own identity.
+- Follow-up: Run CI in the container before calling a task done.
+
+### 2026-11-28: build files were tracked in git, twice
+
+- Date: 2026-11-28
+- What went wrong: TypeScript build info files were committed with the scaffold. A later merge brought them back after they had been untracked.
+- How it was caught: A builder agent reported it, then a status check after the merge.
+- Fix: The files are ignored and untracked.
+- Follow-up: Check `git ls-files` for generated files after merging branches that were cut from an older base.

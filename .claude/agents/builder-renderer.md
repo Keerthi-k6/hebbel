@@ -2,7 +2,6 @@
 name: builder-renderer
 description: Builds the renderer packages (canvas, pixi, three) behind the renderer contract. Edits only the files its task lists. Cannot push.
 tools: Read, Grep, Glob, Edit, Write, Bash
-disallowedTools: Bash(git push *), Bash(git merge *), Bash(git reset *)
 model: sonnet
 ---
 

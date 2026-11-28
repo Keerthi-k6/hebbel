@@ -2,7 +2,6 @@
 name: builder-eval
 description: Builds the golden set loader and the judge-chain evaluation harness. Edits only the files its task lists. Cannot push.
 tools: Read, Grep, Glob, Edit, Write, Bash
-disallowedTools: Bash(git push *), Bash(git merge *), Bash(git reset *)
 model: sonnet
 ---
 
