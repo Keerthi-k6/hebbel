@@ -12,10 +12,14 @@
   ],
   "scripts": {
     "build": "npm run build --workspaces --if-present",
+    "scan:secrets": "node tools/ci/secret-scan.mjs",
+    "audit:report": "node tools/ci/audit.mjs",
+    "ci:record": "node tools/ci/record-result.mjs",
+    "merge:dev": "node tools/ci/merge-dev.mjs",
     "lint": "biome check .",
     "typecheck": "tsc -b",
     "test": "vitest run",
-    "ci": "npm run lint && npm run typecheck && npm run test"
+    "ci": "npm run lint && npm run typecheck && npm run test && npm run scan:secrets && npm run audit:report && npm run ci:record"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
