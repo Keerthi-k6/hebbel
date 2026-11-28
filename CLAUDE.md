@@ -92,6 +92,12 @@ Applies to docs, UI text, commit messages and comments.
 
 Definition of done: [`docs/architecture/02-test-plan.md`](docs/architecture/02-test-plan.md).
 
+## Reviews
+
+- Reviewers write the part file named in their prompt (`ops/reviews/<id>.reviewer.md` or `<id>.security.md`), never `ops/reviews/<id>.md`. Format: `ops/reviews/TEMPLATE.md`.
+- Findings are `- [blocking|non-blocking] <file>:<line> <reason>`; the last line is `verdict: pass` or `verdict: block`; `commit` is the branch head you reviewed.
+- The owner runs `node tools/ops/review.mjs prepare|combine|check <id>` from `app/`. Steps and the `/code-review` fallback: [`playbook/review-flow.md`](playbook/review-flow.md).
+
 ## Contracts
 
 - Drafts: [`docs/architecture/contracts/`](docs/architecture/contracts/) (`content`, `scoring`, `judge`, `api`, `golden`, `player-state`, `renderer`, `config`). Conventions: [`docs/architecture/contracts/README.md`](docs/architecture/contracts/README.md).
