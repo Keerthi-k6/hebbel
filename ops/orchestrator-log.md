@@ -48,3 +48,4 @@ One line per task, added by the session that runs the queue (`playbook/orchestra
 - 2026-11-28 P1-12 merged (2c3d8d58e7). P1-27 built (081eca5), in review. P1-13 started.
 - 2026-11-28 dev server up on 4321, gallery at /dev/renderers, page at / (started from the main checkout on dev after npm ci, with ASTRO_TELEMETRY_DISABLED=1; log in app/.cache/dev-server.log). Without P1-27 yet: the fs.deny hardening lands with its merge, then restart and check a denied path.
 - 2026-11-28 P1-27 merged (05abc042a0); dev server restarted on the merged config: up on 4321, / and /dev/renderers return 200. The live 403 check on a denied path was blocked by the guard hook (it blocks any command containing a secret file name), so it is still open for the owner or the assistant. Not worked around.
+- 2026-11-29 D-026: starting P1-28 (gallery startup fix), then P1-29 (/dev/ui preview). P1-13 reviews running.
