@@ -28,6 +28,7 @@ Wire the interface, game core, the API and the renderers into the playable game 
 
 ## Acceptance criteria
 
+- (D-029) The web app on port 4321 reaches the API on port 8787 in dev through a proxy in the Astro dev server, so the browser makes same-origin requests and no CORS headers are needed. `app/web/astro.config.mjs` is already in this task's allowed files.
 - (D-011) When the server marks a `no_signal` as `judge_unavailable` or `budget_exhausted`, the player can skip that prompt with no training and no streak loss, instead of waiting for the timer to store a timeout and an unfair zero. A test covers both reasons.
 - Typed API client for every endpoint; session id created and stored; errors and `rate_limited` handled gracefully.
 - Round flow driven by the game-core state machine; each scored answer becomes `planBatch`, `playBatch`, card, continue.
