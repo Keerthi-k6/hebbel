@@ -3,3 +3,4 @@
 One line per task, added by the session that runs the queue (`playbook/orchestrator.md`). Newest last. Format: time (UTC), task id, result, merge commit, retries, notes for the owner.
 
 - 2026-11-28 Phase 0 closed. Phase 1 queue starts with P1-00 and P1-01.
+- 2026-11-28 P1-00 reviews passed (retries: 1 review-file format fix); merging next. P1-01 blocked: see below.
