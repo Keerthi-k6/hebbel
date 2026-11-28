@@ -71,6 +71,20 @@ Copy this block for each entry.
 - How it was caught: The Phase 0 dry run planted a fake token on purpose.
 - Fix: The scan now also reads untracked files that are not ignored, with a unit test. The merge gate was never exposed, because it runs on committed files.
 
+### 2026-11-28: two copies of the audit entry, and a rule that blocked every task
+
+- Date: 2026-11-28
+- What went wrong: `CLAUDE.md` and the agent prompts told builders to write and commit `ops/audit/<id>.md` on the task branch. But `task:start`, `task:finish` and `merge:dev` read and write that file in the queue checkout, and no task lists it under allowed files. Every task would have had two copies of one file and a refused merge.
+- How it was caught: The first real good-path dry run. The reviewer blocked the branch, correctly, because the file was outside the allowed files.
+- Fix: The tools own the audit entry. `CLAUDE.md` and all agent prompts now say builders do not create or commit it, and report their notes in the final message. The reviewer checks that no copy is on the branch.
+
+### 2026-11-28: a reviewer blocked on a CI failure that was only its sandbox
+
+- Date: 2026-11-28
+- What went wrong: The reviewer re-ran `npm run ci` in a restricted sandbox, where tests that run `git init` fail, and blocked the branch. A CI pass for the same commit was already recorded, from an unrestricted run.
+- How it was caught: A person compared the review with the recorded CI result.
+- Fix: The reviewer prompt now says to read the recorded result for the head commit and not to re-run CI in a restricted sandbox.
+
 ### 2026-11-28: the guard hook read a sed script as a file path
 
 - Date: 2026-11-28

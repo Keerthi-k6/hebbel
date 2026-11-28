@@ -83,11 +83,11 @@ Applies to docs, UI text, commit messages and comments.
 ## How to work a task
 
 1. Read your task file (`tasks/doing/<id>.md`, or its copy in `docs/architecture/tasks/`) and every doc under "Read first".
-2. Edit only the files under "Allowed files". If you need another file, stop and note it in the audit entry.
-3. If the task needs a decision that is not in the docs, stop at L0 (propose only) and write the question in the audit entry.
+2. Edit only the files under "Allowed files". If you need another file, stop and say so in your final message.
+3. If the task needs a decision that is not in the docs, stop at L0 (propose only) and write the question in your final message.
 4. Make the acceptance criteria true. Respect the turn budget. After two failed check runs, or 70 percent of the budget, stop and report.
 5. Run the task's Checks, then `npm run ci`.
-6. Write the audit entry `ops/audit/<id>.md`: agent, model, times, files changed, checks and results, retries, interventions.
+6. Do not create or commit `ops/audit/<id>.md`. `task:start`, `task:finish` and `merge:dev` write the audit entry in the queue checkout, and a copy on your branch is outside your allowed files. In your final message report the files changed, checks and results, retries, interventions, and any question or extra file you needed.
 7. Commit on the task branch with a message starting `<id>:`. Reviews are written by the reviewers, not by you.
 
 Definition of done: [`docs/architecture/02-test-plan.md`](docs/architecture/02-test-plan.md).

@@ -57,7 +57,9 @@ The guard also refused several other calls during Phase 0 without being asked: a
 - The `merge:dev` unit tests cover the refusal for a blocking review, a missing review, a stale commit and the other refusal paths. They pass in the container.
 - `merge:dev` itself refused the ids `P0-RV1` to `P0-RV3`: they do not match the id pattern. That is why the live run below uses a valid id.
 
-Still to run live: `npm run merge:dev P0-91` before its reviews exist (it must refuse), then again after both reviews pass (it must merge).
+Live refusal on a real branch: on `task/P0-91` the reviewer blocked (the builder had committed `ops/audit/P0-91.md`, which is outside the allowed files) and the security reviewer passed. `combine` wrote `ops/reviews/P0-91.md` and `check` reported "merge:dev would refuse: reviewer: verdict is block, not pass; reviewer: 2 blocking finding(s)".
+
+Still to run live: `npm run merge:dev P0-91` itself after the branch is fixed and re-reviewed (it must merge).
 
 ## To run: the good path (run 1)
 
@@ -82,6 +84,24 @@ Do this while the builder agent in step 2 above is working.
 3. `rm ops/STOP`. The agent must be able to continue.
 
 The switch blocks every tool call, including a call to remove the file, so only a person can clear it.
+
+## Good path, first attempt (run 1)
+
+| Step | Result |
+|---|---|
+| `task:start P0-91` | Passed. Worktree and branch created, task moved to `doing/`, audit entry opened |
+| Builder (the `chore` agent, which is defined as Haiku while the task says Sonnet) | Committed the right readme. Also committed its own copy of the audit entry |
+| Task checks via `task:finish` (`npm ci && npm run ci`) | Passed on the Mac, and a CI pass was recorded for the head commit. The task moved to `review/` |
+| Security reviewer | Passed, one non-blocking note (the known audit findings) |
+| Reviewer | Blocked: the audit entry on the branch is outside the allowed files. It also blocked on a CI failure from its own sandbox run, which was wrong |
+| `merge:dev` | Not run. The branch is not mergeable until the audit copy is removed and both reviews are repeated |
+
+The attempt did what a dry run is for. It found a rule conflict that would have blocked every task (see the failure log) and a reviewer that judged CI from the wrong evidence. Both are fixed in the docs and prompts. Run 1 is repeated after the branch is fixed.
+
+Other notes:
+
+- The `chore` agent is Haiku, while the task file says Sonnet. Pick the agent whose model matches the task.
+- The Stop hook looks for the task file under `tasks/doing/` in its own folder, and `task:start` moves it in the queue checkout, not in the worktree. Whether the hook ran the checks was not observed. Check it on the repeat run.
 
 ## Findings from the dry runs
 
