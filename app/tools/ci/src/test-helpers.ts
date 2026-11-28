@@ -46,6 +46,10 @@ export function write(root: string, path: string, content: string): void {
 
 export function initRepo(dir: string): void {
   git(dir, "init", "-q", "-b", "main");
+  // Repo-local identity, so git commands run by the code under test (for example the
+  // merge in mergeDev) work on a machine or container with no global git identity.
+  git(dir, "config", "user.name", "Test");
+  git(dir, "config", "user.email", "test@example.invalid");
 }
 
 export function commitAll(dir: string, message: string): string {
