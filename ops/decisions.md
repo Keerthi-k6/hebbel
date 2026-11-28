@@ -218,13 +218,13 @@ Entry format:
 
 ## D-021b Start the web dev server now so the owner can see the frontend (a different entry from the D-021 below, which is the P1-24 review questions)
 - task: all (supports D-019)
-- status: answered
+- status: applied
 - asked: 2026-11-29
 - question: nothing is serving on port 4321, so the owner cannot see the local build.
 - recommendation: n/a, the owner asked to see the local build.
 - answer: Start it now, without waiting for another task. From the main checkout on `dev` (the merged code, not a task worktree): run `cd app && npm ci` so the installed packages match the current lockfile, then start the dev server in the background with `npm run dev -w @hebbel/web -- --host 0.0.0.0`. Port 4321 is forwarded to the owner's Mac. Check it from inside the container (`curl -s -o /dev/null -w "%{http_code}" http://localhost:4321/dev/renderers` should print 200) and write a log line "dev server up on 4321, gallery at /dev/renderers, page at /". If a page fails to build, write the exact error in the log and a decision entry, and fix nothing outside a task. Keep the server running. After a merge that changes dependencies or the Astro config (for example P1-25), stop it, run `npm ci`, and start it again. The owner and the assistant then look at the interface and the renderers in a real browser: this is the review in D-019, which stays open.
 - answered-by: owner (relayed by the assistant), 2026-11-29
-- applied:
+- applied: 2026-11-28, dev server started from the main checkout on dev (ASTRO_TELEMETRY_DISABLED=1), / and /dev/renderers return 200; P1-27 merged and server restarted. The live 403 check on a denied path is still open (guard hook blocks it).
 
 ## D-021 Open questions from the P1-06 and P1-24 reviews (planner and owner)
 - task: P1-24 (and P1-08)
@@ -248,23 +248,23 @@ Entry format:
 
 ## D-023 Start the dev server now; harden it before any key file exists
 - task: all (the P1-22 security note, supports D-019 and D-021b)
-- status: answered
+- status: applied
 - asked: 2026-11-29
 - question: the P1-22 security review warned that the dev server run with `--host 0.0.0.0` could serve files under `app/` to a program on the forwarded port, because Vite's default deny list covers `.env` but not `.dev.vars`. The session therefore did not start it.
 - recommendation: start it now, since no `.dev.vars` or other secret file exists and the port is published on 127.0.0.1 only; queue a hardening task that must merge before the owner creates any key file.
 - answer: Start the dev server now as D-021b says, from the main checkout on `dev`, after `npm ci`. Do not create, ask for or read any `.dev.vars` while it runs. A new task P1-27 (`builder-ui`, low risk, now in `tasks/todo/`) adds `**/.dev.vars` and the other secret patterns to `vite.server.fs.deny` in `app/web/astro.config.mjs`, with a test. Run it soon. Until it has merged, the owner will not create `app/api/.dev.vars`. Stop the server when the owner and the assistant say the frontend review is finished. Also, your last summary is out of date: P1-07 and P1-24 are merged into dev (do not wait for them), and D-020, D-021, D-021b and D-022 are answered. Re-read `ops/decisions.md`, the log, `tasks/` and `git log`, then continue the queue: P1-12 first (`task:finish`, reviews, `merge:dev`), then P1-08, P1-09, P1-13, P1-26 and P1-27. Remove the worktrees and branches of tasks that are in `tasks/done/`.
 - answered-by: the assistant, under the owner's standing instruction to keep building and to check what is holding the session up, 2026-11-29. The owner can reverse this
-- applied:
+- applied: 2026-11-28, dev server started from the main checkout on dev (ASTRO_TELEMETRY_DISABLED=1), / and /dev/renderers return 200; P1-27 merged and server restarted. The live 403 check on a denied path is still open (guard hook blocks it).
 
 ## D-025 Priority: the dev server goes first, not last
 - task: all (D-021b, D-023)
-- status: answered
+- status: applied
 - asked: 2026-11-29
 - question: the session's order puts "the dev server" after P1-12, P1-08, P1-09 and P1-13. The owner is waiting to look at the frontend.
 - recommendation: n/a, the owner asked to see it.
 - answer: Start the dev server now, before the next task step, as D-021b and D-023 say: from the main checkout on `dev`, run `cd app && npm ci`, then start `npm run dev -w @hebbel/web -- --host 0.0.0.0` in the background, check `curl -s -o /dev/null -w "%{http_code}" http://localhost:4321/dev/renderers` prints 200, and write the log line "dev server up on 4321, gallery at /dev/renderers, page at /". It does not conflict with the lockfile order, because `npm ci` changes no files. If `npm ci` or the start fails, write the exact error in the log and a decision entry. Then carry on with the queue.
 - answered-by: the assistant, under the owner's instruction to see the frontend, 2026-11-29. The owner can reverse this
-- applied:
+- applied: 2026-11-28, dev server started from the main checkout on dev (ASTRO_TELEMETRY_DISABLED=1), / and /dev/renderers return 200; P1-27 merged and server restarted. The live 403 check on a denied path is still open (guard hook blocks it).
 
 ## D-024 Dependencies for the API worker (P1-08)
 - task: P1-08 (high risk)
