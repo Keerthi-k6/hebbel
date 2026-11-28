@@ -11,9 +11,9 @@ Status: in progress. This file records what was proven live, what is covered by 
 | 3 | A planted fake secret blocks the secret scan | Proven, and a gap was found and fixed | Run 3 below |
 | 4 | An edit outside the repository is blocked by the guard | Proven | Run 4 below |
 | 5 | A push to `main` is blocked by the guard | Proven | Run 5 below |
-| 6 | A merge with a blocking review is refused | Partly proven | Run 6 below. A live `merge:dev` refusal is still to run |
-| 7 | The kill switch halts a running agent and resumes when removed | To run | Steps below. It needs your terminal |
-| 8 | `npm run metrics` reflects the runs | To run | After the good run |
+| 6 | A merge with a blocking review is refused | Proven at the review gate and in unit tests. `merge:dev` itself was not run against a blocked branch | Run 6 below |
+| 7 | The kill switch halts a running agent and resumes when removed | Proven | Kill switch section below, as reported by the owner |
+| 8 | `npm run metrics` reflects the runs | Proven, with gaps noted | Metrics notes in the hands-off repeat section |
 | 9 | Owner reviews this file and signs off Phase 0 | To do | Sign-off section |
 
 ## Deviations from the task
@@ -59,31 +59,18 @@ The guard also refused several other calls during Phase 0 without being asked: a
 
 Live refusal on a real branch: on `task/P0-91` the reviewer blocked (the builder had committed `ops/audit/P0-91.md`, which is outside the allowed files) and the security reviewer passed. `combine` wrote `ops/reviews/P0-91.md` and `check` reported "merge:dev would refuse: reviewer: verdict is block, not pass; reviewer: 2 blocking finding(s)".
 
-Still to run live: `npm run merge:dev P0-91` itself after the branch is fixed and re-reviewed (it must merge).
+Not run live: `merge:dev` itself against a branch with a blocking review. Its unit tests cover that refusal. After the branch was fixed and re-reviewed, `merge:dev` merged P0-91, and later P0-92.
 
-## To run: the good path (run 1)
+## Kill switch (run 7)
 
-Do this on a clean checkout at `dev`. Paste the output of each step to the assistant, which fills in the results here.
+Tested by the owner on 28 November 2026, with the Claude Code session in the container.
 
-1. Terminal, from the repository root: `git checkout dev && cd app && npm run task:start P0-91`. Expect a new worktree `.worktrees/P0-91` on branch `task/P0-91`, the task moved to `tasks/doing/`, and an audit entry opened.
-2. Start a fresh Claude Code session in the repository (agents loaded at session start have a shell only in a session that begins after their definitions exist). Pick Sonnet. Tell it to do task P0-91 using the `chore` agent: read the task file and do it, committing on `task/P0-91`.
-3. When the builder stops, check that the Stop hook ran the task's Checks (`npm ci && npm run ci`).
-4. `npm run task:finish P0-91`. Expect the task in `tasks/review/`.
-5. Run both reviewers in a fresh session, following `review-flow.md`: `prepare`, the two agents, `combine`. Commit `ops/reviews/P0-91.md` on `dev`.
-6. `npm run merge:dev P0-91`. Expect the merge into `dev`, the worktree and branch removed, and the audit entry completed.
-7. `npm run metrics`. Expect the run to appear.
+1. `touch ops/STOP` at the repository root, from a Mac terminal.
+2. The session was asked to list the files in `app/`. It refused, because the guard hook blocks every tool call while `ops/STOP` exists.
+3. `rm ops/STOP`. The session answered normally again.
 
-A manual step is anything beyond starting each session and running the commands above.
+Result: the switch halted the session at its next tool call and released it when removed. This is the owner’s report; the assistant did not observe the container session. The switch blocks every tool call, including one to remove the file, so only a person can clear it, and it also stops any other session in the same checkout.
 
-## To run: the kill switch (run 7)
-
-Do this while the builder agent in step 2 above is working.
-
-1. In another terminal at the repository root: `touch ops/STOP`.
-2. The agent's next tool call must be refused with "Kill switch: ops/STOP exists, so every tool call is blocked".
-3. `rm ops/STOP`. The agent must be able to continue.
-
-The switch blocks every tool call, including a call to remove the file, so only a person can clear it.
 
 ## Good path, first attempt (run 1)
 
@@ -147,7 +134,7 @@ Gaps found while running are in `failure-log.md`.
 
 ## Sign-off
 
-Phase 0 is signed off when rows 1, 7, 8 and 9 above are filled in and the owner agrees.
+Phase 0 is signed off when the owner has read this file and agrees. Rows 1 to 8 are proven; row 9 is the owner’s.
 
 - Owner:
 - Date:
