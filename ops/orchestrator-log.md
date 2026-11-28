@@ -5,3 +5,4 @@ One line per task, added by the session that runs the queue (`playbook/orchestra
 - 2026-11-28 Phase 0 closed. Phase 1 queue starts with P1-00 and P1-01.
 - 2026-11-28 P1-00 reviews passed (retries: 1 review-file format fix); merging next. P1-01 blocked: see below.
 - 2026-11-28 P1-01 blocked, waiting on owner: review found package-lock.json outside allowed files (zod dependency). Fix commit 14f777a addressed config.ts findings; re-review pending owner decision. Review: ops/reviews/P1-01.reviewer.md, P1-01.security.md.
+- 2026-11-28 P1-00 merged (80081b2), closed by hand because the old merge:dev ran. Retries: 1 (security review file format). 5 commits waiting to push.
