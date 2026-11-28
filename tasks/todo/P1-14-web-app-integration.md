@@ -6,7 +6,7 @@ workstream: ui
 model: sonnet
 risk: medium
 autonomy: L1
-depends_on: [P1-03, P1-04, P1-08, P1-10, P1-11]
+depends_on: [P1-03, P1-04, P1-08, P1-10, P1-11, P1-21, P1-23]
 turn_budget: 100
 ---
 
@@ -24,6 +24,7 @@ Wire the interface, game core, the API and the renderers into the playable game 
 
 ## Acceptance criteria
 
+- (D-011) When the server marks a `no_signal` as `judge_unavailable` or `budget_exhausted`, the player can skip that prompt with no training and no streak loss, instead of waiting for the timer to store a timeout and an unfair zero. A test covers both reasons.
 - Typed API client for every endpoint; session id created and stored; errors and `rate_limited` handled gracefully.
 - Round flow driven by the game-core state machine; each scored answer becomes `planBatch`, `playBatch`, card, continue.
 - Renderer selection: `?renderer=`, then the saved setting, then the default; dynamic import per variant; automatic fallback to canvas on mount failure or sustained slow frames, remembered in settings.
