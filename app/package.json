@@ -12,6 +12,7 @@
   ],
   "scripts": {
     "build": "npm run build --workspaces --if-present",
+    "dev": "npm run dev -w @hebbel/api & npm run dev -w @hebbel/web & wait",
     "scan:secrets": "node tools/ci/secret-scan.mjs",
     "audit:report": "node tools/ci/audit.mjs",
     "ci:record": "node tools/ci/record-result.mjs",

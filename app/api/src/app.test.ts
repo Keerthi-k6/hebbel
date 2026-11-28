@@ -1,0 +1,673 @@
+import { type Day, DaySchema, TIERS } from "@hebbel/contracts";
+import { createFixtureProvider, createJudgeChain } from "@hebbel/scoring";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { createApp } from "./app";
+import { BUNDLED_FIXTURES_B64 } from "./content/bundled.generated";
+import { type ContentSet, loadContent } from "./content/days";
+import { FIXTURE_JUDGE_SCRIPT } from "./judge";
+import {
+  openDb,
+  post,
+  resetDb,
+  sessionId,
+  type TestDb,
+  testEnv,
+} from "./testkit";
+
+const fixtureDay = (): Day =>
+  DaySchema.parse(
+    JSON.parse(
+      new TextDecoder().decode(
+        Uint8Array.from(atob(BUNDLED_FIXTURES_B64[0] ?? ""), (c) =>
+          c.charCodeAt(0),
+        ),
+      ),
+    ),
+  );
+
+const asB64 = (d: Day): string => btoa(JSON.stringify(d));
+
+/** A published copy of the fixture day under another date. */
+function publishedDay(dayId: string, number: number): Day {
+  const d = fixtureDay();
+  return {
+    ...d,
+    dayId,
+    number,
+    status: "published",
+    contentVersion: `v-${dayId}`,
+    prompts: d.prompts.map((p) => ({
+      ...p,
+      dayId,
+      id: `${dayId}-${p.position}`,
+    })),
+  };
+}
+
+let kit: TestDb;
+beforeAll(async () => {
+  kit = await openDb();
+});
+afterAll(async () => {
+  await kit.dispose();
+});
+beforeEach(async () => {
+  await resetDb(kit.db);
+});
+
+const FIXTURE_DAY = "2026-12-01";
+const P = (n: number) => `${FIXTURE_DAY}-${n}`;
+const NOON = new Date("2026-12-01T12:00:00Z");
+
+interface Harness {
+  call: (req: Request) => Promise<Response>;
+  providerCalls: () => number;
+  setNow: (d: Date) => void;
+}
+
+function harness(
+  env: Record<string, string> = {},
+  content?: ContentSet,
+  script: Record<string, unknown> = FIXTURE_JUDGE_SCRIPT,
+): Harness {
+  let now = NOON;
+  const provider = createFixtureProvider({
+    script: script as never,
+  });
+  const app = createApp({
+    now: () => now,
+    ...(content ? { content } : {}),
+    judge: () => ({
+      chain: createJudgeChain({ providers: [provider] }),
+      providers: [{ provider: "fixture", healthy: true }],
+    }),
+  });
+  const e = testEnv(kit.db, env);
+  return {
+    call: (req) => Promise.resolve(app.fetch(req, e)),
+    providerCalls: () => provider.calls.length,
+    setNow: (d) => {
+      now = d;
+    },
+  };
+}
+
+const answer = (
+  h: Harness,
+  n: number,
+  text: string,
+  prompt = 1,
+  extra: Record<string, unknown> = {},
+) =>
+  h.call(
+    post(
+      "/api/v1/answer",
+      {
+        dayId: FIXTURE_DAY,
+        promptId: P(prompt),
+        answer: text,
+        attempt: 1,
+        ...extra,
+      },
+      { "x-hebbel-session": sessionId(n) },
+    ),
+  );
+
+const json = async (r: Response) => (await r.json()) as Record<string, unknown>;
+
+const count = async (table: string): Promise<number> =>
+  Number(
+    (
+      await kit.db
+        .prepare(`SELECT COUNT(*) AS n FROM ${table}`)
+        .first<{ n: number }>()
+    )?.n,
+  );
+
+describe("GET day", () => {
+  it("returns the public view only: no answer, alias or tier leaves the Worker", async () => {
+    const h = harness();
+    const res = await h.call(new Request("http://local/api/v1/day/today"));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toContain("public");
+    const body = await json(res);
+    expect(Object.keys(body).sort()).toEqual(
+      ["contentVersion", "dayId", "number", "prompts", "timerSeconds"].sort(),
+    );
+    const day = fixtureDay();
+    const secrets = new Set<string>();
+    for (const p of day.prompts) {
+      for (const a of p.answers) {
+        secrets.add(a.display.toLowerCase());
+        for (const al of a.aliases) secrets.add(al.toLowerCase());
+        secrets.add(a.id);
+        secrets.add(a.sources[0]?.url ?? "");
+      }
+    }
+    for (const t of Object.keys(TIERS)) secrets.add(t);
+    const strings: string[] = [];
+    const walk = (v: unknown): void => {
+      if (typeof v === "string") strings.push(v.toLowerCase());
+      else if (Array.isArray(v)) for (const x of v) walk(x);
+      else if (v && typeof v === "object") {
+        for (const [k, x] of Object.entries(v)) {
+          strings.push(k.toLowerCase());
+          walk(x);
+        }
+      }
+    };
+    walk(body);
+    for (const s of strings) expect(secrets.has(s), s).toBe(false);
+    const text = JSON.stringify(body).toLowerCase();
+    for (const key of ["answers", "aliases", "tier", "estshare", "sources"]) {
+      expect(text).not.toContain(`"${key}"`);
+    }
+  });
+
+  it("serves a day by id, and returns the right errors for the others", async () => {
+    const h = harness();
+    expect(
+      (await h.call(new Request(`http://local/api/v1/day/${FIXTURE_DAY}`)))
+        .status,
+    ).toBe(200);
+    const unknown = await h.call(
+      new Request("http://local/api/v1/day/2020-01-01"),
+    );
+    expect(unknown.status).toBe(404);
+    expect(((await json(unknown)).error as { code: string }).code).toBe(
+      "not_found",
+    );
+    const bad = await h.call(new Request("http://local/api/v1/day/nope"));
+    expect(bad.status).toBe(400);
+  });
+
+  it("keeps yesterday open only inside the grace window", async () => {
+    const content = loadContent([
+      asB64(publishedDay("2026-12-01", 1)),
+      asB64(publishedDay("2026-12-02", 2)),
+    ]);
+    const h = harness({}, content);
+    const get = () => h.call(new Request("http://local/api/v1/day/2026-12-01"));
+    h.setNow(new Date("2026-12-02T00:05:00Z"));
+    expect((await get()).status).toBe(200);
+    h.setNow(new Date("2026-12-02T00:11:00Z"));
+    const closed = await get();
+    expect(closed.status).toBe(404);
+    expect(((await json(closed)).error as { code: string }).code).toBe(
+      "day_not_open",
+    );
+    const today = await h.call(new Request("http://local/api/v1/day/today"));
+    expect((await json(today)).dayId).toBe("2026-12-02");
+  });
+});
+
+describe("POST answer", () => {
+  it("scores an exact and an alias match, and projects only the public fields", async () => {
+    const h = harness();
+    const r = await answer(h, 1, "Python");
+    expect(r.status).toBe(200);
+    const body = await json(r);
+    expect(body).toMatchObject({
+      kind: "scored",
+      tier: "slop",
+      points: 5,
+      display: "Python",
+      scoredBy: "exact",
+      contentVersion: "fixture-1",
+    });
+    const text = JSON.stringify(body);
+    for (const leak of [
+      "aliases",
+      "sources",
+      "reason",
+      "estShare",
+      "matched",
+      'py"',
+      "python.org",
+    ]) {
+      expect(text).not.toContain(leak);
+    }
+    expect((body.rarity as { estimated: boolean }).estimated).toBe(true);
+    const alias = await json(await answer(h, 2, "py"));
+    expect(alias).toMatchObject({
+      kind: "scored",
+      scoredBy: "alias",
+      display: "Python",
+    });
+  });
+
+  it("returns the stored result on a repeat (one scored attempt per prompt per session)", async () => {
+    const h = harness();
+    await answer(h, 1, "elixir");
+    expect(h.providerCalls()).toBe(1);
+    const again = await json(await answer(h, 1, "rust"));
+    expect(again.kind).toBe("locked");
+    expect((again.previous as { tier: string }).tier).toBe("fine");
+    expect(h.providerCalls()).toBe(1);
+    expect(await count("answer_counts")).toBe(1);
+    expect(await count("submissions")).toBe(1);
+  });
+
+  it("caches a judge result: the next session is served from the cache with no judge call", async () => {
+    const h = harness();
+    const first = await json(await answer(h, 1, "elixir"));
+    expect(first).toMatchObject({
+      kind: "scored",
+      scoredBy: "judge",
+      tier: "fine",
+      display: null,
+    });
+    const second = await json(await answer(h, 2, "elixir"));
+    expect(second).toMatchObject({
+      kind: "scored",
+      scoredBy: "cache",
+      tier: "fine",
+    });
+    expect(h.providerCalls()).toBe(1);
+    expect(await count("score_cache")).toBe(1);
+  });
+
+  it("D-021: a judge hall verdict is scored for this request only and never cached", async () => {
+    const h = harness();
+    const first = await json(await answer(h, 1, "bananas"));
+    expect(first).toMatchObject({
+      kind: "scored",
+      tier: "hall",
+      points: 0,
+      scoredBy: "judge",
+    });
+    expect(await count("score_cache")).toBe(0);
+    const second = await json(await answer(h, 2, "bananas"));
+    expect(second).toMatchObject({
+      kind: "scored",
+      tier: "hall",
+      scoredBy: "judge",
+    });
+    expect(h.providerCalls()).toBe(2);
+    expect(await count("score_cache")).toBe(0);
+  });
+
+  it("D-021: a stale bank hit above the curated tier is served at the curated tier", async () => {
+    const h = harness();
+    // Stored as frontier, but the curated tier for Python is slop.
+    await kit.db
+      .prepare(
+        "INSERT INTO bank (prompt_id, norm, kind, tier, matched_answer_id) VALUES (?, ?, 'scored', 'frontier', 'python')",
+      )
+      .bind(P(1), "snake language")
+      .run();
+    const r = await json(await answer(h, 1, "snake language"));
+    expect(r).toMatchObject({
+      kind: "scored",
+      scoredBy: "bank",
+      tier: "slop",
+      display: "Python",
+    });
+    expect(h.providerCalls()).toBe(0);
+    // A bank entry stored below the curated tier keeps the stored tier.
+    await kit.db
+      .prepare(
+        "INSERT INTO bank (prompt_id, norm, kind, tier, matched_answer_id) VALUES (?, ?, 'scored', 'slop', 'nim')",
+      )
+      .bind(P(1), "tiny nim thing")
+      .run();
+    const low = await json(await answer(h, 2, "tiny nim thing"));
+    expect(low).toMatchObject({
+      scoredBy: "bank",
+      tier: "slop",
+      display: "Nim",
+    });
+  });
+
+  it("D-011: says why a no_signal happened (budget_exhausted, judge_unavailable, low_confidence)", async () => {
+    const budget = harness({ DAILY_JUDGE_BUDGET: "0" });
+    expect(await json(await answer(budget, 1, "elixir"))).toEqual({
+      kind: "no_signal",
+      attemptsLeft: 2,
+      reason: "budget_exhausted",
+    });
+    expect(budget.providerCalls()).toBe(0);
+
+    const h = harness();
+    expect(await json(await answer(h, 2, "something unscripted"))).toEqual({
+      kind: "no_signal",
+      attemptsLeft: 2,
+      reason: "judge_unavailable",
+    });
+    expect(await json(await answer(h, 3, "asdfgh"))).toEqual({
+      kind: "no_signal",
+      attemptsLeft: 2,
+      reason: "low_confidence",
+    });
+  });
+
+  it("counts no_signal retries on the server and stops calling the judge after the last one", async () => {
+    const h = harness();
+    const attempts: unknown[] = [];
+    for (const a of [1, 1, 1]) {
+      // The client's attempt number is ignored: the server counts.
+      attempts.push(
+        (await json(await answer(h, 1, "asdfgh", 1, { attempt: a })))
+          .attemptsLeft,
+      );
+    }
+    expect(attempts).toEqual([2, 1, 0]);
+    const calls = h.providerCalls();
+    const fourth = await json(await answer(h, 1, "elixir"));
+    expect(fourth).toEqual({
+      kind: "no_signal",
+      attemptsLeft: 0,
+      reason: "low_confidence",
+    });
+    expect(h.providerCalls()).toBe(calls);
+  });
+
+  it("spends the judge budget by chain run, atomically", async () => {
+    const h = harness({ DAILY_JUDGE_BUDGET: "2" });
+    await answer(h, 1, "elixir");
+    await answer(h, 2, "bananas");
+    const third = await json(await answer(h, 3, "asdfgh"));
+    expect(third.reason).toBe("budget_exhausted");
+    const row = await kit.db
+      .prepare("SELECT used FROM judge_budget")
+      .first<{ used: number }>();
+    expect(row?.used).toBe(2);
+  });
+
+  it("keeps the lock inside the grace window by hashing with the prompt's day, not the clock", async () => {
+    const content = loadContent([
+      asB64(publishedDay("2026-12-01", 1)),
+      asB64(publishedDay("2026-12-02", 2)),
+    ]);
+    const h = harness({}, content);
+    h.setNow(new Date("2026-12-01T23:59:00Z"));
+    const ask = () =>
+      h.call(
+        post(
+          "/api/v1/answer",
+          {
+            dayId: "2026-12-01",
+            promptId: "2026-12-01-1",
+            answer: "python",
+            attempt: 1,
+          },
+          { "x-hebbel-session": sessionId(7) },
+        ),
+      );
+    expect((await json(await ask())).kind).toBe("scored");
+    h.setNow(new Date("2026-12-02T00:05:00Z"));
+    expect((await json(await ask())).kind).toBe("locked");
+  });
+
+  it("stores only a hash of the session id", async () => {
+    const h = harness();
+    await answer(h, 9, "python");
+    await h.call(
+      post(
+        "/api/v1/report",
+        { dayId: FIXTURE_DAY, promptId: P(1), answer: "python" },
+        { "x-hebbel-session": sessionId(9) },
+      ),
+    );
+    for (const table of ["locks", "submissions", "reports"]) {
+      const rows = await kit.db.prepare(`SELECT * FROM ${table}`).all();
+      expect(JSON.stringify(rows.results)).not.toContain(sessionId(9));
+    }
+    const lock = await kit.db
+      .prepare("SELECT session_hash FROM locks")
+      .first<{ session_hash: string }>();
+    expect(lock?.session_hash).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it("uses real percentages once RARITY_MIN_SAMPLES distinct sessions are in", async () => {
+    const h = harness({ RARITY_MIN_SAMPLES: "3" });
+    const a = await json(await answer(h, 1, "python"));
+    expect((a.rarity as { estimated: boolean }).estimated).toBe(true);
+    await answer(h, 2, "py");
+    const c = await json(await answer(h, 3, "java"));
+    const rarity = c.rarity as {
+      estimated: boolean;
+      sharePct: number;
+      top: { display: string; pct: number }[];
+    };
+    expect(rarity.estimated).toBe(false);
+    expect(rarity.sharePct).toBeCloseTo(33.3, 1);
+    expect(rarity.top[0]).toEqual({ display: "Python", pct: 66.7 });
+    // The same listed answer counts once whatever alias was typed, and counts distinct sessions.
+    expect(await count("answer_counts")).toBe(2);
+  });
+});
+
+describe("validation, errors and limits", () => {
+  it("rejects unknown fields, bad JSON, a missing session header and an unknown prompt", async () => {
+    const h = harness();
+    const sess = { "x-hebbel-session": sessionId(1) };
+    const body = {
+      dayId: FIXTURE_DAY,
+      promptId: P(1),
+      answer: "python",
+      attempt: 1,
+    };
+    const err = async (r: Response) =>
+      ((await json(r)).error as { code: string }).code;
+    expect(
+      await err(
+        await h.call(
+          post("/api/v1/answer", { ...body, tier: "frontier" }, sess),
+        ),
+      ),
+    ).toBe("bad_request");
+    expect(await err(await h.call(post("/api/v1/answer", "{nope", sess)))).toBe(
+      "bad_request",
+    );
+    expect(
+      await err(
+        await h.call(post("/api/v1/answer", { ...body, answer: "" }, sess)),
+      ),
+    ).toBe("bad_request");
+    expect(
+      await err(
+        await h.call(
+          post("/api/v1/answer", { ...body, answer: "x".repeat(61) }, sess),
+        ),
+      ),
+    ).toBe("bad_request");
+    expect(await err(await h.call(post("/api/v1/answer", body)))).toBe(
+      "bad_request",
+    );
+    expect(
+      await err(
+        await h.call(
+          post("/api/v1/answer", { ...body, promptId: "nope" }, sess),
+        ),
+      ),
+    ).toBe("not_found");
+    expect(
+      await err(
+        await h.call(
+          post("/api/v1/answer", { ...body, dayId: "2020-01-01" }, sess),
+        ),
+      ),
+    ).toBe("not_found");
+    expect(
+      await err(
+        await h.call(post("/api/v1/timeout", { dayId: FIXTURE_DAY }, sess)),
+      ),
+    ).toBe("bad_request");
+    expect(
+      await err(
+        await h.call(
+          post("/api/v1/report", { ...body, note: "n".repeat(281) }, sess),
+        ),
+      ),
+    ).toBe("bad_request");
+    expect(h.providerCalls()).toBe(0);
+  });
+
+  it("rejects bodies over 2 KB, with or without a content-length header", async () => {
+    const h = harness();
+    const sess = { "x-hebbel-session": sessionId(1) };
+    const big = JSON.stringify({
+      dayId: FIXTURE_DAY,
+      promptId: P(1),
+      answer: "a",
+      attempt: 1,
+      pad: "x".repeat(3000),
+    });
+    const declared = await h.call(post("/api/v1/answer", big, sess));
+    expect(declared.status).toBe(413);
+    expect(((await json(declared)).error as { code: string }).code).toBe(
+      "payload_too_large",
+    );
+    const stream = new ReadableStream<Uint8Array>({
+      start(ctl) {
+        const bytes = new TextEncoder().encode(big);
+        ctl.enqueue(bytes.slice(0, 1500));
+        ctl.enqueue(bytes.slice(1500));
+        ctl.close();
+      },
+    });
+    const chunked = new Request("http://local/api/v1/answer", {
+      method: "POST",
+      headers: { "content-type": "application/json", ...sess },
+      body: stream,
+      // @ts-expect-error duplex is required for a streamed body in Node and is not in the DOM types
+      duplex: "half",
+    });
+    expect((await h.call(chunked)).status).toBe(413);
+  });
+
+  it("rate-limits per session and per IP, with retryAfterSec", async () => {
+    const h = harness({
+      RATE_LIMIT_SESSION_PER_MIN: "2",
+      RATE_LIMIT_IP_PER_MIN: "3",
+    });
+    const sess = (n: number) => ({
+      "x-hebbel-session": sessionId(n),
+      "cf-connecting-ip": "203.0.113.9",
+    });
+    const body = {
+      dayId: FIXTURE_DAY,
+      promptId: P(1),
+      answer: "python",
+      attempt: 1,
+    };
+    expect((await h.call(post("/api/v1/answer", body, sess(1)))).status).toBe(
+      200,
+    );
+    expect((await h.call(post("/api/v1/answer", body, sess(1)))).status).toBe(
+      200,
+    );
+    const limited = await h.call(post("/api/v1/answer", body, sess(1)));
+    expect(limited.status).toBe(429);
+    const e = (await json(limited)).error as {
+      code: string;
+      retryAfterSec: number;
+    };
+    expect(e.code).toBe("rate_limited");
+    expect(e.retryAfterSec).toBeGreaterThan(0);
+    expect(limited.headers.get("retry-after")).toBeTruthy();
+    // A different session, same IP: the third IP hit passes, the fourth does not.
+    expect((await h.call(post("/api/v1/answer", body, sess(2)))).status).toBe(
+      429,
+    );
+    // The IP is never stored.
+    for (const t of ["locks", "submissions", "reports"]) {
+      expect(
+        JSON.stringify(
+          (await kit.db.prepare(`SELECT * FROM ${t}`).all()).results,
+        ),
+      ).not.toContain("203.0.113.9");
+    }
+  });
+
+  it("answers an unknown route and a broken config in the error shape", async () => {
+    const h = harness();
+    const nf = await h.call(new Request("http://local/api/v1/nope"));
+    expect(nf.status).toBe(404);
+    expect(((await json(nf)).error as { code: string }).code).toBe("not_found");
+
+    const app = createApp({ now: () => NOON });
+    const broken = await app.fetch(new Request("http://local/api/v1/health"), {
+      ...testEnv(kit.db),
+      SESSION_SALT_SEED: "",
+    });
+    expect(broken.status).toBe(500);
+    const body = await json(broken);
+    expect((body.error as { code: string }).code).toBe("internal");
+    expect(JSON.stringify(body)).not.toContain("SESSION_SALT_SEED");
+  });
+});
+
+describe("timeout, report and health", () => {
+  it("returns signal_lost with top answers only, and closes the prompt", async () => {
+    const h = harness();
+    const sess = { "x-hebbel-session": sessionId(1) };
+    const r = await h.call(
+      post("/api/v1/timeout", { dayId: FIXTURE_DAY, promptId: P(1) }, sess),
+    );
+    expect(r.status).toBe(200);
+    const body = await json(r);
+    expect(body.kind).toBe("signal_lost");
+    const rarity = body.rarity as {
+      sharePct: number | null;
+      top: { display: string }[];
+    };
+    expect(rarity.sharePct).toBeNull();
+    expect(rarity.top[0]?.display).toBe("Python");
+    const after = await answer(h, 1, "python");
+    expect(after.status).toBe(400);
+  });
+
+  it("does not undo a scored answer when a late timeout arrives", async () => {
+    const h = harness();
+    await answer(h, 1, "python");
+    await h.call(
+      post(
+        "/api/v1/timeout",
+        { dayId: FIXTURE_DAY, promptId: P(1) },
+        { "x-hebbel-session": sessionId(1) },
+      ),
+    );
+    expect((await json(await answer(h, 1, "java"))).kind).toBe("locked");
+  });
+
+  it("accepts a report with 202 and no body", async () => {
+    const h = harness();
+    const r = await h.call(
+      post(
+        "/api/v1/report",
+        {
+          dayId: FIXTURE_DAY,
+          promptId: P(1),
+          answer: "Elixir ",
+          note: "should be baseline",
+        },
+        { "x-hebbel-session": sessionId(1) },
+      ),
+    );
+    expect(r.status).toBe(202);
+    expect(await r.text()).toBe("");
+    const row = await kit.db
+      .prepare("SELECT norm, note FROM reports")
+      .first<{ norm: string; note: string }>();
+    expect(row).toEqual({ norm: "elixir", note: "should be baseline" });
+  });
+
+  it("reports health with the judge chain and the content version", async () => {
+    const h = harness();
+    const r = await h.call(new Request("http://local/api/v1/health"));
+    expect(await json(r)).toEqual({
+      ok: true,
+      contentVersion: "fixture-1",
+      judge: [{ provider: "fixture", healthy: true }],
+    });
+  });
+});
+
+describe("bundled content", () => {
+  it("validates with the contract schema and has the fixture day", () => {
+    const set = loadContent();
+    expect(set.fixture?.prompts).toHaveLength(7);
+  });
+});
