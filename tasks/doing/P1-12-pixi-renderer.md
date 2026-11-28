@@ -21,6 +21,7 @@ Build the `pixi` variant in `app/packages/renderers/pixi/`, aiming for a richer 
 ## Allowed files
 
 - `app/packages/renderers/pixi/**`
+- `app/package-lock.json` (the new pixi and filter entries only), exact version pins (D-016). The security review must approve each new package
 
 ## Acceptance criteria
 

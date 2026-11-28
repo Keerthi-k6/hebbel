@@ -27,7 +27,8 @@ Make `@hebbel/game-core` and `@hebbel/scoring` importable from other packages, a
 - `app/packages/scoring/src/index.ts`
 - `app/packages/game-core/package.json`, `app/packages/scoring/package.json`
 - `app/package-lock.json`
-- Tests for the two public surfaces, next to the index files
+- `app/packages/game-core/src/index.test.ts` and `app/packages/scoring/src/index.test.ts` (D-015)
+- `app/packages/renderers/canvas/package.json` (declare the `@hebbel/contracts` workspace dependency, like the other packages do) (D-015)
 
 ## Acceptance criteria
 
