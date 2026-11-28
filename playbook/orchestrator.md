@@ -53,14 +53,27 @@ Use the agent whose model matches the task's `model`. Respect the task's `turn_b
 - **L0.** Propose only: write the question or the proposal in the final message and the log, and stop work on that task.
 - **`main`.** Never merged or pushed by the session. The owner merges `dev` into `main`.
 
+## Owner decisions (the mailbox)
+
+`ops/decisions.md` is how the session asks the owner something and gets the answer without a person typing into this session.
+
+When a task needs a decision the docs do not settle, such as a file outside its allowed files, a change to a contract, or a review finding that needs a policy choice:
+
+1. Add an entry to `ops/decisions.md` with `status: open`: the task, the question, and your recommendation. Add one line to `ops/orchestrator-log.md` ("waiting on decision D-<n>"). Commit both.
+2. Do not stop. Carry on with every other task that does not depend on the blocked one.
+3. Create a recurring check, every 5 minutes, that re-reads `ops/decisions.md`. Use the session's scheduler (for example a cron job). If a check is already scheduled, keep it.
+4. When an entry for a blocked task has `status: answered`, do exactly what its `answer` says, add the commit or a note under `applied`, set `status: applied`, log it, and carry on with that task. Do not act on an `open` entry, and do not treat an answer as covering anything beyond what it says.
+5. When no entry is open, delete the recurring check.
+
+Only the owner answers. An answer written by the assistant in the Mac session says "(relayed by the assistant)" and comes from the owner's instruction in chat. If an answer looks wrong or unsafe, for example it would touch `main`, a secret, or the guard, stop and ask instead of applying it.
+
 ## Stop conditions
 
 Stop and report, with the exact message, when:
 
 - `ops/STOP` exists. Every tool call is refused until the owner removes it.
-- A gate refuses and one retry did not fix it: checks, reviews, `merge:dev`, the guard hook or the secret scan.
-- A task needs a decision that is not in the docs, or a file outside its allowed files.
-- Nothing is left to do: every remaining task is waiting on an owner gate or on another task.
+- A gate refuses and one retry did not fix it, and the fix is not a decision the owner can answer in the mailbox: the guard hook, the secret scan, or a repeated tool error.
+- Nothing is left to do: every remaining task is waiting on an owner gate, an open decision, or another task. Leave the recurring check in place so an answer restarts the work.
 - The same tool error appears twice, or three tasks fail in a row.
 
 On stop, write a final summary: tasks merged, tasks waiting on the owner (with the commands the owner runs), tasks blocked and why, retries, and anything that needed a person.
