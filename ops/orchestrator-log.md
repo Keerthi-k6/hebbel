@@ -10,3 +10,4 @@ One line per task, added by the session that runs the queue (`playbook/orchestra
 - 2026-11-28 P1-01 D-001 to D-005 applied, planner approved (ops/reviews/P1-01.planner.md), freeze recorded, both reviews pass at 170d556. 2 fix rounds. Note: ff07e63 on task/P1-01 is a broken intermediate fixed by 3821e3d.
 - 2026-11-28 P1-01 merged (ccbddafcd7), closed by merge:dev. 10 commits waiting to push.
 - 2026-11-28 P1-02 built (1c7931c), in review. P1-10 built (9d3db2b) but waiting on decision D-006 (Motion dependency, files outside allowed). P1-05 building.
+- 2026-11-28 P1-02 reviews pass at 1c7931c, merging. Lockfile not refreshed for game-core's @hebbel/contracts dependency and network export missing from game-core index (both outside allowed files; follow-ups for P1-03).
