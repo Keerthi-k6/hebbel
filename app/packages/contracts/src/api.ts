@@ -9,7 +9,6 @@ import { ScoredBySchema } from "./scoring";
 
 export const SESSION_HEADER = "x-hebbel-session";
 export const API_BASE_PATH = "/api/v1";
-export const MAX_ANSWER_LENGTH = 60;
 export const MAX_REPORT_NOTE_LENGTH = 280;
 
 export const SessionIdSchema = z.uuid();
