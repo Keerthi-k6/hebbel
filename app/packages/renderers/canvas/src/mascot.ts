@@ -32,16 +32,20 @@ export interface MascotLook {
 
 /**
  * How many traveller half-sizes the 9 by 9 face grid spans each way in the tunnel, per stage, so
- * every stage's body is about as big as the old square (body width in cells is 2, 3, 5, 7, 7).
+ * every stage's body is about as big as the old square (body width in cells is 7 at every stage).
  */
-export const TRAVELLER_SPAN: readonly number[] = [4.5, 3, 1.8, 1.3, 1.3];
-
-/** Stage 0 is the stage 1 face scaled by this, around the middle of the grid. */
-const STAGE0_SCALE = 2 / 3;
+export const TRAVELLER_SPAN: readonly number[] = [
+  9 / 7,
+  9 / 7,
+  9 / 7,
+  9 / 7,
+  9 / 7,
+];
 
 /**
- * The pixel mascot as rectangles on a 9 by 9 grid, from the v8 prototype. The eyes and mouth carry
- * the mood; stage 3 and 4 add a sprout and a crown. Two arguments still work.
+ * The pixel mascot as rectangles on a 9 by 9 grid, from the v9 design page. Every stage is already
+ * a face (D-064): a head of at least 5 by 5 cells with two separate eyes and a mouth. The eyes and
+ * mouth carry the mood; stage 3 and 4 add a sprout and a crown. Two arguments still work.
  */
 export function mascotCells(
   stage: MascotVisual["stage"],
@@ -75,28 +79,16 @@ export function mascotCells(
   const R = (x: number, y: number, w: number, h: number, fill: string) => {
     out.push({ x, y, w, h, fill });
   };
-  if (stage === 0) {
-    // D-048: a face at every stage. Stage 0 is the stage 1 face drawn two thirds as big (a 2 by 2 body).
-    return mascotCells(1, mood, look).map((c) => ({
-      x: 4.5 + (c.x - 4.5) * STAGE0_SCALE,
-      y: 4.5 + (c.y - 4.5) * STAGE0_SCALE,
-      w: c.w * STAGE0_SCALE,
-      h: c.h * STAGE0_SCALE,
-      fill: c.fill,
-    }));
-  }
-  let x0: number;
-  let y0: number;
-  let x1: number;
-  let y1: number;
+  // D-064: a face at every stage. Stage 0 is already a 7 by 6 head; stage 1 grows it to 7 by 7
+  // with cut corners; stage 2 fills the corners; the sprout and the crown come on top.
+  let x0 = 1;
+  let y0 = 1;
+  let x1 = 7;
+  let y1 = 7;
   let skip: (a: number, b: number) => boolean = () => false;
-  if (stage === 1) {
-    [x0, y0, x1, y1] = [3, 3, 5, 5];
-  } else if (stage === 2) {
-    [x0, y0, x1, y1] = [2, 2, 6, 6];
-    skip = (a, b) => (a === 2 || a === 6) && (b === 2 || b === 6);
-  } else {
-    [x0, y0, x1, y1] = [1, 1, 7, 7];
+  if (stage === 0) {
+    [x0, y0, x1, y1] = [1, 2, 7, 7];
+  } else if (stage === 1) {
     skip = (a, b) => (a === 1 || a === 7) && (b === 1 || b === 7);
   }
   for (let y = y0; y <= y1; y++) {
@@ -105,10 +97,9 @@ export function mascotCells(
     }
   }
   const big = stage >= 3;
-  const tiny = stage === 1;
-  const ey = tiny ? 3.25 : 3;
+  const ey = 3;
   const eh = big ? 2 : 1;
-  const my = tiny ? 4.75 : big ? 5.3 : 4.9;
+  const my = big ? 5.3 : 4.9;
   const lx = 3;
   const rx = 5;
   const tx = big ? 7.4 : 6.5;

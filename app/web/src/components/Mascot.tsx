@@ -1,6 +1,7 @@
 /**
  * The card mascot. Its mood type belongs to the interface and is separate from the renderer
- * contract's mascot mood (D-038). Faces are ported from the v8 prototype.
+ * contract's mascot mood (D-038). Faces are ported from the v9 design page (D-065), re-gridded so
+ * every stage is already a face (D-064).
  */
 export const MASCOT_MOODS = [
   "idle",
@@ -52,29 +53,18 @@ export function mascotCells(
   }
   const R = (x: number, y: number, w: number, h: number, f: string) =>
     out.push([x, y, w, h, f]);
-  if (stage === 0) {
-    // D-048: a face at every stage. Stage 0 is the stage 1 face two thirds as big.
-    const k = 2 / 3;
-    return mascotCells(1, mood, blink, strong).map(([x, y, w, h, f]) => [
-      4.5 + (x - 4.5) * k,
-      4.5 + (y - 4.5) * k,
-      w * k,
-      h * k,
-      f,
-    ]);
-  }
+  // D-064: a face at every stage. Stage 0 is already a 7 by 6 head; stage 1 grows it to 7 by 7
+  // with cut corners; stage 2 fills the corners; the sprout and the crown come on top. Same
+  // grids as the renderer's mascot.
   let x0 = 1;
   let y0 = 1;
   let x1 = 7;
   let y1 = 7;
-  let skip = (a: number, b: number) =>
-    (a === 1 || a === 7) && (b === 1 || b === 7);
-  if (stage === 1) {
-    [x0, y0, x1, y1] = [3, 3, 5, 5];
-    skip = () => false;
-  } else if (stage === 2) {
-    [x0, y0, x1, y1] = [2, 2, 6, 6];
-    skip = (a, b) => (a === 2 || a === 6) && (b === 2 || b === 6);
+  let skip: (a: number, b: number) => boolean = () => false;
+  if (stage === 0) {
+    [x0, y0, x1, y1] = [1, 2, 7, 7];
+  } else if (stage === 1) {
+    skip = (a, b) => (a === 1 || a === 7) && (b === 1 || b === 7);
   }
   for (let y = y0; y <= y1; y++) {
     for (let x = x0; x <= x1; x++) {
@@ -82,10 +72,9 @@ export function mascotCells(
     }
   }
   const big = stage >= 3;
-  const tiny = stage === 1;
-  const ey = tiny ? 3.25 : 3;
+  const ey = 3;
   const eh = big ? 2 : 1;
-  const my = tiny ? 4.75 : big ? 5.3 : 4.9;
+  const my = big ? 5.3 : 4.9;
   const lx = 3;
   const rx = 5;
   const tx = big ? 7.4 : 6.5;

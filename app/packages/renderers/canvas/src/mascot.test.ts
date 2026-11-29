@@ -61,18 +61,23 @@ describe("mascotCells", () => {
     }
   });
 
-  it("keeps stage 0 a small body, not one cell", () => {
+  it("keeps stage 0 a small face, and grows through the stages", () => {
     const body = mascotCells(0, "awake").filter((c) => c.fill !== "#07100b");
     expect(body.length).toBeGreaterThan(1);
-    const width = (stage: 0 | 1 | 2 | 3 | 4) => {
+    const height = (stage: 0 | 1 | 2 | 3 | 4) => {
       const b = mascotCells(stage, "awake").filter((c) => c.fill !== "#07100b");
       return (
-        Math.max(...b.map((c) => c.x + c.w)) - Math.min(...b.map((c) => c.x))
+        Math.max(...b.map((c) => c.y + c.h)) - Math.min(...b.map((c) => c.y))
       );
     };
-    expect(width(0)).toBeLessThan(width(1));
-    expect(width(1)).toBeLessThan(width(2));
-    expect(width(2)).toBeLessThan(width(3));
+    expect(height(0)).toBeLessThan(height(1));
+    // The lit area still grows at every step, corners and sprout included (P1-55).
+    let before = 0;
+    for (const stage of STAGES) {
+      const litCells = lit(rasterize(mascotCells(stage, "awake")));
+      expect(litCells, `stage ${stage} lit cells`).toBeGreaterThan(before);
+      before = litCells;
+    }
   });
 
   it("draws every stage, mood, blink and sparkle size inside the 9 by 9 grid", () => {
@@ -109,43 +114,128 @@ describe("mascotCells", () => {
     }
   });
 
-  it("keeps the v8 sprite's features at every stage: head, two eyes, a mouth, and the sprout or crown", () => {
-    // The v8 sprite grows the antenna (the stage 3 sprout, the stage 4 crown) only from
-    // stage 3; the smaller stages keep the head, the eyes and the mouth, scaled down.
-    // Body width from the rectangles, in grid cells: stage 0 is the stage 1 face two thirds
-    // as big. (The raster below is for the features: at stage 1 the eyes reach into the
-    // second row, so the painted body alone is a thinner cross there.)
-    const bodyWidth = [2, 3, 5, 7, 7];
-    for (const stage of STAGES) {
-      const cells = mascotCells(stage, "awake");
-      const g = rasterize(cells);
-      const row = (y: number) => g.slice(y * 9, y * 9 + 9);
-      const darkIn = (cells: readonly (string | null)[]) =>
-        cells.filter((v) => v === DARK).length;
-      // Head: the body rectangles span the stage's width, centred on the grid.
-      const body = cells.filter((c) => c.fill !== DARK);
-      const width =
-        Math.max(...body.map((c) => c.x + c.w)) -
-        Math.min(...body.map((c) => c.x));
-      expect(width, `stage ${stage} head width`).toBe(bodyWidth[stage]);
-      // Two eyes: dark cells left and right of the centre, in the eye band (rows 2 to 4).
-      const eyeBand = [...row(2), ...row(3), ...row(4)];
-      const darkCols = eyeBand.filter((v) => v === DARK).length;
-      const leftEye = eyeBand.some((v, i) => v === DARK && i % 9 <= 3);
-      const rightEye = eyeBand.some((v, i) => v === DARK && i % 9 >= 5);
-      expect(leftEye, `stage ${stage} left eye (${darkCols} dark)`).toBe(true);
-      expect(rightEye, `stage ${stage} right eye`).toBe(true);
-      // A mouth below the eyes.
-      expect(darkIn([...row(5)]), `stage ${stage} mouth`).toBeGreaterThan(0);
-      // Antenna: the sprout at stage 3, the crown at stage 4, nothing before.
-      const top = row(0);
-      if (stage === 3) {
-        expect(top.filter((v) => v !== null && v !== DARK)).toHaveLength(1);
-      } else if (stage === 4) {
-        expect(top.filter((v) => v === "#ffe9a0")).toHaveLength(3);
-      } else {
-        expect(top.every((v) => v === null)).toBe(true);
+  /**
+   * The D-064 check for one sprite: a head of at least 5 by 5 cells, two eye groups with a full
+   * head cell column between them, and a mouth cell below the eyes. Returns what is missing, or
+   * null when the sprite is a face.
+   */
+  const faceFault = (cells: readonly Cell[]): string | null => {
+    const g = rasterize(cells);
+    const dark = (x: number, y: number) => g[y * 9 + x] === DARK;
+    const litCols: number[] = [];
+    const litRows: number[] = [];
+    for (let y = 0; y < 9; y++) {
+      for (let x = 0; x < 9; x++) {
+        if (g[y * 9 + x] !== null) {
+          litCols.push(x);
+          litRows.push(y);
+        }
       }
+    }
+    if (litCols.length === 0) return "nothing drawn";
+    const w = Math.max(...litCols) - Math.min(...litCols) + 1;
+    const h = Math.max(...litRows) - Math.min(...litRows) + 1;
+    if (w < 5 || h < 5) return `head is ${w} by ${h}, below 5 by 5`;
+    // Eyes: dark cells in the eye band (rows 2 to 4). A full cell column at the middle
+    // must stay clear, so the two groups can never read as one bar.
+    const bandCols = (cols: number[]) =>
+      cols.some((x) => [2, 3, 4].some((y) => dark(x, y)));
+    if (!bandCols([1, 2, 3])) return "no left eye in the eye band";
+    if (!bandCols([5, 6, 7])) return "no right eye in the eye band";
+    if (bandCols([4])) return "the eyes meet at the middle column";
+    // Mouth: a dark cell below the eye band.
+    const mouth = [5, 6, 7].some((y) =>
+      [2, 3, 4, 5, 6].some((x) => dark(x, y)),
+    );
+    if (!mouth) return "no mouth below the eyes";
+    return null;
+  };
+
+  /** The merged P1-68 stage 0 sprite: the old 3 by 3 stage 1 head scaled by two thirds. */
+  const oldP168Stage0 = (): Cell[] => {
+    const k = 2 / 3;
+    const s = (v: number) => 4.5 + (v - 4.5) * k;
+    const cells: Cell[] = [];
+    const R = (x: number, y: number, w: number, h: number, fill: string) =>
+      cells.push({ x: s(x), y: s(y), w: w * k, h: h * k, fill });
+    for (let y = 3; y <= 5; y++) {
+      for (let x = 3; x <= 5; x++) {
+        R(x, y, 1, 1, y === 3 ? "#8dffb4" : y === 5 ? "#1fbf57" : "#3dff7a");
+      }
+    }
+    R(3, 3.25, 1, 1, DARK);
+    R(5, 3.25, 1, 1, DARK);
+    R(3, 4.75, 1, 0.3, DARK);
+    R(4, 5.05, 1, 0.3, DARK);
+    R(5, 4.75, 1, 0.3, DARK);
+    return cells;
+  };
+
+  it("is a face at every stage: 5 by 5 head, two separated eyes, a mouth (D-064)", () => {
+    for (const stage of STAGES) {
+      const fault = faceFault(mascotCells(stage, "awake"));
+      expect(fault, `stage ${stage}`).toBeNull();
+    }
+  });
+
+  it("catches the bug D-064 describes: the merged P1-68 stage 0 fails the check", () => {
+    // Control for the checker itself: the old sprite (a 2 by 2 body, three green bars)
+    // must fail, so this test cannot pass while the D-064 bug is present.
+    expect(faceFault(oldP168Stage0()), "P1-68 stage 0").not.toBeNull();
+    // And a merged eye bar fails too.
+    const bar: Cell[] = [
+      { x: 2, y: 2, w: 5, h: 5, fill: "#3dff7a" },
+      { x: 3, y: 3, w: 3, h: 1, fill: DARK },
+      { x: 4, y: 5, w: 1, h: 0.3, fill: DARK },
+    ];
+    expect(faceFault(bar), "merged eye bar").not.toBeNull();
+  });
+
+  it("keeps the two eyes separate at every stage, mood and blink (no merged eye bar)", () => {
+    for (const stage of STAGES) {
+      for (const mood of MOODS) {
+        for (const blink of [false, true, "half"] as const) {
+          // Dark marks in the eye band (their centre above the mouth line), grouped by
+          // overlapping x span. Exactly two groups, one each side of the middle.
+          const eyes = mascotCells(stage, mood, { blink }).filter(
+            (c) => c.fill === DARK && c.y + c.h / 2 < 4.5,
+          );
+          const spans = eyes
+            .map((c) => [c.x, c.x + c.w] as [number, number])
+            .sort((a, b) => a[0] - b[0]);
+          const groups: [number, number][] = [];
+          for (const [a, b] of spans) {
+            const last = groups[groups.length - 1];
+            if (last && a <= last[1] + 1e-9) last[1] = Math.max(last[1], b);
+            else groups.push([a, b]);
+          }
+          expect(
+            groups.length,
+            `${stage} ${mood} blink ${blink}: eye groups`,
+          ).toBe(2);
+          expect(
+            groups[0]?.[1],
+            `${stage} ${mood} blink ${blink} left`,
+          ).toBeLessThanOrEqual(4.5);
+          expect(
+            groups[1]?.[0],
+            `${stage} ${mood} blink ${blink} right`,
+          ).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    }
+    // The excited face (the strong happy) keeps two separate eyes too.
+    for (const stage of STAGES) {
+      const eyes = mascotCells(stage, "happy", { strong: true }).filter(
+        (c) => c.fill === DARK && c.y + c.h / 2 < 4.5,
+      );
+      const left = eyes.filter((c) => c.x + c.w <= 4.5);
+      const right = eyes.filter((c) => c.x >= 4.5);
+      expect(left.length, `stage ${stage} strong left eye`).toBeGreaterThan(0);
+      expect(right.length, `stage ${stage} strong right eye`).toBeGreaterThan(
+        0,
+      );
+      expect(left.length + right.length).toBe(eyes.length);
     }
   });
 
