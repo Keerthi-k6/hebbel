@@ -1,0 +1,177 @@
+/**
+ * Public types of the tunnel module. Nothing here knows about plans, hooks or
+ * game types: the caller passes numbers, the tunnel draws them.
+ */
+
+/** The slice of a canvas element the tunnel touches. A real canvas fits. */
+export interface TunnelCanvas {
+  width: number;
+  height: number;
+  getContext(id: string, attributes?: unknown): unknown;
+  addEventListener?(type: string, listener: (e: TunnelEvent) => void): void;
+  removeEventListener?(type: string, listener: (e: TunnelEvent) => void): void;
+  className?: string;
+  style?: { cssText: string; display: string };
+  parentNode?: {
+    insertBefore(node: never, ref: unknown): unknown;
+    removeChild(node: never): unknown;
+  } | null;
+  nextSibling?: unknown;
+  setAttribute?(name: string, value: string): void;
+}
+
+export interface TunnelEvent {
+  preventDefault?: () => void;
+}
+
+export type TunnelKind = "webgl" | "2d";
+export type TunnelQuality = "normal" | "low";
+
+/** The tier look: how the tunnel feels for one answer. All values are bounded on entry. */
+export interface TunnelLook {
+  /** Radial streak stretch at full speed, 0 to 2. */
+  stretch: number;
+  /** Wedge contrast, 0 to 1. */
+  contrast: number;
+  /** Overall brightness, 0 to 1.5. */
+  brightness: number;
+  /** Vanishing point flare, 0 to 1. */
+  flare: number;
+  /** Camera shake, 0 to 1. Ignored under reduced motion. */
+  shake: number;
+  /** Number of wall streak panels around the tunnel, 0 to 96. */
+  streaks: number;
+  /** Tier accent colour, each channel 0 to 1. */
+  color: readonly [number, number, number];
+}
+
+/** What one frame needs. Everything is a plain number or boolean. */
+export interface TunnelState {
+  /** Fraction of the flight time that has passed, 0 to 1. The tunnel applies the speed easing. */
+  progress: number;
+  /** Fraction of the route that is lit, 0 to 1. */
+  litDepth: number;
+  /** True when the route ends in a dead neuron. */
+  deadEnd: boolean;
+  /** Number of route layers drawn as nodes, 2 to 6. Defaults to 5. */
+  layers?: number;
+}
+
+export type TunnelFailureReason =
+  | "no-webgl"
+  | "shader-compile"
+  | "shader-link"
+  | "context-lost"
+  | "draw-error";
+
+export interface TunnelFailure {
+  reason: TunnelFailureReason;
+  message: string;
+}
+
+export interface TunnelOptions {
+  quality?: TunnelQuality;
+  /** Defaults to the prefers-reduced-motion media query when there is one. */
+  reducedMotion?: boolean;
+  /** Called at most once, for a WebGL failure. Never throws into the tunnel. */
+  onFailure?: (failure: TunnelFailure) => void;
+  /** Real clock in milliseconds. Defaults to performance.now. */
+  now?: () => number;
+  /**
+   * Makes a spare canvas. A canvas that once held a WebGL context cannot give
+   * out a 2D one, so the 2D fallback needs a fresh canvas. Defaults to
+   * document.createElement when a document exists.
+   */
+  createCanvas?: () => TunnelCanvas | null;
+  /** Expose the frame-time percentiles on `debug`. Dev only. */
+  debug?: boolean;
+  /** Tuning for the resolution scaler. Defaults are the shipped values. */
+  scaler?: Partial<ScalerConfig>;
+}
+
+export interface ScalerConfig {
+  min: number;
+  max: number;
+  slowMs: number;
+  fastMs: number;
+  dropAfterMs: number;
+  recoverAfterMs: number;
+  dropStep: number;
+  recoverStep: number;
+}
+
+export interface FramePercentiles {
+  p50: number;
+  p95: number;
+  p99: number;
+  /** How many frames the numbers cover, up to 300. */
+  frames: number;
+  /** Current shader resolution scale. */
+  scale: number;
+}
+
+export interface Tunnel {
+  readonly kind: TunnelKind;
+  /** The canvas currently showing the tunnel. It changes if a 2D fallback needed a fresh one. */
+  readonly canvas: TunnelCanvas;
+  setLook(look: Partial<TunnelLook>): void;
+  draw(state: TunnelState): void;
+  resize(width: number, height: number, dpr: number): void;
+  setQuality(quality: TunnelQuality): void;
+  dispose(): void;
+  /** Dev only: undefined unless `debug` was set. */
+  readonly debug: (() => FramePercentiles) | undefined;
+}
+
+export const DEFAULT_LOOK: TunnelLook = {
+  stretch: 0.28,
+  contrast: 0.88,
+  brightness: 0.62,
+  flare: 0,
+  shake: 0.12,
+  streaks: 32,
+  color: [0.24, 1, 0.48],
+};
+
+export const MAX_CSS_SIZE = 4096;
+export const MAX_BACKING_SIZE = 4096;
+export const MAX_DPR = 3;
+export const MAX_STREAKS = 96;
+
+export function clamp(v: number, lo: number, hi: number): number {
+  return Math.min(hi, Math.max(lo, v));
+}
+
+/** A finite number inside [lo, hi], or the fallback when `v` is not a usable number. */
+export function bound(
+  v: unknown,
+  lo: number,
+  hi: number,
+  fallback: number,
+): number {
+  return typeof v === "number" && Number.isFinite(v)
+    ? clamp(v, lo, hi)
+    : fallback;
+}
+
+/** Writes the bounded fields of `patch` into `target`. Bad values keep the old one. No allocation. */
+export function applyLook(
+  target: TunnelLook & { color: [number, number, number] },
+  patch: Partial<TunnelLook>,
+): void {
+  if (patch === null || typeof patch !== "object") return;
+  target.stretch = bound(patch.stretch, 0, 2, target.stretch);
+  target.contrast = bound(patch.contrast, 0, 1, target.contrast);
+  target.brightness = bound(patch.brightness, 0, 1.5, target.brightness);
+  target.flare = bound(patch.flare, 0, 1, target.flare);
+  target.shake = bound(patch.shake, 0, 1, target.shake);
+  target.streaks = Math.round(
+    bound(patch.streaks, 0, MAX_STREAKS, target.streaks),
+  );
+  const c = patch.color;
+  if (c && typeof c === "object" && c.length >= 3) {
+    target.color[0] = bound(c[0], 0, 1, target.color[0]);
+    target.color[1] = bound(c[1], 0, 1, target.color[1]);
+    target.color[2] = bound(c[2], 0, 1, target.color[2]);
+  }
+}
