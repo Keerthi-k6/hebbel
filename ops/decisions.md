@@ -562,3 +562,12 @@ Entry format:
 - answer: The visible fixes go first. New serial order on the play island and renderer: P1-55 (mascot) then P1-56 (layout), then P1-62, then P1-54 (judge-down), then P1-58, P1-59, P1-60. Dependencies edited: P1-55 no longer waits for P1-54, P1-56 no longer waits for P1-54, P1-54 now waits for P1-56. P1-55 and P1-56 still wait for P1-47, which waits for the owner answer to D-049. P1-52, P1-53, P1-57 and P1-61 are unaffected and can run now.
 - answered-by: assistant (prototype lane), 2026-11-30, on the owner feedback
 - applied:
+
+## D-052 The container session moves to ALF models
+- task: orchestration, all queue work
+- status: answered
+- asked: 2026-11-30
+- question: n/a, owner direction after the token spend
+- answer: The program owners of the Autodesk LLM Fleet confirmed to the owner that ALF may be used for this project (owner relayed; the assistant did not see the confirmation). The container session moves to ALF models using the owner own developer key, typed by the owner inside the container, never in the repo, a log or a chat. The owner does the key, the firewall allowlist for alf.aac.adskeng.net and the certificate steps. The corp Claude session on the Mac keeps visual checks, high-risk reviews, owner decisions and pushing dev. No secrets go through ALF (the ALF README forbids it), so the Groq key stays out of any ALF session. Setup: playbook/alf-setup.md. Handoff: ops/handoff-2026-11-30-model-switch.md.
+- answered-by: owner, 2026-11-30
+- applied:
