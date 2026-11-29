@@ -10,7 +10,7 @@ depends_on: []
 turn_budget: 100
 ---
 
-Agent: `builder-ui`. Schedule: tonight, wave 1 (disjoint from P1-73 and P1-78). From the owner's goal of publishing v1 on a static host under the project path `/fly-through-demo/` while the Worker deploy waits. Risk is high because the fixture answers ship in the browser: that is acceptable only for this flagged demo build (anti-cheat rule, ADR-012: the server scores and accepted answers never reach the browser). The owner merges this one. Publishing the built folder is done by the queue session, not by this task. No deploy, no secrets, no new packages.
+Agent: `builder-ui`. Schedule: tonight, wave A (start in the first free builder slot; disjoint from P1-73, P1-75 and P1-76). From the owner's goal of publishing v1 on a static host under the project path `/fly-through-demo/` while the Worker deploy waits. Risk is high because the fixture answers ship in the browser: that is acceptable only for this flagged demo build (anti-cheat rule, ADR-012: the server scores and accepted answers never reach the browser). The owner merges this one. Publishing the built folder is done by the queue session, not by this task. No deploy, no secrets, no new packages.
 
 ## Goal
 

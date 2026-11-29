@@ -6,9 +6,11 @@ workstream: ui
 model: sonnet
 risk: low
 autonomy: L1
-depends_on: [P1-77, P1-80]
+depends_on: [P1-74]
 turn_budget: 50
 ---
+
+Agent: `builder-ui`. Schedule: tonight, wave C (runs beside P1-79: no shared files; it follows P1-74 and P1-76 because all three edit the play styles). Planner amendment: the sound and mascot voice constants are already ported, so the tonight work here is the parity tests plus the motion keyframes; the dependencies on P1-77 and P1-80 are dropped. Keep the real defaults (Kalimba style, the P1-62 sound default); do not copy the page's Retro fallback.
 
 From decision D-065 (item 1: port the v9 page's sound and animations; improvise where needed). Source: the sound engine and keyframes of `docs/demo/hebbel-v9-design.html` — the `@keyframes` block (`cardBob`, `cardSway`, `pulseBtn`, `toastIn`, `sheetIn`, `blink`, `shake`), the `PALETTES` and `VOICES` tables, and the reduced-motion rules.
 

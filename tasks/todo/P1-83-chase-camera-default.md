@@ -10,7 +10,7 @@ depends_on: [P1-73]
 turn_budget: 110
 ---
 
-Agent: `builder-renderer`. Schedule: tonight, wave 2 (after P1-73, which edits the same renderer files). From decision D-068 (owner direction: the default animation is Follow the signal, ported from `docs/demo/hebbel-terminal.html`; First person stays as an optional setting). Model note: this is the visual centrepiece and touches the renderer's camera, route and tube drawing; sonnet is enough only if the builder keeps to the port described here.
+Agent: `builder-renderer`. Schedule: tonight, wave B (after P1-73, which edits the same renderer files). From decision D-068 (owner direction: the default animation is Follow the signal, ported from `docs/demo/hebbel-terminal.html`; First person stays as an optional setting). Model note: this is the visual centrepiece and touches the renderer's camera, route and tube drawing; sonnet is enough only if the builder keeps to the port described here.
 
 Today the real renderer already has a chase camera, but only as a dev option (`createCanvasRenderer({ camera: "chase" })`, `setCamera`), and `batch.test.ts` asserts that First person is the default and that chase stays off the `SceneRenderer` interface. This task makes chase the default, ports the terminal page's chase pieces, keeps the First person pieces together and untouched, and gives the player a way to pick.
 

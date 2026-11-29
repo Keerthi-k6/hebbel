@@ -12,6 +12,8 @@ turn_budget: 60
 
 From decision D-065 (item 5: the landing sections as in the page). Source: the `<main class="wrap">` of `docs/demo/hebbel-v9-design.html` — the `#how-it-works` guide layout, the "What your signal can do" gallery, the `#recap` section, the `#hall-of-fame` section and the `#faq` list — with the copy tables in `ops/design-brief-v9.md`. This task replaces the P1-72 landing structure with the v9 one.
 
+Agent: `builder-ui`. Schedule: later.
+
 ## Goal
 
 Below the game, the page shows the v9 sections in order — How to play with the two-routes example, What your signal can do, Run recap, Hall of Fame (the shell; the personal best wires up in P1-81), FAQ — on the same deep-space backdrop, with the crawlable text kept and the copy pinned to the brief.

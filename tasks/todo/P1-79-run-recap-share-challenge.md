@@ -6,9 +6,11 @@ workstream: ui
 model: sonnet
 risk: medium
 autonomy: L1
-depends_on: [P1-78]
+depends_on: [P1-78, P1-76]
 turn_budget: 80
 ---
+
+Agent: `builder-ui`. Schedule: tonight, wave C (after P1-76: both edit `PlayView.tsx`). Planner amendment: "Train again" is not built, in the recap or in the below-target line. The game allows one run per day, a finished day reopens at this recap, and a repeat run would need controller and server-lock changes (an owner question, not a silent change). The recap's primary actions are "Copy result" and "Challenge a friend"; the secondary ones "View answers" and "View Hall of Fame"; below target reads "{difference} pts short." with no action. Where the criteria below name "Train again", this amendment wins. The recipient screen's "Same seven prompts." line appears only when the challenge day equals the player's day (`compareRuns(...).sameDay`); otherwise it reads "A different day, so the prompts differ." (the existing P1-46 wording).
 
 From decision D-065 (item 5: the run recap with the copy result and the challenge link, reconciled with P1-46). Source: the `#recap` section of `docs/demo/hebbel-v9-design.html` (`displayRecap()`, the copy and challenge handlers, `.rec-frame`), the run-recap table and the share-text block in `ops/design-brief-v9.md`.
 

@@ -6,9 +6,11 @@ workstream: ui
 model: sonnet
 risk: medium
 autonomy: L1
-depends_on: [P1-76]
+depends_on: [P1-79, P1-83]
 turn_budget: 50
 ---
+
+Agent: `builder-ui`. Schedule: later. Planner amendment (the game allows one run per day: a finished day reopens at the recap, the server locks scored prompts, and progress saves per prompt and resumes): there is no Restart run. The drawer keeps its existing animation action under the clearer label "Replay animation" and shows no "Restart run"; the restart confirmation is not built. The leave confirmation is built only for the case where leaving really costs something (a prompt in flight whose timer keeps running); its copy is "Leave this round? The clock keeps running." with "Keep playing" and "Leave round" (planner's copy, flagged to the owner). Back to title between prompts needs no confirmation and the title shows Resume. The brief's "Restart this run?" and "Leave this run? Your current run will be lost." strings are not used because they would be false. Where the criteria below name those strings, this amendment wins. P1-83 adds the Camera row to the same drawer, so this task runs after it.
 
 From decision D-065 (item 5: Settings). Source: the settings-and-help table in `ops/design-brief-v9.md` and the settings body of `docs/demo/hebbel-v9-design.html` (`.settings-body`, the `#settings` details, the menu confirmations in the page script). The menu itself is P1-74's; this task owns the drawer copy and the two confirmations.
 

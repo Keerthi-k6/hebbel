@@ -6,11 +6,13 @@ workstream: ui
 model: sonnet
 risk: medium
 autonomy: L1
-depends_on: [P1-73]
+depends_on: [P1-73, P1-76]
 turn_budget: 80
 ---
 
 From decision D-065 (items 2, 3, 5 and 6). Source: the title-screen section of `docs/demo/hebbel-v9-design.html` (`.title-board`, `.board-art`, `.playIntro`, `.wordmark`, `.pixel-station`, `.title-pulse`, the `#mainMenu` dialog, `titleScreen()` and `beginFromTitle()`) and the title-screen table in `ops/design-brief-v9.md`.
+
+Agent: `builder-ui`. Schedule: tonight, wave 3 (after P1-76, which the queue started first: both edit `PlayView.tsx` and the play styles). The full title spec is `docs/design/v9-spec.md` sections 1 to 3: tokens, desktop and phone layout numbers, the pulse and the 420 ms start transition into the existing network, the two board PNGs (230 by 128 and 90 by 142, a test decodes the headers). Reference the board images and every public asset through `import.meta.env.BASE_URL` so the static demo under `/fly-through-demo/` (P1-84) loads them. Training Party is an unavailable entry only: no lobby, no mock room code.
 
 ## Goal
 

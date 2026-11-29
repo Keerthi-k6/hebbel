@@ -6,9 +6,11 @@ workstream: ui
 model: sonnet
 risk: low
 autonomy: L1
-depends_on: [P1-73, P1-77]
+depends_on: [P1-73]
 turn_budget: 50
 ---
+
+Agent: `builder-ui`. Schedule: tonight, wave B (P1-73 is already running and its task file still allows one size-prop line in `ResultCard.tsx`, so this task starts after P1-73 merges; if P1-73 leaves `ResultCard.tsx` alone it may start earlier). Planner amendment: the continue action on the card reads "Next round" and, on the seventh result, "See recap" (the P1-76 text says this lives here). `ResultCard.tsx` needs to know the position: use an optional prop, default "Next round". The dependency on P1-77 is dropped (P1-77 is later).
 
 From decision D-065 (item 5: result card copy and points; item 7: the score model must be reconciled and flagged if it changes rules or contracts). Source: the result-cards table in `ops/design-brief-v9.md` and the `cardInner()` function of `docs/demo/hebbel-v9-design.html`.
 

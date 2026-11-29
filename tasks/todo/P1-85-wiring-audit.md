@@ -10,7 +10,7 @@ depends_on: [P1-73, P1-74, P1-76, P1-78, P1-79, P1-82, P1-83, P1-84]
 turn_budget: 80
 ---
 
-Agent: `builder-ui`. Schedule: tonight, wave 5 (last). From the owner's request that the frontend is fully wired end to end. This task adds tests only. Anything it finds broken is written up in its final message as a list of follow-up tasks; it does not fix product code (the allowed files below contain no product file).
+Agent: `builder-ui`. Schedule: tonight, wave D (last). From the owner's request that the frontend is fully wired end to end. This task adds tests only. Anything it finds broken is written up in its final message as a list of follow-up tasks; it does not fix product code (the allowed files below contain no product file).
 
 ## Goal
 
