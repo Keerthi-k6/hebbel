@@ -28,7 +28,13 @@ import {
   BOOT_TEXT,
   hudData,
   isPlayingPhase,
+  LEAVE_CONFIRM_TEXT,
+  LEAVE_KEEP_LABEL,
+  LEAVE_LEAVE_LABEL,
+  LeaveConfirmDialog,
+  leaveAnswer,
   NETWORK_HOLD_TEXT,
+  onLeaveRequest,
   PLAYING_CLASS,
   type PlayActions,
   PlayView,
@@ -537,6 +543,84 @@ describe("static checks", () => {
       if (line.includes('"../audio'))
         expect(line.trim()).toMatch(/^import type /);
     }
+  });
+});
+
+describe("leave round confirmation (P1-77)", () => {
+  it("pins the planner's copy on the dialog (D-082)", () => {
+    const h = renderToStaticMarkup(
+      <LeaveConfirmDialog open onKeep={noop} onLeave={noop} />,
+    );
+    expect(h).toContain(LEAVE_CONFIRM_TEXT);
+    expect(LEAVE_CONFIRM_TEXT).toBe(
+      "Leave this round? The clock keeps running.",
+    );
+    expect(h).toContain(`>${LEAVE_KEEP_LABEL}</button>`);
+    expect(h).toContain(`>${LEAVE_LEAVE_LABEL}</button>`);
+    // The brief's lose-the-run line is false here (progress saves per prompt) and is not used.
+    expect(h).not.toContain("Your current run will be lost");
+  });
+  it("is a dialog over the scene, not window.confirm", () => {
+    const h = renderToStaticMarkup(
+      <LeaveConfirmDialog open onKeep={noop} onLeave={noop} />,
+    );
+    expect(h).toMatch(/^<dialog/);
+    expect(h).toContain('aria-labelledby="hb-leave-heading"');
+  });
+  it("renders nothing while closed, so no confirmation sits in the page", () => {
+    expect(
+      renderToStaticMarkup(
+        <LeaveConfirmDialog open={false} onKeep={noop} onLeave={noop} />,
+      ),
+    ).toBe("");
+  });
+  it("asks only while a round is live; otherwise it leaves at once", () => {
+    let asks = 0;
+    let leaves = 0;
+    onLeaveRequest(
+      true,
+      () => asks++,
+      () => leaves++,
+    );
+    expect(asks).toBe(1);
+    expect(leaves).toBe(0);
+    onLeaveRequest(
+      false,
+      () => asks++,
+      () => leaves++,
+    );
+    expect(asks).toBe(1);
+    expect(leaves).toBe(1);
+  });
+  it("Keep playing closes and touches nothing; only Leave round leaves (failure path)", () => {
+    let closes = 0;
+    let leaves = 0;
+    leaveAnswer(
+      true,
+      () => closes++,
+      () => leaves++,
+    );
+    expect(closes).toBe(1);
+    expect(leaves).toBe(0);
+    leaveAnswer(
+      false,
+      () => closes++,
+      () => leaves++,
+    );
+    expect(closes).toBe(2);
+    expect(leaves).toBe(1);
+  });
+  it("no confirmation is mounted during a live prompt until it is asked", async () => {
+    const { t } = await ready();
+    t.controller.continue();
+    expect(html(t)).not.toContain("Leave this round?");
+  });
+  it("Back to title routes through the confirmation while a round is live (wiring)", () => {
+    const dir = fileURLToPath(new URL(".", import.meta.url));
+    const src = readFileSync(`${dir}PlayView.tsx`, "utf8");
+    expect(src).toContain("onLeaveRequest(inRound");
+    // A wiring that never asks would call actions.start() straight from the menu.
+    expect(src).toContain("onBackToTitle={backToTitle}");
   });
 });
 
