@@ -59,7 +59,10 @@ function fake(flaws: Flaws): CreateRenderer {
         }
         flaws.moods?.push(m.mood);
       },
-      playBatch: async (_plan, hooks) => {
+      playBatch: async (plan, hooks) => {
+        if (plan.path.some((n) => n.layer > 10)) {
+          throw new RangeError("path outside the network");
+        }
         await sleep(600);
         if (flaws.hooksBackwards) hooks?.onBackwardDone?.();
         else hooks?.onRouteLaid?.();
