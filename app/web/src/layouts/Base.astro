@@ -20,9 +20,11 @@ interface Props {
   jsonLd?: Record<string, unknown>[];
   /** Pages that must stay out of search results even when the site is indexable. */
   noindex?: boolean;
+  /** Viewport meta content. Defaults to the game's VIEWPORT_META. */
+  viewport?: string;
 }
 
-const { title, description, path, jsonLd = [], noindex = false } = Astro.props;
+const { title, description, path, jsonLd = [], noindex = false, viewport = VIEWPORT_META } = Astro.props;
 const env = readSiteEnv(import.meta.env);
 const canonical = absoluteUrl(env, path);
 const image = absoluteUrl(env, DEFAULT_OG_IMAGE_PATH);
@@ -32,7 +34,7 @@ const ld = [websiteLd(env), ...jsonLd];
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content={VIEWPORT_META} />
+    <meta name="viewport" content={viewport} />
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="robots" content={robots} />
