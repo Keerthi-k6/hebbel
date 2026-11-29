@@ -127,3 +127,5 @@ One line per task, added by the session that runs the queue (`playbook/orchestra
 - 2026-11-30 D-049 and D-050 answered (merge as built): applying. P1-53 finished (review). P1-52 built (076ddeb).
 - 2026-11-30 P1-47 merged (80e564f) per D-049. P1-52 and P1-53 finished; reviews for P1-19 (re-review, D-050), P1-52, P1-53 running.
 - 2026-11-30 D-047b applied: chore P1-63 written (per-describe 30000 ms timeouts for git-based tests). Waiting for the P1-19/52/53 reviews.
+- 2026-11-30 P1-19 (8eb2608), P1-52 (029774d), P1-53 (9c07ba1) merged after passing reviews. Started P1-55 (renderer), P1-57 (ui), P1-63 (chore).
+- 2026-11-30 P1-63 reviews pass; P1-57 task:finish failed on the secret-scan timeout (the one P1-63 fixes, load 7); retry after P1-63 merges.

@@ -23,6 +23,10 @@ import { startTask } from "./start.ts";
 
 let root: string;
 
+// Scratch-repo tests spawn git and touch the disk; they time out at the default 5000 ms
+// when several agents share the machine (D-020, D-047b).
+const SCRATCH_TEST_TIMEOUT_MS = 30_000;
+
 function task(
   folder: string,
   id: string,
@@ -54,7 +58,7 @@ beforeEach(() => {
 });
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
-describe("task:start", () => {
+describe("task:start", { timeout: SCRATCH_TEST_TIMEOUT_MS }, () => {
   it("refuses an unknown id and an invalid id", () => {
     expect(() => startTask(root, "P9-99", { git: fakeGit() })).toThrow(
       /Unknown task id/,
@@ -172,7 +176,7 @@ describe("task:start", () => {
   });
 });
 
-describe("task:finish", () => {
+describe("task:finish", { timeout: SCRATCH_TEST_TIMEOUT_MS }, () => {
   const start = (id: string): void => {
     task("todo", id, "", "`echo one`\n`echo two`");
     startTask(root, id, { git: fakeGit(), now: () => "2026-11-28T10:00:00Z" });
@@ -242,7 +246,7 @@ describe("task:finish", () => {
   });
 });
 
-describe("metrics", () => {
+describe("metrics", { timeout: SCRATCH_TEST_TIMEOUT_MS }, () => {
   it("aggregates audit entries and skips the template", () => {
     const dir = join(root, "ops", "audit");
     mkdirSync(dir, { recursive: true });
@@ -270,7 +274,7 @@ describe("metrics", () => {
   });
 });
 
-describe("worktrees:prune", () => {
+describe("worktrees:prune", { timeout: SCRATCH_TEST_TIMEOUT_MS }, () => {
   const listing = (ids: string[]): string =>
     ids
       .map(
