@@ -52,11 +52,6 @@ const HOF_REASON =
  */
 const DEVIATIONS: readonly Deviation[] = [
   {
-    match: "That answer isn't on this round's list",
-    reason:
-      "P1-93 (D-082 point 3): the miss line for the unrecognised reply. The render site (components/InputBar.tsx) and the reply reason on the snapshot (game/session/controller.ts) sit outside that task's allowed files, so the split lands as a follow-up; the low-confidence case keeps 'no signal. try again'.",
-  },
-  {
     match: "Leave this run? Your current run will be lost",
     reason: LEAVE_REASON,
   },

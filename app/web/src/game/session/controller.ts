@@ -44,6 +44,7 @@ import {
   type InputError,
   JUDGE_RESTING_MESSAGE,
   NO_SIGNAL_MESSAGE,
+  type NoSignalReason,
   type PromptView,
   type ScoredSnapshot,
   type SessionController,
@@ -137,6 +138,8 @@ export function createSessionController(
   let pendingText = "";
   let inputError: InputError | null = null;
   let hold: InternalHold | null = null;
+  /** The counted reason of the live no-signal reply; it picks the rendered line (D-082 point 3). */
+  let noSignalReason: NoSignalReason | undefined;
   /**
    * The replies the prompt on screen has produced, in order (P1-54). `outageVoid`
    * reads it when the timer runs out: only a prompt whose last reply was a judge
@@ -247,6 +250,7 @@ export function createSessionController(
             phase: "no_signal",
             ...c,
             ...view,
+            reason: noSignalReason,
             message: NO_SIGNAL_MESSAGE,
             canType: canType(),
             inputError,
@@ -558,6 +562,9 @@ export function createSessionController(
         emit();
         return;
       }
+      // Past the judge's own troubles the reason is counted: it picks the rendered
+      // line, the brief's miss line or the locked judge one (D-082 point 3).
+      noSignalReason = res.reason;
       machine = transition(
         machine,
         { type: "NO_SIGNAL", attemptsLeft: res.attemptsLeft },
