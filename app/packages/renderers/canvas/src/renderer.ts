@@ -134,6 +134,7 @@ interface TrailDot {
 /** The host publishes these (pixels) so the picture stays clear of a status bar and a dock. */
 export const INSET_TOP_VAR = "--hb-inset-top";
 export const INSET_BOTTOM_VAR = "--hb-inset-bottom";
+export const VIEWPORT_H_VAR = "--hb-vh";
 
 const MOOD_LIST: readonly MascotMood[] = [
   "awake",
@@ -209,6 +210,8 @@ export class CanvasRenderer implements SceneRenderer {
 
   private mascot: MascotVisual = { stage: 2, mood: "awake" };
   private mascotPopT = -9999;
+  private mascotSet = false;
+  private flashT = -9999;
   private moodT = 0;
   private evolveT = -9999;
   private mascotX = 0;
@@ -332,6 +335,16 @@ export class CanvasRenderer implements SceneRenderer {
   /** Test aid: the stage the world is showing right now (0 to 4, between stages while it fades). */
   getWorldStage(): number {
     return this.blend.value(this.t);
+  }
+
+  /** Test aid: the mascot as the renderer holds it. */
+  getMascot(): MascotVisual {
+    return { ...this.mascot };
+  }
+
+  /** Test aid: the speed multiplier in force. */
+  getSpeed(): number {
+    return this.speed;
   }
 
   /** Test aid: the current view turn from sway and drag. */
@@ -470,6 +483,10 @@ export class CanvasRenderer implements SceneRenderer {
     const evolving = mascot.evolving === true && this.mascot.evolving !== true;
     const stageChanged = mascot.stage !== this.mascot.stage;
     if (mascot.mood !== this.mascot.mood) this.moodT = this.t;
+    // A rise shows as a brief cyan flash over the cross-fade, as in the prototype. Never on the first call.
+    if (this.mascotSet && mascot.stage > this.mascot.stage)
+      this.flashT = this.t;
+    this.mascotSet = true;
     this.mascot = { ...mascot };
     this.blend.set(
       mascot.stage,
@@ -909,11 +926,16 @@ export class CanvasRenderer implements SceneRenderer {
       }
       return parseInset(raw);
     };
-    return clampInsets(
+    // The interface also publishes the visual viewport height. When a keyboard covers the bottom
+    // of the host, the dock rides above it, so the clear zone grows by the covered height.
+    const vh = read(VIEWPORT_H_VAR);
+    const covered = vh > 0 && vh < this.height ? this.height - vh : 0;
+    const own = clampInsets(
       read(INSET_TOP_VAR),
       read(INSET_BOTTOM_VAR),
-      this.height,
+      this.height - covered,
     );
+    return { top: own.top, bottom: own.bottom + covered };
   }
 
   /** Sizes the picture to the free area between the insets. Runs on resize and when the insets move. */
@@ -1304,10 +1326,24 @@ export class CanvasRenderer implements SceneRenderer {
       ctx.stroke();
       if (e.p > 0 && e.bright > 0) {
         const cur = TIER_STYLE[e.curFail ? "hall" : e.curTier];
-        // Heavy routes overlap a lot, so the strongest tier is dimmed a little to keep its colour.
+        // From the prototype's v7-brightness fix (D-039): wide, heavy routes overlap a lot, so the
+        // strongest tier is dimmed to keep its colour, and a soft halo carries the glow.
         const heavy = e.curFail ? 0.3 : Math.max(0.3, cur.weight);
-        ctx.strokeStyle = `rgba(${cur.rgb},${(0.95 - 0.3 * heavy) * e.bright})`;
-        ctx.lineWidth = Math.min(12, (1.6 + 2.6 * heavy) * U * s);
+        const rb = (0.86 + 0.03 * stage) * (0.92 - 0.32 * heavy);
+        const lw = Math.min(12, (1.6 + 2.6 * heavy) * U * s);
+        if (!e.curFail && !this.lowFx) {
+          ctx.strokeStyle = `rgba(${cur.rgb},${0.08 * rb * e.bright})`;
+          ctx.lineWidth = Math.min(30, lw * 2.6);
+          ctx.beginPath();
+          ctx.moveTo(e.a.sx, e.a.sy);
+          ctx.lineTo(
+            e.a.sx + (e.b.sx - e.a.sx) * e.p,
+            e.a.sy + (e.b.sy - e.a.sy) * e.p,
+          );
+          ctx.stroke();
+        }
+        ctx.strokeStyle = `rgba(${cur.rgb},${(e.curFail ? 0.95 : 0.82 * rb) * e.bright})`;
+        ctx.lineWidth = lw;
         if (e.curFail) ctx.setLineDash([5 * U, 5 * U]);
         const px = e.a.sx + (e.b.sx - e.a.sx) * e.p;
         const py = e.a.sy + (e.b.sy - e.a.sy) * e.p;
@@ -1417,6 +1453,11 @@ export class CanvasRenderer implements SceneRenderer {
     }
     this.drawMascot(t, wp.mascotScale);
     ctx.restore();
+    const fk = (t - this.flashT) / 700;
+    if (fk >= 0 && fk < 1 && !this.options.reducedMotion) {
+      ctx.fillStyle = `rgba(77,226,255,${0.16 * (1 - fk)})`;
+      ctx.fillRect(0, 0, W, H);
+    }
     if (this.sheetOn) this.drawSheet(t);
   }
 

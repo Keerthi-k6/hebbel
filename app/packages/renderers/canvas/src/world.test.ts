@@ -43,6 +43,18 @@ describe("worldParams", () => {
     }
   });
 
+  it("fades the tint between stages instead of snapping", () => {
+    const a = worldParams(1, false).tint.split(",").map(Number);
+    const mid = worldParams(1.5, false).tint.split(",").map(Number);
+    const b = worldParams(2, false).tint.split(",").map(Number);
+    expect(mid).not.toEqual(a);
+    expect(mid).not.toEqual(b);
+    mid.forEach((c, i) => {
+      expect(c).toBeGreaterThanOrEqual(Math.min(a[i] ?? 0, b[i] ?? 0));
+      expect(c).toBeLessThanOrEqual(Math.max(a[i] ?? 0, b[i] ?? 0));
+    });
+  });
+
   it("clamps a stage outside 0 to 4 and survives NaN", () => {
     expect(worldParams(9, false)).toEqual(worldParams(4, false));
     expect(worldParams(-3, false)).toEqual(worldParams(0, false));

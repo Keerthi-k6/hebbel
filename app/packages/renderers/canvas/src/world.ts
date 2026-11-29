@@ -15,13 +15,23 @@ export const MAX_FAR = 28;
 export const MAX_MOTES = 6;
 
 const VOID = "#02070a";
-const TINTS = [
-  "40,80,130",
-  "30,100,100",
-  "30,120,80",
-  "40,110,140",
-  "140,120,50",
-] as const;
+const TINTS: readonly (readonly [number, number, number])[] = [
+  [40, 80, 130],
+  [30, 100, 100],
+  [30, 120, 80],
+  [40, 110, 140],
+  [140, 120, 50],
+];
+
+/** The void tint for a stage between two stages, so it cross-fades with everything else. */
+function tintAt(v: number): string {
+  const lo = Math.floor(v);
+  const hi = Math.min(STAGES - 1, lo + 1);
+  const a = TINTS[lo] ?? TINTS[0] ?? [0, 0, 0];
+  const b = TINTS[hi] ?? a;
+  const k = v - lo;
+  return a.map((c, i) => Math.round(lerp(c, b[i] ?? c, k))).join(",");
+}
 
 /** Soft cloud: x and y as screen fractions, size as a fraction of the longer side, rgb, first stage. */
 const NEBULA: readonly (readonly [number, number, number, string, number])[] = [
@@ -60,7 +70,7 @@ export function worldParams(value: number, low: boolean): WorldParams {
   const half = low ? 0.5 : 1;
   return {
     v,
-    tint: TINTS[Math.round(v)] ?? TINTS[0],
+    tint: tintAt(v),
     tintAlpha: 0.035,
     nebulaAlpha: low ? 0 : 0.025 + 0.05 * w,
     stars: Math.round(lerp(50, MAX_STARS, w) * half),

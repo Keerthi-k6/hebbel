@@ -254,15 +254,16 @@ describe("CanvasRenderer", () => {
     await expect(r.playBatch(makePlan("fine"))).rejects.toThrow(/not mounted/);
   });
 
-  it("rejects speed 0, a negative speed and NaN, and keeps its old speed", async () => {
+  it("rejects speed 0, a negative speed, NaN and Infinity, and keeps the old speed", async () => {
     const { r, clock } = await setup();
-    for (const bad of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
-      if (Number.isFinite(bad) || Number.isNaN(bad)) {
-        expect(() => r.setSpeed(bad)).toThrow(RangeError);
-      }
-    }
     r.setSpeed(2);
+    for (const bad of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(() => r.setSpeed(bad)).toThrow(RangeError);
+      expect(r.getSpeed()).toBe(2);
+    }
     await clock.frames(2);
+    r.setSpeed(1e12);
+    expect(r.getSpeed()).toBe(1_000_000);
   });
 
   it("rejects a stage or mood it does not know", async () => {
@@ -394,6 +395,30 @@ describe("CanvasRenderer", () => {
       expect(r.getMascotAt().y).toBeLessThan(before.y);
     });
 
+    it("keeps the picture above a keyboard that covers the host, from --hb-vh", async () => {
+      const { r, clock, host } = await setup(defaultOptions, {
+        width: 390,
+        height: 844,
+        insets: { top: 64, bottom: 170 },
+      });
+      r.setNetwork(makeState());
+      r.setMascot({ stage: 4, mood: "listen" });
+      r.resize(390, 844, 2);
+      const full = r.getMascotAt();
+      host.style.setProperty("--hb-vh", "500px");
+      await clock.frames(40);
+      const m = r.getMascotAt();
+      expect(r.getLayoutInfo().insets.bottom).toBe(170 + 344);
+      expect(m.y + 4.5 * m.cell).toBeLessThanOrEqual(500 - 170);
+      expect(m.y).toBeLessThan(full.y);
+      // Garbage, zero, or a height larger than the host changes nothing.
+      for (const bad of ["", "0px", "abc", "-5px", "2000px"]) {
+        host.style.setProperty("--hb-vh", bad);
+        await clock.frames(40);
+        expect(r.getLayoutInfo().insets).toEqual({ top: 64, bottom: 170 });
+      }
+    });
+
     it("treats garbage and huge insets as safe values", async () => {
       const { r } = await setup(defaultOptions, {
         insets: { top: "auto", bottom: "-50px" },
@@ -455,6 +480,33 @@ describe("CanvasRenderer", () => {
       expect(slow.r.getWorldStage()).toBeLessThan(3);
     });
 
+    it("flashes briefly when the stage rises, not on the first stage and not with reduced motion", async () => {
+      const flashes = async (reduced: boolean, rise: boolean) => {
+        const { r, clock, host } = await setup({
+          ...defaultOptions,
+          reducedMotion: reduced,
+        });
+        r.setMascot({ stage: 1, mood: "awake" });
+        await clock.frames(2);
+        const canvas = host.children[0];
+        const flashStyle = () =>
+          String(
+            ((canvas?.context ?? {}) as Record<string, unknown>).fillStyle,
+          );
+        if (rise) r.setMascot({ stage: 2, mood: "awake" });
+        canvas?.context.calls.splice(0);
+        let styleSeen = false;
+        for (let i = 0; i < 6; i++) {
+          await clock.frame();
+          if (flashStyle().startsWith("rgba(77,226,255")) styleSeen = true;
+        }
+        return styleSeen;
+      };
+      expect(await flashes(false, true)).toBe(true);
+      expect(await flashes(false, false)).toBe(false);
+      expect(await flashes(true, true)).toBe(false);
+    });
+
     it("draws more at the frontier than at the first stage", async () => {
       const count = async (stage: 0 | 4) => {
         const { r, clock, host } = await setup();
@@ -500,8 +552,9 @@ describe("CanvasRenderer", () => {
       });
       await clock.until(() => done, 4000);
       await run;
-      // The next setMascot is accepted and the mood only changes through it.
-      expect(() => r.setMascot({ stage: 3, mood: "happy" })).not.toThrow();
+      expect(r.getMascot()).toEqual({ stage: 3, mood: "listen" });
+      r.setMascot({ stage: 3, mood: "happy" });
+      expect(r.getMascot().mood).toBe("happy");
     });
 
     it("draws the dev expression sheet with all ten moods, and clears it", async () => {

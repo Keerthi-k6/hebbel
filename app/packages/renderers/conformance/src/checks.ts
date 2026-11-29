@@ -320,6 +320,10 @@ export async function checkInsets(create: CreateRenderer): Promise<Problems> {
       host.setInsets(80, 200);
       renderer.resize(360, 640, 3);
       await env.clock.frames(2);
+      host.style.setProperty("--hb-vh", "400px");
+      await env.clock.frames(2);
+      host.style.setProperty("--hb-vh", "garbage");
+      await env.clock.frames(2);
       host.setInsets("nonsense", -1);
       renderer.resize(1440, 900, 1);
       await env.clock.frames(2);
