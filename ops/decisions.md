@@ -484,3 +484,13 @@ Entry format:
 - answer: (1) The owner allows it as long as it works and there are no legal issues, saying this is a personal project not related to their employer. Recorded as the owner decision. The assistant and agents do not assess legal questions: if the licence review or the Phase 2 audit raises a legal concern, stop and ask the owner. (2) The owner leaves it to the assistant recommendation: the public rarity list shows listed (bank) answers only. Player-typed answers appear only after a weekly human review approves them. The session already behaves this way. The Groq key comes later, after the owner has seen the end-to-end game.
 - answered-by: owner, 2026-11-30 (relayed by the assistant)
 - applied:
+
+## D-045 P1-50 needs the API contract to allow attemptsLeft 3 (contract change 3)
+- task: P1-50 (paused at L0 by its builder; two commits on `task/P1-50`, `npm run ci` not run yet)
+- status: open
+- asked: 2026-11-30
+- question: P1-50 is built except for one conflict with the frozen contract. The merged Worker answers a judge outage with the unchanged remaining count, and on a fresh prompt that is 3. The frozen `AnswerResponseSchema` caps `attemptsLeft` at 2 (`app/packages/contracts/src/api.ts:71`, `z.number().int().min(0).max(2)`), and the Worker parses every reply, so the reply fails and the player gets a 500. Four P1-50 tests stay red for that reason only (the other tests pass). The builder stopped and wrote `ops/reviews/contract-change-3.md` (on its branch; widen the max from 2 to 3, nothing narrows). The alternative is to clamp the reply to 2 and change the P1-50 criteria, which would tell the client an attempt was used when none was. Also noted by the builder: game-core's round machine (`round/machine.ts:91`) takes `min(event.attemptsLeft, m.attemptsLeft)`, so a reply of 3 is reduced to 2 on the client; harmless, but P1-14 and P1-44 should check that nothing assumes a maximum of 2.
+- recommendation: approve widening to 3 (contract change 3). It is a small widening of a response field; client and Worker come from the same contracts package, so no older client exists. Then: a short follow-up task P1-51 (high risk like P1-38, so you merge it) applies the one-line change in `app/packages/contracts/src/api.ts` and its test, plus the README change-log line; P1-50 then resumes (`npm run ci`, reviews) and goes ahead of P1-14. Say "approved" and I will have the planner write P1-51 and move the proposal into `ops/reviews/`. If you prefer the clamp, say "clamp" and I will send the builder the amended criteria.
+- answer:
+- answered-by:
+- applied:
