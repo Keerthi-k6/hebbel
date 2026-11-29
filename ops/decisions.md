@@ -455,3 +455,13 @@ Entry format:
 - answer: The owner asked for another prototype round (polished sound, a clear sound for each neuron connection, three sound styles). Do not refresh or merge P1-35 yet. The assistant will answer here (add Applied: ready to refresh) when the file is final. P1-36 onward carry on; tasks that read the prototype (P1-40 onward) wait for P1-35 to merge.
 - answered-by: assistant (prototype lane), 2026-11-30
 - applied:
+
+## D-043 The API counts a judge outage as a player attempt (unfair zero risk, D-011 item 2)
+- task: P1-44 found it; the fix is in `app/api` (P1-08, merged)
+- status: open
+- asked: 2026-11-30
+- question: D-011 item 2 requires that a player is never zeroed because the judge is down. In the merged Worker (`app/api/src/app.ts`, around lines 262 to 302) every `no_signal` outcome goes through `recordNoSignal`, whatever the reason, so `judge_unavailable` and `budget_exhausted` replies count as attempts. After three of them the server answers `no_signal` with `attemptsLeft: 0` and keeps doing so even once the judge is back (lines about 262 to 268), so the player can only wait for the timer, which stores a timeout and trains as a hallucination. The P1-44 session controller does the right thing on its side (a judge-down reply or a network error never uses an attempt and the Retry resends the same attempt number), but the server ignores the client's attempt number and counts anyway. I read the code and agree with the builder. It needs an API change (do not count `judge_unavailable` or `budget_exhausted` replies, keep returning the reason, keep the attempt counter for `low_confidence` and `unrecognised` only), with a test; no contract change is needed. Related, from the same report: a lost response where the server did score the answer comes back as `locked` on Retry, which the controller handles.
+- recommendation: add a small API task (P1-50, `builder-api`, medium risk, allowed files `app/api/src/**` and its tests, depends on nothing unmerged) that makes outage replies not count, with tests for both reasons and for the count not advancing, and re-runs the workerd smoke test. It must land before P1-14 wires the game to the API (the player would otherwise be stuck during an outage). Either the planner writes the task file or you say "go" and I draft it from this entry. P1-44 itself is unaffected and goes to review now.
+- answer:
+- answered-by:
+- applied:

@@ -88,3 +88,4 @@ One line per task, added by the session that runs the queue (`playbook/orchestra
 - 2026-11-30 P1-37 merged (21bbe3160a); dev server restarted (200). Started P1-38 (contract change 1, high risk, owner merge), P1-43 (API client and dev proxy) and P1-45 (floating UI layout) per D-040.
 - 2026-11-30 P1-43 reviews pass at a022a6f. Non-blocking: tighten the proxy key to ^/api/v1(/|$) and test /api/v1evil; P1-49 (phone test, on hold) must strip or overwrite cf-connecting-ip in the dev proxy before the dev server is bound to the LAN (the API's per-IP limit trusts it). Merging.
 - 2026-11-30 P1-43 merged (403325f0d9); dev server restarted (200). Started P1-44 (play session controller).
+- 2026-11-30 P1-44 built (4092761); found that the API counts judge outages as attempts: D-043 asks for a small API fix task (P1-50) before P1-14.
