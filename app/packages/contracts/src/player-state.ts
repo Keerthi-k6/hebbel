@@ -77,7 +77,11 @@ export const PlayerStateV1Schema = z.strictObject({
     })
     .optional(),
   settings: z.strictObject({
-    renderer: z.enum(["auto", "canvas", "pixi", "three"]),
+    renderer: z.preprocess(
+      // Contract change 1: removed renderers read as "auto" so an old state is never corrupt.
+      (v) => (v === "pixi" || v === "three" ? "auto" : v),
+      z.enum(["auto", "canvas"]),
+    ),
     fastMode: z.boolean(),
     reduceEffects: z.boolean(),
     waitForContinue: z.boolean(),

@@ -89,6 +89,54 @@ describe("PlayerStateV1Schema", () => {
   );
 });
 
+describe("settings.renderer legacy values", () => {
+  const withRenderer = (renderer: string) => ({
+    ...state(),
+    settings: { ...state().settings, renderer },
+  });
+  it.each(["pixi", "three"])("reads a stored %s as auto", (legacy) => {
+    const parsed = PlayerStateV1Schema.safeParse(withRenderer(legacy));
+    expect(parsed.success).toBe(true);
+    if (parsed.success) {
+      expect(parsed.data.settings.renderer).toBe("auto");
+      expect(parsed.data.version).toBe(1);
+      // Saving writes the mapped value.
+      expect(JSON.stringify(parsed.data)).toContain('"renderer":"auto"');
+      expect(JSON.stringify(parsed.data)).not.toContain(legacy);
+    }
+  });
+  it("keeps canvas as canvas", () => {
+    const parsed = PlayerStateV1Schema.parse(withRenderer("canvas"));
+    expect(parsed.settings.renderer).toBe("canvas");
+  });
+  it.each(["gl", "webgpu", "", "Three"])("still rejects %j", (bad) =>
+    expect(PlayerStateV1Schema.safeParse(withRenderer(bad)).success).toBe(
+      false,
+    ),
+  );
+  it("still validates a state written before this change", () => {
+    // The pre-change shape, byte for byte as an old build stored it.
+    const stored = JSON.stringify({
+      version: 1,
+      sessionId: uuid,
+      createdAt: "2026-11-20T09:00:00Z",
+      history: [record()],
+      totals: { pointsAllTime: 190, epochs: 1, stage: 1 },
+      streak: { current: 1, best: 1, lastDayId: "2026-12-01" },
+      settings: {
+        renderer: "three",
+        fastMode: true,
+        reduceEffects: false,
+        waitForContinue: false,
+        sound: true,
+      },
+    });
+    const parsed = PlayerStateV1Schema.safeParse(JSON.parse(stored));
+    expect(parsed.success).toBe(true);
+    if (parsed.success) expect(parsed.data.settings.fastMode).toBe(true);
+  });
+});
+
 describe("DayRecordSchema", () => {
   it("rejects 6 tiers", () => {
     expect(

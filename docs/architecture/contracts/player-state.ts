@@ -37,7 +37,7 @@ export interface PlayerStateV1 {
   today?: RoundInProgress;
   account?: { userId: string; syncedAt: string | null }; // reserved for optional sign-in (ADR-013); unused in Phase 1
   settings: {
-    renderer: "auto" | "canvas" | "pixi" | "three";
+    renderer: "auto" | "canvas"; // a stored "pixi" or "three" reads as "auto"
     fastMode: boolean;
     reduceEffects: boolean;
     waitForContinue: boolean;

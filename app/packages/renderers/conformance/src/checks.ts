@@ -1,4 +1,4 @@
-import type { SceneRenderer } from "@hebbel/contracts";
+import type { MascotMood, SceneRenderer } from "@hebbel/contracts";
 import { FakeHost, ManualClock } from "./fake-dom";
 import { defaultOptions, epochSummary, makePlan, makeState } from "./fixtures";
 
@@ -26,6 +26,19 @@ export const REQUIRED_METHODS = [
 ] as const;
 
 export const VALID_IDS = ["canvas"];
+
+export const MOODS: readonly MascotMood[] = [
+  "awake",
+  "meh",
+  "sad",
+  "sleep",
+  "happy",
+  "listen",
+  "think",
+  "smug",
+  "dizzy",
+  "dim",
+];
 
 /** Every check returns a list of problems. An empty list means it passed. */
 export type Problems = string[];
@@ -225,7 +238,7 @@ export async function checkSurface(create: CreateRenderer): Promise<Problems> {
   const { env, renderer } = await mounted(create);
   renderer.setQuality("low");
   renderer.setQuality("high");
-  for (const mood of ["awake", "meh", "sad", "sleep", "happy"] as const) {
+  for (const mood of MOODS) {
     renderer.setMascot({ stage: 4, mood });
   }
   await env.clock.frames(3);

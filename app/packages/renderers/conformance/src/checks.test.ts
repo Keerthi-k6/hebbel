@@ -1,4 +1,4 @@
-import type { SceneRenderer } from "@hebbel/contracts";
+import type { MascotMood, SceneRenderer } from "@hebbel/contracts";
 import { describe, expect, it } from "vitest";
 import {
   type CreateRenderer,
@@ -6,6 +6,8 @@ import {
   checkHookOrder,
   checkMethods,
   checkSpeedScaling,
+  checkSurface,
+  MOODS,
 } from "./checks";
 import type { ManualClock } from "./fake-dom";
 
@@ -19,6 +21,8 @@ interface Flaws {
   leakLoop?: boolean;
   missingSnapshot?: boolean;
   badId?: boolean;
+  moods?: MascotMood[];
+  oldMoodsOnly?: boolean;
 }
 
 function fake(flaws: Flaws): CreateRenderer {
@@ -42,14 +46,23 @@ function fake(flaws: Flaws): CreateRenderer {
         ? Promise.resolve()
         : new Promise<void>((res) => waiters.push({ at: tick + ms, fn: res }));
     const r: Partial<SceneRenderer> & Record<string, unknown> = {
-      id: flaws.badId ? "three" : "canvas",
+      id: (flaws.badId ? "three" : "canvas") as "canvas",
       mount: async () => {
         loop = clock.raf(frame(clock));
       },
       resize: () => {},
       setNetwork: () => {},
-      setMascot: () => {},
-      playBatch: async (_plan, hooks) => {
+      setMascot: (m) => {
+        const old = ["awake", "meh", "sad", "sleep", "happy"];
+        if (flaws.oldMoodsOnly && !old.includes(m.mood)) {
+          throw new RangeError(`unknown mood ${m.mood}`);
+        }
+        flaws.moods?.push(m.mood);
+      },
+      playBatch: async (plan, hooks) => {
+        if (plan.path.some((n) => n.layer > 10)) {
+          throw new RangeError("path outside the network");
+        }
         await sleep(600);
         if (flaws.hooksBackwards) hooks?.onBackwardDone?.();
         else hooks?.onRouteLaid?.();
@@ -103,6 +116,19 @@ describe("conformance checks", () => {
       return r;
     };
     expect(await checkMethods(make)).toContain('id "pixi" is not canvas');
+  });
+
+  it("accept every mood in setMascot", async () => {
+    const moods: MascotMood[] = [];
+    await checkSurface(fake({ moods }));
+    for (const mood of MOODS) expect(moods).toContain(mood);
+    expect(MOODS).toHaveLength(10);
+  });
+
+  it("surface a renderer that only knows the old moods", async () => {
+    await expect(checkSurface(fake({ oldMoodsOnly: true }))).rejects.toThrow(
+      "unknown mood listen",
+    );
   });
 
   it("flag hooks that fire in the wrong order", async () => {
