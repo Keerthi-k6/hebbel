@@ -42,12 +42,11 @@ export const LANDING_CARDS_LEDE =
 
 export const LANDING_SHARE_HEADING = "The share card";
 export const LANDING_SHARE_LEDE =
-  "The strip and the text paste anywhere. It shows your tiers and model size, never your answers. The example below shows a finished epoch.";
+  "The strip and the text paste anywhere. They show your score, the pixel charge and your tiers, never your answers. The example below shows a finished run.";
 
-/** Example data for the share preview: tiers and working numbers only, never answers. */
+/** Example data for the share preview: the score and tiers only, never answers. */
 export const LANDING_SHARE_EXAMPLE: ShareInput = {
-  epoch: 1,
-  gainedB: 310,
+  score: 355,
   tiers: [
     "slop",
     "baseline",
@@ -57,9 +56,6 @@ export const LANDING_SHARE_EXAMPLE: ShareInput = {
     "baseline",
     "frontier",
   ],
-  mascotLine: "stage 3 (large)",
-  lossFrom: 2.31,
-  lossTo: 1.84,
 };
 
 /** Copies with the async clipboard. Rejects when the API is missing or the write fails. */

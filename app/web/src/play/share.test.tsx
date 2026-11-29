@@ -17,14 +17,14 @@ import {
 } from "./harness";
 import { type PlayActions, PlayView } from "./PlayView";
 import {
-  DOWNLOAD_NAME,
+  answerLine,
+  HALL_OF_FAME_HREF,
   MANUAL_HINT,
   type ShareDeps,
   ShareSectionView,
-  shareTextFor,
 } from "./ShareSection";
 import { browserShareEnv, copyWithFallback, type ShareEnv } from "./share-env";
-import { ShareModel } from "./share-model";
+import { INITIAL_SHARE_STATE, ShareModel } from "./share-model";
 
 const noop = () => {};
 const actions: PlayActions = {
@@ -58,7 +58,12 @@ function deps(over: Partial<ShareDeps> = {}): ShareDeps {
 
 function html(t: Harness, d: ShareDeps | undefined): string {
   return renderToStaticMarkup(
-    <PlayView view={t.director.getView()} actions={actions} share={d} />,
+    <PlayView
+      view={t.director.getView()}
+      actions={actions}
+      share={d}
+      storage={t.storage}
+    />,
   );
 }
 
@@ -85,13 +90,27 @@ function inputOf(t: Harness) {
   if (s.phase !== "epoch_end") throw new Error("expected epoch end");
   return {
     dayId: s.dayId,
-    epoch: s.summary.epoch,
     points: s.share.points,
     tiers: s.share.tiers,
-    stage: s.share.stage,
-    lossFrom: s.summary.lossStart,
-    lossTo: s.summary.lossEnd,
+    strip: s.strip,
   };
+}
+
+function viewOf(
+  t: Harness,
+  d: ShareDeps,
+  state: Partial<typeof INITIAL_SHARE_STATE> = {},
+): string {
+  return renderToStaticMarkup(
+    <ShareSectionView
+      input={inputOf(t)}
+      deps={d}
+      state={{ ...INITIAL_SHARE_STATE, ...state }}
+      answers={[]}
+      onCopyText={async () => {}}
+      onCopyLink={noop}
+    />,
+  );
 }
 
 describe("copy", () => {
@@ -119,26 +138,14 @@ describe("copy", () => {
     expect(env.execCopy).toBeUndefined();
     const { t } = await finishDay();
     const model = new ShareModel({ env, loadSnapshot: async () => png() });
-    expect(model.canShare).toBe(false);
     expect(await model.copyText("x")).toBe(false);
     expect(model.getState().text).toBe("manual");
-    const out = renderToStaticMarkup(
-      <ShareSectionView
-        input={inputOf(t)}
-        deps={deps({ env })}
-        state={model.getState()}
-        canShare={model.canShare}
-        onCopyText={async () => {}}
-        onCopyLink={noop}
-        onShare={noop}
-        onRetake={noop}
-      />,
-    );
-    expect(out).toContain(MANUAL_HINT);
+    const out = viewOf(t, deps({ env }), { text: "manual" });
+    expect(out).toContain("Select the result and copy it.");
     expect(out).toContain("<textarea");
     expect(out).toContain("readOnly");
     expect(out).not.toContain(">Share<");
-    expect(out).toContain("Copy challenge link");
+    expect(out).toContain("Challenge a friend");
   });
 
   it("execCommand path: selects a hidden read-only field and removes it", async () => {
@@ -188,7 +195,7 @@ describe("copy", () => {
 });
 
 describe("native share", () => {
-  it("is used only when it exists, and carries tiers and the link", async () => {
+  it("the model carries tiers and the link when the sheet exists", async () => {
     const { t } = await finishDay();
     const nativeShare = vi.fn(async () => {});
     const model = new ShareModel({
@@ -196,29 +203,15 @@ describe("native share", () => {
       loadSnapshot: async () => png(),
     });
     expect(model.canShare).toBe(true);
-    const d = deps({ env: { nativeShare } });
     const link = buildChallengeLink(BASE, "2026-12-01", inputOf(t).tiers);
     await model.share({
       title: "Hebbel",
-      text: shareTextFor(inputOf(t)),
+      text: "HEBBEL · 315 / 700",
       ...(link ? { url: link } : {}),
     });
     const sent = JSON.stringify(nativeShare.mock.calls);
     expect(sent).not.toContain(ANSWER);
     expect(model.getState().shared).toBe("done");
-    const out = renderToStaticMarkup(
-      <ShareSectionView
-        input={inputOf(t)}
-        deps={d}
-        state={model.getState()}
-        canShare
-        onCopyText={async () => {}}
-        onCopyLink={noop}
-        onShare={noop}
-        onRetake={noop}
-      />,
-    );
-    expect(out).toContain(">Share<");
   });
 
   it("a cancelled sheet is quiet, a real failure falls back to the text field (failure path)", async () => {
@@ -258,7 +251,7 @@ describe("snapshot picture", () => {
     return { env, revoke };
   };
 
-  it("shows inline, offers a download link and releases the URL on dispose", async () => {
+  it("shows inline and releases the URL on dispose", async () => {
     const { t } = await finishDay();
     const { env, revoke } = urlEnv();
     const model = new ShareModel({ env, loadSnapshot: async () => png() });
@@ -268,22 +261,10 @@ describe("snapshot picture", () => {
       status: "ready",
       src: "blob:http://localhost/abc",
     });
-    const out = renderToStaticMarkup(
-      <ShareSectionView
-        input={inputOf(t)}
-        deps={deps({ env })}
-        state={state}
-        canShare={false}
-        onCopyText={async () => {}}
-        onCopyLink={noop}
-        onShare={noop}
-        onRetake={noop}
-      />,
-    );
+    const out = viewOf(t, deps({ env }), state);
     expect(out).toContain(
       '<img class="hb-snap" src="blob:http://localhost/abc"',
     );
-    expect(out).toContain(`download="${DOWNLOAD_NAME}"`);
     model.dispose();
     expect(revoke).toHaveBeenCalledWith("blob:http://localhost/abc");
   });
@@ -309,22 +290,10 @@ describe("snapshot picture", () => {
     await model.takeSnapshot();
     expect(model.getState().picture.status).toBe("none");
     expect(await model.copyText("x")).toBe(true);
-    const out = renderToStaticMarkup(
-      <ShareSectionView
-        input={inputOf(t)}
-        deps={deps()}
-        state={model.getState()}
-        canShare={false}
-        onCopyText={async () => {}}
-        onCopyLink={noop}
-        onShare={noop}
-        onRetake={noop}
-      />,
-    );
+    const out = viewOf(t, deps(), model.getState());
     expect(out).not.toContain("<img");
-    expect(out).not.toContain("download=");
     expect(out).toContain("No picture this time.");
-    expect(out).toContain("HEBBEL #1");
+    expect(out).toContain("HEBBEL · 315 / 700");
   });
 
   it("junk results never reach an img or a link (failure path)", async () => {
@@ -463,33 +432,47 @@ describe("challenge link", () => {
     expect(readChallenge("#top")).toEqual({ status: "none" });
   });
 
-  it("the intro shows the challenger's strip before the round", async () => {
+  it("the recipient screen shows the nameless intro and the challenger's strip", async () => {
     const t = setup();
     t.director.attach();
     await t.controller.start();
-    const challenge = readChallenge(
-      hashFor([0, 1, 2, 3, 4, 5, 5], 5 + 20 + 45 + 70 + 200),
-    );
+    const challenge = readChallenge(hashFor([0, 1, 2, 3, 4, 5, 5], 340));
     const out = html(t, deps({ challenge }));
+    expect(out).toContain("A friend scored 340. Can you beat it?");
+    expect(out).toContain("Same seven prompts. Same time limit.");
     expect(out).toContain("The challenger&#x27;s seven tiers");
     expect(out).toContain("Begin training");
     expect(out).not.toContain(INVALID_CHALLENGE_NOTE);
   });
 
-  it("an invalid link shows only the quiet note on the intro (failure path)", async () => {
+  it("a challenge from another day says the prompts differ", async () => {
+    const t = setup();
+    t.director.attach();
+    await t.controller.start();
+    const challenge = readChallenge(
+      hashFor([0, 1, 2, 3, 4, 5, 5], 340, "2026-11-01"),
+    );
+    const out = html(t, deps({ challenge }));
+    expect(out).toContain("A different day, so the prompts differ.");
+    expect(out).not.toContain("Same seven prompts.");
+  });
+
+  it("an invalid link shows the quiet note and Back to title (failure path)", async () => {
     const t = setup();
     t.director.attach();
     await t.controller.start();
     const frag = hashFor(good, 9999);
     const out = html(t, deps({ challenge: readChallenge(frag) }));
-    expect(out).toContain(INVALID_CHALLENGE_NOTE);
+    // The apostrophe renders escaped in static markup.
+    expect(out).toContain("This challenge link couldn&#x27;t be opened.");
+    expect(out).toContain("Back to title");
     expect(out).not.toContain("challenger");
     expect(out).not.toContain(frag.slice(3, 20));
     expect(out).not.toContain("9999");
     expect(out).toContain("Begin training");
   });
 
-  it("compares both strips at the end and never changes the player's state", async () => {
+  it("compares both runs at the end and never changes the player's state", async () => {
     const t0 = setup();
     t0.director.attach();
     await t0.controller.start();
@@ -507,25 +490,24 @@ describe("challenge link", () => {
       t,
       deps({ challenge: readChallenge(hashFor([2, 2, 2, 2, 2, 2, 2], 140)) }),
     );
-    expect(ahead).toContain("You&#x27;re ahead.");
-    expect(ahead).toContain("You 315B, them 140B");
+    expect(ahead).toContain("You beat the challenge. +175 pts");
     const level = html(
       t,
       deps({ challenge: readChallenge(hashFor([3, 3, 3, 3, 3, 3, 3], 315)) }),
     );
-    expect(level).toContain("All square.");
-    expect(level).toContain("Prompts won 0, lost 0, tied 7.");
+    expect(level).toContain("You tied the challenge.");
     const behind = html(
       t,
       deps({ challenge: readChallenge(hashFor(good, 700)) }),
     );
-    expect(behind).toContain("They&#x27;re ahead.");
-    expect(behind).toContain("lost 7");
+    expect(behind).toContain("385 pts short.");
+    // The planner amendment: no "Train again" action anywhere in the recap.
+    expect(behind).not.toContain("Train again");
     const other = html(
       t,
       deps({ challenge: readChallenge(hashFor(good, 700, "2026-11-01")) }),
     );
-    expect(other).toContain("different day");
+    expect(other).toContain("A different day, so the prompts differ.");
   });
 
   it("compareRuns refuses a short strip (failure path)", () => {
@@ -535,28 +517,74 @@ describe("challenge link", () => {
   });
 });
 
-describe("the epoch-end page", () => {
-  it("shows the strip, the share text and the buttons, and no answer text anywhere", async () => {
+describe("the run recap", () => {
+  it("shows the brief's copy: label, score, charge, strip label and actions", async () => {
     const { t } = await finishDay("fine");
     const out = html(t, deps());
-    expect(out).toContain("Epoch 1 done");
-    expect(out).toContain("Share card");
-    expect(out).toContain("HEBBEL #1  315B");
-    expect(out).toContain("Copy challenge link");
-    const tiers = inputOf(t).tiers;
-    expect(shareTextFor(inputOf(t))).not.toContain(ANSWER);
-    const link = buildChallengeLink(BASE, "2026-12-01", tiers) ?? "";
-    for (const surface of [out, shareTextFor(inputOf(t)), link]) {
-      expect(surface).not.toContain(ANSWER);
-      expect(surface).not.toContain("Shown name");
-    }
+    expect(out).toContain("Training complete");
+    expect(out).toContain("315 / 700");
+    expect(out).toContain("Pixel charge · 45%");
+    expect(out).toContain("Your signal");
+    expect(out).toContain("Copy result");
+    expect(out).toContain("Challenge a friend");
+    expect(out).toContain("Set a score to beat · 315 pts.");
+    expect(out).toContain("View answers");
+    expect(out).toContain("View Hall of Fame");
+    expect(out).toContain(`href="${HALL_OF_FAME_HREF}"`);
+    // The first record reads as a personal best.
+    expect(out).toContain("Personal best set.");
+    // The old epoch panel is gone.
+    expect(out).not.toContain("Epoch 1 done");
+    expect(out).not.toContain("315B");
   });
 
-  it("without share deps the page still ends cleanly", async () => {
+  it("the tiles carry round number, tier and points for assistive tech", async () => {
+    const { t } = await finishDay("fine");
+    const out = html(t, deps());
+    expect(out).toContain('aria-label="Round 1 · Fine-tuned · 45 pts"');
+    expect(out).toContain('aria-label="Round 7 · Fine-tuned · 45 pts"');
+  });
+
+  it("the private answers list is collapsed by default and holds the round's answers", async () => {
+    const { t } = await finishDay("fine");
+    const out = html(t, deps());
+    expect(out).toMatch(/<details class="hb-private"(?![^>]*\sopen)/);
+    expect(out).toContain("Shown name · Fine-tuned · 45 pts");
+    // A timeout row reads as signal lost, a missing one as not answered.
+    expect(answerLine({ kind: "timeout" })).toBe("Signal lost · 0 pts");
+    expect(answerLine({ kind: "none" })).toBe("Not answered");
+  });
+
+  it("View answers renders only in the recap, never mid-round", async () => {
+    const t = setup();
+    t.director.attach();
+    await t.controller.start();
+    t.controller.continue();
+    expect(html(t, deps())).not.toContain("View answers");
+  });
+
+  it("without share deps the recap still ends cleanly", async () => {
     const { t } = await finishDay("fine");
     const out = html(t, undefined);
-    expect(out).toContain("Epoch 1 done");
-    expect(out).not.toContain("Share card");
+    expect(out).toContain("Training complete");
+    expect(out).toContain("315 / 700");
+    expect(out).not.toContain("Your signal");
+    expect(out).not.toContain("View answers");
+  });
+
+  it("the share text and the link never carry an answer or a prompt (failure path)", async () => {
+    const { t } = await finishDay("fine");
+    const out = html(t, deps());
+    const text = `HEBBEL · 315 / 700\n▨ ▨ ▨ ▨ ▨ ▨ ▨\nPixel charge · 45%`;
+    expect(out).toContain(text);
+    const link = buildChallengeLink(BASE, "2026-12-01", inputOf(t).tiers) ?? "";
+    for (const surface of [text, link]) {
+      expect(surface).not.toContain(ANSWER);
+      expect(surface).not.toContain("Shown name");
+      expect(surface).not.toContain("Name a vector database");
+    }
+    // The typed answer never reaches the page either: only the display name does.
+    expect(out).not.toContain(ANSWER);
   });
 
   it("text is escaped: a hostile challenge never becomes markup", async () => {
@@ -566,5 +594,33 @@ describe("the epoch-end page", () => {
       deps({ challenge: readChallenge(`#c=${b64("<img src=x onerror=1>")}`) }),
     );
     expect(out).not.toContain("onerror");
+  });
+
+  it("a corrupt stored state reads as no record and no answers (failure path)", async () => {
+    const { t } = await finishDay("fine");
+    t.storage.setItem(PLAYER_STATE_KEY, "{not json");
+    const out = html(t, deps());
+    expect(out).toContain("Training complete");
+    expect(out).not.toContain("Personal best set.");
+    expect(out).not.toContain("View answers");
+  });
+});
+
+describe("challenge link actions", () => {
+  it("the copied state shows the link action and the success line", async () => {
+    const { t } = await finishDay("fine");
+    const out = viewOf(t, deps(), { link: "copied" });
+    expect(out).toContain("Challenge a friend");
+    expect(out).toContain("Copy challenge link");
+    expect(out).toContain("Challenge link copied.");
+  });
+
+  it("the manual fallback keeps the select-and-copy field (failure path)", async () => {
+    const { t } = await finishDay("fine");
+    const out = viewOf(t, deps(), { link: "manual" });
+    expect(out).toContain(MANUAL_HINT);
+    expect(out).toContain("<textarea");
+    expect(out).toContain("Copy challenge link");
+    expect(out).not.toContain("Challenge link copied.");
   });
 });

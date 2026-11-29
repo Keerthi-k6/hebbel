@@ -260,7 +260,7 @@ describe("PlayView phases", () => {
     expect(hudData(t.director.getView())?.round).toBe(1);
   });
 
-  it("epoch end: the summary", async () => {
+  it("epoch end: the recap with the score over 700 and the pixel charge", async () => {
     const { t, scene } = await ready();
     t.controller.continue();
     for (let i = 0; i < 7; i++) {
@@ -272,8 +272,11 @@ describe("PlayView phases", () => {
       t.controller.continue();
     }
     const h = html(t);
-    expect(h).toContain("Epoch 1 done");
-    expect(h).toContain("+315B today");
+    expect(h).toContain("Training complete");
+    expect(h).toContain("315 / 700");
+    expect(h).toContain("Pixel charge · 45%");
+    // Without share deps there is no strip and no actions.
+    expect(h).not.toContain("Your signal");
   });
 
   it("a storage failure is said once, quietly (failure path)", async () => {

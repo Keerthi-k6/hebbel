@@ -86,8 +86,9 @@ describe("LandingShare static render", () => {
     expect(html).toContain(LANDING_SHARE_HEADING);
     expect(html).toContain("never your answers");
     expect(html).toContain("hb-share");
-    expect(html).toContain("HEBBEL #1");
-    expect(html).toContain("Copy");
+    expect(html).toContain("HEBBEL · 355 / 700");
+    expect(html).toContain("Pixel charge · 51%");
+    expect(html).toContain("Copy result");
   });
 
   it("shows every tier of the example and no player data", () => {

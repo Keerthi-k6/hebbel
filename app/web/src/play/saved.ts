@@ -1,5 +1,6 @@
 import {
   PLAYER_STATE_KEY,
+  type PlayerStateV1,
   PlayerStateV1Schema,
   type TierId,
 } from "@hebbel/contracts";
@@ -17,22 +18,32 @@ export interface SavedTotals {
 
 const NONE: SavedTotals = { pointsAllTime: 0, stage: 0, reduceEffects: false };
 
-/** The totals the controller saved. Never throws: a missing or bad entry reads as a new player. */
-export function readTotals(storage: StateStorage): SavedTotals {
+/**
+ * The stored player state, validated with the contract schema. Null when missing or
+ * corrupt. Never throws: the recap reads it for the personal best and the round's
+ * answers, and both treat null as a new player.
+ */
+export function readState(storage: StateStorage): PlayerStateV1 | null {
   try {
     const text = storage.getItem(PLAYER_STATE_KEY);
-    if (text === null) return NONE;
+    if (text === null) return null;
     const parsed = PlayerStateV1Schema.safeParse(JSON.parse(text));
-    if (!parsed.success) return NONE;
-    const { totals, settings } = parsed.data;
-    return {
-      pointsAllTime: totals.pointsAllTime,
-      stage: totals.stage,
-      reduceEffects: settings.reduceEffects,
-    };
+    return parsed.success ? parsed.data : null;
   } catch {
-    return NONE;
+    return null;
   }
+}
+
+/** The totals the controller saved. Never throws: a missing or bad entry reads as a new player. */
+export function readTotals(storage: StateStorage): SavedTotals {
+  const state = readState(storage);
+  if (!state) return NONE;
+  const { totals, settings } = state;
+  return {
+    pointsAllTime: totals.pointsAllTime,
+    stage: totals.stage,
+    reduceEffects: settings.reduceEffects,
+  };
 }
 
 /** localStorage when the browser allows it, else memory (private mode, blocked storage). */

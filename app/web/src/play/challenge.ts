@@ -7,7 +7,7 @@ import {
   pointsFor,
 } from "@hebbel/game-core";
 
-export const INVALID_CHALLENGE_NOTE = "This challenge link is not valid.";
+export const INVALID_CHALLENGE_NOTE = "This challenge link couldn't be opened.";
 
 export type ChallengeState =
   | { status: "none" }

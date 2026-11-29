@@ -1,13 +1,12 @@
-import { TIERS, type TierId } from "@hebbel/contracts";
-import { STAGE_NAMES } from "@hebbel/game-core";
+import { type RoundInProgress, TIERS, type TierId } from "@hebbel/contracts";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { ShareCard } from "../components";
-import { buildShareText } from "../components/share-text";
+import { type CopyState, ShareCardView } from "../components/ShareCard";
+import { EMPTY_GLYPH, tileLabel } from "../components/share-text";
 import { isTierId } from "../components/tiers";
+import type { StripItem } from "../game/session";
 import {
   buildChallengeLink,
   type ChallengeState,
-  type Comparison,
   compareRuns,
   INVALID_CHALLENGE_NOTE,
 } from "./challenge";
@@ -28,49 +27,36 @@ export interface ShareDeps {
 
 export interface ShareSectionInput {
   dayId: string;
-  epoch: number;
+  /** The run score, the display-only points total (D-067b). */
   points: number;
+  /** The seven result tiers, timeouts as "hall" (the share text and the link). */
   tiers: readonly TierId[];
-  stage: 0 | 1 | 2 | 3 | 4;
-  lossFrom: number;
-  lossTo: number;
+  /** The strip as the HUD shows it, timeouts marked. */
+  strip: readonly StripItem[];
 }
 
 export const MANUAL_HINT = "Press and hold to copy.";
-export const DOWNLOAD_NAME = "hebbel-network.png";
-
-const mascotLine = (i: ShareSectionInput) =>
-  `stage ${i.stage} (${STAGE_NAMES[i.stage]})`;
-
-/** The pasteable text: tiers, size, stage and loss. Never answers. */
-export function shareTextFor(i: ShareSectionInput): string {
-  return buildShareText({
-    epoch: i.epoch,
-    gainedB: i.points,
-    tiers: i.tiers,
-    mascotLine: mascotLine(i),
-    lossFrom: i.lossFrom,
-    lossTo: i.lossTo,
-  });
-}
 
 const IDLE_STORE = {
   subscribe: () => () => {},
   getState: (): ShareState => INITIAL_SHARE_STATE,
 };
 
-/** A strip of seven small squares, drawn from tiers only. */
+/** The Hall of Fame section lands in P1-80; the link may point at the anchor ahead of it. */
+export const HALL_OF_FAME_HREF = "#hall-of-fame";
+
+/** A strip of seven small squares, drawn from the strip items only. */
 export function Strip({
-  tiers,
+  items,
   label,
 }: {
-  tiers: readonly TierId[];
+  items: readonly StripItem[];
   label: string;
 }) {
   return (
     <ol className="hb-strip" aria-label={label}>
       {Array.from({ length: 7 }, (_, i) => {
-        const t = tiers[i];
+        const t = items[i];
         const tier = isTierId(t) ? TIERS[t] : null;
         return (
           <li
@@ -79,9 +65,9 @@ export function Strip({
             className="hb-sq"
             data-filled={tier ? "true" : "false"}
             style={tier ? { background: tier.color } : undefined}
-            aria-label={tier ? tier.name : "not answered"}
+            aria-label={tileLabel(i + 1, t)}
           >
-            <span aria-hidden="true">{tier ? tier.glyph : "·"}</span>
+            <span aria-hidden="true">{tier ? tier.glyph : EMPTY_GLYPH}</span>
           </li>
         );
       })}
@@ -89,29 +75,86 @@ export function Strip({
   );
 }
 
-/** Shown on the intro when a valid challenge link was opened. */
-export function ChallengeIntro({ challenge }: { challenge: ChallengeState }) {
+/** One row of the private answers list, from the round just played. */
+export type RecapAnswer =
+  | { kind: "scored"; text: string | null; tier: TierId; points: number }
+  | { kind: "timeout" }
+  | { kind: "none" };
+
+/** Maps the stored round's results to the private list. Never throws on a missing round. */
+export function recapAnswers(
+  results: RoundInProgress["results"] | undefined | null,
+): RecapAnswer[] {
+  if (!results) return [];
+  return results.map((r) => {
+    if (r === null) return { kind: "none" } as const;
+    if ("timedOut" in r) return { kind: "timeout" } as const;
+    return {
+      kind: "scored",
+      text: r.display,
+      tier: r.tier,
+      points: r.points,
+    } as const;
+  });
+}
+
+/** The private line for one answer: the answer only on the player's own screen. */
+export function answerLine(a: RecapAnswer): string {
+  if (a.kind === "timeout") return "Signal lost · 0 pts";
+  if (a.kind === "none") return "Not answered";
+  const tier = TIERS[a.tier];
+  return a.text
+    ? `${a.text} · ${tier.name} · ${a.points} pts`
+    : `${tier.name} · ${a.points} pts`;
+}
+
+/** Shown on the intro when a challenge link was opened (the recipient screen). */
+export function ChallengeIntro({
+  challenge,
+  dayId,
+  linkBase,
+}: {
+  challenge: ChallengeState;
+  /** The player's day, so the line can say whether the prompts match. */
+  dayId: string;
+  /** This page without its fragment: "Back to title" leaves the broken link behind. */
+  linkBase: string;
+}) {
   if (challenge.status === "invalid") {
     return (
-      <p className="hb-note" role="status">
-        {INVALID_CHALLENGE_NOTE}
-      </p>
+      <div className="hb-challenge">
+        <p className="hb-note" role="status">
+          {INVALID_CHALLENGE_NOTE}
+        </p>
+        <a className="hb-btn" href={linkBase}>
+          Back to title
+        </a>
+      </div>
     );
   }
   if (challenge.status !== "ok") return null;
+  // The payload carries no name (the frozen contract): the intro stays nameless.
+  const sameDay = challenge.dayId === dayId;
   return (
     <div className="hb-challenge">
-      <p className="hb-hint">A friend sent a challenge: {challenge.points}B.</p>
-      <Strip tiers={challenge.tiers} label="The challenger's seven tiers" />
+      <p className="hb-hint" role="status">
+        A friend scored {challenge.points}. Can you beat it?
+      </p>
+      <p className="hb-note">
+        {sameDay
+          ? "Same seven prompts. Same time limit."
+          : "A different day, so the prompts differ."}
+      </p>
+      <Strip items={challenge.tiers} label="The challenger's seven tiers" />
     </div>
   );
 }
 
-const OUTCOME_TEXT: Record<Comparison["outcome"], string> = {
-  ahead: "You're ahead.",
-  behind: "They're ahead.",
-  level: "All square.",
-};
+const OUTCOME_TEXT = {
+  ahead: (difference: number) => `You beat the challenge. +${difference} pts`,
+  level: () => "You tied the challenge.",
+  behind: (difference: number) => `${difference} pts short.`,
+} as const;
 
 export function ChallengeCompare({
   challenge,
@@ -125,20 +168,18 @@ export function ChallengeCompare({
   if (challenge.status !== "ok") return null;
   const cmp = compareRuns(tiers, challenge, dayId);
   if (!cmp) return null;
+  const difference = Math.abs(cmp.minePoints - cmp.theirPoints);
   return (
     <section className="hb-challenge" aria-label="Challenge result">
       <p className="hb-hint" role="status">
-        {OUTCOME_TEXT[cmp.outcome]} You {cmp.minePoints}B, them{" "}
-        {cmp.theirPoints}B.
+        {OUTCOME_TEXT[cmp.outcome](difference)}
       </p>
-      <Strip tiers={tiers} label="Your seven tiers" />
-      <Strip tiers={challenge.tiers} label="The challenger's seven tiers" />
-      <p className="hb-note">
-        Prompts won {cmp.perPrompt.filter((p) => p === "win").length}, lost{" "}
-        {cmp.perPrompt.filter((p) => p === "lose").length}, tied{" "}
-        {cmp.perPrompt.filter((p) => p === "tie").length}.
-        {cmp.sameDay ? "" : " It was a different day, so the prompts differ."}
-      </p>
+      <Strip items={challenge.tiers} label="The challenger's seven tiers" />
+      {cmp.sameDay ? (
+        ""
+      ) : (
+        <p className="hb-note">A different day, so the prompts differ.</p>
+      )}
     </section>
   );
 }
@@ -165,81 +206,80 @@ export function ShareSectionView({
   input,
   deps,
   state,
-  canShare,
+  answers,
   onCopyText,
   onCopyLink,
-  onShare,
-  onRetake,
 }: {
   input: ShareSectionInput;
   deps: ShareDeps;
   state: ShareState;
-  canShare: boolean;
+  answers: readonly RecapAnswer[];
   onCopyText: (text: string) => Promise<void>;
   onCopyLink: () => void;
-  onShare: () => void;
-  onRetake: () => void;
 }) {
-  const text = shareTextFor(input);
   const link = buildChallengeLink(deps.linkBase, input.dayId, input.tiers);
   const src = state.picture.status === "ready" ? state.picture.src : undefined;
+  const copyState: CopyState = state.text === "manual" ? "failed" : state.text;
   return (
     <div className="hb-sharebox">
-      <ShareCard
-        epoch={input.epoch}
-        gainedB={input.points}
-        tiers={input.tiers}
-        mascotLine={mascotLine(input)}
-        lossFrom={input.lossFrom}
-        lossTo={input.lossTo}
+      <ShareCardView
+        input={{ score: input.points, tiers: input.tiers }}
+        state={copyState}
         onCopy={onCopyText}
+        strip={input.strip}
         {...(src ? { snapshotSrc: src } : {})}
       />
-      {state.text === "manual" ? (
-        <ManualField value={text} label="Copy didn't work here." />
-      ) : null}
-      <div className="hb-shareactions">
-        {src ? (
-          <a className="hb-btn" href={src} download={DOWNLOAD_NAME}>
-            Save picture
-          </a>
-        ) : null}
-        {state.picture.status !== "loading" ? (
-          <button type="button" className="hb-btn" onClick={onRetake}>
-            Retake picture
-          </button>
-        ) : null}
-        {canShare ? (
-          <button type="button" className="hb-btn" onClick={onShare}>
-            Share
-          </button>
-        ) : null}
-        {link ? (
+      <p className="hb-note">
+        Set a score to beat · {input.points} pts. Your friend gets the same
+        seven prompts.
+      </p>
+      {link ? (
+        <>
           <button type="button" className="hb-btn" onClick={onCopyLink}>
-            Copy challenge link
+            Challenge a friend
           </button>
-        ) : null}
-      </div>
+          {state.link !== "idle" ? (
+            <button type="button" className="hb-btn" onClick={onCopyLink}>
+              Copy challenge link
+            </button>
+          ) : null}
+        </>
+      ) : null}
       <p className="hb-note" role="status" aria-live="polite">
         {state.picture.status === "loading" ? "Taking a picture. " : ""}
         {state.picture.status === "none" ? "No picture this time. " : ""}
-        {state.link === "copied" ? "Link copied. " : ""}
-        {state.shared === "failed" ? "Sharing didn't work. " : ""}
+        {state.link === "copied" ? "Challenge link copied. " : ""}
       </p>
       {state.link === "manual" && link ? (
         <ManualField value={link} label="Copy didn't work here." />
       ) : null}
+      {answers.length > 0 ? (
+        <details className="hb-private">
+          <summary>View answers</summary>
+          <ol>
+            {answers.map((a, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: fixed seven slots
+              <li key={i}>{answerLine(a)}</li>
+            ))}
+          </ol>
+        </details>
+      ) : null}
+      <a className="hb-btn" href={HALL_OF_FAME_HREF}>
+        View Hall of Fame
+      </a>
     </div>
   );
 }
 
-/** Epoch-end share: the card, the picture, copy with fallbacks and the challenge link. */
+/** The recap's share and challenge block: copy with fallbacks and the challenge link. */
 export function ShareSection({
   input,
   deps,
+  answers,
 }: {
   input: ShareSectionInput;
   deps: ShareDeps;
+  answers: readonly RecapAnswer[];
 }) {
   const [model, setModel] = useState<ShareModel | null>(null);
   useEffect(() => {
@@ -258,29 +298,17 @@ export function ShareSection({
     store.getState,
   );
   const link = buildChallengeLink(deps.linkBase, input.dayId, input.tiers);
-  const text = shareTextFor(input);
   return (
     <ShareSectionView
       input={input}
       deps={deps}
       state={state}
-      canShare={model?.canShare ?? false}
+      answers={answers}
       onCopyText={async (t) => {
-        if (!model || !(await model.copyText(t))) throw new Error("copy");
+        await model?.copyText(t);
       }}
       onCopyLink={() => {
         if (model && link) void model.copyLink(link);
-      }}
-      onShare={() => {
-        if (model)
-          void model.share({
-            title: "Hebbel",
-            text,
-            ...(link ? { url: link } : {}),
-          });
-      }}
-      onRetake={() => {
-        void model?.takeSnapshot();
       }}
     />
   );

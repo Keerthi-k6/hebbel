@@ -153,10 +153,6 @@ export function cardFor(tier: TierId): ResultCardData {
 }
 
 export const LAB_SHARE: ShareInput = {
-  epoch: 3,
-  gainedB: pointsOf(TIER_SCRIPT),
+  score: pointsOf(TIER_SCRIPT),
   tiers: TIER_SCRIPT,
-  mascotLine: "Still learning.",
-  lossFrom: 2.31,
-  lossTo: 1.9,
 };
