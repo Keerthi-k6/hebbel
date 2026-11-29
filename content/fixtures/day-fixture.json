@@ -1,0 +1,1223 @@
+{
+  "schemaVersion": 1,
+  "dayId": "2026-12-01",
+  "number": 1,
+  "status": "published",
+  "contentVersion": "fixture-1",
+  "prompts": [
+    {
+      "id": "2026-12-01-1",
+      "dayId": "2026-12-01",
+      "position": 1,
+      "text": "Name a programming language",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "python",
+          "display": "Python",
+          "aliases": [
+            "py"
+          ],
+          "tier": "slop",
+          "estShare": 0.41,
+          "sources": [
+            {
+              "url": "https://www.python.org"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "javascript",
+          "display": "JavaScript",
+          "aliases": [
+            "js"
+          ],
+          "tier": "slop",
+          "estShare": 0.22,
+          "sources": [
+            {
+              "url": "https://developer.mozilla.org/docs/Web/JavaScript"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "java",
+          "display": "Java",
+          "aliases": [],
+          "tier": "slop",
+          "estShare": 0.11,
+          "sources": [
+            {
+              "url": "https://www.java.com"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "c",
+          "display": "C",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.05,
+          "sources": [
+            {
+              "url": "https://www.iso.org/standard/74528.html"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "c-plus-plus",
+          "display": "C++",
+          "aliases": [
+            "cpp"
+          ],
+          "tier": "baseline",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://isocpp.org"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "go",
+          "display": "Go",
+          "aliases": [
+            "golang"
+          ],
+          "tier": "baseline",
+          "estShare": 0.03,
+          "sources": [
+            {
+              "url": "https://go.dev"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "typescript",
+          "display": "TypeScript",
+          "aliases": [
+            "ts"
+          ],
+          "tier": "baseline",
+          "estShare": 0.03,
+          "sources": [
+            {
+              "url": "https://www.typescriptlang.org"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rust",
+          "display": "Rust",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.03,
+          "sources": [
+            {
+              "url": "https://www.rust-lang.org"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ruby",
+          "display": "Ruby",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.02,
+          "sources": [
+            {
+              "url": "https://www.ruby-lang.org"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "haskell",
+          "display": "Haskell",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.004,
+          "sources": [
+            {
+              "url": "https://www.haskell.org"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "zig",
+          "display": "Zig",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.004,
+          "sources": [
+            {
+              "url": "https://ziglang.org"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nim",
+          "display": "Nim",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.001,
+          "sources": [
+            {
+              "url": "https://nim-lang.org"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Fixture explanation: demo data for local development, not a real reveal."
+    },
+    {
+      "id": "2026-12-01-2",
+      "dayId": "2026-12-01",
+      "position": 2,
+      "text": "Name a vector database",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "pinecone",
+          "display": "Pinecone",
+          "aliases": [],
+          "tier": "slop",
+          "estShare": 0.34,
+          "sources": [
+            {
+              "url": "https://www.pinecone.io"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "chroma",
+          "display": "Chroma",
+          "aliases": [
+            "chromadb"
+          ],
+          "tier": "baseline",
+          "estShare": 0.18,
+          "sources": [
+            {
+              "url": "https://www.trychroma.com"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "weaviate",
+          "display": "Weaviate",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.12,
+          "sources": [
+            {
+              "url": "https://weaviate.io"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "qdrant",
+          "display": "Qdrant",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.06,
+          "sources": [
+            {
+              "url": "https://qdrant.tech"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "milvus",
+          "display": "Milvus",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.05,
+          "sources": [
+            {
+              "url": "https://milvus.io"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pgvector",
+          "display": "pgvector",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.05,
+          "sources": [
+            {
+              "url": "https://github.com/pgvector/pgvector"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "faiss",
+          "display": "FAISS",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.05,
+          "sources": [
+            {
+              "url": "https://github.com/facebookresearch/faiss"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "redis",
+          "display": "Redis",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.03,
+          "sources": [
+            {
+              "url": "https://redis.io"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lancedb",
+          "display": "LanceDB",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.01,
+          "sources": [
+            {
+              "url": "https://lancedb.com"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vespa",
+          "display": "Vespa",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.005,
+          "sources": [
+            {
+              "url": "https://vespa.ai"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vald",
+          "display": "Vald",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.001,
+          "sources": [
+            {
+              "url": "https://vald.vdaas.org"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "marqo",
+          "display": "Marqo",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.001,
+          "sources": [
+            {
+              "url": "https://www.marqo.ai"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Fixture explanation: demo data for local development, not a real reveal."
+    },
+    {
+      "id": "2026-12-01-3",
+      "dayId": "2026-12-01",
+      "position": 3,
+      "text": "Name an AI benchmark",
+      "category": "research",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "mmlu",
+          "display": "MMLU",
+          "aliases": [],
+          "tier": "slop",
+          "estShare": 0.44,
+          "sources": [
+            {
+              "url": "https://arxiv.org/abs/2009.03300"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "humaneval",
+          "display": "HumanEval",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.17,
+          "sources": [
+            {
+              "url": "https://arxiv.org/abs/2107.03374"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gsm8k",
+          "display": "GSM8K",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.09,
+          "sources": [
+            {
+              "url": "https://arxiv.org/abs/2110.14168"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hellaswag",
+          "display": "HellaSwag",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.05,
+          "sources": [
+            {
+              "url": "https://arxiv.org/abs/1905.07830"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "arc",
+          "display": "ARC",
+          "aliases": [
+            "ai2 arc"
+          ],
+          "tier": "fine",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://arxiv.org/abs/1803.05457"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "truthfulqa",
+          "display": "TruthfulQA",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.03,
+          "sources": [
+            {
+              "url": "https://arxiv.org/abs/2109.07958"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "swe-bench",
+          "display": "SWE-bench",
+          "aliases": [
+            "swe bench"
+          ],
+          "tier": "emergent",
+          "estShare": 0.02,
+          "sources": [
+            {
+              "url": "https://www.swebench.com"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gpqa",
+          "display": "GPQA",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.01,
+          "sources": [
+            {
+              "url": "https://arxiv.org/abs/2311.12022"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "math",
+          "display": "MATH",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://arxiv.org/abs/2103.03874"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "big-bench",
+          "display": "BIG-bench",
+          "aliases": [
+            "bigbench"
+          ],
+          "tier": "fine",
+          "estShare": 0.02,
+          "sources": [
+            {
+              "url": "https://arxiv.org/abs/2206.04615"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mt-bench",
+          "display": "MT-Bench",
+          "aliases": [
+            "mt bench"
+          ],
+          "tier": "emergent",
+          "estShare": 0.005,
+          "sources": [
+            {
+              "url": "https://arxiv.org/abs/2306.05685"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "arc-agi",
+          "display": "ARC-AGI",
+          "aliases": [
+            "arc agi"
+          ],
+          "tier": "frontier",
+          "estShare": 0.002,
+          "sources": [
+            {
+              "url": "https://arcprize.org"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Fixture explanation: demo data for local development, not a real reveal."
+    },
+    {
+      "id": "2026-12-01-4",
+      "dayId": "2026-12-01",
+      "position": 4,
+      "text": "Name a company that makes AI chips",
+      "category": "companies",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "nvidia",
+          "display": "Nvidia",
+          "aliases": [],
+          "tier": "slop",
+          "estShare": 0.71,
+          "sources": [
+            {
+              "url": "https://www.nvidia.com"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "amd",
+          "display": "AMD",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.14,
+          "sources": [
+            {
+              "url": "https://www.amd.com"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "intel",
+          "display": "Intel",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.06,
+          "sources": [
+            {
+              "url": "https://www.intel.com"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google",
+          "display": "Google",
+          "aliases": [
+            "google tpu"
+          ],
+          "tier": "baseline",
+          "estShare": 0.03,
+          "sources": [
+            {
+              "url": "https://cloud.google.com/tpu"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "qualcomm",
+          "display": "Qualcomm",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.02,
+          "sources": [
+            {
+              "url": "https://www.qualcomm.com"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "groq",
+          "display": "Groq",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.01,
+          "sources": [
+            {
+              "url": "https://groq.com"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cerebras",
+          "display": "Cerebras",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.01,
+          "sources": [
+            {
+              "url": "https://www.cerebras.ai"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "graphcore",
+          "display": "Graphcore",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.004,
+          "sources": [
+            {
+              "url": "https://www.graphcore.ai"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sambanova",
+          "display": "SambaNova",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.004,
+          "sources": [
+            {
+              "url": "https://sambanova.ai"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apple",
+          "display": "Apple",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.01,
+          "sources": [
+            {
+              "url": "https://www.apple.com"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tenstorrent",
+          "display": "Tenstorrent",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.001,
+          "sources": [
+            {
+              "url": "https://tenstorrent.com"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "etched",
+          "display": "Etched",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.001,
+          "sources": [
+            {
+              "url": "https://www.etched.com"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Fixture explanation: demo data for local development, not a real reveal."
+    },
+    {
+      "id": "2026-12-01-5",
+      "dayId": "2026-12-01",
+      "position": 5,
+      "text": "Name an open-weight model family",
+      "category": "ai",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "llama",
+          "display": "Llama",
+          "aliases": [
+            "llama 3"
+          ],
+          "tier": "slop",
+          "estShare": 0.38,
+          "sources": [
+            {
+              "url": "https://www.llama.com"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mistral",
+          "display": "Mistral",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.2,
+          "sources": [
+            {
+              "url": "https://mistral.ai"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "qwen",
+          "display": "Qwen",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.12,
+          "sources": [
+            {
+              "url": "https://qwenlm.github.io"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gemma",
+          "display": "Gemma",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.08,
+          "sources": [
+            {
+              "url": "https://ai.google.dev/gemma"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "deepseek",
+          "display": "DeepSeek",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.08,
+          "sources": [
+            {
+              "url": "https://www.deepseek.com"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "phi",
+          "display": "Phi",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://azure.microsoft.com/products/phi"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "falcon",
+          "display": "Falcon",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.03,
+          "sources": [
+            {
+              "url": "https://falconllm.tii.ae"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mixtral",
+          "display": "Mixtral",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.02,
+          "sources": [
+            {
+              "url": "https://mistral.ai/news/mixtral-of-experts"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "yi",
+          "display": "Yi",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.005,
+          "sources": [
+            {
+              "url": "https://01.ai"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "olmo",
+          "display": "OLMo",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.004,
+          "sources": [
+            {
+              "url": "https://allenai.org/olmo"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "command-r",
+          "display": "Command R",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.003,
+          "sources": [
+            {
+              "url": "https://cohere.com/command"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "granite",
+          "display": "Granite",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.003,
+          "sources": [
+            {
+              "url": "https://www.ibm.com/granite"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Fixture explanation: demo data for local development, not a real reveal."
+    },
+    {
+      "id": "2026-12-01-6",
+      "dayId": "2026-12-01",
+      "position": 6,
+      "text": "Name a developer tool that uses AI",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "cursor",
+          "display": "Cursor",
+          "aliases": [],
+          "tier": "slop",
+          "estShare": 0.46,
+          "sources": [
+            {
+              "url": "https://cursor.com"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "github-copilot",
+          "display": "GitHub Copilot",
+          "aliases": [
+            "copilot"
+          ],
+          "tier": "slop",
+          "estShare": 0.31,
+          "sources": [
+            {
+              "url": "https://github.com/features/copilot"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "windsurf",
+          "display": "Windsurf",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.07,
+          "sources": [
+            {
+              "url": "https://windsurf.com"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "claude-code",
+          "display": "Claude Code",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.05,
+          "sources": [
+            {
+              "url": "https://www.anthropic.com/claude-code"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tabnine",
+          "display": "Tabnine",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.02,
+          "sources": [
+            {
+              "url": "https://www.tabnine.com"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "codeium",
+          "display": "Codeium",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.02,
+          "sources": [
+            {
+              "url": "https://codeium.com"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "zed",
+          "display": "Zed",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.03,
+          "sources": [
+            {
+              "url": "https://zed.dev"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "aider",
+          "display": "Aider",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.01,
+          "sources": [
+            {
+              "url": "https://aider.chat"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sourcegraph-cody",
+          "display": "Sourcegraph Cody",
+          "aliases": [
+            "cody"
+          ],
+          "tier": "fine",
+          "estShare": 0.01,
+          "sources": [
+            {
+              "url": "https://sourcegraph.com/cody"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "continue",
+          "display": "Continue",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.005,
+          "sources": [
+            {
+              "url": "https://www.continue.dev"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "replit",
+          "display": "Replit",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.01,
+          "sources": [
+            {
+              "url": "https://replit.com"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "devin",
+          "display": "Devin",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.01,
+          "sources": [
+            {
+              "url": "https://devin.ai"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Fixture explanation: demo data for local development, not a real reveal."
+    },
+    {
+      "id": "2026-12-01-7",
+      "dayId": "2026-12-01",
+      "position": 7,
+      "text": "Name a GPU programming framework",
+      "category": "software",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "cuda",
+          "display": "CUDA",
+          "aliases": [],
+          "tier": "slop",
+          "estShare": 0.62,
+          "sources": [
+            {
+              "url": "https://developer.nvidia.com/cuda-toolkit"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rocm",
+          "display": "ROCm",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.11,
+          "sources": [
+            {
+              "url": "https://rocm.docs.amd.com"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "opencl",
+          "display": "OpenCL",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.07,
+          "sources": [
+            {
+              "url": "https://www.khronos.org/opencl"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "metal",
+          "display": "Metal",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://developer.apple.com/metal"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vulkan",
+          "display": "Vulkan",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.03,
+          "sources": [
+            {
+              "url": "https://www.vulkan.org"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sycl",
+          "display": "SYCL",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.01,
+          "sources": [
+            {
+              "url": "https://www.khronos.org/sycl"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "triton",
+          "display": "Triton",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.008,
+          "sources": [
+            {
+              "url": "https://triton-lang.org"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hip",
+          "display": "HIP",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.005,
+          "sources": [
+            {
+              "url": "https://rocm.docs.amd.com/projects/HIP"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kokkos",
+          "display": "Kokkos",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.002,
+          "sources": [
+            {
+              "url": "https://kokkos.org"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "oneapi",
+          "display": "oneAPI",
+          "aliases": [
+            "one api"
+          ],
+          "tier": "emergent",
+          "estShare": 0.004,
+          "sources": [
+            {
+              "url": "https://www.intel.com/oneapi"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "numba",
+          "display": "Numba",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.01,
+          "sources": [
+            {
+              "url": "https://numba.pydata.org"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "openmp",
+          "display": "OpenMP",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.01,
+          "sources": [
+            {
+              "url": "https://www.openmp.org"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Fixture explanation: demo data for local development, not a real reveal."
+    }
+  ],
+  "createdBy": {
+    "pipelineVersion": "fixture",
+    "models": [
+      "fixture"
+    ]
+  }
+}

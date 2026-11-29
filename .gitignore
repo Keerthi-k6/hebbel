@@ -24,3 +24,6 @@ __pycache__/
 .env*
 *.tsbuildinfo
 .claude/worktrees/
+# Work in progress (the owner's v8 prototype). Ignored so an untracked file does not stop
+# merge:dev; remove this line and commit the file once the prototype is approved.
+docs/demo/hebbel-v8-fly-through.html

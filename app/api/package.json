@@ -6,6 +6,18 @@
   "main": "src/index.ts",
   "types": "src/index.ts",
   "scripts": {
-    "build": "tsc -b"
+    "build": "tsc -b",
+    "content:build": "node scripts/build-content.mjs",
+    "content:check": "node scripts/build-content.mjs --check",
+    "db:migrate": "mkdir -p .cache/tmp && TMPDIR=.cache/tmp WRANGLER_SEND_METRICS=false WRANGLER_LOG_PATH=.cache/wrangler/logs XDG_CONFIG_HOME=.cache/wrangler/xdg-config XDG_CACHE_HOME=.cache/wrangler/xdg-cache XDG_STATE_HOME=.cache/wrangler/xdg-state wrangler d1 migrations apply hebbel --local --persist-to .cache/wrangler/state",
+    "dev": "npm run content:build && npm run db:migrate && TMPDIR=.cache/tmp WRANGLER_SEND_METRICS=false WRANGLER_LOG_PATH=.cache/wrangler/logs XDG_CONFIG_HOME=.cache/wrangler/xdg-config XDG_CACHE_HOME=.cache/wrangler/xdg-cache XDG_STATE_HOME=.cache/wrangler/xdg-state wrangler dev --port 8787 --persist-to .cache/wrangler/state --var SESSION_SALT_SEED:local-dev-only-seed"
+  },
+  "dependencies": {
+    "hono": "4.13.23"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261128.1",
+    "miniflare": "4.20260730.0",
+    "wrangler": "4.169.0"
   }
 }
