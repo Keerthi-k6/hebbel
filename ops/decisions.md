@@ -628,7 +628,7 @@ Entry format:
 - question: the P1-65 security review found that SECURITY_SURFACE omits the gate tooling itself (app/tools/ops/, app/tools/ci/merge-dev*), so a future medium-risk task that edits the merge or review gate would get the reviewer alone — yet this very task needed an owner-ordered extra security pass to feel safe. Should the gate tooling be added to the security surface (gate changes always get both reviewers), or should gate tasks simply be pinned to high risk in their task files (the owner merges those anyway)?
 - recommendation: add the gate tooling paths to SECURITY_SURFACE in a small follow-up chore (one array entry plus a test arm): it is fail-closed, it survives planner forgetfulness, and high-risk pinning relies on every future task file remembering to say high. Say "surface" (add the paths) or "pin" (leave the rule as merged; the planner writes gate tasks as high risk) and the session applies it.
 
-## D-059 Visual check of the merged game: fix round before the owner plays
+## D-059b Visual check of the merged game: fix round before the owner plays (renamed from D-059: id collision with the gate-tooling decision)
 - task: a fix round on the play island and renderer (the session assigns the ids)
 - status: answered
 - asked: 2026-11-30
