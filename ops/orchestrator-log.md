@@ -131,3 +131,4 @@ One line per task, added by the session that runs the queue (`playbook/orchestra
 - 2026-11-30 P1-63 reviews pass; P1-57 task:finish failed on the secret-scan timeout (the one P1-63 fixes, load 7); retry after P1-63 merges.
 - 2026-11-30 P1-63 merged (28b13e9). P1-57 got dev merged in (bbd22ff), finish passed, reviews running. P1-55 still building.
 - 2026-11-30 P1-57 merged after passing reviews.
+- 2026-11-30 Started P1-61 (apply contract change 4, high risk: build and review only, owner merges).
