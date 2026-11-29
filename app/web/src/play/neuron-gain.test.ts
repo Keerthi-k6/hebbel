@@ -116,15 +116,35 @@ describe("renderer and game-core agree on neuron growth", () => {
     expect(done).toBe(true);
     expect(drawn).not.toBeNull();
     expect(drawn).toHaveLength(expected.neuronLevels.length);
+    // Not vacuous: the picture really moved from the start (hall leaves neurons alone).
+    const start = toVisualState(net).neuronLevels;
+    const moved = (drawn as unknown as number[]).some((v, i) => v !== start[i]);
+    expect(moved, tier).toBe(tier !== "hall");
     (drawn as unknown as number[]).forEach((level, i) => {
       expect(level).toBeCloseTo(expected.neuronLevels[i] ?? Number.NaN, 5);
     });
     r.dispose();
   });
 
-  it("fails when the rule differs (failure path of the comparison)", () => {
-    // A renderer gain of 0.5 instead of 0.4 would show up as a different level.
-    const weight = TIERS.fine.weight;
-    expect(Math.abs(weight * 0.5 - weight * 0.4)).toBeGreaterThan(1e-3);
+  it("is not vacuous: every tier but hall changes some neuron, hall changes none", async () => {
+    for (const tier of TIER_IDS) {
+      // Two batches first, so the levels start above zero and the clamp at 1 is in play.
+      let net = createNetwork(DEFAULT_TOPOLOGY);
+      for (const pos of [1, 2]) {
+        net = applyBatch(
+          net,
+          planBatch("2026-12-01", pos, "frontier", net, RULES_VERSION),
+        );
+      }
+      const plan = planBatch("2026-12-01", 3, tier, net, RULES_VERSION);
+      const next = applyBatch(net, plan);
+      const changed = next.neuronLevels.some(
+        (v, i) => v !== net.neuronLevels[i],
+      );
+      expect(changed, tier).toBe(tier !== "hall");
+      for (const level of next.neuronLevels) {
+        expect(level).toBeLessThanOrEqual(1);
+      }
+    }
   });
 });

@@ -250,15 +250,20 @@ export class PlayDirector {
   replay(): void {
     const r = this.renderer;
     const last = this.lastBatch;
-    if (!r || !last || this.view.replaying || this.disposed) return;
+    const now = this.c.getSnapshot();
+    // Only from a shown card with the renderer idle: never over a play that the game waits for.
+    if (!r || !last || this.disposed || this.view.replaying || this.playing)
+      return;
+    if (now.phase !== "scored" || now.step !== "card") return;
     const { snap } = last;
     if (!snap.after || !validPlan(snap.plan, snap.before)) return;
     const after = snap.after;
     const run = ++this.runToken;
+    this.cancelAuto?.();
+    this.cancelAuto = null;
+    this.autoKey = "";
     this.publish({ replaying: true });
     const flow = async () => {
-      await this.playing;
-      if (run !== this.runToken) return;
       try {
         r.setNetwork(snap.before);
         await r.playBatch(snap.plan);
@@ -272,6 +277,8 @@ export class PlayDirector {
         mood: TIER_MOOD[snap.plan.tier],
       });
       this.publish({ replaying: false });
+      // Starts the auto-continue pause again, if it is on.
+      this.handle(this.c.getSnapshot());
     };
     this.playing = flow().finally(() => {
       this.playing = null;

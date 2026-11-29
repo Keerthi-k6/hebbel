@@ -286,6 +286,58 @@ describe("settings", () => {
   });
 });
 
+describe("replay", () => {
+  it("replays from a card, then shows the card again", async () => {
+    const t = setup();
+    const scene = await toPrompt(t);
+    await answer(t, "fine");
+    scene.finish();
+    await flush();
+    t.director.replay();
+    expect(t.director.getView().replaying).toBe(true);
+    expect(scene.fake.playBatch).toHaveBeenCalledTimes(2);
+    scene.finish();
+    await flush();
+    expect(t.director.getView().replaying).toBe(false);
+    expect(t.controller.getSnapshot()).toMatchObject({ step: "card" });
+  });
+
+  it("is ignored while a later batch animates, and that batch still reaches the card (failure path)", async () => {
+    const t = setup();
+    const scene = await toPrompt(t);
+    await answer(t, "fine");
+    scene.finish();
+    await flush();
+    t.controller.continue();
+    await answer(t, "slop");
+    t.director.replay();
+    expect(t.director.getView().replaying).toBe(false);
+    expect(scene.fake.playBatch).toHaveBeenCalledTimes(2);
+    scene.finish();
+    await flush();
+    expect(t.controller.getSnapshot()).toMatchObject({
+      phase: "scored",
+      step: "card",
+    });
+  });
+
+  it("pauses the auto-continue timer and starts it again afterwards", async () => {
+    const t = setup();
+    const scene = await toPrompt(t);
+    t.controller.setSettings({ waitForContinue: false });
+    await answer(t, "fine");
+    scene.finish();
+    await flush();
+    expect(t.timers).toHaveLength(1);
+    t.director.replay();
+    expect(t.timers[0]?.cancelled).toBe(true);
+    scene.finish();
+    await flush();
+    expect(t.timers).toHaveLength(2);
+    expect(t.timers[1]?.cancelled).toBe(false);
+  });
+});
+
 describe("frame budget", () => {
   it("sustained slow frames switch to low quality once, with a notice", async () => {
     const t = setup();
