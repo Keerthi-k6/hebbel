@@ -620,3 +620,10 @@ Entry format:
 - asked: 2026-11-29
 - question: the task's dev-handle criterion asks for a build test proving window.__hebbelPlay is absent from the production build, "like the lab handle in P1-47". That test's LAB_MARKERS list lives in app/web/src/lab/build.test.ts, which is outside P1-56's allowed files, so the builder stopped short of it (a static test in PlayView.test.tsx pins the dev-only wiring meanwhile). The needed edit is one line: add "__hebbelPlay" to LAB_MARKERS, so the existing build test also fails if the play handle ships.
 - recommendation: as with D-046: add app/web/src/lab/build.test.ts to P1-56's allowed files in the queue copy (tasks/review/), limited to that one LAB_MARKERS line. Say "go" and the session has the builder apply exactly that edit, rerun npm run ci, and the reviews run on the new head. Say "skip" and the criterion is amended to the static test only, with the build-test line moved to the P1-18 exit list.
+
+## D-059 Should the review and merge gate tooling itself be a security surface?
+- task: the reviewer-set rule from P1-65 (merged or merging), future gate tasks
+- status: open
+- asked: 2026-11-29
+- question: the P1-65 security review found that SECURITY_SURFACE omits the gate tooling itself (app/tools/ops/, app/tools/ci/merge-dev*), so a future medium-risk task that edits the merge or review gate would get the reviewer alone — yet this very task needed an owner-ordered extra security pass to feel safe. Should the gate tooling be added to the security surface (gate changes always get both reviewers), or should gate tasks simply be pinned to high risk in their task files (the owner merges those anyway)?
+- recommendation: add the gate tooling paths to SECURITY_SURFACE in a small follow-up chore (one array entry plus a test arm): it is fail-closed, it survives planner forgetfulness, and high-risk pinning relies on every future task file remembering to say high. Say "surface" (add the paths) or "pin" (leave the rule as merged; the planner writes gate tasks as high risk) and the session applies it.
