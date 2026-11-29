@@ -4,27 +4,27 @@ import { isTierId } from "./tiers";
 export const EMPTY_GLYPH = "·";
 export const BATCH_COUNT = 7;
 
+/**
+ * The run maximum: seven Frontier answers (the brief's rule). The same number the
+ * HUD's chargePercent uses; kept local so this module stays free of component imports.
+ */
+export const RUN_MAX = 700;
+
 export interface ShareInput {
-  /** Epoch or day number shown as #n. */
-  epoch: number;
-  /** Billions of parameters gained today. */
-  gainedB: number;
+  /** The run score, the display-only points total (D-067b). */
+  score: number;
   /** One entry per prompt; null for a prompt not yet answered. Unknown values show as empty. */
   tiers: readonly (TierId | null | undefined)[];
-  mascotLine: string;
-  lossFrom: number;
-  lossTo: number;
 }
 
 function whole(n: number): number {
   return Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0;
 }
-function lossStr(n: number): string {
-  return Number.isFinite(n) ? n.toFixed(2) : "–";
-}
-/** Control characters and newlines are stripped so the line stays on one line. */
-function oneLine(s: string): string {
-  return s.replace(/\p{Cc}+/gu, " ").trim();
+
+/** The pixel charge: the run score as a percentage of 700, clamped to 0..100 (D-067b). */
+export function shareCharge(score: number): number {
+  if (!Number.isFinite(score)) return 0;
+  return Math.min(100, Math.max(0, Math.round((score / RUN_MAX) * 100)));
 }
 
 export function tierGlyphs(tiers: ShareInput["tiers"]): string[] {
@@ -34,12 +34,33 @@ export function tierGlyphs(tiers: ShareInput["tiers"]): string[] {
   });
 }
 
-/** The pasteable text. Never includes answers: only tiers, size, mascot and loss. */
+/**
+ * A tile's label for assistive tech: round number, tier and points (the brief's rule).
+ * A timeout reads as signal lost, a missing answer as not answered.
+ */
+export function tileLabel(
+  position: number,
+  item: TierId | "timeout" | null | undefined,
+): string {
+  const round = `Round ${position}`;
+  if (item === "timeout") return `${round} · Signal lost · 0 pts`;
+  const tier = isTierId(item) ? TIERS[item] : null;
+  return tier
+    ? `${round} · ${tier.name} · ${tier.points} pts`
+    : `${round} · not answered`;
+}
+
+/**
+ * The pasteable result, the brief's block exactly (ops/design-brief-v9.md, run recap):
+ * the score line, the seven result glyphs, the pixel charge. Nothing else: no mascot
+ * line, no epoch or loss line, no answers, no prompt text.
+ */
 export function buildShareText(input: ShareInput): string {
+  const score = whole(input.score);
   const glyphs = tierGlyphs(input.tiers).join(" ");
   return [
-    `HEBBEL #${whole(input.epoch)}  ${whole(input.gainedB)}B  ${glyphs}`,
-    `mascot: ${oneLine(input.mascotLine)}`,
-    `epoch ${whole(input.epoch)} · loss ${lossStr(input.lossFrom)} → ${lossStr(input.lossTo)}`,
+    `HEBBEL · ${score} / ${RUN_MAX}`,
+    glyphs,
+    `Pixel charge · ${shareCharge(score)}%`,
   ].join("\n");
 }

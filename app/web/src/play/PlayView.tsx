@@ -1,5 +1,14 @@
-import { MAX_ANSWER_LENGTH, TIERS, type TierId } from "@hebbel/contracts";
-import { DEFAULT_SETTINGS, type LoadNotice } from "@hebbel/game-core";
+import {
+  MAX_ANSWER_LENGTH,
+  type PlayerStateV1,
+  TIERS,
+  type TierId,
+} from "@hebbel/contracts";
+import {
+  DEFAULT_SETTINGS,
+  type LoadNotice,
+  type StateStorage,
+} from "@hebbel/game-core";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
   Controls,
@@ -15,6 +24,8 @@ import {
   TitleBoardFade,
   TitleScreen,
 } from "../components";
+import { chargePercent } from "../components/Hud";
+import { RUN_MAX } from "../components/share-text";
 import type {
   JudgingSnapshot,
   NoSignalSnapshot,
@@ -23,13 +34,15 @@ import type {
   Settings,
 } from "../game/session";
 import type { DirectorView } from "./director";
+import { personalBest, recordLine } from "./personal-best";
 import {
   ChallengeCompare,
   ChallengeIntro,
+  recapAnswers,
   type ShareDeps,
   ShareSection,
 } from "./ShareSection";
-import { sumPoints } from "./saved";
+import { browserStorage, readState, sumPoints } from "./saved";
 import "./title.css";
 
 export interface PlayActions {
@@ -164,10 +177,13 @@ function Center({
   view,
   a,
   share,
+  stored,
 }: {
   view: DirectorView;
   a: PlayActions;
   share?: ShareDeps | undefined;
+  /** The stored player state, read for the recap's personal best and answers. */
+  stored?: PlayerStateV1 | null | undefined;
 }) {
   const s = view.snapshot;
   switch (s.phase) {
@@ -211,19 +227,24 @@ function Center({
           </button>
         </Panel>
       );
-    case "epoch_end":
+    case "epoch_end": {
+      // The v9 run recap (P1-79): the score over 700, the pixel charge, the personal
+      // best, the private answers, the copy result and challenge actions. The trained
+      // pixel and the network stay in view behind this panel.
+      const score = s.share.points;
+      const line = recordLine(score, personalBest(stored));
       return (
         <Panel scroll={share !== undefined}>
-          <div className="hb-kicker">Epoch {s.summary.epoch} done</div>
-          <h2 className="hb-pq">+{s.summary.points}B today.</h2>
-          <p className="hb-hint">
-            Loss {s.summary.lossStart.toFixed(2)} to{" "}
-            {s.summary.lossEnd.toFixed(2)}.
+          <div className="hb-kicker">Training complete</div>
+          <p className="hb-pq">
+            {score} / {RUN_MAX}
           </p>
-          {s.summary.stageAfter > s.summary.stageBefore ? (
-            <p className="hb-hint">Your model grew a stage.</p>
+          <p className="hb-hint">Pixel charge · {chargePercent(score)}%</p>
+          {line ? (
+            <p className="hb-hint" role="status">
+              {line}
+            </p>
           ) : null}
-          <p className="hb-hint">Come back tomorrow for seven new prompts.</p>
           {share ? (
             <>
               <ChallengeCompare
@@ -235,18 +256,17 @@ function Center({
                 deps={share}
                 input={{
                   dayId: s.dayId,
-                  epoch: s.summary.epoch,
-                  points: s.share.points,
+                  points: score,
                   tiers: s.share.tiers,
-                  stage: s.share.stage,
-                  lossFrom: s.summary.lossStart,
-                  lossTo: s.summary.lossEnd,
+                  strip: s.strip,
                 }}
+                answers={recapAnswers(stored?.today?.results)}
               />
             </>
           ) : null}
         </Panel>
       );
+    }
     default:
       return null;
   }
@@ -322,6 +342,7 @@ export function PlayView({
   actions,
   share,
   sound,
+  storage,
 }: {
   view: DirectorView;
   actions: PlayActions;
@@ -329,6 +350,11 @@ export function PlayView({
   share?: ShareDeps;
   /** The sound style wiring. Left out, the drawer shows no style choice. */
   sound?: SoundControls;
+  /**
+   * The player-state storage. Left out, the page's own localStorage is used, which is
+   * the same storage the controller saves to in the browser.
+   */
+  storage?: StateStorage;
 }) {
   const s = view.snapshot;
   const settings = "settings" in s ? s.settings : DEFAULT_SETTINGS;
@@ -391,6 +417,11 @@ export function PlayView({
     notes.push("Couldn't load the rarity this time. Your timeout is saved.");
   }
   const hasControls = s.phase !== "loading" && s.phase !== "error";
+  // The recap reads the stored state once per snapshot: the personal best over history
+  // and the round's answers for the private list. A missing or corrupt state reads as
+  // a new player (readState never throws).
+  const stored =
+    s.phase === "epoch_end" ? readState(storage ?? browserStorage()) : null;
   // The result card lives in the dock, so it is counted into --hb-inset-bottom and the network
   // refits above it (P1-56). It shows once the animation is done, or straight away on a timeout.
   const card =
@@ -405,7 +436,13 @@ export function PlayView({
           resumed={s.resumed}
           notice={NOTICE_TEXT[s.notice]}
           challenge={
-            share ? <ChallengeIntro challenge={share.challenge} /> : null
+            share ? (
+              <ChallengeIntro
+                challenge={share.challenge}
+                dayId={s.dayId}
+                linkBase={share.linkBase}
+              />
+            ) : null
           }
           stage={view.stage}
           starting={readying !== null}
@@ -418,7 +455,7 @@ export function PlayView({
         top={hud ? <Hud {...hud} /> : null}
         center={
           readying === null ? (
-            <Center view={view} a={actions} share={share} />
+            <Center view={view} a={actions} share={share} stored={stored} />
           ) : (
             <Panel>
               <p className="hb-hint" role="status">

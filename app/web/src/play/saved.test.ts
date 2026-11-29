@@ -1,7 +1,19 @@
 import { PLAYER_STATE_KEY } from "@hebbel/contracts";
 import { createMemoryStorage } from "@hebbel/game-core";
 import { describe, expect, it } from "vitest";
-import { browserStorage, readTotals, sumPoints } from "./saved";
+import { browserStorage, readState, readTotals, sumPoints } from "./saved";
+
+describe("readState", () => {
+  it("returns null when nothing is stored", () => {
+    expect(readState(createMemoryStorage())).toBeNull();
+  });
+  it("returns null on garbage instead of throwing (failure path)", () => {
+    const s = createMemoryStorage({ [PLAYER_STATE_KEY]: "{not json" });
+    expect(readState(s)).toBeNull();
+    const t = createMemoryStorage({ [PLAYER_STATE_KEY]: '{"version":1}' });
+    expect(readState(t)).toBeNull();
+  });
+});
 
 describe("readTotals", () => {
   it("reads a new player as zero", () => {

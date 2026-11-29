@@ -23,7 +23,13 @@ import {
   rarityLine,
   resultAnnouncement,
 } from "./ResultCard";
-import { ShareCard, safeImageSrc } from "./ShareCard";
+import {
+  type CopyState,
+  copyStatus,
+  ShareCardView,
+  safeImageSrc,
+} from "./ShareCard";
+import { tileLabel } from "./share-text";
 import { SIGNAL_LOST_LINE, TIER_LINES } from "./tiers";
 
 const noop = () => {};
@@ -397,44 +403,59 @@ describe("HUD, prompt and controls", () => {
 });
 
 describe("ShareCard", () => {
-  const share = {
-    epoch: 1,
-    gainedB: 310,
-    tiers: [
-      "slop",
-      "fine",
-      "hall",
-      "emergent",
-      "baseline",
-      "emergent",
-      "frontier",
-    ] as const,
-    mascotLine: "stage 3 (large)",
-    lossFrom: 2.31,
-    lossTo: 1.05,
-    onCopy: async () => {},
-  };
-  it("renders the share text and the copy button, never answers", () => {
-    const html = render(<ShareCard {...share} />);
-    expect(html).toContain("HEBBEL #1  310B  ■ ▨ × ◆ □ ◆ ✚");
-    expect(html).toContain("Copy");
+  const tiers = [
+    "slop",
+    "fine",
+    "hall",
+    "emergent",
+    "baseline",
+    "emergent",
+    "frontier",
+  ] as const;
+  const input = { score: 355, tiers };
+  const view = (state: CopyState = "idle", src?: string) =>
+    render(
+      <ShareCardView
+        input={input}
+        state={state}
+        onCopy={async () => {}}
+        {...(src ? { snapshotSrc: src } : {})}
+      />,
+    );
+  it("renders the brief's block, the strip label and the copy button, never answers", () => {
+    const html = view();
+    expect(html).toContain("Your signal");
+    expect(html).toContain("HEBBEL · 355 / 700");
+    expect(html).toContain("Pixel charge · 51%");
+    expect(html).toContain(">Copy result</button>");
     expect(html).toContain("never your answers");
+    expect(html).toContain('aria-label="Round 3 · Hallucination · 0 pts"');
+    expect(html).toContain('aria-label="Round 7 · Frontier · 100 pts"');
+  });
+  it("shows the copy status lines for success and the fallback (P1-79)", () => {
+    expect(copyStatus("copied")).toBe("Result copied.");
+    expect(copyStatus("failed")).toBe("Select the result and copy it.");
+    expect(copyStatus("idle")).toBe("");
+    expect(view("copied")).toContain("Result copied.");
+    const failed = view("failed");
+    expect(failed).toContain("Select the result and copy it.");
+    expect(failed).toContain("<textarea");
+    expect(failed).toContain("readOnly");
   });
   it("ignores unsafe snapshot sources", () => {
-    expect(
-      render(<ShareCard {...share} snapshotSrc="javascript:alert(1)" />),
-    ).not.toContain("<img");
+    expect(view("idle", "javascript:alert(1)")).not.toContain("<img");
     expect(safeImageSrc("data:image/svg+xml;base64,AAAA")).toBeNull();
     expect(safeImageSrc("data:image/png;base64,AAAA")).not.toBeNull();
-    expect(
-      render(<ShareCard {...share} snapshotSrc="https://example.com/s.png" />),
-    ).not.toContain("<img");
+    expect(view("idle", "https://example.com/s.png")).not.toContain("<img");
     expect(safeImageSrc("blob:https://x.test/abc")).not.toBeNull();
     expect(safeImageSrc("blob:")).toBeNull();
     expect(safeImageSrc("http://example.com/s.png")).toBeNull();
-    expect(
-      render(<ShareCard {...share} snapshotSrc="data:image/png;base64,AAAA" />),
-    ).toContain("<img");
+    expect(view("idle", "data:image/png;base64,AAAA")).toContain("<img");
+  });
+  it("the label check catches a tile without points (failure path)", () => {
+    expect(tileLabel(3, null)).not.toContain("pts");
+    expect(tileLabel(3, "fine")).toBe("Round 3 · Fine-tuned · 45 pts");
+    expect(tileLabel(4, "timeout")).toBe("Round 4 · Signal lost · 0 pts");
   });
 });
 
