@@ -6,6 +6,14 @@
   "main": "src/index.ts",
   "types": "src/index.ts",
   "scripts": {
-    "build": "tsc -b"
+    "build": "tsc -b",
+    "content:generate": "node --no-warnings --import ./src/register.mjs --experimental-strip-types src/cli.ts generate",
+    "content:verify": "node --no-warnings --import ./src/register.mjs --experimental-strip-types src/cli.ts verify",
+    "content:bank": "node --no-warnings --import ./src/register.mjs --experimental-strip-types src/cli.ts bank",
+    "content:publish": "node --no-warnings --import ./src/register.mjs --experimental-strip-types src/cli.ts publish"
+  },
+  "dependencies": {
+    "@hebbel/contracts": "*",
+    "@hebbel/scoring": "*"
   }
 }
