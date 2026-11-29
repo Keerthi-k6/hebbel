@@ -20,6 +20,23 @@ function blocks(sel: string, source = css): string[] {
 const decl = (body: string, prop: string) =>
   body.match(new RegExp(`(?:^|[;\\s])${prop}:\\s*([^;]+)`))?.[1]?.trim();
 
+/** The body of the @media block whose condition matches exactly, or "" when absent. */
+function mediaBlock(source: string, condition: string): string {
+  const bare = source.replace(/\/\*[\s\S]*?\*\//g, "");
+  const at = bare.indexOf(`@media ${condition}`);
+  if (at < 0) return "";
+  const open = bare.indexOf("{", at);
+  let depth = 0;
+  for (let j = open; j < bare.length; j++) {
+    if (bare[j] === "{") depth++;
+    else if (bare[j] === "}") {
+      depth--;
+      if (depth === 0) return bare.slice(open + 1, j);
+    }
+  }
+  return "";
+}
+
 describe("floating layout css", () => {
   it("makes the hero a see-through flex column that only panels can touch", () => {
     const hero = blocks(".hb-hero").join(";");
@@ -242,6 +259,46 @@ describe("full-width panels css (P1-56)", () => {
     expect(css).toMatch(
       /\[data-compact="true"\] \.hb-dock:has\(\.hb-field:focus\) \.hb-prompt \{[^}]*display: none/,
     );
+  });
+});
+
+describe("signal card swipe strip css (D-078)", () => {
+  // The design page's .gallery rules: on phones the cards are one horizontal swipe strip.
+  const strip = mediaBlock(css, "(max-width: 760px)");
+  const gallery = blocks(".hb-gallery", strip).join(";");
+  const item = blocks(".hb-gallery > li", strip).join(";");
+  it("phones: one row that scrolls sideways with touch and snap", () => {
+    expect(decl(gallery, "display")).toBe("flex");
+    expect(decl(gallery, "grid-template-columns")).toBe("none");
+    expect(decl(gallery, "overflow-x")).toBe("auto");
+    expect(decl(gallery, "overflow-y")).toBe("hidden");
+    expect(decl(gallery, "scroll-snap-type")).toBe("x mandatory");
+    expect(decl(gallery, "gap")).toBe("10px");
+    expect(gallery).toContain("-webkit-overflow-scrolling: touch");
+    expect(decl(gallery, "overscroll-behavior-x")).toBe("contain");
+  });
+  it("each card is about 82 percent of the strip and snaps to the centre", () => {
+    expect(decl(item, "flex")).toBe("0 0 82%");
+    expect(decl(item, "scroll-snap-align")).toBe("center");
+  });
+  it("the strip scrolls inside itself, so the page never scrolls sideways", () => {
+    expect(decl(gallery, "max-width")).toBe("100%");
+  });
+  it("cards keep the page layout and cap at 30dvh in the strip", () => {
+    const card = blocks(".hb-gallery .hb-reveal", strip).join(";");
+    expect(decl(card, "max-height")).toBe("30dvh");
+    expect(decl(card, "min-height")).toBe("0");
+  });
+  it("wide screens keep the design page's grid", () => {
+    const wide = blocks(".hb-gallery").join(";");
+    expect(decl(wide, "display")).toBe("grid");
+    expect(wide).toContain("repeat(auto-fill, minmax(210px, 1fr))");
+  });
+  it("the strip check catches a missing snap (failure path)", () => {
+    expect(
+      decl("display: flex; gap: 10px", "scroll-snap-type"),
+    ).toBeUndefined();
+    expect(mediaBlock(css, "(max-width: 761px)")).toBe("");
   });
 });
 

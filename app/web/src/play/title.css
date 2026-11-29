@@ -3,12 +3,61 @@
  * the mascot pad and the menu dialog. Numbers follow docs/design/v9-spec.md sections 1 to 3.
  * The board is allowed on the title only (D-065 item 3): every rule here is scoped under
  * .hb-title, which PlayView mounts only while the run has not started.
+ *
+ * Page shell (D-077): the hero is a normal in-flow section at the top of the page, at least
+ * one viewport tall. The board is the hero background only: it is absolute inside the hero,
+ * so it scrolls away with it and never sits behind the panels below.
  */
 .hb-title {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: var(--hb-vh, 100dvh);
   pointer-events: none;
+}
+
+/* The siteBar (D-077 point 2): brand, How to play, Hall of Fame and the Menu key, in flow
+   at the top of the hero. Positioned above the board layer, which is absolute. */
+.hb-sitebar {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 18px 0;
+  pointer-events: auto;
+}
+.hb-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--hb-touch, 44px);
+  color: var(--color-hb-phosphor);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+}
+.hb-brandmark {
+  width: 14px;
+  height: 14px;
+  background: var(--color-hb-phosphor);
+  box-shadow: 0 0 10px #44f59160;
+}
+.hb-sitenav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+}
+.hb-sitenav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hb-touch, 44px);
+  color: var(--color-hb-cyan);
+  text-decoration: underline;
 }
 
 /* The board layer: fades in on mount, dims while the run starts, gone once the prompt docks. */
@@ -197,19 +246,6 @@
   font-size: 11px;
   letter-spacing: 0.08em;
   color: #a8bfb7;
-}
-.hb-titlelinks {
-  display: flex;
-  gap: 14px;
-  margin: 10px 0 0;
-  font-size: 12px;
-}
-.hb-titlelinks a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--color-hb-cyan);
-  text-decoration: underline;
 }
 
 /* The menu dialog (native dialog: showModal keeps focus inside, Escape closes). */

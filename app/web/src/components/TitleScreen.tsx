@@ -82,6 +82,11 @@ export interface TitleScreenProps {
   stage: MascotStage;
   /** True from the tap on Begin training until the first prompt docks: the start transition. */
   starting: boolean;
+  /**
+   * The menu dialog for the siteBar's Menu key (D-077 point 2). PlayView renders it here
+   * on the hero only; during a run the same element docks to the game screen instead.
+   */
+  menu?: ReactNode;
   onBegin(): void;
 }
 
@@ -91,6 +96,7 @@ export function TitleScreen({
   challenge,
   stage,
   starting,
+  menu,
   onBegin,
 }: TitleScreenProps) {
   const base = import.meta.env.BASE_URL;
@@ -107,6 +113,17 @@ export function TitleScreen({
           <div className="hb-titlepad" />
         </div>
       </div>
+      <header className="hb-sitebar">
+        <a className="hb-brand" href={base} aria-label="Hebbel title screen">
+          <span className="hb-brandmark" aria-hidden="true" />
+          Hebbel
+        </a>
+        <nav className="hb-sitenav" aria-label="Game">
+          <a href={`${base}how-to-play/`}>How to play</a>
+          <a href={`${base}#hall-of-fame`}>Hall of Fame</a>
+          {menu}
+        </nav>
+      </header>
       <div className="hb-titleintro">
         <p className="hb-wordmark">{TITLE_WORDMARK}</p>
         <h1 className="hb-titlehead">{TITLE_HEADLINE}</h1>
@@ -127,10 +144,6 @@ export function TitleScreen({
           </div>
         </div>
         <p className="hb-titlefacts">{TITLE_FACTS}</p>
-        <p className="hb-titlelinks">
-          <a href={`${base}how-to-play/`}>How to play</a>
-          <a href={`${base}#hall-of-fame`}>Hall of Fame</a>
-        </p>
         {notice ? (
           <p className="hb-titlenote" role="status">
             {notice}

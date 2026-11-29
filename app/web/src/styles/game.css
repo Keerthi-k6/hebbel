@@ -16,6 +16,22 @@
 .hb-root [hidden] {
   display: none !important;
 }
+
+/* Page shell (D-077, points 5 and 7): while a run is in progress the body carries hb-playing
+   (set by PlayView's applyPlaying). The game screen fills the viewport, the page does not
+   scroll, and the panels below the hero are not rendered. When the class drops, the wiring
+   scrolls the page back to the top, so the hero and the panels return at the hero. The html
+   rule is needed because html already sets overflow-x, which stops the body's overflow from
+   propagating to the viewport. */
+html:has(body.hb-playing) {
+  overflow: hidden;
+}
+body.hb-playing {
+  overflow: hidden;
+}
+body.hb-playing .site-copy {
+  display: none;
+}
 .hb-caps {
   text-transform: uppercase;
   letter-spacing: 0.14em;
@@ -40,11 +56,16 @@
   pointer-events: auto;
 }
 
-/* Floating layout. A see-through flex column the size of the visual viewport: status bar,
+/* Floating layout. A see-through flex column laid over the hero area of the page: status bar,
    free middle for the scene, dock. Panels cannot overlap whatever their height. Only panels
-   catch touches, so the page scrolls over the scene. The viewport meta is documented in layout.ts. */
+   catch touches, so the page scrolls over the scene. The viewport meta is documented in layout.ts.
+   Page shell (D-077): the layer is absolute inside the island, so on the hero it scrolls with
+   the page; while a run is in progress (body.hb-playing below) it is fixed and fills the viewport. */
 .hb-hero {
-  position: relative;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
   z-index: 1;
   display: flex;
   flex-direction: column;
@@ -563,11 +584,13 @@
   animation: hb-droop 3.2s ease-in-out infinite;
 }
 
-/* Gallery */
+/* Gallery. Wide screens follow the design page's grid (D-078); phones turn the strip into
+   one horizontal swipe row (media query below). */
 .hb-gallery {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
   gap: 12px;
+  align-items: stretch;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -575,6 +598,33 @@
 .hb-gallery > li {
   min-width: 0;
   container-type: inline-size;
+}
+/* The signal cards are a horizontal swipe strip on phones (D-078), copied from the design
+   page's .gallery rules: one row that scrolls sideways with touch and snap, each card about
+   82 percent of the strip wide so the next card peeks in. The strip scrolls inside itself,
+   so it never makes the page scroll sideways. */
+@media (max-width: 760px) {
+  .hb-gallery {
+    display: flex;
+    grid-template-columns: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    gap: 10px;
+    max-width: 100%;
+    padding: 2px 2px 8px;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+  .hb-gallery > li {
+    flex: 0 0 82%;
+    scroll-snap-align: center;
+  }
+  .hb-gallery .hb-reveal {
+    height: auto;
+    min-height: 0;
+    max-height: 30dvh;
+  }
 }
 
 /* Share card */
@@ -712,6 +762,11 @@
 }
 .hb-hero[data-compact="true"] .hb-prompt {
   padding: 6px 12px;
+}
+/* While a run is in progress the game screen fills the viewport, whatever the page scroll. */
+body.hb-playing .hb-hero {
+  position: fixed;
+  inset: 0;
 }
 
 @media (min-width: 761px) {

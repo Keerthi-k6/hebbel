@@ -317,7 +317,7 @@ export default function PlayIsland() {
 
   return (
     <div className="hb-play">
-      <div className="hb-scene" ref={sceneRef} aria-hidden="true" />
+      <div id="game" className="hb-scene" ref={sceneRef} aria-hidden="true" />
       {rt ? <Playing rt={rt} /> : null}
     </div>
   );
