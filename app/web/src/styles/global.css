@@ -9,6 +9,16 @@
 }
 
 /*
+ * One font for the whole site (D-073): the system monospace token from theme.css. The
+ * landing sections, the guide pages and the footer inherit it from here; the game island
+ * sets the same token on .hb-root in game.css. Tailwind's preflight sans stack on html
+ * stops at the body rule.
+ */
+body {
+  font-family: var(--font-hb-mono);
+}
+
+/*
  * Landing sections below the game (P1-72): glass panels over the fixed deep-space scene,
  * in the style of the v8 demo (.wrap .panel). The panels are translucent on purpose: the
  * scene host stays fixed behind the whole page, so the backdrop continues behind them
