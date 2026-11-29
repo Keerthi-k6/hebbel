@@ -25,7 +25,7 @@ export function mascotCells(
   stage: MascotStage,
   mood: MascotMood,
   blink?: MascotBlink,
-  strong = true,
+  strong = false,
 ): Cell[] {
   let G = "#3dff7a";
   let L = "#8dffb4";
@@ -118,9 +118,11 @@ export function mascotCells(
       R(x + 0.3, ey + 0.3, 0.4, 0.4, K);
     }
   };
-  const sparkle = (x: number, y: number, c: string) => {
-    R(x + 0.3, y, 0.3, 1, c);
-    R(x, y + 0.35, 1, 0.3, c);
+  /** A four-point sparkle, scaled as a whole around its centre. Same shape as the renderer's. */
+  const sparkle = (x: number, y: number, c: string, s = 1) => {
+    const k = s;
+    R(x + 0.5 - 0.15 * k, y + 0.5 - 0.5 * k, 0.3 * k, k, c);
+    R(x + 0.5 - 0.5 * k, y + 0.5 - 0.15 * k, k, 0.3 * k, c);
   };
   switch (mood) {
     case "listening":
@@ -137,11 +139,16 @@ export function mascotCells(
       break;
     case "happy":
       eyesHappy();
-      R(3, my - 0.3, 3, 1.3, K);
-      R(3.5, my + 0.4, 2, 0.6, TONGUE);
       if (strong) {
-        sparkle(0.1, 1.2, "#eafff2");
-        sparkle(tx + 0.2, 2.2, GOLD);
+        // The excited face for a rare answer, same as the renderer's (D-061): a bigger laugh
+        // and bigger sparkles than the fine-tuned happy face.
+        R(2.7, my - 0.4, 3.6, 1.8, K);
+        R(3.3, my + 0.5, 2.4, 0.9, TONGUE);
+        sparkle(0.2, 1.1, "#eafff2", 1.4);
+        sparkle(7.2, 2.0, GOLD, 1.4);
+      } else {
+        R(3, my - 0.3, 3, 1.3, K);
+        R(3.5, my + 0.4, 2, 0.6, TONGUE);
       }
       break;
     case "smug":
@@ -150,6 +157,7 @@ export function mascotCells(
       R(3.5, my + 0.2, 2, 0.3, K);
       R(5.4, my - 0.1, 0.6, 0.3, K);
       sparkle(tx, 0.7, GOLD);
+      sparkle(0.3, 1.6, GOLD);
       break;
     case "meh":
       if (open) eyesHalf();
@@ -200,15 +208,19 @@ export function Mascot({
   stage,
   mood,
   size = 72,
+  strong = false,
 }: {
   stage: MascotStage;
   mood: MascotMood;
   size?: number;
+  /** True for the excited face: a rare answer's happy (emergent and up), as the renderer draws it. */
+  strong?: boolean;
 }) {
   return (
     <svg
       className="hb-mascot"
       data-mood={mood}
+      data-strong={strong ? "true" : undefined}
       viewBox="0 0 9 9"
       width={size}
       height={size}
@@ -216,7 +228,7 @@ export function Mascot({
       aria-hidden="true"
       focusable="false"
     >
-      {mascotCells(stage, mood).map(([x, y, w, h, f]) => (
+      {mascotCells(stage, mood, undefined, strong).map(([x, y, w, h, f]) => (
         <rect
           key={`${x}-${y}-${w}-${h}-${f}`}
           x={x}

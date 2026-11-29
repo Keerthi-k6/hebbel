@@ -120,7 +120,12 @@ export function ResultCard({
     >
       <div className="hb-rbody">
         <div className="hb-rhead">
-          <Mascot stage={mascotStage} mood={lost ? "sad" : MOODS[tierId]} />
+          {/* Emergent shows the excited face (D-061): the strong happy, as the renderer draws it. */}
+          <Mascot
+            stage={mascotStage}
+            mood={lost ? "sad" : MOODS[tierId]}
+            strong={!lost && tierId === "emergent"}
+          />
           <div className="hb-rheadtext">
             <h3 className="hb-rtier">
               <span className="hb-rg" aria-hidden="true">

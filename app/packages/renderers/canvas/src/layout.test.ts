@@ -18,6 +18,7 @@ import {
   MASCOT_BOOST_LANDSCAPE,
   MASCOT_BOOST_PORTRAIT,
   MASCOT_GAP_SHARE,
+  MASCOT_GAP_U,
   MAX_PITCH,
   MAX_YAW,
   MIN_RADIUS_HIDDEN,
@@ -420,5 +421,70 @@ describe("mascot cap", () => {
     expect(mascotCellCap(0, 1.7)).toBe(3.5);
     expect(mascotCellCap(Number.NaN, 1.7)).toBe(3.5);
     expect(mascotCellCap(10, 1.7)).toBe(3.5);
+  });
+});
+
+describe("mascot size (D-059b finding 3)", () => {
+  // The P1-56 size list, phone sizes first: width, height, top inset, bottom inset.
+  const SIZE_LIST: [number, number, number, number][] = [
+    [360, 640, 64, 230],
+    [390, 844, 64, 230],
+    [412, 915, 64, 230],
+    [430, 932, 70, 180],
+    [450, 980, 64, 230],
+    [1024, 768, 64, 230],
+    [1280, 720, 64, 230],
+    [1440, 900, 64, 230],
+    [1920, 1080, 64, 230],
+    [1920, 600, 64, 230],
+    [2576, 801, 64, 230],
+  ];
+
+  /** The cell the renderer's refit settles on: base cell, then the layer-gap cap, then one refit. */
+  function settledCell(w: number, h: number, top: number, bottom: number) {
+    const insets = clampInsets(top, bottom, h);
+    const portrait = isPortrait("auto", w, h);
+    const boost = mascotBoost(portrait);
+    const fitWith = (cell: number) =>
+      computeFrame({
+        width: w,
+        height: h,
+        insets,
+        portrait,
+        mascotHalf: mascotHalfExtent(cell, boost),
+        mascotRest: mascotRestExtent(cell, boost),
+        nodeMargin: 12,
+      });
+    let cell = mascotCellSize(w, h, insets);
+    let frame = fitWith(cell);
+    const capped = Math.min(
+      cell,
+      mascotCellCap(MASCOT_GAP_U * frame.along, boost),
+    );
+    if (capped < cell) {
+      cell = capped;
+      frame = fitWith(cell);
+    }
+    return { cell, boost, frame };
+  }
+
+  it("draws the overview sprite at 56 CSS px or more at every tested size", () => {
+    for (const [w, h, top, bottom] of SIZE_LIST) {
+      const { cell, boost } = settledCell(w, h, top, bottom);
+      // The sprite grid is 9 cells; the P1-55 stage scale applies on top of this base size.
+      const drawn = 9 * cell * boost;
+      expect(drawn, `${w}x${h}`).toBeGreaterThanOrEqual(56);
+    }
+  });
+
+  it("still keeps the mascot inside its share of the layer gap at every size (failure path)", () => {
+    // The link lines to the output layer must keep showing: the sprite's half height stays
+    // within its share of the output-to-mascot gap, even where the 56 px floor pushes it.
+    for (const [w, h, top, bottom] of SIZE_LIST) {
+      const { cell, boost, frame } = settledCell(w, h, top, bottom);
+      expect(cell).toBeLessThanOrEqual(
+        mascotCellCap(MASCOT_GAP_U * frame.along, boost) + 1e-9,
+      );
+    }
   });
 });

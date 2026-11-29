@@ -2,6 +2,7 @@ import type { MascotMood } from "@hebbel/contracts";
 import { describe, expect, it } from "vitest";
 import {
   Blinker,
+  type Cell,
   IDENTITY_POSE,
   mascotCells,
   mascotPose,
@@ -22,6 +23,28 @@ const MOODS: MascotMood[] = [
   "dim",
 ];
 const STAGES = [0, 1, 2, 3, 4] as const;
+
+const DARK = "#07100b";
+
+/** The sprite painted onto its 9 by 9 grid: a cell holds the last rectangle that covers it. */
+function rasterize(cells: readonly Cell[]): (string | null)[] {
+  const g: (string | null)[] = new Array(81).fill(null);
+  for (const c of cells) {
+    for (let y = 0; y < 9; y++) {
+      for (let x = 0; x < 9; x++) {
+        if (c.x < x + 1 && c.x + c.w > x && c.y < y + 1 && c.y + c.h > y)
+          g[y * 9 + x] = c.fill;
+      }
+    }
+  }
+  return g;
+}
+
+const lit = (g: readonly (string | null)[]) =>
+  g.reduce((n, v) => (v === null ? n : n + 1), 0);
+
+const diff = (a: readonly (string | null)[], b: readonly (string | null)[]) =>
+  a.reduce((n, v, i) => (v === b[i] ? n : n + 1), 0);
 
 describe("mascotCells", () => {
   it("gives a face at every stage: two eyes, and a mouth for every mood that has one", () => {
@@ -84,6 +107,79 @@ describe("mascotCells", () => {
       const key = (m: MascotMood) => JSON.stringify(mascotCells(stage, m));
       expect(new Set(MOODS.map(key)).size).toBe(MOODS.length);
     }
+  });
+
+  it("keeps the v8 sprite's features at every stage: head, two eyes, a mouth, and the sprout or crown", () => {
+    // The v8 sprite grows the antenna (the stage 3 sprout, the stage 4 crown) only from
+    // stage 3; the smaller stages keep the head, the eyes and the mouth, scaled down.
+    // Body width from the rectangles, in grid cells: stage 0 is the stage 1 face two thirds
+    // as big. (The raster below is for the features: at stage 1 the eyes reach into the
+    // second row, so the painted body alone is a thinner cross there.)
+    const bodyWidth = [2, 3, 5, 7, 7];
+    for (const stage of STAGES) {
+      const cells = mascotCells(stage, "awake");
+      const g = rasterize(cells);
+      const row = (y: number) => g.slice(y * 9, y * 9 + 9);
+      const darkIn = (cells: readonly (string | null)[]) =>
+        cells.filter((v) => v === DARK).length;
+      // Head: the body rectangles span the stage's width, centred on the grid.
+      const body = cells.filter((c) => c.fill !== DARK);
+      const width =
+        Math.max(...body.map((c) => c.x + c.w)) -
+        Math.min(...body.map((c) => c.x));
+      expect(width, `stage ${stage} head width`).toBe(bodyWidth[stage]);
+      // Two eyes: dark cells left and right of the centre, in the eye band (rows 2 to 4).
+      const eyeBand = [...row(2), ...row(3), ...row(4)];
+      const darkCols = eyeBand.filter((v) => v === DARK).length;
+      const leftEye = eyeBand.some((v, i) => v === DARK && i % 9 <= 3);
+      const rightEye = eyeBand.some((v, i) => v === DARK && i % 9 >= 5);
+      expect(leftEye, `stage ${stage} left eye (${darkCols} dark)`).toBe(true);
+      expect(rightEye, `stage ${stage} right eye`).toBe(true);
+      // A mouth below the eyes.
+      expect(darkIn([...row(5)]), `stage ${stage} mouth`).toBeGreaterThan(0);
+      // Antenna: the sprout at stage 3, the crown at stage 4, nothing before.
+      const top = row(0);
+      if (stage === 3) {
+        expect(top.filter((v) => v !== null && v !== DARK)).toHaveLength(1);
+      } else if (stage === 4) {
+        expect(top.filter((v) => v === "#ffe9a0")).toHaveLength(3);
+      } else {
+        expect(top.every((v) => v === null)).toBe(true);
+      }
+    }
+  });
+
+  it("gives every answer mood a clearly different face, pairwise (D-061)", () => {
+    // The moods an answer can show, as the v8 demo maps them: slop and baseline meh,
+    // fine-tuned happy, emergent excited (the strong happy), frontier smug, hallucination
+    // dizzy, signal lost sad or dim. Threshold, named: every pair differs in more than
+    // max(4, a tenth of the lit grid cells) cells. Stages 2 to 4, where the v8 face reads;
+    // the tiny stages 0 and 1 stay covered by the uniqueness test above.
+    for (const stage of [2, 3, 4] as const) {
+      const moods: [string, (string | null)[]][] = [
+        ["meh", rasterize(mascotCells(stage, "meh"))],
+        ["happy", rasterize(mascotCells(stage, "happy"))],
+        ["excited", rasterize(mascotCells(stage, "happy", { strong: true }))],
+        ["smug", rasterize(mascotCells(stage, "smug"))],
+        ["dizzy", rasterize(mascotCells(stage, "dizzy"))],
+        ["sad", rasterize(mascotCells(stage, "sad"))],
+        ["dim", rasterize(mascotCells(stage, "dim"))],
+      ];
+      for (let i = 0; i < moods.length; i++) {
+        for (let k = i + 1; k < moods.length; k++) {
+          const [a, ga] = moods[i] as [string, (string | null)[]];
+          const [b, gb] = moods[k] as [string, (string | null)[]];
+          const threshold = Math.max(4, 0.1 * Math.min(lit(ga), lit(gb)));
+          expect(diff(ga, gb), `${stage} ${a} vs ${b}`).toBeGreaterThan(
+            threshold,
+          );
+        }
+      }
+    }
+    // Control for the comparator itself: identical grids differ in nothing.
+    expect(
+      diff(rasterize(mascotCells(3, "meh")), rasterize(mascotCells(3, "meh"))),
+    ).toBe(0);
   });
 
   it("sizes the traveller's face grid so every stage is about as wide as the old square", () => {

@@ -732,6 +732,19 @@ describe("audio cues (P1-58)", () => {
     scene.finish();
   });
 
+  it("emergent arrives happy with the excited voice, as the v8 demo maps it (D-061)", async () => {
+    const t = setup();
+    const { audio, calls } = fakeAudio();
+    const { scene } = await toPromptWithAudio(t, audio);
+    await answer(t, "emergent");
+    calls.length = 0;
+    hooksOf(scene).onSignalArrived?.();
+    expect(calls).toContain("cue:chord:emergent");
+    // The mood is the contract's happy; the strength is what makes it the excited voice.
+    expect(calls).toContain("voice:happy:d0.3:paired:strong");
+    scene.finish();
+  });
+
   it("fast mode and reduce effects speed the whoosh up, and neither mutes", async () => {
     const t = setup();
     const { audio, calls } = fakeAudio();

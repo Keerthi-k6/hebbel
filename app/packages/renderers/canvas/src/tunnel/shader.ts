@@ -56,7 +56,10 @@ export const FRAGMENT_SHADER = [
   "  vec3 c=vec3(0.0);float ws=0.0;",
   "  for(int i=0;i<8;i++){float fi=float(i)/7.0;float w=1.0-abs(fi-0.5)*1.4;c+=wallAt(u,vw-fi*spread,r)*w;ws+=w;}",
   "  c=(c/ws+space)*(0.06+0.94*wb);",
-  "  c*=mix(0.16,1.0,step(vw,uBuilt));",
+  // The route ahead of the lit depth sits dark. As the traveller arrives (its size grows to
+  // its cap) that darkness is released, so no dark disc is left around the mascot (D-059b 5).
+  "  float arrive=smoothstep(0.22,0.34,uTrav);",
+  "  c*=mix(mix(0.16,1.0,step(vw,uBuilt)),1.0,arrive);",
   // Route lines and layer nodes: glowing, soft, lit up to the built depth.
   "  float best=1e3;float lv=-9.0;",
   "  for(int L=0;L<6;L++){if(float(L)>=uLayerN)break;float d=abs(vw-uLayerV[L]);if(d<best){best=d;lv=uLayerV[L];}}",
