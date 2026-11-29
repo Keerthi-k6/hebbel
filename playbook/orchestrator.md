@@ -2,7 +2,11 @@
 
 One Claude Code session inside the dev container runs the queue end to end: start, build, check, review, merge and close. It follows this file. The owner starts it once with a single line and reads the log afterwards.
 
-## Start
+## Where it runs now (D-053, 30 November 2026)
+
+The queue session now runs on the Mac, started by the owner in the repo folder on ALF models, with the VPN on, Node 22.23.4 or later, and its Bash sandbox off (owner only). Wherever this file says "inside the dev container", read "on the Mac" and skip the `docker exec` line below. The guard hook still applies. The ALF session must not push (the corp Claude session on the Mac pushes `dev` after the secret scan), must never push `main`, and must never put a secret in a prompt. When a task needs a visual check (screenshots, layout, mascot, the tunnel), write "needs visual check: <task id>, <what to look at>" in `ops/orchestrator-log.md`: open-weight models cannot see images, so the corp Claude session checks it in a real browser and reports back as text with numbers. See `ops/handoff-2026-11-30-model-switch.md`.
+
+## Start (the old container route)
 
 From the Mac, with Docker running:
 
