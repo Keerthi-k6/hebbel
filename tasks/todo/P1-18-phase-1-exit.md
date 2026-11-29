@@ -6,13 +6,15 @@ workstream: phase-0
 model: opus
 risk: medium
 autonomy: L0
-depends_on: [P1-15, P1-16, P1-17, P1-19, P1-20]
+depends_on: [P1-15, P1-16, P1-17, P1-19, P1-20, P1-47, P1-49]
 turn_budget: 40
 ---
 
 ## Goal
 
 Check Phase 1 against its exit criteria, update the docs, and hand the owner a demo and a decision list for Phase 2.
+
+Changed for the v8 design (D-030 to D-039): it now also waits for the dev lab page (P1-47) and the phone test setup (P1-49), and the renderer decision is recorded as one canvas renderer with a WebGL tunnel pass (ADR-003 revision), not a choice between variants.
 
 ## Read first
 
@@ -31,17 +33,20 @@ Check Phase 1 against its exit criteria, update the docs, and hand the owner a d
 - (D-029) The Phase 1 exit list records two items the P1-08 builder left open: sessions that answer every prompt in under one second are not yet excluded from the counts (ADR-012), and deleting old raw submissions after 30 days is a documented manual query, not a job. Each is either done or scheduled for Phase 2 with an owner decision.
 - (D-029) The Phase 2 audit gate: the dev-only advisories and LGPL builds accepted in `ops/security/2026-11-29-api-dev-dependency-acceptance.md` are fixed, or re-accepted in writing, before launch.
 - (D-021) The Phase 2 contract list names a "confirmed" marker on `CachedScore`, so a review-confirmed cache entry can be told from a judge-written one.
+- (D-017, D-030) Delete the dev lab route `/dev/lab`, its production stub page, the `window.__hebbelLab` test handle and the renderer's dev-only functions before launch. This replaces the old "delete the dev gallery route" item, since `/dev/renderers` and `/dev/ui` are removed by P1-47.
+- (D-039) Phone testing: `.devcontainer/devcontainer.json` publishes port 4321 on `127.0.0.1` only again, or the owner accepts in writing that it stays open on the home network. `npm run dev:lan` is not part of any deploy path.
+- (D-019) The frontend sign-off entry D-019 is closed in `ops/decisions.md`, with the reference to D-039.
 - Each exit criterion marked met or not, with evidence links.
 - ADRs updated where reality differed from the plan.
-- The owner's renderer choice and judge-model choice recorded.
+- The renderer decision (one canvas renderer with an internal WebGL tunnel pass and 2D fallback, ADR-003 revision) and the judge-model choice recorded. In `ops/phase-1-exit.md`, the exit criterion "at least two renderer variants are selectable" (`docs/11-build-phases.md`) is marked as replaced by D-030 and D-039, not as failed.
 - A list of decisions needed for Phase 2 (domain, Cloudflare account, re-rooting the repository if not done, access protection).
 - Playbook metrics updated, failure log reviewed.
-
 - Decide whether to write a contract-change proposal for a compact history encoding (a 7-character tier string plus a timeout bitmask, estimated 15 to 20 KB) and schedule it before launch (D-010; the 20 KB figure is an estimate).
 
 ## Checks
 
-- The owner signs off in `ops/phase-1-exit.md`.
+- `cd app && npm run ci`
+- Manual step for the owner: sign off in `ops/phase-1-exit.md`.
 
 ## Out of scope
 
