@@ -3,6 +3,7 @@ import type {
   BatchPlan,
   EdgeRef,
   EpochSummary,
+  MascotMood,
   MascotVisual,
   NetworkTopology,
   NetworkVisualState,
@@ -11,23 +12,38 @@ import type {
   SceneRenderer,
   TierId,
 } from "@hebbel/contracts";
-import { paintBoard } from "./background";
 import {
   checkTopology,
+  clampInsets,
+  computeFrame,
   edgeCount,
+  type Frame,
+  type Insets,
   isPortrait,
   layerRadius,
   layerU,
+  limitView,
+  mascotCellSize,
+  mascotHalfExtent,
   mascotU,
   neuronAngle,
   neuronCount,
+  parseInset,
   project,
   worldPos,
 } from "./layout";
-import { mascotCells, STAGE_NAMES } from "./mascot";
+import {
+  type Blink,
+  Blinker,
+  mascotCells,
+  mascotPose,
+  type Pose,
+  twinkle,
+} from "./mascot";
 import { seeded } from "./rng";
 import { NEUTRAL_RGB, TIER_IDS_LOCAL, TIER_STYLE } from "./tiers";
 import { clamp, ease, easeInOut, lerp, linear, Timeline } from "./timeline";
+import { makeSprite, StageBlend, WorldArt, worldParams } from "./world";
 
 export interface CanvasRendererDeps {
   raf?: (callback: (time: number) => void) => number;
@@ -115,6 +131,28 @@ interface TrailDot {
   rgb: string;
 }
 
+/** The host publishes these (pixels) so the picture stays clear of a status bar and a dock. */
+export const INSET_TOP_VAR = "--hb-inset-top";
+export const INSET_BOTTOM_VAR = "--hb-inset-bottom";
+export const VIEWPORT_H_VAR = "--hb-vh";
+
+const MOOD_LIST: readonly MascotMood[] = [
+  "awake",
+  "meh",
+  "sad",
+  "sleep",
+  "happy",
+  "listen",
+  "think",
+  "smug",
+  "dizzy",
+  "dim",
+];
+const INSET_POLL_MS = 500;
+const WORLD_FADE_MS = 2600;
+const WORLD_FADE_REDUCED_MS = 700;
+const DRAG_YAW_PER_PX = 0.008;
+const DRAG_PITCH_PER_PX = 0.004;
 const ABORT = Symbol("aborted");
 const TAU = 6.2832;
 const MAX_DPR = 2;
@@ -131,7 +169,8 @@ export class CanvasRenderer implements SceneRenderer {
   private host: HTMLElement | null = null;
   private canvas: HTMLCanvasElement | null = null;
   private ctx: CanvasRenderingContext2D | null = null;
-  private board: HTMLCanvasElement | null = null;
+  private world: WorldArt | null = null;
+  private readonly blend = new StageBlend();
   private glows = new Map<string, HTMLCanvasElement>();
   private options: RendererOptions = {
     quality: "high",
@@ -148,6 +187,18 @@ export class CanvasRenderer implements SceneRenderer {
   private dpr = 1;
   private portrait = false;
   private unit = 1;
+  private view: Frame = {
+    cx: 150,
+    cy: 150,
+    along: 100,
+    across: 80,
+    depth: 40,
+    focal: 400,
+    portrait: false,
+  };
+  private insets: Insets = { top: 0, bottom: 0 };
+  private insetPollAt = 0;
+  private mascotCell = 5;
   private lowFx = false;
   private speed = 1;
 
@@ -159,10 +210,33 @@ export class CanvasRenderer implements SceneRenderer {
 
   private mascot: MascotVisual = { stage: 2, mood: "awake" };
   private mascotPopT = -9999;
+  private mascotSet = false;
+  private flashT = -9999;
+  private moodT = 0;
   private evolveT = -9999;
   private mascotX = 0;
   private mascotY = 0;
-  private labelUntil = 0;
+  private strongHappy = false;
+  private feedKey = "mascot";
+  private feedT = -9999;
+  private readonly blinker = new Blinker();
+
+  // View turn from a finger or mouse drag. It eases back to rest after release.
+  private dragYaw = 0;
+  private dragPitch = 0;
+  private dragging = false;
+  private dragX = 0;
+  private dragY = 0;
+  private dragId: number | null = null;
+  private yawNow = 0;
+  private pitchNow = 0;
+  private listening = false;
+
+  // Dev-only review sheet that shows every expression at once.
+  private sheetOn = false;
+  private sheetT0 = 0;
+  private sheetDrawn: MascotMood[] = [];
+  private readonly sheetBlinkers = MOOD_LIST.map((_, i) => new Blinker(30 + i));
 
   private particles: Particle[] = [];
   private rings: Ring[] = [];
@@ -188,8 +262,8 @@ export class CanvasRenderer implements SceneRenderer {
 
   private t = 0;
   private lastT = 0;
-  private ema = 16;
-  private frames = 0;
+  private statStart = -1;
+  private statFrames = 0;
   private statsCallback:
     | ((s: { fps: number; frameMs: number }) => void)
     | null = null;
@@ -228,13 +302,69 @@ export class CanvasRenderer implements SceneRenderer {
     dpr: number;
     width: number;
     height: number;
+    insets: Insets;
   } {
     return {
       portrait: this.portrait,
       dpr: this.dpr,
       width: this.width,
       height: this.height,
+      insets: { ...this.insets },
     };
+  }
+
+  /** Test aid: where a neuron is drawn at rest (no sway, no drag). */
+  getNeuronAt(ref: NeuronRef): { x: number; y: number } | undefined {
+    const n = this.neuronAt(ref);
+    if (!n) return undefined;
+    const p = project(worldPos(n.u, n.l1, n.l2, this.view), this.view, 0, 0);
+    return { x: p.x, y: p.y };
+  }
+
+  /** Test aid: where the mascot is drawn at rest. */
+  getMascotAt(): { x: number; y: number; cell: number } {
+    const p = project(
+      worldPos(mascotU(this.topology.layers.length), 0, 0, this.view),
+      this.view,
+      0,
+      0,
+    );
+    return { x: p.x, y: p.y, cell: this.mascotCell };
+  }
+
+  /** Test aid: the stage the world is showing right now (0 to 4, between stages while it fades). */
+  getWorldStage(): number {
+    return this.blend.value(this.t);
+  }
+
+  /** Test aid: the mascot as the renderer holds it. */
+  getMascot(): MascotVisual {
+    return { ...this.mascot };
+  }
+
+  /** Test aid: the speed multiplier in force. */
+  getSpeed(): number {
+    return this.speed;
+  }
+
+  /** Test aid: the current view turn from sway and drag. */
+  getView(): { yaw: number; pitch: number } {
+    return { yaw: this.yawNow, pitch: this.pitchNow };
+  }
+
+  /** Test aid: moods drawn by the last frame of the dev sheet. */
+  getSheetMoods(): readonly MascotMood[] {
+    return this.sheetDrawn;
+  }
+
+  /**
+   * Dev only: lays every expression out on one sheet over the scene, each with its own animation,
+   * at the current mascot stage. For reviewing faces; the game never calls it.
+   */
+  devShowExpressions(on = true): void {
+    this.sheetOn = on;
+    this.sheetT0 = this.t;
+    if (!on) this.sheetDrawn = [];
   }
 
   // ---------------------------------------------------------------- lifecycle
@@ -251,10 +381,13 @@ export class CanvasRenderer implements SceneRenderer {
     this.host = host;
     this.canvas = canvas;
     this.ctx = ctx;
+    // pan-y: a vertical swipe still scrolls the page; a horizontal drag turns the picture.
     canvas.style.cssText =
-      "position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y";
+      "position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;user-select:none";
     host.appendChild(canvas);
     this.buildGlows();
+    this.world = new WorldArt(doc);
+    this.attachDrag(canvas);
     this.mounted = true;
     this.applySize(host.clientWidth || 300, host.clientHeight || 300, 1);
     this.bootProgress = 1;
@@ -274,11 +407,13 @@ export class CanvasRenderer implements SceneRenderer {
     this.timeline.clear();
     if (this.rafId !== null) this.caf(this.rafId);
     this.rafId = null;
+    this.detachDrag();
     this.canvas?.remove();
     this.canvas = null;
     this.ctx = null;
-    this.board = null;
+    this.world = null;
     this.glows.clear();
+    this.sheetOn = false;
     this.host = null;
     this.statsCallback = null;
     this.particles = [];
@@ -335,13 +470,30 @@ export class CanvasRenderer implements SceneRenderer {
   }
 
   setMascot(mascot: MascotVisual): void {
+    if (
+      !Number.isInteger(mascot.stage) ||
+      mascot.stage < 0 ||
+      mascot.stage > 4 ||
+      !MOOD_LIST.includes(mascot.mood)
+    ) {
+      throw new RangeError(
+        "mascot stage must be 0 to 4 and the mood a known one",
+      );
+    }
     const evolving = mascot.evolving === true && this.mascot.evolving !== true;
     const stageChanged = mascot.stage !== this.mascot.stage;
+    if (mascot.mood !== this.mascot.mood) this.moodT = this.t;
+    // A rise shows as a brief cyan flash over the cross-fade, as in the prototype. Never on the first call.
+    if (this.mascotSet && mascot.stage > this.mascot.stage)
+      this.flashT = this.t;
+    this.mascotSet = true;
     this.mascot = { ...mascot };
-    if (stageChanged) {
-      this.mascotPopT = this.t;
-      this.labelUntil = this.t + 1800;
-    }
+    this.blend.set(
+      mascot.stage,
+      this.t,
+      this.options.reducedMotion ? WORLD_FADE_REDUCED_MS : WORLD_FADE_MS,
+    );
+    if (stageChanged) this.mascotPopT = this.t;
     if (evolving) this.startEvolution();
   }
 
@@ -473,6 +625,7 @@ export class CanvasRenderer implements SceneRenderer {
   ): Promise<void> {
     const style = TIER_STYLE[plan.tier];
     const fail = !plan.reachesOutput;
+    this.strongHappy = style.weight >= 0.7;
     const input = this.layers[0]?.[plan.position - 1];
     this.resetTransient();
 
@@ -562,6 +715,8 @@ export class CanvasRenderer implements SceneRenderer {
         0,
       );
       this.mascotPopT = this.t;
+      this.feedKey = plan.tier;
+      this.feedT = this.t;
       if (strong)
         this.ringAt(this.mascotX, this.mascotY, style.rgb, 70 * this.unit);
     }
@@ -644,7 +799,8 @@ export class CanvasRenderer implements SceneRenderer {
   private startEvolution(): void {
     this.evolveT = this.t;
     this.mascotPopT = this.t;
-    this.labelUntil = this.t + 2400;
+    this.feedKey = "frontier";
+    this.feedT = this.t;
     if (this.options.reducedMotion) return;
     this.burst(this.mascotX, this.mascotY, TIER_STYLE.frontier.rgb, 40, 2.8, 0);
     this.ringAt(
@@ -751,45 +907,65 @@ export class CanvasRenderer implements SceneRenderer {
       this.width,
       this.height,
     );
-    this.unit = clamp(Math.min(this.width, this.height) / 430, 0.9, 1.6);
-    this.buildBoard();
+    this.insets = this.readInsets();
+    this.refit();
   }
 
-  private buildBoard(): void {
-    const doc = this.host?.ownerDocument;
-    if (!doc) return;
-    const board = doc.createElement("canvas");
-    board.width = Math.max(1, Math.round(this.width * this.dpr));
-    board.height = Math.max(1, Math.round(this.height * this.dpr));
-    const g = board.getContext("2d");
-    if (!g) return;
-    g.scale(this.dpr, this.dpr);
-    paintBoard(g, this.width, this.height);
-    this.board = board;
+  /** The host's clear zones, from the optional CSS custom properties. Bad values count as zero. */
+  private readInsets(): Insets {
+    const host = this.host;
+    if (!host) return { top: 0, bottom: 0 };
+    const read = (name: string): number => {
+      let raw = "";
+      try {
+        const view = host.ownerDocument?.defaultView;
+        raw = view?.getComputedStyle?.(host)?.getPropertyValue(name) ?? "";
+        if (!raw.trim()) raw = host.style?.getPropertyValue?.(name) ?? "";
+      } catch {
+        raw = "";
+      }
+      return parseInset(raw);
+    };
+    // The interface also publishes the visual viewport height. When a keyboard covers the bottom
+    // of the host, the dock rides above it, so the clear zone grows by the covered height.
+    const vh = read(VIEWPORT_H_VAR);
+    const covered = vh > 0 && vh < this.height ? this.height - vh : 0;
+    const own = clampInsets(
+      read(INSET_TOP_VAR),
+      read(INSET_BOTTOM_VAR),
+      this.height - covered,
+    );
+    return { top: own.top, bottom: own.bottom + covered };
+  }
+
+  /** Sizes the picture to the free area between the insets. Runs on resize and when the insets move. */
+  private refit(): void {
+    const cell = mascotCellSize(this.width, this.height, this.insets);
+    this.mascotCell = cell;
+    this.view = computeFrame({
+      width: this.width,
+      height: this.height,
+      insets: this.insets,
+      portrait: this.portrait,
+      mascotHalf: mascotHalfExtent(cell),
+      nodeMargin: 12,
+    });
+    // Nodes, lines and glow grow with the picture, so a phone's tall screen is used.
+    this.unit = clamp(this.view.across / 110, 1, 2);
   }
 
   private buildGlows(): void {
     const doc = this.host?.ownerDocument;
     if (!doc) return;
-    const make = (rgb: string): HTMLCanvasElement | null => {
-      const c = doc.createElement("canvas");
-      c.width = c.height = 64;
-      const g = c.getContext("2d");
-      if (!g) return null;
-      const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-      gr.addColorStop(0, `rgba(${rgb},1)`);
-      gr.addColorStop(0.35, `rgba(${rgb},.35)`);
-      gr.addColorStop(1, `rgba(${rgb},0)`);
-      g.fillStyle = gr;
-      g.fillRect(0, 0, 64, 64);
-      return c;
-    };
+    const make = (rgb: string) => makeSprite(doc, rgb, 64, 0.35);
     for (const tier of TIER_IDS_LOCAL) {
       const c = make(TIER_STYLE[tier].rgb);
       if (c) this.glows.set(tier, c);
     }
     const n = make(NEUTRAL_RGB);
     if (n) this.glows.set("neutral", n);
+    const m = makeSprite(doc, "61,255,122", 128, 0.12);
+    if (m) this.glows.set("mascot", m);
   }
 
   // ---------------------------------------------------------------- frame loop
@@ -801,54 +977,136 @@ export class CanvasRenderer implements SceneRenderer {
     const dt = Math.max(0, Math.min(50, raw));
     this.lastT = time;
     this.t = time;
-    this.ema = this.ema * 0.95 + dt * 0.05;
-    this.frames++;
-    if (this.statsCallback && this.frames % 30 === 0) {
-      const frameMs = Math.max(0.1, this.ema);
-      this.statsCallback({ fps: 1000 / frameMs, frameMs });
+    this.reportStats(time);
+    if (time - this.insetPollAt >= INSET_POLL_MS) {
+      this.insetPollAt = time;
+      this.pollInsets();
     }
     const scale =
       this.speed * (this.options.reducedMotion ? REDUCED_SPEEDUP : 1);
     this.timeline.update(dt * scale);
-    this.updateProjection(time);
+    this.updateView(time, dt);
+    this.updateProjection();
     this.updateEffects(time, dt * scale);
     this.draw(time);
   };
 
-  private yaw(t: number): number {
-    return this.options.reducedMotion ? 0 : 0.3 * Math.sin(t / 3500);
+  /** About once a second: frames per second and the mean frame time over that window. */
+  private reportStats(time: number): void {
+    if (this.statStart < 0) this.statStart = time;
+    const span = time - this.statStart;
+    if (span < 1000 || this.statFrames < 1) {
+      this.statFrames++;
+      return;
+    }
+    const cb = this.statsCallback;
+    if (cb) {
+      const frameMs = Math.max(0.1, span / this.statFrames);
+      cb({ fps: 1000 / frameMs, frameMs });
+    }
+    this.statStart = time;
+    this.statFrames = 1;
   }
 
-  private pitch(t: number): number {
-    return this.options.reducedMotion ? 0 : 0.1 * Math.sin(t / 5200);
+  /** The host moves its panels (dock, keyboard) without calling resize, so look again now and then. */
+  private pollInsets(): void {
+    const next = this.readInsets();
+    if (next.top === this.insets.top && next.bottom === this.insets.bottom)
+      return;
+    this.insets = next;
+    this.refit();
   }
 
-  private updateProjection(t: number): void {
-    const yaw = this.yaw(t);
-    const pitch = this.pitch(t);
+  /** Idle sway plus the finger turn. The turn eases back to rest after release. */
+  private updateView(t: number, dt: number): void {
+    if (!this.dragging) {
+      const k = Math.exp(-dt / 900);
+      this.dragYaw *= k;
+      this.dragPitch *= k;
+    }
+    const reduced = this.options.reducedMotion;
+    const sway = reduced ? 0 : 0.3 * Math.sin(t / 3500);
+    const nod = reduced ? 0 : 0.1 * Math.sin(t / 5200);
+    const v = limitView(sway + this.dragYaw, nod + this.dragPitch);
+    this.yawNow = v.yaw;
+    this.pitchNow = v.pitch;
+  }
+
+  // ---------------------------------------------------------------- finger drag
+
+  private readonly onDown = (e: PointerEvent): void => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    this.dragging = true;
+    this.dragId = e.pointerId;
+    this.dragX = Number.isFinite(e.clientX) ? e.clientX : 0;
+    this.dragY = Number.isFinite(e.clientY) ? e.clientY : 0;
+    try {
+      if (typeof this.canvas?.setPointerCapture === "function")
+        this.canvas.setPointerCapture(e.pointerId);
+    } catch {
+      // A pointer that is already gone cannot be captured. The drag still works without it.
+    }
+  };
+
+  private readonly onMove = (e: PointerEvent): void => {
+    if (!this.dragging || e.pointerId !== this.dragId) return;
+    const dx = e.clientX - this.dragX;
+    const dy = e.clientY - this.dragY;
+    // A broken pointer report must not poison the view with NaN.
+    if (!Number.isFinite(dx) || !Number.isFinite(dy)) return;
+    this.dragX = e.clientX;
+    this.dragY = e.clientY;
+    const v = limitView(
+      this.dragYaw + dx * DRAG_YAW_PER_PX,
+      this.dragPitch - dy * DRAG_PITCH_PER_PX,
+    );
+    this.dragYaw = v.yaw;
+    this.dragPitch = v.pitch;
+  };
+
+  private readonly onUp = (e: PointerEvent): void => {
+    if (e.pointerId !== this.dragId) return;
+    this.dragging = false;
+    this.dragId = null;
+  };
+
+  private attachDrag(canvas: HTMLCanvasElement): void {
+    if (typeof canvas.addEventListener !== "function") return;
+    canvas.addEventListener("pointerdown", this.onDown);
+    canvas.addEventListener("pointermove", this.onMove);
+    canvas.addEventListener("pointerup", this.onUp);
+    canvas.addEventListener("pointercancel", this.onUp);
+    this.listening = true;
+  }
+
+  private detachDrag(): void {
+    const canvas = this.canvas;
+    if (canvas && this.listening) {
+      canvas.removeEventListener("pointerdown", this.onDown);
+      canvas.removeEventListener("pointermove", this.onMove);
+      canvas.removeEventListener("pointerup", this.onUp);
+      canvas.removeEventListener("pointercancel", this.onUp);
+    }
+    this.listening = false;
+    this.dragging = false;
+    this.dragId = null;
+    this.dragYaw = 0;
+    this.dragPitch = 0;
+  }
+
+  private updateProjection(): void {
+    const yaw = this.yawNow;
+    const pitch = this.pitchNow;
+    const f = this.view;
     for (const n of this.neurons) {
-      const p = project(
-        worldPos(n.u, n.l1, n.l2, this.width, this.height, this.portrait),
-        this.width,
-        this.height,
-        yaw,
-        pitch,
-      );
+      const p = project(worldPos(n.u, n.l1, n.l2, f), f, yaw, pitch);
       n.sx = p.x;
       n.sy = p.y;
       n.ss = p.s;
     }
     const m = project(
-      worldPos(
-        mascotU(this.topology.layers.length),
-        0,
-        0,
-        this.width,
-        this.height,
-        this.portrait,
-      ),
-      this.width,
-      this.height,
+      worldPos(mascotU(this.topology.layers.length), 0, 0, f),
+      f,
       yaw,
       pitch,
     );
@@ -1032,7 +1290,18 @@ export class CanvasRenderer implements SceneRenderer {
     const { width: W, height: H, unit: U } = this;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    if (this.board) ctx.drawImage(this.board, 0, 0, W, H);
+    const stage = this.blend.value(t);
+    const wp = worldParams(stage, this.lowFx);
+    this.world?.draw(
+      ctx,
+      W,
+      H,
+      this.options.reducedMotion ? 0 : t,
+      this.yawNow * 0.5,
+      this.pitchNow * 0.5,
+      wp,
+      U,
+    );
     ctx.save();
     if (!this.options.reducedMotion && t < this.shakeUntil) {
       const sa = (4 * (this.shakeUntil - t)) / 400;
@@ -1048,17 +1317,33 @@ export class CanvasRenderer implements SceneRenderer {
       if (rv <= 0) continue;
       const s = (e.a.ss + e.b.ss) / 2;
       const rgb = e.tier ? TIER_STYLE[e.tier].rgb : NEUTRAL_RGB;
-      ctx.strokeStyle = `rgba(${rgb},${(0.035 + 0.7 * e.w) * rv})`;
-      ctx.lineWidth = (0.7 + 3.4 * e.w) * U * s;
+      // Calm at rest: learned connections read, idle ones almost vanish (D-038, D-039).
+      ctx.strokeStyle = `rgba(${rgb},${(0.03 + 0.5 * e.w) * rv})`;
+      ctx.lineWidth = Math.min(9, (0.7 + 2.6 * e.w) * U * s);
       ctx.beginPath();
       ctx.moveTo(e.a.sx, e.a.sy);
       ctx.lineTo(e.b.sx, e.b.sy);
       ctx.stroke();
       if (e.p > 0 && e.bright > 0) {
         const cur = TIER_STYLE[e.curFail ? "hall" : e.curTier];
-        ctx.strokeStyle = `rgba(${cur.rgb},${0.95 * e.bright})`;
-        ctx.lineWidth =
-          (1.6 + 2.6 * (e.curFail ? 0.3 : Math.max(0.3, cur.weight))) * U * s;
+        // From the prototype's v7-brightness fix (D-039): wide, heavy routes overlap a lot, so the
+        // strongest tier is dimmed to keep its colour, and a soft halo carries the glow.
+        const heavy = e.curFail ? 0.3 : Math.max(0.3, cur.weight);
+        const rb = (0.86 + 0.03 * stage) * (0.92 - 0.32 * heavy);
+        const lw = Math.min(12, (1.6 + 2.6 * heavy) * U * s);
+        if (!e.curFail && !this.lowFx) {
+          ctx.strokeStyle = `rgba(${cur.rgb},${0.08 * rb * e.bright})`;
+          ctx.lineWidth = Math.min(30, lw * 2.6);
+          ctx.beginPath();
+          ctx.moveTo(e.a.sx, e.a.sy);
+          ctx.lineTo(
+            e.a.sx + (e.b.sx - e.a.sx) * e.p,
+            e.a.sy + (e.b.sy - e.a.sy) * e.p,
+          );
+          ctx.stroke();
+        }
+        ctx.strokeStyle = `rgba(${cur.rgb},${(e.curFail ? 0.95 : 0.82 * rb) * e.bright})`;
+        ctx.lineWidth = lw;
         if (e.curFail) ctx.setLineDash([5 * U, 5 * U]);
         const px = e.a.sx + (e.b.sx - e.a.sx) * e.p;
         const py = e.a.sy + (e.b.sy - e.a.sy) * e.p;
@@ -1166,55 +1451,165 @@ export class CanvasRenderer implements SceneRenderer {
         ctx.stroke();
       }
     }
-    this.drawMascot(t);
+    this.drawMascot(t, wp.mascotScale);
+    ctx.restore();
+    const fk = (t - this.flashT) / 700;
+    if (fk >= 0 && fk < 1 && !this.options.reducedMotion) {
+      ctx.fillStyle = `rgba(77,226,255,${0.16 * (1 - fk)})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+    if (this.sheetOn) this.drawSheet(t);
+  }
+
+  /** How the mascot looks right now: blink, sparkle and whether a rare answer put it in a strong mood. */
+  private lookFor(
+    blinker: Blinker,
+    t: number,
+    mood: MascotMood,
+  ): { blink: Blink; strong: boolean; twinkle: number } {
+    const reduced = this.options.reducedMotion;
+    return {
+      blink: blinker.look(t, mood, reduced),
+      strong: this.strongHappy,
+      twinkle: twinkle(t, reduced),
+    };
+  }
+
+  /** Draws the mascot on whole pixels. Tilts and squashes pivot on its base, so it stays planted. */
+  private paintMascot(
+    x: number,
+    y: number,
+    cell: number,
+    stage: MascotVisual["stage"],
+    mood: MascotMood,
+    pose: Pose,
+    look: { blink: Blink; strong: boolean; twinkle: number },
+    alpha: number,
+  ): void {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const x0 = -4.5 * cell;
+    const y0 = -8 * cell;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(
+      Math.round(x + pose.ox * cell),
+      Math.round(y + (pose.oy + 3.5) * cell),
+    );
+    if (pose.rot) ctx.rotate(pose.rot);
+    if (pose.sx !== 1 || pose.sy !== 1) ctx.scale(pose.sx, pose.sy);
+    for (const c of mascotCells(stage, mood, look)) {
+      const l = Math.round(x0 + c.x * cell);
+      const tp = Math.round(y0 + c.y * cell);
+      const r = Math.round(x0 + (c.x + c.w) * cell);
+      const b = Math.round(y0 + (c.y + c.h) * cell);
+      ctx.fillStyle = c.fill;
+      ctx.fillRect(l, tp, Math.max(1, r - l), Math.max(1, b - tp));
+    }
     ctx.restore();
   }
 
-  private drawMascot(t: number): void {
+  private drawMascot(t: number, stageScale: number): void {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const { stage, mood } = this.mascot;
+    const reduced = this.options.reducedMotion;
+    const cell = this.mascotCell * this.mascotScale * stageScale;
+    if (!this.lowFx) {
+      const feed = clamp(1 - (t - this.feedT) / 900);
+      const lvl = mood === "sad" ? 0.12 : stage >= 3 ? 0.32 : 0.2;
+      const img =
+        this.glows.get(feed > 0 ? this.feedKey : "mascot") ??
+        this.glows.get("mascot");
+      if (img) {
+        const r = cell * 9;
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = clamp(lvl + 0.8 * feed);
+        ctx.drawImage(img, this.mascotX - r, this.mascotY - r, r * 2, r * 2);
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = "source-over";
+      }
+    }
+    const pose = mascotPose({
+      mood,
+      t,
+      moodT: this.moodT,
+      popT: this.mascotPopT,
+      reducedMotion: reduced,
+    });
+    // The evolution hop swells the whole mascot for a moment.
+    const ek = (t - this.evolveT) / 1500;
+    if (ek >= 0 && ek < 1 && !reduced) {
+      const swell = 1 + 0.25 * Math.sin(ek * Math.PI * 3) * (1 - ek);
+      pose.sx *= swell;
+      pose.sy *= swell;
+    }
+    this.paintMascot(
+      this.mascotX,
+      this.mascotY,
+      cell,
+      stage,
+      mood,
+      pose,
+      this.lookFor(this.blinker, t, mood),
+      1,
+    );
+    if (mood === "sleep" && stage > 0) {
+      const bob = reduced ? 0 : Math.sin(t / 700) * cell * 0.3;
+      ctx.fillStyle = "rgba(157,184,166,.7)";
+      ctx.font = `${Math.round(cell * 2)}px ui-monospace,Menlo,monospace`;
+      ctx.textAlign = "center";
+      ctx.fillText(
+        "z",
+        this.mascotX + 4.5 * cell,
+        this.mascotY - 4.2 * cell + bob,
+      );
+    }
+  }
+
+  /** Dev sheet: all ten expressions in a grid, each animating on its own. */
+  private drawSheet(t: number): void {
     const ctx = this.ctx;
     if (!ctx) return;
     const { width: W, height: H } = this;
-    const cell = clamp(Math.min(W, H) / 70, 3.2, 6.5) * this.mascotScale;
-    const k = (t - this.mascotPopT) / 600;
-    let sc = 1;
-    if (k >= 0 && k < 1)
-      sc = k < 0.6 ? 0.6 + 0.65 * (k / 0.6) : 1.25 - 0.25 * ((k - 0.6) / 0.4);
-    const ek = (t - this.evolveT) / 1500;
-    const evolving = ek >= 0 && ek < 1;
-    if (evolving && !this.options.reducedMotion)
-      sc *= 1 + 0.25 * Math.sin(ek * Math.PI * 3) * (1 - ek);
-    ctx.save();
-    ctx.translate(this.mascotX, this.mascotY);
-    ctx.scale(sc, sc);
-    ctx.translate(-4.5 * cell, -4.5 * cell);
-    if (
-      !this.lowFx &&
-      ((this.mascot.stage >= 3 && this.mascot.mood === "awake") || evolving)
-    ) {
-      ctx.shadowColor = evolving
-        ? "rgba(255,233,160,.9)"
-        : "rgba(61,255,122,.8)";
-      ctx.shadowBlur = 12;
-    }
-    for (const c of mascotCells(this.mascot.stage, this.mascot.mood)) {
-      ctx.fillStyle = c.fill;
-      ctx.fillRect(c.x * cell, c.y * cell, c.w * cell, c.h * cell);
-    }
-    ctx.restore();
+    const area = {
+      y0: this.insets.top,
+      h: Math.max(120, H - this.insets.top - this.insets.bottom),
+    };
+    const cols = W < 520 ? 2 : 5;
+    const rows = Math.ceil(MOOD_LIST.length / cols);
+    const cw = W / cols;
+    const ch = area.h / rows;
+    const cell = Math.max(2, Math.min(cw / 11, ch / 13));
+    ctx.fillStyle = "rgba(2,7,10,.88)";
+    ctx.fillRect(0, area.y0, W, area.h);
     ctx.textAlign = "center";
-    if (this.mascot.mood === "sleep") {
-      ctx.fillStyle = "rgba(157,184,166,.7)";
-      ctx.font = "11px ui-monospace,Menlo,monospace";
-      ctx.fillText("z", this.mascotX + 4.5 * cell, this.mascotY - 4.5 * cell);
-    }
-    if (this.labelUntil > t) {
-      ctx.fillStyle = "#9db8a6";
-      ctx.font = "11px ui-monospace,Menlo,monospace";
-      ctx.fillText(
-        `stage ${this.mascot.stage}: ${STAGE_NAMES[this.mascot.stage]}`,
-        clamp(this.mascotX, 56, W - 56),
-        Math.min(this.mascotY + 5.8 * cell, H - 20),
+    ctx.font = `${Math.max(10, Math.round(cell * 1.6))}px ui-monospace,Menlo,monospace`;
+    this.sheetDrawn = [];
+    MOOD_LIST.forEach((mood, i) => {
+      const x = (i % cols) * cw + cw / 2;
+      const y = area.y0 + Math.floor(i / cols) * ch + ch * 0.46;
+      const blinker = this.sheetBlinkers[i] ?? this.blinker;
+      const pose = mascotPose({
+        mood,
+        t,
+        moodT: this.sheetT0,
+        popT: -9999,
+        reducedMotion: this.options.reducedMotion,
+      });
+      this.paintMascot(
+        x,
+        y,
+        cell,
+        this.mascot.stage,
+        mood,
+        pose,
+        { ...this.lookFor(blinker, t, mood), strong: i % 2 === 0 },
+        1,
       );
-    }
+      ctx.fillStyle = "#9db8a6";
+      ctx.fillText(mood, x, y + cell * 5.4);
+      this.sheetDrawn.push(mood);
+    });
   }
 }

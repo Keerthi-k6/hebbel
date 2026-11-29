@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   type CreateRenderer,
   checkDispose,
+  checkDrag,
   checkHookOrder,
+  checkInsets,
   checkMethods,
   checkSpeedScaling,
   checkSurface,
@@ -28,6 +30,12 @@ export function runRendererConformance(
     });
     it("releases the animation loop on dispose", async () => {
       expect(await checkDispose(create)).toEqual([]);
+    });
+    it("keeps working with valid, missing and garbage host insets", async () => {
+      expect(await checkInsets(create)).toEqual([]);
+    });
+    it("turns with a finger drag and leaves vertical scroll to the page", async () => {
+      expect(await checkDrag(create)).toEqual([]);
     });
     it("handles the rest of the surface and rejects a bad plan", async () => {
       expect(await checkSurface(create)).toEqual([]);
