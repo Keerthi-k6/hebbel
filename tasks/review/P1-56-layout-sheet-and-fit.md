@@ -32,10 +32,10 @@ The network keeps the demo's proportions and fills the free area like v7 and v8,
 
 ## Allowed files
 
-- `app/packages/renderers/canvas/src/layout.ts`, `layout.test.ts`, `renderer.ts`, `renderer.test.ts`, `world.ts`, `tiers.ts` (nodes, lines, glow and fit only; mascot faces and links are P1-55)
-- `app/web/src/components/FloatingLayout.tsx`, `layout.ts`, `ResultCard.tsx`, `Hud.tsx`, `InputBar.tsx`, `PromptCard.tsx` and their tests (`components.test.tsx`, `FloatingLayout.test.tsx`, `layout.test.ts`, `game-css.test.ts`)
+- `app/packages/renderers/canvas/src/layout.ts`, `app/packages/renderers/canvas/src/layout.test.ts`, `app/packages/renderers/canvas/src/renderer.ts`, `app/packages/renderers/canvas/src/renderer.test.ts`, `app/packages/renderers/canvas/src/world.ts`, `app/packages/renderers/canvas/src/tiers.ts` (nodes, lines, glow and fit only; mascot faces and links are P1-55)
+- `app/web/src/components/FloatingLayout.tsx`, `app/web/src/components/layout.ts`, `app/web/src/components/ResultCard.tsx`, `app/web/src/components/Hud.tsx`, `app/web/src/components/InputBar.tsx`, `app/web/src/components/PromptCard.tsx`, `app/web/src/components/components.test.tsx`, `app/web/src/components/FloatingLayout.test.tsx`, `app/web/src/components/layout.test.ts`, `app/web/src/components/game-css.test.ts`
 - `app/web/src/styles/game.css`
-- `app/web/src/play/play.css`, `app/web/src/play/PlayView.tsx`, `PlayView.test.tsx`, `PlayIsland.tsx`, `scene.ts`
+- `app/web/src/play/play.css`, `app/web/src/play/PlayView.tsx`, `app/web/src/play/PlayView.test.tsx`, `app/web/src/play/PlayIsland.tsx`, `app/web/src/play/scene.ts`
 - `app/web/src/lab/build.test.ts` (one edit only, D-058: add `"__hebbelPlay"` to `LAB_MARKERS`)
 
 ## Acceptance criteria
