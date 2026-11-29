@@ -3,6 +3,7 @@ import {
   MAX_ANSWER_LENGTH,
   type NetworkVisualState,
   type PlayerStateV1,
+  PlayerStateV1Schema,
   type PublicDay,
   type ScoredAnswer,
   type TierId,
@@ -664,7 +665,16 @@ export function createSessionController(
 
   function setSettings(patch: Partial<Settings>): void {
     if (!state) return;
-    state = { ...state, settings: { ...state.settings, ...patch } };
+    // Drop undefined keys, then check the whole object with the contract schema.
+    const defined = Object.fromEntries(
+      Object.entries(patch).filter(([, v]) => v !== undefined),
+    );
+    const merged = PlayerStateV1Schema.shape.settings.safeParse({
+      ...state.settings,
+      ...defined,
+    });
+    if (!merged.success) return;
+    state = { ...state, settings: merged.data };
     save();
     emit();
   }

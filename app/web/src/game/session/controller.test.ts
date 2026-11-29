@@ -12,6 +12,7 @@ import {
   JUDGE_RESTING_MESSAGE,
   NO_SIGNAL_MESSAGE,
   type SessionSnapshot,
+  type Settings,
 } from "./types";
 
 const T0 = Date.parse("2026-12-01T12:00:00Z");
@@ -449,6 +450,38 @@ describe("timeout", () => {
   });
 });
 
+describe("edge cases", () => {
+  it("a timeout on prompt 7 goes to the epoch end", async () => {
+    const t = setup();
+    await toPrompt(t);
+    for (let i = 0; i < 6; i++) await playPrompt(t, "fine");
+    t.advance(25_000);
+    t.c.tick();
+    await vi.waitFor(() => expect(t.snap().phase).toBe("timeout"));
+    t.c.continue();
+    const e = phase(t.snap(), "epoch_end");
+    expect(e.share.timedOut[6]).toBe(true);
+    expect(e.share.tiers[6]).toBe("hall");
+  });
+
+  it("judge down from the no signal phase keeps the earlier attempts", async () => {
+    const t = setup();
+    await toPrompt(t);
+    t.api.answer.mockResolvedValueOnce(noSignal(2));
+    await t.c.submit("a");
+    t.api.answer.mockResolvedValueOnce(noSignal(1, "judge_unavailable"));
+    await t.c.submit("b");
+    const n = phase(t.snap(), "no_signal");
+    expect(n.hold?.kind).toBe("judge_resting");
+    expect(n.attemptsLeft).toBe(2);
+    expect(n.canType).toBe(false);
+    t.api.answer.mockResolvedValueOnce(scoredResp("slop"));
+    await t.c.retry();
+    expect(t.api.answer.mock.calls[2]?.[0].attempt).toBe(2);
+    expect(t.snap().phase).toBe("scored");
+  });
+});
+
 describe("failures", () => {
   it("rate_limited shows the wait, then re-enables the field", async () => {
     const t = setup();
@@ -621,6 +654,24 @@ describe("settings and subscriptions", () => {
     const again = setup({ storage: t.storage });
     await again.c.start();
     expect(phase(again.snap(), "intro").settings.sound).toBe(true);
+  });
+
+  it("ignores a bad settings patch and keeps stored settings readable", async () => {
+    const t = setup();
+    await t.c.start();
+    t.c.setSettings({ sound: true });
+    const before = t.storage.getItem(PLAYER_STATE_KEY);
+    t.c.setSettings({ fastMode: "yes" } as unknown as Partial<Settings>);
+    t.c.setSettings({ renderer: "gl" } as unknown as Partial<Settings>);
+    expect(t.storage.getItem(PLAYER_STATE_KEY)).toBe(before);
+    // An undefined value is dropped, not written over the old one.
+    t.c.setSettings({ fastMode: undefined });
+    const again = setup({ storage: t.storage });
+    await again.c.start();
+    const intro = phase(again.snap(), "intro");
+    expect(intro.notice).toBe("none");
+    expect(intro.settings.sound).toBe(true);
+    expect(intro.settings.fastMode).toBe(false);
   });
 
   it("tells the card to continue by itself when waitForContinue is off", async () => {
