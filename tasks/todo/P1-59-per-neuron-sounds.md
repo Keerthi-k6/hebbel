@@ -26,9 +26,9 @@ Each layer of the route lights with one note: the rising ladder for a normal rou
 
 ## Allowed files
 
-- `app/packages/renderers/canvas/src/renderer.ts`, `renderer.test.ts`, `batch.test.ts`, `conformance.test.ts`
-- `app/packages/renderers/conformance/src/checks.ts`, `checks.test.ts` (one optional check)
-- `app/web/src/play/director.ts`, `director.test.ts`, `audio-cues.ts` and its test
+- `app/packages/renderers/canvas/src/renderer.ts`, `app/packages/renderers/canvas/src/renderer.test.ts`, `app/packages/renderers/canvas/src/batch.test.ts`, `app/packages/renderers/canvas/src/conformance.test.ts`
+- `app/packages/renderers/conformance/src/checks.ts`, `app/packages/renderers/conformance/src/checks.test.ts` (one optional check)
+- `app/web/src/play/director.ts`, `app/web/src/play/director.test.ts`, `app/web/src/play/audio-cues.ts` and its test `app/web/src/play/audio-cues.test.ts`
 
 No change in `app/packages/contracts`: the hook already exists there.
 
