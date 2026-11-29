@@ -418,3 +418,12 @@ Entry format:
 - answer: v7 has better contrast and v8 is too cluttered: strip back to a calm, near-black scene where the route and signal are the brightest things. Give the mascot a range of expressions that follow the game (idle, listening, thinking, happy, smug, meh, dizzy on hallucination, sad on signal lost) with small animations. The tunnel looks glitchy and not smooth, worst on the hallucination (dead end) tunnel, while the connection-to-connection animation is smooth: find the cause by measurement (flicker from per-frame jitter, aliasing, timing, abrupt dead-end steps, GPU cost), report frame-time percentiles and make pacing even.
 - answered-by: owner, 2026-11-30
 - applied:
+
+## D-039 Prototype is the base; mobile-first; next is backend integration and a phone-testable dev page
+- task: the v8 prototype, then P1-14 and the renderer port
+- status: answered
+- asked: 2026-11-30
+- question: n/a, owner direction
+- answer: The v8 face expressions are liked. One last tweak round: better mascot wobble and small animations, frontier connections dimmed to v7 brightness, and mobile-first testing (the game is mostly played on phones). Further tunnel motion work waits until v1 runs locally. After this round the next step is integration with the backend (replace the demo content with the real API and game-core) and a dev page the owner can open on their phone to play the whole flow end to end. Hosting that page is a deploy/infrastructure step, so it is an owner gate: the assistant proposes options and the owner chooses (see the assistant message of 2026-11-30).
+- answered-by: owner, 2026-11-30
+- applied:
