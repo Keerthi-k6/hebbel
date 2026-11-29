@@ -83,3 +83,4 @@ One line per task, added by the session that runs the queue (`playbook/orchestra
 - 2026-11-30 D-040 read: queue released. Order: P1-35 (commit the v8 prototype), P1-36 (remove three), P1-37 (remove pixi), P1-38 (contract change 1, high risk: owner merge), then P1-40 onward per the task files. P1-39 and contract change 2 are not wanted (skips = Retry only). P1-49 (phone test) is on hold. Started P1-35 and P1-36.
 - 2026-11-30 P1-35 built (999571c), both reviews pass. Merge held: the assistant has edited the prototype in the main checkout since the builder copied it, and merging would overwrite that ignored working copy (D-041). P1-36 continues.
 - 2026-11-30 P1-36 reviews pass at 110413e (three removed, lockfile 10 entries). P1-35 reviews pass at 999571c, merge held on D-041. Merging P1-36; P1-37 next.
+- 2026-11-30 P1-36 merged (8809b2bf78). Dev server restarted after npm ci (pages 200). Started P1-37 (remove pixi).
