@@ -504,3 +504,12 @@ Entry format:
 - answer: Go. The assistant added app/web/src/components/dev/build.test.ts to the allowed files of the queue copy of P1-14 (tasks/doing), limited to the one edit described above. The builder applies exactly that edit, reruns npm run ci, and the reviews run on the new head, checking that the test still guards the gallery and preview code.
 - answered-by: owner, 2026-11-30 ("go"); allowed-files edit made by the assistant
 - applied:
+
+## D-047 Playtest findings: sound, mascot, layout and a judge dead end
+- task: follow-ups after P1-14 (planner writes P1-52 onward)
+- status: answered
+- asked: 2026-11-30
+- question: n/a, the assistant played the merged game in a browser at 412x915 and the owner reported problems
+- answer: Findings, all reproduced on the real game: (1) no sound: the v8 audio engine was never ported; (2) the mascot (the pixel) renders as a tiny faceless square everywhere and is not connected to the network; (3) the result card is a centred panel covering about half the screen instead of a compact bottom sheet, and the network is not centred or full-bleed; (4) dev toolbar visible, a 404 in the console; (5) an answer outside the bank shows The judge is resting with Retry and the page stays stuck with a frozen timer, because no Groq key exists yet. The owner wants to play the whole game end to end without the key, so the follow-ups include a dev-only fallback judge (never in production) and a judge-down experience with no dead end. The assistant now plays each build in a browser before telling the owner it is ready. Screenshots: ops/screenshots/game-play1 to game-play5.
+- answered-by: owner (feedback), 2026-11-30; recorded by the assistant
+- applied:
