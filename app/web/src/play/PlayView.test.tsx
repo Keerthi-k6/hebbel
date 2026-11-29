@@ -1,8 +1,16 @@
-import { readdirSync, readFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+} from "node:fs";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createMemoryStorage } from "@hebbel/game-core";
+import { build } from "astro";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { ApiError } from "../game/api";
 import { JUDGE_RESTING_MESSAGE } from "../game/session";
 import { validPlan } from "./director";
@@ -313,6 +321,15 @@ describe("static checks", () => {
     expect(src.slice(0, guard).match(/installPlayHandle\(/g)?.length).toBe(1);
   });
 
+  it("exposes the audio dev handle only in the dev build (P1-58)", () => {
+    const src = readFileSync(dir + "PlayIsland.tsx", "utf8");
+    expect(src).toContain("__hebbelAudio");
+    const guard = src.indexOf("import.meta.env.DEV");
+    expect(guard).toBeGreaterThan(-1);
+    expect(src.slice(guard)).toContain("installAudioDev(audio)");
+    expect(src.slice(0, guard).match(/installAudioDev\(/g)?.length).toBe(1);
+  });
+
   it("the page uses the viewport meta from layout.ts and mounts client:only", () => {
     const page = readFileSync(
       fileURLToPath(new URL("../pages/index.astro", import.meta.url)),
@@ -329,5 +346,71 @@ describe("static checks", () => {
         /^import[^\n]*@hebbel\/renderer-canvas/m,
       );
     }
+  });
+
+  it("the director never imports the Web Audio engine (P1-58)", () => {
+    expect(readFileSync(dir + "director.ts", "utf8")).not.toMatch(
+      /from "\.\.\/audio/,
+    );
+    // The mapping module may carry the audio types, but only as erased type imports.
+    for (const line of readFileSync(dir + "audio-cues.ts", "utf8").split(
+      "\n",
+    )) {
+      if (line.includes('"../audio'))
+        expect(line.trim()).toMatch(/^import type /);
+    }
+  });
+});
+
+describe("production build (P1-58)", () => {
+  const webRoot = resolve(
+    fileURLToPath(new URL(".", import.meta.url)),
+    "../..",
+  );
+  const cacheDir = resolve(webRoot, ".cache");
+  mkdirSync(cacheDir, { recursive: true });
+  const out = mkdtempSync(join(cacheDir, "play-build-"));
+
+  function files(d: string): string[] {
+    return readdirSync(d, { withFileTypes: true }).flatMap((e) =>
+      e.isDirectory() ? files(join(d, e.name)) : [join(d, e.name)],
+    );
+  }
+
+  afterAll(() => rmSync(out, { recursive: true, force: true }));
+
+  it("the audio dev handle is absent from the production build", async () => {
+    // Vitest sets NODE_ENV=test, which would make import.meta.env.DEV true.
+    const before = process.env.NODE_ENV;
+    const telemetryBefore = process.env.ASTRO_TELEMETRY_DISABLED;
+    process.env.NODE_ENV = "production";
+    process.env.ASTRO_TELEMETRY_DISABLED = "1";
+    try {
+      await build({
+        root: webRoot,
+        outDir: out,
+        logLevel: "silent",
+        mode: "production",
+      });
+    } finally {
+      if (before === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = before;
+      if (telemetryBefore === undefined)
+        delete process.env.ASTRO_TELEMETRY_DISABLED;
+      else process.env.ASTRO_TELEMETRY_DISABLED = telemetryBefore;
+    }
+    for (const file of files(out)) {
+      const text = readFileSync(file, "utf8");
+      expect(
+        text.includes("__hebbelAudio"),
+        `${file} ships the dev handle`,
+      ).toBe(false);
+    }
+  }, 120_000);
+
+  it("the marker check catches the audio handle (failure path)", () => {
+    expect(
+      "<script>window.__hebbelAudio = {}</script>".includes("__hebbelAudio"),
+    ).toBe(true);
   });
 });
