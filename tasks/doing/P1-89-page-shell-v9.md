@@ -34,6 +34,7 @@ One scrolling page like the design page: a fixed full-viewport background layer,
 - `app/web/src/styles/game.css`, `app/web/src/styles/global.css`, `app/web/src/styles/theme.css`
 - `app/web/src/components/game-css.test.ts`
 - new file: `app/web/src/styles/shell.test.ts`
+- `app/web/src/play/PlayIsland.tsx` (one line only, under the D-063/D-066 standing permission per D-077 point 1: the fixed scene host gets id="game")
 
 ## The structure (from the design page)
 
