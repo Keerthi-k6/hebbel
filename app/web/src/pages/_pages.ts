@@ -18,7 +18,7 @@ export const STATIC_PAGES: readonly PageInfo[] = [
     path: "/how-to-play/",
     title: "How to play Hebbel",
     description:
-      "Seven typed prompts a day, a short timer and six rarity tiers. How scoring, the network and the mascot work.",
+      "Seven open-ended prompts about AI and computing, 25 seconds each. How rarity tiers, the pixel and sharing work, plus the FAQ.",
   },
   {
     path: "/about/",
