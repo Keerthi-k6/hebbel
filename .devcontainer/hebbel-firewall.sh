@@ -26,6 +26,7 @@ ALLOWED_DOMAINS=(
   api.anthropic.com
   statsig.anthropic.com
   sentry.io
+  alf.aac.adskeng.net
 )
 
 # Keep Docker's internal DNS NAT rules, then start clean.

@@ -47,6 +47,7 @@ Default deny for outgoing traffic. Allowed:
 - Cloudflare: `api.cloudflare.com`, `dash.cloudflare.com`, `developers.cloudflare.com`, `workers.cloudflare.com`
 - Documentation: `docs.astro.build`, `react.dev`, `developer.mozilla.org`, `playwright.dev`
 - Tool plumbing: `cdn.playwright.dev`, `playwright.download.prss.microsoft.com`, `pypi.org`, `files.pythonhosted.org`, and Anthropic's API and telemetry hosts, because Claude Code stops working without them
+- Model gateway (D-052): `alf.aac.adskeng.net`, the Autodesk LLM Fleet gateway the container session uses when it runs on ALF models. See `playbook/alf-setup.md`. No secrets go through it.
 
 Everything else is rejected at once (the connection fails fast) and logged with the prefix `HEBBEL-FW-DROP`:
 
