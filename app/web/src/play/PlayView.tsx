@@ -80,6 +80,87 @@ export const INPUT_ERRORS = {
   too_long: `Keep it to ${MAX_ANSWER_LENGTH} characters.`,
 } as const;
 
+/**
+ * The leave round confirmation (P1-77, the planner's copy in D-082). It is asked only when
+ * a prompt is in flight and its clock keeps running; between prompts the title shows Resume
+ * and no confirmation is needed. The brief's "Your current run will be lost" line is not
+ * used: progress saves per prompt, so it would be false.
+ */
+export const LEAVE_CONFIRM_TEXT = "Leave this round? The clock keeps running.";
+export const LEAVE_KEEP_LABEL = "Keep playing";
+export const LEAVE_LEAVE_LABEL = "Leave round";
+
+/**
+ * What a tap on Back to title runs while a round is live: the confirmation, not the leave.
+ * Between prompts (or with no run under way) the leave happens at once. Exported for the
+ * component test: the static markup cannot click.
+ */
+export function onLeaveRequest(
+  roundLive: boolean,
+  ask: () => void,
+  leave: () => void,
+): void {
+  if (roundLive) ask();
+  else leave();
+}
+
+/**
+ * What an answer to the confirmation runs. Keep playing closes the dialog and touches
+ * nothing else; Leave round closes it and leaves. Exported for the component test.
+ */
+export function leaveAnswer(
+  keep: boolean,
+  close: () => void,
+  leave: () => void,
+): void {
+  close();
+  if (!keep) leave();
+}
+
+/**
+ * The leave round dialog: a small glass dialog over the scene, not window.confirm. A native
+ * dialog like the menu: showModal keeps focus inside, and Escape closes it, which answers
+ * Keep playing. The round clock is never paused: no new pause behaviour is added (P1-77).
+ */
+export function LeaveConfirmDialog({
+  open,
+  onKeep,
+  onLeave,
+}: {
+  open: boolean;
+  onKeep(): void;
+  onLeave(): void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    else if (!open && d.open) d.close();
+  }, [open]);
+  if (!open) return null;
+  const keep = () => leaveAnswer(true, onKeep, onLeave);
+  const go = () => leaveAnswer(false, onKeep, onLeave);
+  return (
+    <dialog
+      ref={ref}
+      className="hb-leaveconfirm hb-glass"
+      aria-labelledby="hb-leave-heading"
+      onClose={keep}
+    >
+      <h2 id="hb-leave-heading">{LEAVE_CONFIRM_TEXT}</h2>
+      <div className="hb-leaverow">
+        <button type="button" className="hb-btn" onClick={keep}>
+          {LEAVE_KEEP_LABEL}
+        </button>
+        <button type="button" className="hb-btn" onClick={go}>
+          {LEAVE_LEAVE_LABEL}
+        </button>
+      </div>
+    </dialog>
+  );
+}
+
 /** Body class while a run owns the viewport: the hero and the panels hide, the page locks (D-077 point 5). */
 export const PLAYING_CLASS = "hb-playing";
 
@@ -426,6 +507,13 @@ export function PlayView({
     s.phase === "scored" ||
     s.phase === "timeout" ||
     s.phase === "voided";
+  // The leave round confirmation (P1-77): asked only while a prompt is in flight, because
+  // only then does leaving cost something (the clock keeps running). Between prompts the
+  // title shows Resume, so Back to title goes there directly.
+  const [leaveAsk, setLeaveAsk] = useState(false);
+  const closeLeaveAsk = () => setLeaveAsk(false);
+  const backToTitle = () =>
+    onLeaveRequest(inRound, () => setLeaveAsk(true), actions.start);
   // The settings surface until P1-77 lands is the existing controls drawer.
   const controlsHost = useRef<HTMLDivElement>(null);
   const openControls = () => {
@@ -454,7 +542,7 @@ export function PlayView({
       runActive={runActive}
       roundLive={inRound}
       onBegin={begin}
-      onBackToTitle={() => actions.start()}
+      onBackToTitle={backToTitle}
       onOpenSettings={openControls}
     />
   );
@@ -566,6 +654,11 @@ export function PlayView({
             ) : null}
           </>
         }
+      />
+      <LeaveConfirmDialog
+        open={leaveAsk}
+        onKeep={closeLeaveAsk}
+        onLeave={actions.start}
       />
     </HebbelRoot>
   );

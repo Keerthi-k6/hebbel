@@ -91,12 +91,20 @@ function SpeakerIcon({ on }: { on: boolean }) {
   );
 }
 
+/** The brief's Reduce effects explanation, pinned under the switch (P1-77). */
+export const REDUCE_EFFECTS_NOTE =
+  "See the result with less movement. Your score stays the same.";
+
 interface OptProps {
   label: string;
   checked: boolean;
   onChange: (on: boolean) => void;
+  /** The switch's state shown after the label, e.g. Off or On (the brief's Sound row). */
+  state?: string;
+  /** A plain-language explanation under the label (the brief's Reduce effects row). */
+  note?: string;
 }
-function Opt({ label, checked, onChange }: OptProps) {
+function Opt({ label, checked, onChange, state, note }: OptProps) {
   return (
     <label className="hb-opt">
       <input
@@ -104,7 +112,16 @@ function Opt({ label, checked, onChange }: OptProps) {
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
       />
-      {label}
+      <span className="hb-opttext">
+        {label}
+        {state ? (
+          <span className="hb-optstate">
+            {" · "}
+            {state}
+          </span>
+        ) : null}
+        {note ? <span className="hb-optnote">{note}</span> : null}
+      </span>
     </label>
   );
 }
@@ -144,7 +161,7 @@ export function Controls(p: ControlsProps) {
       <fieldset className="hb-controls">
         <legend className="hb-visually-hidden">Playback controls</legend>
         <button type="button" className="hb-btn" onClick={p.onReplay}>
-          Replay
+          Replay animation
         </button>
         <button
           type="button"
@@ -157,6 +174,7 @@ export function Controls(p: ControlsProps) {
         {sound ? (
           <Opt
             label="Sound"
+            state={sound.on ? "On" : "Off"}
             checked={sound.on}
             onChange={(on) => sound.change?.(on)}
           />
@@ -196,6 +214,7 @@ export function Controls(p: ControlsProps) {
         <Opt label="Fast mode" checked={p.fast} onChange={p.onFastChange} />
         <Opt
           label="Reduce effects"
+          note={REDUCE_EFFECTS_NOTE}
           checked={p.reduceEffects}
           onChange={p.onReduceEffectsChange}
         />

@@ -753,6 +753,45 @@ body.hb-playing .hb-scene {
   height: 22px;
   accent-color: var(--color-hb-green);
 }
+/* The brief's settings rows (P1-77): the state after the label, the explanation under it. */
+.hb-opttext {
+  display: block;
+  min-width: 0;
+}
+.hb-optstate {
+  color: var(--color-hb-muted);
+}
+.hb-optnote {
+  display: block;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--color-hb-muted);
+}
+
+/* Leave round confirmation (P1-77): a small glass dialog over the scene, not window.confirm.
+   Native dialog: showModal keeps focus inside and Escape answers Keep playing. The buttons
+   are .hb-btn, so they already meet the 44 px target. */
+.hb-leaveconfirm {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(340px, calc(100% - 26px));
+  padding: 18px;
+  color: var(--color-hb-fg);
+  font: inherit;
+}
+.hb-leaveconfirm h2 {
+  margin: 0 0 14px;
+  font-size: 16px;
+  font-weight: 400;
+}
+.hb-leaverow {
+  display: flex;
+  gap: 8px;
+}
+.hb-leaverow .hb-btn {
+  flex: 1;
+}
 
 /* Short screens (keyboard open): drop the hint, and hide the drawer while typing so the
    question, the field and Send stay in view. The page sets data-compact from the visual viewport;

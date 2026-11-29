@@ -392,7 +392,7 @@ describe("HUD, prompt and controls", () => {
       />,
     );
     for (const t of [
-      "Replay",
+      "Replay animation",
       "Skip animation",
       "Fast mode",
       "Reduce effects",
@@ -761,7 +761,7 @@ describe("sound controls (P1-58)", () => {
         onSoundStyleChange={noop}
       />,
     );
-    expect(html).toContain(">Sound</label>");
+    expect(html).toContain('>Sound<span class="hb-optstate"> · On</span>');
     expect(html).toContain("Sound style");
     expect(html).toContain('aria-label="Sound on"');
     expect(html).toContain('aria-pressed="true"');
@@ -778,13 +778,92 @@ describe("sound controls (P1-58)", () => {
     );
     expect(html).toContain('aria-label="Sound off"');
     expect(html).toContain('aria-pressed="false"');
+    expect(html).toContain(" · Off</span>");
     expect(html).not.toContain("Sound style");
   });
   it("no sound props: no speaker button, no switch, no style (failure path)", () => {
     const html = render(<Controls {...props} />);
     expect(html).not.toContain("aria-label=");
-    expect(html).not.toContain(">Sound</label>");
+    expect(html).not.toContain(">Sound<");
     expect(html).not.toContain("Sound style");
+  });
+});
+
+describe("settings copy pinned to the brief (P1-77)", () => {
+  const props = {
+    onReplay: noop,
+    onSkip: noop,
+    fast: false,
+    onFastChange: noop,
+    reduceEffects: false,
+    onReduceEffectsChange: noop,
+    waitForContinue: false,
+    onWaitForContinueChange: noop,
+  };
+  /** A storage double for the Camera row, like the browser's localStorage. */
+  const storage = () => {
+    const map = new Map<string, string>();
+    return {
+      getItem: (k: string) => map.get(k) ?? null,
+      setItem: (k: string, v: string) => void map.set(k, v),
+    };
+  };
+  const drawer = (sound: boolean) =>
+    render(
+      <Controls
+        {...props}
+        sound={sound}
+        onSoundChange={noop}
+        soundStyle="kalimba"
+        onSoundStyleChange={noop}
+        cameraStorage={storage()}
+      />,
+    );
+  it("carries the brief's exact strings, with the planner's Replay animation label", () => {
+    const html = drawer(true);
+    for (const t of [
+      "Replay animation",
+      "Skip animation",
+      "Reduce effects",
+      "See the result with less movement. Your score stays the same.",
+      "Fast mode",
+      "Wait for me to tap continue",
+      "Sound style",
+      "Kalimba",
+      "Glass",
+      "Retro",
+      "Camera",
+      "Follow the signal",
+      "First person",
+    ])
+      expect(html, t).toContain(t);
+  });
+  it("shows the sound state as Off or On next to the label", () => {
+    expect(drawer(true)).toContain(
+      '>Sound<span class="hb-optstate"> · On</span>',
+    );
+    expect(drawer(false)).toContain(
+      '>Sound<span class="hb-optstate"> · Off</span>',
+    );
+  });
+  it("the dropped strings never come back (failure path)", () => {
+    const html = drawer(true);
+    // One run per day: no restart action and no lose-the-run line (D-082). The sample
+    // run stays out (D-067).
+    for (const t of [
+      ">Replay</button>",
+      "Restart run",
+      "Restart this run?",
+      "Your current run will be lost",
+      "Watch the fly-through",
+    ])
+      expect(html, t).not.toContain(t);
+  });
+  it("the state check catches a switch without a state (failure path)", () => {
+    expect('<span class="hb-optstate"> · On</span>').not.toBe(
+      '<span class="hb-optstate"> · Off</span>',
+    );
+    expect(drawer(true)).not.toContain(" · Off</span>");
   });
 });
 
