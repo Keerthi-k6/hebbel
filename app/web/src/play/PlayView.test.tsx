@@ -353,6 +353,17 @@ describe("page shell wiring (D-077)", () => {
     expect(h).toContain("hb-hud");
     expect(h.match(/hb-menukey/g)?.length).toBe(1);
   });
+
+  it("hudData: the intro gate is the phase check itself, not a missing strip (failure path)", async () => {
+    const { t } = await ready();
+    const v = t.director.getView();
+    expect(v.snapshot.phase).toBe("intro");
+    // The intro snapshot already carries a strip, so only the phase gate hides the HUD:
+    // a build that drops the gate would put the empty HUD on the hero and fail the
+    // absence check above.
+    expect("strip" in v.snapshot).toBe(true);
+    expect(hudData(v)).toBeNull();
+  });
 });
 
 describe("readying countdown", () => {

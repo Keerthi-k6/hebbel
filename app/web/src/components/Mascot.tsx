@@ -211,6 +211,19 @@ export function mascotCells(
 }
 
 /**
+ * The page's fixed title sprite (D-079): the design page fills #titleMascot with
+ * mascotSVG(2, "awake", 90) and blinks it with mascotSVG(2, "awake", 90, true), so the hero
+ * mascot is the stage 2 awake grid at every blink frame, mouth included, whatever the player's
+ * growth stage. The growth ladder itself stays untouched for the play screen, the cards and
+ * the recap.
+ */
+export const TITLE_MASCOT_STAGE: MascotStage = 2;
+
+export function titleMascotCells(blink = false): Cell[] {
+  return mascotCells(TITLE_MASCOT_STAGE, "idle", blink ? "shut" : undefined);
+}
+
+/**
  * The viewBox tight around the sprite's own cells: the page grids shrink with the stage, so the
  * cell is scaled up to fill the svg instead of the grid being changed, and the drawn mascot stays
  * at its size on every surface (D-064, D-073).

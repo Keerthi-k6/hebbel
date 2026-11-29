@@ -485,7 +485,6 @@ export function PlayView({
               />
             ) : null
           }
-          stage={view.stage}
           starting={readying !== null}
           menu={menu}
           onBegin={begin}
