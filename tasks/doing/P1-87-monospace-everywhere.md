@@ -32,6 +32,7 @@ One font token in the global styles; every surface — landing sections, card ga
 - `app/web/src/components/Landing.tsx`, `app/web/src/components/Landing.test.tsx`
 - `app/web/src/components/game-css.test.ts`
 - new file: `app/web/src/styles/fonts.test.ts`
+- `app/web/src/lab/lab.css` (the two font shorthand lines only, under the D-063/D-066 standing permission: the drawer inherits the token, and the 12 px monospace shorthand uses the token)
 - `app/web/src/layouts/SiteCopy.astro`, `app/web/src/pages/how-to-play.astro` (font rules only)
 
 ## Acceptance criteria
