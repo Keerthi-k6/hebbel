@@ -39,6 +39,7 @@ The epoch-end view becomes the v9 recap: "Training complete", the score as "{sco
 - `app/web/src/components/ShareCard.tsx`, `app/web/src/components/components.test.tsx` (the ShareCard and recap-facing tests)
 - `app/web/src/components/Landing.tsx`, `app/web/src/components/Landing.test.tsx` (the share example and its lede only; the full landing rework is P1-80)
 - `app/web/src/lab/fixtures.ts`, `app/web/src/lab/fixtures.test.ts`, `app/web/src/lab/LabGallery.tsx` (the lab share fixture shape only)
+- `app/web/src/lab/LabGallery.test.tsx` (one assertion only, under the D-063/D-066 standing permission: the pinned old mascot line replaced by the new share block, forced by the sanctioned fixture shape change)
 - new files: `app/web/src/play/personal-best.ts`, `app/web/src/play/personal-best.test.ts`
 - `app/web/src/play/saved.ts`, `app/web/src/play/saved.test.ts` (if the stored-state reader needs a wider return)
 
