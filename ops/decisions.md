@@ -474,3 +474,13 @@ Entry format:
 - answer: The v8 frontend is good for now. Priority is the end-to-end game: the renderer lane (P1-40 to P1-42), the API outage fix (P1-50, D-043), then P1-14 wiring the play island to the session controller, game-core and the API, so the owner can play the daily seven prompts from the first prompt to the final summary on the laptop (http://localhost:4321 from the container dev server, the Worker behind the dev proxy). Then P1-47 (one dev lab page), P1-46 (share and challenge), P1-48 (Playwright mobile smoke) and P1-16. Run P1-40, P1-41, P1-42 and P1-50 as soon as their dependencies allow (P1-50 can run in parallel with the renderer lane; keep the lockfile tasks one at a time). Further tunnel and motion polish waits until v1 plays end to end. A phone test of the full game needs a deployed environment (the Mac blocks incoming local connections), which stays an owner gate; the demo-only public page remains the phone preview of the prototype.
 - answered-by: owner, 2026-11-30 ("the frontend is good for now, wire with backend, I want to see end to end game now")
 - applied:
+
+## D-045 LGPL for shipped code, and the public rarity list
+- task: P1-18 exit list, P1-20, Phase 2 gates
+- status: answered
+- asked: 2026-11-30
+- question: (1) may LGPL-licensed code (the sharp-libvips builds that come in through astro and the Worker tooling) ship in anything public; (2) may the public rarity list show player-typed answers after 3 players used them (the open L0 privacy decision, D-003 and ADR-012)
+- recommendation: (2) listed answers only until a weekly human review approves typed ones.
+- answer: (1) The owner allows it as long as it works and there are no legal issues, saying this is a personal project not related to their employer. Recorded as the owner decision. The assistant and agents do not assess legal questions: if the licence review or the Phase 2 audit raises a legal concern, stop and ask the owner. (2) The owner leaves it to the assistant recommendation: the public rarity list shows listed (bank) answers only. Player-typed answers appear only after a weekly human review approves them. The session already behaves this way. The Groq key comes later, after the owner has seen the end-to-end game.
+- answered-by: owner, 2026-11-30 (relayed by the assistant)
+- applied:
