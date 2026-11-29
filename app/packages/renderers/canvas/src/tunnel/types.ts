@@ -45,6 +45,16 @@ export interface TunnelLook {
   color: readonly [number, number, number];
 }
 
+/** One rectangle of the traveller's face, on a 9 by 9 grid (the mascot's cells). */
+export interface FaceCell {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** `#rrggbb` */
+  fill: string;
+}
+
 /** What one frame needs. Everything is a plain number or boolean. */
 export interface TunnelState {
   /** Fraction of the flight time that has passed, 0 to 1. The tunnel applies the speed easing. */
@@ -117,6 +127,8 @@ export interface Tunnel {
   /** The canvas currently showing the tunnel. It changes if a 2D fallback needed a fresh one. */
   readonly canvas: TunnelCanvas;
   setLook(look: Partial<TunnelLook>): void;
+  /** The face of the traveller at the vanishing point. Empty draws a plain green body. */
+  setFace(cells: readonly FaceCell[]): void;
   draw(state: TunnelState): void;
   resize(width: number, height: number, dpr: number): void;
   setQuality(quality: TunnelQuality): void;

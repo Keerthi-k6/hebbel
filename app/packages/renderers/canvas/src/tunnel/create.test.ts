@@ -408,3 +408,43 @@ describe("no per-frame allocation", () => {
 // Type-only: a real canvas and document must fit the module (tsc checks this, nothing runs it).
 export const _realElementsFit = (c: HTMLCanvasElement, d: Document): Tunnel =>
   createTunnel(c, { createCanvas: () => d.createElement("canvas") });
+
+describe("traveller face", () => {
+  const CELLS = [
+    { x: 2, y: 2, w: 5, h: 5, fill: "#3dff7a" },
+    { x: 3, y: 3, w: 1, h: 1, fill: "#07100b" },
+    { x: 5, y: 3, w: 1, h: 1, fill: "#07100b" },
+    { x: 3, y: 5, w: 3, h: 0.3, fill: "#07100b" },
+  ];
+
+  it("draws every face cell in the 2D fallback, and a plain body without one", () => {
+    const plain = make(null);
+    plain.tunnel.draw(STATE);
+    const base = plain.canvas.ctx2d.count("fillRect");
+    const withFace = make(null);
+    withFace.tunnel.setFace(CELLS);
+    withFace.tunnel.draw(STATE);
+    expect(withFace.canvas.ctx2d.count("fillRect")).toBe(
+      base - 1 + CELLS.length,
+    );
+  });
+
+  it("keeps the face when WebGL fails mid-flight and the tunnel falls back to 2D", () => {
+    const { tunnel, canvas, spares } = make();
+    tunnel.setFace(CELLS);
+    tunnel.draw(STATE);
+    canvas.fire("webglcontextlost");
+    tunnel.draw(STATE);
+    expect(tunnel.kind).toBe("2d");
+    expect(spares[0]?.ctx2d.count("fillRect")).toBeGreaterThanOrEqual(
+      CELLS.length,
+    );
+  });
+
+  it("ignores a face that is not a list", () => {
+    const { tunnel, canvas } = make(null);
+    tunnel.setFace(null as never);
+    tunnel.draw(STATE);
+    expect(canvas.ctx2d.count("fillRect")).toBeGreaterThan(0);
+  });
+});

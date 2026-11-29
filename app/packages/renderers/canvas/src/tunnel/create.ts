@@ -5,6 +5,7 @@ import { Frame } from "./frame";
 import { ContextLostError, createGlBackend } from "./gl-tunnel";
 import { FrameTimes, ResolutionScaler } from "./quality";
 import type {
+  FaceCell,
   FramePercentiles,
   Tunnel,
   TunnelCanvas,
@@ -62,6 +63,7 @@ function nullBackend(canvas: TunnelCanvas): Backend {
     canvas,
     setBackingSize() {},
     lookChanged() {},
+    faceChanged() {},
     render() {},
     dispose() {},
   };
@@ -95,6 +97,7 @@ class TunnelController implements Tunnel {
   private hasFrame = false;
   private reported = false;
   private disposed = false;
+  private face: readonly FaceCell[] = [];
   readonly debug: (() => FramePercentiles) | undefined;
 
   constructor(
@@ -133,6 +136,7 @@ class TunnelController implements Tunnel {
       }
     }
     this.backend.lookChanged(this.look);
+    this.backend.faceChanged(this.face);
     this.applySize();
   }
 
@@ -147,6 +151,13 @@ class TunnelController implements Tunnel {
   setLook(look: Partial<TunnelLook>): void {
     if (this.disposed) return;
     this.mergeLook(look);
+  }
+
+  setFace(cells: readonly FaceCell[]): void {
+    if (this.disposed) return;
+    this.face = Array.isArray(cells) ? cells : [];
+    this.backend.faceChanged(this.face);
+    this.redraw();
   }
 
   /** Apply a look patch. The backend rebuilds its cached colours only when the colour moved. */
@@ -257,6 +268,7 @@ class TunnelController implements Tunnel {
     this.backend.dispose();
     this.backend = this.make2d(true);
     this.backend.lookChanged(this.look);
+    this.backend.faceChanged(this.face);
     this.applySize();
     this.redraw();
   }

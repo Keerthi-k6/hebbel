@@ -684,7 +684,7 @@ describe("CanvasRenderer", () => {
       expect(r.getSheetMoods()).toEqual([]);
     });
 
-    it("lays the sheet out in two columns on a phone and five on a desktop", async () => {
+    it("lays the sheet out in two columns on a phone and ten on a desktop", async () => {
       for (const [w, h] of [
         [390, 844],
         [1440, 900],
@@ -696,11 +696,37 @@ describe("CanvasRenderer", () => {
         r.devShowExpressions(true);
         await clock.frames(2);
         const texts = (host.children[0]?.context.calls ?? [])
-          .filter((c) => c.name === "fillText")
+          .filter(
+            (c) => c.name === "fillText" && !String(c.args[0]).includes("tap"),
+          )
           .map((c) => c.args[1] as number);
         const xs = new Set(texts.map((x) => Math.round(x)));
-        expect(xs.size).toBe(w < 520 ? 2 : 5);
+        expect(xs.size).toBe(w < 520 ? 2 : 10);
       }
+    });
+
+    it("shows every mood at every stage: all 50 on a desktop, one stage a page on a phone", async () => {
+      const wide = await setup(defaultOptions, { width: 1440, height: 900 });
+      wide.r.devShowExpressions(true);
+      await wide.clock.frames(2);
+      expect(wide.r.getSheetMoods()).toHaveLength(50);
+      for (const stage of [0, 1, 2, 3, 4])
+        expect(wide.r.getSheetStages().filter((s) => s === stage)).toHaveLength(
+          10,
+        );
+      const phone = await setup(defaultOptions, { width: 412, height: 915 });
+      phone.r.devShowExpressions(true);
+      await phone.clock.frames(2);
+      expect(new Set(phone.r.getSheetStages())).toEqual(new Set([0]));
+      phone.r.devSheetPage(3);
+      await phone.clock.frames(2);
+      expect(new Set(phone.r.getSheetStages())).toEqual(new Set([3]));
+      expect(phone.r.getSheetMoods()).toHaveLength(10);
+      // A page number that is not whole is ignored, and pages wrap.
+      phone.r.devSheetPage(Number.NaN);
+      phone.r.devSheetPage(5);
+      await phone.clock.frames(2);
+      expect(new Set(phone.r.getSheetStages())).toEqual(new Set([0]));
     });
 
     it("holds the mascot still with reduced motion", async () => {

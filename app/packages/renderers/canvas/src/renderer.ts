@@ -39,6 +39,7 @@ import {
   mascotCells,
   mascotPose,
   type Pose,
+  STAGE_NAMES,
   twinkle,
 } from "./mascot";
 import { seeded } from "./rng";
@@ -291,6 +292,10 @@ export class CanvasRenderer implements SceneRenderer {
 
   // Dev-only review sheet that shows every expression at once.
   private sheetOn = false;
+  private sheetPage = 0;
+  private sheetStages: number[] = [];
+  private downX = 0;
+  private downY = 0;
   private sheetT0 = 0;
   private sheetDrawn: MascotMood[] = [];
   private readonly sheetBlinkers = MOOD_LIST.map((_, i) => new Blinker(30 + i));
@@ -485,6 +490,16 @@ export class CanvasRenderer implements SceneRenderer {
     return this.sheetDrawn;
   }
 
+  /** Test aid: the stage of each face drawn by the last frame of the dev sheet, in the same order. */
+  getSheetStages(): readonly number[] {
+    return this.sheetStages;
+  }
+
+  /** Dev only: the stage the phone-sized sheet shows. A tap on the sheet turns the page too. */
+  devSheetPage(page: number): void {
+    if (Number.isInteger(page)) this.sheetPage = ((page % 5) + 5) % 5;
+  }
+
   /**
    * Dev only: lays every expression out on one sheet over the scene, each with its own animation,
    * at the current mascot stage. For reviewing faces; the game never calls it.
@@ -492,7 +507,11 @@ export class CanvasRenderer implements SceneRenderer {
   devShowExpressions(on = true): void {
     this.sheetOn = on;
     this.sheetT0 = this.t;
-    if (!on) this.sheetDrawn = [];
+    this.sheetPage = 0;
+    if (!on) {
+      this.sheetDrawn = [];
+      this.sheetStages = [];
+    }
   }
 
   // ---------------------------------------------------------------- lifecycle
@@ -580,7 +599,21 @@ export class CanvasRenderer implements SceneRenderer {
     this.tunnelClock += this.tunnelWasShown ? raw : 16;
     this.tunnelWasShown = true;
     this.paintTunnelBox();
+    this.syncFace(tunnel);
     tunnel.draw(this.tunnelState);
+  }
+
+  private faceKey = "";
+
+  /** The traveller wears the mascot's face: thinking while the signal flies, then the arrival mood. */
+  private syncFace(tunnel: Tunnel): void {
+    const mood = this.tunnelState.progress < 1 ? "think" : this.shownMood();
+    const key = `${this.mascot.stage}:${mood}`;
+    if (key === this.faceKey) return;
+    this.faceKey = key;
+    tunnel.setFace(
+      mascotCells(this.mascot.stage, mood, { strong: this.strongHappy }),
+    );
   }
 
   dispose(): void {
@@ -1369,6 +1402,8 @@ export class CanvasRenderer implements SceneRenderer {
     if (e.pointerType === "mouse" && e.button !== 0) return;
     this.dragging = true;
     this.dragId = e.pointerId;
+    this.downX = Number.isFinite(e.clientX) ? e.clientX : 0;
+    this.downY = Number.isFinite(e.clientY) ? e.clientY : 0;
     this.dragX = Number.isFinite(e.clientX) ? e.clientX : 0;
     this.dragY = Number.isFinite(e.clientY) ? e.clientY : 0;
     try {
@@ -1397,6 +1432,12 @@ export class CanvasRenderer implements SceneRenderer {
 
   private readonly onUp = (e: PointerEvent): void => {
     if (e.pointerId !== this.dragId) return;
+    if (
+      this.sheetOn &&
+      e.type === "pointerup" &&
+      Math.hypot(e.clientX - this.downX, e.clientY - this.downY) < 8
+    )
+      this.devSheetPage(this.sheetPage + 1);
     this.dragging = false;
     this.dragId = null;
   };
@@ -1950,7 +1991,10 @@ export class CanvasRenderer implements SceneRenderer {
     }
   }
 
-  /** Dev sheet: all ten expressions in a grid, each animating on its own. */
+  /**
+   * Dev sheet: every mood at every stage. A wide screen shows all 50 faces (ten moods across, five
+   * stages down). A phone shows one stage at a time, two columns by five rows; a tap turns the page.
+   */
   private drawSheet(t: number): void {
     const ctx = this.ctx;
     if (!ctx) return;
@@ -1959,20 +2003,29 @@ export class CanvasRenderer implements SceneRenderer {
       y0: this.insets.top,
       h: Math.max(120, H - this.insets.top - this.insets.bottom),
     };
-    const cols = W < 520 ? 2 : 5;
-    const rows = Math.ceil(MOOD_LIST.length / cols);
+    const wide = W >= 520;
+    const stages = wide ? [0, 1, 2, 3, 4] : [this.sheetPage];
+    const cols = wide ? MOOD_LIST.length : 2;
+    const rows = wide ? stages.length : Math.ceil(MOOD_LIST.length / cols);
     const cw = W / cols;
     const ch = area.h / rows;
     const cell = Math.max(2, Math.min(cw / 11, ch / 13));
     ctx.fillStyle = "rgba(2,7,10,.88)";
     ctx.fillRect(0, area.y0, W, area.h);
     ctx.textAlign = "center";
-    ctx.font = `${Math.max(10, Math.round(cell * 1.6))}px ui-monospace,Menlo,monospace`;
+    ctx.font = `${Math.max(9, Math.round(cell * 1.6))}px ui-monospace,Menlo,monospace`;
     this.sheetDrawn = [];
-    MOOD_LIST.forEach((mood, i) => {
-      const x = (i % cols) * cw + cw / 2;
-      const y = area.y0 + Math.floor(i / cols) * ch + ch * 0.46;
-      const blinker = this.sheetBlinkers[i] ?? this.blinker;
+    this.sheetStages = [];
+    const draw = (
+      mood: MascotMood,
+      stage: MascotVisual["stage"],
+      i: number,
+      col: number,
+      row: number,
+    ) => {
+      const x = col * cw + cw / 2;
+      const y = area.y0 + row * ch + ch * 0.46;
+      const blinker = this.sheetBlinkers[i % MOOD_LIST.length] ?? this.blinker;
       const pose = mascotPose({
         mood,
         t,
@@ -1984,15 +2037,37 @@ export class CanvasRenderer implements SceneRenderer {
         x,
         y,
         cell,
-        this.mascot.stage,
+        stage,
         mood,
         pose,
         { ...this.lookFor(blinker, t, mood), strong: i % 2 === 0 },
         1,
       );
       ctx.fillStyle = "#9db8a6";
-      ctx.fillText(mood, x, y + cell * 5.4);
+      ctx.fillText(wide ? `${mood} ${stage}` : mood, x, y + cell * 5.4);
       this.sheetDrawn.push(mood);
+      this.sheetStages.push(stage);
+    };
+    stages.forEach((stage, si) => {
+      MOOD_LIST.forEach((mood, i) => {
+        if (wide) draw(mood, stage as MascotVisual["stage"], i, i, si);
+        else
+          draw(
+            mood,
+            stage as MascotVisual["stage"],
+            i,
+            i % cols,
+            Math.floor(i / cols),
+          );
+      });
     });
+    if (!wide) {
+      ctx.fillStyle = "#d8ffe6";
+      ctx.fillText(
+        `stage ${this.sheetPage}: ${STAGE_NAMES[this.sheetPage]} (tap for the next)`,
+        W / 2,
+        area.y0 + 12,
+      );
+    }
   }
 }

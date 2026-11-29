@@ -22,7 +22,7 @@ export const FRAGMENT_SHADER = [
   "uniform float uBright;uniform float uContrast;uniform float uK;uniform float uRoll;",
   "uniform float uFlare;uniform float uDead;uniform float uTrav;uniform float uStreaks;",
   "uniform vec3 uTier;uniform float uRouteU[3];uniform float uLayerV[6];uniform float uLayerN;",
-  "uniform sampler2D uWall;",
+  "uniform sampler2D uWall;uniform sampler2D uFace;",
   "float hash(float n){return fract(sin(n)*43758.5453);}",
   // One wall sample: nebula, synapses, neurons, plus the speed streak panels.
   "vec3 wallAt(float u,float vw,float r){",
@@ -77,13 +77,13 @@ export const FRAGMENT_SHADER = [
   "  col+=live*(uTier*uBright*(0.45+0.35*sp)*exp(-r*6.0)",
   "    +vec3(0.85,1.0,0.92)*(0.35+0.25*sp+0.5*uFlare)*uBright*exp(-r*16.0)",
   "    +vec3(1.0,1.0,0.96)*(1.0+0.6*uFlare)*exp(-r*48.0))*(1.0+0.04*sin(uTime*3.0));",
-  // The traveller at dead centre: a small square body with two eyes, growing as it is approached.
-  "  float aa=1.5/R;",
-  "  float db=max(abs(p.x),abs(p.y))-uTrav;",
-  "  float body=smoothstep(aa,-aa,db);",
-  "  vec2 e=vec2(abs(p.x)-uTrav*0.38,p.y-uTrav*0.12);",
-  "  float eyes=smoothstep(aa,-aa,max(e.x,e.y)-uTrav*0.14);",
-  "  vec3 mascot=mix(vec3(0.24,1.0,0.48),vec3(0.02,0.08,0.06),eyes);",
+  // The traveller at dead centre: the mascot's face from a 9 by 9 texture, growing as it is approached.
+  "  float span=uTrav*1.8;",
+  "  vec2 fuv=vec2(0.5+0.5*p.x/span,0.5-0.5*p.y/span);",
+  "  float inside=step(0.0,fuv.x)*step(fuv.x,1.0)*step(0.0,fuv.y)*step(fuv.y,1.0);",
+  "  vec4 face=texture2D(uFace,clamp(fuv,0.0,1.0));",
+  "  float body=face.a*inside;",
+  "  vec3 mascot=face.rgb;",
   "  float halo=exp(-length(p)/(uTrav*1.4+0.01));",
   "  col+=vec3(0.24,1.0,0.48)*halo*0.25*live;",
   "  col=mix(col,mascot,body);",
@@ -115,4 +115,5 @@ export const UNIFORM_NAMES = [
   "uLayerV",
   "uLayerN",
   "uWall",
+  "uFace",
 ] as const;

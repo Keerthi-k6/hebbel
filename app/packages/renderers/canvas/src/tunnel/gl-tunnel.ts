@@ -1,8 +1,10 @@
 import type { Backend } from "./backend";
 import { setCanvasSize } from "./backend";
+import { buildFaceTexture, FACE_SIZE, PLAIN_FACE } from "./face-texture";
 import type { Frame } from "./frame";
 import { FRAGMENT_SHADER, UNIFORM_NAMES, VERTEX_SHADER } from "./shader";
 import type {
+  FaceCell,
   TunnelCanvas,
   TunnelEvent,
   TunnelFailure,
@@ -80,11 +82,13 @@ export function createGlBackend(
   let fs: WebGLShader | null = null;
   let buffer: WebGLBuffer | null = null;
   let texture: WebGLTexture | null = null;
+  let faceTexture: WebGLTexture | null = null;
   const u = {} as Uniforms;
 
   const cleanup = () => {
     try {
       if (texture) ctx.deleteTexture(texture);
+      if (faceTexture) ctx.deleteTexture(faceTexture);
       if (buffer) ctx.deleteBuffer(buffer);
       if (program) ctx.deleteProgram(program);
       if (vs) ctx.deleteShader(vs);
@@ -92,7 +96,24 @@ export function createGlBackend(
     } catch {
       // Ignored: a lost context rejects deletes quietly or throws, both are fine here.
     }
-    texture = buffer = program = vs = fs = null;
+    texture = faceTexture = buffer = program = vs = fs = null;
+  };
+
+  const uploadFace = (cells: readonly FaceCell[]) => {
+    ctx.activeTexture(ctx.TEXTURE1);
+    ctx.bindTexture(ctx.TEXTURE_2D, faceTexture);
+    ctx.texImage2D(
+      ctx.TEXTURE_2D,
+      0,
+      ctx.RGBA,
+      FACE_SIZE,
+      FACE_SIZE,
+      0,
+      ctx.RGBA,
+      ctx.UNSIGNED_BYTE,
+      buildFaceTexture(cells.length > 0 ? cells : PLAIN_FACE),
+    );
+    ctx.activeTexture(ctx.TEXTURE0);
   };
 
   try {
@@ -154,6 +175,17 @@ export function createGlBackend(
     ctx.texParameteri(ctx.TEXTURE_2D, ctx.TEXTURE_WRAP_S, ctx.REPEAT);
     ctx.texParameteri(ctx.TEXTURE_2D, ctx.TEXTURE_WRAP_T, ctx.REPEAT);
     ctx.uniform1i(u.uWall, 0);
+    // The traveller's face lives on texture unit 1: no filtering, so the pixels stay square.
+    faceTexture = ctx.createTexture();
+    ctx.activeTexture(ctx.TEXTURE1);
+    ctx.bindTexture(ctx.TEXTURE_2D, faceTexture);
+    ctx.texParameteri(ctx.TEXTURE_2D, ctx.TEXTURE_MIN_FILTER, ctx.NEAREST);
+    ctx.texParameteri(ctx.TEXTURE_2D, ctx.TEXTURE_MAG_FILTER, ctx.NEAREST);
+    ctx.texParameteri(ctx.TEXTURE_2D, ctx.TEXTURE_WRAP_S, ctx.CLAMP_TO_EDGE);
+    ctx.texParameteri(ctx.TEXTURE_2D, ctx.TEXTURE_WRAP_T, ctx.CLAMP_TO_EDGE);
+    uploadFace(PLAIN_FACE);
+    ctx.uniform1i(u.uFace, 1);
+    ctx.activeTexture(ctx.TEXTURE0);
     ctx.uniform1fv(u.uRouteU, ROUTE_U);
   } catch (e) {
     cleanup();
@@ -181,6 +213,10 @@ export function createGlBackend(
     },
     lookChanged() {
       // The look is read each frame from the shared look object.
+    },
+    faceChanged(cells) {
+      if (disposed || ctx.isContextLost()) return;
+      uploadFace(cells);
     },
     render(f: Frame, look: TunnelLook) {
       if (ctx.isContextLost())

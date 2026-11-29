@@ -40,4 +40,14 @@ describe("shader source", () => {
     for (const m of FRAGMENT_SHADER.matchAll(/for\(int \w+=0;\w+<([^;]+);/g))
       expect(m[1]).toMatch(/^\d+$/);
   });
+
+  it("draws the traveller from the face texture, with no black hole", () => {
+    expect(FRAGMENT_SHADER).toMatch(
+      /uniform sampler2D uWall;uniform sampler2D uFace;/,
+    );
+    expect(FRAGMENT_SHADER).toContain("texture2D(uFace");
+    // The old traveller drew two black eye squares by hand.
+    expect(FRAGMENT_SHADER).not.toContain("vec3(0.02,0.08,0.06)");
+    expect(UNIFORM_NAMES).toContain("uFace");
+  });
 });
