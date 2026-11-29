@@ -6,7 +6,7 @@ workstream: ui
 model: sonnet
 risk: medium
 autonomy: L1
-depends_on: [P1-14, P1-44, P1-46, P1-62]
+depends_on: [P1-14, P1-44, P1-46, P1-56, P1-62]
 turn_budget: 80
 ---
 

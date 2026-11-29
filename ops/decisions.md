@@ -553,3 +553,12 @@ Entry format:
 - answer:
 - answered-by:
 - applied:
+
+## D-051 Order: mascot and layout before the judge-down experience
+- task: P1-54, P1-55, P1-56
+- status: answered
+- asked: 2026-11-30
+- question: n/a, assistant ordering change after the owner saw the real game on a laptop again and said the network and mascot are not fixed
+- answer: The visible fixes go first. New serial order on the play island and renderer: P1-55 (mascot) then P1-56 (layout), then P1-62, then P1-54 (judge-down), then P1-58, P1-59, P1-60. Dependencies edited: P1-55 no longer waits for P1-54, P1-56 no longer waits for P1-54, P1-54 now waits for P1-56. P1-55 and P1-56 still wait for P1-47, which waits for the owner answer to D-049. P1-52, P1-53, P1-57 and P1-61 are unaffected and can run now.
+- answered-by: assistant (prototype lane), 2026-11-30, on the owner feedback
+- applied:

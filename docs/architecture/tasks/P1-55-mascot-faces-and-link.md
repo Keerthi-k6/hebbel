@@ -6,7 +6,7 @@ workstream: renderer
 model: sonnet
 risk: medium
 autonomy: L1
-depends_on: [P1-14, P1-40, P1-47, P1-54]
+depends_on: [P1-14, P1-40, P1-47]
 turn_budget: 110
 ---
 
