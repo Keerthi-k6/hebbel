@@ -122,3 +122,4 @@ One line per task, added by the session that runs the queue (`playbook/orchestra
 - 2026-11-30 P1-46 finished (review), reviews running. P1-47 built (cb73afd) and finished; criterion 7 partly met, D-049 asks (recommend amend). P1-19 reviewer blocked (route unmounted = D-048; privacy line contradicts D-045b): builder fixing the privacy line and non-blocking items; the unmounted-route block waits on D-048.
 - 2026-11-30 P1-46 merged (8ff745e) after passing reviews.
 - 2026-11-30 P1-47 reviews both pass (cb73afd); merge held until the owner answers D-049 (criterion 7). Review: ops/reviews/P1-47.md.
+- 2026-11-30 P1-19 fix round done (1959642, CI green). Re-reviews wait on D-048 (the unmounted route is the other blocking finding); pronunciation HEB-el needs owner confirmation.
