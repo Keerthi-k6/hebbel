@@ -9,6 +9,7 @@ import {
   TIERS,
   type TierId,
 } from "@hebbel/contracts";
+import { DEV_STUB_NOTE } from "./devstub";
 
 /** What the lock row keeps. No aliases, no sources, no judge reason. */
 export interface StoredResult {
@@ -16,6 +17,8 @@ export interface StoredResult {
   matchedId: string | null;
   scoredBy: ScoredBy;
   countKey: string;
+  /** True when the dev stub produced the verdict (local play only). */
+  devStub?: boolean;
 }
 
 export type PublicReason =
@@ -47,6 +50,9 @@ export function projectScored(
   rarity: RarityReveal,
   contentVersion: string,
 ): ScoredAnswer {
+  const explanation = stored.devStub
+    ? [prompt.explanation, DEV_STUB_NOTE].filter(Boolean).join(" ")
+    : prompt.explanation;
   const t = TIERS[stored.tier];
   const matched: AcceptedAnswer | undefined = stored.matchedId
     ? prompt.answers.find((a) => a.id === stored.matchedId)
@@ -58,7 +64,7 @@ export function projectScored(
     weight: t.weight,
     lossFactor: t.lossFactor,
     display: matched?.display ?? null,
-    ...(prompt.explanation ? { explanation: prompt.explanation } : {}),
+    ...(explanation ? { explanation } : {}),
     rarity,
     scoredBy: stored.scoredBy,
     contentVersion,

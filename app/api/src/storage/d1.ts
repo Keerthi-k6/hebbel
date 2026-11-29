@@ -9,6 +9,7 @@ import {
   TIERS,
   type TierId,
 } from "@hebbel/contracts";
+import { DEV_STUB_MODEL } from "../devstub";
 
 const lower = (a: TierId, b: TierId): TierId =>
   TIERS[a].index <= TIERS[b].index ? a : b;
@@ -40,6 +41,8 @@ export function createScoreCache(db: D1Database): ScoreCache {
     async put(promptId, norm, value) {
       const o = value.outcome;
       if (o.tier === "hall") return;
+      // Dev stub verdicts are estimates for local play: never persisted.
+      if (o.provenance.model === DEV_STUB_MODEL) return;
       await db
         .prepare(
           `INSERT INTO score_cache
