@@ -527,13 +527,13 @@ Entry format:
 
 ## D-050 P1-19: mount the share-image route, and SVG versus PNG (renamed from D-048: id collision with the playtest answers D-048)
 - task: P1-19 (built; both reviews running)
-- status: answered
+- status: applied
 - asked: 2026-11-30
 - question: P1-19 (SEO baseline, head dba2284, CI green on the third run after load timeouts) built everything except one criterion, only partly met. The Worker share-image route exists and is tested (`GET /og/strip.svg?t=<7 tier ids or none>&n=<number>`, in `app/api/src/og/`, accepts only tier ids and a number so no answers can appear, cached, 400 no-store on bad input) but is not mounted: mounting needs `app.route("/", createOgApp())` in `app/api/src/app.ts` or `worker.ts`, which are outside P1-19's allowed files. It also returns SVG, not PNG, and most social crawlers (Facebook, X, LinkedIn) do not render SVG previews; a PNG needs a rasteriser library (a new dependency) and ADR-014's open item on Worker CPU limits. Meanwhile `og:image` points at the static `/og-default.svg`. The site is private for now: every page is `noindex, nofollow` and `robots.txt` says `Disallow: /` until `PUBLIC_SITE_INDEXABLE=true`, and the origin is the placeholder `https://hebbel.invalid` until `PUBLIC_SITE_URL` is set.
 - recommendation: merge P1-19 as built (the unmounted route is harmless and tested) and defer the two questions to the deploy gate: at that point add a small API task that mounts the route and decides PNG (a rasteriser dependency and a CPU check) or a pre-rendered static PNG set. Put "mount the share-image route, PNG or SVG, set PUBLIC_SITE_URL and PUBLIC_SITE_INDEXABLE, run Lighthouse" on the Phase 1 exit list in P1-18 (the assistant edits the queue copy).
 - answer: Approved as recommended. Merge P1-19 as built (the unmounted share-image route is harmless and tested). Defer mounting the route and the PNG versus SVG question to the deploy gate; the assistant added a bullet to the P1-18 exit list (queue copy) for it.
 - answered-by: owner, 2026-11-30 ("go ahead with your previous suggestions")
-- applied:
+- applied: P1-19 re-reviews run on head 1959642; merge as built when both pass.
 
 ## D-048 Answers to the playtest follow-up questions
 - task: P1-52 to P1-60 and follow-ups
@@ -546,13 +546,13 @@ Entry format:
 
 ## D-049 P1-47: renderer dev methods ship in the production bundle
 - task: P1-47 (built, head cb73afd, CI green; reviews about to run)
-- status: answered
+- status: applied
 - asked: 2026-11-30
 - question: P1-47 meets every criterion except 7. The lab code is absent from the production bundle (the build test proves it), but `devShowExpressions`, `getTunnelDebug` and `setCamera` are methods on `CanvasRenderer`, which the game ships, so their names appear in `dist/_astro`. They cannot be removed from `lab/`. Amend the criterion, or add a renderer task?
 - recommendation: amend criterion 7 as D-044 did for the renderer markers: the lab UI and fixtures must be absent, and the three small renderer methods are allowed (they are inert without the lab). Merge P1-47 as built. If the owner wants them gone, add a renderer task that moves them into a dev-only subclass (P1-55 already edits the renderer, so it could carry that).
 - answer: Approved as recommended. Criterion 7 of P1-47 is amended (the assistant edited both task copies): the lab page, its fixtures and UI code must be absent from the production bundle; the three small renderer methods devShowExpressions, getTunnelDebug and setCamera are allowed. Merge P1-47 as built.
 - answered-by: owner, 2026-11-30 ("go ahead with your previous suggestions")
-- applied:
+- applied: P1-47 merged as built (see log).
 
 ## D-051 Order: mascot and layout before the judge-down experience
 - task: P1-54, P1-55, P1-56

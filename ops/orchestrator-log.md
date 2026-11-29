@@ -124,3 +124,4 @@ One line per task, added by the session that runs the queue (`playbook/orchestra
 - 2026-11-30 P1-47 reviews both pass (cb73afd); merge held until the owner answers D-049 (criterion 7). Review: ops/reviews/P1-47.md.
 - 2026-11-30 P1-19 fix round done (1959642, CI green). Re-reviews wait on D-048 (the unmounted route is the other blocking finding); pronunciation HEB-el needs owner confirmation.
 - 2026-11-30 Started P1-52 (audio engine, builder-ui) and P1-53 (dev stub judge, builder-api): the playtest follow-ups are committed in tasks/todo and eligible. P1-57 waits (index.astro head overlaps P1-19); P1-61 is high risk (review only, owner merges). Waiting: D-047b, D-049, D-050.
+- 2026-11-30 D-049 and D-050 answered (merge as built): applying. P1-53 finished (review). P1-52 built (076ddeb).
