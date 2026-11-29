@@ -183,7 +183,8 @@ export function createGlBackend(
       // The look is read each frame from the shared look object.
     },
     render(f: Frame, look: TunnelLook) {
-      if (ctx.isContextLost()) throw new Error("WebGL context is lost");
+      if (ctx.isContextLost())
+        throw new ContextLostError("WebGL context is lost");
       const w = canvas.width;
       const h = canvas.height;
       ctx.viewport(0, 0, w, h);
@@ -218,5 +219,6 @@ export function createGlBackend(
   return { ok: true, backend };
 }
 
+export class ContextLostError extends Error {}
 class CompileError extends Error {}
 class LinkError extends Error {}

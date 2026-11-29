@@ -1,7 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import { FakeCanvas, FakeClock, FakeGL, type GLOptions } from "./fakes";
 import { createTunnel } from "./index";
-import type { TunnelFailure, TunnelOptions, TunnelState } from "./types";
+import type {
+  Tunnel,
+  TunnelFailure,
+  TunnelOptions,
+  TunnelState,
+} from "./types";
 
 const STATE: TunnelState = { progress: 0.5, litDepth: 0.6, deadEnd: false };
 
@@ -158,7 +163,7 @@ describe("switching in the middle of a flight", () => {
     if (gl) gl.lost = true;
     expect(() => tunnel.draw(STATE)).not.toThrow();
     expect(tunnel.kind).toBe("2d");
-    expect(failures[0]?.reason).toBe("draw-error");
+    expect(failures[0]?.reason).toBe("context-lost");
   });
 
   it("a GL draw call that throws switches to 2D", () => {
@@ -345,6 +350,41 @@ describe("debug percentiles", () => {
   });
 });
 
+describe("the look", () => {
+  it("state carries the tier look and it is bounded like setLook", () => {
+    const { tunnel, canvas } = make(null);
+    expect(() =>
+      tunnel.draw({
+        ...STATE,
+        look: { stretch: 9, color: [1, 0, 0], brightness: Number.NaN },
+      }),
+    ).not.toThrow();
+    expect(canvas.ctx2d.count("fillRect")).toBeGreaterThan(0);
+  });
+
+  it("pushing the same look every frame builds no new gradients; a new colour builds one", () => {
+    const { tunnel, canvas } = make(null);
+    const look = {
+      stretch: 0.5,
+      color: [0.2, 0.9, 0.4] as [number, number, number],
+    };
+    tunnel.draw({ ...STATE, look });
+    const g = canvas.ctx2d.gradients;
+    for (let i = 0; i < 50; i++) {
+      tunnel.setLook(look);
+      tunnel.draw({
+        ...STATE,
+        progress: i / 50,
+        look: { ...look, stretch: 0.5 + i / 100 },
+      });
+    }
+    expect(canvas.ctx2d.gradients).toBe(g);
+    tunnel.draw({ ...STATE, look: { color: [1, 0.2, 0.2] } });
+    tunnel.draw({ ...STATE, look: { color: [1, 0.2, 0.2] } });
+    expect(canvas.ctx2d.gradients).toBe(g + 1);
+  });
+});
+
 describe("no per-frame allocation", () => {
   it("does not build gradients or canvases while drawing", () => {
     const { tunnel, canvas, spares } = make(null);
@@ -364,3 +404,7 @@ describe("no per-frame allocation", () => {
     expect(spy2).not.toHaveBeenCalled();
   });
 });
+
+// Type-only: a real canvas and document must fit the module (tsc checks this, nothing runs it).
+export const _realElementsFit = (c: HTMLCanvasElement, d: Document): Tunnel =>
+  createTunnel(c, { createCanvas: () => d.createElement("canvas") });

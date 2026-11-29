@@ -55,6 +55,8 @@ export interface TunnelState {
   deadEnd: boolean;
   /** Number of route layers drawn as nodes, 2 to 6. Defaults to 5. */
   layers?: number;
+  /** Optional tier look for this frame. Same as `setLook`, bounded the same way. */
+  look?: Partial<TunnelLook>;
 }
 
 export type TunnelFailureReason =

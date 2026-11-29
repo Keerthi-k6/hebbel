@@ -2,7 +2,7 @@ import type { Backend } from "./backend";
 import type { Ctx2D } from "./canvas-tunnel";
 import { createCanvasBackend } from "./canvas-tunnel";
 import { Frame } from "./frame";
-import { createGlBackend } from "./gl-tunnel";
+import { ContextLostError, createGlBackend } from "./gl-tunnel";
 import { FrameTimes, ResolutionScaler } from "./quality";
 import type {
   FramePercentiles,
@@ -146,8 +146,19 @@ class TunnelController implements Tunnel {
 
   setLook(look: Partial<TunnelLook>): void {
     if (this.disposed) return;
-    applyLook(this.look, look);
-    this.backend.lookChanged(this.look);
+    this.mergeLook(look);
+  }
+
+  /** Apply a look patch. The backend rebuilds its cached colours only when the colour moved. */
+  private mergeLook(patch: Partial<TunnelLook> | undefined): void {
+    if (!patch) return;
+    const c = this.look.color;
+    const r = c[0];
+    const g = c[1];
+    const b = c[2];
+    applyLook(this.look, patch);
+    if (c[0] !== r || c[1] !== g || c[2] !== b)
+      this.backend.lookChanged(this.look);
   }
 
   resize(width: number, height: number, dpr: number): void {
@@ -176,6 +187,7 @@ class TunnelController implements Tunnel {
     if (Number.isFinite(t)) this.lastNow = t;
     if (this.options.debug) this.times.record(dt);
 
+    this.mergeLook(state?.look);
     this.lastState.progress = state?.progress;
     this.lastState.litDepth = state?.litDepth;
     this.lastState.deadEnd = state?.deadEnd === true;
@@ -221,7 +233,7 @@ class TunnelController implements Tunnel {
     } catch (e) {
       if (this.backend.kind === "webgl") {
         this.fallback({
-          reason: "draw-error",
+          reason: e instanceof ContextLostError ? "context-lost" : "draw-error",
           message: e instanceof Error ? e.message : String(e),
         });
       }
