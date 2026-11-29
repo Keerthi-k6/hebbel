@@ -1,0 +1,430 @@
+import {
+  AnswerRequestSchema,
+  type AnswerResponse,
+  AnswerResponseSchema,
+  API_BASE_PATH,
+  type Day,
+  DayIdSchema,
+  GetDayResponseSchema,
+  type HealthResponse,
+  HealthResponseSchema,
+  type Prompt,
+  ReportRequestSchema,
+  type ScoringDeps,
+  SESSION_HEADER,
+  SessionIdSchema,
+  TimeoutRequestSchema,
+  type TimeoutResponse,
+  TimeoutResponseSchema,
+} from "@hebbel/contracts";
+import { normalise, scoreAnswer } from "@hebbel/scoring";
+import { type Context, Hono } from "hono";
+import {
+  type ContentSet,
+  type DayClock,
+  dayIdAt,
+  findDay,
+  loadContent,
+  openDays,
+  secondsToReset,
+} from "./content/days";
+import { type ApiConfig, type ApiEnv, readConfig } from "./env";
+import { fail, readJsonBody } from "./http";
+import { buildJudge, type JudgeSetup } from "./judge";
+import { projectScored, publicReason, type StoredResult } from "./project";
+import { buildRarity, listedKey, unlistedKey } from "./rarity";
+import { FixedWindowLimiter } from "./ratelimit";
+import { hashSession } from "./session";
+import { createBank, createBudget, createScoreCache } from "./storage/d1";
+import {
+  closeLock,
+  getLock,
+  insertReport,
+  recordNoSignal,
+  recordScored,
+} from "./storage/sessions";
+
+export const TIMER_SECONDS = 25;
+
+export interface AppOptions {
+  content?: ContentSet;
+  now?: () => Date;
+  /** Replaces the judge built from JUDGE_CHAIN. Tests use it to count provider calls. */
+  judge?: (env: ApiEnv, cfg: ApiConfig) => JudgeSetup;
+}
+
+interface Runtime {
+  cfg: ApiConfig;
+  judge: JudgeSetup;
+  sessionLimiter: FixedWindowLimiter;
+  ipLimiter: FixedWindowLimiter;
+}
+
+// biome-ignore lint/suspicious/noExplicitAny: the route path type differs per handler; the helpers do not use it
+type Ctx = Context<AppEnv, any, any>;
+
+type AppEnv = { Bindings: ApiEnv; Variables: { rt: Runtime } };
+
+const clientIp = (req: Request): string =>
+  req.headers.get("cf-connecting-ip") ?? "unknown";
+
+export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
+  const now = opts.now ?? (() => new Date());
+  let content: ContentSet | null = null;
+  const runtimes = new WeakMap<object, Runtime>();
+
+  const getContent = (): ContentSet => {
+    content ??= opts.content ?? loadContent();
+    return content;
+  };
+  const runtimeFor = (env: ApiEnv): Runtime => {
+    const hit = runtimes.get(env);
+    if (hit) return hit;
+    const cfg = readConfig(env);
+    const rt: Runtime = {
+      cfg,
+      judge: (opts.judge ?? buildJudge)(env, cfg),
+      sessionLimiter: new FixedWindowLimiter(
+        cfg.config.RATE_LIMIT_SESSION_PER_MIN,
+        60_000,
+        () => now().getTime(),
+      ),
+      ipLimiter: new FixedWindowLimiter(
+        cfg.config.RATE_LIMIT_IP_PER_MIN,
+        60_000,
+        () => now().getTime(),
+      ),
+    };
+    runtimes.set(env, rt);
+    return rt;
+  };
+  const clockOf = (rt: Runtime): DayClock => ({
+    now: now(),
+    resetUtcOffsetMinutes: rt.cfg.config.RESET_UTC_OFFSET_MINUTES,
+    graceMinutes: rt.cfg.config.DAY_GRACE_MINUTES,
+  });
+
+  const app = new Hono<AppEnv>();
+
+  app.use("*", async (c, next) => {
+    try {
+      c.set("rt", runtimeFor(c.env));
+    } catch {
+      return fail(c, 500, "internal", "The service is not configured.");
+    }
+    await next();
+    c.header("x-content-type-options", "nosniff");
+    if (!c.res.headers.has("cache-control")) {
+      c.header("cache-control", "no-store");
+    }
+  });
+
+  const api = new Hono<AppEnv>();
+
+  const publicDay = (day: Day) =>
+    GetDayResponseSchema.parse({
+      dayId: day.dayId,
+      number: day.number,
+      prompts: day.prompts.map((p) => ({
+        id: p.id,
+        position: p.position,
+        text: p.text,
+        category: p.category,
+      })),
+      timerSeconds: TIMER_SECONDS,
+      contentVersion: day.contentVersion,
+    });
+
+  api.get("/day/today", (c) => {
+    const rt = c.get("rt");
+    const { today } = openDays(getContent(), clockOf(rt));
+    if (!today) return fail(c, 404, "not_found", "No day is open.");
+    c.header(
+      "cache-control",
+      `public, max-age=${Math.min(300, secondsToReset(clockOf(rt)))}`,
+    );
+    return c.json(publicDay(today));
+  });
+
+  api.get("/day/:dayId", (c) => {
+    const rt = c.get("rt");
+    const id = DayIdSchema.safeParse(c.req.param("dayId"));
+    if (!id.success) return fail(c, 400, "bad_request", "Invalid day id.");
+    const found = findDay(getContent(), id.data, clockOf(rt));
+    if (found.kind === "not_found")
+      return fail(c, 404, "not_found", "No such day.");
+    if (found.kind === "not_open") {
+      return fail(c, 404, "day_not_open", "That day is not open.");
+    }
+    c.header(
+      "cache-control",
+      `public, max-age=${Math.min(300, secondsToReset(clockOf(rt)))}`,
+    );
+    return c.json(publicDay(found.day));
+  });
+
+  /** Shared gate for the three POST endpoints: session header and rate limits. */
+  const gate = (c: Ctx) => {
+    const rt = c.get("rt");
+    const session = SessionIdSchema.safeParse(c.req.header(SESSION_HEADER));
+    if (!session.success) {
+      return {
+        res: fail(c, 400, "bad_request", "Missing or invalid session header."),
+      };
+    }
+    for (const result of [
+      rt.sessionLimiter.hit(session.data),
+      rt.ipLimiter.hit(clientIp(c.req.raw)),
+    ]) {
+      if (!result.ok) {
+        return {
+          res: fail(c, 429, "rate_limited", "Slow down.", result.retryAfterSec),
+        };
+      }
+    }
+    return { sessionId: session.data, rt };
+  };
+
+  /** Reads and validates a body. */
+  const body = async <T>(
+    c: Ctx,
+    schema: {
+      safeParse(v: unknown): { success: true; data: T } | { success: false };
+    },
+  ): Promise<{ data: T } | { res: Response }> => {
+    const raw = await readJsonBody(c.req.raw);
+    if (!raw.ok) return { res: fail(c, raw.status, raw.code, raw.message) };
+    const parsed = schema.safeParse(raw.json);
+    if (!parsed.success) {
+      return { res: fail(c, 400, "bad_request", "Invalid request body.") };
+    }
+    return { data: parsed.data };
+  };
+
+  const resolvePrompt = (
+    c: Ctx,
+    rt: Runtime,
+    dayId: string,
+    promptId: string,
+  ): { day: Day; prompt: Prompt } | { res: Response } => {
+    const found = findDay(getContent(), dayId, clockOf(rt));
+    if (found.kind === "not_found")
+      return { res: fail(c, 404, "not_found", "No such day.") };
+    if (found.kind === "not_open") {
+      return { res: fail(c, 404, "day_not_open", "That day is not open.") };
+    }
+    const prompt = found.day.prompts.find((p) => p.id === promptId);
+    if (!prompt) return { res: fail(c, 404, "not_found", "No such prompt.") };
+    return { day: found.day, prompt };
+  };
+
+  api.post("/answer", async (c) => {
+    const g = gate(c);
+    if ("res" in g) return g.res;
+    const { rt, sessionId } = g;
+    const b = await body(c, AnswerRequestSchema);
+    if ("res" in b) return b.res;
+    const req = b.data;
+    const r = resolvePrompt(c, rt, req.dayId, req.promptId);
+    if ("res" in r) return r.res;
+    const { day, prompt } = r;
+    const db = c.env.DB;
+    const cfg = rt.cfg.config;
+    const at = now().toISOString();
+    const sessionHash = await hashSession(
+      cfg.SESSION_SALT_SEED,
+      day.dayId,
+      sessionId,
+    );
+
+    const scoredResponse = async (stored: StoredResult) =>
+      projectScored(
+        prompt,
+        stored,
+        await buildRarity(db, prompt, cfg.RARITY_MIN_SAMPLES, stored.countKey),
+        day.contentVersion,
+      );
+    const send = (res: AnswerResponse) =>
+      c.json(AnswerResponseSchema.parse(res));
+
+    // One scored attempt per prompt per session: check the lock before any scoring or budget.
+    const lock = await getLock(db, prompt.id, sessionHash);
+    if (lock?.status === "scored" && lock.result) {
+      return send({
+        kind: "locked",
+        previous: await scoredResponse(lock.result as StoredResult),
+      });
+    }
+    if (lock?.status === "timeout") {
+      return fail(c, 400, "bad_request", "That prompt has timed out.");
+    }
+    if (lock && lock.noSignalCount >= cfg.NO_SIGNAL_ATTEMPTS) {
+      return send({
+        kind: "no_signal",
+        attemptsLeft: 0,
+        reason: publicReason(lock.lastReason ?? "unrecognised"),
+      });
+    }
+
+    const deps: ScoringDeps = {
+      normalise,
+      cache: createScoreCache(db),
+      bank: createBank(db, prompt, rt.cfg.policy.unlistedMaxTier),
+      judge: rt.judge.chain,
+      budget: createBudget(db, dayIdAt(now(), 0), cfg.DAILY_JUDGE_BUDGET),
+      policy: rt.cfg.policy,
+      now,
+    };
+    const outcome = await scoreAnswer({ prompt, rawAnswer: req.answer }, deps);
+
+    if (outcome.status === "no_signal") {
+      const reason = publicReason(outcome.reason);
+      const count = await recordNoSignal(
+        db,
+        prompt.id,
+        sessionHash,
+        reason,
+        at,
+      );
+      if (count === null) {
+        // Lost a race with a scoring request: the prompt is closed now.
+        const again = await getLock(db, prompt.id, sessionHash);
+        if (again?.status === "scored" && again.result) {
+          return send({
+            kind: "locked",
+            previous: await scoredResponse(again.result as StoredResult),
+          });
+        }
+        return fail(c, 400, "bad_request", "That prompt is closed.");
+      }
+      return send({
+        kind: "no_signal",
+        attemptsLeft: Math.max(0, cfg.NO_SIGNAL_ATTEMPTS - count),
+        reason,
+      });
+    }
+
+    const stored: StoredResult = {
+      tier: outcome.tier,
+      matchedId: outcome.matched?.id ?? null,
+      scoredBy: outcome.provenance.scoredBy,
+      countKey: outcome.matched
+        ? listedKey(outcome.matched.id)
+        : unlistedKey(outcome.normalised),
+    };
+    const won = await closeLock(
+      db,
+      prompt.id,
+      sessionHash,
+      "scored",
+      JSON.stringify(stored),
+      at,
+    );
+    if (!won) {
+      const again = await getLock(db, prompt.id, sessionHash);
+      if (again?.status === "scored" && again.result) {
+        return send({
+          kind: "locked",
+          previous: await scoredResponse(again.result as StoredResult),
+        });
+      }
+      return fail(c, 400, "bad_request", "That prompt is closed.");
+    }
+    await recordScored(db, {
+      promptId: prompt.id,
+      countKey: stored.countKey,
+      shown: outcome.matched !== null || outcome.tier !== "hall",
+      norm: outcome.normalised,
+      result: outcome.tier,
+      sessionHash,
+      at,
+    });
+    return send(await scoredResponse(stored));
+  });
+
+  api.post("/timeout", async (c) => {
+    const g = gate(c);
+    if ("res" in g) return g.res;
+    const { rt, sessionId } = g;
+    const b = await body(c, TimeoutRequestSchema);
+    if ("res" in b) return b.res;
+    const r = resolvePrompt(c, rt, b.data.dayId, b.data.promptId);
+    if ("res" in r) return r.res;
+    const { day, prompt } = r;
+    const cfg = rt.cfg.config;
+    const sessionHash = await hashSession(
+      cfg.SESSION_SALT_SEED,
+      day.dayId,
+      sessionId,
+    );
+    // A timeout closes an open prompt. On a scored or timed-out prompt it changes nothing.
+    await closeLock(
+      c.env.DB,
+      prompt.id,
+      sessionHash,
+      "timeout",
+      null,
+      now().toISOString(),
+    );
+    const res: TimeoutResponse = TimeoutResponseSchema.parse({
+      kind: "signal_lost",
+      rarity: await buildRarity(c.env.DB, prompt, cfg.RARITY_MIN_SAMPLES, null),
+      ...(prompt.explanation ? { explanation: prompt.explanation } : {}),
+    });
+    return c.json(res);
+  });
+
+  api.post("/report", async (c) => {
+    const g = gate(c);
+    if ("res" in g) return g.res;
+    const { rt, sessionId } = g;
+    const b = await body(c, ReportRequestSchema);
+    if ("res" in b) return b.res;
+    const r = resolvePrompt(c, rt, b.data.dayId, b.data.promptId);
+    if ("res" in r) return r.res;
+    const n = normalise(b.data.answer);
+    if (!n.ok) return fail(c, 400, "bad_request", "Invalid answer.");
+    const cfg = rt.cfg.config;
+    await insertReport(c.env.DB, {
+      promptId: r.prompt.id,
+      norm: n.norm,
+      note: b.data.note ?? null,
+      sessionHash: await hashSession(
+        cfg.SESSION_SALT_SEED,
+        r.day.dayId,
+        sessionId,
+      ),
+      at: now().toISOString(),
+    });
+    c.header("cache-control", "no-store");
+    return c.body(null, 202);
+  });
+
+  api.get("/health", async (c) => {
+    const rt = c.get("rt");
+    const { today } = openDays(getContent(), clockOf(rt));
+    let dbOk = true;
+    try {
+      await c.env.DB.prepare("SELECT 1").first();
+    } catch {
+      dbOk = false;
+    }
+    const res: HealthResponse = HealthResponseSchema.parse({
+      ok: dbOk && today !== null,
+      contentVersion: today?.contentVersion ?? "none",
+      judge: rt.judge.providers,
+    });
+    return c.json(res);
+  });
+
+  app.route(API_BASE_PATH, api);
+
+  app.notFound((c) => fail(c, 404, "not_found", "Not found."));
+  app.onError((err, c) => {
+    // Log the error class only: messages can carry request data.
+    console.error("api error", err instanceof Error ? err.name : "unknown");
+    return fail(c, 500, "internal", "Something went wrong.");
+  });
+
+  return app;
+}

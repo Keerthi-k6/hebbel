@@ -1,0 +1,32 @@
+# Local only in Phase 1 (ADR-004). No account, no deploy. Secrets never go in this file:
+# SESSION_SALT_SEED comes from `wrangler dev --var` (see package.json) or a gitignored .dev.vars,
+# and GROQ_API_KEY (Phase 2) from a Worker secret.
+name = "hebbel-api"
+main = "src/worker.ts"
+compatibility_date = "2026-08-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "hebbel"
+# Placeholder for local mode; the real id is set when the owner creates the database (Phase 2).
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[vars]
+JUDGE_CHAIN = "fixture"
+JUDGE_PROMPT_VERSION = "judge-v1"
+JUDGE_TIMEOUT_MS = "2500"
+JUDGE_TOTAL_TIMEOUT_MS = "4000"
+JUDGE_CONFIDENCE_MIN = "0.6"
+JUDGE_HALL_CONFIDENCE_MIN = "0.8"
+JUDGE_UNLISTED_MAX_TIER = "emergent"
+DAILY_JUDGE_BUDGET = "1500"
+MAX_ANSWER_LENGTH = "60"
+NO_SIGNAL_ATTEMPTS = "3"
+RATE_LIMIT_SESSION_PER_MIN = "20"
+RATE_LIMIT_IP_PER_MIN = "60"
+RARITY_MIN_SAMPLES = "200"
+DAY_GRACE_MINUTES = "10"
+RESET_UTC_OFFSET_MINUTES = "0"
+SUBMISSION_RETENTION_DAYS = "30"
+CONTENT_SOURCE = "bundled"
