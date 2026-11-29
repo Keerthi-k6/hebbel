@@ -95,7 +95,7 @@ Scope:
 4. Content: about two weeks of days (14 days, 98 prompts) with accepted answers, aliases, draft tiers and a source for each, produced by a first version of the content script and spot-checked by the owner.
 5. Several interchangeable animation variants of the same scene, selected with a URL switch, so the owner can compare them in the real game on a phone and choose. Planned variants:
    - A: plain canvas, as in the v7 demo (the baseline and the fallback).
-   - B: a WebGL 2D renderer (for example PixiJS) with a timeline library and bloom, for a richer pixel look.
+   - B: dropped in favour of plain canvas, see ADR-003.
    - C: a 3D renderer (for example three.js): discarded in D-030.
    - Each variant is also a chance to try the "inside a computer" setting. Game logic must not know which renderer is running.
 6. Mobile first: 390 by 844 phone and desktop, reduced motion, skip and fast modes, an automatic fallback when frames are slow.

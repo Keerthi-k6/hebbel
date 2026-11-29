@@ -7,7 +7,6 @@
     { "path": "./packages/game-core" },
     { "path": "./packages/scoring" },
     { "path": "./packages/renderers/canvas" },
-    { "path": "./packages/renderers/pixi" },
     { "path": "./tools/eval" },
     { "path": "./tools/content" },
     { "path": "./tools/ci" }
