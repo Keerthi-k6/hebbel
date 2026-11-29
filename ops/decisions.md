@@ -627,3 +627,12 @@ Entry format:
 - asked: 2026-11-29
 - question: the P1-65 security review found that SECURITY_SURFACE omits the gate tooling itself (app/tools/ops/, app/tools/ci/merge-dev*), so a future medium-risk task that edits the merge or review gate would get the reviewer alone — yet this very task needed an owner-ordered extra security pass to feel safe. Should the gate tooling be added to the security surface (gate changes always get both reviewers), or should gate tasks simply be pinned to high risk in their task files (the owner merges those anyway)?
 - recommendation: add the gate tooling paths to SECURITY_SURFACE in a small follow-up chore (one array entry plus a test arm): it is fail-closed, it survives planner forgetfulness, and high-risk pinning relies on every future task file remembering to say high. Say "surface" (add the paths) or "pin" (leave the rule as merged; the planner writes gate tasks as high risk) and the session applies it.
+
+## D-059 Visual check of the merged game: fix round before the owner plays
+- task: a fix round on the play island and renderer (the session assigns the ids)
+- status: answered
+- asked: 2026-11-30
+- question: n/a, the corp Claude session played the merged game in a real browser (visual check requested in the log for P1-56). Full report with numbers: ops/reviews/P1-56.visual.md, screenshots ops/screenshots/game-play7 to game-play10.
+- answer: Go on a fix round for these findings, in this order: (1) the result sheet clips its text on a phone and shows a sliced line on a laptop: every line must be readable within 30 percent of the height; (2) the result sheet must have a centred max width of about 640 px on wide screens; (3) the mascot is tiny and unreadable: at least 56 CSS px, a readable face at every stage, compared with the v8 sprite; (4) the network covers only about 58 percent of the width and 37 percent of the height on a 412x915 phone and about 46 percent of the width on a laptop: scale it up to fill the free area on its limiting side, keep the mascot attached; (5) the dark disc around the mascot in the tunnel. The task files must state measurable checks (geometry tests for 1, 2 and 4, a sprite grid test for 3). The corp session repeats the visual check after the merge. Quality gates stay parked until this passes. What already works and must not regress: the dev stub judge, no stuck screen, the sheet at 28 percent on a phone, full-width panels, no dev toolbar.
+- answered-by: assistant on behalf of the owner standing instruction (fix what the visual check finds), 2026-11-30
+- applied:
