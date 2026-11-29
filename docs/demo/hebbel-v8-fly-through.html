@@ -109,6 +109,8 @@ label.opt input{width:20px;height:20px;accent-color:var(--green)}
 label.opt select{font:inherit;font-size:13px;min-height:44px;padding:4px 8px;background:var(--bg);color:var(--fg);border:1px solid var(--line);max-width:100%}
 .ctlGroup{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;width:100%;padding-top:6px;border-top:1px dashed var(--line)}
 .ctlGroup .gl{font-size:12px;color:var(--muted);width:100%}
+.voices{display:flex;flex-wrap:wrap;gap:6px;width:100%;align-items:center}
+.voices .b{padding:6px 10px;font-size:13px}
 .note{margin:0;font-size:12px;color:var(--muted)}
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;align-items:stretch}
 .gallery .reveal.static{height:100%;min-height:178px;justify-content:flex-start;background:#070d0f;padding:14px 10px 16px;gap:6px}
@@ -133,6 +135,15 @@ label.opt select{font:inherit;font-size:13px;min-height:44px;padding:4px 8px;bac
 @keyframes glitch{0%{transform:translate(0);text-shadow:none}25%{transform:translate(-3px,1px);text-shadow:2px 0 #4de2ff,-2px 0 #ff4fd8}50%{transform:translate(3px,-1px)}75%{transform:translate(-1px,0);text-shadow:-2px 0 #4de2ff,2px 0 #ff4fd8}100%{transform:translate(0)}}
 @keyframes pulseBtn{0%,100%{box-shadow:0 0 0 0 rgba(61,255,122,.0)}50%{box-shadow:0 0 14px 0 rgba(61,255,122,.45)}}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+/* short viewports (keyboard open, small phones): a compact question card, no hint, no controls row while typing */
+@media (max-height:660px) and (max-width:760px){
+  .hint{display:none}
+  .hero.typing details.ctl{display:none}
+  .promptCard{padding:8px 12px!important}
+  .pq{font-size:clamp(17px,5vw,22px)!important}
+  .kicker{margin-bottom:2px}
+  .hudTop{padding-top:calc(6px + env(safe-area-inset-top,0px))}
+}
 /* phones: everything is sized from the viewport width (vw), so 360, 390, 412 and 450 wide screens all fill out */
 @media (max-width:760px){
   .wrap{padding:20px 8px 40px;gap:16px}
@@ -178,6 +189,50 @@ label.opt select{font:inherit;font-size:13px;min-height:44px;padding:4px 8px;bac
   label.opt,button.b,label.opt select{font-size:15px}
   .shareGrid{grid-template-columns:1fr}
 }
+/* phones and short screens: the result is ONE compact bottom sheet (under about 30% of the screen) so the network stays the
+   hero; cards sit still, enter with one short slide-up, and only the mascot inside may move. The gallery is a swipe strip. */
+@keyframes sheetIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media (max-width:760px), (max-height:560px){
+  .hero .reveal{position:absolute;left:calc(8px + env(safe-area-inset-left,0px));right:calc(8px + env(safe-area-inset-right,0px));top:auto;
+    bottom:calc(8px + env(safe-area-inset-bottom,0px));width:auto;max-height:32dvh;transform:none;
+    display:grid;grid-template-columns:auto 1fr;grid-template-areas:"icon tier" "icon ans" "icon pts" "line line" "cta cta";
+    align-items:center;column-gap:12px;row-gap:2px;text-align:left;padding:12px 14px 12px;box-shadow:none;animation:sheetIn .32s cubic-bezier(.2,.8,.2,1) both}
+  .hero.carding .capBar,.hero.carding details.ctl{display:none}
+  .reveal .rIcon{grid-area:icon;height:auto}
+  .reveal .rIcon svg{width:clamp(48px,14vw,60px);height:auto}
+  .reveal .rTier{grid-area:tier;justify-content:flex-start;font-size:clamp(19px,6vw,26px);text-shadow:none;letter-spacing:.06em}
+  .reveal .rAns{grid-area:ans;font-size:clamp(16px,4.6vw,19px)}
+  .reveal .rPts{grid-area:pts;font-size:clamp(13px,3.7vw,15px)}
+  .reveal .rLine{grid-area:line;font-size:15px;margin-top:4px}
+  .reveal .rRare{display:none}
+  .reveal .cta{grid-area:cta;width:100%;min-height:44px;margin-top:8px;font-size:14px}
+  .gallery{display:flex;grid-template-columns:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;gap:10px;padding:2px 2px 8px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  .gallery .reveal.static{flex:0 0 82%;scroll-snap-align:center;height:auto;min-height:0;max-height:30dvh;
+    display:grid;grid-template-columns:auto 1fr;grid-template-areas:"icon tier" "icon ans" "icon pts" "line line";
+    align-items:center;column-gap:12px;row-gap:2px;text-align:left;padding:12px 14px;animation:none}
+  .gallery .reveal.static .rIcon svg,.reveal.hallc .rIcon svg{animation:none}
+  .gallery .rIcon svg{width:clamp(44px,13vw,56px)}
+  .gallery .rTier{font-size:clamp(18px,5.6vw,24px)}
+  .gallery .rAns{font-size:17px}
+  .gallery .rPts{font-size:clamp(13px,3.6vw,14px)}
+  .gallery .rLine{font-size:15px}
+}
+@media (orientation:landscape) and (max-height:560px){
+  .hero .reveal{left:50%;right:auto;width:min(720px,calc(100% - 16px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));
+    transform:translateX(-50%);animation-name:sheetInX;max-height:34dvh;padding:8px 12px;
+    grid-template-columns:auto 1fr auto;grid-template-areas:"icon tier cta" "icon ans cta" "icon pts cta" "icon line cta";row-gap:0}
+  .reveal .rIcon svg{width:44px}
+  .reveal .rTier{font-size:20px}
+  .reveal .rAns{font-size:16px}
+  .reveal .rPts,.reveal .rLine{font-size:13px;margin-top:0}
+  .reveal .cta{width:auto;margin:0;padding:0 18px;align-self:center}
+}
+@keyframes sheetInX{from{transform:translate(-50%,24px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+@media (max-width:760px) and (max-height:620px){
+  .hero .reveal{padding:8px 12px;max-height:34dvh}
+  .reveal .rLine{margin-top:2px;font-size:14px}
+  .reveal .cta{min-height:40px;margin-top:4px}
+}
 @media (prefers-reduced-motion: reduce){.cur,.reveal.hallc .rTier,.reveal,button.b.hot,.field.shake,.toast,.reveal .rIcon svg{animation:none!important}}
 </style>
 </head>
@@ -221,6 +276,10 @@ label.opt select{font:inherit;font-size:13px;min-height:44px;padding:4px 8px;bac
       <div class="controls">
       <button type="button" class="b" id="btnReplay">Restart training</button>
       <button type="button" class="b" id="btnSkip">Skip animation</button>
+      <button type="button" class="b" id="btnTrace">Replay trace</button>
+      <label class="opt"><input type="checkbox" id="soundOn" autocomplete="off"> Sound</label>
+      <label class="opt">Sound style <select id="palSel" autocomplete="off"><option value="kalimba">Kalimba</option><option value="glass">Glass</option><option value="retro">Retro</option></select></label>
+      <button type="button" class="b" id="btnRun">Audition neuron run</button>
       <label class="opt"><input type="checkbox" id="stepMode" autocomplete="off"> Wait for me to tap Continue</label>
       <label class="opt"><input type="checkbox" id="fastMode" autocomplete="off"> Fast mode</label>
       <label class="opt"><input type="checkbox" id="lowFx" autocomplete="off"> Reduce effects</label>
@@ -233,6 +292,7 @@ label.opt select{font:inherit;font-size:13px;min-height:44px;padding:4px 8px;bac
           <option value="fine">Fine-tuned</option>
           <option value="emergent">Emergent</option>
           <option value="frontier">Frontier</option>
+          <option value="lost">Signal lost (replay trace only)</option>
         </select></label>
         <label class="opt"><input type="checkbox" id="deadEnd" autocomplete="off"> Dead end</label>
         <label class="opt">Camera <select id="camSel" autocomplete="off">
@@ -248,6 +308,9 @@ label.opt select{font:inherit;font-size:13px;min-height:44px;padding:4px 8px;bac
           <option value="3">Large</option>
           <option value="4">Frontier</option>
         </select></label>
+        <div class="voices"><span class="gl">Mascot voices</span>
+          <button type="button" class="b" data-v="listen">Listening</button><button type="button" class="b" data-v="think">Thinking</button><button type="button" class="b" data-v="joy">Happy</button><button type="button" class="b" data-v="excited">Excited</button><button type="button" class="b" data-v="smug">Smug</button><button type="button" class="b" data-v="meh">Meh</button><button type="button" class="b" data-v="dizzy">Dizzy</button><button type="button" class="b" data-v="sad">Sad</button><button type="button" class="b" data-v="dim">Dim</button><button type="button" class="b" data-v="boing">Boing</button>
+        </div>
       </div>
       </div>
     </details>
@@ -450,7 +513,7 @@ function rotAround(v, k, a){
 /* ---------- world ---------- */
 var game = $("game"), cv = $("cv"), ctx = cv.getContext("2d"), bgc = $("bgc");
 var W = 300, H = 300, DPR = 1, portrait = false, U = 1, lowFx = false, minD = 300;
-var E = 300, RL = 150, NEAR = 3, LAT = 1, FOV_O = 50, F_o = 500, D_o = 600, K_o = 1;
+var E = 300, RL = 150, NEAR = 3, LAT = 1, PHONE = false, SHORTL = false, FIT = {n: 0, U0: 1, padT: 80, padB: 10}, FOV_O = 50, F_o = 500, D_o = 600, K_o = 1;
 var SIZES = [7, 10, 10, 6, 3], LAYER_U = [-1, -.55, -.1, .35, .8], MASCOT_U = 1.25, LAYER_R = [.72, .95, .95, .72, .42], LAYER_PH = [.3, .9, .2, .7, .1];
 var LAYER_NAMES = ["input", "hidden", "hidden", "hidden", "output"];
 var MP = [MASCOT_U * E, 0, 0], CENTER = [(LAYER_U[0] + MASCOT_U) / 2 * E, 0, 0], MCELL = 5;
@@ -768,12 +831,21 @@ function resize(){
      The layers set the long axis; the network is then widened (LAT) so it also fills the short axis,
      edge to edge on tall phones, instead of sitting as a small cluster in the middle. */
   var hud = document.querySelector(".hudTop"), padT = (hud ? hud.offsetHeight : 70) + 28;
-  var padB = portrait ? clamp(H * .32, 190, 330) : clamp(H * .2, 150, 220), availH = Math.max(160, H - padT - padB);
+  var dock = document.querySelector(".dock"), dockH = dock ? dock.offsetHeight + 12 : 0;
+  var padB = Math.max(portrait ? clamp(H * .32, 150, 330) : clamp(H * .2, 150, 220), Math.min(dockH, H * .5));
+  /* phones in portrait: the network fills the whole screen behind the panels. The mascot sits at the top just under the
+     status bar, the inputs at the bottom edge near the answer box; the panels overlay the scene instead of reserving bands. */
+  PHONE = portrait && W <= 760;
+  SHORTL = !portrait && H <= 560;   /* phones in landscape: same overlay idea, the network runs under the panels */
+  if(PHONE){ padT = (hud ? hud.offsetHeight : 70) - 2; padB = H * .01; }
+  else if(SHORTL){ padT = (hud ? hud.offsetHeight : 70) + 4; padB = H * .03; }
+  var availH = Math.max(160, H - padT - padB);
   var longD = portrait ? availH : W, shortD = portrait ? W : availH;
-  var D1 = F_o * 395 / (longD / 2 * .86);
-  LAT = clamp((shortD / 2 * .8) * D1 / F_o / 170, 1, 2.2);
+  var D1 = F_o * 395 / (longD / 2 * (PHONE ? .97 : .86));
+  LAT = clamp((shortD / 2 * (PHONE ? .94 : .8)) * D1 / F_o / 170, 1, 2.6);
   D_o = LAT > 1 ? D1 : Math.max(D1, F_o * 170 / (shortD / 2 * .7));
   neurons.forEach(function(n){ if(n.b){ n.p[1] = n.b[1] * LAT; n.p[2] = n.b[2] * LAT; } });
+  FIT.U0 = U; FIT.padT = padT; FIT.padB = padB; FIT.n = PHONE ? 4 : 0;
   /* a widened network gets bolder lines, nodes and glow in proportion */
   U *= 1 + .35 * (LAT - 1);
   OV_OY = padT + availH / 2;
@@ -810,7 +882,7 @@ function tc(p, o){
 }
 var TMP = {cx: 0, cy: 0, cz: 0, sx: 0, sy: 0}, TMP2 = {cx: 0, cy: 0, cz: 0, sx: 0, sy: 0};
 function overviewPose(){
-  var up0 = portrait ? [-1, 0, 0] : [0, 1, 0];
+  var up0 = portrait ? (PHONE ? [1, 0, 0] : [-1, 0, 0]) : [0, 1, 0];   /* phones: mascot at the top, inputs at the bottom */
   var f = rotAround([0, 0, -1], up0, yaw);
   var r = vnorm(vcross(f, up0));
   f = rotAround(f, r, pitch);
@@ -1086,13 +1158,13 @@ function drawEdges(){
       if(fg > .01){
         k = kAt(z); al = (.02 + .5 * e.w) * rv * fg; lw = clamp((.7 + 2.6 * e.w) * U * k, .5, 8);
         bAdd(e.rgb || "157,230,255", al, lw, SEG[0], SEG[1], SEG[2], SEG[3]);
-        if(e.flash > 0) bAdd("255,255,255", .9 * e.flash * fg, clamp((1.2 + 3 * e.flash) * U * k, .5, 12), SEG[0], SEG[1], SEG[2], SEG[3]);
+        if(e.flash > 0) bAdd(e.rgb || e.cur || "157,230,255", .5 * e.flash * fg, clamp((1 + 2 * e.flash) * U * k, .5, 9), SEG[0], SEG[1], SEG[2], SEG[3]);
       }
     }
     if(e.p > 0 && e.bright > 0 && segP(e.a, e.b, e.rev ? 1 - e.p : 0, e.rev ? 1 : e.p)){
       z = SEG[4]; fg = fogAt(z) * clamp((z - NEAR) / 30);
       if(fg > .01){
-        k = kAt(z); lw = clamp((1.6 + 2.6 * e.curW) * U * k, 1, 12); var rb = .86 + .03 * world.v; /* v7 brightness, a touch more in later world stages */
+        k = kAt(z); lw = clamp((1.5 + 1.8 * e.curW) * U * k, 1, 10); var rb = (.86 + .03 * world.v) * (.92 - .32 * e.curW); /* wide, heavy routes overlap a lot: lower alpha keeps the colour */ /* v7 brightness, a touch more in later world stages */
         if(e.curFail){ failSegs.push(SEG[0], SEG[1], SEG[2], SEG[3], .95 * e.bright * fg, lw); }
         else {
           bAdd(e.cur, .08 * rb * e.bright * fg, Math.min(30, lw * 2.6), SEG[0], SEG[1], SEG[2], SEG[3]);
@@ -1278,7 +1350,12 @@ function settle(m, amp, freq, damp){ return m < 0 ? 0 : amp * Math.exp(-damp * m
 var blinkAt = 2400, blinkDouble = false;
 function mascotAnim(){
   var t = clock, mood = avatar.mood, ox = 0, oy = 0, rot = 0, sx = 1, sy = 1, k = (t - avatar.popT) / 1000;
-  if(mood !== avatar.lastMood){ avatar.lastMood = mood; avatar.moodT = t; }
+  /* voice: a boing when it hops, and a short mood sound whenever the mood starts or changes */
+  if(avatar.popT !== avatar.lastPop){ var seenPop = avatar.lastPop !== undefined; avatar.lastPop = avatar.popT; if(seenPop && t - avatar.popT < 250){ mascotVoice("boing"); avatar.boingAt = t; } }
+  if(mood !== avatar.lastMood){
+    var firstMood = avatar.lastMood === undefined; avatar.lastMood = mood; avatar.moodT = t;
+    if(!firstMood && VOICED[mood]) mascotVoice(mood, t - (avatar.boingAt || -1e9) < 80 ? {delay: .3, paired: true} : null);
+  }
   var m = (t - (avatar.moodT || 0)) / 1000;
   /* arrival: anticipation squash, hop with stretch, then a landing squash that overshoots and settles */
   if(k >= 0 && k < 1.2){
@@ -1378,6 +1455,7 @@ function draw(){
     ctx.setLineDash([]);
   }
   for(i = 0; i < edgeHeads.length; i += 5) sprite(GLOW[edgeHeads[i]], edgeHeads[i + 1], edgeHeads[i + 2], edgeHeads[i + 3], .9 * edgeHeads[i + 4]);
+  drawTrace();
   ctx.globalAlpha = 1;
   if(fly.on && fly.route && S.blend > .02 && !warpOn) drawTube();
   drawNeuronGlows();
@@ -1413,7 +1491,7 @@ function draw(){
     }
   }
   /* layer labels, overview only */
-  var la = 1 - S.blend * 2.5;
+  var la = (PHONE || SHORTL) ? 0 : 1 - S.blend * 2.5;   /* no layer labels on phones: the network runs edge to edge */
   if(la > 0){
     ctx.fillStyle = "rgba(157,184,166,.35)"; ctx.font = "10px ui-monospace,Menlo,monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     LAYER_NAMES.forEach(function(nm, L){
@@ -1444,7 +1522,7 @@ function drawPost(warp){
 /* ---------- frame loop ---------- */
 var lastT = 0, ema = 16, slowFrames = 0, tagMode = "off", tagNode = null, fpsFrames = 0, fpsT0 = 0, fpsNow = 0, pauseTarget = null;
 var css = {vig: -1, lb: -1, bg: ""}, HP = [0, 0, 0];
-function setPhase(p){ S.phase = p; S.phaseT = clock; $("hero").classList.toggle("immersive", p === "tunnel" || p === "fly" || p === "arrive" || p === "glitch"); $("hero").classList.toggle("typing", p === "prompt"); }
+function setPhase(p){ S.phase = p; S.phaseT = clock; $("hero").classList.toggle("immersive", p === "tunnel" || p === "fly" || p === "arrive" || p === "glitch"); $("hero").classList.toggle("typing", p === "prompt"); $("hero").classList.toggle("carding", p === "card"); }
 function phaseProg(){
   if(S.phase === "fly") return clamp((fly.s - fly.sStart) / Math.max(1e-6, fly.sEnd - fly.sStart));
   if(S.phase === "dive") return S.blend;
@@ -1472,7 +1550,7 @@ function frame(now){
   if(!lowFx && ema > 34){ if(++slowFrames > 120){ lowFx = true; $("lowFx").checked = true; resize(); } } else if(ema <= 34){ slowFrames = 0; }
   var dt = frozen ? 0 : rdt; clock += dt;
   if(!dragging){ dragYaw *= Math.pow(.992, dt / 16); dragPitch *= Math.pow(.992, dt / 16); }
-  yaw = dragYaw + (reduceMotion ? 0 : .3 * Math.sin(clock / 3500));
+  yaw = dragYaw + (reduceMotion ? 0 : (portrait ? .16 : .3) * Math.sin(clock / 3500));
   pitch = dragPitch + (reduceMotion ? 0 : .1 * Math.sin(clock / 5200));
   if(dt > 0){
     tweens = tweens.filter(function(tw){
@@ -1499,6 +1577,8 @@ function frame(now){
     while(fly.passed < R.nodeD.length && R.nodeD[fly.passed] <= passS){ onPass(fly.passed); fly.passed++; }
   }
   updateStreaks();
+  /* thinking: soft rhythmic bloops while the route is laid, stopping when the tunnel phase ends */
+  if(avatar.mood === "think" && S.phase === "tunnel" && clock - VOICE.bloopT > 420 && performance.now() - VOICE.last > 400){ VOICE.bloopT = clock; mascotVoice("think"); }
   wparts.forEach(function(q){ var k = dt / 16; q.p[0] += q.v[0] * k; q.p[1] += q.v[1] * k; q.p[2] += q.v[2] * k; var dr = Math.pow(.965, k); q.v[0] *= dr; q.v[1] *= dr; q.v[2] *= dr; q.life -= dt * q.decay; });
   wparts = wparts.filter(function(q){ return q.life > 0; });
   sparts.forEach(function(q){ var k = dt / 16; q.x += q.vx * k; q.y += q.vy * k; q.vx *= Math.pow(1.015, k); q.vy *= Math.pow(1.015, k); q.life -= dt / 900; });
@@ -1527,6 +1607,7 @@ function frame(now){
   if(vg !== css.vig){ css.vig = vg; $("vig").style.opacity = vg; }
   var bgT = "translate3d(" + Math.round(-camYawA * 30) + "px," + Math.round(camPitA * 30) + "px,0) scale(" + (1.12 + .12 * S.blend).toFixed(2) + ")";
   if(bgT !== css.bg){ css.bg = bgT; bgc.style.transform = bgT; }
+  if(FIT.n > 0 && S.blend < .001 && !dragging) selfFit();
   placeTag();
   if(Math.abs(S.loss - lossPrev) > .0005){ lossDir = S.loss < lossPrev ? -1 : 1; lossChangeT = clock; lossPrev = S.loss; }
   var lv = $("lossV"); lv.textContent = S.loss.toFixed(2);
@@ -1535,6 +1616,21 @@ function frame(now){
     frozen = true; var res = pauseTarget.res; pauseTarget = null; res(dbgState());
   }
   requestAnimationFrame(frame);
+}
+/* phones: measure the drawn overview and refit so the network fills the screen edge to edge (a few frames after a resize) */
+function selfFit(){
+  var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+  neurons.forEach(function(n){ if(n.cz > NEAR){ minX = Math.min(minX, n.sx); maxX = Math.max(maxX, n.sx); minY = Math.min(minY, n.sy); maxY = Math.max(maxY, n.sy); } });
+  if(avatar.sx){ minY = Math.min(minY, avatar.sy - 16); maxY = Math.max(maxY, avatar.sy); }
+  if(!(maxY > minY) || !(maxX > minX)) return;
+  var top = FIT.padT, bot = H - FIT.padB, sv = (bot - top) / (maxY - minY);
+  D_o /= sv; K_o = F_o / D_o;
+  OV_OY += ((top + bot) / 2 - (minY + maxY) / 2);
+  var sw = (W * .97) / ((maxX - minX) * sv);
+  LAT = clamp(LAT * sw, 1, 3.5);
+  neurons.forEach(function(n){ if(n.b){ n.p[1] = n.b[1] * LAT; n.p[2] = n.b[2] * LAT; } });
+  U = FIT.U0 * (1 + .35 * (LAT - 1));
+  FIT.n--;
 }
 function placeTag(){
   if(tagMode === "off") return;
@@ -1689,7 +1785,7 @@ function resolveBatch(r){
   var sel = $("tierSel").value, dead = $("deadEnd").checked;
   var o = {p: r.p, a: r.a, t: r.t, pct: r.pct, top: r.top, retry: r.retry, ovr: false};
   if(dead){ if(r.t !== "hall"){ o.t = "hall"; o.ovr = true; o.retry = null; } }
-  else if(sel !== "script" && sel !== r.t){ o.t = sel; o.ovr = true; o.retry = null; o.pct = OVR_PCT[sel]; }
+  else if(sel !== "script" && sel !== "lost" && sel !== r.t){ o.t = sel; o.ovr = true; o.retry = null; o.pct = OVR_PCT[sel]; }
   if(o.ovr) o.top = "n/a, demo override";
   return o;
 }
@@ -1703,27 +1799,309 @@ async function waitContinue(tok){
     if(!stepMode && elapsed >= 2800) break;
   }
 }
-/* pull-out: the connection is revealed only now, drawing itself in from the mascot back to the input */
+/* ---------- sound: synthesized with Web Audio, no files. Starts only after a user gesture ---------- */
+var AU = {ctx: null, master: null, on: store("hebbel.v8.sound") !== "0", log: []};
+function fxLog(kind, name, extra){
+  var e = {t: Math.round(clock), kind: kind, name: name};
+  if(extra) Object.keys(extra).forEach(function(k){ e[k] = extra[k]; });
+  AU.log.push(e); if(AU.log.length > 300) AU.log.shift();
+  return e;
+}
+function audioUnlock(){
+  if(!AU.on) return;
+  try{
+    if(!AU.ctx){
+      var AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+      AU.ctx = new AC(); AU.t0 = AU.ctx.currentTime; AU.eng = makeEngine(AU.ctx, AU.pal);
+      /* silent one-sample buffer: unlocks audio on iOS Safari inside the gesture */
+      var b = AU.ctx.createBuffer(1, 1, 22050), s = AU.ctx.createBufferSource(); s.buffer = b; s.connect(AU.ctx.destination); s.start(0);
+    }
+    if(AU.ctx.state === "suspended" && AU.ctx.resume) AU.ctx.resume().catch(function(){});
+  }catch(e){ AU.ctx = null; }
+}
+function audioReady(){ return AU.on && AU.ctx && AU.ctx.state === "running"; }
+/* ---------- sound engine ----------
+   One engine per audio context, live or offline (so levels can be measured without listening).
+   Chain: voice -> stereo pan -> bus -> high-pass 280 Hz -> low-pass (per palette) -> compressor as limiter -> out
+                                   bus -> reverb send -> convolver (impulse generated in code) -> high-pass
+   Phone speakers have almost no bass, so every cue lives between about 400 Hz and 4 kHz. */
+var PALETTES = {
+  glass:   {label: "Glass",   voice: "bell",  lp: 7000, verb: 1.5, verbDecay: 3,   wet: .2,  note: .25, decay: .30},
+  kalimba: {label: "Kalimba", voice: "pluck", lp: 4800, verb: 1.1, verbDecay: 3.2, wet: .15, note: .26, decay: .26},
+  retro:   {label: "Retro",   voice: "chip",  lp: 5600, verb: .5,  verbDecay: 4.5, wet: .07, note: .22, decay: .16}
+};
+var C5 = 523.25, LADDER = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];      /* major pentatonic from C5, climbing along the path */
+var HALL_LADDER = [7, 4, 2, 0, -3, -5];                                  /* a dead end steps down instead */
+var CHORD = {slop: [7], baseline: [0, 7], fine: [0, 4, 7], emergent: [0, 4, 7, 12], frontier: [0, 7, 12, 16, 19]};
+/* mascot voice: [f0, f1, duration s, level, delay s, vibrato Hz, vibrato depth Hz], kept 390 Hz to 1.8 kHz */
+var VOICES = {
+  listen: [[600, 900, .12, .5, 0]], think: [[523, 587, .1, .32, 0]],
+  joy: [[784, 880, .08, .5, 0, 16, 10], [988, 1109, .11, .5, .09, 16, 12]],
+  excited: [[880, 920, .07, .45, 0], [1109, 1150, .07, .45, .065], [1319, 1370, .08, .45, .13], [1760, 1740, .12, .2, .2]],
+  smug: [[494, 466, .13, .5, 0], [392, 415, .2, .5, .15]], meh: [[392, 384, .17, .45, 0]],
+  dizzy: [[880, 440, 1.0, .42, 0, 8, 30]], sad: [[660, 440, .45, .42, 0, 6, 8]], dim: [[523, 330, .5, .32, 0, 5, 6]], boing: "boing"
+};
+function seededNoise(c, secs, seed){ var n = Math.max(1, Math.floor(c.sampleRate * secs)), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0), r = seeded(seed); for(var i = 0; i < n; i++) d[i] = r() * 2 - 1; return b; }
+function makeImpulse(c, secs, decay){ var n = Math.floor(c.sampleRate * secs), b = c.createBuffer(2, n, c.sampleRate), r = seeded(777); for(var ch = 0; ch < 2; ch++){ var d = b.getChannelData(ch); for(var i = 0; i < n; i++) d[i] = (r() * 2 - 1) * Math.pow(1 - i / n, decay); } return b; }
+function makeEngine(c, palName){
+  var P = PALETTES[palName] || PALETTES.kalimba, E = {ctx: c, pal: P, palName: palName, nextAt: 0, sched: []};
+  E.bus = c.createGain();
+  var hp = c.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 280; hp.Q.value = .7;
+  var lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = P.lp; lp.Q.value = .5;
+  var comp = c.createDynamicsCompressor(); comp.threshold.value = -12; comp.knee.value = 4; comp.ratio.value = 12; comp.attack.value = .002; comp.release.value = .12;
+  var out = c.createGain(); out.gain.value = .85;
+  E.bus.connect(hp); hp.connect(lp); lp.connect(comp); comp.connect(out); out.connect(c.destination);
+  var send = c.createGain(); send.gain.value = P.wet; var conv = c.createConvolver(); conv.buffer = makeImpulse(c, P.verb, P.verbDecay);
+  E.bus.connect(send); send.connect(conv); conv.connect(hp);
+  E.noise = seededNoise(c, .03, 4242); E.out = out;
+  function voiceOut(pan){ var g = c.createGain(); if(c.createStereoPanner){ var p = c.createStereoPanner(); p.pan.value = clamp(pan || 0, -.85, .85); g.connect(p); p.connect(E.bus); } else g.connect(E.bus); return g; }
+  function osc(dest, type, f0, f1, t, dur, gain, attack, vibHz, vibDepth){
+    var o = c.createOscillator(), a = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t);
+    if(f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    if(vibHz){ var l = c.createOscillator(), lg = c.createGain(); l.frequency.value = vibHz; lg.gain.value = vibDepth; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + dur + .05); }
+    a.gain.setValueAtTime(.0001, t); a.gain.exponentialRampToValueAtTime(Math.max(.0002, gain), t + (attack || .004)); a.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(a); a.connect(dest); o.start(t); o.stop(t + dur + .05);
+  }
+  function click(dest, t, gain, freq){
+    var s = c.createBufferSource(), bp = c.createBiquadFilter(), a = c.createGain(); s.buffer = E.noise; bp.type = "bandpass"; bp.frequency.value = freq; bp.Q.value = .9;
+    a.gain.setValueAtTime(gain, t); a.gain.exponentialRampToValueAtTime(.0001, t + .006); s.connect(bp); bp.connect(a); a.connect(dest); s.start(t); s.stop(t + .02);
+  }
+  /* one plucked note in the palette's voice: about 5 ms noise click, a body with exponential decay, a short bright partial */
+  function pluck(t, f, g, pan, decay, muffled){
+    var dest = voiceOut(pan);
+    if(muffled){ var m = c.createBiquadFilter(); m.type = "lowpass"; m.frequency.value = 1100; m.connect(dest); dest = m; }
+    if(P.voice === "bell"){ osc(dest, "sine", f, f, t, decay, g); osc(dest, "sine", f * 2.76, f * 2.76, t, decay * .35, g * .25, .003); click(dest, t, g * .3, 3200); }
+    else if(P.voice === "pluck"){
+      /* kalimba tine: warm sine body with a quick 1.2% pitch settle, a short octave partial for the bright attack, a wooden knock */
+      var bo = c.createOscillator(), ba = c.createGain(); bo.type = "sine"; bo.frequency.setValueAtTime(f * 1.012, t); bo.frequency.exponentialRampToValueAtTime(f, t + .025);
+      ba.gain.setValueAtTime(.0001, t); ba.gain.exponentialRampToValueAtTime(g, t + .004); ba.gain.exponentialRampToValueAtTime(.0001, t + decay); bo.connect(ba); ba.connect(dest); bo.start(t); bo.stop(t + decay + .05);
+      osc(dest, "sine", f * 2, f * 2, t, .08, g * .18, .002);
+      osc(dest, "sine", f * 3, f * 3, t, .035, g * .07, .002);
+      click(dest, t, g * .35, 1200);
+    }
+    else { var lp2 = c.createBiquadFilter(); lp2.type = "lowpass"; lp2.frequency.value = 3000; lp2.connect(dest); osc(lp2, "square", f, f, t, decay, g * .78, .002); osc(lp2, "square", f * 2, f * 2, t, .03, g * .28, .001); }
+  }
+  E.play = function(name, o, t){
+    o = o || {};
+    if(name === "neuron"){
+      /* the queue keeps at least 70 ms between connection notes so a fast run stays a run of distinct notes */
+      t = Math.max(t, E.nextAt); E.nextAt = t + .07; E.sched.push(t);
+      var hall = o.tier === "hall", st = hall ? HALL_LADDER[Math.min(o.i, HALL_LADDER.length - 1)] : LADDER[Math.min(o.i, LADDER.length - 1)];
+      pluck(t, C5 * Math.pow(2, st / 12), P.note * (hall ? .85 : 1), o.pan || 0, hall ? P.decay * .7 : P.decay, hall);
+      return t;
+    }
+    if(name === "chord"){
+      var ch = CHORD[o.tier] || CHORD.fine, gch = P.note * .95 / Math.sqrt(ch.length), stag = P.voice === "pluck" ? (o.tier === "frontier" ? .07 : .06) : (o.tier === "frontier" ? .045 : .035);
+      var dec = P.decay * ({slop: 1.5, baseline: 2.5, fine: 3, emergent: 3.2, frontier: 4}[o.tier] || 3);
+      ch.forEach(function(s, k){ pluck(t + k * stag, C5 * Math.pow(2, s / 12), gch, (k - (ch.length - 1) / 2) * .25, dec, false); });
+    } else if(name === "deadend"){
+      pluck(t, 392, P.note * .9, 0, .2, true); pluck(t + .12, 311, P.note * .8, 0, .26, true);
+    } else if(name === "lost"){
+      [659, 523, 440].forEach(function(f, k){ pluck(t + k * .15, f, P.note * .6, 0, P.decay * 1.4, true); });
+    } else if(name === "whoosh"){
+      var dur = Math.max(.6, (o.dur || 2000) / 1000), src = c.createBufferSource(), bp = c.createBiquadFilter(), a = c.createGain();
+      src.buffer = seededNoise(c, dur, 99); bp.type = "bandpass"; bp.Q.value = 1.2; bp.frequency.setValueAtTime(600, t); bp.frequency.exponentialRampToValueAtTime(2400, t + dur * .85);
+      a.gain.setValueAtTime(.0001, t); a.gain.exponentialRampToValueAtTime(.03, t + dur * .35); a.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      src.connect(bp); bp.connect(a); a.connect(E.bus); src.start(t); src.stop(t + dur + .05);
+    } else if(name === "voice"){
+      var spec = VOICES[o.mood], gm = o.gain || 1, vo = voiceOut(0), vlp = c.createBiquadFilter(); vlp.type = "lowpass"; vlp.frequency.value = 2600; vlp.connect(vo);
+      if(spec === "boing"){
+        var bo = c.createOscillator(), ba = c.createGain(); bo.type = "sine";
+        bo.frequency.setValueAtTime(300, t); bo.frequency.exponentialRampToValueAtTime(700, t + .06); bo.frequency.exponentialRampToValueAtTime(400, t + .26);
+        ba.gain.setValueAtTime(.0001, t); ba.gain.exponentialRampToValueAtTime(.5 * P.note * gm * 1.05, t + .015); ba.gain.exponentialRampToValueAtTime(.0001, t + .28);
+        bo.connect(ba); ba.connect(vlp); bo.start(t); bo.stop(t + .32);
+      } else if(spec && P.voice === "pluck"){
+        /* kalimba family: each voice tone is a plucked tine that glides, with the same knock and octave partial */
+        spec.forEach(function(s){
+          var lv = s[3] * P.note * gm * 1.15, ts = t + s[4], dur = Math.max(.12, s[2] * 1.4);
+          osc(vlp, "sine", s[0] * 1.01, s[1], ts, dur, lv, .004, s[5], s[6]);
+          osc(vlp, "sine", s[0] * 2, s[1] * 2, ts, .07, lv * .2, .002);
+          click(vlp, ts, lv * .3, 1200);
+        });
+      } else if(spec){
+        spec.forEach(function(s){
+          var lv = s[3] * P.note * gm * 1.05;
+          osc(vlp, "sine", s[0], s[1], t + s[4], s[2], lv, .01, s[5], s[6]);
+          osc(vlp, "sine", s[0] * 2, s[1] * 2, t + s[4], s[2] * .6, lv * .25, .01);
+        });
+      }
+    }
+  };
+  return E;
+}
+/* live wrappers: every event is logged (with whether it actually played) so the order can be checked without hearing */
+/* Kalimba is the default; the choice is stored under a new key so everyone starts on Kalimba */
+AU.pal = PALETTES[store("hebbel.v8.soundstyle")] ? store("hebbel.v8.soundstyle") : "kalimba";
+function setPalette(p){
+  AU.pal = PALETTES[p] ? p : "kalimba"; store("hebbel.v8.soundstyle", AU.pal);
+  if(AU.ctx){ try{ AU.eng.out.disconnect(); }catch(e){} AU.eng = makeEngine(AU.ctx, AU.pal); }
+}
+function sfx(name, o){
+  o = o || {};
+  if(name === "chord") VOICE.lastChime = performance.now();
+  var e = fxLog("sfx", name, o); e.palette = AU.pal; e.played = !!audioReady();
+  if(!e.played) return e;
+  try{
+    var at = AU.eng.play(name, o, AU.ctx.currentTime + .01 + (o.delay || 0));
+    if(name === "neuron") e.at = Math.round((at - AU.t0) * 1000);
+  }catch(err){ e.error = String(err); }
+  return e;
+}
+/* ---------- mascot voice: a short sound per mood, in sync with the expression ----------
+   Rate-limited (one per 400 ms), silent at the tunnel whoosh peak, ducked under the connection chord. */
+var VOICE = {last: -1e9, lastChime: -1e9, bloopT: -1e9, bloopN: 0};
+var VOICED = {listen: 1, think: 1, joy: 1, excited: 1, smug: 1, meh: 1, dizzy: 1, sad: 1, dim: 1};
+function mascotVoice(mood, o){
+  o = o || {};
+  var now = performance.now(), e = fxLog("voice", mood, {});
+  if(!o.force){
+    if(now - VOICE.last < 400 && !o.paired){ e.played = false; e.skipped = "rate"; return; }
+    if(S.phase === "fly" && fly.vS > .5){ e.played = false; e.skipped = "whoosh"; return; }
+  }
+  VOICE.last = now;
+  e.played = !!audioReady(); if(!e.played) return;
+  try{ AU.eng.play("voice", {mood: mood, gain: now - VOICE.lastChime < 1500 ? .35 : 1}, AU.ctx.currentTime + .01 + (o.delay || 0)); }catch(err){ e.error = String(err); }
+}
+/* offline render of every event in a palette, for peak and RMS levels and the spacing of a 10-neuron burst */
+function renderAudio(pal){
+  var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if(!OAC) return Promise.resolve({error: "no OfflineAudioContext"});
+  var ev = [], t = .1, i;
+  for(i = 0; i < 8; i++){ ev.push({name: "neuron", o: {i: i, tier: "fine"}, t: t, label: "neuron" + i}); t += .45; }
+  ["slop", "baseline", "fine", "emergent", "frontier"].forEach(function(tk){ ev.push({name: "chord", o: {tier: tk}, t: t, label: "chord-" + tk}); t += 2.2; });
+  for(i = 0; i < 4; i++){ ev.push({name: "neuron", o: {i: i, tier: "hall"}, t: t, label: "hall" + i}); t += .45; }
+  ev.push({name: "deadend", t: t, label: "deadend"}); t += .8;
+  ev.push({name: "lost", t: t, label: "lost"}); t += 1.4;
+  Object.keys(VOICES).forEach(function(m){ ev.push({name: "voice", o: {mood: m}, t: t, label: "voice-" + m}); t += m === "dizzy" ? 1.4 : .8; });
+  var burstT = t;
+  for(i = 0; i < 10; i++) ev.push({name: "neuron", o: {i: i, tier: "frontier"}, t: burstT, label: "burst" + i, burst: true});
+  t += 2;
+  var sr = 44100, oc = new OAC(2, Math.ceil(sr * (t + .5)), sr), E = makeEngine(oc, pal);
+  ev.forEach(function(e){ e.at = E.play(e.name, e.o, e.t) || e.t; });
+  return oc.startRendering().then(function(buf){
+    var L = buf.getChannelData(0), R = buf.getChannelData(1);
+    function st(a, b, rmsLen){
+      var s0 = Math.floor(a * sr), s1 = Math.min(L.length, Math.floor(b * sr)), r1 = Math.min(s1, s0 + Math.floor(rmsLen * sr)), pk = 0, sum = 0, k;
+      for(k = s0; k < s1; k++){ var v = Math.max(Math.abs(L[k]), Math.abs(R[k])); if(v > pk) pk = v; }
+      for(k = s0; k < r1; k++) sum += (L[k] * L[k] + R[k] * R[k]) / 2;
+      function db(x){ return +(20 * Math.log10(x || 1e-9)).toFixed(1); }
+      return {peakDb: db(pk), rmsDb: db(Math.sqrt(sum / Math.max(1, r1 - s0)))};
+    }
+    var singles = ev.filter(function(e){ return !e.burst; }), rows = {};
+    singles.forEach(function(e, k){ rows[e.label] = st(e.t, k + 1 < singles.length ? singles[k + 1].t : burstT, .25); });
+    var on = ev.filter(function(e){ return e.burst; }).map(function(e){ return Math.round((e.at - burstT) * 1000); });
+    var gaps = on.slice(1).map(function(x, k){ return x - on[k]; });
+    var overall = st(0, buf.duration, buf.duration);
+    return {palette: pal, overallPeakDb: overall.peakDb, events: rows, burstOnsetsMs: on, burstGapsMs: gaps, burstLevel: st(burstT, burstT + 1.5, .8)};
+  });
+}
+document.addEventListener("pointerdown", audioUnlock, {passive: true});
+document.addEventListener("keydown", audioUnlock);
+
+/* ---------- the trace-back: a bright pulse runs from the mascot back to the input, neuron by neuron ---------- */
+var TRACE_FX = {slop: {size: .3, seg: 280, sparks: 3, ring: 16}, baseline: {size: .5, seg: 250, sparks: 5, ring: 22}, fine: {size: .7, seg: 230, sparks: 7, ring: 28},
+                emergent: {size: .9, seg: 210, sparks: 10, ring: 34}, frontier: {size: 1.1, seg: 200, sparks: 14, ring: 42}, hall: {size: .6, seg: 320, sparks: 6, ring: 20}};
+var TB = {on: false, pts: null, t: 0, tier: "fine", fail: false, alpha: 1}, TPa = [0, 0, 0];
+function tracePos(t, out){
+  var n = TB.pts.length, i = Math.max(0, Math.min(n - 2, Math.floor(t))), f = clamp(t - i), a = TB.pts[i], b = TB.pts[i + 1];
+  out[0] = a[0] + (b[0] - a[0]) * f; out[1] = a[1] + (b[1] - a[1]) * f; out[2] = a[2] + (b[2] - a[2]) * f;
+  return out;
+}
+function drawTrace(){
+  if(!TB.on || !TB.pts || TB.alpha <= .01) return;
+  var fx = TRACE_FX[TB.tier] || TRACE_FX.fine, a = TB.alpha * (TB.fail ? flickAt(.8, 3) : 1), tail = (lowFx || reduceMotion) ? 0 : 6, k;
+  for(k = tail; k >= 1; k--){
+    var tt = TB.t - k * .07; if(tt < 0) continue;
+    tracePos(tt, TPa); tc(TPa, TMP); if(TMP.cz <= NEAR) continue;
+    sprite(GLOW[TB.tier], TMP.sx, TMP.sy, Math.min(60, (8 + 9 * fx.size) * U * kAt(TMP.cz) * (1 - k / (tail + 2))), a * .7 * (1 - k / (tail + 1)));
+  }
+  tracePos(TB.t, TPa); tc(TPa, TMP);
+  if(TMP.cz > NEAR){
+    var s = U * kAt(TMP.cz);
+    sprite(GLOW_SOFT[TB.tier], TMP.sx, TMP.sy, Math.min(140, (20 + 24 * fx.size) * s), a * .5);
+    sprite(GLOW_W, TMP.sx, TMP.sy, Math.min(30, (4 + 4 * fx.size) * s), a * .85);
+  }
+  ctx.globalAlpha = 1;
+}
+function traceNode(n, p, i, count, tkey, calm){
+  var fx = TRACE_FX[tkey], rgb = TIERS[tkey].rgb;
+  if(n) n.act = 1;
+  fxLog("fx", "node", {i: i, of: count});
+  if(!calm){ ringAt(p, rgb, fx.ring * U); wburst(p, rgb, fx.sparks, 1 + fx.size, 1.2, 600, null); }
+  tc(p, TMP2); sfx("neuron", {i: i, tier: tkey, phase: "trace", pan: TMP2.cz > NEAR ? clamp(TMP2.sx / W * 2 - 1, -1, 1) : 0});
+}
+/* pull-out: the connection is revealed only now. The pulse traces it from the mascot back to the input; each neuron flares,
+   rings and plays a rising blip; the finished path glows, then settles to its learned weight. A dead end fizzles and fades. */
 async function revealConnection(plan, T, tkey, fail, pullMs, tok){
   setPhase("pull");
   if(S.warp > 0) tween(S, "warp", 0, 650, easeIO);
   var pull = tween(S, "blend", 0, pullMs, easeIO);
-  await twAll(plan.active, "bright", 0, Math.round(pullMs * .3), tok);
+  if(S.blend > .01) await twAll(plan.active, "bright", 0, Math.round(pullMs * .3), tok);
   plan.active.forEach(function(e){ e.p = 0; e.rev = true; e.bright = 1; });
   while(S.blend > .45){ await sleep(30, tok); }
-  for(var L = plan.last; L >= 1; L--){
-    var segE = plan.bySeg[L]; if(!segE.length) continue;
-    segE.forEach(function(e){ e.flash = 1; if(!fail) e.rgb = T.rgb; });
+  var fx = TRACE_FX[tkey], calm = reduceMotion || lowFx, segMs = calm ? 220 : fx.seg;
+  var seq = (fail ? [] : [null]).concat(plan.path.slice().reverse()), pts = seq.map(function(n){ return n ? n.p : MP; });
+  var segs = pts.length - 1, layerDone = [], next = 0, done = false, fizzled = false;
+  function startLayer(i){
+    var L = plan.last - i, segE = plan.bySeg[L] || [];
+    segE.forEach(function(e){ e.flash = fail ? .5 : 1; if(!fail) e.rgb = T.rgb; });
     if(!fail){
       var nodesL = {}; segE.forEach(function(e){ nodesL[e.a.L + ":" + e.a.k] = e.a; nodesL[e.b.L + ":" + e.b.k] = e.b; });
-      Object.keys(nodesL).forEach(function(key){ var n = nodesL[key]; n.act = 1; n.rgb = T.rgb; n.glowKey = tkey; n.w = Math.min(1, (n.w || 0) + T.w * .4); });
+      Object.keys(nodesL).forEach(function(key){ var n = nodesL[key]; n.rgb = T.rgb; n.glowKey = tkey; n.w = Math.min(1, (n.w || 0) + T.w * .4); });
     }
-    await Promise.all(segE.map(function(e){
-      return Promise.all([tween(e, "p", 1, 300, ease), tween(e, "w", fail ? e.w * .4 : Math.min(1, e.w + T.w * .55 + .05), 340, ease), tween(e, "flash", 0, 460, ease)]);
-    }));
-    if(tok !== runTok) throw new Abort();
+    segE.forEach(function(e){
+      layerDone.push(tween(e, "p", 1, segMs * 1.1, ease), tween(e, "w", fail ? e.w * .4 : Math.min(1, e.w + T.w * .55 + .05), segMs * 1.3, ease), tween(e, "flash", 0, segMs * 1.8, easeIO));
+    });
   }
+  TB.pts = pts; TB.t = 0; TB.tier = tkey; TB.fail = fail; TB.alpha = 1; TB.on = true;
+  fxLog("fx", "trace-start", {tier: tkey, segs: segs});
+  traceNode(seq[0], pts[0], 0, segs + 1, tkey, calm);
+  startLayer(0);
+  /* one continuous, eased run over the whole path, so the pulse never stops and starts at each neuron */
+  tween(TB, "t", segs, segMs * segs, easeSine).then(function(){ done = true; });
+  while(true){
+    await sleep(16, tok);
+    while(next < segs && TB.t >= next + 1 - 1e-3){
+      next++;
+      if(!fizzled) traceNode(seq[next], pts[next], next, segs + 1, tkey, calm);
+      if(next < segs) startLayer(next);
+    }
+    if(fail && !fizzled && TB.t > segs * .55){ fizzled = true; fxLog("fx", "fizzle"); tween(TB, "alpha", 0, 520, easeIO); sfx("deadend"); }
+    if(done && next >= segs) break;
+  }
+  if(!fail){
+    fxLog("fx", "complete"); sfx("chord", {tier: tkey});
+    plan.active.forEach(function(e){ e.flash = Math.max(e.flash, .45); tween(e, "flash", 0, 900, easeIO); });
+    await tw(TB, "alpha", 0, 420, tok, easeIO);
+  }
+  TB.on = false;
+  await Promise.all(layerDone); if(tok !== runTok) throw new Abort();
   await pull; if(tok !== runTok) throw new Abort();
+}
+/* Replay trace: jump straight to the trace-back for the chosen tier (or dead end, or signal lost) */
+async function replayTrace(){
+  audioUnlock();
+  runTok++; var tok = runTok;
+  resetUI(false); S.boot = 1; setPhase("replay");
+  var sel = $("tierSel").value, dead = $("deadEnd").checked;
+  if(sel === "lost" && !dead){
+    avatar.mood = "dim"; fxLog("fx", "lost"); sfx("lost");
+    caption("Signal lost: the timer ran out, so nothing is traced."); return;
+  }
+  var tkey = dead ? "hall" : (sel === "script" ? "fine" : sel), T = TIERS[tkey], i = 3, fail = tkey === "hall";
+  var plan = planBatch(i, tkey, epochNo);
+  plan.active.forEach(function(e){ e.p = 0; e.bright = 0; e.cur = T.rgb; e.curW = T.w; e.curFail = fail; e.curTier = tkey; e.rev = true; });
+  layers[0][i].tier = tkey; layers[0][i].lit = 1;
+  if(fail) plan.path[plan.path.length - 1].dead = true;
+  avatar.mood = T.mood; avatar.popT = clock;
+  caption("Replaying the trace for " + T.name.toLowerCase() + ".");
+  try{
+    await revealConnection(plan, T, tkey, fail, 600, tok);
+    await twAll(plan.active, "bright", 0, 700, tok);
+    plan.active.forEach(function(e){ e.p = 0; });
+    setPhase("card");
+    caption("Trace replayed. Pick another tier and tap Replay trace, or Restart training.");
+  }catch(err){ if(!(err instanceof Abort)) throw err; }
 }
 var roundTiers = [];
 async function promptStep(round, i, tok, quick){
@@ -1784,10 +2162,12 @@ async function promptStep(round, i, tok, quick){
 
   /* forward pass, step 1: the route lights up ahead of the camera, layer by layer */
   var layerMs = reduceMotion ? 320 : Math.round((quick ? .7 : 1) * (400 - Math.min(1.2, fx.bright) * 110));
+  sfx("neuron", {i: 0, tier: r.t, phase: "tunnel", pan: 0});
   for(L = 1; L <= plan.last; L++){
     var dTo = R.nodeD[Math.min(L, R.nodeD.length - 1)];
     await Promise.all(plan.bySeg[L].map(function(e){ return tween(e, "p", 1, layerMs, ease); }).concat([tween(fly, "built", dTo, layerMs, ease)]));
     if(tok !== runTok) throw new Abort();
+    sfx("neuron", {i: L, tier: r.t, phase: "tunnel", pan: L % 2 ? .3 : -.3});
   }
   fly.built = R.endD + (fail ? 1 : 4000);
   await sleep(quick ? 120 : 260, tok);
@@ -1795,7 +2175,7 @@ async function promptStep(round, i, tok, quick){
   /* forward pass, step 2: only now does the signal move */
   setPhase("fly");
   if(epochNo === 1 && i === 0) caption("The route is lit. Now the signal moves, and you ride it.");
-  fly.moving = true;
+  fly.moving = true; sfx("whoosh", {dur: fly.dur * factor()});
   await tw(fly, "s", fly.sEnd, fly.dur, tok, fail ? trap(.3, .5) : trap(.3, .3));
   fly.moving = false;
   var toCam = vnorm([cam.px - MP[0], cam.py - MP[1], cam.pz - MP[2]]);
@@ -1913,7 +2293,7 @@ function resetUI(full){
   else { resetEpochState(); }
   epochStartLoss = S.loss;
   S.blend = 0; S.flash = 0; S.flare = 0; S.chroma = 0; S.black = 0; S.warp = 0; warpOn = false; sparts = []; fly.built = 0; frozen = false; pauseTarget = null;
-  fly.on = false; fly.route = null; fly.headOn = false; fly.moving = false; fly.flicker = 0; fly.kick = 0; fly.vNorm = 0; fly.vS = 0; fly.kickS = 0;
+  TB.on = false; fly.on = false; fly.route = null; fly.headOn = false; fly.moving = false; fly.flicker = 0; fly.kick = 0; fly.vNorm = 0; fly.vS = 0; fly.kickS = 0;
   parts = []; wparts = []; rings = []; pulses = []; streaks.length = 0; roundTiers = [];
   labelUntil = 0; avatar.mood = "awake"; avatar.feedTier = null;
   total = 0; skipping = false;
@@ -1931,6 +2311,30 @@ function nextEpoch(){ runTok++; epochNo++; resetUI(false); play(runTok); }
 $("btnReplay").addEventListener("click", start);
 $("btnEpoch").addEventListener("click", nextEpoch);
 $("btnSkip").addEventListener("click", function(){ skipping = true; });
+$("btnTrace").addEventListener("click", function(){ replayTrace(); });
+/* audition each mascot voice; also shows the matching expression */
+[].forEach.call(document.querySelectorAll(".voices button"), function(b){
+  b.addEventListener("click", function(){
+    audioUnlock(); var m = b.getAttribute("data-v");
+    if(m === "boing"){ avatar.popT = clock; avatar.lastPop = clock; } else { avatar.mood = m; avatar.lastMood = m; avatar.moodT = clock; }
+    setTimeout(function(){ mascotVoice(m, {force: true}); }, 60);
+  });
+});
+$("soundOn").checked = AU.on;
+$("palSel").value = AU.pal;
+$("palSel").addEventListener("change", function(){ setPalette(this.value); });
+/* eight connection notes in the current palette, then the completion sound for the selected tier */
+$("btnRun").addEventListener("click", function(){
+  audioUnlock();
+  setTimeout(function(){
+    var sel = $("tierSel").value, tk = $("deadEnd").checked ? "hall" : (sel === "script" ? "fine" : sel);
+    fxLog("fx", "audition-run", {tier: tk, palette: AU.pal});
+    if(tk === "lost"){ sfx("lost"); return; }
+    for(var i = 0; i < 8; i++) sfx("neuron", {i: i, tier: tk, phase: "audition", pan: -.7 + i * .2, delay: i * .11});
+    if(tk === "hall") sfx("deadend", {delay: .11 * 8 + .12}); else sfx("chord", {tier: tk, delay: .11 * 8 + .12});
+  }, 80);
+});
+$("soundOn").addEventListener("change", function(){ AU.on = this.checked; store("hebbel.v8.sound", AU.on ? "1" : "0"); if(AU.on) audioUnlock(); else if(AU.ctx && AU.ctx.suspend) AU.ctx.suspend().catch(function(){}); });
 $("stepMode").addEventListener("change", function(){ stepMode = this.checked; store("hebbel.v8.step", stepMode ? "1" : "0"); });
 $("fastMode").addEventListener("change", function(){ fastMode = this.checked; store("hebbel.v8.fast", fastMode ? "1" : "0"); });
 $("lowFx").addEventListener("change", function(){ lowFx = this.checked; slowFrames = 0; resize(); });
@@ -1954,6 +2358,18 @@ window.hebbelDebug = {
   resume: function(){ frozen = false; pauseTarget = null; },
   freeze: function(v){ frozen = !!v; },
   state: dbgState,
+  /* fraction of the viewport the network drawing covers (overview), and panel sizes */
+  coverage: function(){
+    var xs = [], ys = [];
+    neurons.forEach(function(n){ if(n.cz > NEAR){ xs.push(n.sx); ys.push(n.sy); } });
+    if(avatar.sx){ xs.push(avatar.sx); ys.push(avatar.sy); }
+    var w = Math.max.apply(null, xs) - Math.min.apply(null, xs), h = Math.max.apply(null, ys) - Math.min.apply(null, ys);
+    return {w: W, h: H, coverW: +(w / W).toFixed(2), coverH: +(h / H).toFixed(2), top: Math.round(Math.min.apply(null, ys)), bottom: Math.round(Math.max.apply(null, ys))};
+  },
+  audioLog: AU.log,
+  renderAudio: renderAudio,
+  setPalette: setPalette,
+  replayTrace: replayTrace,
   restart: start
 };
 
