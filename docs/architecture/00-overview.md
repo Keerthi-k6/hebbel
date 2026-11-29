@@ -16,7 +16,7 @@ flowchart LR
   subgraph Browser["Player's browser"]
     UI["Web app<br/>Astro pages, React island: HUD, prompt card, input, cards"]
     Core["Game core<br/>round, timer, network maths, state"]
-    R["Scene renderer<br/>canvas | pixi | three"]
+    R["Scene renderer<br/>canvas | pixi"]
     LS[("localStorage<br/>player state")]
     UI --- Core --- R
     Core --- LS
@@ -69,7 +69,7 @@ game/hebbel/
       contracts/       schemas and types (frozen first)
       game-core/       round, timer, network maths, state, share
       scoring/         normalise, match, judge chain, policy
-      renderers/       canvas/, pixi/, three/
+      renderers/       canvas/, pixi/
     tools/             eval/, content/, ci/
   content/             days/, bank/, golden/  (private, never published)
   tasks/               todo/, doing/, review/, done/
@@ -93,7 +93,7 @@ game/hebbel/
 |---|---|
 | [001](adr/001-everything-in-game-folder.md) | The repository lives at `game/hebbel/`; docs under `docs/` |
 | [002](adr/002-frontend-stack.md) | Astro, React, Tailwind CSS v4, Motion |
-| [003](adr/003-rendering-abstraction.md) | One `SceneRenderer` interface, three lazy-loaded variants |
+| [003](adr/003-rendering-abstraction.md) | One `SceneRenderer` interface, lazy-loaded variants (canvas, pixi; three discarded in D-030) |
 | [004](adr/004-api-and-hosting.md) | Cloudflare Worker with Hono, static assets on Cloudflare |
 | [005](adr/005-data-and-cache.md) | D1 for counts, cache and submissions; content bundled server-side in Phase 1 |
 | [006](adr/006-judge-chain.md) | Free-first judge chain behind one provider interface |

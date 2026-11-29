@@ -12,7 +12,6 @@
     "@astrojs/react": "7.1.9",
     "@hebbel/renderer-canvas": "*",
     "@hebbel/renderer-pixi": "*",
-    "@hebbel/renderer-three": "*",
     "@tailwindcss/vite": "4.3.5",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",

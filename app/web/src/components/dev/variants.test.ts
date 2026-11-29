@@ -3,8 +3,8 @@ import { fakeNetwork, fakePlan, LAYERS } from "./fixtures";
 import { HOOK_ORDER, isBuilt, orderProblem, VARIANTS } from "./variants";
 
 describe("gallery variants", () => {
-  it("lists canvas, pixi and three, all built", () => {
-    expect(VARIANTS.map((v) => v.id)).toEqual(["canvas", "pixi", "three"]);
+  it("lists canvas and pixi, all built", () => {
+    expect(VARIANTS.map((v) => v.id)).toEqual(["canvas", "pixi"]);
     expect(VARIANTS.every(isBuilt)).toBe(true);
   });
 
@@ -12,15 +12,16 @@ describe("gallery variants", () => {
     expect(isBuilt({ id: "pixi", load: null })).toBe(false);
   });
 
-  it.each(["pixi", "three"] as const)(
-    "loads %s only when asked, and it reports its id",
-    async (id) => {
-      const load = VARIANTS.find((v) => v.id === id)?.load;
-      if (!load) throw new Error(`${id} must be built`);
-      const renderer = await load();
-      expect(renderer.id).toBe(id);
-    },
-  );
+  it("loads pixi only when asked, and it reports id pixi", async () => {
+    const load = VARIANTS.find((v) => v.id === "pixi")?.load;
+    if (!load) throw new Error("pixi must be built");
+    const renderer = await load();
+    expect(renderer.id).toBe("pixi");
+  });
+
+  it("has no three variant", () => {
+    expect(VARIANTS.some((v) => (v.id as string) === "three")).toBe(false);
+  });
 
   it("loads the canvas renderer only when asked, and it reports id canvas", async () => {
     const load = VARIANTS[0]?.load;

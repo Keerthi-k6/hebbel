@@ -23,10 +23,6 @@ export const VARIANTS: readonly Variant[] = [
     id: "pixi",
     load: async () => (await import("@hebbel/renderer-pixi")).createRenderer(),
   },
-  {
-    id: "three",
-    load: async () => (await import("@hebbel/renderer-three")).createRenderer(),
-  },
 ];
 
 export const isBuilt = (v: Variant): boolean => v.load !== null;

@@ -96,7 +96,7 @@ Scope:
 5. Several interchangeable animation variants of the same scene, selected with a URL switch, so the owner can compare them in the real game on a phone and choose. Planned variants:
    - A: plain canvas, as in the v7 demo (the baseline and the fallback).
    - B: a WebGL 2D renderer (for example PixiJS) with a timeline library and bloom, for a richer pixel look.
-   - C: a 3D renderer (for example three.js) with bloom post-processing.
+   - C: a 3D renderer (for example three.js): discarded in D-030.
    - Each variant is also a chance to try the "inside a computer" setting. Game logic must not know which renderer is running.
 6. Mobile first: 390 by 844 phone and desktop, reduced motion, skip and fast modes, an automatic fallback when frames are slow.
 7. Tests: unit tests for normalisation, matching, the judge's output validation and the loss and weight maths. A first golden set of about 50 answers. One end-to-end test of a full round.
