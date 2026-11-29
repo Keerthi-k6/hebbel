@@ -571,3 +571,12 @@ Entry format:
 - answer: The program owners of the Autodesk LLM Fleet confirmed to the owner that ALF may be used for this project (owner relayed; the assistant did not see the confirmation). The container session moves to ALF models using the owner own developer key, typed by the owner inside the container, never in the repo, a log or a chat. The owner does the key, the firewall allowlist for alf.aac.adskeng.net and the certificate steps. The corp Claude session on the Mac keeps visual checks, high-risk reviews, owner decisions and pushing dev. No secrets go through ALF (the ALF README forbids it), so the Groq key stays out of any ALF session. Setup: playbook/alf-setup.md. Handoff: ops/handoff-2026-11-30-model-switch.md.
 - answered-by: owner, 2026-11-30
 - applied:
+
+## D-053 Sessions move from the Docker container to the Mac
+- task: orchestration, all queue work
+- status: answered
+- asked: 2026-11-30
+- question: n/a, owner direction. With the VPN on the container reaches the ALF gateway but not npm (connection reset), so the container cannot run the queue on ALF models and CI at the same time.
+- answer: Stop the dev container. The owner runs two sessions on the Mac, both in the repo folder: (A) this corp Claude session, resumed: planning, visual checks in a real browser, high-risk reviews and merges, pushing dev after the secret scan, relaying decisions; (B) an ALF session (GLM models, the owner own ALF alias, VPN on) that runs the queue per playbook/orchestrator.md and the handoff file. This is an exception to the rule that hands-off sessions run in the container (ADR-015, playbook/isolation.md), accepted by the owner for now. Conditions: the Mac Node must be 22.23.4 or later (Astro 7), the owner upgrades it; session B needs its Bash sandbox off for worktrees and dev-server ports, which only the owner can change; the guard hook stays on (no pushes to main, no secret file names, no writes outside the repo); no secrets in any ALF prompt; the Groq key stays out of session B; session B never pushes main and does not push dev (session A pushes). The game is served by session B from the Mac with npm run dev (web 4321, API 8787, both on 127.0.0.1). Revisit when the network allows npm from the container.
+- answered-by: owner, 2026-11-30
+- applied:
