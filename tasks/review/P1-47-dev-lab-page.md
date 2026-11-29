@@ -39,7 +39,7 @@ One dev-only page, `/dev/lab`, in the style of the v7 and v8 demos: the real ful
 - Batches come from game core's `planBatch` with fixed seeds, and the network state from game core. No API call, no answer text, no randomness that differs between loads.
 - Usable at 390 wide with touch (44 pixel targets, no horizontal scroll, page scroll works over the scene) and at 1440 wide.
 - The old pages `/dev/renderers` and `/dev/ui` and the folder `components/dev/` are deleted, along with their tests, and a test asserts the routes no longer exist.
-- Production build (D-017): the lab page is an empty stub and none of its code or the renderer's dev functions are in the production bundle, with a build test that says so (same pattern as the old `build.test.ts`).
+- Production build (D-017, amended by D-049): the lab page, its fixtures and its UI code are absent from the production bundle, with a build test that says so (same pattern as the old `build.test.ts`). The three small renderer methods `devShowExpressions`, `getTunnelDebug` and `setCamera` may appear in the shipped renderer, because they are inert without the lab.
 - The page exposes one small test handle for Playwright (`window.__hebbelLab`: play a batch, read the hook log, read the tunnel kind) only in dev.
 - Text follows the copy style. In dev, the console has no error other than a missing favicon.
 
