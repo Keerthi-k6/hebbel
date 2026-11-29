@@ -34,6 +34,7 @@ Before a run starts, the game shows the v9 title screen: the HEBBEL wordmark in 
 - new files: `app/web/src/components/TitleScreen.tsx`, `app/web/src/components/TitleScreen.test.tsx` (the title screen and the menu dialog)
 - new files: `app/web/src/play/title.css`, `app/web/public/title-board.png`, `app/web/public/title-board-mobile.png` (the two base64 PNGs from the design page's `.board-art` rules, extracted as is)
 - `app/web/src/components/index.ts` (export lines only)
+- `app/web/src/play/share.test.tsx` (two one-line updates only, under the D-063/D-066 standing permission: lines 475 and 489, expect(out).toContain("Start") becomes expect(out).toContain("Begin training"))
 - `app/web/src/play/play.css`, `app/web/src/styles/game.css`, `app/web/src/styles/theme.css`
 
 ## Acceptance criteria
