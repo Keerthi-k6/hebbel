@@ -96,3 +96,4 @@ One line per task, added by the session that runs the queue (`playbook/orchestra
 - 2026-11-30 P1-38 merged by the owner (d8f19c2); closed by hand (task file to done, audit status done). D-042 says READY TO REFRESH: refreshing P1-35 with the current prototype.
 - 2026-11-30 P1-35 round 2 reviews pass at f17583e (prototype 2382 lines, sha256 339a00fe...). Non-blocking for the publish copy: remove window.hebbelDebug, check the demo prompts against content/golden, reword the dangling .gitignore comment. Merging.
 - 2026-11-30 P1-35 merged (7c3f6b1734): the v8 prototype is tracked. Started P1-40 (v8 renderer base); P1-41 and P1-42 follow it.
+- 2026-11-30 D-044 read: end-to-end priority. Renderer lane P1-40 (building), P1-41, P1-42; P1-50 (API outage fix, D-043) had no task file: asked the planner agent to write it from D-043; then P1-14, P1-47, P1-46, P1-48, P1-16. Lockfile tasks one at a time. P1-49 stays on hold.
