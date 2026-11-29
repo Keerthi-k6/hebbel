@@ -351,23 +351,36 @@
   animation: none;
   box-shadow: none;
 }
-/* Bottom sheet (P1-56): compact, docked, the network stays visible behind it. The dock counts it
-   into --hb-inset-bottom, so the renderer refits above it. Height: at most about 36 percent of the
-   viewport at 640 and about 30 percent from 800 up (6dvh + 192px meets both, an estimate). */
+/* Bottom sheet (P1-56, P1-67): compact, docked, the network stays visible behind it. The dock
+   counts it into --hb-inset-bottom, so the renderer refits above it. Height: at most about 36
+   percent of the viewport at 640 and about 30 percent from 800 up (6dvh + 192px meets both, an
+   estimate). On screens wider than 640 px the sheet is a centred 640 px column; on phones it is
+   the dock width, which is already full width minus the safe-area padding. */
 .hb-reveal.hb-sheet {
   width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
   max-height: calc(6dvh + 192px);
   overflow: hidden;
-  gap: 8px;
+  gap: 6px;
   align-items: stretch;
-  padding: 10px 14px 12px;
+  padding: 8px 12px 10px;
   text-align: left;
 }
+/* The body and the Continue row are separate flex children of the sheet: the body shrinks and
+   scrolls inside its own box, the row keeps its touch height, so nothing can overlap by
+   construction (P1-67). */
 .hb-sheet .hb-rbody {
   align-items: stretch;
-  gap: 4px;
+  gap: 2px;
   min-height: 0;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+/* Lines keep their natural height and the body scrolls, instead of the flex layout squeezing
+   them into sliced strips (P1-67). */
+.hb-sheet .hb-rbody > * {
+  flex: none;
 }
 .hb-sheet .hb-rhead {
   flex-direction: row;
@@ -385,6 +398,10 @@
   align-items: baseline;
   justify-content: flex-start;
   gap: 2px 14px;
+  line-height: 1.35;
+}
+.hb-sheet .hb-rrare {
+  line-height: 1.35;
 }
 .hb-sheet .hb-rline {
   white-space: nowrap;
@@ -437,6 +454,14 @@
   margin: 0;
   max-width: 100%;
   overflow-wrap: anywhere;
+}
+/* Sheet type: small enough that head, stats, dry line, two explanation lines and rarity all fit
+   under the height cap (estimates, checked against the formula in the css test). */
+.hb-sheet .hb-rtier {
+  font-size: clamp(15px, 5.2cqi, 22px);
+}
+.hb-sheet .hb-rans {
+  font-size: clamp(15px, calc(var(--hb-u) * 4), 19px);
 }
 .hb-rpts,
 .hb-rloss {

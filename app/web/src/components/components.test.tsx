@@ -408,6 +408,58 @@ describe("result card bottom sheet (P1-56)", () => {
     expect(html).not.toContain("translateY(28px)");
     expect(html).not.toContain("hb-sheet");
   });
+  it("the body and Continue are separate children and every line sits in the body, in order (P1-67)", () => {
+    const html = render(
+      <ResultCard
+        sheet
+        result={{
+          kind: "scored",
+          tier: "fine",
+          display: "Qdrant",
+          explanation: "It matched the bank and the judge agreed.",
+          rarity,
+        }}
+        mascotStage={3}
+        onContinue={noop}
+      />,
+    );
+    const bodyOpen = html.indexOf('class="hb-rbody"');
+    const buttonOpen = html.indexOf("<button", bodyOpen);
+    expect(bodyOpen).toBeGreaterThan(-1);
+    expect(buttonOpen).toBeGreaterThan(bodyOpen);
+    const between = html.slice(bodyOpen, buttonOpen);
+    // The last thing before the button opens is the body's closing tag: the Continue row is a
+    // sibling child of the sheet, never a child of the body.
+    const close = between.lastIndexOf("</div>");
+    expect(close).toBeGreaterThan(-1);
+    expect(between.slice(close).trimEnd()).toBe("</div>");
+    // Every text line renders inside the body box, in reading order.
+    const parts = [
+      "hb-rtier",
+      "hb-rans",
+      "hb-rpts",
+      "hb-rloss",
+      "hb-rline",
+      "hb-rexp",
+      "hb-rrare",
+    ];
+    const at = parts.map((p) => html.indexOf(p, bodyOpen));
+    expect(at.every((i) => i >= 0 && i < bodyOpen + close)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    expect(html.indexOf("hb-cta")).toBeGreaterThan(bodyOpen + close);
+  });
+  it("the structural check catches a Continue inside the body (failure path)", () => {
+    const fake =
+      '<article class="hb-reveal hb-sheet"><div class="hb-rbody"><p class="hb-rline">x</p>' +
+      '<button class="hb-cta">Continue</button></div></article>';
+    const bodyOpen = fake.indexOf('class="hb-rbody"');
+    const buttonOpen = fake.indexOf("<button", bodyOpen);
+    const between = fake.slice(bodyOpen, buttonOpen);
+    const close = between.lastIndexOf("</div>");
+    // The body never closes before the button, so the sibling check has nothing to match.
+    expect(close).toBe(-1);
+    expect(between.slice(close).trimEnd()).not.toBe("</div>");
+  });
 });
 
 describe("ResultAnnouncer", () => {

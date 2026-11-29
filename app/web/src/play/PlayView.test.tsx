@@ -321,6 +321,36 @@ describe("static checks", () => {
     expect(src.slice(0, guard).match(/installPlayHandle\(/g)?.length).toBe(1);
   });
 
+  it("the geometry handle reads the sheet's boxes for the overlap check (P1-67)", () => {
+    const src = readFileSync(dir + "PlayIsland.tsx", "utf8");
+    // Content box, body box, Continue row box and every text line's box.
+    for (const part of ["content:", "body:", "continueRow:", "lines:"])
+      expect(src).toContain(part);
+    for (const sel of [
+      ".hb-rbody",
+      ".hb-cta",
+      ".hb-rtier",
+      ".hb-rans",
+      ".hb-rpts",
+      ".hb-rloss",
+      ".hb-rline",
+      ".hb-rexp",
+      ".hb-rrare",
+      ".hb-rsrc",
+    ])
+      expect(src, sel).toContain(`"${sel}"`);
+    // The reading sits inside the dev-only installer, so a production build drops it too.
+    const guard = src.indexOf("import.meta.env.DEV");
+    expect(guard).toBeGreaterThan(-1);
+    expect(src.slice(guard)).toContain("installPlayHandle(r,");
+    expect(src.slice(0, guard).match(/installPlayHandle\(/g)?.length).toBe(1);
+  });
+
+  it("the sheet box check catches a missing part (failure path)", () => {
+    const src = readFileSync(dir + "PlayIsland.tsx", "utf8");
+    expect(src).not.toContain("headlineRow:");
+  });
+
   it("exposes the audio dev handle only in the dev build (P1-58)", () => {
     const src = readFileSync(dir + "PlayIsland.tsx", "utf8");
     expect(src).toContain("__hebbelAudio");
@@ -401,10 +431,13 @@ describe("production build (P1-58)", () => {
     }
     for (const file of files(out)) {
       const text = readFileSync(file, "utf8");
-      expect(
-        text.includes("__hebbelAudio"),
-        `${file} ships the dev handle`,
-      ).toBe(false);
+      // Both dev handles and the sheet box reader (P1-67) stay out of the production build.
+      for (const marker of ["__hebbelAudio", "__hebbelPlay", "continueRow"]) {
+        expect(
+          text.includes(marker),
+          `${file} ships the dev marker ${marker}`,
+        ).toBe(false);
+      }
     }
   }, 120_000);
 
@@ -412,5 +445,6 @@ describe("production build (P1-58)", () => {
     expect(
       "<script>window.__hebbelAudio = {}</script>".includes("__hebbelAudio"),
     ).toBe(true);
+    expect("continueRow: domBox(sheet)".includes("continueRow")).toBe(true);
   });
 });

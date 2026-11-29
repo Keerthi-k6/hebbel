@@ -30,6 +30,40 @@ interface Runtime {
   audio: AudioModule;
 }
 
+/** A box in viewport coordinates, as the DOM reports it. */
+interface DevBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** One text line of the result sheet and its box (P1-67). */
+interface SheetLine {
+  part:
+    | "tier"
+    | "answer"
+    | "points"
+    | "loss"
+    | "line"
+    | "explanation"
+    | "rarity"
+    | "source";
+  box: DevBox;
+}
+
+/** The result sheet's boxes, so a browser session can assert no line overlaps (P1-67). */
+interface SheetGeometry {
+  /** The sheet itself. */
+  content: DevBox | null;
+  /** The scrolling body box. */
+  body: DevBox | null;
+  /** The Continue row box. */
+  continueRow: DevBox | null;
+  /** Every text line present, top to bottom. */
+  lines: SheetLine[];
+}
+
 /** The numbers the layout geometry checks use, from the renderer's dev aid. */
 interface PlayGeometry {
   width: number;
@@ -42,6 +76,8 @@ interface PlayGeometry {
   stretch: number;
   /** Height of the result sheet in the dock, or null while it is closed. */
   sheetHeight: number | null;
+  /** The sheet's boxes (P1-67), or null while it is closed. */
+  sheet: SheetGeometry | null;
 }
 
 interface HebbelPlayHandle {
@@ -52,6 +88,38 @@ interface HandleHost {
   __hebbelPlay?: HebbelPlayHandle;
 }
 
+/** The sheet's text lines, in reading order, with the selectors that find them (P1-67). */
+const SHEET_PARTS = [
+  ["tier", ".hb-rtier"],
+  ["answer", ".hb-rans"],
+  ["points", ".hb-rpts"],
+  ["loss", ".hb-rloss"],
+  ["line", ".hb-rline"],
+  ["explanation", ".hb-rexp"],
+  ["rarity", ".hb-rrare"],
+  ["source", ".hb-rsrc"],
+] as const;
+
+function domBox(el: Element | null): DevBox | null {
+  const r = el?.getBoundingClientRect();
+  return r ? { x: r.x, y: r.y, width: r.width, height: r.height } : null;
+}
+
+/** Reads the sheet's boxes straight from the live DOM (P1-67). */
+function sheetGeometry(sheet: HTMLElement): SheetGeometry {
+  const lines: SheetLine[] = [];
+  for (const [part, sel] of SHEET_PARTS) {
+    const box = domBox(sheet.querySelector(sel));
+    if (box) lines.push({ part, box });
+  }
+  return {
+    content: domBox(sheet),
+    body: domBox(sheet.querySelector(".hb-rbody")),
+    continueRow: domBox(sheet.querySelector(".hb-cta")),
+    lines,
+  };
+}
+
 /** Dev only (P1-56): the geometry handle Playwright asserts in a real browser. */
 function installPlayHandle(
   renderer: SceneRenderer,
@@ -59,10 +127,11 @@ function installPlayHandle(
 ): () => void {
   const geometry = (): PlayGeometry => {
     const withGeometry = renderer as SceneRenderer & {
-      getGeometry?: () => Omit<PlayGeometry, "sheetHeight">;
+      getGeometry?: () => Omit<PlayGeometry, "sheetHeight" | "sheet">;
     };
     const g = withGeometry.getGeometry?.();
-    const sheet = sheetHost()?.getBoundingClientRect();
+    const sheetEl = sheetHost();
+    const sheet = sheetEl ? sheetGeometry(sheetEl) : null;
     return {
       width: g?.width ?? 0,
       height: g?.height ?? 0,
@@ -72,7 +141,11 @@ function installPlayHandle(
       minNodeRadius: g?.minNodeRadius ?? 0,
       mascot: g?.mascot ?? { x: 0, y: 0, cell: 0 },
       stretch: g?.stretch ?? 1,
-      sheetHeight: sheet && sheet.height > 0 ? sheet.height : null,
+      sheetHeight:
+        sheet?.content && sheet.content.height > 0
+          ? sheet.content.height
+          : null,
+      sheet,
     };
   };
   const host = window as unknown as HandleHost;
