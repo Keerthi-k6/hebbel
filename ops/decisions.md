@@ -400,3 +400,12 @@ Entry format:
 - answer: Full-bleed. One fixed full-viewport scene sits behind everything: the overview, the star and nebula backdrop, the warp tunnel and the pull-out all fill the screen, with no bordered stage. The interface (status bar, prompt, input, result card, controls) floats over it as compact, translucent glass panels, docked to the top and bottom edges on a phone. The deep-space backdrop continues behind the sections below the hero. The world evolves with the model size in 4 or 5 stages (tiny to frontier): backdrop tint, dust density, nebula depth, how many nodes and filaments are alive, ambient glow motes, and the mascot growing, with a visible change when the size crosses a threshold. This is inspiration only: no Krillion art, characters or text is copied. The same layout applies when the prototype is ported into the real page (P1-14 and the renderer). Krillion references: https://github.com/silasedel/krillion and the many fan sites; the official site was not confirmed.
 - answered-by: owner, 2026-11-30 ("the animation is not just in a frame, it is like an entire ocean")
 - applied:
+
+## D-037 Improve the tunnel graphics and clean up the result cards
+- task: the v8 prototype
+- status: answered
+- asked: 2026-11-30
+- question: n/a, owner feedback after trying the prototype
+- answer: The tunnel is not clear, smooth or immersive enough: improve contrast and wedge definition, streak quality, anti-aliasing, speed easing (accelerate, hold, ease out), the glowing vanishing point, and frame pacing. The result cards are cluttered: background network shows through them, titles overflow or wrap, and the hierarchy is flat. Use opaque or frosted panels, one-line titles, one clear hierarchy, nothing clipped (status bar included) at 1440, 1024 and 390.
+- answered-by: owner, 2026-11-30 (with a screenshot of the card gallery)
+- applied:
