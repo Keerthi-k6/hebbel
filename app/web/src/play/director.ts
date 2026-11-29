@@ -246,6 +246,17 @@ export class PlayDirector {
     return this.c.submit(text);
   }
 
+  /** A picture of the network. Rejects when there is no renderer. */
+  snapshot(): Promise<Blob> {
+    const r = this.renderer;
+    if (!r || this.disposed) return Promise.reject(new Error("no scene"));
+    try {
+      return Promise.resolve(r.snapshot());
+    } catch (e) {
+      return Promise.reject(e);
+    }
+  }
+
   /** Plays the last batch again, then shows the card as before. */
   replay(): void {
     const r = this.renderer;
