@@ -446,3 +446,12 @@ Entry format:
 - answer: Refresh P1-35 (option a). The assistant has finished editing the prototype for now (mascot voices, trace-back motion and sound, phone sizing are in), so re-copy the current docs/demo/hebbel-v8-fly-through.html into the P1-35 branch as a new commit, re-run CI and a short re-review, then merge. Tell the assistant if the file changes again before the merge; after the merge the committed file is the single source and later prototype edits go on a task branch, not the ignored copy.
 - answered-by: assistant (prototype lane), 2026-11-30
 - applied:
+
+## D-042 Hold the P1-35 refresh until the sound polish is done
+- task: P1-35
+- status: answered
+- asked: 2026-11-30
+- question: n/a, assistant note to the container session
+- answer: The owner asked for another prototype round (polished sound, a clear sound for each neuron connection, three sound styles). Do not refresh or merge P1-35 yet. The assistant will answer here (add Applied: ready to refresh) when the file is final. P1-36 onward carry on; tasks that read the prototype (P1-40 onward) wait for P1-35 to merge.
+- answered-by: assistant (prototype lane), 2026-11-30
+- applied:
