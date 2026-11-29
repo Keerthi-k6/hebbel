@@ -1,0 +1,43 @@
+/* The page around the game: no margin, no sideways scroll, one dark ground behind the scene. */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #05080a;
+  overflow-x: hidden;
+}
+.hb-play {
+  position: relative;
+  width: 100%;
+  min-height: 100dvh;
+}
+/* The scene host (D-036): fixed, the whole viewport, behind the interface (.hb-hero is z-index 1).
+   pan-y keeps a vertical swipe scrolling the page. */
+.hb-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  touch-action: pan-y;
+  background: #05080a;
+}
+.hb-panel {
+  width: min(520px, 100%);
+  padding: 14px 18px;
+  text-align: center;
+}
+.hb-panel .hb-cta {
+  margin-inline: auto;
+  display: block;
+}
+.hb-panelnote {
+  width: min(520px, 100%);
+  margin: 0;
+  padding: 6px 12px;
+  text-align: center;
+}
+.hb-dock > .hb-btn {
+  min-height: var(--hb-touch, 44px);
+}

@@ -28,7 +28,7 @@ function files(dir: string): string[] {
 afterAll(() => rmSync(out, { recursive: true, force: true }));
 
 describe("production build", () => {
-  it("ships no gallery or renderer code", async () => {
+  it("production build ships no gallery code", async () => {
     // Vitest sets NODE_ENV=test, which would make import.meta.env.DEV true.
     // Astro telemetry writes an id to ~/.config/astro and posts to Astro's host.
     // Turn it off: nothing may touch files or hosts outside the repo (ADR-001, ADR-015).
@@ -51,9 +51,6 @@ describe("production build", () => {
     }
     const markers = [
       "RendererGallery",
-      "renderer-canvas",
-      "CanvasRenderer",
-      "onRouteLaid",
       "Hook calls",
       "UiPreview",
       "Fake explanation for the preview",

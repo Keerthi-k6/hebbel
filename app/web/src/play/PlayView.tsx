@@ -1,0 +1,308 @@
+import { MAX_ANSWER_LENGTH, TIERS, type TierId } from "@hebbel/contracts";
+import type { LoadNotice } from "@hebbel/game-core";
+import { type ReactNode, useState } from "react";
+import {
+  Controls,
+  FloatingLayout,
+  HebbelRoot,
+  Hud,
+  InputBar,
+  PromptCard,
+  ResultAnnouncer,
+  ResultCard,
+  type ResultCardData,
+} from "../components";
+import type {
+  JudgingSnapshot,
+  NoSignalSnapshot,
+  PromptSnapshot,
+  SessionSnapshot,
+  Settings,
+} from "../game/session";
+import type { DirectorView } from "./director";
+import { sumPoints } from "./saved";
+
+export interface PlayActions {
+  start(): void;
+  next(): void;
+  submit(text: string): void;
+  retry(): void;
+  skip(): void;
+  replay(): void;
+  settings(patch: Partial<Settings>): void;
+}
+
+const DEFAULT_SETTINGS: Settings = {
+  renderer: "auto",
+  fastMode: false,
+  reduceEffects: false,
+  waitForContinue: true,
+  sound: false,
+};
+
+export const NOTICE_TEXT: Record<LoadNotice, string> = {
+  none: "",
+  "new-player": "",
+  "cache-rebuilt": "",
+  "corrupt-reset":
+    "Your saved progress couldn't be read, so you're starting fresh. A copy was kept.",
+  "corrupt-unsaved":
+    "Your saved progress couldn't be read and no copy could be kept. This session won't be saved.",
+};
+
+export const STORAGE_NOTE = "Progress can't be saved in this browser.";
+export const INPUT_ERRORS = {
+  empty: "Type an answer first.",
+  too_long: `Keep it to ${MAX_ANSWER_LENGTH} characters.`,
+} as const;
+
+const tierOf = (t: TierId | "timeout" | null): TierId | null =>
+  t && t !== "timeout" ? t : null;
+
+export interface HudData {
+  modelB: number;
+  todayB: number;
+  strip: (TierId | null)[];
+  epoch: number;
+  batch: number;
+  loss: number;
+}
+
+/**
+ * What the status bar shows. While a scored answer is still animating, its square and its points
+ * stay hidden: they would give the tier away before the pull-out ends.
+ */
+export function hudData(view: DirectorView): HudData | null {
+  const s = view.snapshot;
+  if (!("strip" in s)) return null;
+  const hidden =
+    s.phase === "scored" && s.step === "animating" ? s.position - 1 : -1;
+  const shown = s.strip.map((t, i) => (i === hidden ? null : t));
+  const strip = shown.map(tierOf);
+  const today =
+    s.phase === "epoch_end"
+      ? s.share.points
+      : sumPoints(strip, (t) => TIERS[t].points);
+  return {
+    modelB: view.baseB + today,
+    todayB: today,
+    strip,
+    epoch: view.epoch,
+    batch: shown.filter((t) => t !== null).length,
+    loss: view.loss,
+  };
+}
+
+function Panel({ children }: { children: ReactNode }) {
+  return <section className="hb-prompt hb-glass hb-panel">{children}</section>;
+}
+
+function cardData(
+  view: DirectorView,
+  s: Extract<SessionSnapshot, { phase: "scored" | "timeout" }>,
+): ResultCardData {
+  if (s.phase === "timeout") {
+    return {
+      kind: "lost",
+      ...(s.reveal?.explanation ? { explanation: s.reveal.explanation } : {}),
+      ...(s.reveal ? { rarity: s.reveal.rarity } : {}),
+    };
+  }
+  const c = s.card;
+  return {
+    kind: "scored",
+    tier: c.tier,
+    display: c.display,
+    ...(c.display === null && view.lastAnswer
+      ? { answer: view.lastAnswer }
+      : {}),
+    ...(c.explanation ? { explanation: c.explanation } : {}),
+    ...(c.source ? { source: c.source } : {}),
+    rarity: c.rarity,
+  };
+}
+
+function Center({ view, a }: { view: DirectorView; a: PlayActions }) {
+  const s = view.snapshot;
+  switch (s.phase) {
+    case "loading":
+      return (
+        <Panel>
+          <p className="hb-hint" role="status">
+            Loading today's seven prompts.
+          </p>
+        </Panel>
+      );
+    case "error":
+      return (
+        <Panel>
+          <p role="alert">{s.message}</p>
+          <button type="button" className="hb-cta" onClick={a.start}>
+            Retry
+          </button>
+        </Panel>
+      );
+    case "intro": {
+      const notice = NOTICE_TEXT[s.notice];
+      return (
+        <Panel>
+          <div className="hb-kicker">Day {s.dayNumber}</div>
+          <h2 className="hb-pq">Seven prompts. Rarer answers teach more.</h2>
+          <p className="hb-hint">
+            {s.resumed
+              ? `Picking up at prompt ${s.position} of 7.`
+              : "25 seconds each. Type your answer and send it."}
+          </p>
+          {s.streak > 0 ? (
+            <p className="hb-hint">Streak: {s.streak} days</p>
+          ) : null}
+          {notice ? <p className="hb-note">{notice}</p> : null}
+          <button type="button" className="hb-cta" onClick={a.next}>
+            {s.resumed ? "Resume" : "Start"}
+          </button>
+        </Panel>
+      );
+    }
+    case "scored":
+      if (s.step !== "card" || view.replaying) return null;
+      return (
+        <>
+          <ResultCard
+            result={cardData(view, s)}
+            mascotStage={view.stage}
+            onContinue={a.next}
+          />
+          <ResultAnnouncer result={cardData(view, s)} />
+        </>
+      );
+    case "timeout":
+      return (
+        <>
+          <ResultCard
+            result={cardData(view, s)}
+            mascotStage={view.stage}
+            onContinue={a.next}
+          />
+          <ResultAnnouncer result={cardData(view, s)} />
+        </>
+      );
+    case "epoch_end":
+      return (
+        <Panel>
+          <div className="hb-kicker">Epoch {s.summary.epoch} done</div>
+          <h2 className="hb-pq">+{s.summary.points}B today.</h2>
+          <p className="hb-hint">
+            Loss {s.summary.lossStart.toFixed(2)} to{" "}
+            {s.summary.lossEnd.toFixed(2)}.
+          </p>
+          {s.summary.stageAfter > s.summary.stageBefore ? (
+            <p className="hb-hint">Your model grew a stage.</p>
+          ) : null}
+          <p className="hb-hint">Come back tomorrow for seven new prompts.</p>
+        </Panel>
+      );
+    default:
+      return null;
+  }
+}
+
+type RoundSnapshot = PromptSnapshot | JudgingSnapshot | NoSignalSnapshot;
+
+/** Keyed by prompt, so the draft starts empty on each one. */
+function PromptDock({ s, a }: { s: RoundSnapshot; a: PlayActions }) {
+  const [draft, setDraft] = useState("pendingText" in s ? s.pendingText : "");
+  const hold = "hold" in s ? s.hold : null;
+  const inputError = "inputError" in s ? s.inputError : null;
+  const busy = s.phase === "judging" || ("canType" in s && !s.canType);
+  const retryable = hold?.kind === "network" || hold?.kind === "judge_resting";
+  const holdText =
+    hold?.kind === "rate_limited"
+      ? `Too many tries. Wait ${Math.max(1, Math.ceil(hold.retryInMs / 1000))} seconds.`
+      : (hold?.message ?? "");
+  return (
+    <>
+      <PromptCard position={s.position} text={s.prompt.text} />
+      <InputBar
+        value={draft}
+        onChange={setDraft}
+        onSubmit={() => a.submit(draft)}
+        secondsLeft={s.remainingMs / 1000}
+        totalSeconds={s.durationMs / 1000}
+        noSignal={s.phase === "no_signal"}
+        shakeKey={s.phase === "no_signal" ? 3 - s.attemptsLeft : 0}
+        busy={busy}
+      />
+      {holdText || inputError ? (
+        <p className="hb-note hb-glass hb-panelnote" role="status">
+          {holdText || (inputError ? INPUT_ERRORS[inputError] : "")}
+        </p>
+      ) : null}
+      {retryable ? (
+        <button type="button" className="hb-btn" onClick={a.retry}>
+          Retry
+        </button>
+      ) : null}
+    </>
+  );
+}
+
+export function PlayView({
+  view,
+  actions,
+}: {
+  view: DirectorView;
+  actions: PlayActions;
+}) {
+  const s = view.snapshot;
+  const settings = "settings" in s ? s.settings : DEFAULT_SETTINGS;
+  const hud = hudData(view);
+  const inRound =
+    s.phase === "prompt" || s.phase === "judging" || s.phase === "no_signal";
+  const notes = [...view.notes];
+  if ("storageOk" in s && !s.storageOk) notes.push(STORAGE_NOTE);
+  if (s.phase === "timeout" && s.revealFailed) {
+    notes.push("Couldn't load the rarity this time. Your timeout is saved.");
+  }
+  const hasControls = s.phase !== "loading" && s.phase !== "error";
+  return (
+    <HebbelRoot reduceEffects={view.reduceEffects}>
+      <FloatingLayout
+        top={hud ? <Hud {...hud} /> : null}
+        center={<Center view={view} a={actions} />}
+        bottom={
+          <>
+            {inRound ? (
+              <PromptDock key={`${s.dayId}:${s.position}`} s={s} a={actions} />
+            ) : null}
+            {notes.map((n) => (
+              <p
+                key={n}
+                className="hb-note hb-glass hb-panelnote"
+                role="status"
+              >
+                {n}
+              </p>
+            ))}
+            {hasControls ? (
+              <Controls
+                onReplay={actions.replay}
+                onSkip={actions.skip}
+                canSkip={s.phase === "scored" && s.step === "animating"}
+                fast={settings.fastMode}
+                onFastChange={(on) => actions.settings({ fastMode: on })}
+                reduceEffects={settings.reduceEffects}
+                onReduceEffectsChange={(on) =>
+                  actions.settings({ reduceEffects: on })
+                }
+                waitForContinue={settings.waitForContinue}
+                onWaitForContinueChange={(on) =>
+                  actions.settings({ waitForContinue: on })
+                }
+              />
+            ) : null}
+          </>
+        }
+      />
+    </HebbelRoot>
+  );
+}

@@ -1,0 +1,263 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { createMemoryStorage } from "@hebbel/game-core";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { ApiError } from "../game/api";
+import { JUDGE_RESTING_MESSAGE } from "../game/session";
+import { validPlan } from "./director";
+import {
+  type FakeScene,
+  fakeRenderer,
+  flush,
+  type Harness,
+  scoredResp,
+  setup,
+} from "./harness";
+import { hudData, type PlayActions, PlayView } from "./PlayView";
+
+const noop = () => {};
+const actions: PlayActions = {
+  start: noop,
+  next: noop,
+  submit: noop,
+  retry: noop,
+  skip: noop,
+  replay: noop,
+  settings: noop,
+};
+
+function html(t: Harness): string {
+  return renderToStaticMarkup(
+    <PlayView view={t.director.getView()} actions={actions} />,
+  );
+}
+
+async function ready() {
+  const t = setup();
+  const scene = fakeRenderer();
+  t.director.attach();
+  t.director.setRenderer(scene.r);
+  await t.controller.start();
+  return { t, scene };
+}
+
+describe("PlayView phases", () => {
+  it("intro: a start button and the day", async () => {
+    const { t } = await ready();
+    const h = html(t);
+    expect(h).toContain("Day 12");
+    expect(h).toContain("Start");
+  });
+
+  it("an API error shows the friendly message and Retry", async () => {
+    const t = setup();
+    t.api.getToday.mockRejectedValueOnce(new ApiError("network"));
+    t.director.attach();
+    await t.controller.start();
+    const h = html(t);
+    expect(h).toContain("Can&#x27;t reach the server");
+    expect(h).toContain("Retry");
+  });
+
+  it("prompt: the prompt text, the timer and the input", async () => {
+    const { t } = await ready();
+    t.controller.continue();
+    const h = html(t);
+    expect(h).toContain("Batch 1 of 7");
+    expect(h).toContain("Name a vector database");
+    expect(h).toContain('role="timer"');
+  });
+
+  it("no signal: the exact message", async () => {
+    const { t } = await ready();
+    t.controller.continue();
+    t.api.answer.mockResolvedValueOnce({
+      kind: "no_signal",
+      attemptsLeft: 2,
+      reason: "low_confidence",
+    });
+    await t.controller.submit("hm");
+    expect(html(t)).toContain("no signal. try again");
+  });
+
+  it.each(["judge_unavailable", "budget_exhausted"] as const)(
+    "judge resting (%s): the exact message and a Retry button",
+    async (reason) => {
+      const { t } = await ready();
+      t.controller.continue();
+      t.api.answer.mockResolvedValueOnce({
+        kind: "no_signal",
+        attemptsLeft: 2,
+        reason,
+      });
+      await t.controller.submit("hm");
+      const h = html(t);
+      expect(h).toContain(JUDGE_RESTING_MESSAGE);
+      expect(h).toContain("Retry");
+      expect(h).not.toContain("no signal. try again");
+    },
+  );
+
+  it("rate limited: shows the wait, no Retry", async () => {
+    const { t } = await ready();
+    t.controller.continue();
+    t.api.answer.mockRejectedValueOnce(
+      new ApiError("rate_limited", { status: 429, retryAfterSec: 7 }),
+    );
+    await t.controller.submit("hm");
+    const h = html(t);
+    expect(h).toContain("Wait 7 seconds");
+    expect(h).not.toContain(">Retry<");
+  });
+
+  it("a network error keeps the message and offers Retry", async () => {
+    const { t } = await ready();
+    t.controller.continue();
+    t.api.answer.mockRejectedValueOnce(new ApiError("network"));
+    await t.controller.submit("hm");
+    const h = html(t);
+    expect(h).toContain("Can&#x27;t reach the server");
+    expect(h).toContain(">Retry<");
+  });
+
+  it("scored: no card and no tier in the status bar until the animation is done", async () => {
+    const { t, scene } = await ready();
+    t.controller.continue();
+    t.api.answer.mockResolvedValueOnce(scoredResp("frontier"));
+    await t.controller.submit("hm");
+    await flush();
+    let h = html(t);
+    expect(h).not.toContain("Frontier result");
+    expect(h).not.toContain(">Continue<");
+    const hud = hudData(t.director.getView());
+    expect(hud?.strip[0]).toBeNull();
+    expect(hud?.todayB).toBe(0);
+    scene.finish();
+    await flush();
+    h = html(t);
+    expect(h).toContain("Frontier result");
+    expect(h).toContain("Continue");
+    expect(hudData(t.director.getView())?.strip[0]).toBe("frontier");
+    expect(hudData(t.director.getView())?.todayB).toBe(100);
+  });
+
+  it("timeout: a signal lost card, no tunnel", async () => {
+    const { t, scene } = await ready();
+    t.controller.continue();
+    t.advance(26_000);
+    t.controller.tick();
+    await flush();
+    const h = html(t);
+    expect(h).toContain("Signal lost");
+    expect(scene.fake.playBatch).not.toHaveBeenCalled();
+    expect(hudData(t.director.getView())?.strip[0]).toBeNull();
+    expect(hudData(t.director.getView())?.batch).toBe(1);
+  });
+
+  it("epoch end: the summary", async () => {
+    const { t, scene } = await ready();
+    t.controller.continue();
+    for (let i = 0; i < 7; i++) {
+      t.api.answer.mockResolvedValueOnce(scoredResp("fine"));
+      await t.controller.submit("hm");
+      await flush();
+      scene.finish();
+      await flush();
+      t.controller.continue();
+    }
+    const h = html(t);
+    expect(h).toContain("Epoch 1 done");
+    expect(h).toContain("+315B today");
+  });
+
+  it("a storage failure is said once, quietly (failure path)", async () => {
+    const mem = createMemoryStorage();
+    const t = setup({
+      storage: {
+        getItem: (k) => mem.getItem(k),
+        removeItem: (k) => mem.removeItem(k),
+        setItem: () => {
+          throw new Error("quota");
+        },
+      },
+    });
+    t.director.attach();
+    await t.controller.start();
+    const h = html(t);
+    expect(h.split("saved in this browser").length - 1).toBe(1);
+  });
+});
+
+describe("validPlan", () => {
+  it("rejects a negative or out-of-range edge before the renderer sees it (failure path)", async () => {
+    const { t, scene } = await ready();
+    t.controller.continue();
+    t.api.answer.mockResolvedValueOnce(scoredResp("fine"));
+    await t.controller.submit("hm");
+    await flush();
+    const s = t.controller.getSnapshot();
+    if (s.phase !== "scored") throw new Error("expected scored");
+    expect(validPlan(s.plan, s.before)).toBe(true);
+    const edge = s.plan.activeEdges[0];
+    if (!edge) throw new Error("plan has an edge");
+    const bad = (e: typeof edge) => ({ ...s.plan, activeEdges: [e] });
+    expect(validPlan(bad({ ...edge, from: -1 }), s.before)).toBe(false);
+    expect(validPlan(bad({ ...edge, from: 0.5 }), s.before)).toBe(false);
+    expect(validPlan(bad({ ...edge, to: 99 }), s.before)).toBe(false);
+    expect(validPlan(bad({ ...edge, layer: 9 }), s.before)).toBe(false);
+    expect(validPlan({ ...s.plan, position: 9 as never }, s.before)).toBe(
+      false,
+    );
+    scene.finish();
+  });
+});
+
+describe("static checks", () => {
+  const dir = fileURLToPath(new URL(".", import.meta.url));
+  const sources = readdirSync(dir).filter(
+    (f) => /\.(ts|tsx)$/.test(f) && !/\.test\./.test(f) && f !== "harness.ts",
+  );
+
+  it("logs nothing: no console calls in play/", () => {
+    for (const f of sources) {
+      expect(readFileSync(dir + f, "utf8"), f).not.toMatch(/console\./);
+    }
+  });
+
+  it("has no renderer picker and no ?renderer=", () => {
+    for (const f of sources) {
+      expect(readFileSync(dir + f, "utf8"), f).not.toMatch(
+        /\?renderer=|searchParams|URLSearchParams/,
+      );
+    }
+  });
+
+  it("the scene host is fixed, 100dvh, pan-y and below the interface", () => {
+    const css = readFileSync(dir + "play.css", "utf8");
+    const block = /\.hb-scene\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(block).toContain("position: fixed");
+    expect(block).toContain("height: 100dvh");
+    expect(block).toContain("touch-action: pan-y");
+    expect(block).toContain("z-index: 0");
+    expect(css).not.toMatch(/overflow-x:\s*scroll/);
+  });
+
+  it("the page uses the viewport meta from layout.ts and mounts client:only", () => {
+    const page = readFileSync(
+      fileURLToPath(new URL("../pages/index.astro", import.meta.url)),
+      "utf8",
+    );
+    expect(page).toContain("VIEWPORT_META");
+    expect(page).toContain('client:only="react"');
+    expect(page).not.toContain("p-8");
+  });
+
+  it("imports the renderer only dynamically", () => {
+    for (const f of sources) {
+      expect(readFileSync(dir + f, "utf8"), f).not.toMatch(
+        /^import[^\n]*@hebbel\/renderer-canvas/m,
+      );
+    }
+  });
+});
