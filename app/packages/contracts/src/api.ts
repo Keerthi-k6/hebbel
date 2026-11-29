@@ -68,7 +68,7 @@ export const AnswerResponseSchema = z.discriminatedUnion("kind", [
   ScoredAnswerSchema,
   z.strictObject({
     kind: z.literal("no_signal"),
-    attemptsLeft: z.number().int().min(0).max(2),
+    attemptsLeft: z.number().int().min(0).max(3),
     reason: z.enum([
       "unrecognised",
       "low_confidence",

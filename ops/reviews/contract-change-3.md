@@ -2,7 +2,7 @@
 
 - proposed by: builder-api, while building P1-50 (D-043)
 - contracts touched: `api` (`docs/architecture/contracts/api.ts`, `app/packages/contracts/src/api.ts`)
-- decision: **open**. The planner decides. P1-50 is blocked on it.
+- decision: **approved** by the owner on 2026-11-30 (D-045, relayed in the log). The proposed change is taken, not the alternative. Task P1-51 applies it; it is high risk, so the owner merges it. P1-50 then resumes and goes ahead of P1-14. The earlier wording follows: open. The planner decides. P1-50 is blocked on it.
 
 ## The gap
 
@@ -25,3 +25,11 @@ Widening only. Client and Worker build from the same contracts package, so no de
 ## Alternative
 
 Clamp to `min(2, remaining)` in the Worker and amend the P1-50 criteria to expect 2 on a fresh prompt. Downside: the reply tells the client an attempt was used when none was, and a fresh-prompt outage looks identical to one low_confidence miss.
+
+## Checks the P1-51 builder must do
+
+Report these in the final message. Do not edit them; they are outside P1-51's allowed files.
+
+- Game-core's round machine (`app/packages/game-core/src/round/machine.ts`). On `NO_SIGNAL` it keeps `min(event.attemptsLeft, m.attemptsLeft)`, and `SUBMIT` has already taken one attempt off the local count. Check whether a reply of 3 on a fresh prompt therefore still shows 2 on the client, and say whether that matters for P1-50's "no attempt counted" outage replies.
+- The web session controller (`app/web/src/game/session/`, mainly `controller.ts` and `types.ts`). Look for anything that assumes `attemptsLeft` is at most 2: a lookup table, a `0 | 1 | 2` type, a cast such as the `1 | 2 | 3` attempt number, or copy that names a count.
+- List each place with file and line, and whether it breaks, misleads or is fine. Any fix is a separate task the planner writes.

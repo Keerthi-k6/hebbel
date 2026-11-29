@@ -32,7 +32,11 @@
     "audit:static": "node --no-warnings --experimental-strip-types tools/security/src/cli.ts static",
     "audit:dast": "node --no-warnings --experimental-strip-types tools/security/src/cli.ts dast",
     "audit:headers": "node --no-warnings --experimental-strip-types tools/security/src/cli.ts headers",
-    "audit:licences": "node --no-warnings --experimental-strip-types tools/security/src/cli.ts licences"
+    "audit:licences": "node --no-warnings --experimental-strip-types tools/security/src/cli.ts licences",
+    "content:generate": "npm run content:generate -w @hebbel/tool-content",
+    "content:verify": "npm run content:verify -w @hebbel/tool-content",
+    "content:bank": "npm run content:bank -w @hebbel/tool-content",
+    "content:publish": "npm run content:publish -w @hebbel/tool-content"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",

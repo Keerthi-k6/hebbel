@@ -41,24 +41,84 @@ export function neuronAngle(
 
 export type Vec3 = readonly [number, number, number];
 
-/** u runs along the growth axis (down in portrait, right in landscape). */
+export interface Insets {
+  top: number;
+  bottom: number;
+}
+
+/** Reads a CSS length such as "64px" or "64". Anything else is 0, so a bad value never breaks the scene. */
+export function parseInset(raw: string | null | undefined): number {
+  if (typeof raw !== "string") return 0;
+  const m = /^\s*(-?\d+(?:\.\d+)?)(?:px)?\s*$/.exec(raw);
+  if (!m) return 0;
+  const n = Number(m[1]);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+/** Keeps a free area of at least 40 percent of the height (and 120 px) so the picture never collapses. */
+export function clampInsets(
+  top: number,
+  bottom: number,
+  height: number,
+): Insets {
+  let t = Math.max(0, top);
+  let b = Math.max(0, bottom);
+  const keep = Math.min(height, Math.max(120, height * 0.4));
+  const room = Math.max(0, height - keep);
+  if (t + b > room) {
+    const k = t + b > 0 ? room / (t + b) : 0;
+    t *= k;
+    b *= k;
+  }
+  return { top: t, bottom: b };
+}
+
+/** Everything the projection needs: where the picture sits, how big a unit is, and the view. */
+export interface Frame {
+  cx: number;
+  cy: number;
+  /** Pixels per unit along the growth axis. */
+  along: number;
+  /** Pixels per unit across it. */
+  across: number;
+  depth: number;
+  focal: number;
+  portrait: boolean;
+}
+
+/** The view turns by at most this much (idle sway plus a finger drag). The fit holds across it. */
+export const MAX_YAW = 0.78;
+export const MAX_PITCH = 0.36;
+const PITCH_AT_MAX_YAW = 0.12;
+
+/** The view can reach less pitch the further it is turned, so the corners of the range stay inside the fit. */
+export function limitView(
+  yaw: number,
+  pitch: number,
+): { yaw: number; pitch: number } {
+  const y = Math.max(-MAX_YAW, Math.min(MAX_YAW, yaw));
+  const room =
+    MAX_PITCH - ((MAX_PITCH - PITCH_AT_MAX_YAW) * Math.abs(y)) / MAX_YAW;
+  return { yaw: y, pitch: Math.max(-room, Math.min(room, pitch)) };
+}
+
+/** u runs along the growth axis (down in portrait, right in landscape). Centred on the frame. */
 export function worldPos(
   u: number,
   l1: number,
   l2: number,
-  width: number,
-  height: number,
-  portrait: boolean,
+  frame: Frame,
 ): Vec3 {
-  const avail = portrait ? Math.max(200, height - 230) : width;
-  const along = portrait ? avail * 0.4 : width * 0.34;
-  const across = portrait ? width * 0.3 : Math.max(120, height - 230) * 0.4;
-  const depth = Math.min(width, height) * 0.26;
-  const a = u * along;
-  const b = l1 * across;
-  const c = l2 * depth;
-  return portrait ? [b, a, c] : [a, b, c];
+  const a = (u - U_MID) * frame.along;
+  const b = l1 * frame.across;
+  const c = l2 * frame.depth;
+  return frame.portrait ? [b, a, c] : [a, b, c];
 }
+
+const U_FIRST = -1;
+/** Middle of the first layer and the mascot for a five-layer network. */
+const U_MID = (U_FIRST + 1.25) / 2;
+const U_SPAN = 1.25 - U_FIRST;
 
 export interface Projected {
   x: number;
@@ -68,8 +128,7 @@ export interface Projected {
 
 export function project(
   p: Vec3,
-  width: number,
-  height: number,
+  frame: Pick<Frame, "cx" | "cy" | "focal">,
   yaw: number,
   pitch: number,
 ): Projected {
@@ -81,8 +140,161 @@ export function project(
   let z = -p[0] * sy + p[2] * cy;
   const y = p[1] * cp - z * sp;
   z = p[1] * sp + z * cp;
-  const s = 460 / (460 + z);
-  return { x: width / 2 + x * s, y: height / 2 + y * s, s };
+  const s = frame.focal / Math.max(40, frame.focal + z);
+  return { x: frame.cx + x * s, y: frame.cy + y * s, s };
+}
+
+/** Size of one mascot cell in pixels. It follows the free height so a short screen keeps its picture. */
+export function mascotCellSize(
+  width: number,
+  height: number,
+  insets: Insets,
+): number {
+  const freeH = Math.max(0, height - insets.top - insets.bottom);
+  return Math.max(3.5, Math.min(9, Math.min(width, freeH * 0.75) / 46));
+}
+
+/** Half the mascot's biggest drawn size: 4.5 cells, the frontier stage scale and room to hop. */
+export function mascotHalfExtent(cell: number): number {
+  return 4.5 * cell * 1.3;
+}
+
+export interface FitInput {
+  width: number;
+  height: number;
+  insets: Insets;
+  portrait: boolean;
+  /** Half the mascot's drawn size in pixels, at its biggest. */
+  mascotHalf: number;
+  /** Half the size of a node with its glow, in pixels. */
+  nodeMargin: number;
+}
+
+export interface FreeArea {
+  x0: number;
+  x1: number;
+  y0: number;
+  y1: number;
+}
+
+export function freeArea(i: FitInput): FreeArea {
+  const pad = 4;
+  return {
+    x0: pad,
+    x1: Math.max(pad + 40, i.width - pad),
+    y0: i.insets.top,
+    y1: Math.max(i.insets.top + 40, i.height - i.insets.bottom),
+  };
+}
+
+/** The corners of the range limitView allows, plus the middle of each side. */
+const VIEWS: readonly (readonly [number, number])[] = [
+  [0, 0],
+  [MAX_YAW, PITCH_AT_MAX_YAW],
+  [MAX_YAW, -PITCH_AT_MAX_YAW],
+  [-MAX_YAW, PITCH_AT_MAX_YAW],
+  [-MAX_YAW, -PITCH_AT_MAX_YAW],
+  [0, MAX_PITCH],
+  [0, -MAX_PITCH],
+  [MAX_YAW / 2, (MAX_PITCH + PITCH_AT_MAX_YAW) / 2],
+  [MAX_YAW / 2, -(MAX_PITCH + PITCH_AT_MAX_YAW) / 2],
+  [-MAX_YAW / 2, (MAX_PITCH + PITCH_AT_MAX_YAW) / 2],
+  [-MAX_YAW / 2, -(MAX_PITCH + PITCH_AT_MAX_YAW) / 2],
+];
+const RING = 12;
+
+interface Box {
+  x0: number;
+  x1: number;
+  y0: number;
+  y1: number;
+}
+
+/** The box of everything drawn, over the full range the view can turn. */
+export function measure(frame: Frame, i: FitInput): Box {
+  const box: Box = { x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9 };
+  const grow = (p: Projected, m: number) => {
+    box.x0 = Math.min(box.x0, p.x - m);
+    box.x1 = Math.max(box.x1, p.x + m);
+    box.y0 = Math.min(box.y0, p.y - m);
+    box.y1 = Math.max(box.y1, p.y + m);
+  };
+  for (const [yaw, pitch] of VIEWS) {
+    for (let k = 0; k < 5; k++) {
+      const u = layerU(5, k);
+      for (let r = 0; r < RING; r++) {
+        const a = (6.2832 * r) / RING;
+        const p = project(
+          worldPos(u, Math.cos(a) * 0.95, Math.sin(a) * 0.95, frame),
+          frame,
+          yaw,
+          pitch,
+        );
+        grow(p, i.nodeMargin * p.s);
+      }
+    }
+    const m = project(worldPos(mascotU(5), 0, 0, frame), frame, yaw, pitch);
+    grow(m, i.mascotHalf * m.s);
+  }
+  return box;
+}
+
+/**
+ * Sizes the picture to the free area between the status bar and the dock, so a phone's tall screen
+ * is used. Solved by measuring the projected extremes and adjusting until the box fits, then
+ * shrinking a little more if it still overflows. The result holds across the whole view turn.
+ */
+export function computeFrame(i: FitInput): Frame {
+  const free = freeArea(i);
+  const fw = free.x1 - free.x0;
+  const fh = free.y1 - free.y0;
+  const short = Math.min(i.width, i.height);
+  const frame: Frame = {
+    cx: (free.x0 + free.x1) / 2,
+    cy: (free.y0 + free.y1) / 2,
+    along: (i.portrait ? fh : fw) / U_SPAN,
+    across: (i.portrait ? fw : fh) / 2.2,
+    depth: 0,
+    focal: Math.max(360, short * 1.15),
+    portrait: i.portrait,
+  };
+  frame.depth = frame.across * 0.55;
+  const acrossMin = frame.across * 0.25;
+  const limit = (v: number, lo: number, hi: number) =>
+    Math.max(lo, Math.min(hi, v));
+  for (let n = 0; n < 14; n++) {
+    const b = measure(frame, i);
+    const bw = Math.max(1, b.x1 - b.x0);
+    const bh = Math.max(1, b.y1 - b.y0);
+    const sx = fw / bw;
+    const sy = fh / bh;
+    const sAlong = i.portrait ? sy : sx;
+    const sAcross = i.portrait ? sx : sy;
+    frame.along *= limit(sAlong, 0.7, 1.4) ** 0.85;
+    frame.across = Math.max(
+      acrossMin,
+      frame.across * limit(sAcross, 0.7, 1.4) ** 0.85,
+    );
+    frame.depth = frame.across * 0.55;
+    frame.cx += (free.x0 + free.x1) / 2 - (b.x0 + b.x1) / 2;
+    frame.cy += (free.y0 + free.y1) / 2 - (b.y0 + b.y1) / 2;
+  }
+  for (let n = 0; n < 60; n++) {
+    const b = measure(frame, i);
+    if (
+      b.x0 >= free.x0 - 0.5 &&
+      b.x1 <= free.x1 + 0.5 &&
+      b.y0 >= free.y0 - 0.5 &&
+      b.y1 <= free.y1 + 0.5
+    )
+      break;
+    frame.along *= 0.985;
+    frame.across = Math.max(acrossMin, frame.across * 0.985);
+    frame.depth = frame.across * 0.55;
+    frame.cx += (free.x0 + free.x1) / 2 - (b.x0 + b.x1) / 2;
+    frame.cy += (free.y0 + free.y1) / 2 - (b.y0 + b.y1) / 2;
+  }
+  return frame;
 }
 
 export function checkTopology(topology: NetworkTopology): void {

@@ -474,3 +474,23 @@ Entry format:
 - answer: The v8 frontend is good for now. Priority is the end-to-end game: the renderer lane (P1-40 to P1-42), the API outage fix (P1-50, D-043), then P1-14 wiring the play island to the session controller, game-core and the API, so the owner can play the daily seven prompts from the first prompt to the final summary on the laptop (http://localhost:4321 from the container dev server, the Worker behind the dev proxy). Then P1-47 (one dev lab page), P1-46 (share and challenge), P1-48 (Playwright mobile smoke) and P1-16. Run P1-40, P1-41, P1-42 and P1-50 as soon as their dependencies allow (P1-50 can run in parallel with the renderer lane; keep the lockfile tasks one at a time). Further tunnel and motion polish waits until v1 plays end to end. A phone test of the full game needs a deployed environment (the Mac blocks incoming local connections), which stays an owner gate; the demo-only public page remains the phone preview of the prototype.
 - answered-by: owner, 2026-11-30 ("the frontend is good for now, wire with backend, I want to see end to end game now")
 - applied:
+
+## D-045b LGPL for shipped code, and the public rarity list (renamed from D-045: id collision with the session entry about P1-50)
+- task: P1-18 exit list, P1-20, Phase 2 gates
+- status: answered
+- asked: 2026-11-30
+- question: (1) may LGPL-licensed code (the sharp-libvips builds that come in through astro and the Worker tooling) ship in anything public; (2) may the public rarity list show player-typed answers after 3 players used them (the open L0 privacy decision, D-003 and ADR-012)
+- recommendation: (2) listed answers only until a weekly human review approves typed ones.
+- answer: (1) The owner allows it as long as it works and there are no legal issues, saying this is a personal project not related to their employer. Recorded as the owner decision. The assistant and agents do not assess legal questions: if the licence review or the Phase 2 audit raises a legal concern, stop and ask the owner. (2) The owner leaves it to the assistant recommendation: the public rarity list shows listed (bank) answers only. Player-typed answers appear only after a weekly human review approves them. The session already behaves this way. The Groq key comes later, after the owner has seen the end-to-end game.
+- answered-by: owner, 2026-11-30 (relayed by the assistant)
+- applied:
+
+## D-045 P1-50 needs the API contract to allow attemptsLeft 3 (contract change 3)
+- task: P1-50 (paused at L0 by its builder; two commits on `task/P1-50`, `npm run ci` not run yet)
+- status: answered
+- asked: 2026-11-30
+- question: P1-50 is built except for one conflict with the frozen contract. The merged Worker answers a judge outage with the unchanged remaining count, and on a fresh prompt that is 3. The frozen `AnswerResponseSchema` caps `attemptsLeft` at 2 (`app/packages/contracts/src/api.ts:71`, `z.number().int().min(0).max(2)`), and the Worker parses every reply, so the reply fails and the player gets a 500. Four P1-50 tests stay red for that reason only (the other tests pass). The builder stopped and wrote `ops/reviews/contract-change-3.md` (on its branch; widen the max from 2 to 3, nothing narrows). The alternative is to clamp the reply to 2 and change the P1-50 criteria, which would tell the client an attempt was used when none was. Also noted by the builder: game-core's round machine (`round/machine.ts:91`) takes `min(event.attemptsLeft, m.attemptsLeft)`, so a reply of 3 is reduced to 2 on the client; harmless, but P1-14 and P1-44 should check that nothing assumes a maximum of 2.
+- recommendation: approve widening to 3 (contract change 3). It is a small widening of a response field; client and Worker come from the same contracts package, so no older client exists. Then: a short follow-up task P1-51 (high risk like P1-38, so you merge it) applies the one-line change in `app/packages/contracts/src/api.ts` and its test, plus the README change-log line; P1-50 then resumes (`npm run ci`, reviews) and goes ahead of P1-14. Say "approved" and I will have the planner write P1-51 and move the proposal into `ops/reviews/`. If you prefer the clamp, say "clamp" and I will send the builder the amended criteria.
+- answer: Approved. Widen the attemptsLeft maximum from 2 to 3 (contract change 3). The planner writes P1-51 (high risk, the owner merges it) and moves the proposal into ops/reviews/contract-change-3.md; P1-50 then resumes and goes ahead of P1-14.
+- answered-by: owner, 2026-11-30 ("approve")
+- applied:

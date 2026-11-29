@@ -63,6 +63,24 @@ describe("AnswerResponseSchema", () => {
         .success,
     ).toBe(true);
   });
+  it.each([0, 1, 2, 3])("accepts no_signal attemptsLeft %i", (attemptsLeft) =>
+    expect(
+      AnswerResponseSchema.safeParse({
+        kind: "no_signal",
+        attemptsLeft,
+        reason: "judge_unavailable",
+      }).success,
+    ).toBe(true),
+  );
+  it.each([4, -1, 1.5])("rejects no_signal attemptsLeft %s", (attemptsLeft) =>
+    expect(
+      AnswerResponseSchema.safeParse({
+        kind: "no_signal",
+        attemptsLeft,
+        reason: "low_confidence",
+      }).success,
+    ).toBe(false),
+  );
   it("rejects no_signal reasons that are input errors, and a scored response without rarity", () => {
     expect(
       AnswerResponseSchema.safeParse({
