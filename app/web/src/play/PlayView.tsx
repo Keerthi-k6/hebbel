@@ -1,6 +1,6 @@
 import { MAX_ANSWER_LENGTH, TIERS, type TierId } from "@hebbel/contracts";
 import type { LoadNotice } from "@hebbel/game-core";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import {
   Controls,
   FloatingLayout,
@@ -43,7 +43,7 @@ const DEFAULT_SETTINGS: Settings = {
   fastMode: false,
   reduceEffects: false,
   waitForContinue: true,
-  sound: false,
+  sound: true,
 };
 
 export const NOTICE_TEXT: Record<LoadNotice, string> = {
@@ -195,6 +195,19 @@ function Center({
       return null;
     case "timeout":
       return null;
+    case "voided":
+      // The judge was down the whole timer: nothing counted, nothing trained (D-048 Q4).
+      return (
+        <Panel>
+          <div className="hb-kicker">Prompt voided</div>
+          <p className="hb-hint">
+            The judge was down the whole time, so this one does not count.
+          </p>
+          <button type="button" className="hb-cta" onClick={a.replay}>
+            Try this prompt again
+          </button>
+        </Panel>
+      );
     case "epoch_end":
       return (
         <Panel scroll={share !== undefined}>
@@ -241,6 +254,7 @@ type RoundSnapshot = PromptSnapshot | JudgingSnapshot | NoSignalSnapshot;
 /** Keyed by prompt, so the draft starts empty on each one. */
 function PromptDock({ s, a }: { s: RoundSnapshot; a: PlayActions }) {
   const [draft, setDraft] = useState("pendingText" in s ? s.pendingText : "");
+  const fieldHost = useRef<HTMLDivElement>(null);
   const hold = "hold" in s ? s.hold : null;
   const inputError = "inputError" in s ? s.inputError : null;
   const busy = s.phase === "judging" || ("canType" in s && !s.canType);
@@ -249,25 +263,44 @@ function PromptDock({ s, a }: { s: RoundSnapshot; a: PlayActions }) {
     hold?.kind === "rate_limited"
       ? `Too many tries. Wait ${Math.max(1, Math.ceil(hold.retryInMs / 1000))} seconds.`
       : (hold?.message ?? "");
+  // The field keeps the draft while the judge is down; this puts the cursor back
+  // in it, text selected, so a different answer is one keystroke away (P1-54).
+  const focusAnswer = () => {
+    const el = fieldHost.current?.querySelector<HTMLInputElement>(".hb-field");
+    if (!el) return;
+    el.focus();
+    el.select();
+  };
   return (
     <>
       <PromptCard position={s.position} text={s.prompt.text} />
-      <InputBar
-        value={draft}
-        onChange={setDraft}
-        onSubmit={() => a.submit(draft)}
-        secondsLeft={s.remainingMs / 1000}
-        totalSeconds={s.durationMs / 1000}
-        noSignal={s.phase === "no_signal"}
-        shakeKey={s.phase === "no_signal" ? 3 - s.attemptsLeft : 0}
-        busy={busy}
-      />
+      <div ref={fieldHost}>
+        <InputBar
+          value={draft}
+          onChange={setDraft}
+          onSubmit={() => a.submit(draft)}
+          secondsLeft={s.remainingMs / 1000}
+          totalSeconds={s.durationMs / 1000}
+          noSignal={s.phase === "no_signal"}
+          shakeKey={s.phase === "no_signal" ? 3 - s.attemptsLeft : 0}
+          busy={busy}
+        />
+      </div>
       {holdText || inputError ? (
         <p className="hb-note hb-glass hb-panelnote" role="status">
           {holdText || (inputError ? INPUT_ERRORS[inputError] : "")}
         </p>
       ) : null}
-      {retryable ? (
+      {hold?.kind === "judge_resting" ? (
+        <div className="hb-judgeactions">
+          <button type="button" className="hb-btn" onClick={focusAnswer}>
+            Try a different answer
+          </button>
+          <button type="button" className="hb-btn" onClick={a.retry}>
+            Retry
+          </button>
+        </div>
+      ) : retryable ? (
         <button type="button" className="hb-btn" onClick={a.retry}>
           Retry
         </button>

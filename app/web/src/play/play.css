@@ -43,6 +43,16 @@ body {
 .hb-dock > .hb-btn {
   min-height: var(--hb-touch, 44px);
 }
+/* The judge-down actions (P1-54): two buttons side by side, each a full touch target. */
+.hb-judgeactions {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+.hb-judgeactions .hb-btn {
+  flex: 1;
+  min-height: var(--hb-touch, 44px);
+}
 /* Share and challenge */
 .hb-panelscroll {
   max-height: calc(var(--hb-vh, 100dvh) * 0.7);

@@ -21,6 +21,8 @@ import {
   type MachineOptions,
   type MachineState,
   networkFor,
+  type OutageReply,
+  outageVoid,
   PromptTimer,
   planBatch,
   RULES_VERSION,
@@ -100,6 +102,7 @@ type Ui =
       reveal: TimeoutSnapshot["reveal"];
       failed: boolean;
     }
+  | { k: "voided" }
   | { k: "epoch_end"; summary: EpochSummary; share: EpochEndSnapshot["share"] };
 
 function cardFrom(scored: ScoredAnswer, locked: boolean): CardData {
@@ -134,12 +137,20 @@ export function createSessionController(
   let pendingText = "";
   let inputError: InputError | null = null;
   let hold: InternalHold | null = null;
+  /**
+   * The replies the prompt on screen has produced, in order (P1-54). `outageVoid`
+   * reads it when the timer runs out: only a prompt whose last reply was a judge
+   * outage is voided; anything counted after the outage makes it a normal timeout.
+   */
+  let promptReplies: OutageReply[] = [];
   let storageOk = true;
   let savesAllowed = true;
   let lossStart = 1;
   let stageBefore: 0 | 1 | 2 | 3 | 4 = 0;
   /** Bumps on start and dispose, so a late reply from an old run is dropped. */
   let gen = 0;
+  /** Bumps on every send, so a late reply cannot overwrite a newer send. */
+  let sendSeq = 0;
   let disposed = false;
   let stopTicker: (() => void) | null = null;
   let snapshot: SessionSnapshot = { phase: "loading" };
@@ -200,9 +211,10 @@ export function createSessionController(
   }
 
   function canType(): boolean {
+    // The field stays editable in every hold (P1-54); only the phase and the
+    // attempt count decide. Sending is what a hold can refuse.
     return (
       machine.attemptsLeft > 0 &&
-      (hold === null || hold.kind === "network") &&
       (machine.state === "prompt" || machine.state === "no-signal")
     );
   }
@@ -273,6 +285,8 @@ export function createSessionController(
           revealFailed: ui.failed,
           autoContinue: !state?.settings.waitForContinue,
         };
+      case "voided":
+        return { phase: "voided", ...common() };
       case "epoch_end": {
         if (!state) throw new Error("session not started");
         return {
@@ -429,6 +443,7 @@ export function createSessionController(
     pendingText = "";
     inputError = null;
     hold = null;
+    promptReplies = [];
     machine = transition(machine, { type: "START" }, MACHINE);
     timer = new PromptTimer(clock, day.timerSeconds * 1000);
     timer.start();
@@ -447,9 +462,11 @@ export function createSessionController(
     if (ui.k !== "round" || !timer) return;
     if (machine.state !== "prompt" && machine.state !== "no-signal") return;
     leaveHoldIfOver();
-    if (hold && hold.kind !== "network") return;
+    // A rate limit still refuses to send; a network error and the judge resting
+    // do not: a fresh send keeps the attempt number (P1-54).
+    if (hold?.kind === "rate_limited") return;
     if (timer.expired()) {
-      void timeoutNow();
+      timerEnded();
       return;
     }
     if (machine.attemptsLeft <= 0) return;
@@ -479,6 +496,9 @@ export function createSessionController(
   async function send(text: string): Promise<void> {
     if (!state || !day || !client || !timer) return;
     const run = gen;
+    // Bumps on every send, so a late reply from an abandoned send is dropped
+    // even if a newer send has started (P1-54).
+    const seq = ++sendSeq;
     const orig = machine;
     pendingText = text;
     inputError = null;
@@ -502,7 +522,7 @@ export function createSessionController(
         attempt,
       });
     } catch (e) {
-      if (run !== gen || disposed) return;
+      if (run !== gen || disposed || seq !== sendSeq) return;
       machine = orig;
       if (isApiError(e) && e.kind === "rate_limited") {
         const sec = e.retryAfterSec ?? defaultWaitSec;
@@ -523,15 +543,18 @@ export function createSessionController(
       emit();
       return;
     }
-    if (run !== gen || disposed) return;
+    if (run !== gen || disposed || seq !== sendSeq) return;
     if (res.kind === "no_signal") {
+      promptReplies.push({ kind: "no_signal", reason: res.reason });
       if (
         res.reason === "judge_unavailable" ||
         res.reason === "budget_exhausted"
       ) {
-        // Not the player's miss: no attempt used, timer stopped, Retry only.
+        // Not the player's miss: no attempt used. The timer resumes at once and
+        // keeps counting down; the field stays editable (P1-54).
         machine = orig;
         hold = { kind: "judge_resting", message: JUDGE_RESTING_MESSAGE };
+        timer.resume();
         emit();
         return;
       }
@@ -544,6 +567,9 @@ export function createSessionController(
       emit();
       return;
     }
+    promptReplies.push(
+      res.kind === "locked" ? { kind: "locked" } : { kind: "scored" },
+    );
     scored(res.kind === "locked" ? res.previous : res, res.kind === "locked");
   }
 
@@ -624,6 +650,47 @@ export function createSessionController(
     emit();
   }
 
+  /**
+   * The timer reached zero (P1-54). A prompt whose last reply was a judge outage is
+   * voided: nothing recorded, nothing trained, no timeout call. Any other prompt
+   * times out as before.
+   */
+  function timerEnded(): void {
+    if (outageVoid(promptReplies)) voidNow();
+    else void timeoutNow();
+  }
+
+  /**
+   * Voids the prompt on screen (D-048 Q4). Nothing is stored: no result, no save,
+   * no timeout call, so the Worker keeps the prompt unlocked and a reload hands
+   * the same prompt back with a fresh timer.
+   */
+  function voidNow(): void {
+    if (!timer) return;
+    if (machine.state !== "prompt" && machine.state !== "no-signal") return;
+    machine = transition(machine, { type: "VOID" }, MACHINE);
+    timer.pause();
+    pendingText = "";
+    inputError = null;
+    hold = null;
+    ui = { k: "voided" };
+    emit();
+  }
+
+  /** From the voided panel: the same prompt, a fresh timer and full attempts. */
+  function replay(): void {
+    if (ui.k !== "voided" || !day) return;
+    machine = transition(machine, { type: "REPLAY" }, MACHINE);
+    promptReplies = [];
+    pendingText = "";
+    inputError = null;
+    hold = null;
+    timer = new PromptTimer(clock, day.timerSeconds * 1000);
+    timer.start();
+    ui = { k: "round" };
+    emit();
+  }
+
   function tick(): void {
     if (ui.k !== "round" || !timer) return;
     leaveHoldIfOver();
@@ -632,7 +699,7 @@ export function createSessionController(
       timer.running &&
       timer.expired()
     ) {
-      void timeoutNow();
+      timerEnded();
       return;
     }
     emit();
@@ -700,6 +767,7 @@ export function createSessionController(
     start,
     submit,
     retry,
+    replay,
     continue: advance,
     animationDone: () => animationDone(false),
     skipAnimation: () => animationDone(true),
