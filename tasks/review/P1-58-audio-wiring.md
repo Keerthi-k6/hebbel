@@ -27,8 +27,8 @@ The player hears the v8 sound design in the real game: a whoosh as the tunnel ru
 
 ## Allowed files
 
-- `app/web/src/play/director.ts`, `director.test.ts`, `PlayIsland.tsx`, `PlayView.tsx`, `PlayView.test.tsx`, a new `app/web/src/play/audio-cues.ts` and its test
-- `app/web/src/components/Controls.tsx` and the Controls tests in `components.test.tsx`
+- `app/web/src/play/director.ts`, `app/web/src/play/director.test.ts`, `app/web/src/play/PlayIsland.tsx`, `app/web/src/play/PlayView.tsx`, `app/web/src/play/PlayView.test.tsx`, a new `app/web/src/play/audio-cues.ts` and its test `app/web/src/play/audio-cues.test.ts`
+- `app/web/src/components/Controls.tsx` and the Controls tests in `app/web/src/components/components.test.tsx`
 - `app/web/src/audio/**` (small adaptations only, if the wiring needs one)
 
 No contract change. The per-neuron notes need a per-layer cue from the renderer and are P1-59.
