@@ -24,6 +24,17 @@
 .hb-title[data-starting="true"] .hb-titleboard {
   opacity: 0.88;
 }
+/* The board's exit (the spec's .7s fade into the network): the layer carries the whole
+   transition. Base opacity 0, so with the animation off (reduce effects) the layer is
+   gone at once, and the board's own fade-in is suppressed on the way out. */
+.hb-titleleaving {
+  opacity: 0;
+  animation: hb-titleout 0.7s ease both;
+}
+.hb-titleleaving .hb-titleboard {
+  animation: none;
+  opacity: 1;
+}
 .hb-boardart {
   position: absolute;
   inset: 0;
@@ -351,6 +362,10 @@
     left: 62.2%;
     top: 74%;
   }
+  .hb-titlepulse {
+    left: 43%;
+    top: 81%;
+  }
   .hb-boardart {
     background-image: var(--hb-board-mobile, none);
   }
@@ -376,6 +391,14 @@
   }
   to {
     opacity: 1;
+  }
+}
+@keyframes hb-titleout {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
   }
 }
 @keyframes hb-boardpulse {

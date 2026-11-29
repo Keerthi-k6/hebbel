@@ -142,6 +142,21 @@ export function TitleScreen({
   );
 }
 
+/**
+ * The board layer alone, fading out into the network once the run has started (the spec's
+ * .7s exit). The intro block unmounts at once: only the decoration lingers. With reduce
+ * effects the fade animation is off and the base opacity of 0 removes the layer immediately.
+ */
+export function TitleBoardFade() {
+  return (
+    <div className="hb-title hb-titleleaving" aria-hidden="true">
+      <div className="hb-titleboard" style={boardStyle()}>
+        <div className="hb-boardart" />
+      </div>
+    </div>
+  );
+}
+
 export interface GameMenuProps {
   /** A run is under way: the menu shows Resume, and Back to title leaves the run. */
   runActive: boolean;
@@ -195,7 +210,7 @@ export function GameMenu({
         aria-labelledby="hb-menu-heading"
         onClose={close}
       >
-        <form method="dialog">
+        <form method="dialog" className="hb-menucloseform">
           <button
             type="submit"
             className="hb-menuclose"

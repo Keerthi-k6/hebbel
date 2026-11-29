@@ -25,6 +25,7 @@ export { buildShareText, type ShareInput } from "./share-text";
 export {
   GameMenu,
   type GameMenuProps,
+  TitleBoardFade,
   TitleScreen,
   type TitleScreenProps,
 } from "./TitleScreen";

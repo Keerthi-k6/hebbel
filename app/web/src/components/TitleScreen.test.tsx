@@ -11,6 +11,7 @@ import {
   TITLE_MASCOT_SIZE,
   TITLE_PARTY_NOTE,
   TITLE_WORDMARK,
+  TitleBoardFade,
   TitleScreen,
 } from "./TitleScreen";
 
@@ -127,6 +128,19 @@ describe("menu dialog", () => {
     expect(h).toContain('method="dialog"');
     expect(h).toContain('aria-label="Close menu"');
   });
+  it("the close key carries the pinning class, so it sits top right at 38 px", () => {
+    const h = menu();
+    expect(h).toContain('class="hb-menucloseform"');
+    const css = readFileSync(
+      fileURLToPath(new URL("../play/title.css", import.meta.url)),
+      "utf8",
+    );
+    const form = /\.hb-menucloseform\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(form).toContain("position: absolute");
+    expect(form).toContain("right: 12px");
+    const key = /\.hb-menuclose\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(key).toContain("width: 38px");
+  });
   it("lists the items in the brief's order, Resume only with an active run", () => {
     const withRun = menu({ runActive: true, roundLive: true });
     const labels = [
@@ -239,6 +253,9 @@ describe("title css", () => {
     expect(media).toContain("var(--hb-board-mobile");
     expect(media).toContain("left: 62.2%");
     expect(media).toContain("top: 74%");
+    // The pulse moves to the phone position the spec pins (43 %/81 %).
+    expect(media).toContain("left: 43%");
+    expect(media).toContain("top: 81%");
   });
   it("no horizontal scroll: the intro never exceeds the viewport width", () => {
     expect(block(".hb-titleintro")).toContain("min(530px, 48%)");
@@ -253,5 +270,19 @@ describe("title css", () => {
     expect(css).toContain("hb-boardpulse");
     expect(css).toContain("hb-titlestart");
     expect(css).toContain('[data-starting="true"] .hb-titleboard');
+  });
+  it("the board fades out over .7s on the way out, at once with reduce effects", () => {
+    const h = renderToStaticMarkup(<TitleBoardFade />);
+    expect(h).toContain("hb-titleleaving");
+    expect(h).toContain("hb-boardart");
+    expect(h).not.toContain("<button");
+    const layer = /\.hb-titleleaving\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+    // Base opacity 0: with the animation off (reduce effects) the layer is gone at once.
+    expect(layer).toContain("opacity: 0");
+    expect(layer).toContain("hb-titleout");
+    expect(css).toContain(".hb-titleleaving .hb-titleboard");
+  });
+  it("the fade check catches a missing layer (failure path)", () => {
+    expect(css).not.toContain(".hb-titleleaving .hb-menudialog");
   });
 });

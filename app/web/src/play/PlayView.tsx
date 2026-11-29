@@ -12,6 +12,7 @@ import {
   ResultAnnouncer,
   ResultCard,
   type ResultCardData,
+  TitleBoardFade,
   TitleScreen,
 } from "../components";
 import type {
@@ -354,6 +355,21 @@ export function PlayView({
     }
     setReadying(READYING_SECONDS);
   };
+  // The board's .7s fade into the network: the title layer unmounts when the phase leaves
+  // the intro, so a fade-only board layer lingers for the transition instead (P1-74).
+  const [boardLeaving, setBoardLeaving] = useState(false);
+  const prevPhase = useRef(s.phase);
+  useEffect(() => {
+    const wasIntro = prevPhase.current === "intro";
+    prevPhase.current = s.phase;
+    if (!wasIntro || s.phase === "intro") return;
+    setBoardLeaving(true);
+    const id = setTimeout(
+      () => setBoardLeaving(false),
+      view.reduceEffects ? 0 : 700,
+    );
+    return () => clearTimeout(id);
+  }, [s.phase, view.reduceEffects]);
   const inRound =
     s.phase === "prompt" || s.phase === "judging" || s.phase === "no_signal";
   // A run is under way: the menu shows Resume and Back to title leaves it (P1-74).
@@ -395,6 +411,8 @@ export function PlayView({
           starting={readying !== null}
           onBegin={begin}
         />
+      ) : boardLeaving ? (
+        <TitleBoardFade />
       ) : null}
       <FloatingLayout
         top={hud ? <Hud {...hud} /> : null}
