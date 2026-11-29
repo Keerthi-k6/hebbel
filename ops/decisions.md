@@ -497,10 +497,10 @@ Entry format:
 
 ## D-046 P1-14 needs a one-test edit outside its allowed files (build.test.ts)
 - task: P1-14 (built, head on `task/P1-14`; the clean-tree `npm run ci` fails on this one test)
-- status: open
+- status: answered
 - asked: 2026-11-30
 - question: P1-14 is built (the play island, director, view, scene host, saved totals, frame budget; 1118 tests, the full round and every acceptance item covered with a real session controller, a fake API and a fake renderer; nothing was run in a browser). One test fails on the clean tree: `app/web/src/components/dev/build.test.ts`, "production build ships no gallery or renderer code" (written for P1-22, D-017), finds `CanvasRenderer` in `_astro/PlayIsland.*.js`. The playable page must ship the renderer; it sits in its own dynamic chunk (`_astro/src.*.js`, 58 KB), but the PlayIsland chunk still contains the marker strings. The file is outside P1-14's allowed files, so the builder stopped. The fix (applied locally by the builder, CI then green with 1114 tests and a clean audit, then reverted): remove the markers `"renderer-canvas"`, `"CanvasRenderer"` and `"onRouteLaid"`, keep the gallery and preview markers (`RendererGallery`, `Hook calls`, `UiPreview`, `Fake explanation for the preview`, `Still learning.`), and rename the test to "ships no gallery code". The guarantee that the dev gallery and preview never ship is unchanged.
 - recommendation: add `app/web/src/components/dev/build.test.ts` to P1-14's allowed files in the queue copy (the assistant makes that edit, as before) and say "go": I then have the builder apply exactly that edit, rerun CI, and the reviews run on the new head. The reviewers will check the build test still guards the gallery and preview code.
-- answer:
-- answered-by:
+- answer: Go. The assistant added app/web/src/components/dev/build.test.ts to the allowed files of the queue copy of P1-14 (tasks/doing), limited to the one edit described above. The builder applies exactly that edit, reruns npm run ci, and the reviews run on the new head, checking that the test still guards the gallery and preview code.
+- answered-by: owner, 2026-11-30 ("go"); allowed-files edit made by the assistant
 - applied:

@@ -31,6 +31,7 @@ A playable page at `/` on port 4321: the full-bleed scene behind floating interf
 
 - `app/web/src/play/**` (new: the island, the renderer host, hooks, frame budget)
 - `app/web/src/pages/index.astro` (mount the island with `client:only="react"`; the SEO page content belongs to P1-19)
+- `app/web/src/components/dev/build.test.ts` (one edit only, D-046: remove the markers `"renderer-canvas"`, `"CanvasRenderer"` and `"onRouteLaid"`, keep the gallery and preview markers, rename the test to "ships no gallery code")
 
 ## Acceptance criteria
 
