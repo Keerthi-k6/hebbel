@@ -10,6 +10,8 @@
   },
   "dependencies": {
     "@astrojs/react": "7.1.9",
+    "@hebbel/contracts": "*",
+    "@hebbel/game-core": "*",
     "@hebbel/renderer-canvas": "*",
     "@tailwindcss/vite": "4.3.5",
     "@types/react": "19.3.3",
