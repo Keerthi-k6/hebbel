@@ -524,3 +524,13 @@ Entry format:
 - answer:
 - answered-by:
 - applied:
+
+## D-048 P1-19: mount the share-image route, and SVG versus PNG
+- task: P1-19 (built; both reviews running)
+- status: open
+- asked: 2026-11-30
+- question: P1-19 (SEO baseline, head dba2284, CI green on the third run after load timeouts) built everything except one criterion, only partly met. The Worker share-image route exists and is tested (`GET /og/strip.svg?t=<7 tier ids or none>&n=<number>`, in `app/api/src/og/`, accepts only tier ids and a number so no answers can appear, cached, 400 no-store on bad input) but is not mounted: mounting needs `app.route("/", createOgApp())` in `app/api/src/app.ts` or `worker.ts`, which are outside P1-19's allowed files. It also returns SVG, not PNG, and most social crawlers (Facebook, X, LinkedIn) do not render SVG previews; a PNG needs a rasteriser library (a new dependency) and ADR-014's open item on Worker CPU limits. Meanwhile `og:image` points at the static `/og-default.svg`. The site is private for now: every page is `noindex, nofollow` and `robots.txt` says `Disallow: /` until `PUBLIC_SITE_INDEXABLE=true`, and the origin is the placeholder `https://hebbel.invalid` until `PUBLIC_SITE_URL` is set.
+- recommendation: merge P1-19 as built (the unmounted route is harmless and tested) and defer the two questions to the deploy gate: at that point add a small API task that mounts the route and decides PNG (a rasteriser dependency and a CPU check) or a pre-rendered static PNG set. Put "mount the share-image route, PNG or SVG, set PUBLIC_SITE_URL and PUBLIC_SITE_INDEXABLE, run Lighthouse" on the Phase 1 exit list in P1-18 (the assistant edits the queue copy).
+- answer:
+- answered-by:
+- applied:
