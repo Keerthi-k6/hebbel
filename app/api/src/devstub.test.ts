@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createJudgeChain } from "@hebbel/scoring";
+import { createFixtureProvider, createJudgeChain } from "@hebbel/scoring";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "./app";
 import { BUNDLED_FIXTURES_B64 } from "./content/bundled.generated";
@@ -12,6 +12,7 @@ import {
   devStubEnabled,
   devStubShare,
   devStubTier,
+  matchTypoLoose,
 } from "./devstub";
 import { FIXTURE_JUDGE_SCRIPT } from "./judge";
 import {
@@ -62,6 +63,7 @@ interface Body {
   kind?: string;
   tier?: string;
   scoredBy?: string;
+  display?: string | null;
   explanation: string;
   rarity: { estimated: boolean; sharePct: number | null };
 }
@@ -100,6 +102,92 @@ describe("devStubEnabled", () => {
       "utf8",
     );
     expect(toml).not.toContain("JUDGE_MODE");
+  });
+});
+
+describe("loose typo match (D-060, dev stub only)", () => {
+  const accepted = [
+    { display: "Nvidia", tier: "slop" as const },
+    { display: "AMD", tier: "baseline" as const },
+    { display: "Intel", tier: "baseline" as const },
+    { display: "Groq", tier: "emergent" as const },
+    { display: "Cerebras", tier: "emergent" as const },
+  ];
+
+  it("matches nevdia to nvidia at 2 edits", () => {
+    expect(matchTypoLoose("nevdia", accepted)).toEqual({
+      display: "Nvidia",
+      tier: "slop",
+      distance: 2,
+    });
+  });
+
+  it("matches a 5-character answer at 2 edits", () => {
+    expect(matchTypoLoose("inxek", accepted)).toEqual({
+      display: "Intel",
+      tier: "baseline",
+      distance: 2,
+    });
+  });
+
+  it("does not match a 4-character answer at 2 edits, and never at distance 0", () => {
+    // 4 characters keep the production rule (1 edit), which has already run by now.
+    expect(matchTypoLoose("grxy", accepted)).toBeNull();
+    // Distance 0 is the production exact match; the loose path only adds 1 or 2.
+    expect(matchTypoLoose("groq", accepted)).toBeNull();
+  });
+
+  it("counts a transposition as 1 edit", () => {
+    expect(matchTypoLoose("nvida", accepted)).toMatchObject({
+      display: "Nvidia",
+      distance: 1,
+    });
+    expect(matchTypoLoose("nvidai", accepted)).toMatchObject({
+      display: "Nvidia",
+      distance: 1,
+    });
+  });
+
+  it("picks the closer answer when two listed answers are candidates", () => {
+    const two = [
+      { display: "Zeta", tier: "baseline" as const },
+      { display: "Zetax", tier: "fine" as const },
+    ];
+    expect(matchTypoLoose("azeta", two)).toEqual({
+      display: "Zeta",
+      tier: "baseline",
+      distance: 1,
+    });
+    expect(matchTypoLoose("zetaxx", two)).toEqual({
+      display: "Zetax",
+      tier: "fine",
+      distance: 1,
+    });
+  });
+
+  it("refuses a tie between two different answers, like the production matcher", () => {
+    const two = [
+      { display: "Zeta", tier: "baseline" as const },
+      { display: "Zetax", tier: "fine" as const },
+    ];
+    // "zetay" is 1 edit from both, so there is no safe pick.
+    expect(matchTypoLoose("zetay", two)).toBeNull();
+    expect(
+      matchTypoLoose("zetc", [
+        { display: "Zeta", tier: "baseline" as const },
+        { display: "Zetb", tier: "fine" as const },
+      ]),
+    ).toBeNull();
+  });
+
+  it("does not match when the distance is 3 or more", () => {
+    expect(matchTypoLoose("nvdiaxy", accepted)).toBeNull();
+    expect(matchTypoLoose("totally different", accepted)).toBeNull();
+  });
+
+  it("keeps the D-007 digit guard", () => {
+    const models = [{ display: "gpt-5", tier: "fine" as const }];
+    expect(matchTypoLoose("gpt-4o", models)).toBeNull();
   });
 });
 
@@ -146,6 +234,39 @@ describe("stub provider", () => {
       provider: "fixture",
       model: "dev-stub-v1",
     });
+  });
+
+  it("tags a typo match against a listed answer, case-insensitively", async () => {
+    const chips = [{ display: "Nvidia", tier: "slop" as const }];
+    const hit = await p.judge({ ...req("nevdia"), accepted: chips }, sig);
+    expect(hit).toMatchObject({
+      ok: true,
+      model: "dev-stub-v1",
+      output: {
+        valid: true,
+        matchedDisplay: "Nvidia",
+        tier: "slop",
+        reason: "typo match",
+      },
+    });
+    const big = await p.judge({ ...req("NeVDia"), accepted: chips }, sig);
+    expect(big).toMatchObject({
+      ok: true,
+      output: { reason: "typo match", matchedDisplay: "Nvidia" },
+    });
+  });
+
+  it("the loose path lives behind the dev-stub branch: the plain fixture provider has none", async () => {
+    const plain = createFixtureProvider({ script: FIXTURE_JUDGE_SCRIPT });
+    const r = await plain.judge(
+      {
+        ...req("nevdia"),
+        accepted: [{ display: "Nvidia", tier: "slop" as const }],
+      },
+      sig,
+    );
+    // Unscripted answers are an unavailable failure for the plain fixture provider.
+    expect(r.ok).toBe(false);
   });
 });
 
@@ -215,6 +336,30 @@ describe("answer route with the stub", () => {
         attemptsLeft: 3,
       });
     }
+  });
+});
+
+describe("answer route with the stub: typo match", () => {
+  it("scores nevdia as Nvidia on the AI chips prompt", async () => {
+    const body = await json(await call(ON, 1, 4, "nevdia"));
+    expect(body).toMatchObject({
+      kind: "scored",
+      tier: "slop",
+      scoredBy: "judge",
+      display: "Nvidia",
+    });
+  });
+
+  it("a 4-character answer at 2 edits stays unlisted", async () => {
+    // The edit limit follows the player's answer length, as in ADR-006: "groq" is listed,
+    // "grxy" is 2 edits from it on a 4-character answer, so only the production rule (1
+    // edit) would apply and the loose path must not fire.
+    const body = await json(await call(ON, 1, 4, "grxy"));
+    expect(body).toMatchObject({
+      kind: "scored",
+      display: null,
+      rarity: { estimated: true },
+    });
   });
 });
 
