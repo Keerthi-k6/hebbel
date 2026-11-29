@@ -365,7 +365,7 @@
 }
 .hb-rpts,
 .hb-rloss {
-  font-size: clamp(14px, calc(var(--hb-u) * 3.9), 16px);
+  font-size: clamp(15px, calc(var(--hb-u) * 3.9), 16px);
   color: #cfe8d8;
   margin: 0;
 }
@@ -380,12 +380,12 @@
   font-size: 15px;
 }
 .hb-rrare {
-  font-size: clamp(13px, calc(var(--hb-u) * 3.4), 14px);
+  font-size: clamp(15px, calc(var(--hb-u) * 3.4), 15px);
   color: #8aa595;
   margin: 0;
 }
 .hb-rsrc {
-  font-size: 14px;
+  font-size: 15px;
   margin: 0;
 }
 .hb-rsrc a {

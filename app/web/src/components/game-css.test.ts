@@ -59,7 +59,14 @@ describe("phone input and touch targets", () => {
       expect(Number.parseFloat(v)).toBeGreaterThanOrEqual(16);
   });
   it("gives buttons, the drawer summary and checkboxes rows at least 44px", () => {
-    expect(css).toMatch(/--hb-touch:/.test(css) ? /./ : /var\(--hb-touch\)/);
+    const theme = readFileSync(
+      fileURLToPath(new URL("../styles/theme.css", import.meta.url)),
+      "utf8",
+    );
+    const touch = Number.parseFloat(
+      theme.match(/--hb-touch:\s*([\d.]+)px/)?.[1] ?? "0",
+    );
+    expect(touch).toBeGreaterThanOrEqual(44);
     for (const sel of [".hb-btn", ".hb-drawer-sum", ".hb-opt"])
       expect(blocks(sel).join(";")).toContain("min-height: var(--hb-touch)");
     for (const sel of [".hb-field", ".hb-send"]) {
@@ -68,11 +75,25 @@ describe("phone input and touch targets", () => {
     }
   });
   it("body text on the card is at least 15px on a phone", () => {
-    for (const sel of [".hb-rline"]) {
+    for (const sel of [
+      ".hb-rans",
+      ".hb-rpts",
+      ".hb-rloss",
+      ".hb-rline",
+      ".hb-rexp",
+      ".hb-rrare",
+      ".hb-rsrc",
+    ]) {
       const v = decl(blocks(sel).join(";"), "font-size") ?? "";
-      expect(v).toMatch(/clamp\((\d+)px/);
-      expect(Number(v.match(/clamp\((\d+)px/)?.[1])).toBeGreaterThanOrEqual(15);
+      const floor = v.match(/^(?:clamp\()?(\d+(?:\.\d+)?)px/)?.[1];
+      expect(floor, `${sel} has a px floor`).toBeDefined();
+      expect(Number(floor), sel).toBeGreaterThanOrEqual(15);
     }
+  });
+  it("the font-size check can fail", () => {
+    expect(decl("font-size: clamp(13px, 3vw, 14px)", "font-size")).toContain(
+      "13px",
+    );
   });
   it("caps the open drawer so it scrolls inside itself", () => {
     const c = blocks(".hb-controls").join(";");
