@@ -390,9 +390,7 @@ describe("POST answer", () => {
     }
     expect(dry.providerCalls()).toBe(0);
     const funded = harness();
-    expect((await json(await answer(funded, 1, "elixir"))).kind).toBe(
-      "scored",
-    );
+    expect((await json(await answer(funded, 1, "elixir"))).kind).toBe("scored");
   });
 
   it("D-043: an outage reply writes nothing to the lock row", async () => {
