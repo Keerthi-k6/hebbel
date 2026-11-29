@@ -9,6 +9,7 @@ describe("game-core public surface", () => {
       "createNetwork",
       "Round",
       "PromptTimer",
+      "outageVoid",
       "loadState",
       "freshState",
       "shareText",

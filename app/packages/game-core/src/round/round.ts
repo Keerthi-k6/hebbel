@@ -95,7 +95,11 @@ export class Round {
   private syncTimer(from: RoundStateName): void {
     const to = this.machine.state;
     const canType = to === "prompt" || to === "no-signal";
-    if (to === "prompt" && (from === "idle" || from === "card")) {
+    if (
+      to === "prompt" &&
+      (from === "idle" || from === "card" || from === "voided")
+    ) {
+      // A replayed prompt starts over, like a reload does: full timer.
       this.timer.start();
     } else if (canType) {
       this.timer.resume();
@@ -146,6 +150,20 @@ export class Round {
 
   retry(): void {
     this.send({ type: "RETRY" });
+  }
+
+  /**
+   * Voids the prompt on screen (judge outage, D-048 Q4). Nothing is recorded:
+   * the slot stays empty, the position stays, and the timer stops. Legal from
+   * prompt, submitting and no-signal.
+   */
+  voidPrompt(): void {
+    this.send({ type: "VOID" });
+  }
+
+  /** Puts a voided prompt back on screen at the same position, with fresh attempts and a full timer. */
+  replay(): void {
+    this.send({ type: "REPLAY" });
   }
 
   /** Polls the timer. Returns true if it ran out and the prompt was marked timed out. */

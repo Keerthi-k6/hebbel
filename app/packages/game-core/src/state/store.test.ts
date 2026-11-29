@@ -173,11 +173,40 @@ describe("stored size", () => {
 });
 
 describe("stored sound setting", () => {
+  // Migration note (D-048 Q2): there is no migration step for sound. An
+  // existing saved state keeps its saved value, whatever it is; only a state
+  // created new (no stored value) gets the new default of `true`.
   it("keeps a stored value of true", () => {
     const s = freshState(UUID, START);
     const on = { ...s, settings: { ...s.settings, sound: true } };
     const storage = createMemoryStorage();
     saveState(storage, on);
     expect(loadState(storage, opts).state.settings.sound).toBe(true);
+  });
+
+  it("keeps a stored value of false", () => {
+    const s = freshState(UUID, START);
+    const off = { ...s, settings: { ...s.settings, sound: false } };
+    const storage = createMemoryStorage();
+    saveState(storage, off);
+    expect(loadState(storage, opts).state.settings.sound).toBe(false);
+  });
+
+  it("starts a corrupt-reset player with sound on", () => {
+    const storage = createMemoryStorage({ [PLAYER_STATE_KEY]: "{nope" });
+    const r = loadState(storage, opts);
+    expect(r.notice).toBe("corrupt-reset");
+    expect(r.state.settings.sound).toBe(true);
+  });
+
+  it("rejects a stored state without settings as corrupt, so nothing changes there", () => {
+    const s = simulate(1);
+    const bare = JSON.stringify({ ...s, settings: undefined });
+    const storage = createMemoryStorage({ [PLAYER_STATE_KEY]: bare });
+    const r = loadState(storage, opts);
+    expect(r.notice).toBe("corrupt-reset");
+    expect(storage.getItem(CORRUPT_KEY)).toBe(bare);
+    // The reset still gives the new player the current defaults.
+    expect(r.state.settings.sound).toBe(true);
   });
 });
