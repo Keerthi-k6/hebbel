@@ -18,6 +18,7 @@ interface Flaws {
   ignoreSpeed?: boolean;
   leakLoop?: boolean;
   missingSnapshot?: boolean;
+  badId?: boolean;
 }
 
 function fake(flaws: Flaws): CreateRenderer {
@@ -41,7 +42,7 @@ function fake(flaws: Flaws): CreateRenderer {
         ? Promise.resolve()
         : new Promise<void>((res) => waiters.push({ at: tick + ms, fn: res }));
     const r: Partial<SceneRenderer> & Record<string, unknown> = {
-      id: "canvas",
+      id: flaws.badId ? "three" : "canvas",
       mount: async () => {
         loop = clock.raf(frame(clock));
       },
@@ -87,6 +88,12 @@ describe("conformance checks", () => {
   it("flag a missing method", async () => {
     const problems = await checkMethods(fake({ missingSnapshot: true }));
     expect(problems).toContain("missing method snapshot");
+  });
+
+  it("accept canvas and pixi ids and reject any other id", async () => {
+    expect(await checkMethods(fake({}))).toEqual([]);
+    const problems = await checkMethods(fake({ badId: true }));
+    expect(problems).toContain('id "three" is not canvas or pixi');
   });
 
   it("flag hooks that fire in the wrong order", async () => {
