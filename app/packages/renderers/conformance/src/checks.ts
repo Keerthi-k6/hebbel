@@ -1,5 +1,5 @@
 import type { MascotMood, SceneRenderer } from "@hebbel/contracts";
-import { FakeHost, ManualClock } from "./fake-dom";
+import { type FakeCanvas, FakeHost, ManualClock } from "./fake-dom";
 import { defaultOptions, epochSummary, makePlan, makeState } from "./fixtures";
 
 /** What a renderer under test gets: a fake host and a clock to build itself on. */
@@ -43,12 +43,15 @@ export const MOODS: readonly MascotMood[] = [
 /** Every check returns a list of problems. An empty list means it passed. */
 export type Problems = string[];
 
-async function mounted(create: CreateRenderer): Promise<{
+async function mounted(
+  create: CreateRenderer,
+  host: FakeHost = new FakeHost(),
+): Promise<{
   env: ConformanceEnv;
   renderer: SceneRenderer;
 }> {
   const env: ConformanceEnv = {
-    host: new FakeHost(),
+    host,
     clock: new ManualClock(),
   };
   const renderer = await create(env);
@@ -222,6 +225,12 @@ export async function checkDispose(create: CreateRenderer): Promise<Problems> {
   if (!settled) problems.push("playBatch was left hanging after dispose");
   if (env.clock.pending !== 0)
     problems.push("the loop restarted after dispose");
+  for (const c of env.host.created) {
+    if (c.listenerCount > 0)
+      problems.push(
+        `${c.listenerCount} event listener(s) still attached after dispose`,
+      );
+  }
   try {
     renderer.dispose();
     renderer.setSpeed(2);
@@ -238,9 +247,14 @@ export async function checkSurface(create: CreateRenderer): Promise<Problems> {
   const { env, renderer } = await mounted(create);
   renderer.setQuality("low");
   renderer.setQuality("high");
-  for (const mood of MOODS) {
-    renderer.setMascot({ stage: 4, mood });
+  // Draw a frame for every stage and mood, so each face is really painted, not only the last one.
+  for (const stage of [0, 1, 2, 3, 4] as const) {
+    for (const mood of MOODS) {
+      renderer.setMascot({ stage, mood });
+      await env.clock.frame();
+    }
   }
+  renderer.setMascot({ stage: 4, mood: "awake" });
   await env.clock.frames(3);
   let blob: Blob | null = null;
   try {
@@ -268,6 +282,92 @@ export async function checkSurface(create: CreateRenderer): Promise<Problems> {
     problems.push(
       "playBatch should reject a plan that points outside the network",
     );
+  renderer.dispose();
+  return problems;
+}
+
+/** The main canvas, when the renderer made one. */
+function mainCanvas(host: FakeHost): FakeCanvas | undefined {
+  return host.children[0];
+}
+
+/**
+ * The picture fills its host and keeps clear of the interface. It must mount, draw and resize with
+ * valid insets, with garbage insets, and when the insets change while it runs. With no WebGL on the
+ * fake canvas, mount must still succeed.
+ */
+export async function checkInsets(create: CreateRenderer): Promise<Problems> {
+  const problems: Problems = [];
+  const cases: {
+    label: string;
+    top?: string | number;
+    bottom?: string | number;
+  }[] = [
+    { label: "no insets" },
+    { label: "valid insets", top: 64, bottom: 170 },
+    { label: "pixel strings", top: "48px", bottom: "120.5px" },
+    { label: "garbage insets", top: "auto", bottom: "-40px" },
+    { label: "empty and odd insets", top: "", bottom: "calc(1px + 2px)" },
+    { label: "huge insets", top: 9000, bottom: 9000 },
+  ];
+  for (const c of cases) {
+    const host = new FakeHost();
+    if (c.top !== undefined || c.bottom !== undefined)
+      host.setInsets(c.top, c.bottom);
+    try {
+      const { env, renderer } = await mounted(create, host);
+      await env.clock.frames(3);
+      host.setInsets(80, 200);
+      renderer.resize(360, 640, 3);
+      await env.clock.frames(2);
+      host.setInsets("nonsense", -1);
+      renderer.resize(1440, 900, 1);
+      await env.clock.frames(2);
+      const blob = await renderer.snapshot();
+      if (blob.size === 0) problems.push(`${c.label}: empty snapshot`);
+      renderer.dispose();
+    } catch (err) {
+      problems.push(`${c.label}: ${String(err)}`);
+    }
+  }
+  return problems;
+}
+
+/** A finger drag turns the picture, and page scroll still works: touch-action pan-y. */
+export async function checkDrag(create: CreateRenderer): Promise<Problems> {
+  const problems: Problems = [];
+  const { env, renderer } = await mounted(create);
+  const canvas = mainCanvas(env.host);
+  if (canvas) {
+    if (canvas.touchAction !== "pan-y")
+      problems.push(
+        `touch-action is "${canvas.touchAction}", expected pan-y so the page still scrolls`,
+      );
+    try {
+      canvas.fire("pointerdown", { clientX: 100, clientY: 300 });
+      for (let i = 1; i <= 8; i++) {
+        canvas.fire("pointermove", { clientX: 100 + i * 20, clientY: 300 });
+        await env.clock.frame();
+      }
+      canvas.fire("pointerup", { clientX: 260, clientY: 300 });
+      canvas.fire("pointermove", { clientX: 10, clientY: 10 });
+      canvas.fire("pointercancel");
+      canvas.fire("pointerdown", {
+        pointerId: 7,
+        pointerType: "mouse",
+        button: 2,
+      });
+      // A very long drag must not break the picture.
+      canvas.fire("pointerdown", { clientX: 0, clientY: 0 });
+      canvas.fire("pointermove", { clientX: 1e7, clientY: -1e7 });
+      canvas.fire("pointermove", { clientX: Number.NaN, clientY: Number.NaN });
+      canvas.fire("pointerup");
+      await env.clock.frames(3);
+      await renderer.snapshot();
+    } catch (err) {
+      problems.push(`drag threw: ${String(err)}`);
+    }
+  }
   renderer.dispose();
   return problems;
 }

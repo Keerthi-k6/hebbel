@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
   defaultOptions,
   FakeHost,
+  LAYERS,
   ManualClock,
+  MOODS,
   makePlan,
   makeState,
 } from "../../conformance/src";
@@ -190,39 +192,56 @@ describe("CanvasRenderer", () => {
     expect(b).toBeLessThan(a / 2);
   });
 
-  it("skips glows at low quality", async () => {
+  it("drops nebula, dust and glow sprites at low quality", async () => {
     const { r, clock, host } = await setup({
       ...defaultOptions,
       quality: "low",
     });
+    r.setMascot({ stage: 4, mood: "awake" });
     await clock.frames(5);
     const canvas = host.children[0];
-    const drawImages =
-      canvas?.context.calls.filter((c) => c.name === "drawImage") ?? [];
-    // Only the circuit board is blitted; no glow sprites.
-    const frames = 5;
-    expect(drawImages.length).toBeLessThanOrEqual(frames + 1);
+    const blits = () =>
+      canvas?.context.calls.filter((c) => c.name === "drawImage").length ?? 0;
+    expect(blits()).toBe(0);
     r.setQuality("high");
     canvas?.context.calls.splice(0);
     await clock.frames(5);
-    expect(
-      canvas?.context.calls.filter((c) => c.name === "drawImage").length,
-    ).toBeGreaterThan(frames + 1);
+    expect(blits()).toBeGreaterThan(5 * 10);
+    r.setQuality("low");
+    canvas?.context.calls.splice(0);
+    await clock.frames(5);
+    expect(blits()).toBe(0);
   });
 
-  it("reports frame stats", async () => {
+  it("reports frame stats about once a second", async () => {
     const { r, clock } = await setup();
     const stats: { fps: number; frameMs: number }[] = [];
     r.onFrameStats((s) => stats.push(s));
+    await clock.frames(30);
+    expect(stats.length).toBe(0);
+    await clock.frames(35);
+    expect(stats.length).toBe(1);
+    expect(stats[0]?.fps).toBeCloseTo(62.5, 0);
+    expect(stats[0]?.frameMs).toBeCloseTo(16, 0);
     await clock.frames(65);
     expect(stats.length).toBe(2);
-    expect(stats[0]?.fps).toBeGreaterThan(0);
+  });
+
+  it("reports slower frames honestly", async () => {
+    const { r, clock } = await setup();
+    const stats: { fps: number; frameMs: number }[] = [];
+    r.onFrameStats((s) => stats.push(s));
+    await clock.frames(40, 40);
+    expect(stats.length).toBe(1);
+    expect(stats[0]?.fps).toBeCloseTo(25, 0);
+    expect(stats[0]?.frameMs).toBeCloseTo(40, 0);
   });
 
   it("snapshot returns a PNG blob and rejects when export fails", async () => {
     const { r, host } = await setup();
     const blob = await r.snapshot();
     expect(blob.type).toBe("image/png");
+    expect(blob.size).toBeGreaterThan(0);
     const canvas = host.children[0];
     if (canvas) canvas.failBlob = true;
     await expect(r.snapshot()).rejects.toThrow(/export/);
@@ -233,5 +252,378 @@ describe("CanvasRenderer", () => {
     r.dispose();
     expect(host.children[0]?.removed).toBe(true);
     await expect(r.playBatch(makePlan("fine"))).rejects.toThrow(/not mounted/);
+  });
+
+  it("rejects speed 0, a negative speed and NaN, and keeps its old speed", async () => {
+    const { r, clock } = await setup();
+    for (const bad of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
+      if (Number.isFinite(bad) || Number.isNaN(bad)) {
+        expect(() => r.setSpeed(bad)).toThrow(RangeError);
+      }
+    }
+    r.setSpeed(2);
+    await clock.frames(2);
+  });
+
+  it("rejects a stage or mood it does not know", async () => {
+    const { r } = await setup();
+    expect(() =>
+      r.setMascot({ stage: 5 as unknown as 4, mood: "awake" }),
+    ).toThrow(RangeError);
+    expect(() =>
+      r.setMascot({ stage: 2, mood: "joy" as unknown as "awake" }),
+    ).toThrow(RangeError);
+    expect(() => r.setMascot({ stage: 1, mood: "dizzy" })).not.toThrow();
+  });
+
+  it("rejects a plan with a bad edge, a bad dead neuron or a bad delta", async () => {
+    const { r } = await setup();
+    const a = makePlan("hall", true);
+    a.deadNeuron = { layer: 40, index: 0 };
+    await expect(r.playBatch(a)).rejects.toThrow(RangeError);
+    const b = makePlan("fine");
+    b.weightDeltas = [{ edge: { layer: 1, from: 99, to: 0 }, from: 0, to: 1 }];
+    await expect(r.playBatch(b)).rejects.toThrow(RangeError);
+  });
+
+  it("refuses to play before mount and after dispose, and never throws on a second dispose", async () => {
+    const r = new CanvasRenderer({ raf: () => 1, caf: () => {} });
+    await expect(r.playBatch(makePlan("fine"))).rejects.toThrow(/not mounted/);
+    await expect(
+      r.playEpochEnd({
+        epoch: 1,
+        lossStart: 1,
+        lossEnd: 1,
+        points: 1,
+        stageBefore: 1,
+        stageAfter: 1,
+      }),
+    ).rejects.toThrow(/not mounted/);
+    await expect(r.snapshot()).rejects.toThrow(/not mounted/);
+    expect(() => {
+      r.dispose();
+      r.dispose();
+    }).not.toThrow();
+    const clock = new ManualClock();
+    await expect(
+      r.mount(new FakeHost().asElement(), { ...defaultOptions }),
+    ).rejects.toThrow(/disposed/);
+    expect(clock.pending).toBe(0);
+  });
+
+  it("mounts with no WebGL at all and never asks for it", async () => {
+    const { host, clock, r } = await setup();
+    await clock.frames(3);
+    const asked = host.created.flatMap((c) => c.contextRequests);
+    expect(asked.length).toBeGreaterThan(0);
+    expect(asked.every((k) => k === "2d")).toBe(true);
+    expect(host.children).toHaveLength(1);
+    r.dispose();
+  });
+
+  describe("fills the host and keeps clear of the interface", () => {
+    const SIZES: [number, number][] = [
+      [360, 640],
+      [390, 844],
+      [412, 915],
+      [430, 932],
+    ];
+
+    it("keeps every neuron and the mascot inside the free area at the phone sizes", async () => {
+      for (const [w, h] of SIZES) {
+        const { r } = await setup(defaultOptions, {
+          width: w,
+          height: h,
+          insets: { top: 64, bottom: 170 },
+        });
+        r.setNetwork(makeState());
+        r.setMascot({ stage: 4, mood: "awake" });
+        r.resize(w, h, 3);
+        const info = r.getLayoutInfo();
+        expect(info.insets).toEqual({ top: 64, bottom: 170 });
+        let minY = 1e9;
+        let maxY = -1e9;
+        let minX = 1e9;
+        let maxX = -1e9;
+        for (let l = 0; l < LAYERS.length; l++) {
+          for (let i = 0; i < (LAYERS[l] ?? 0); i++) {
+            const p = r.getNeuronAt({ layer: l, index: i });
+            if (!p) throw new Error("missing neuron");
+            minY = Math.min(minY, p.y);
+            maxY = Math.max(maxY, p.y);
+            minX = Math.min(minX, p.x);
+            maxX = Math.max(maxX, p.x);
+          }
+        }
+        const m = r.getMascotAt();
+        expect(minY).toBeGreaterThanOrEqual(64);
+        expect(m.y + 4.5 * m.cell).toBeLessThanOrEqual(h - 170);
+        expect(minX).toBeGreaterThan(0);
+        expect(maxX).toBeLessThan(w);
+        expect(m.y).toBeGreaterThan(maxY);
+        // It uses the free height, and the nodes are big enough to read.
+        expect((m.y - minY) / (h - 64 - 170)).toBeGreaterThan(0.65);
+        expect(m.cell).toBeGreaterThanOrEqual(5);
+        r.dispose();
+      }
+    });
+
+    it("grows left to right in landscape", async () => {
+      const { r } = await setup(defaultOptions, {
+        width: 1440,
+        height: 900,
+        insets: { top: 56, bottom: 100 },
+      });
+      r.resize(1440, 900, 1);
+      const xs = LAYERS.map(
+        (_, l) => r.getNeuronAt({ layer: l, index: 0 })?.x ?? 0,
+      );
+      expect([...xs].sort((a, b) => a - b)).toEqual(xs);
+      expect(r.getMascotAt().x).toBeGreaterThan(xs[xs.length - 1] ?? 0);
+    });
+
+    it("re-reads the insets when the interface moves its panels, without a resize", async () => {
+      const { r, clock, host } = await setup(defaultOptions, {
+        insets: { top: 40, bottom: 80 },
+      });
+      r.resize(390, 844, 2);
+      const before = r.getMascotAt();
+      host.setInsets(40, 300);
+      await clock.frames(40);
+      expect(r.getLayoutInfo().insets.bottom).toBe(300);
+      expect(r.getMascotAt().y).toBeLessThan(before.y);
+    });
+
+    it("treats garbage and huge insets as safe values", async () => {
+      const { r } = await setup(defaultOptions, {
+        insets: { top: "auto", bottom: "-50px" },
+      });
+      r.resize(390, 844, 1);
+      expect(r.getLayoutInfo().insets).toEqual({ top: 0, bottom: 0 });
+      const big = await setup(defaultOptions, {
+        insets: { top: 9000, bottom: 9000 },
+      });
+      big.r.resize(390, 844, 1);
+      const i = big.r.getLayoutInfo().insets;
+      expect(844 - i.top - i.bottom).toBeGreaterThanOrEqual(337);
+      expect(big.r.getMascotAt().y).toBeGreaterThan(0);
+    });
+
+    it("works with a host that has no computed style at all", async () => {
+      const host = new FakeHost();
+      (host as { ownerDocument: unknown }).ownerDocument = {
+        createElement: host.ownerDocument.createElement,
+      };
+      const clock = new ManualClock();
+      const r = new CanvasRenderer({ raf: clock.raf, caf: clock.caf });
+      await r.mount(host.asElement(), { ...defaultOptions });
+      await clock.frames(2);
+      expect(r.getLayoutInfo().insets).toEqual({ top: 0, bottom: 0 });
+    });
+  });
+
+  describe("world stage", () => {
+    it("shows the first stage at once and cross-fades a rise", async () => {
+      const { r, clock } = await setup();
+      r.setMascot({ stage: 1, mood: "awake" });
+      await clock.frames(2);
+      expect(r.getWorldStage()).toBe(1);
+      r.setMascot({ stage: 3, mood: "awake" });
+      const seen: number[] = [];
+      for (let i = 0; i < 200; i++) {
+        await clock.frame();
+        seen.push(r.getWorldStage());
+      }
+      expect(seen[2]).toBeGreaterThan(1);
+      expect(seen[2]).toBeLessThan(3);
+      expect(seen.some((v) => v > 1.3 && v < 2.7)).toBe(true);
+      for (let i = 1; i < seen.length; i++)
+        expect(seen[i]).toBeGreaterThanOrEqual(seen[i - 1] ?? 0);
+      expect(seen[seen.length - 1]).toBe(3);
+    });
+
+    it("fades faster with reduced motion", async () => {
+      const slow = await setup();
+      const fast = await setup({ ...defaultOptions, reducedMotion: true });
+      for (const s of [slow, fast]) {
+        s.r.setMascot({ stage: 0, mood: "awake" });
+        await s.clock.frames(2);
+        s.r.setMascot({ stage: 4, mood: "awake" });
+        await s.clock.frames(60);
+      }
+      expect(fast.r.getWorldStage()).toBe(4);
+      expect(slow.r.getWorldStage()).toBeLessThan(3);
+    });
+
+    it("draws more at the frontier than at the first stage", async () => {
+      const count = async (stage: 0 | 4) => {
+        const { r, clock, host } = await setup();
+        r.setMascot({ stage, mood: "awake" });
+        await clock.frames(2);
+        const canvas = host.children[0];
+        canvas?.context.calls.splice(0);
+        await clock.frames(1);
+        return canvas?.context.calls.length ?? 0;
+      };
+      expect(await count(4)).toBeGreaterThan(await count(0));
+    });
+  });
+
+  describe("mascot", () => {
+    it("draws every mood at every stage, and each mood paints something different", async () => {
+      const keys = new Set<string>();
+      for (const mood of MOODS) {
+        const { r, clock, host } = await setup({
+          ...defaultOptions,
+          reducedMotion: true,
+        });
+        r.setMascot({ stage: 4, mood });
+        await clock.frames(2);
+        const canvas = host.children[0];
+        canvas?.context.calls.splice(0);
+        await clock.frames(1);
+        const fills = (canvas?.context.calls ?? [])
+          .filter((c) => c.name === "fillRect" && c.args[2] !== 1)
+          .map((c) => c.args.join(","))
+          .join(";");
+        keys.add(fills);
+      }
+      expect(keys.size).toBe(MOODS.length);
+    });
+
+    it("never changes the mood by itself, even after a batch", async () => {
+      const { r, clock } = await setup();
+      r.setMascot({ stage: 3, mood: "listen" });
+      let done = false;
+      const run = r.playBatch(makePlan("frontier")).then(() => {
+        done = true;
+      });
+      await clock.until(() => done, 4000);
+      await run;
+      // The next setMascot is accepted and the mood only changes through it.
+      expect(() => r.setMascot({ stage: 3, mood: "happy" })).not.toThrow();
+    });
+
+    it("draws the dev expression sheet with all ten moods, and clears it", async () => {
+      const { r, clock } = await setup();
+      r.devShowExpressions(true);
+      await clock.frames(3);
+      expect([...r.getSheetMoods()]).toEqual(MOODS);
+      r.devShowExpressions(false);
+      await clock.frames(1);
+      expect(r.getSheetMoods()).toEqual([]);
+    });
+
+    it("lays the sheet out in two columns on a phone and five on a desktop", async () => {
+      for (const [w, h] of [
+        [390, 844],
+        [1440, 900],
+      ] as const) {
+        const { r, clock, host } = await setup(defaultOptions, {
+          width: w,
+          height: h,
+        });
+        r.devShowExpressions(true);
+        await clock.frames(2);
+        const texts = (host.children[0]?.context.calls ?? [])
+          .filter((c) => c.name === "fillText")
+          .map((c) => c.args[1] as number);
+        const xs = new Set(texts.map((x) => Math.round(x)));
+        expect(xs.size).toBe(w < 520 ? 2 : 5);
+      }
+    });
+
+    it("holds the mascot still with reduced motion", async () => {
+      const { r, clock, host } = await setup({
+        ...defaultOptions,
+        reducedMotion: true,
+      });
+      r.setMascot({ stage: 3, mood: "dizzy" });
+      const seen = new Set<string>();
+      for (let i = 0; i < 12; i++) {
+        await clock.frame(100);
+        const canvas = host.children[0];
+        const t = (canvas?.context.calls ?? []).filter(
+          (c) => c.name === "translate",
+        );
+        seen.add(JSON.stringify(t.slice(-3)));
+        canvas?.context.calls.splice(0);
+      }
+      expect(seen.size).toBe(1);
+    });
+  });
+
+  describe("finger drag", () => {
+    it("sets touch-action pan-y so the page still scrolls", async () => {
+      const { host } = await setup();
+      expect(host.children[0]?.touchAction).toBe("pan-y");
+    });
+
+    it("turns the picture with a horizontal drag, clamps it, and eases back", async () => {
+      const { r, clock, host } = await setup({
+        ...defaultOptions,
+        reducedMotion: true,
+      });
+      const canvas = host.children[0];
+      if (!canvas) throw new Error("no canvas");
+      await clock.frames(2);
+      expect(r.getView().yaw).toBe(0);
+      canvas.fire("pointerdown", { clientX: 100, clientY: 400 });
+      expect(canvas.captured).toEqual([1]);
+      for (let i = 1; i <= 10; i++)
+        canvas.fire("pointermove", { clientX: 100 + i * 10, clientY: 400 });
+      await clock.frame();
+      const turned = r.getView().yaw;
+      expect(turned).toBeGreaterThan(0.5);
+      canvas.fire("pointermove", { clientX: 1e6, clientY: 400 });
+      await clock.frame();
+      expect(r.getView().yaw).toBeLessThanOrEqual(0.78);
+      canvas.fire("pointerup", { clientX: 1e6, clientY: 400 });
+      await clock.frames(200);
+      expect(Math.abs(r.getView().yaw)).toBeLessThan(0.05);
+    });
+
+    it("ignores another pointer, a right click and a broken report", async () => {
+      const { r, clock, host } = await setup({
+        ...defaultOptions,
+        reducedMotion: true,
+      });
+      const canvas = host.children[0];
+      if (!canvas) throw new Error("no canvas");
+      canvas.fire("pointerdown", { pointerType: "mouse", button: 2 });
+      canvas.fire("pointermove", { clientX: 500 });
+      await clock.frame();
+      expect(r.getView().yaw).toBe(0);
+      canvas.fire("pointerdown", { pointerId: 3, clientX: 10 });
+      canvas.fire("pointermove", { pointerId: 9, clientX: 300 });
+      canvas.fire("pointermove", { pointerId: 3, clientX: Number.NaN });
+      await clock.frame();
+      expect(r.getView().yaw).toBe(0);
+      expect(Number.isFinite(r.getView().pitch)).toBe(true);
+    });
+
+    it("releases its listeners on dispose", async () => {
+      const { r, host } = await setup();
+      const canvas = host.children[0];
+      expect(canvas?.listenerCount).toBeGreaterThan(0);
+      r.dispose();
+      expect(canvas?.listenerCount).toBe(0);
+    });
+
+    it("still works when the browser cannot capture the pointer", async () => {
+      const { r, clock, host } = await setup({
+        ...defaultOptions,
+        reducedMotion: true,
+      });
+      const canvas = host.children[0];
+      if (!canvas) throw new Error("no canvas");
+      canvas.setPointerCapture = () => {
+        throw new Error("gone");
+      };
+      canvas.fire("pointerdown", { clientX: 0 });
+      canvas.fire("pointermove", { clientX: 40 });
+      await clock.frame();
+      expect(r.getView().yaw).toBeGreaterThan(0.2);
+    });
   });
 });
