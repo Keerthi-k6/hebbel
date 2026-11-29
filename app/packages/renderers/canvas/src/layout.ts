@@ -158,9 +158,9 @@ export function mascotCellSize(
   return Math.max(3.5, Math.min(9, Math.min(width, freeH * 0.75) / 46));
 }
 
-/** How much bigger the overview mascot is drawn than its base cell, so the face reads. Estimates, the owner tunes them. */
+/** How much bigger the overview mascot is drawn than its base cell, so the face reads. Estimates, the owner tunes them. The landscape boost keeps the sprite at 56 CSS px or more on a short laptop window (D-059b 3). */
 export const MASCOT_BOOST_PORTRAIT = 1.7;
-export const MASCOT_BOOST_LANDSCAPE = 1.15;
+export const MASCOT_BOOST_LANDSCAPE = 1.3;
 
 /** The boost for this orientation, easing back to 1 as `intoTunnel` goes from 0 to 1. */
 export function mascotBoost(portrait: boolean, intoTunnel = 0): number {

@@ -149,6 +149,15 @@ export class Fake2D {
   lineCap = "butt";
   globalCompositeOperation = "source-over";
   gradients = 0;
+  /** Every arc that was filled, with the fill style and alpha at the time. */
+  filledArcs: {
+    x: number;
+    y: number;
+    r: number;
+    fill: unknown;
+    alpha: number;
+  }[] = [];
+  private arcOpen: { x: number; y: number; r: number } | null = null;
   private hit(n: string) {
     this.calls[n] = (this.calls[n] ?? 0) + 1;
   }
@@ -174,6 +183,7 @@ export class Fake2D {
     this.hit("fillRect");
   }
   beginPath() {
+    this.arcOpen = null;
     this.hit("beginPath");
   }
   moveTo() {
@@ -182,13 +192,22 @@ export class Fake2D {
   lineTo() {
     this.hit("lineTo");
   }
-  arc() {
+  arc(x = 0, y = 0, r = 0) {
+    this.arcOpen = { x, y, r };
     this.hit("arc");
   }
   closePath() {
     this.hit("closePath");
   }
   fill() {
+    if (this.arcOpen) {
+      this.filledArcs.push({
+        ...this.arcOpen,
+        fill: this.fillStyle,
+        alpha: this.globalAlpha,
+      });
+      this.arcOpen = null;
+    }
     this.hit("fill");
   }
   stroke() {

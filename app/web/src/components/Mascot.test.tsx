@@ -8,6 +8,7 @@ import {
   type MascotStage,
   mascotCells,
 } from "./Mascot";
+import { ResultCard } from "./ResultCard";
 
 const key = (stage: MascotStage, mood: MascotMood) =>
   JSON.stringify(mascotCells(stage, mood));
@@ -41,6 +42,27 @@ describe("mascot faces", () => {
     expect(html).toContain('data-mood="dizzy"');
     expect(html).toContain('class="hb-mascot"');
     expect(html).toContain('aria-hidden="true"');
+  });
+  it("is at least 56 CSS px by default, so the face reads on the card (D-059b finding 3)", () => {
+    const html = render(<Mascot stage={1} mood="idle" />);
+    const size = Number(/width="(\d+)"/.exec(html)?.[1]);
+    expect(size).toBeGreaterThanOrEqual(56);
+    expect(html).toContain(`height="${size}"`);
+  });
+  it("shows the excited face for emergent and the plain happy for fine, as the v8 demo maps them", () => {
+    const card = (tier: "fine" | "emergent") =>
+      render(
+        <ResultCard
+          result={{ kind: "scored", tier, display: "example" }}
+          mascotStage={3}
+        />,
+      );
+    expect(card("emergent")).toContain('data-strong="true"');
+    expect(card("fine")).not.toContain("data-strong");
+    // And the excited grid is the strong happy, visibly apart from the plain happy.
+    expect(mascotCells(3, "happy", undefined, true)).not.toEqual(
+      mascotCells(3, "happy", undefined, false),
+    );
   });
 });
 

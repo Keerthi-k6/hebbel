@@ -145,10 +145,11 @@ export function mascotCells(
       R(x + 0.3, ey + 0.3, 0.4, 0.4, K);
     }
   };
-  const sparkle = (x: number, y: number, c: string) => {
-    const s = tw;
-    R(x + 0.3 + (1 - s) * 0.2, y + (1 - s) * 0.5, 0.3 * s, s, c);
-    R(x + (1 - s) * 0.5, y + 0.35 + (1 - s) * 0.2, s, 0.3 * s, c);
+  /** A four-point sparkle, scaled as a whole around its centre so it never drifts as it twinkles. */
+  const sparkle = (x: number, y: number, c: string, s = 1) => {
+    const k = tw * s;
+    R(x + 0.5 - 0.15 * k, y + 0.5 - 0.5 * k, 0.3 * k, k, c);
+    R(x + 0.5 - 0.5 * k, y + 0.5 - 0.15 * k, k, 0.3 * k, c);
   };
   switch (mood) {
     case "listen":
@@ -165,11 +166,17 @@ export function mascotCells(
       break;
     case "happy":
       eyesHappy();
-      R(3, my - 0.3, 3, 1.3, K);
-      R(3.5, my + 0.4, 2, 0.6, TONGUE);
       if (look.strong) {
-        sparkle(0.1, 1.2, WHITE);
-        sparkle(tx + 0.2, 2.2, GOLD);
+        // D-061: a rare answer is the excited mood, not just the happy one with a sparkle. A
+        // bigger laugh and bigger sparkles keep it clearly apart from the fine-tuned face, as
+        // the pairwise grid test demands (more than max(4, a tenth of the lit cells) apart).
+        R(2.7, my - 0.4, 3.6, 1.8, K);
+        R(3.3, my + 0.5, 2.4, 0.9, TONGUE);
+        sparkle(0.2, 1.1, WHITE, 1.4);
+        sparkle(7.2, 2.0, GOLD, 1.4);
+      } else {
+        R(3, my - 0.3, 3, 1.3, K);
+        R(3.5, my + 0.4, 2, 0.6, TONGUE);
       }
       break;
     case "smug":
@@ -177,7 +184,10 @@ export function mascotCells(
       else eyesShut();
       R(3.5, my + 0.2, 2, 0.3, K);
       R(5.4, my - 0.1, 0.6, 0.3, K);
+      // A second sparkle, so the smug face also clears the pairwise threshold against meh
+      // (same half-lidded eyes, so the extras carry the difference).
       sparkle(tx, 0.7, GOLD);
+      sparkle(0.3, 1.6, GOLD);
       break;
     case "meh":
       if (open) eyesHalf();

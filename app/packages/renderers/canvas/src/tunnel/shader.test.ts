@@ -50,4 +50,21 @@ describe("shader source", () => {
     expect(FRAGMENT_SHADER).not.toContain("vec3(0.02,0.08,0.06)");
     expect(UNIFORM_NAMES).toContain("uFace");
   });
+
+  it("leaves no dark disc around the mascot at arrival (D-059b finding 5)", () => {
+    // This names what it asserts: the disc-drawing code path is gone at arrival. The GLSL
+    // cannot run in the container, so the check is on the source: the darkness that hides
+    // the route ahead of the lit depth (the disc around the arrived mascot) must be released
+    // as the traveller reaches its arrival size, and never survive unconditionally.
+    expect(FRAGMENT_SHADER).toContain(
+      "float arrive=smoothstep(0.22,0.34,uTrav);",
+    );
+    expect(FRAGMENT_SHADER).toContain(
+      "c*=mix(mix(0.16,1.0,step(vw,uBuilt)),1.0,arrive);",
+    );
+    // The old unconditional form, which kept the disc at arrival, is gone.
+    expect(FRAGMENT_SHADER).not.toContain("c*=mix(0.16,1.0,step(vw,uBuilt));");
+    // The dead-end plug is untouched: a hallucination keeps its darkness.
+    expect(FRAGMENT_SHADER).toContain("1.0-uDead*0.85");
+  });
 });
