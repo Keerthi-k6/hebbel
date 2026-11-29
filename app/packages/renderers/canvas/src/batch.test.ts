@@ -1,4 +1,5 @@
 import type {
+  BatchHooks,
   BatchPlan,
   NetworkVisualState,
   SceneRenderer,
@@ -423,15 +424,19 @@ describe("playBatch: the answer sequence (D-032b)", () => {
     s.r.dispose();
   });
 
-  it("clears the one-batch lock when a hook throws", async () => {
+  it("clears the one-batch lock when a hook throws, and the batch plays on", async () => {
     const s = await setup();
+    const seen: string[] = [];
     let failed: unknown = null;
     let settled = false;
     const run = s.r
       .playBatch(makePlan("fine"), {
         onRouteLaid: () => {
+          seen.push("route");
           throw new Error("hook broke");
         },
+        onSignalArrived: () => seen.push("signal"),
+        onBackwardDone: () => seen.push("backward"),
       })
       .catch((e) => {
         failed = e;
@@ -441,10 +446,161 @@ describe("playBatch: the answer sequence (D-032b)", () => {
       });
     await s.clock.until(() => settled, 4000);
     await run;
-    expect((failed as Error).message).toBe("hook broke");
+    // The renderer catches the error: the batch resolves, the later hooks still fire.
+    expect(failed).toBeNull();
+    expect(seen).toEqual(["route", "signal", "backward"]);
     const { events } = await play(s, makePlan("slop"));
     expect(events).toHaveLength(3);
     s.r.dispose();
+  });
+});
+
+describe("playBatch: the per-layer hook (contract change 4, P1-59)", () => {
+  interface Lit {
+    what: string;
+    frame: number;
+  }
+
+  /** Plays one batch and records the layer calls among the hooks, in call order. */
+  async function playLit(s: Setup, plan: BatchPlan): Promise<Lit[]> {
+    const seen: Lit[] = [];
+    let frames = 0;
+    let done = false;
+    const hooks: BatchHooks = {
+      onLayerLit: (step, steps) =>
+        seen.push({ what: `layer:${step}:${steps}`, frame: frames }),
+      onRouteLaid: () => seen.push({ what: "route", frame: frames }),
+      onSignalArrived: () => seen.push({ what: "signal", frame: frames }),
+      onBackwardDone: () => seen.push({ what: "backward", frame: frames }),
+    };
+    const run = s.r.playBatch(plan, hooks).then(() => {
+      done = true;
+    });
+    const n = await s.clock.until(() => {
+      frames++;
+      return done;
+    }, 8000);
+    await run;
+    if (n === null) throw new Error("the batch never finished");
+    return seen;
+  }
+
+  const wantOrder = (steps: number): string[] => [
+    ...Array.from({ length: steps }, (_, i) => `layer:${i}:${steps}`),
+    "route",
+    "signal",
+    "backward",
+  ];
+
+  it("calls onLayerLit once per segment, in order, before onRouteLaid", async () => {
+    const s = await setup();
+    const plan = makePlan("fine");
+    const want = new Set(plan.activeEdges.map((e) => e.layer)).size;
+    expect(want).toBe(4);
+    const seen = await playLit(s, plan);
+    expect(seen.map((e) => e.what)).toEqual(wantOrder(want));
+    s.r.dispose();
+  });
+
+  it("a dead end lights fewer segments and says so", async () => {
+    const s = await setup();
+    const plan = makePlan("hall", true);
+    const want = new Set(plan.activeEdges.map((e) => e.layer)).size;
+    expect(want).toBe(2);
+    const seen = await playLit(s, plan);
+    expect(seen.map((e) => e.what)).toEqual(wantOrder(want));
+    s.r.dispose();
+  });
+
+  it("under reduced motion every segment is announced together at the start of the single move", async () => {
+    const s = await setup({ ...defaultOptions, reducedMotion: true });
+    const seen = await playLit(s, makePlan("fine"));
+    expect(seen.map((e) => e.what)).toEqual(wantOrder(4));
+    const layers = seen.filter((e) => e.what.startsWith("layer:"));
+    expect(new Set(layers.map((e) => e.frame)).size).toBe(1);
+    s.r.dispose();
+  });
+
+  it("announces every segment in order at a skip speed", async () => {
+    const s = await setup();
+    s.r.setSpeed(1_000_000);
+    const seen = await playLit(s, makePlan("fine"));
+    expect(seen.map((e) => e.what)).toEqual(wantOrder(4));
+    s.r.dispose();
+  });
+
+  it("still announces the segments when the tunnel cannot be made", async () => {
+    const s = await setup(defaultOptions, {
+      createTunnel: () => {
+        throw new Error("no tunnel here");
+      },
+    });
+    const seen = await playLit(s, makePlan("fine"));
+    expect(seen.map((e) => e.what)).toEqual(wantOrder(4));
+    s.r.dispose();
+  });
+
+  it("a cancelled batch makes no further layer calls", async () => {
+    const s = await setup();
+    const steps: number[] = [];
+    let done = false;
+    const run = s.r
+      .playBatch(makePlan("fine"), {
+        onLayerLit: (step) => steps.push(step),
+      })
+      .then(() => {
+        done = true;
+      });
+    await s.clock.until(() => steps.length > 0, 8000);
+    const soFar = steps.length;
+    s.r.setNetwork(makeState());
+    await s.clock.frames(5);
+    await run;
+    expect(done).toBe(true);
+    expect(steps.length).toBe(soFar);
+    s.r.dispose();
+  });
+
+  it("a throwing hook does not stop the batch, for the new and the older hooks (failure path)", async () => {
+    for (const breaker of [
+      "onLayerLit",
+      "onRouteLaid",
+      "onSignalArrived",
+      "onBackwardDone",
+    ] as const) {
+      const s = await setup();
+      const seen: string[] = [];
+      let settled = false;
+      const run = s.r
+        .playBatch(makePlan("fine"), {
+          onLayerLit: (step) => {
+            seen.push(`layer:${step}`);
+            if (breaker === "onLayerLit") throw new Error("hook broke");
+          },
+          onRouteLaid: () => {
+            seen.push("route");
+            if (breaker === "onRouteLaid") throw new Error("hook broke");
+          },
+          onSignalArrived: () => {
+            seen.push("signal");
+            if (breaker === "onSignalArrived") throw new Error("hook broke");
+          },
+          onBackwardDone: () => {
+            seen.push("backward");
+            if (breaker === "onBackwardDone") throw new Error("hook broke");
+          },
+        })
+        .then(() => {
+          settled = true;
+        });
+      const n = await s.clock.until(() => settled, 8000);
+      await run;
+      expect(n).not.toBeNull();
+      expect(seen).toContain("route");
+      expect(seen).toContain("signal");
+      expect(seen).toContain("backward");
+      s.r.dispose();
+    }
   });
 });
 

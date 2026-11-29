@@ -42,7 +42,7 @@ function fakeAudio(): { audio: DirectorAudio; calls: string[] } {
   const audio: DirectorAudio = {
     cue: (name, o) =>
       calls.push(
-        `cue:${name}${o?.tier ? `:${o.tier}` : ""}${o?.duration ? `:${o.duration}` : ""}`,
+        `cue:${name}${o?.tier ? `:${o.tier}` : ""}${o?.duration ? `:${o.duration}` : ""}${name === "neuron" ? `:${o?.index}:${o?.pan}` : ""}`,
       ),
     voice: (mood, o) =>
       calls.push(
@@ -869,6 +869,71 @@ describe("audio cues (P1-58)", () => {
     const t = setup();
     const scene = await toPrompt(t);
     await answer(t, "fine");
+    scene.finish();
+    await flush();
+    expect(t.controller.getSnapshot()).toMatchObject({ step: "card" });
+  });
+});
+
+describe("per-neuron notes (P1-59)", () => {
+  it("plays whoosh, then one note per lit layer, then boing and chord, in that order", async () => {
+    const t = setup();
+    const { audio, calls } = fakeAudio();
+    const { scene } = await toPromptWithAudio(t, audio);
+    await answer(t, "fine");
+    calls.length = 0;
+    const hooks = hooksOf(scene);
+    hooks.onRouteLaid?.();
+    for (const step of [0, 1, 2, 3]) hooks.onLayerLit?.(step, 4);
+    hooks.onSignalArrived?.();
+    expect(calls).toEqual([
+      "whoosh:true",
+      "cue:whoosh:4000",
+      "cue:neuron:fine:0:-1",
+      "cue:neuron:fine:1:-0.5",
+      "cue:neuron:fine:2:0",
+      "cue:neuron:fine:3:0.5",
+      "whoosh:false",
+      "cue:boing",
+      "cue:chord:fine",
+      "voice:happy:d0.3:paired",
+    ]);
+    scene.finish();
+  });
+
+  it("a hallucination passes tier hall and stops at the dead layer", async () => {
+    const t = setup();
+    const { audio, calls } = fakeAudio();
+    const { scene } = await toPromptWithAudio(t, audio);
+    await answer(t, "hall");
+    calls.length = 0;
+    const hooks = hooksOf(scene);
+    // The dead end lights two segments, so only two notes, on the dead-end ladder (tier hall).
+    hooks.onLayerLit?.(0, 2);
+    hooks.onLayerLit?.(1, 2);
+    expect(calls).toEqual(["cue:neuron:hall:0:-1", "cue:neuron:hall:1:0"]);
+    scene.finish();
+  });
+
+  it("a renderer that never calls onLayerLit plays no notes and the game goes on", async () => {
+    const t = setup();
+    const { audio, calls } = fakeAudio();
+    const { scene } = await toPromptWithAudio(t, audio);
+    await answer(t, "fine");
+    scene.finish();
+    await flush();
+    expect(calls.filter((c) => c.startsWith("cue:neuron"))).toEqual([]);
+    expect(t.controller.getSnapshot()).toMatchObject({
+      phase: "scored",
+      step: "card",
+    });
+  });
+
+  it("a failing audio never takes the batch down through the new hook (failure path)", async () => {
+    const t = setup();
+    const { scene } = await toPromptWithAudio(t, throwingAudio());
+    await answer(t, "fine");
+    expect(() => hooksOf(scene).onLayerLit?.(0, 4)).not.toThrow();
     scene.finish();
     await flush();
     expect(t.controller.getSnapshot()).toMatchObject({ step: "card" });

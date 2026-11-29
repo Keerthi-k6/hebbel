@@ -18,6 +18,7 @@ import type {
 import {
   type DirectorAudio,
   isStrongTier,
+  neuronPan,
   VOICE_DELAY_S,
   whooshMs,
 } from "./audio-cues";
@@ -611,12 +612,23 @@ export class PlayDirector {
 
   /**
    * The sound for one batch, from the renderer's hooks (P1-58): the whoosh as the tunnel
-   * rushes, then at arrival the boing, the tier chord or the dead-end cue, and the mood
-   * voice a beat later, as v8 does.
+   * rushes, one neuron note per lit layer on the way (P1-59), then at arrival the boing,
+   * the tier chord or the dead-end cue, and the mood voice a beat later, as v8 does.
    */
   private batchAudio(s: ScoredSnapshot): BatchHooks {
     return {
       onBackwardDone: () => {},
+      onLayerLit: (step, steps) =>
+        this.withAudio((a) => {
+          // One note per lit segment (contract change 4). The audio queue keeps at least
+          // 70 ms between notes, so the calls may arrive together without merging. A
+          // hallucination passes tier hall, and the engine steps down its dead-end ladder.
+          a.cue("neuron", {
+            index: step,
+            tier: s.plan.tier,
+            pan: neuronPan(step, steps),
+          });
+        }),
       onRouteLaid: () =>
         this.withAudio((a) => {
           a.setWhooshActive(true);

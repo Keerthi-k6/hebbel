@@ -152,6 +152,62 @@ export async function checkHookOrder(
 }
 
 /**
+ * The optional per-layer hook (contract change 4): once per lit segment, in order, all before
+ * onRouteLaid, with `steps` the number of distinct layers in `plan.activeEdges`. A renderer
+ * that never calls the hook is conformant without it, so the check skips for one.
+ */
+export async function checkLayerLit(create: CreateRenderer): Promise<Problems> {
+  const problems: Problems = [];
+  const { env, renderer } = await mounted(create);
+  for (const hallucination of [false, true]) {
+    const plan = makePlan(hallucination ? "hall" : "fine", hallucination);
+    const calls: { step: number; steps: number }[] = [];
+    let routeAt = -1;
+    let resolved = false;
+    const run = renderer
+      .playBatch(plan, {
+        onLayerLit: (step, steps) => calls.push({ step, steps }),
+        onRouteLaid: () => {
+          routeAt = calls.length;
+        },
+      })
+      .then(() => {
+        resolved = true;
+      });
+    const frames = await env.clock.until(() => resolved, 6000);
+    await run;
+    const label = hallucination ? "dead end" : "normal batch";
+    if (frames === null) {
+      problems.push(`${label}: playBatch never resolved`);
+      continue;
+    }
+    // The hook is optional: a renderer that never calls it skips this check.
+    if (calls.length === 0) continue;
+    const want = new Set(plan.activeEdges.map((e) => e.layer)).size;
+    if (calls.length !== want) {
+      problems.push(
+        `${label}: onLayerLit fired ${calls.length} times, expected ${want}`,
+      );
+    }
+    calls.forEach((c, i) => {
+      if (c.step !== i)
+        problems.push(`${label}: call ${i} carried step ${c.step}`);
+      if (c.steps !== want)
+        problems.push(
+          `${label}: call ${i} carried steps ${c.steps}, expected ${want}`,
+        );
+    });
+    if (routeAt !== calls.length) {
+      problems.push(
+        `${label}: onRouteLaid fired with ${routeAt} layer call(s) before it, expected ${calls.length}`,
+      );
+    }
+  }
+  renderer.dispose();
+  return problems;
+}
+
+/**
  * One batch at a time: a second playBatch while one runs rejects with an Error, the first one
  * still plays to the end with its hooks in order, and the next batch is accepted afterwards.
  */
