@@ -28,6 +28,8 @@ The unrecognised answer shows the brief's miss line, and a parity test parses th
 - `app/web/src/play/PlayView.tsx`, `app/web/src/play/PlayView.test.tsx`
 - `app/web/src/game/session/types.ts` (the reply-kind copy constants only, if the line lives there)
 - new file: `app/web/src/copy-parity.test.ts`
+- `app/web/src/components/InputBar.tsx` (the no-signal message by reason only, under the D-063/D-066 standing permission per D-082 point 3: the unrecognised case shows the miss line, low confidence keeps "no signal. try again")
+- `app/web/src/game/session/controller.ts` (carrying the reply reason onto the no-signal snapshot only, under the same permission: reason "unrecognised" | "low_confidence" from the judge reply)
 
 ## Acceptance criteria
 
