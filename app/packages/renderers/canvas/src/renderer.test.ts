@@ -375,6 +375,30 @@ describe("CanvasRenderer", () => {
       [430, 932],
     ];
 
+    it("draws the mascot big at 412 by 915 and keeps all of it, hop included, in the free area at every stage", async () => {
+      const w = 412;
+      const h = 915;
+      const { r } = await setup(defaultOptions, {
+        width: w,
+        height: h,
+        insets: { top: 64, bottom: 170 },
+      });
+      r.setNetwork(makeState());
+      for (const stage of [0, 1, 2, 3, 4] as const) {
+        r.setMascot({ stage, mood: "awake" });
+        r.resize(w, h, 3);
+        const m = r.getMascotAt();
+        expect(m.cell).toBeLessThanOrEqual(9);
+        expect(m.drawn).toBeGreaterThanOrEqual(1.5 * m.cell * 0.82);
+        // Body is 4.5 cells each way; the hop goes up 1.7 cells and the landing squash 0.5 below.
+        expect(m.y + 5 * m.drawn).toBeLessThanOrEqual(h - 170 + 0.5);
+        expect(m.y - 6.2 * m.drawn).toBeGreaterThanOrEqual(64);
+        expect(m.x - 4.5 * m.drawn).toBeGreaterThanOrEqual(0);
+        expect(m.x + 4.5 * m.drawn).toBeLessThanOrEqual(w);
+      }
+      r.dispose();
+    });
+
     it("keeps every neuron and the mascot inside the free area at the phone sizes", async () => {
       for (const [w, h] of SIZES) {
         const { r } = await setup(defaultOptions, {
@@ -566,6 +590,54 @@ describe("CanvasRenderer", () => {
     });
   });
 
+  describe("mascot links", () => {
+    it("joins every output neuron to the mascot and draws the lines at rest", async () => {
+      const { r, clock, host } = await setup();
+      r.setNetwork(makeState());
+      r.setMascot({ stage: 2, mood: "awake" });
+      await clock.frames(80);
+      const outCount = LAYERS[LAYERS.length - 1] ?? 0;
+      expect(r.getLinks()).toHaveLength(outCount);
+      const m = r.getMascotAt();
+      const canvas = host.children[0];
+      canvas?.context.calls.splice(0);
+      await clock.frames(1);
+      const calls = canvas?.context.calls ?? [];
+      let drawn = 0;
+      calls.forEach((c, i) => {
+        const nx = calls[i + 1];
+        if (
+          c.name === "moveTo" &&
+          nx?.name === "lineTo" &&
+          Math.abs(Number(nx.args[0]) - m.x) < 25 &&
+          Math.abs(Number(nx.args[1]) - m.y) < 25
+        )
+          drawn++;
+      });
+      // The camera sways a little at rest, so match near the mascot, not on its exact spot.
+      expect(drawn).toBe(outCount);
+    });
+
+    it("takes the weight from the neuron's learned level and adds no edge", async () => {
+      const { r } = await setup();
+      const state = makeState();
+      r.setNetwork(state);
+      const last = LAYERS.length - 1;
+      const level = (state.neuronLevels ?? []).length;
+      expect(level).toBeGreaterThan(0);
+      for (const l of r.getLinks()) {
+        expect(l.level).toBeGreaterThanOrEqual(0);
+        expect(l.level).toBeLessThanOrEqual(1);
+      }
+      expect(
+        r.getEdgeWeight({ layer: last, from: 0, to: 0 }),
+      ).toBeGreaterThanOrEqual(0);
+      expect(r.getEdgeWeight({ layer: last + 1, from: 0, to: 0 })).toBe(
+        undefined,
+      );
+    });
+  });
+
   describe("mascot", () => {
     it("draws every mood at every stage, and each mood paints something different", async () => {
       const keys = new Set<string>();
@@ -612,7 +684,7 @@ describe("CanvasRenderer", () => {
       expect(r.getSheetMoods()).toEqual([]);
     });
 
-    it("lays the sheet out in two columns on a phone and five on a desktop", async () => {
+    it("lays the sheet out in two columns on a phone and ten on a desktop", async () => {
       for (const [w, h] of [
         [390, 844],
         [1440, 900],
@@ -624,11 +696,37 @@ describe("CanvasRenderer", () => {
         r.devShowExpressions(true);
         await clock.frames(2);
         const texts = (host.children[0]?.context.calls ?? [])
-          .filter((c) => c.name === "fillText")
+          .filter(
+            (c) => c.name === "fillText" && !String(c.args[0]).includes("tap"),
+          )
           .map((c) => c.args[1] as number);
         const xs = new Set(texts.map((x) => Math.round(x)));
-        expect(xs.size).toBe(w < 520 ? 2 : 5);
+        expect(xs.size).toBe(w < 520 ? 2 : 10);
       }
+    });
+
+    it("shows every mood at every stage: all 50 on a desktop, one stage a page on a phone", async () => {
+      const wide = await setup(defaultOptions, { width: 1440, height: 900 });
+      wide.r.devShowExpressions(true);
+      await wide.clock.frames(2);
+      expect(wide.r.getSheetMoods()).toHaveLength(50);
+      for (const stage of [0, 1, 2, 3, 4])
+        expect(wide.r.getSheetStages().filter((s) => s === stage)).toHaveLength(
+          10,
+        );
+      const phone = await setup(defaultOptions, { width: 412, height: 915 });
+      phone.r.devShowExpressions(true);
+      await phone.clock.frames(2);
+      expect(new Set(phone.r.getSheetStages())).toEqual(new Set([0]));
+      phone.r.devSheetPage(3);
+      await phone.clock.frames(2);
+      expect(new Set(phone.r.getSheetStages())).toEqual(new Set([3]));
+      expect(phone.r.getSheetMoods()).toHaveLength(10);
+      // A page number that is not whole is ignored, and pages wrap.
+      phone.r.devSheetPage(Number.NaN);
+      phone.r.devSheetPage(5);
+      await phone.clock.frames(2);
+      expect(new Set(phone.r.getSheetStages())).toEqual(new Set([0]));
     });
 
     it("holds the mascot still with reduced motion", async () => {

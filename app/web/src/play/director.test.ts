@@ -378,7 +378,10 @@ describe("epoch end and reload", () => {
     expect(scene.fake.setNetwork.mock.calls.length).toBe(n);
     scene.finish();
     await flush();
-    expect(scene.log.at(-1)).toMatch(/^setMascot/);
+    // Every growth was shown during the day, so the epoch end only settles: nothing to evolve.
+    expect(scene.log.at(-1)).toBe("playEpochEnd:resolved");
+    const summary = scene.fake.playEpochEnd.mock.calls[0]?.[0];
+    expect(summary?.stageBefore).toBe(summary?.stageAfter);
   });
 
   it("reload mid-round resumes at the next prompt with no animation", async () => {
@@ -427,5 +430,125 @@ describe("life cycle", () => {
     await flush();
     expect(scene.fake.dispose).not.toHaveBeenCalled();
     expect(t.controller.getSnapshot()).toMatchObject({ step: "animating" });
+  });
+});
+
+describe("growth during the day (D-048)", () => {
+  const evolvingCalls = (scene: FakeScene) =>
+    scene.fake.setMascot.mock.calls
+      .map((c) => c[0])
+      .filter((m) => m.evolving === true);
+
+  async function card(t: Harness, scene: FakeScene, tier: TierId) {
+    await answer(t, tier);
+    scene.finish();
+    await flush();
+  }
+
+  it("a threshold crossed on answer 3 grows the mascot once, on that card", async () => {
+    const t = setup();
+    const scene = await toPrompt(t);
+    for (const tier of ["hall", "hall"] as const) {
+      await card(t, scene, tier);
+      expect(t.director.getView().stage).toBe(0);
+      t.controller.continue();
+    }
+    expect(evolvingCalls(scene)).toHaveLength(0);
+    await card(t, scene, "baseline");
+    expect(evolvingCalls(scene)).toEqual([
+      { stage: 1, mood: "meh", evolving: true },
+    ]);
+    // The view carries the new stage with the card, so the status bar and the card use it.
+    expect(t.director.getView().stage).toBe(1);
+    expect(t.director.getView().snapshot).toMatchObject({ step: "card" });
+    // The next prompts keep the stage and never evolve again.
+    t.controller.continue();
+    await card(t, scene, "fine");
+    t.controller.continue();
+    expect(evolvingCalls(scene)).toHaveLength(1);
+    expect(scene.fake.setMascot.mock.calls.at(-1)?.[0].stage).toBe(1);
+  });
+
+  it("a day with no crossing never grows it (failure path: hallucinations only)", async () => {
+    const t = setup();
+    const scene = await toPrompt(t);
+    for (let i = 0; i < 7; i++) {
+      await card(t, scene, "hall");
+      t.controller.continue();
+    }
+    expect(evolvingCalls(scene)).toHaveLength(0);
+    expect(t.director.getView().stage).toBe(0);
+    await flush();
+    const summary = scene.fake.playEpochEnd.mock.calls[0]?.[0];
+    expect(summary?.stageBefore).toBe(0);
+    expect(summary?.stageAfter).toBe(0);
+  });
+
+  it("a growth on answer 7 plays at the epoch end and not twice", async () => {
+    const t = setup();
+    const scene = await toPrompt(t);
+    for (let i = 0; i < 6; i++) {
+      await card(t, scene, "hall");
+      t.controller.continue();
+    }
+    await card(t, scene, "baseline");
+    // Not on the card of the last answer.
+    expect(evolvingCalls(scene)).toHaveLength(0);
+    expect(t.director.getView().stage).toBe(0);
+    t.controller.continue();
+    await flush();
+    expect(scene.fake.playEpochEnd).toHaveBeenCalledOnce();
+    const summary = scene.fake.playEpochEnd.mock.calls[0]?.[0];
+    expect(summary).toMatchObject({ stageBefore: 0, stageAfter: 1 });
+    scene.finish();
+    await flush();
+    expect(t.director.getView().stage).toBe(1);
+    expect(evolvingCalls(scene)).toHaveLength(0);
+  });
+
+  it("an epoch end after a mid-day growth does not celebrate it again", async () => {
+    const t = setup();
+    const scene = await toPrompt(t);
+    for (let i = 0; i < 7; i++) {
+      await card(t, scene, i === 1 ? "fine" : "hall");
+      t.controller.continue();
+    }
+    await flush();
+    expect(evolvingCalls(scene)).toHaveLength(1);
+    const summary = scene.fake.playEpochEnd.mock.calls[0]?.[0];
+    expect(summary).toMatchObject({ stageBefore: 1, stageAfter: 1 });
+  });
+
+  it("replaying a batch does not replay the growth", async () => {
+    const t = setup();
+    const scene = await toPrompt(t);
+    await card(t, scene, "baseline");
+    expect(evolvingCalls(scene)).toHaveLength(1);
+    t.director.replay();
+    await flush();
+    scene.finish();
+    await flush();
+    expect(evolvingCalls(scene)).toHaveLength(1);
+    expect(t.director.getView().stage).toBe(1);
+  });
+
+  it("a reload mid-day keeps the stage that today's answers give", async () => {
+    const first = setup();
+    const scene1 = await toPrompt(first);
+    for (const tier of ["hall", "baseline", "hall"] as const) {
+      await card(first, scene1, tier);
+      first.controller.continue();
+    }
+    const again = setup({ storage: first.storage });
+    again.director.attach();
+    const scene2 = fakeRenderer();
+    again.director.setRenderer(scene2.r);
+    await again.controller.start();
+    expect(again.director.getView().stage).toBe(1);
+    expect(scene2.fake.setMascot.mock.calls[0]?.[0]).toEqual({
+      stage: 1,
+      mood: "awake",
+    });
+    expect(evolvingCalls(scene2)).toHaveLength(0);
   });
 });

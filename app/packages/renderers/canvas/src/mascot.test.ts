@@ -5,6 +5,7 @@ import {
   IDENTITY_POSE,
   mascotCells,
   mascotPose,
+  TRAVELLER_SPAN,
   twinkle,
 } from "./mascot";
 
@@ -23,8 +24,32 @@ const MOODS: MascotMood[] = [
 const STAGES = [0, 1, 2, 3, 4] as const;
 
 describe("mascotCells", () => {
-  it("is a single cell at stage 0", () => {
-    for (const m of MOODS) expect(mascotCells(0, m)).toHaveLength(1);
+  it("gives a face at every stage: two eyes, and a mouth for every mood that has one", () => {
+    const dark = (stage: 0 | 1 | 2 | 3 | 4, mood: MascotMood) =>
+      mascotCells(stage, mood).filter((c) => c.fill === "#07100b");
+    for (const stage of STAGES) {
+      for (const mood of MOODS) {
+        const marks = dark(stage, mood);
+        // Dark marks that are the eyes alone: happy has six, dizzy has four, the rest two.
+        const eyes = mood === "happy" ? 6 : mood === "dizzy" ? 4 : 2;
+        expect(marks.length).toBeGreaterThanOrEqual(eyes);
+        if (mood !== "sleep") expect(marks.length).toBeGreaterThan(eyes);
+      }
+    }
+  });
+
+  it("keeps stage 0 a small body, not one cell", () => {
+    const body = mascotCells(0, "awake").filter((c) => c.fill !== "#07100b");
+    expect(body.length).toBeGreaterThan(1);
+    const width = (stage: 0 | 1 | 2 | 3 | 4) => {
+      const b = mascotCells(stage, "awake").filter((c) => c.fill !== "#07100b");
+      return (
+        Math.max(...b.map((c) => c.x + c.w)) - Math.min(...b.map((c) => c.x))
+      );
+    };
+    expect(width(0)).toBeLessThan(width(1));
+    expect(width(1)).toBeLessThan(width(2));
+    expect(width(2)).toBeLessThan(width(3));
   });
 
   it("draws every stage, mood, blink and sparkle size inside the 9 by 9 grid", () => {
@@ -54,19 +79,30 @@ describe("mascotCells", () => {
     }
   });
 
-  it("gives all ten expressions a different picture at each face stage", () => {
-    for (const stage of [2, 3, 4] as const) {
+  it("gives all ten expressions a different picture at every stage", () => {
+    for (const stage of STAGES) {
       const key = (m: MascotMood) => JSON.stringify(mascotCells(stage, m));
       expect(new Set(MOODS.map(key)).size).toBe(MOODS.length);
     }
   });
 
+  it("sizes the traveller's face grid so every stage is about as wide as the old square", () => {
+    for (const stage of STAGES) {
+      const body = mascotCells(stage, "awake").filter(
+        (c) => c.fill !== "#07100b",
+      );
+      const w =
+        Math.max(...body.map((c) => c.x + c.w)) -
+        Math.min(...body.map((c) => c.x));
+      const half = (w / 9) * (TRAVELLER_SPAN[stage] ?? 0);
+      expect(half).toBeGreaterThan(0.8);
+      expect(half).toBeLessThan(1.25);
+    }
+  });
+
   it("grows through five stages", () => {
     const counts = STAGES.map((s) => mascotCells(s, "awake").length);
-    expect(counts[0]).toBe(1);
-    for (let i = 1; i < 3; i++) {
-      expect(counts[i]).toBeGreaterThan(counts[i - 1] ?? 0);
-    }
+    expect(counts[2]).toBeGreaterThan(counts[1] ?? 0);
   });
 
   it("keeps the two-argument call and the old details", () => {

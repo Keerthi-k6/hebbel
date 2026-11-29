@@ -154,9 +154,22 @@ export function mascotCellSize(
   return Math.max(3.5, Math.min(9, Math.min(width, freeH * 0.75) / 46));
 }
 
+/** How much bigger the overview mascot is drawn than its base cell, so the face reads. Estimates, the owner tunes them. */
+export const MASCOT_BOOST_PORTRAIT = 1.7;
+export const MASCOT_BOOST_LANDSCAPE = 1.15;
+
+/** The boost for this orientation, easing back to 1 as `intoTunnel` goes from 0 to 1. */
+export function mascotBoost(portrait: boolean, intoTunnel = 0): number {
+  const extra = (portrait ? MASCOT_BOOST_PORTRAIT : MASCOT_BOOST_LANDSCAPE) - 1;
+  return 1 + extra * (1 - Math.max(0, Math.min(1, intoTunnel)));
+}
+
+/** Room for the frontier stage scale (1.22), the squash on landing and the swell of the evolution hop. */
+const MASCOT_ROOM = 1.4;
+
 /** Half the mascot's biggest drawn size: 4.5 cells, the frontier stage scale and room to hop. */
-export function mascotHalfExtent(cell: number): number {
-  return 4.5 * cell * 1.3;
+export function mascotHalfExtent(cell: number, boost = 1): number {
+  return 4.5 * cell * boost * MASCOT_ROOM;
 }
 
 export interface FitInput {

@@ -10,8 +10,11 @@ import {
   isPortrait,
   layerU,
   limitView,
+  MASCOT_BOOST_LANDSCAPE,
+  MASCOT_BOOST_PORTRAIT,
   MAX_PITCH,
   MAX_YAW,
+  mascotBoost,
   mascotCellSize,
   mascotHalfExtent,
   mascotU,
@@ -36,7 +39,10 @@ function fit(
     height,
     insets,
     portrait,
-    mascotHalf: mascotHalfExtent(mascotCellSize(width, height, insets)),
+    mascotHalf: mascotHalfExtent(
+      mascotCellSize(width, height, insets),
+      mascotBoost(portrait),
+    ),
     nodeMargin: 12,
   };
   return { frame: computeFrame(input), input };
@@ -207,5 +213,31 @@ describe("counts and topology checks", () => {
     expect(() => checkTopology({ layers: [7] })).toThrow(RangeError);
     expect(() => checkTopology({ layers: [7, 0] })).toThrow(RangeError);
     expect(() => checkTopology({ layers: [7, 3] })).not.toThrow();
+  });
+});
+
+describe("mascot boost", () => {
+  it("is 1.7 in portrait and 1.15 in landscape, easing back to 1 in the tunnel", () => {
+    expect(mascotBoost(true)).toBeCloseTo(MASCOT_BOOST_PORTRAIT, 6);
+    expect(mascotBoost(false)).toBeCloseTo(MASCOT_BOOST_LANDSCAPE, 6);
+    expect(mascotBoost(true, 1)).toBe(1);
+    expect(mascotBoost(true, 0.5)).toBeCloseTo(1.35, 6);
+  });
+  it("copes with a blend outside 0 to 1", () => {
+    expect(mascotBoost(true, 5)).toBe(1);
+    expect(mascotBoost(true, -5)).toBeCloseTo(MASCOT_BOOST_PORTRAIT, 6);
+  });
+  it("draws at least 1.5 times today's cell at 412 by 915, with room to hop", () => {
+    const insets = clampInsets(64, 170, 915);
+    const base = mascotCellSize(412, 915, insets);
+    expect(base).toBeLessThanOrEqual(9);
+    expect(base * mascotBoost(true)).toBeGreaterThanOrEqual(1.5 * base);
+    const { frame, input } = fit(412, 915, 64, 170);
+    const area = freeArea(input);
+    const m = project(worldPos(mascotU(5), 0, 0, frame), frame, 0, 0);
+    const half = mascotHalfExtent(base, mascotBoost(true)) * m.s;
+    expect(m.y + half).toBeLessThanOrEqual(area.y1 + 1);
+    expect(m.x - half).toBeGreaterThanOrEqual(area.x0 - 1);
+    expect(m.x + half).toBeLessThanOrEqual(area.x1 + 1);
   });
 });

@@ -1,10 +1,12 @@
 import type { Backend } from "./backend";
 import type { Ctx2D } from "./canvas-tunnel";
 import { createCanvasBackend } from "./canvas-tunnel";
+import { boundSpan } from "./face-texture";
 import { Frame } from "./frame";
 import { ContextLostError, createGlBackend } from "./gl-tunnel";
 import { FrameTimes, ResolutionScaler } from "./quality";
 import type {
+  FaceCell,
   FramePercentiles,
   Tunnel,
   TunnelCanvas,
@@ -18,6 +20,7 @@ import type {
 import {
   applyLook,
   bound,
+  DEFAULT_FACE_SPAN,
   DEFAULT_LOOK,
   MAX_BACKING_SIZE,
   MAX_CSS_SIZE,
@@ -62,6 +65,7 @@ function nullBackend(canvas: TunnelCanvas): Backend {
     canvas,
     setBackingSize() {},
     lookChanged() {},
+    faceChanged() {},
     render() {},
     dispose() {},
   };
@@ -95,6 +99,8 @@ class TunnelController implements Tunnel {
   private hasFrame = false;
   private reported = false;
   private disposed = false;
+  private face: readonly FaceCell[] = [];
+  private faceSpan = DEFAULT_FACE_SPAN;
   readonly debug: (() => FramePercentiles) | undefined;
 
   constructor(
@@ -133,6 +139,7 @@ class TunnelController implements Tunnel {
       }
     }
     this.backend.lookChanged(this.look);
+    this.backend.faceChanged(this.face, this.faceSpan);
     this.applySize();
   }
 
@@ -147,6 +154,14 @@ class TunnelController implements Tunnel {
   setLook(look: Partial<TunnelLook>): void {
     if (this.disposed) return;
     this.mergeLook(look);
+  }
+
+  setFace(cells: readonly FaceCell[], span?: number): void {
+    if (this.disposed) return;
+    this.face = Array.isArray(cells) ? cells : [];
+    this.faceSpan = boundSpan(span);
+    this.backend.faceChanged(this.face, this.faceSpan);
+    this.redraw();
   }
 
   /** Apply a look patch. The backend rebuilds its cached colours only when the colour moved. */
@@ -257,6 +272,7 @@ class TunnelController implements Tunnel {
     this.backend.dispose();
     this.backend = this.make2d(true);
     this.backend.lookChanged(this.look);
+    this.backend.faceChanged(this.face, this.faceSpan);
     this.applySize();
     this.redraw();
   }

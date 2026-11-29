@@ -5,15 +5,17 @@ import {
   type MascotVisual,
   type NetworkVisualState,
   type SceneRenderer,
+  TIERS,
   type TierId,
 } from "@hebbel/contracts";
+import { stageFor } from "@hebbel/game-core";
 import type {
   ScoredSnapshot,
   SessionController,
   SessionSnapshot,
 } from "../game/session";
 import { createFrameBudget, type FrameBudget } from "./frame-budget";
-import type { SavedTotals } from "./saved";
+import { type SavedTotals, sumPoints } from "./saved";
 
 /**
  * The director sits between the session controller and the scene renderer (D-032b). It holds the
@@ -71,7 +73,10 @@ export interface DirectorView {
   /** The snapshot, published after the renderer calls for it were made. */
   snapshot: SessionSnapshot;
   scene: SceneMode;
-  /** The mascot stage, from the saved totals (it grows at the end of an epoch). */
+  /**
+   * The mascot stage: the saved total plus today's points so far (D-048), so it can grow during
+   * the day. The last answer's growth waits for the epoch end.
+   */
   stage: Stage;
   /** Billions saved before today's epoch. */
   baseB: number;
@@ -384,14 +389,21 @@ export class PlayDirector {
         const totals = this.deps.readTotals();
         this.sawRound = false;
         this.baseKnown = true;
+        // A reload mid-day: the saved total does not hold today's answers yet, the strip does.
+        const stage = this.stageSoFar(
+          totals.stage,
+          totals.pointsAllTime,
+          s.strip,
+          s.position,
+        );
         Object.assign(patch, {
-          stage: totals.stage,
+          stage,
           baseB: totals.pointsAllTime,
           loss: s.network.loss,
           epoch: s.network.epoch,
         });
         this.setNetwork(`intro:${day}`, s.network);
-        this.setMascot({ stage: totals.stage, mood: "awake" });
+        this.setMascot({ stage, mood: "awake" });
         break;
       }
       case "prompt":
@@ -414,10 +426,14 @@ export class PlayDirector {
           this.lastBatch = { snap: s };
           // The pull-out is over (or skipped). Only now does the renderer get `after`.
           this.setNetwork(`after:${key}`, s.after);
+          // D-048: a threshold crossed on this answer grows the mascot now, once, after the pull-out.
+          const grown = this.growthAt(s);
           this.setMascot({
-            stage: this.view.stage,
+            stage: grown ?? this.view.stage,
             mood: TIER_MOOD[s.card.tier],
+            ...(grown === null ? {} : { evolving: true }),
           });
+          if (grown !== null) patch.stage = grown;
           patch.loss = s.after.loss;
           patch.epoch = s.after.epoch;
           auto = { key: `card:${key}`, on: s.autoContinue };
@@ -439,6 +455,32 @@ export class PlayDirector {
     this.publish(patch);
   }
 
+  /** The stage that the saved total, plus the answers already in today's strip, gives. */
+  private stageSoFar(
+    savedStage: Stage,
+    base: number,
+    strip: readonly (TierId | "timeout" | null)[],
+    position: number,
+  ): Stage {
+    // The last prompt's growth belongs to the epoch end, so a reload there keeps the earlier stage.
+    const done =
+      position >= strip.length ? strip.slice(0, position - 1) : strip;
+    const today = sumPoints(done, (t) => TIERS[t].points);
+    const derived = stageFor(base + today);
+    return derived > savedStage ? derived : savedStage;
+  }
+
+  /**
+   * The stage this card grows the mascot to, or null. Only a scored answer that crossed a
+   * threshold grows it; a hallucination never does, and the last answer waits for the epoch end.
+   */
+  private growthAt(s: ScoredSnapshot): Stage | null {
+    if (s.card.tier === "hall" || s.position >= s.strip.length) return null;
+    const today = sumPoints(s.strip, (t) => TIERS[t].points);
+    const next = stageFor(this.view.baseB + today);
+    return next > this.view.stage ? next : null;
+  }
+
   /** The overview is already right from the last card; the epoch end only adds the celebration. */
   private endOfEpoch(
     s: Extract<SessionSnapshot, { phase: "epoch_end" }>,
@@ -458,7 +500,13 @@ export class PlayDirector {
     }
     if (this.epochKey === key) return;
     this.epochKey = key;
-    const { stageBefore, stageAfter } = s.summary;
+    const { stageAfter } = s.summary;
+    // Growths already shown during the day are not celebrated again (D-048).
+    const stageBefore = Math.min(
+      stageAfter,
+      Math.max(s.summary.stageBefore, this.view.stage),
+    ) as Stage;
+    const summary = { ...s.summary, stageBefore };
     const r = this.renderer;
     if (!this.sawRound) {
       // Reload on a finished day: no animation.
@@ -478,7 +526,7 @@ export class PlayDirector {
       await this.playing;
       if (run !== this.runToken) return;
       try {
-        await r.playEpochEnd(s.summary);
+        await r.playEpochEnd(summary);
       } catch {
         // The celebration is optional.
       }

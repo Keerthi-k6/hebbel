@@ -15,13 +15,22 @@ import {
   makePlan,
   makeState,
 } from "../../conformance/src";
+import { mascotCells, TRAVELLER_SPAN } from "./mascot";
 import { CanvasRenderer, type CanvasRendererDeps } from "./renderer";
-import type { Tunnel, TunnelLook, TunnelOptions, TunnelState } from "./tunnel";
+import type {
+  FaceCell,
+  Tunnel,
+  TunnelLook,
+  TunnelOptions,
+  TunnelState,
+} from "./tunnel";
 import { arrivalMood } from "./tunnel-look";
 
 interface FakeTunnel extends Tunnel {
   draws: TunnelState[];
   looks: Partial<TunnelLook>[];
+  faces: FaceCell[][];
+  spans: (number | undefined)[];
   disposed: boolean;
   options: TunnelOptions;
 }
@@ -39,6 +48,8 @@ function fakeTunnels(): {
         canvas,
         draws: [],
         looks: [],
+        faces: [],
+        spans: [],
         disposed: false,
         options,
         debug: options.debug
@@ -46,6 +57,10 @@ function fakeTunnels(): {
           : undefined,
         setLook(look) {
           t.looks.push({ ...look });
+        },
+        setFace(cells, span) {
+          t.faces.push([...cells]);
+          t.spans.push(span);
         },
         draw(state) {
           t.draws.push({ ...state });
@@ -492,6 +507,22 @@ describe("playBatch: mascot reaction and tier look", () => {
       expect(s.r.getMascot().mood).toBe("awake");
       s.r.dispose();
     }
+  });
+
+  it("shows the mascot's face on the traveller: thinking in flight, then the arrival mood", async () => {
+    const s = await setup();
+    s.r.setMascot({ stage: 0, mood: "awake" });
+    await play(s, makePlan("frontier"));
+    const faces = s.tunnel?.faces ?? [];
+    expect(faces.length).toBeGreaterThanOrEqual(2);
+    expect(faces[0]).toEqual(mascotCells(0, "think", { strong: true }));
+    expect(faces[faces.length - 1]).toEqual(
+      mascotCells(0, "smug", { strong: true }),
+    );
+    for (const face of faces) expect(face.length).toBeGreaterThan(1);
+    // A small body gets a big grid, so the traveller is about as big at every stage.
+    expect(s.tunnel?.spans.every((v) => v === TRAVELLER_SPAN[0])).toBe(true);
+    s.r.dispose();
   });
 
   it("ends the reaction when the game layer sets the mascot", async () => {

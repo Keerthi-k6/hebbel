@@ -25,6 +25,7 @@ export function mascotCells(
   stage: MascotStage,
   mood: MascotMood,
   blink?: MascotBlink,
+  strong = true,
 ): Cell[] {
   let G = "#3dff7a";
   let L = "#8dffb4";
@@ -52,8 +53,15 @@ export function mascotCells(
   const R = (x: number, y: number, w: number, h: number, f: string) =>
     out.push([x, y, w, h, f]);
   if (stage === 0) {
-    R(4, 4, 1, 1, G);
-    return out;
+    // D-048: a face at every stage. Stage 0 is the stage 1 face two thirds as big.
+    const k = 2 / 3;
+    return mascotCells(1, mood, blink, strong).map(([x, y, w, h, f]) => [
+      4.5 + (x - 4.5) * k,
+      4.5 + (y - 4.5) * k,
+      w * k,
+      h * k,
+      f,
+    ]);
   }
   let x0 = 1;
   let y0 = 1;
@@ -73,15 +81,11 @@ export function mascotCells(
       if (!skip(x, y)) R(x, y, 1, 1, y === y0 ? L : y === y1 ? D : G);
     }
   }
-  if (stage === 1) {
-    R(3, 4.4, 1, 0.3, K);
-    R(5, 4.4, 1, 0.3, K);
-    return out;
-  }
   const big = stage >= 3;
-  const ey = 3;
+  const tiny = stage === 1;
+  const ey = tiny ? 3.25 : 3;
   const eh = big ? 2 : 1;
-  const my = big ? 5.3 : 4.9;
+  const my = tiny ? 4.75 : big ? 5.3 : 4.9;
   const lx = 3;
   const rx = 5;
   const tx = big ? 7.4 : 6.5;
@@ -135,7 +139,10 @@ export function mascotCells(
       eyesHappy();
       R(3, my - 0.3, 3, 1.3, K);
       R(3.5, my + 0.4, 2, 0.6, TONGUE);
-      sparkle(tx, 2.2, GOLD);
+      if (strong) {
+        sparkle(0.1, 1.2, "#eafff2");
+        sparkle(tx + 0.2, 2.2, GOLD);
+      }
       break;
     case "smug":
       if (open) eyesHalf();

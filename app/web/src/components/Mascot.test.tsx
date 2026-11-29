@@ -1,3 +1,4 @@
+import { mascotCells as rendererCells } from "@hebbel/renderer-canvas";
 import { renderToStaticMarkup as render } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
@@ -18,9 +19,12 @@ describe("mascot faces", () => {
       expect(seen.size).toBe(MASCOT_MOODS.length);
     }
   });
-  it("draws one dot at stage 0 and a plain face at stage 1 for any mood", () => {
-    expect(mascotCells(0, "happy")).toHaveLength(1);
-    expect(key(1, "idle")).toBe(key(1, "meh"));
+  it("draws a face at every stage, including the new player's stage 0", () => {
+    for (const stage of [0, 1, 2, 3, 4] as const) {
+      const seen = new Set(MASCOT_MOODS.map((m) => key(stage, m)));
+      expect(seen.size).toBe(MASCOT_MOODS.length);
+    }
+    expect(mascotCells(0, "idle").length).toBeGreaterThan(1);
   });
   it("blinks: a shut or half blink changes the eyes", () => {
     const open = JSON.stringify(mascotCells(3, "idle"));
@@ -37,5 +41,48 @@ describe("mascot faces", () => {
     expect(html).toContain('data-mood="dizzy"');
     expect(html).toContain('class="hb-mascot"');
     expect(html).toContain('aria-hidden="true"');
+  });
+});
+
+const TO_RENDERER = {
+  idle: "awake",
+  listening: "listen",
+  thinking: "think",
+  happy: "happy",
+  smug: "smug",
+  meh: "meh",
+  dizzy: "dizzy",
+  sad: "sad",
+  dim: "dim",
+  sleep: "sleep",
+} as const;
+
+describe("card and renderer mascot parity", () => {
+  it("returns the same cells for every stage, mood and blink", () => {
+    for (const stage of [0, 1, 2, 3, 4] as const) {
+      for (const mood of MASCOT_MOODS) {
+        for (const blink of [undefined, "half", "shut"] as const) {
+          for (const strong of [true, false]) {
+            const card = mascotCells(stage, mood, blink, strong);
+            const drawn = rendererCells(stage, TO_RENDERER[mood], {
+              blink: blink === "shut" ? true : blink,
+              strong,
+            }).map((c) => [c.x, c.y, c.w, c.h, c.fill]);
+            expect(card, `${stage} ${mood} ${blink} ${strong}`).toEqual(drawn);
+          }
+        }
+      }
+    }
+  });
+  it("notices when the two drift apart", () => {
+    expect(mascotCells(3, "happy", undefined, false)).not.toEqual(
+      rendererCells(3, "happy", { strong: true }).map((c) => [
+        c.x,
+        c.y,
+        c.w,
+        c.h,
+        c.fill,
+      ]),
+    );
   });
 });
