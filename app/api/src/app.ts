@@ -279,6 +279,18 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
 
     if (outcome.status === "no_signal") {
       const reason = publicReason(outcome.reason);
+      if (reason === "judge_unavailable" || reason === "budget_exhausted") {
+        // D-043: an outage is not the player's attempt. Report the reason and the current
+        // remaining count, and write nothing to the lock row.
+        return send({
+          kind: "no_signal",
+          attemptsLeft: Math.max(
+            0,
+            cfg.NO_SIGNAL_ATTEMPTS - (lock?.noSignalCount ?? 0),
+          ),
+          reason,
+        });
+      }
       const count = await recordNoSignal(
         db,
         prompt.id,

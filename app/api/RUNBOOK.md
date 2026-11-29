@@ -32,6 +32,7 @@ A "confirmed" marker belongs on the Phase 2 contract list (P1-18).
 ## Notes for the weekly review and reviewers
 
 - The judge budget (`DAILY_JUDGE_BUDGET`) counts chain runs, not provider calls: a fallback from one provider to the next costs one unit. Identical concurrent answers share one chain run but each request spends a unit.
+- `judge_unavailable` and `budget_exhausted` replies do not use up an attempt (D-043), so a player can retry once the judge is back. Only `low_confidence` and `unrecognised` replies count toward the three. During an outage a player can retry without limit; the rate limits and the daily judge budget bound it.
 - Rate limits (per session and per IP) are held in memory per Worker instance. The IP is never stored. Per-instance counters are a known limit of the Phase 1 design; ADR-012 asks whether Cloudflare's own limiter is available on the free plan.
 - Sessions that answer every prompt in under a second are not yet excluded from the counts (ADR-012). Counts already use distinct sessions only, because one lock exists per prompt and session.
 - The `bank` table is not in ADR-005's list. It backs the `AnswerBank` dependency. A matched hit is served at the lower of its stored tier and the current curated tier.
