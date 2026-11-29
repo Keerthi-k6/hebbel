@@ -465,3 +465,12 @@ Entry format:
 - answer: Go. Add P1-50 as recommended: a small API task (builder-api, medium risk, app/api/src and its tests) so judge_unavailable and budget_exhausted replies never count as player attempts, with tests for both reasons and for the count not advancing, and a rerun of the workerd smoke test. No contract change. It lands before P1-14. The planner or the session drafts the task file; the session may draft it from this entry.
 - answered-by: owner, 2026-11-30 ("go")
 - applied:
+
+## D-044 Frontend is good for now: wire the game to the backend, end to end first
+- task: P1-40 to P1-42, P1-50, P1-14, then P1-47, P1-46, P1-48, P1-16
+- status: answered
+- asked: 2026-11-30
+- question: n/a, owner direction
+- answer: The v8 frontend is good for now. Priority is the end-to-end game: the renderer lane (P1-40 to P1-42), the API outage fix (P1-50, D-043), then P1-14 wiring the play island to the session controller, game-core and the API, so the owner can play the daily seven prompts from the first prompt to the final summary on the laptop (http://localhost:4321 from the container dev server, the Worker behind the dev proxy). Then P1-47 (one dev lab page), P1-46 (share and challenge), P1-48 (Playwright mobile smoke) and P1-16. Run P1-40, P1-41, P1-42 and P1-50 as soon as their dependencies allow (P1-50 can run in parallel with the renderer lane; keep the lockfile tasks one at a time). Further tunnel and motion polish waits until v1 plays end to end. A phone test of the full game needs a deployed environment (the Mac blocks incoming local connections), which stays an owner gate; the demo-only public page remains the phone preview of the prototype.
+- answered-by: owner, 2026-11-30 ("the frontend is good for now, wire with backend, I want to see end to end game now")
+- applied:
