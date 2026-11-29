@@ -142,6 +142,24 @@ describe("PlayView phases", () => {
     expect(hudData(t.director.getView())?.todayB).toBe(100);
   });
 
+  it("scored: the card is a bottom sheet inside the dock (P1-56)", async () => {
+    const { t, scene } = await ready();
+    t.controller.continue();
+    t.api.answer.mockResolvedValueOnce(scoredResp("fine"));
+    await t.controller.submit("hm");
+    await flush();
+    scene.finish();
+    await flush();
+    const h = html(t);
+    expect(h).toContain("hb-reveal hb-sheet");
+    // The dock opens before the card in the markup, so the sheet is docked, not centred.
+    expect(h.indexOf("hb-dock")).toBeGreaterThan(-1);
+    expect(h.indexOf("hb-reveal hb-sheet")).toBeGreaterThan(
+      h.indexOf("hb-dock"),
+    );
+    expect(h).not.toContain('hb-center"></div><article');
+  });
+
   it("timeout: a signal lost card, no tunnel", async () => {
     const { t, scene } = await ready();
     t.controller.continue();
@@ -233,14 +251,38 @@ describe("static checks", () => {
     }
   });
 
-  it("the scene host is fixed, 100dvh, pan-y and below the interface", () => {
+  it("the scene host is fixed, follows --hb-vh, pan-y and below the interface", () => {
     const css = readFileSync(dir + "play.css", "utf8");
     const block = /\.hb-scene\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
     expect(block).toContain("position: fixed");
-    expect(block).toContain("height: 100dvh");
+    // The same height variable the hero uses, so the keyboard shrinks both together (P1-56).
+    expect(block).toContain("height: var(--hb-vh, 100dvh)");
     expect(block).toContain("touch-action: pan-y");
     expect(block).toContain("z-index: 0");
     expect(css).not.toMatch(/overflow-x:\s*scroll/);
+  });
+
+  it("panels span the full width minus the safe-area padding (P1-56)", () => {
+    const css = readFileSync(dir + "play.css", "utf8");
+    for (const sel of [".hb-panel", ".hb-panelnote"]) {
+      const block = new RegExp(
+        `${sel.replace(/\./g, "\\.")}\\s*\\{([^}]*)\\}`,
+      ).exec(css)?.[1];
+      expect(block, sel).toBeDefined();
+      expect(block).not.toMatch(/min\(\d+px/);
+      expect(block).toContain("width: 100%");
+    }
+  });
+
+  it("exposes the geometry handle only in the dev build (P1-56)", () => {
+    const src = readFileSync(dir + "PlayIsland.tsx", "utf8");
+    expect(src).toContain("__hebbelPlay");
+    // The only call of the installer sits behind the dev guard, so a production build
+    // drops it and tree-shakes the installer with it.
+    const guard = src.indexOf("import.meta.env.DEV");
+    expect(guard).toBeGreaterThan(-1);
+    expect(src.slice(guard)).toContain("installPlayHandle(r,");
+    expect(src.slice(0, guard).match(/installPlayHandle\(/g)?.length).toBe(1);
   });
 
   it("the page uses the viewport meta from layout.ts and mounts client:only", () => {

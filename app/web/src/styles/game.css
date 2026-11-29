@@ -83,12 +83,13 @@
     calc(8px + env(safe-area-inset-bottom, 0px))
     calc(8px + env(safe-area-inset-left, 0px));
   pointer-events: none;
+  /* cqi inside the dock (the sheet title) follows this box, which is the screen width. */
+  container-type: inline-size;
 }
 
-/* Status bar */
+/* Status bar. Full width minus the safe-area padding, like the v8 demo (P1-56). */
 .hb-hud {
-  width: min(920px, 100%);
-  margin: 0 auto;
+  width: 100%;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -160,10 +161,9 @@
   white-space: nowrap;
 }
 
-/* Prompt card */
+/* Prompt card. Full width; the text inside keeps a readable measure. */
 .hb-prompt {
-  width: min(560px, 100%);
-  margin: 0 auto;
+  width: 100%;
   padding: 10px 14px;
 }
 .hb-kicker {
@@ -174,20 +174,22 @@
   margin-bottom: 4px;
 }
 .hb-pq {
-  margin: 0;
+  margin: 0 auto;
+  max-width: 72ch;
   font-size: clamp(19px, calc(var(--hb-u) * 5.6), 26px);
   line-height: 1.25;
   font-weight: 400;
 }
 .hb-hint {
-  margin: 6px 0 0;
+  margin: 6px auto 0;
+  max-width: 72ch;
   font-size: clamp(12px, calc(var(--hb-u) * 3.2), 13px);
   color: var(--color-hb-muted);
 }
 
 /* Input bar. The field is a real input, at least 16px so iOS does not zoom on focus. */
 .hb-inputbar {
-  width: min(640px, 100%);
+  width: 100%;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -306,8 +308,6 @@
 .hb-reveal {
   --rc: var(--color-hb-green);
   width: min(480px, 100%);
-  max-height: 100%;
-  overflow-y: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -322,12 +322,87 @@
   padding: 16px 16px 18px;
   pointer-events: auto;
 }
+.hb-rbody {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.hb-rhead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.hb-rheadtext {
+  min-width: 0;
+}
+.hb-rmeta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
 .hb-reveal.hb-static {
   width: auto;
   max-height: none;
   overflow: visible;
   animation: none;
   box-shadow: none;
+}
+/* Bottom sheet (P1-56): compact, docked, the network stays visible behind it. The dock counts it
+   into --hb-inset-bottom, so the renderer refits above it. Height: at most about 36 percent of the
+   viewport at 640 and about 30 percent from 800 up (6dvh + 192px meets both, an estimate). */
+.hb-reveal.hb-sheet {
+  width: 100%;
+  max-height: calc(6dvh + 192px);
+  overflow: hidden;
+  gap: 8px;
+  align-items: stretch;
+  padding: 10px 14px 12px;
+  text-align: left;
+}
+.hb-sheet .hb-rbody {
+  align-items: stretch;
+  gap: 4px;
+  min-height: 0;
+  overflow: hidden;
+}
+.hb-sheet .hb-rhead {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+.hb-sheet .hb-mascot {
+  width: clamp(44px, calc(var(--hb-u) * 11), 60px);
+  flex: none;
+}
+.hb-sheet .hb-rmeta {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 2px 14px;
+}
+.hb-sheet .hb-rline {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hb-sheet .hb-rexp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.hb-sheet .hb-cta {
+  width: 100%;
+  max-width: none;
+  flex: none;
+  min-height: 44px;
+  margin-top: 0;
 }
 .hb-reveal .hb-mascot {
   width: clamp(64px, calc(var(--hb-u) * 20), 96px);
@@ -513,7 +588,7 @@
 
 /* Controls drawer: collapsed by default, so it stays out of the way of the scene. */
 .hb-drawer {
-  width: min(920px, 100%);
+  width: 100%;
   padding: 0 12px;
 }
 .hb-drawer-sum {
@@ -593,6 +668,9 @@
   .hb-dock:has(.hb-field:focus) .hb-drawer {
     display: none;
   }
+  .hb-dock:has(.hb-field:focus) .hb-prompt {
+    display: none;
+  }
   .hb-prompt {
     padding: 6px 12px;
   }
@@ -600,7 +678,11 @@
 .hb-hero[data-compact="true"] .hb-hint {
   display: none;
 }
+/* Keyboard open: the dock holds only the input row, so the network keeps its free area (P1-56). */
 .hb-hero[data-compact="true"] .hb-dock:has(.hb-field:focus) .hb-drawer {
+  display: none;
+}
+.hb-hero[data-compact="true"] .hb-dock:has(.hb-field:focus) .hb-prompt {
   display: none;
 }
 .hb-hero[data-compact="true"] .hb-prompt {

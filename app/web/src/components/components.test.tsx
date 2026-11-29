@@ -14,6 +14,7 @@ import {
   timerFraction,
   timerState,
 } from "./InputBar";
+import { ReduceEffectsContext } from "./motion-props";
 import { PromptCard } from "./PromptCard";
 import {
   MOODS,
@@ -346,6 +347,66 @@ describe("ShareCard", () => {
     expect(
       render(<ShareCard {...share} snapshotSrc="data:image/png;base64,AAAA" />),
     ).toContain("<img");
+  });
+});
+
+describe("result card bottom sheet (P1-56)", () => {
+  it("renders the sheet form with the mascot, tier, answer, meta, line, rarity and Continue", () => {
+    const html = render(
+      <ResultCard
+        sheet
+        result={{ kind: "scored", tier: "fine", display: "Qdrant", rarity }}
+        mascotStage={3}
+        onContinue={noop}
+      />,
+    );
+    expect(html).toContain("hb-reveal hb-sheet");
+    const at = [
+      "hb-mascot",
+      "hb-rtier",
+      "hb-rans",
+      "hb-rpts",
+      "hb-rloss",
+      "hb-rline",
+      "hb-rrare",
+      "hb-cta",
+    ].map((p) => html.indexOf(p));
+    expect(at.every((i) => i >= 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+  });
+  it("slides up once, and the slide is gone when effects are reduced", () => {
+    const plain = render(
+      <ResultCard
+        sheet
+        result={{ kind: "scored", tier: "fine", display: "x" }}
+        mascotStage={3}
+        onContinue={noop}
+      />,
+    );
+    expect(plain).toContain("translateY(28px)");
+    const reduced = render(
+      <ReduceEffectsContext.Provider value={true}>
+        <ResultCard
+          sheet
+          result={{ kind: "scored", tier: "fine", display: "x" }}
+          mascotStage={3}
+          onContinue={noop}
+        />
+      </ReduceEffectsContext.Provider>,
+    );
+    expect(reduced).not.toContain("translateY(28px)");
+    expect(reduced).not.toContain("opacity:0");
+  });
+  it("the gallery form does not slide", () => {
+    const html = render(
+      <ResultCard
+        inGallery
+        result={{ kind: "scored", tier: "fine", display: "x" }}
+        mascotStage={3}
+      />,
+    );
+    expect(html).not.toContain("translateY(28px)");
+    expect(html).not.toContain("hb-sheet");
   });
 });
 

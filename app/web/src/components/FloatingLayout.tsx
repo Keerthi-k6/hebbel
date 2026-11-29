@@ -4,9 +4,9 @@ import { isCompact, watchLayout } from "./layout";
 export interface FloatingLayoutProps {
   /** Status bar. Docked to the top. */
   top: ReactNode;
-  /** The result card. Centred in the space between the top and the dock. */
+  /** Occasional panels (intro, epoch end). The result card docks to the bottom instead (P1-56). */
   center?: ReactNode;
-  /** Prompt, message, input bar and the controls drawer. Docked to the bottom. */
+  /** Prompt, message, input bar, the result sheet and the controls drawer. Docked to the bottom. */
   bottom: ReactNode;
   /**
    * Element that receives --hb-inset-top, --hb-inset-bottom, --hb-vw and --hb-vh. The renderer
