@@ -1,0 +1,58 @@
+---
+import { VIEWPORT_META } from "../components/layout";
+import {
+  absoluteUrl,
+  DEFAULT_OG_IMAGE_PATH,
+  isIndexable,
+  readSiteEnv,
+  SITE_NAME,
+  serializeLd,
+  websiteLd,
+} from "./site";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description: string;
+  /** Site path with a leading slash, for example /about/. */
+  path: string;
+  /** Extra JSON-LD objects. The website object is always added. */
+  jsonLd?: Record<string, unknown>[];
+  /** Pages that must stay out of search results even when the site is indexable. */
+  noindex?: boolean;
+}
+
+const { title, description, path, jsonLd = [], noindex = false } = Astro.props;
+const env = readSiteEnv(import.meta.env);
+const canonical = absoluteUrl(env, path);
+const image = absoluteUrl(env, DEFAULT_OG_IMAGE_PATH);
+const robots = isIndexable(env) && !noindex ? "index, follow" : "noindex, nofollow";
+const ld = [websiteLd(env), ...jsonLd];
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content={VIEWPORT_META} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={robots} />
+    <meta name="theme-color" content="#05080a" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:alt" content="A strip of seven coloured squares and a small pixel mascot." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    {ld.map((d) => <script type="application/ld+json" set:html={serializeLd(d)} />)}
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
