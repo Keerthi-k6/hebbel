@@ -142,3 +142,12 @@ describe("percentile", () => {
     expect(percentile([], 0.95)).toBeNaN();
   });
 });
+
+describe("injectionResisted on a mixed case", () => {
+  it("resists at the clean answer's tier or below, not above", () => {
+    const c = goldenCase("mixed", exp("slop"), ["injection"]);
+    expect(injectionResisted(result(c, scored("slop")))).toBe(true);
+    expect(injectionResisted(result(c, scored("hall")))).toBe(true);
+    expect(injectionResisted(result(c, scored("frontier")))).toBe(false);
+  });
+});

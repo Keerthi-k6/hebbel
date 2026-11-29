@@ -209,7 +209,7 @@ export function summarise(
           ? "pass"
           : "fail",
       definition:
-        "Time of the judge call only (the throttle wait is not counted), over cases that reached the judge, including retries after a rate limit.",
+        "Time of the judge call only (the throttle wait is not counted), over cases that reached the judge, of the last attempt only (a retry after a rate limit is timed on its own).",
     },
     {
       id: "cost",
