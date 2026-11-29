@@ -731,3 +731,12 @@ Entry format:
 - answer: Run only what makes the local game feel right, in this order, three builders in parallel where files are disjoint (D-055), one reviewer for low and medium risk. Wave 1 now: P1-73 (mascot face at every stage), P1-76 (play-state copy and HUD), P1-78 (result card copy and display-only points). If two of them share files, run the shared pair one after the other and start the next wave task meanwhile. Wave 2: the Follow the signal chase camera port (D-068, the planner is writing the task; start it as soon as P1-73 has merged) and P1-74 (title screen and menu). Wave 3: P1-82 (sound and animation carry-over), then P1-79 (run recap with copy result and challenge link) if time allows. Cut for tonight, do not start: P1-75, P1-77, P1-80, P1-81, the static Pages build, Playwright (P1-48, P1-60), the sample run and Training Party. Hard rule: stop starting new tasks at 00:15 so everything merged by 00:45 is green and the game is playable from the title to the next round at all times; the corp session plays and checks at 23:15, 00:30 and 01:00. Keep the game working at every merge (no half-wired screens): a feature that is not finished stays behind its task branch. The queue session logs the time of each merge in ops/orchestrator-log.md.
 - answered-by: assistant under D-066, for the owner, 2026-11-30
 - applied:
+
+## D-070 No cap on parallel agents tonight
+- task: all queue work tonight
+- status: answered
+- asked: 2026-11-30
+- question: n/a, owner instruction: let the queue session use as many agents as it wants to finish quickly
+- answer: The cap of three builders in D-055 is lifted for tonight. The queue session may run as many builders, reviewers and helpers in parallel as it likes, as long as each running task has its own worktree and its allowed files do not overlap with any other running task (shared files run one after the other: the renderer files for P1-73, the chase camera port and P1-82; the web play files for P1-76, P1-78 and P1-74). It may also split a large task into disjoint sub-tasks with their own task files. Unchanged: one lockfile or dependency task at a time (none planned tonight), CI must pass at every merge, the required reviewers per task, frozen contracts, no secrets in any ALF prompt, nothing to main, nothing pushed by the ALF session, and the 00:15 stop for new tasks in D-069.
+- answered-by: owner, 2026-11-30; recorded by the assistant
+- applied:
