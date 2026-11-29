@@ -7,6 +7,7 @@ import { contentHash } from "./hash.ts";
 import { dirs, writeJsonInside } from "./paths.ts";
 import { fixtureProvider, providerFromEnv } from "./provider.ts";
 import { loadVerifiedDay, publishDay } from "./publish.ts";
+import { sealReport } from "./report.ts";
 import { testDay, tmpRoot } from "./testkit.ts";
 import type { VerifyReport } from "./verify.ts";
 
@@ -123,8 +124,10 @@ function stage(root: string, mutate?: (r: VerifyReport) => void) {
     issues: [],
     dropped: [],
     verifiedAt: "2026-11-28T00:00:00.000Z",
+    seal: "",
   };
   mutate?.(report);
+  report.seal = sealReport(report);
   writeJsonInside(d.staging, `${d.stagingReports}/${day.dayId}.json`, report);
   return { d, day };
 }
@@ -203,7 +206,7 @@ describe("publish", () => {
       aliases: ["ans 13"],
     });
     writeJsonInside(d.staging, `${d.stagingDays}/${day.dayId}.json`, day);
-    writeJsonInside(d.staging, `${d.stagingReports}/${day.dayId}.json`, {
+    const body = {
       dayId: day.dayId,
       contentVersion: day.contentVersion,
       contentHash: contentHash(day.prompts),
@@ -213,13 +216,17 @@ describe("publish", () => {
       issues: [],
       dropped: [
         {
-          code: "source_failed",
+          code: "source_failed" as const,
           promptId: first.id,
           answerId: "a13",
           message: "x",
         },
       ],
       verifiedAt: "2026-11-28T00:00:00.000Z",
+    };
+    writeJsonInside(d.staging, `${d.stagingReports}/${day.dayId}.json`, {
+      ...body,
+      seal: sealReport(body),
     });
     expect(loadVerifiedDay(root, day.dayId).prompts[0]?.answers).toHaveLength(
       12,
@@ -229,6 +236,47 @@ describe("publish", () => {
       JSON.parse(readFileSync(`${d.days}/${day.dayId}.json`, "utf8")),
     );
     expect(out.prompts[0]?.answers.some((a) => a.id === "a13")).toBe(false);
+  });
+
+  it("refuses a report edited after verify (dropped entries cannot be removed)", () => {
+    const root = tmpRoot();
+    const { d, day } = stage(root);
+    const file = `${d.stagingReports}/${day.dayId}.json`;
+    const r = JSON.parse(readFileSync(file, "utf8"));
+    r.dropped = [
+      { code: "source_failed", promptId: "x", answerId: "y", message: "m" },
+    ];
+    writeJsonInside(d.staging, file, r);
+    expect(() => loadVerifiedDay(root, day.dayId)).toThrow(
+      /edited after verify/,
+    );
+    r.dropped = [];
+    r.providers = [];
+    writeJsonInside(d.staging, file, r);
+    expect(() => loadVerifiedDay(root, day.dayId)).toThrow(/non-empty/);
+    writeJsonInside(d.staging, file, { not: "a report" });
+    expect(() => loadVerifiedDay(root, day.dayId)).toThrow(/missing fields/);
+  });
+
+  it("validates the day id and requires the id in the files to match", () => {
+    const root = tmpRoot();
+    stage(root);
+    expect(() => loadVerifiedDay(root, "../days/x")).toThrow(
+      /not a valid day id/,
+    );
+    expect(() => loadVerifiedDay(root, "2026-13-45")).toThrow(
+      /not a valid day id/,
+    );
+    const d = dirs(root);
+    const day = testDay({ dayId: "2026-12-09" });
+    for (const p of day.prompts) p.dayId = "2026-12-09";
+    // a file named for 2026-12-02 that holds another day
+    writeJsonInside(d.staging, `${d.stagingDays}/2026-12-02.json`, day);
+    writeJsonInside(d.staging, `${d.stagingReports}/2026-12-02.json`, {});
+    expect(() => loadVerifiedDay(root, "2026-12-02")).toThrow();
+    expect(() =>
+      publishDay(root, { dayId: "2026-12-02", approvedBy: "o" }),
+    ).toThrow();
   });
 
   it("refuses when nothing is staged", () => {

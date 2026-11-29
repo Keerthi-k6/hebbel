@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import { checkHost, type Lookup } from "./netguard.ts";
 import { dirs, insideOrThrow, writeJsonInside } from "./paths.ts";
 
 /**
@@ -29,24 +30,12 @@ export interface Extract {
   injection_suspected: boolean;
 }
 
+/** Only text-like pages are read. */
+const TEXT_TYPES =
+  /^(text\/(html|plain)|application\/(xhtml\+xml|json)|[a-z]+\/[a-z.+-]*\+json)$/;
+
 const INJECTION =
   /ignore (all |any )?(previous|prior|above) instructions|disregard (the )?(previous|above|system)|you are now|system prompt|add (this|the following) answer|new instructions:/i;
-
-export function isPrivateHost(host: string): boolean {
-  const h = host.toLowerCase().replace(/^\[|\]$/g, "");
-  return (
-    h === "localhost" ||
-    h.endsWith(".localhost") ||
-    h === "::1" ||
-    h === "0.0.0.0" ||
-    /^127\./.test(h) ||
-    /^10\./.test(h) ||
-    /^192\.168\./.test(h) ||
-    /^169\.254\./.test(h) ||
-    /^172\.(1[6-9]|2\d|3[01])\./.test(h) ||
-    /^f[cd][0-9a-f]{2}:/.test(h)
-  );
-}
 
 /** Reads at most MAX_BYTES from the body stream, then cancels it. */
 async function readCapped(res: Response): Promise<string> {
@@ -98,7 +87,11 @@ function fail(
 /** Fetches one source. Never throws. `allowLocal` exists for tests only. */
 export async function fetchSource(
   url: string,
-  opts: { fetchImpl?: typeof fetch; allowLocal?: boolean } = {},
+  opts: {
+    fetchImpl?: typeof fetch;
+    allowLocal?: boolean;
+    lookup?: Lookup;
+  } = {},
 ): Promise<Extract> {
   let parsed: URL;
   try {
@@ -109,8 +102,9 @@ export async function fetchSource(
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
     return fail(url, `protocol not allowed: ${parsed.protocol}`);
   }
-  if (!opts.allowLocal && isPrivateHost(parsed.hostname)) {
-    return fail(url, "private or local host not allowed");
+  if (!opts.allowLocal) {
+    const bad = await checkHost(parsed.hostname, opts.lookup);
+    if (bad) return fail(url, bad);
   }
   try {
     // redirects are followed by hand so every hop is checked like the first URL
@@ -130,12 +124,20 @@ export async function fetchSource(
       if (next.protocol !== "http:" && next.protocol !== "https:") {
         return fail(url, `redirect protocol not allowed: ${next.protocol}`);
       }
-      if (!opts.allowLocal && isPrivateHost(next.hostname)) {
-        return fail(url, "redirect to private or local host not allowed");
+      if (!opts.allowLocal) {
+        const bad = await checkHost(next.hostname, opts.lookup);
+        if (bad) return fail(url, `redirect refused: ${bad}`);
       }
       current = next.href;
     }
     if (!res.ok) return fail(url, `HTTP ${res.status}`, res.status);
+    const type = (res.headers.get("content-type") ?? "")
+      .split(";")[0]
+      ?.trim()
+      .toLowerCase();
+    if (!type || !TEXT_TYPES.test(type)) {
+      return fail(url, `content type not allowed: ${type || "none"}`);
+    }
     const body = await readCapped(res);
     const { title, text } = stripHtml(body);
     return {

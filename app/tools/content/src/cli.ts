@@ -10,7 +10,7 @@ import {
   writeJsonInside,
 } from "./paths.ts";
 import { fixtureProvider, providerFromEnv } from "./provider.ts";
-import { loadVerifiedDay, publishDay } from "./publish.ts";
+import { publishDay } from "./publish.ts";
 import { runReader } from "./reader.ts";
 import { DUPLICATE_WINDOW_DAYS, verifyDay } from "./verify.ts";
 
@@ -95,16 +95,16 @@ async function main(): Promise<number> {
       return failed === 0 ? 0 : 1;
     }
     case "bank": {
-      const batch = loadDays(d.stagingDays);
-      if (batch.length === 0) {
-        console.error("No staged days to bank.");
+      // banks only days the owner has approved and published
+      const published = loadDays(d.days);
+      if (published.length === 0) {
+        console.error(
+          "No published days to bank. Publish first (content:publish), then bank.",
+        );
         return 1;
       }
-      // only days that passed verify are banked
-      for (const day of batch)
-        console.log(
-          `bank written: ${writeBank(root, loadVerifiedDay(root, day.dayId))}`,
-        );
+      for (const day of published)
+        console.log(`bank written: ${writeBank(root, day)}`);
       return 0;
     }
     case "publish": {

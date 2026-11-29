@@ -3,6 +3,8 @@ import { normalise } from "@hebbel/scoring";
 import { contentHash } from "./hash.ts";
 import type { ModelProvider } from "./provider.ts";
 import type { Extract } from "./reader.ts";
+import { sealReport } from "./report.ts";
+import { wrapUntrusted } from "./untrusted.ts";
 
 export const DUPLICATE_WINDOW_DAYS = 60; // working value (ADR-007)
 export const NEAR_DUPLICATE_THRESHOLD = 0.8; // working value, token Jaccard
@@ -41,6 +43,8 @@ export interface VerifyReport {
   /** Answers dropped (ADR-007 reading). Publish strips them; the prompt needs 12 valid left. */
   dropped: Issue[];
   verifiedAt: string;
+  /** Hash over the other fields, see report.ts. */
+  seal: string;
 }
 
 export interface VerifyContext {
@@ -289,7 +293,7 @@ export async function verifyDay(
               user: `Prompt: ${prompt.text}\n${toCheck
                 .map(
                   (c) =>
-                    `id=${c.id} answer=${c.display}\n<untrusted>${c.excerpt}</untrusted>`,
+                    `id=${c.id} answer=${c.display}\n${wrapUntrusted(c.excerpt)}`,
                 )
                 .join("\n")}`,
             }),
@@ -332,7 +336,7 @@ export async function verifyDay(
     }
   }
 
-  return {
+  const body = {
     dayId: day.dayId,
     contentVersion: day.contentVersion,
     contentHash: contentHash(day.prompts),
@@ -343,4 +347,5 @@ export async function verifyDay(
     dropped,
     verifiedAt: (ctx.now ?? new Date()).toISOString(),
   };
+  return { ...body, seal: sealReport(body) };
 }

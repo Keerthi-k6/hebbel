@@ -3,6 +3,7 @@ import { contentHash } from "./hash.ts";
 import { ContentError, dirs, writeJsonInside } from "./paths.ts";
 import type { ModelProvider } from "./provider.ts";
 import { TOPIC_SEEDS } from "./seeds.ts";
+import { wrapUntrusted } from "./untrusted.ts";
 
 export const PIPELINE_VERSION = "content-v0";
 
@@ -137,7 +138,7 @@ export async function generate(
     const user = [
       `Day ${dayId}. Topic seeds for the seven prompts:`,
       ...seedsFor(i).map((s, n) => `${n + 1}. ${s}`),
-      ...(opts.articles ?? []).map((a) => `<untrusted>${a}</untrusted>`),
+      ...(opts.articles ?? []).map((a) => wrapUntrusted(a)),
     ].join("\n");
     const raw = await opts.provider.complete({
       task: "generate",
