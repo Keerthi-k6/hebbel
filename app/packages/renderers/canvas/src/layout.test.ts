@@ -34,6 +34,7 @@ import {
   nodeRadius,
   parseInset,
   project,
+  restBox,
   STRETCH_LANDSCAPE,
   STRETCH_PORTRAIT,
   worldPos,
@@ -291,8 +292,16 @@ describe("design fit", () => {
         ).toBeLessThan(0.03 * fh);
         const hCov = (b.y1 - b.y0) / fh;
         const wCov = (b.x1 - b.x0) / fw;
-        // Either the height is used, or the width is the limit and is used.
-        expect(hCov >= 0.7 || wCov >= 0.9, `${w}x${h} cover`).toBe(true);
+        // P1-70: the fit fills the free area on its limiting side, the axis whose reserved box
+        // comes nearest to an edge. The other side keeps the design proportions, so the old
+        // "either height or width" disjunction is replaced by the fill on that one side.
+        const minX = Math.min(b.x0 - area.x0, area.x1 - b.x1);
+        const minY = Math.min(b.y0 - area.y0, area.y1 - b.y1);
+        const heightLimits = minY <= minX;
+        expect(
+          (heightLimits ? hCov : wCov) >= 0.9,
+          `${w}x${h} fill h=${(hCov * 100).toFixed(1)}% w=${(wCov * 100).toFixed(1)}%`,
+        ).toBe(true);
         if (w >= 1440) expect(hCov).toBeGreaterThanOrEqual(0.7);
         const limit = frame.portrait ? STRETCH_PORTRAIT : STRETCH_LANDSCAPE;
         expect(frame.stretch).toBeGreaterThanOrEqual(1);
@@ -316,6 +325,37 @@ describe("design fit", () => {
       const aspect = (m.x1 - m.x0) / (m.y1 - m.y0);
       expect(aspect).toBeGreaterThan(1.05);
       expect(aspect).toBeLessThan(1.6);
+    }
+  });
+
+  it("scales up until the reserved box fills the limiting side, with no cap below the fill (P1-70)", () => {
+    for (const [w, h] of [
+      [412, 915],
+      [1440, 900],
+      [1920, 600],
+    ] as const) {
+      const { frame, input } = fit(w, h, 64, 230);
+      const area = freeArea(input);
+      // One percent more scale, re-centred the way the fit centres, must overflow the free area:
+      // the uniform scale is maximal, never capped below the fill.
+      const bigger: Frame = {
+        ...frame,
+        across: frame.across * 1.01,
+        along: frame.along * 1.01,
+        depth: frame.depth * 1.01,
+      };
+      const rb = restBox(bigger, input);
+      bigger.cx += (area.x0 + area.x1) / 2 - (rb.x0 + rb.x1) / 2;
+      bigger.cy += (area.y0 + area.y1) / 2 - (rb.y0 + rb.y1) / 2;
+      const b = measure(bigger, input);
+      const over =
+        b.x0 < area.x0 - 0.5 ||
+        b.x1 > area.x1 + 0.5 ||
+        b.y0 < area.y0 - 0.5 ||
+        b.y1 > area.y1 + 0.5;
+      expect(over, `${w}x${h}: a 1 percent bigger scale must not fit`).toBe(
+        true,
+      );
     }
   });
 
@@ -440,12 +480,12 @@ describe("mascot size (D-059b finding 3)", () => {
     [2576, 801, 64, 230],
   ];
 
-  /** The cell the renderer's refit settles on: base cell, then the layer-gap cap, then one refit. */
+  /** The cell the renderer's refit settles on: base cell, node-margin pass, then the layer-gap cap. */
   function settledCell(w: number, h: number, top: number, bottom: number) {
     const insets = clampInsets(top, bottom, h);
     const portrait = isPortrait("auto", w, h);
     const boost = mascotBoost(portrait);
-    const fitWith = (cell: number) =>
+    const fitWith = (cell: number, nodeMargin: number) =>
       computeFrame({
         width: w,
         height: h,
@@ -453,17 +493,20 @@ describe("mascot size (D-059b finding 3)", () => {
         portrait,
         mascotHalf: mascotHalfExtent(cell, boost),
         mascotRest: mascotRestExtent(cell, boost),
-        nodeMargin: 12,
+        nodeMargin,
       });
     let cell = mascotCellSize(w, h, insets);
-    let frame = fitWith(cell);
+    let frame = fitWith(cell, 12);
+    const unit = Math.min(2.2, Math.max(1, frame.across / 110));
+    const margin = 6 * unit + 1.5;
+    if (Math.abs(margin - 12) > 0.01) frame = fitWith(cell, margin);
     const capped = Math.min(
       cell,
       mascotCellCap(MASCOT_GAP_U * frame.along, boost),
     );
     if (capped < cell) {
       cell = capped;
-      frame = fitWith(cell);
+      frame = fitWith(cell, margin);
     }
     return { cell, boost, frame };
   }

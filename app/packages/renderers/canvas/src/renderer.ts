@@ -446,7 +446,7 @@ export class CanvasRenderer implements SceneRenderer {
     height: number;
     insets: Insets;
     fitInsets: Insets;
-    frame: { along: number; across: number; stretch: number };
+    frame: Frame;
     unit: number;
   } {
     return {
@@ -456,11 +456,7 @@ export class CanvasRenderer implements SceneRenderer {
       height: this.height,
       insets: { ...this.insets },
       fitInsets: { ...this.fitInsets },
-      frame: {
-        along: this.view.along,
-        across: this.view.across,
-        stretch: this.view.stretch,
-      },
+      frame: { ...this.view },
       unit: this.unit,
     };
   }
@@ -1400,7 +1396,7 @@ export class CanvasRenderer implements SceneRenderer {
   /** Sizes the picture to the free area between the insets. Runs on resize and when the insets move. */
   private refit(): void {
     const boost = mascotBoost(this.portrait);
-    const fitWith = (cell: number): Frame =>
+    const fitWith = (cell: number, nodeMargin: number): Frame =>
       computeFrame({
         width: this.width,
         height: this.height,
@@ -1408,18 +1404,25 @@ export class CanvasRenderer implements SceneRenderer {
         portrait: this.portrait,
         mascotHalf: mascotHalfExtent(cell, boost),
         mascotRest: mascotRestExtent(cell, boost),
-        nodeMargin: 12,
+        nodeMargin,
       });
     let cell = mascotCellSize(this.width, this.height, this.fitInsets);
-    let frame = fitWith(cell);
+    let frame = fitWith(cell, 12);
+    // Nodes draw at 6 times the unit (input layer), so reserve what they will draw instead of a
+    // fixed pad that over-reserves a small screen and under-reserves a wide one (P1-70). The unit
+    // follows the scale, so size it from this pass and let the pad absorb the small drift.
+    const unit = clamp(frame.across / 110, 1, 2.2);
+    const margin = 6 * unit + 1.5;
+    if (Math.abs(margin - 12) > 0.01) frame = fitWith(cell, margin);
     // The mascot must not cover the links to the output layer: cap it by the layer gap, then refit.
+    // Last, so the cell respects the gap of the final frame.
     const capped = Math.min(
       cell,
       mascotCellCap(MASCOT_GAP_U * frame.along, boost),
     );
     if (capped < cell) {
       cell = capped;
-      frame = fitWith(cell);
+      frame = fitWith(cell, margin);
     }
     this.mascotCell = cell;
     this.view = frame;

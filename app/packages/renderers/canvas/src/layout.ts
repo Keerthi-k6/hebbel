@@ -186,11 +186,15 @@ export interface FitInput {
   height: number;
   insets: Insets;
   portrait: boolean;
-  /** Half the mascot's drawn size in pixels, at its biggest (hop room included). */
+  /**
+   * Half the mascot's drawn size in pixels, at its biggest (hop room included). Reserved at the rest
+   * view; the sway views reserve `mascotRest`, so a brief hop at a sway extreme may near the edge.
+   */
   mascotHalf: number;
   /**
    * Half the mascot's drawn size at rest, hop room left out. The picture is centred on this box, so
-   * the idle head-room does not push it off centre. Defaults to `mascotHalf`.
+   * the idle head-room does not push it off centre, and the sway reserves it (P1-70). Defaults to
+   * `mascotHalf`.
    */
   mascotRest?: number;
   /** Half the size of a node with its glow, in pixels. */
@@ -278,20 +282,28 @@ interface Box {
   y1: number;
 }
 
-/** The box of everything drawn, at rest and across the idle sway. */
+/**
+ * The box the fit must keep clear of the interface: everything drawn at rest with the mascot's hop
+ * room, and across the idle sway with the mascot at its drawn size. The hop is a brief transient
+ * (the evolution celebration), so reserving it at the sway corners as well would cap the uniform
+ * scale below the fill the free area can hold (P1-70); a hop at a sway extreme may therefore near
+ * the edge for a moment.
+ */
 export function measure(frame: Frame, i: FitInput): Box {
-  return sweepBox(frame, i, i.mascotHalf, VIEWS);
+  return sweepBox(frame, i, i.mascotHalf, i.mascotRest ?? i.mascotHalf, VIEWS);
 }
 
 /** The box of the picture at rest, with the mascot at its drawn size and no hop room. */
 export function restBox(frame: Frame, i: FitInput): Box {
-  return sweepBox(frame, i, i.mascotRest ?? i.mascotHalf, [[0, 0]]);
+  const rest = i.mascotRest ?? i.mascotHalf;
+  return sweepBox(frame, i, rest, rest, [[0, 0]]);
 }
 
 function sweepBox(
   frame: Frame,
   i: FitInput,
-  mascotHalf: number,
+  restMascot: number,
+  swayMascot: number,
   views: readonly (readonly [number, number])[],
 ): Box {
   const box: Box = { x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9 };
@@ -302,6 +314,7 @@ function sweepBox(
     box.y1 = Math.max(box.y1, p.y + m);
   };
   for (const [yaw, pitch] of views) {
+    const mascotHalf = yaw === 0 && pitch === 0 ? restMascot : swayMascot;
     for (let k = 0; k < 5; k++) {
       const u = layerU(5, k);
       for (let r = 0; r < RING; r++) {
@@ -324,7 +337,9 @@ function sweepBox(
 /**
  * Sizes the picture to the free area between the status bar and the dock. The design keeps its
  * proportions: it is scaled uniformly to fit and centred, and extra width is left as space. Only the
- * growth axis may stretch, up to a limit, to use a tall phone. Fitted at rest plus the idle sway.
+ * growth axis may stretch, up to a limit, to use a tall phone. The uniform scale itself is never
+ * capped below the fill: it grows until the limiting side of the reserved box is filled, and the
+ * stretch caps bind only the along-axis spacing (P1-70). Fitted at rest plus the idle sway.
  */
 export function computeFrame(i: FitInput): Frame {
   const free = freeArea(i);
@@ -390,16 +405,16 @@ export function computeFrame(i: FitInput): Frame {
     }
     k = a;
   }
-  if (k > 1) {
-    let a = lo * 0.9;
-    let z = lo * 1.02;
-    for (let n = 0; n < 12; n++) {
-      const mid = (a + z) / 2;
-      if (fits(mid, k)) a = mid;
-      else z = mid;
-    }
-    lo = a;
+  // Finally the largest scale at that stretch, searched over the whole range: the stretch cap binds
+  // only the along-axis spacing, never the uniform scale (P1-70).
+  let a2 = 4;
+  let z2 = Math.max(fw, fh) * 2;
+  for (let n = 0; n < 22; n++) {
+    const mid = (a2 + z2) / 2;
+    if (fits(mid, k)) a2 = mid;
+    else z2 = mid;
   }
+  lo = a2;
   set(lo, k);
   centreOnRest();
   return frame;
