@@ -191,28 +191,10 @@ function Center({
       );
     }
     case "scored":
-      if (s.step !== "card" || view.replaying) return null;
-      return (
-        <>
-          <ResultCard
-            result={cardData(view, s)}
-            mascotStage={view.stage}
-            onContinue={a.next}
-          />
-          <ResultAnnouncer result={cardData(view, s)} />
-        </>
-      );
+      // The result card is a bottom sheet in the dock (P1-56); the centre stays free.
+      return null;
     case "timeout":
-      return (
-        <>
-          <ResultCard
-            result={cardData(view, s)}
-            mascotStage={view.stage}
-            onContinue={a.next}
-          />
-          <ResultAnnouncer result={cardData(view, s)} />
-        </>
-      );
+      return null;
     case "epoch_end":
       return (
         <Panel scroll={share !== undefined}>
@@ -315,6 +297,13 @@ export function PlayView({
     notes.push("Couldn't load the rarity this time. Your timeout is saved.");
   }
   const hasControls = s.phase !== "loading" && s.phase !== "error";
+  // The result card lives in the dock, so it is counted into --hb-inset-bottom and the network
+  // refits above it (P1-56). It shows once the animation is done, or straight away on a timeout.
+  const card =
+    (s.phase === "scored" && s.step === "card" && !view.replaying) ||
+    s.phase === "timeout"
+      ? cardData(view, s)
+      : null;
   return (
     <HebbelRoot reduceEffects={view.reduceEffects}>
       <FloatingLayout
@@ -322,6 +311,17 @@ export function PlayView({
         center={<Center view={view} a={actions} share={share} />}
         bottom={
           <>
+            {card ? (
+              <>
+                <ResultCard
+                  sheet
+                  result={card}
+                  mascotStage={view.stage}
+                  onContinue={actions.next}
+                />
+                <ResultAnnouncer result={card} />
+              </>
+            ) : null}
             {inRound ? (
               <PromptDock key={`${s.dayId}:${s.position}`} s={s} a={actions} />
             ) : null}

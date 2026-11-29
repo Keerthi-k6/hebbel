@@ -12,19 +12,21 @@ body {
   min-height: 100dvh;
 }
 /* The scene host (D-036): fixed, the whole viewport, behind the interface (.hb-hero is z-index 1).
-   pan-y keeps a vertical swipe scrolling the page. */
+   pan-y keeps a vertical swipe scrolling the page. The height follows --hb-vh, the same variable
+   the interface uses, so the keyboard shrinks both together (P1-56). */
 .hb-scene {
   position: fixed;
   inset: 0;
   z-index: 0;
   width: 100%;
-  height: 100dvh;
+  height: var(--hb-vh, 100dvh);
   overflow: hidden;
   touch-action: pan-y;
   background: #05080a;
 }
+/* Panels span the viewport width minus the safe-area padding, like the v8 demo (P1-56). */
 .hb-panel {
-  width: min(520px, 100%);
+  width: 100%;
   padding: 14px 18px;
   text-align: center;
 }
@@ -33,7 +35,7 @@ body {
   display: block;
 }
 .hb-panelnote {
-  width: min(520px, 100%);
+  width: 100%;
   margin: 0;
   padding: 6px 12px;
   text-align: center;

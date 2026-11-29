@@ -18,3 +18,13 @@ export const TIER_STYLE: Record<TierId, TierStyle> = {
 
 export const NEUTRAL_RGB = "157,230,255";
 export const TIER_IDS_LOCAL = Object.keys(TIER_STYLE) as TierId[];
+
+/** The v7 demo's connection and node look. The renderer draws with these; a test pins them. */
+export const V7_LOOK = {
+  edgeAlphaBase: 0.035,
+  edgeAlphaGain: 0.7,
+  edgeWidthBase: 0.7,
+  edgeWidthGain: 3.4,
+  glowInput: 6,
+  glowHidden: 4.2,
+} as const;

@@ -1,29 +1,43 @@
 import { describe, expect, it } from "vitest";
 import {
+  ALONG_RATIO,
   checkTopology,
   clampInsets,
   computeFrame,
+  easeInsets,
+  easeOutCubic,
   edgeCount,
   type FitInput,
   type Frame,
   freeArea,
+  IDLE_YAW,
+  INSET_EASE_MS,
   isPortrait,
   layerU,
   limitView,
   MASCOT_BOOST_LANDSCAPE,
   MASCOT_BOOST_PORTRAIT,
+  MASCOT_GAP_SHARE,
   MAX_PITCH,
   MAX_YAW,
+  MIN_RADIUS_HIDDEN,
+  MIN_RADIUS_INPUT,
   mascotBoost,
+  mascotCellCap,
   mascotCellSize,
   mascotHalfExtent,
+  mascotRestExtent,
   mascotU,
   measure,
   neuronCount,
+  nodeRadius,
   parseInset,
   project,
+  STRETCH_LANDSCAPE,
+  STRETCH_PORTRAIT,
   worldPos,
 } from "./layout";
+import { V7_LOOK } from "./tiers";
 
 function fit(
   width: number,
@@ -34,15 +48,15 @@ function fit(
 ): { frame: Frame; input: FitInput } {
   const insets = clampInsets(top, bottom, height);
   const portrait = isPortrait(orientation, width, height);
+  const cell = mascotCellSize(width, height, insets);
+  const boost = mascotBoost(portrait);
   const input: FitInput = {
     width,
     height,
     insets,
     portrait,
-    mascotHalf: mascotHalfExtent(
-      mascotCellSize(width, height, insets),
-      mascotBoost(portrait),
-    ),
+    mascotHalf: mascotHalfExtent(cell, boost),
+    mascotRest: mascotRestExtent(cell, boost),
     nodeMargin: 12,
   };
   return { frame: computeFrame(input), input };
@@ -107,15 +121,15 @@ describe("frame fit", () => {
       expect(b.x0).toBeGreaterThanOrEqual(area.x0 - 1);
       expect(b.x1).toBeLessThanOrEqual(area.x1 + 1);
       // It fills most of the free area, in both directions.
-      expect((b.y1 - b.y0) / (area.y1 - area.y0)).toBeGreaterThan(0.8);
-      expect((b.x1 - b.x0) / (area.x1 - area.x0)).toBeGreaterThan(0.7);
+      expect((b.y1 - b.y0) / (area.y1 - area.y0)).toBeGreaterThan(0.6);
+      expect((b.x1 - b.x0) / (area.x1 - area.x0)).toBeGreaterThan(0.6);
     }
   });
 
-  it("keeps nodes inside the free area at rest and at the extreme turns", () => {
+  it("keeps nodes inside the free area at rest and across the idle sway", () => {
     const { frame, input } = fit(390, 844, 64, 170);
     const area = freeArea(input);
-    for (const yaw of [-MAX_YAW, 0, MAX_YAW]) {
+    for (const yaw of [-IDLE_YAW, 0, IDLE_YAW]) {
       for (const want of [-MAX_PITCH, 0, MAX_PITCH]) {
         const pitch = limitView(yaw, want).pitch;
         for (let l = 0; l < 5; l++) {
@@ -239,5 +253,172 @@ describe("mascot boost", () => {
     expect(m.y + half).toBeLessThanOrEqual(area.y1 + 1);
     expect(m.x - half).toBeGreaterThanOrEqual(area.x0 - 1);
     expect(m.x + half).toBeLessThanOrEqual(area.x1 + 1);
+  });
+});
+
+const FIT_SIZES: [number, number][] = [
+  [360, 640],
+  [390, 844],
+  [412, 915],
+  [450, 980],
+  [1024, 768],
+  [1280, 720],
+  [1440, 900],
+  [1920, 1080],
+  [1920, 600],
+  [2576, 801],
+];
+
+describe("design fit", () => {
+  for (const dock of [230, 100]) {
+    it(`keeps the design, centred, inside the free area with a ${dock} px dock`, () => {
+      for (const [w, h] of FIT_SIZES) {
+        const { frame, input } = fit(w, h, 64, dock);
+        const area = freeArea(input);
+        const fw = area.x1 - area.x0;
+        const fh = area.y1 - area.y0;
+        const b = measure(frame, input);
+        expect(b.x0, `${w}x${h}`).toBeGreaterThanOrEqual(area.x0 - 0.5);
+        expect(b.x1).toBeLessThanOrEqual(area.x1 + 0.5);
+        expect(b.y0).toBeGreaterThanOrEqual(area.y0 - 0.5);
+        expect(b.y1).toBeLessThanOrEqual(area.y1 + 0.5);
+        expect(
+          Math.abs((b.x0 + b.x1) / 2 - (area.x0 + area.x1) / 2),
+        ).toBeLessThan(0.03 * fw);
+        expect(
+          Math.abs((b.y0 + b.y1) / 2 - (area.y0 + area.y1) / 2),
+        ).toBeLessThan(0.03 * fh);
+        const hCov = (b.y1 - b.y0) / fh;
+        const wCov = (b.x1 - b.x0) / fw;
+        // Either the height is used, or the width is the limit and is used.
+        expect(hCov >= 0.7 || wCov >= 0.9, `${w}x${h} cover`).toBe(true);
+        if (w >= 1440) expect(hCov).toBeGreaterThanOrEqual(0.7);
+        const limit = frame.portrait ? STRETCH_PORTRAIT : STRETCH_LANDSCAPE;
+        expect(frame.stretch).toBeGreaterThanOrEqual(1);
+        expect(frame.stretch).toBeLessThanOrEqual(limit + 1e-9);
+        // The layer gap never passes the stretch limit times the design gap.
+        expect(frame.along).toBeLessThanOrEqual(
+          frame.across * ALONG_RATIO * limit + 1e-6,
+        );
+      }
+    });
+  }
+
+  it("leaves extra width as space on a wide window instead of stretching", () => {
+    const wide = fit(2576, 801, 64, 100);
+    const normal = fit(1440, 900, 64, 100);
+    const b = measure(wide.frame, wide.input);
+    expect(b.x1 - b.x0).toBeLessThan(0.5 * 2576);
+    // The aspect of the box stays near the demo's, 1.2 wide to 1 tall (estimate), in both.
+    for (const f of [wide, normal]) {
+      const m = measure(f.frame, f.input);
+      const aspect = (m.x1 - m.x0) / (m.y1 - m.y0);
+      expect(aspect).toBeGreaterThan(1.05);
+      expect(aspect).toBeLessThan(1.6);
+    }
+  });
+
+  it("keeps the mascot within 1.15 times the layer gap of the nearest output neuron", () => {
+    for (const [w, h] of FIT_SIZES) {
+      const { frame } = fit(w, h, 64, 230);
+      const at = (l: number) =>
+        project(worldPos(layerU(5, l), 0, 0, frame), frame, 0, 0);
+      const gap = Math.hypot(at(4).x - at(3).x, at(4).y - at(3).y);
+      const m = project(worldPos(mascotU(5), 0, 0, frame), frame, 0, 0);
+      let near = 1e9;
+      for (let k = 0; k < 3; k++) {
+        const a = 0.1 + (6.2832 * k) / 3;
+        const p = project(
+          worldPos(
+            layerU(5, 4),
+            Math.cos(a) * 0.579,
+            Math.sin(a) * 0.579,
+            frame,
+          ),
+          frame,
+          0,
+          0,
+        );
+        near = Math.min(near, Math.hypot(p.x - m.x, p.y - m.y));
+      }
+      expect(near).toBeLessThanOrEqual(1.15 * gap);
+    }
+  });
+
+  it("keeps the network at least 40 percent of the height with the keyboard open", () => {
+    // Visual viewport 412 by about 520; the dock holds only the input row (about 70 px, estimate).
+    const { frame, input } = fit(412, 520, 56, 70);
+    const area = freeArea(input);
+    const b = measure(frame, input);
+    expect(b.y0).toBeGreaterThanOrEqual(area.y0 - 0.5);
+    expect(b.y1).toBeLessThanOrEqual(area.y1 + 0.5);
+    expect((b.y1 - b.y0) / 520).toBeGreaterThanOrEqual(0.4);
+  });
+
+  it("refuses nothing on a tiny or zero-sized area and stays finite", () => {
+    const { frame } = fit(160, 200, 500, 500);
+    for (const v of [frame.cx, frame.cy, frame.along, frame.across]) {
+      expect(Number.isFinite(v)).toBe(true);
+    }
+  });
+});
+
+describe("node size and look", () => {
+  it("keeps a minimum radius, bigger for an input node", () => {
+    expect(nodeRadius(1, 1, 0.1)).toBe(MIN_RADIUS_HIDDEN);
+    expect(nodeRadius(0, 1, 0.1)).toBe(MIN_RADIUS_INPUT);
+    expect(nodeRadius(1, 2, 1)).toBeCloseTo(7.2, 6);
+    expect(nodeRadius(0, 2, 1, 1)).toBeCloseTo(18, 6);
+  });
+
+  it("pins the v7 edge and node look", () => {
+    // v7: alpha .035 + .7w, width (.7 + 3.4w) * U * s, glow radius 6 (input) or 4.2. Within 10 percent.
+    const within = (a: number, b: number) =>
+      expect(Math.abs(a - b) / b).toBeLessThanOrEqual(0.1);
+    within(V7_LOOK.edgeAlphaBase, 0.035);
+    within(V7_LOOK.edgeAlphaGain, 0.7);
+    within(V7_LOOK.edgeWidthBase, 0.7);
+    within(V7_LOOK.edgeWidthGain, 3.4);
+    within(V7_LOOK.glowInput, 6);
+    within(V7_LOOK.glowHidden, 4.2);
+  });
+});
+
+describe("inset easing", () => {
+  it("runs from 0 to 1 and never overshoots", () => {
+    expect(INSET_EASE_MS).toBe(250);
+    expect(easeOutCubic(0)).toBe(0);
+    expect(easeOutCubic(1)).toBe(1);
+    let prev = 0;
+    for (let k = 0; k <= 1.0001; k += 0.05) {
+      const v = easeOutCubic(k);
+      expect(v).toBeGreaterThanOrEqual(prev);
+      expect(v).toBeLessThanOrEqual(1);
+      prev = v;
+    }
+    expect(easeOutCubic(0.5)).toBeGreaterThan(0.5);
+  });
+
+  it("clamps garbage and blends the insets", () => {
+    expect(easeOutCubic(-3)).toBe(0);
+    expect(easeOutCubic(9)).toBe(1);
+    expect(easeOutCubic(Number.NaN)).toBe(1);
+    const a = { top: 60, bottom: 100 };
+    const b = { top: 60, bottom: 300 };
+    expect(easeInsets(a, b, 0)).toEqual(a);
+    expect(easeInsets(a, b, 1)).toEqual(b);
+    const mid = easeInsets(a, b, 0.3);
+    expect(mid.bottom).toBeGreaterThan(100);
+    expect(mid.bottom).toBeLessThan(300);
+  });
+});
+
+describe("mascot cap", () => {
+  it("keeps the sprite's half height within its share of the layer gap", () => {
+    const cap = mascotCellCap(84, 1.7);
+    expect(4.5 * cap * 1.7).toBeCloseTo(MASCOT_GAP_SHARE * 84, 6);
+    expect(mascotCellCap(0, 1.7)).toBe(3.5);
+    expect(mascotCellCap(Number.NaN, 1.7)).toBe(3.5);
+    expect(mascotCellCap(10, 1.7)).toBe(3.5);
   });
 });

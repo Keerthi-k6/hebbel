@@ -3,7 +3,7 @@ import { TIERS } from "@hebbel/contracts";
 import { motion } from "motion/react";
 import type { CSSProperties } from "react";
 import { Mascot, type MascotMood, type MascotStage } from "./Mascot";
-import { enterProps, useMotionOff } from "./motion-props";
+import { useMotionOff } from "./motion-props";
 import {
   lossText,
   SIGNAL_LOST_LINE,
@@ -33,6 +33,11 @@ export interface ResultCardProps {
   onContinue?: () => void;
   /** Gallery cards sit in a grid and do not animate in. */
   inGallery?: boolean;
+  /**
+   * Bottom-sheet form (P1-56): mascot at the left of the tier and answer, one row for points and
+   * weight and loss, and a clamped explanation. The game dock uses this; the gallery does not.
+   */
+  sheet?: boolean;
 }
 
 /** Card mood per tier (D-038). Signal lost uses "sad", as the decision says. */
@@ -67,11 +72,19 @@ export function rarityLine(rarity: RarityReveal | undefined): string {
   return parts.join(" · ");
 }
 
+/** One short slide-up for the sheet (P1-56). Motion is skipped when motion is off. */
+const SHEET_IN = {
+  initial: { opacity: 0, y: 28 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.25, ease: "easeOut" },
+} as const;
+
 export function ResultCard({
   result,
   mascotStage,
   onContinue,
   inGallery = false,
+  sheet = false,
 }: ResultCardProps) {
   const off = useMotionOff();
   const lost = result.kind === "lost";
@@ -92,38 +105,53 @@ export function ResultCard({
   // Points always come from TIERS, never from a payload.
   const points = lost ? 0 : tier.points;
   const sub = lost ? "no input" : weightText(tierId);
+  const classes = `hb-reveal${sheet ? " hb-sheet" : ""}${inGallery ? " hb-static" : ""}`;
   return (
     <motion.article
-      className={`hb-reveal${inGallery ? " hb-static" : ""}`}
+      className={classes}
       data-tier={lost ? "lost" : tierId}
       style={color ? ({ "--rc": color } as CSSProperties) : undefined}
       aria-label={`${title} result`}
-      {...(inGallery ? {} : enterProps(off))}
+      {...(inGallery || !sheet
+        ? {}
+        : off
+          ? { initial: false as const }
+          : SHEET_IN)}
     >
-      <Mascot stage={mascotStage} mood={lost ? "sad" : MOODS[tierId]} />
-      <h3 className="hb-rtier">
-        <span className="hb-rg" aria-hidden="true">
-          {glyph}
-        </span>
-        <span>{title}</span>
-      </h3>
-      {answer ? <p className="hb-rans">“{answer}”</p> : null}
-      <p className="hb-rpts">
-        +{points}B · {sub}
-      </p>
-      {lost ? null : <p className="hb-rloss">{lossText(tierId)}</p>}
-      <p className="hb-rline">{lost ? SIGNAL_LOST_LINE : TIER_LINES[tierId]}</p>
-      {result.explanation ? (
-        <p className="hb-rexp">{result.explanation}</p>
-      ) : null}
-      {rare ? <p className="hb-rrare">{rare}</p> : null}
-      {link ? (
-        <p className="hb-rsrc">
-          <a href={link} target="_blank" rel="noopener noreferrer">
-            {sourceTitle || "Source"}
-          </a>
+      <div className="hb-rbody">
+        <div className="hb-rhead">
+          <Mascot stage={mascotStage} mood={lost ? "sad" : MOODS[tierId]} />
+          <div className="hb-rheadtext">
+            <h3 className="hb-rtier">
+              <span className="hb-rg" aria-hidden="true">
+                {glyph}
+              </span>
+              <span>{title}</span>
+            </h3>
+            {answer ? <p className="hb-rans">“{answer}”</p> : null}
+          </div>
+        </div>
+        <div className="hb-rmeta">
+          <p className="hb-rpts">
+            +{points}B · {sub}
+          </p>
+          {lost ? null : <p className="hb-rloss">{lossText(tierId)}</p>}
+        </div>
+        <p className="hb-rline">
+          {lost ? SIGNAL_LOST_LINE : TIER_LINES[tierId]}
         </p>
-      ) : null}
+        {result.explanation ? (
+          <p className="hb-rexp">{result.explanation}</p>
+        ) : null}
+        {rare ? <p className="hb-rrare">{rare}</p> : null}
+        {link ? (
+          <p className="hb-rsrc">
+            <a href={link} target="_blank" rel="noopener noreferrer">
+              {sourceTitle || "Source"}
+            </a>
+          </p>
+        ) : null}
+      </div>
       {onContinue ? (
         <button type="button" className="hb-cta" onClick={onContinue}>
           Continue

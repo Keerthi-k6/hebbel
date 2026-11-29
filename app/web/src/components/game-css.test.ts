@@ -136,6 +136,78 @@ describe("result card css", () => {
   });
 });
 
+describe("bottom sheet css (P1-56)", () => {
+  const sheet = blocks(".hb-reveal.hb-sheet").join(";");
+  it("is a full-width sheet with a dvh height cap that meets the budget", () => {
+    expect(decl(sheet, "width")).toBe("100%");
+    const mh = decl(sheet, "max-height") ?? "";
+    expect(mh).toContain("dvh");
+    // calc(6dvh + 192px): about 36 percent of the viewport at 640 and about 30 percent from
+    // 800 up (estimates). The check evaluates the declared formula.
+    const m = mh.match(/calc\(([\d.]+)dvh\s*\+\s*([\d.]+)px\)/);
+    expect(m, `max-height: ${mh}`).not.toBeNull();
+    const perDvh = Number(m?.[1] ?? 0) / 100;
+    const flat = Number(m?.[2] ?? 0);
+    const at = (h: number) => perDvh * h + flat;
+    expect(at(640)).toBeLessThanOrEqual(0.36 * 640 + 1);
+    expect(at(800)).toBeLessThanOrEqual(0.3 * 800 + 1);
+    expect(at(1200)).toBeLessThanOrEqual(0.3 * 1200 + 1);
+  });
+  it("keeps the sheet compact: mascot left of the title, one meta row, clamped text", () => {
+    expect(
+      decl(blocks(".hb-sheet .hb-rhead").join(";"), "flex-direction"),
+    ).toBe("row");
+    expect(
+      decl(blocks(".hb-sheet .hb-rmeta").join(";"), "flex-direction"),
+    ).toBe("row");
+    const line = blocks(".hb-sheet .hb-rline").join(";");
+    expect(decl(line, "white-space")).toBe("nowrap");
+    expect(decl(line, "text-overflow")).toBe("ellipsis");
+    const exp = blocks(".hb-sheet .hb-rexp").join(";");
+    expect(exp).toContain("-webkit-line-clamp: 2");
+    expect(decl(exp, "overflow")).toBe("hidden");
+    const cta = blocks(".hb-sheet .hb-cta").join(";");
+    expect(
+      Number.parseFloat(decl(cta, "min-height") ?? "0"),
+    ).toBeGreaterThanOrEqual(44);
+    // The body clips instead of pushing Continue out of the sheet.
+    expect(decl(blocks(".hb-sheet .hb-rbody").join(";"), "min-height")).toBe(
+      "0",
+    );
+    expect(decl(blocks(".hb-sheet .hb-rbody").join(";"), "overflow")).toBe(
+      "hidden",
+    );
+  });
+  it("keeps the hallucination and signal lost looks inside the sheet", () => {
+    expect(css).toMatch(/\.hb-reveal\[data-tier="hall"\] \{[^}]*dashed/);
+    expect(css).toMatch(/\.hb-reveal\[data-tier="lost"\] \{[^}]*dotted/);
+  });
+  it("never carries a repeating animation of its own", () => {
+    expect(decl(sheet, "animation")).toBeUndefined();
+  });
+});
+
+describe("full-width panels css (P1-56)", () => {
+  it("spans the status bar and dock panels over the whole width", () => {
+    for (const sel of [".hb-hud", ".hb-prompt", ".hb-inputbar", ".hb-drawer"]) {
+      const body = blocks(sel).join(";");
+      expect(decl(body, "width"), sel).toBe("100%");
+      expect(body, sel).not.toMatch(/min\(\d+px/);
+    }
+  });
+  it("keeps long text lines inside the panels readable", () => {
+    for (const sel of [".hb-pq", ".hb-hint"]) {
+      const v = decl(blocks(sel).join(";"), "max-width") ?? "";
+      expect(v, sel).toContain("ch");
+    }
+  });
+  it("hides the prompt with the drawer while the keyboard is open", () => {
+    expect(css).toMatch(
+      /\[data-compact="true"\] \.hb-dock:has\(\.hb-field:focus\) \.hb-prompt \{[^}]*display: none/,
+    );
+  });
+});
+
 describe("reduced motion css", () => {
   const names = [...css.matchAll(/animation:\s*([a-z-]+)/g)]
     .map((m) => m[1])
