@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Mascot, type MascotStage, mascotCells } from "./Mascot";
+import { titleMascotCells } from "./Mascot";
 
 /**
  * The v9 title screen (D-065): board, wordmark, intro copy, actions and the mascot on its
@@ -26,30 +26,22 @@ export const MENU_CLOCK_NOTE =
   "The round clock keeps running while the menu is open.";
 
 /**
- * The mascot box on the pad: 108 px is the smallest 9-cell SVG whose 5-cell head still draws
- * at least 56 CSS px (12 px per cell, the D-064 size floor). Stages 3 and 4 draw a 7-cell
- * head, so they clear the floor by more.
+ * The mascot box on the pad: 108 CSS px, the design page's own clamp maximum
+ * (#titleMascot, width clamp(65px, 7.1vw, 108px)) and above the 100 CSS px floor of
+ * D-076 item a. The sprite inside is the page's fixed title sprite (D-079), so the size
+ * no longer depends on the player's growth stage.
  */
 export const TITLE_MASCOT_SIZE = 108;
 
-/** The board rasters ship as public assets, referenced through the base URL (P1-84's demo). */
-function boardStyle(): CSSProperties {
-  const base = import.meta.env.BASE_URL;
-  return {
-    "--hb-board-desktop": `url("${base}title-board.png")`,
-    "--hb-board-mobile": `url("${base}title-board-mobile.png")`,
-  } as CSSProperties;
-}
-
 /**
- * The blink frame: the same grid with the eyes shut. The Mascot component has no blink prop
- * and the sprite grids are P1-73's and D-073's, so the shut face is drawn here from the
- * shared mascotCells and follows any grid change underneath.
+ * The hero mascot: the page's fixed title sprite, both frames from the shared
+ * titleMascotCells and framed by the page's own 9 by 9 viewBox (its mascotSVG), so the
+ * awake face and the blink never change scale against each other.
  */
-function BlinkFace({ stage }: { stage: MascotStage }) {
+function TitleSprite({ blink = false }: { blink?: boolean }) {
   return (
     <svg
-      className="hb-titleblink"
+      {...(blink ? { className: "hb-titleblink" } : {})}
       viewBox="0 0 9 9"
       width={TITLE_MASCOT_SIZE}
       height={TITLE_MASCOT_SIZE}
@@ -57,7 +49,7 @@ function BlinkFace({ stage }: { stage: MascotStage }) {
       aria-hidden="true"
       focusable="false"
     >
-      {mascotCells(stage, "idle", "shut").map(([x, y, w, h, f]) => (
+      {titleMascotCells(blink).map(([x, y, w, h, f]) => (
         <rect
           key={`${x}-${y}-${w}-${h}-${f}`}
           x={x}
@@ -71,6 +63,15 @@ function BlinkFace({ stage }: { stage: MascotStage }) {
   );
 }
 
+/** The board rasters ship as public assets, referenced through the base URL (P1-84's demo). */
+function boardStyle(): CSSProperties {
+  const base = import.meta.env.BASE_URL;
+  return {
+    "--hb-board-desktop": `url("${base}title-board.png")`,
+    "--hb-board-mobile": `url("${base}title-board-mobile.png")`,
+  } as CSSProperties;
+}
+
 export interface TitleScreenProps {
   /** A stored run is unfinished: the primary action reads Resume and resumes it. */
   resumed: boolean;
@@ -78,8 +79,6 @@ export interface TitleScreenProps {
   notice: string;
   /** The challenge intro when a challenge link was opened (its copy is P1-79's). */
   challenge?: ReactNode;
-  /** The player's current stage: the mascot grows on the pad. */
-  stage: MascotStage;
   /** True from the tap on Begin training until the first prompt docks: the start transition. */
   starting: boolean;
   /**
@@ -94,7 +93,6 @@ export function TitleScreen({
   resumed,
   notice,
   challenge,
-  stage,
   starting,
   menu,
   onBegin,
@@ -107,8 +105,8 @@ export function TitleScreen({
         <div className="hb-titlepulse" />
         <div className="hb-titlestation">
           <div className="hb-titlemascot">
-            <Mascot stage={stage} mood="idle" size={TITLE_MASCOT_SIZE} />
-            <BlinkFace stage={stage} />
+            <TitleSprite />
+            <TitleSprite blink />
           </div>
           <div className="hb-titlepad" />
         </div>

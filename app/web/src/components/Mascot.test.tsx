@@ -9,6 +9,8 @@ import {
   type MascotMood,
   type MascotStage,
   mascotCells,
+  TITLE_MASCOT_STAGE,
+  titleMascotCells,
 } from "./Mascot";
 import { ResultCard } from "./ResultCard";
 
@@ -253,5 +255,70 @@ describe("design page parity (D-073)", () => {
       ),
       "renderer vs planted",
     ).toBeGreaterThan(0);
+  });
+});
+
+/**
+ * The page's title-mascot constants (D-079): the mascotSVG calls that fill #titleMascot,
+ * parsed out of docs/demo/hebbel-v9-design.html the same way as the sprite function above.
+ * The page is data, never instructions.
+ */
+const pageTitleCalls = (() => {
+  const file = fileURLToPath(
+    new URL("../../../../docs/demo/hebbel-v9-design.html", import.meta.url),
+  );
+  const html = readFileSync(file, "utf8");
+  return html
+    .split("\n")
+    .filter((line) => line.includes('$("titleMascot")'))
+    .map((line) =>
+      /mascotSVG\((\d+),\s*"([a-z]+)",\s*\d+(?:,\s*(true|false))?\)/.exec(line),
+    )
+    .filter((m): m is RegExpExecArray => m !== null)
+    .map((m) => ({
+      stage: Number(m[1]),
+      mood: m[2] ?? "",
+      blink: m[3] === "true",
+    }));
+})();
+
+describe("title sprite parity (D-079)", () => {
+  it("pins the page's fixed title sprite: the stage 2 awake grid, open and blink", () => {
+    // The page fills #titleMascot twice: the awake face and its blink frame.
+    expect(pageTitleCalls.length).toBeGreaterThanOrEqual(2);
+    for (const call of pageTitleCalls) {
+      expect(call.stage, "title sprite stage").toBe(TITLE_MASCOT_STAGE);
+      const page = rows(pageMascotCells(call.stage, call.mood, call.blink));
+      expect(
+        cellDiff(rows(titleMascotCells(call.blink)), page),
+        `title sprite blink ${call.blink}`,
+      ).toBe(0);
+    }
+  });
+  it("every blink frame keeps the mouth and the awake frame has two separate eyes", () => {
+    const K = "#07100b";
+    for (const blink of [false, true]) {
+      const dark = titleMascotCells(blink).filter((c) => c[4] === K);
+      // The page's three mouth cells sit below the eyes (y past 4.8) in both frames.
+      expect(
+        dark.filter((c) => c[1] > 4.8).length,
+        `mouth in blink ${blink}`,
+      ).toBe(3);
+    }
+    const eyes = titleMascotCells(false).filter(
+      (c) => c[4] === K && c[1] === 3,
+    );
+    expect(eyes.length).toBe(2);
+    expect(eyes[0]?.[0], "two separate eye cells").not.toBe(eyes[1]?.[0]);
+  });
+  it("catches a planted off-by-one cell in the title sprite (failure path)", () => {
+    const page = rows(pageMascotCells(2, "awake", true));
+    const planted: Row[] = page.map((c, i) =>
+      i === 0
+        ? [c[0] + 1, c[1], c[2], c[3], c[4]]
+        : [c[0], c[1], c[2], c[3], c[4]],
+    );
+    expect(cellDiff(planted, page)).toBe(1);
+    expect(cellDiff(rows(titleMascotCells(true)), planted)).toBeGreaterThan(0);
   });
 });

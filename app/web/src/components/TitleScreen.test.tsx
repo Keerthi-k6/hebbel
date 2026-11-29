@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { titleMascotCells } from "./Mascot";
 import {
   GameMenu,
   MENU_CLOCK_NOTE,
@@ -20,12 +21,38 @@ function title(overrides: Partial<Parameters<typeof TitleScreen>[0]> = {}) {
     <TitleScreen
       resumed={false}
       notice=""
-      stage={2}
       starting={false}
       onBegin={() => {}}
       {...overrides}
     />,
   );
+}
+
+/** The rect grid of one rendered svg, in draw order: x, y, width, height, fill. */
+function svgRects(svg: string): [number, number, number, number, string][] {
+  return [...svg.matchAll(/<rect[^>]*>/g)].map((r) => {
+    const num = (name: string) =>
+      Number(new RegExp(` ${name}="([-\\d.]+)"`).exec(r[0])?.[1]);
+    return [
+      num("x"),
+      num("y"),
+      num("width"),
+      num("height"),
+      / fill="([^"]+)"/.exec(r[0])?.[1] ?? "",
+    ];
+  });
+}
+
+/** The two mascot svgs on the pad, awake first, in their markup order. */
+function titleSpriteSvgs(h: string): [string, string] {
+  const host = h.slice(h.indexOf("hb-titlemascot"), h.indexOf("hb-titlepad"));
+  const [awake, blink] = [...host.matchAll(/<svg[\s\S]*?<\/svg>/g)].map(
+    (m) => m[0],
+  );
+  if (!awake || !blink) {
+    throw new Error("the title mascot's awake and blink frames are missing");
+  }
+  return [awake, blink];
 }
 
 function menu(props: Partial<Parameters<typeof GameMenu>[0]> = {}) {
@@ -113,16 +140,39 @@ describe("Training Party is an unavailable entry only (D-065 item 6)", () => {
 });
 
 describe("title mascot", () => {
-  it("renders at the player's stage", () => {
-    // The stage 4 crown gold only appears when the stage reaches the grid.
-    expect(title({ stage: 4 })).toContain("#ffe9a0");
-    expect(title({ stage: 2 })).not.toContain("#ffe9a0");
-  });
-  it("clears the 56 CSS px size floor", () => {
+  it("draws the page's fixed title sprite, independent of the player's growth stage", () => {
     const h = title();
+    // The fixed sprite is the stage 2 awake grid: no stage 4 crown gold, no stage 3
+    // antenna cell, whatever the player's stage would be on the play screen.
+    expect(h).not.toContain("#ffe9a0");
+    // The awake frame carries the page's face: two separate eye cells and the mouth.
+    const [awake, blink] = titleSpriteSvgs(h);
+    const eyes = svgRects(awake).filter(
+      ([x, y, , , f]) => f === "#07100b" && y === 3,
+    );
+    expect(eyes.length).toBe(2);
+    expect(eyes[0]?.[0]).not.toBe(eyes[1]?.[0]);
+    // And the blink frame keeps the mouth: dark cells below the eyes survive the shut.
+    const mouth = svgRects(blink).filter(
+      ([, y, , , f]) => f === "#07100b" && y > 4.8,
+    );
+    expect(mouth.length).toBe(3);
+  });
+  it("both frames come from the shared title sprite grids, cell for cell", () => {
+    const [awake, blink] = titleSpriteSvgs(title());
+    expect(svgRects(awake)).toEqual(titleMascotCells(false));
+    expect(svgRects(blink)).toEqual(titleMascotCells(true));
+    // Failure path: a planted off-by-one cell never matches the drawn grids.
+    const planted = titleMascotCells(false).map(([x, y, w, h, f], i) =>
+      i === 0 ? [x + 1, y, w, h, f] : [x, y, w, h, f],
+    );
+    expect(svgRects(awake)).not.toEqual(planted);
+  });
+  it("draws at 100 CSS px or more", () => {
+    const h = title();
+    expect(TITLE_MASCOT_SIZE).toBeGreaterThanOrEqual(100);
     expect(h).toContain(`width="${TITLE_MASCOT_SIZE}"`);
-    // The 9-cell viewBox draws a 5-cell head (stages 0 to 2) at 5/9 of the box.
-    expect((TITLE_MASCOT_SIZE * 5) / 9).toBeGreaterThanOrEqual(56);
+    expect(h).toContain(`height="${TITLE_MASCOT_SIZE}"`);
   });
   it("has a slow blink face, hidden by default so reduce effects keeps the awake face", () => {
     const h = title();
