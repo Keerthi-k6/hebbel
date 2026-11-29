@@ -5,9 +5,9 @@ import {
   checkDispose,
   checkHookOrder,
   checkMethods,
+  checkSpeedScaling,
   checkSurface,
   MOODS,
-  checkSpeedScaling,
 } from "./checks";
 import type { ManualClock } from "./fake-dom";
 
