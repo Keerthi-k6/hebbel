@@ -473,6 +473,31 @@ describe("CanvasRenderer", () => {
       expect(r.getMascotAt().y).toBeLessThan(before.y);
     });
 
+    it("eases a change of insets over about 250 ms instead of jumping (P1-56)", async () => {
+      const { r, clock, host } = await setup(defaultOptions, {
+        width: 390,
+        height: 844,
+        insets: { top: 64, bottom: 170 },
+      });
+      r.resize(390, 844, 1);
+      const before = r.getMascotAt().y;
+      host.setInsets(64, 400);
+      // The poll has not run yet, so nothing has moved: no jump.
+      await clock.frames(1);
+      expect(r.getMascotAt().y).toBeCloseTo(before, 6);
+      // Partway through the ease.
+      await clock.frames(9);
+      const mid = r.getMascotAt().y;
+      // Settled.
+      await clock.frames(30);
+      const after = r.getMascotAt().y;
+      expect(after).toBeLessThan(mid);
+      expect(mid).toBeLessThan(before);
+      expect(mid).toBeGreaterThan(after);
+      await clock.frames(10);
+      expect(r.getMascotAt().y).toBeCloseTo(after, 6);
+    });
+
     it("keeps the picture above a keyboard that covers the host, from --hb-vh", async () => {
       const { r, clock, host } = await setup(defaultOptions, {
         width: 390,
