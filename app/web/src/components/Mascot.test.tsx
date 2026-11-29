@@ -1,6 +1,6 @@
+import { mascotCells as rendererCells } from "@hebbel/renderer-canvas";
 import { renderToStaticMarkup as render } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { mascotCells as rendererCells } from "@hebbel/renderer-canvas";
 import {
   MASCOT_MOODS,
   Mascot,
