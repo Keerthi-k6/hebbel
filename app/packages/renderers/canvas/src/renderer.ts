@@ -1006,7 +1006,13 @@ export class CanvasRenderer implements SceneRenderer {
 
     // Step 2: the route lights ahead of the camera, layer by layer. No signal yet.
     this.phase = "route";
+    // One call per lit segment (contract change 4): steps is the number of distinct layers
+    // with edges in the plan, smaller for a dead end, at least 1.
+    const steps = Math.max(1, layerOrder.length);
     if (reduced || layerOrder.length <= 1) {
+      // One move lights every segment at once, so the calls come together at its start.
+      for (let i = 0; i < steps; i++)
+        this.hook(() => hooks.onLayerLit?.(i, steps));
       await this.step(
         this.timeline.tween(0, 1, layerMs, ease, (v) => {
           tun.litDepth = v;
@@ -1014,18 +1020,18 @@ export class CanvasRenderer implements SceneRenderer {
         run,
       );
     } else {
-      const n = layerOrder.length;
-      for (let i = 0; i < n; i++) {
+      for (let i = 0; i < steps; i++) {
+        this.hook(() => hooks.onLayerLit?.(i, steps));
         await this.step(
           this.timeline.tween(0, 1, layerMs, ease, (v) => {
-            tun.litDepth = (i + v) / n;
+            tun.litDepth = (i + v) / steps;
           }),
           run,
         );
       }
     }
     tun.litDepth = 1;
-    hooks.onRouteLaid?.();
+    this.hook(hooks.onRouteLaid);
     await this.step(this.timeline.wait(ROUTE_HOLD_MS), run);
 
     // Step 3: only now do the signal and the camera rush down the route.
@@ -1044,7 +1050,7 @@ export class CanvasRenderer implements SceneRenderer {
     );
     tun.progress = 1;
     this.setArrivalMood(arrivalMood(plan.tier, plan.reachesOutput));
-    hooks.onSignalArrived?.();
+    this.hook(hooks.onSignalArrived);
     if (!reduced) {
       const base = lookFor(plan.tier, {
         reducedMotion: false,
@@ -1143,7 +1149,17 @@ export class CanvasRenderer implements SceneRenderer {
     // Rest the picture exactly as setNetwork would draw it: no glow, edges take their end neuron's tint.
     for (const n of this.neurons) n.act = 0;
     for (const e of this.edges) e.tier = e.b.tint;
-    hooks.onBackwardDone?.();
+    this.hook(hooks.onBackwardDone);
+  }
+
+  /** Calls a batch hook. A hook that throws must not stop the batch (contract change 4). */
+  private hook(fn: (() => void) | undefined): void {
+    if (!fn) return;
+    try {
+      fn();
+    } catch {
+      // A broken hook costs a cue, never the batch.
+    }
   }
 
   /** The mascot takes on its reaction at the moment the signal arrives. */

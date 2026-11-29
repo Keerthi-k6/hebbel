@@ -53,3 +53,12 @@ export function whooshMs(
 export function isStrongTier(tier: TierId): boolean {
   return tier === "emergent" || tier === "frontier";
 }
+
+/**
+ * Stereo pan for one neuron note: the run sweeps from the left speaker to the right as the
+ * route lights, from the ratio step / steps (estimate; v8 alternated the channels instead).
+ */
+export function neuronPan(step: number, steps: number): number {
+  if (!Number.isFinite(steps) || steps <= 0) return 0;
+  return Math.max(-1, Math.min(1, (step / steps) * 2 - 1));
+}

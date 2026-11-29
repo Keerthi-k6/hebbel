@@ -5,6 +5,7 @@ import {
   DEFAULT_WHOOSH_MS,
   type DirectorAudio,
   isStrongTier,
+  neuronPan,
   whooshMs,
 } from "./audio-cues";
 
@@ -30,6 +31,22 @@ describe("strong tiers", () => {
       expect(isStrongTier(t)).toBe(false);
     expect(isStrongTier("emergent")).toBe(true);
     expect(isStrongTier("frontier")).toBe(true);
+  });
+});
+
+describe("neuron pan", () => {
+  it("sweeps from the left to the right with the steps", () => {
+    expect(neuronPan(0, 4)).toBe(-1);
+    expect(neuronPan(1, 4)).toBe(-0.5);
+    expect(neuronPan(2, 4)).toBe(0);
+    expect(neuronPan(3, 4)).toBe(0.5);
+  });
+  it("stays inside the speakers and survives a bad count (failure path)", () => {
+    expect(neuronPan(9, 4)).toBe(1);
+    expect(neuronPan(-1, 4)).toBe(-1);
+    expect(neuronPan(0, 0)).toBe(0);
+    expect(neuronPan(2, -3)).toBe(0);
+    expect(neuronPan(1, Number.NaN)).toBe(0);
   });
 });
 

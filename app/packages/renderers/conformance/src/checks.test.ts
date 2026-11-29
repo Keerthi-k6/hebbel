@@ -6,6 +6,7 @@ import {
   checkDrag,
   checkHookOrder,
   checkInsets,
+  checkLayerLit,
   checkMethods,
   checkOneBatchAtATime,
   checkSpeedScaling,
@@ -34,6 +35,8 @@ interface Flaws {
   dragThrows?: boolean;
   /** Draw only the last mood of a burst, so earlier faces are never painted. */
   drawnMoods?: MascotMood[];
+  /** Fire the optional layer hook the wrong number of times, out of order, with a bad count. */
+  layerLitWrong?: boolean;
 }
 
 function fake(flaws: Flaws): CreateRenderer {
@@ -128,6 +131,10 @@ function fake(flaws: Flaws): CreateRenderer {
       hooks: import("@hebbel/contracts").BatchHooks | undefined,
     ) => {
       await sleep(600);
+      if (flaws.layerLitWrong) {
+        hooks?.onLayerLit?.(1, 5);
+        hooks?.onLayerLit?.(0, 5);
+      }
       if (flaws.hooksBackwards) hooks?.onBackwardDone?.();
       else hooks?.onRouteLaid?.();
       await sleep(400);
@@ -188,6 +195,19 @@ describe("conformance checks", () => {
     expect(
       problems.some((p) => p.includes("expected [route,signal,backward]")),
     ).toBe(true);
+  });
+
+  it("skip the layer-hook check for a renderer that never calls it", async () => {
+    expect(await checkLayerLit(fake({}))).toEqual([]);
+  });
+
+  it("flag a layer hook with the wrong count, order and steps (failure path)", async () => {
+    const problems = await checkLayerLit(fake({ layerLitWrong: true }));
+    expect(
+      problems.some((p) => p.includes("onLayerLit fired 2 times, expected 4")),
+    ).toBe(true);
+    expect(problems.some((p) => p.includes("carried step 1"))).toBe(true);
+    expect(problems.some((p) => p.includes("carried steps 5"))).toBe(true);
   });
 
   it("pass the one-batch-at-a-time check for a well-behaved renderer", async () => {
