@@ -588,4 +588,4 @@ Entry format:
 - question: the ALF session (hebbel-f1) reported by message: the stopped P1-56 builder work is unreachable without Docker, and a dev server cache in app/api/.wrangler produced 115 Biome errors in CI.
 - answer: (1) Restart P1-56 from the task file, as the handoff says. (2) The owner runs git worktree prune in the repo folder (the stale container worktree records block task:start), and disables the Bash sandbox of the ALF session with /sandbox. (3) Go on a small chore (builder-ui or builder-core, low risk, allowed file app/biome.json only): add !**/.wrangler to files.includes so a running dev server cannot break npm run ci. Tests only if the file has any; run npm run ci after.
 - answered-by: owner (go), 2026-11-30; recorded by the assistant
-- applied:
+- applied: (1) confirmed, P1-56 restarts from the task file (log, 2026-11-29). (2) git worktree prune done by the owner (worktree list clean); the Bash sandbox of this session is still on at 2026-11-29 13:20 (listen EPERM on 127.0.0.1), so task:finish and npm run ci still wait for it. (3) chore task written as P1-64 (tasks/todo/P1-64-biome-ignore-wrangler.md), queue session, 2026-11-29.
