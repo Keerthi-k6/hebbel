@@ -72,6 +72,22 @@ describe("title copy (pinned to the brief)", () => {
     expect(h).toContain("Hall of Fame");
     expect(h).toContain("how-to-play/");
   });
+  it("the hero holds the siteBar: brand, the two links and the Menu key (D-077 point 2)", () => {
+    const h = title({
+      menu: (
+        <button type="button" className="hb-menukey">
+          Menu
+        </button>
+      ),
+    });
+    expect(h).toContain("hb-sitebar");
+    expect(h).toContain("hb-brand");
+    expect(h).toContain("hb-sitenav");
+    expect(h).toContain("hb-menukey");
+    // The links live in the bar now; the intro block has none of its own left.
+    expect(h.indexOf("hb-sitebar")).toBeGreaterThan(-1);
+    expect(h).not.toContain("hb-titlelinks");
+  });
 });
 
 describe("Training Party is an unavailable entry only (D-065 item 6)", () => {

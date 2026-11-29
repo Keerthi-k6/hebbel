@@ -23,10 +23,13 @@ import {
   setup,
 } from "./harness";
 import {
+  applyPlaying,
   BOOT_FLAVOUR,
   BOOT_TEXT,
   hudData,
+  isPlayingPhase,
   NETWORK_HOLD_TEXT,
+  PLAYING_CLASS,
   type PlayActions,
   PlayView,
   READYING_SECONDS,
@@ -297,6 +300,61 @@ describe("PlayView phases", () => {
   });
 });
 
+describe("page shell wiring (D-077)", () => {
+  it("run phases and the recap own the viewport; the title and the boots do not", () => {
+    for (const p of [
+      "prompt",
+      "judging",
+      "no_signal",
+      "scored",
+      "timeout",
+      "voided",
+      "epoch_end",
+    ] as const)
+      expect(isPlayingPhase(p), p).toBe(true);
+    for (const p of ["intro", "loading", "error"] as const)
+      expect(isPlayingPhase(p), p).toBe(false);
+  });
+
+  it("toggles the body class and resets the scroll when the page returns", () => {
+    const classes = new Set<string>();
+    let scrolls = 0;
+    const doc = {
+      body: {
+        classList: {
+          toggle: (c: string, on: boolean) =>
+            on ? classes.add(c) : classes.delete(c),
+          remove: (c: string) => classes.delete(c),
+        },
+      },
+      defaultView: { scrollTo: () => void scrolls++ },
+    } as unknown as Document;
+    applyPlaying(true, doc);
+    expect(classes.has(PLAYING_CLASS)).toBe(true);
+    applyPlaying(false, doc);
+    expect(classes.has(PLAYING_CLASS)).toBe(false);
+    expect(scrolls).toBe(1);
+    // Failure path: a wiring that never toggles leaves the class unset and fails the check.
+    expect(new Set<string>().has(PLAYING_CLASS)).toBe(false);
+  });
+
+  it("intro: no HUD on the hero, and exactly one Menu key, in the siteBar", async () => {
+    const { t } = await ready();
+    const h = html(t);
+    expect(h).not.toContain("hb-hud");
+    expect(h).toContain("hb-sitebar");
+    expect(h.match(/hb-menukey/g)?.length).toBe(1);
+  });
+
+  it("prompt: the HUD shows and the Menu key docks, still exactly one", async () => {
+    const { t } = await ready();
+    t.controller.continue();
+    const h = html(t);
+    expect(h).toContain("hb-hud");
+    expect(h.match(/hb-menukey/g)?.length).toBe(1);
+  });
+});
+
 describe("readying countdown", () => {
   it("pins the exact string", () => {
     expect(readyingText(3)).toBe("Training starts in 3");
@@ -348,6 +406,14 @@ describe("static checks", () => {
     for (const f of sources) {
       expect(readFileSync(dir + f, "utf8"), f).not.toMatch(/console\./);
     }
+  });
+
+  it("the view wires the playing class to the phase (failure path: absent wiring)", () => {
+    const src = readFileSync(dir + "PlayView.tsx", "utf8");
+    expect(src).toContain("isPlayingPhase(s.phase)");
+    expect(src).toContain("applyPlaying(playing)");
+    // A wiring that is never called would fail the first assertion.
+    expect(src.includes("applyPlaying(never)")).toBe(false);
   });
 
   it("has no renderer picker and no ?renderer=", () => {

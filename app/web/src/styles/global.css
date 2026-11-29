@@ -19,9 +19,9 @@ body {
 }
 
 /*
- * Landing sections below the game (P1-72): glass panels over the fixed deep-space scene,
- * in the style of the v8 demo (.wrap .panel). The panels are translucent on purpose: the
- * scene host stays fixed behind the whole page, so the backdrop continues behind them
+ * Landing sections below the game (P1-72), the panels of the page shell (D-077): they follow
+ * the in-flow hero in the normal flow, and each is near opaque so nothing shows through. The
+ * fixed scene host stays behind the whole page, so the backdrop continues between the panels
  * and there is no colour seam at the join with the game.
  */
 .hb-landing {

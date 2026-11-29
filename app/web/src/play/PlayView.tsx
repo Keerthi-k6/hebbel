@@ -80,6 +80,27 @@ export const INPUT_ERRORS = {
   too_long: `Keep it to ${MAX_ANSWER_LENGTH} characters.`,
 } as const;
 
+/** Body class while a run owns the viewport: the hero and the panels hide, the page locks (D-077 point 5). */
+export const PLAYING_CLASS = "hb-playing";
+
+/**
+ * True while the game screen fills the viewport: every run phase, the recap included. The
+ * title (intro) and the boot and error states leave the page to the hero and the panels.
+ */
+export function isPlayingPhase(phase: SessionSnapshot["phase"]): boolean {
+  return phase !== "intro" && phase !== "loading" && phase !== "error";
+}
+
+/**
+ * The shell wiring (D-077): toggles the playing body class, and on the way back to the page
+ * resets the scroll to the top, so the hero and the panels return at the hero (point 7).
+ * The document is injectable so the test can run without a browser.
+ */
+export function applyPlaying(playing: boolean, doc: Document = document): void {
+  doc.body.classList.toggle(PLAYING_CLASS, playing);
+  if (!playing) doc.defaultView?.scrollTo(0, 0);
+}
+
 /** The loading panel (the brief's start state) and its boot flavour line. */
 export const BOOT_TEXT = "Booting…";
 export const BOOT_FLAVOUR = "Please provide one (1) thought.";
@@ -116,11 +137,12 @@ export interface HudData {
 /**
  * What the status bar shows: the round, the run score and the pixel charge (the brief's HUD).
  * While a scored answer is still animating, its square and its points stay hidden: they would
- * give the tier away before the pull-out ends.
+ * give the tier away before the pull-out ends. The intro (the hero) shows no HUD at all
+ * (D-077 point 6), even though the snapshot already carries the empty strip.
  */
 export function hudData(view: DirectorView): HudData | null {
   const s = view.snapshot;
-  if (!("strip" in s)) return null;
+  if (!("strip" in s) || s.phase === "intro") return null;
   const hidden =
     s.phase === "scored" && s.step === "animating" ? s.position - 1 : -1;
   const shown = s.strip.map((t, i) => (i === hidden ? null : t));
@@ -417,6 +439,25 @@ export function PlayView({
     notes.push("Couldn't load the rarity this time. Your timeout is saved.");
   }
   const hasControls = s.phase !== "loading" && s.phase !== "error";
+  // The shell wiring (D-077): while a run is in progress the body carries the playing class,
+  // so the hero and the panels hide and the page does not scroll; on the way back to the
+  // title the class drops and the scroll resets to the top.
+  const playing = isPlayingPhase(s.phase);
+  useEffect(() => {
+    applyPlaying(playing);
+    return () => document.body.classList.remove(PLAYING_CLASS);
+  }, [playing]);
+  // The menu dialog: on the hero it sits in the siteBar (D-077 point 2); during a run it
+  // docks to the game screen. The same element, mounted in one place at a time.
+  const menu = (
+    <GameMenu
+      runActive={runActive}
+      roundLive={inRound}
+      onBegin={begin}
+      onBackToTitle={() => actions.start()}
+      onOpenSettings={openControls}
+    />
+  );
   // The recap reads the stored state once per snapshot: the personal best over history
   // and the round's answers for the private list. A missing or corrupt state reads as
   // a new player (readState never throws).
@@ -446,6 +487,7 @@ export function PlayView({
           }
           stage={view.stage}
           starting={readying !== null}
+          menu={menu}
           onBegin={begin}
         />
       ) : boardLeaving ? (
@@ -494,13 +536,7 @@ export function PlayView({
             ))}
             {hasControls ? (
               <div className="hb-menurow">
-                <GameMenu
-                  runActive={runActive}
-                  roundLive={inRound}
-                  onBegin={begin}
-                  onBackToTitle={() => actions.start()}
-                  onOpenSettings={openControls}
-                />
+                {s.phase !== "intro" ? menu : null}
                 <div className="hb-drawerhost" ref={controlsHost}>
                   <Controls
                     onReplay={actions.replay}

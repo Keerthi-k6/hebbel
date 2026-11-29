@@ -1,7 +1,7 @@
 ---
-// Static text under the game, on the same deep-space backdrop (the scene host stays fixed
-// behind everything, so the column stays transparent and there is no colour seam at the join).
-// Plain HTML so crawlers and no-JavaScript visitors get real content.
+// The panels below the hero (D-077): plain HTML in the normal flow, each section near opaque
+// so nothing shows through. The scene host stays fixed behind the whole page and shows
+// between the panels. Crawlers and no-JavaScript visitors get real content.
 import { STATIC_PAGES } from "../pages/_pages";
 
 interface Props {
@@ -36,6 +36,15 @@ const { wide = false } = Astro.props;
   .site-copy a { color: #7cf5c4; }
   .site-copy h1, .site-copy h2 { line-height: 1.2; }
   .site-copy ul { padding-left: 1.2rem; }
+  /* Direct content sections (the guide and FAQ entries) are panels too: near opaque, so
+     nothing shows through them (D-077 point 3). */
+  .site-copy > section {
+    margin: 0 0 16px;
+    padding: 16px 14px;
+    border: 1px solid rgb(157 230 255 / 0.14);
+    border-radius: 10px;
+    background: rgb(6 12 13 / 0.92);
+  }
   .site-footer {
     margin-top: 2rem;
     padding-top: 1rem;
