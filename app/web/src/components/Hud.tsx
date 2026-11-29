@@ -26,7 +26,7 @@ export function Hud({ modelB, todayB, strip, epoch, batch, loss }: HudProps) {
   const done = Math.min(BATCH_COUNT, Math.max(0, Math.round(num(batch))));
   const lossText = Number.isFinite(loss) ? loss.toFixed(2) : "–";
   return (
-    <header className="hb-hud">
+    <header className="hb-hud hb-glass">
       <div className="hb-hbox">
         <span className="hb-l hb-caps">Model</span>
         {/* key restarts the bump animation when the value changes; motion props are empty when motion is off. */}

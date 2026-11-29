@@ -20,6 +20,24 @@ export function timerFraction(
   return Math.min(1, Math.max(0, secondsLeft / totalSeconds));
 }
 
+/** Cuts text to the answer limit. Paste and IME input can go past maxLength. */
+export function clampAnswer(text: string): string {
+  return text.length > MAX_ANSWER_LENGTH
+    ? text.slice(0, MAX_ANSWER_LENGTH)
+    : text;
+}
+
+/** True when Send and Enter may submit: not expired, not busy, and some text. */
+export function canSubmit(
+  value: string,
+  secondsLeft: number,
+  busy: boolean,
+): boolean {
+  return (
+    !busy && timerState(secondsLeft) !== "expired" && value.trim().length > 0
+  );
+}
+
 export interface InputBarProps {
   value: string;
   onChange: (value: string) => void;
@@ -67,13 +85,13 @@ export function InputBar({
       className="hb-inputbar"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!expired && !busy && value.trim().length > 0) onSubmit();
+        if (canSubmit(value, secondsLeft, busy)) onSubmit();
       }}
     >
       <div className="hb-msg" id={msgId} role="status" aria-live="polite">
         {noSignal ? NO_SIGNAL_MESSAGE : ""}
       </div>
-      <div className="hb-inputrow">
+      <div className="hb-inputrow hb-glass">
         <div
           className="hb-timer"
           data-state={state}
@@ -91,21 +109,23 @@ export function InputBar({
           id={inputId}
           className="hb-field"
           type="text"
+          inputMode="text"
           value={value}
           maxLength={MAX_ANSWER_LENGTH}
           autoComplete="off"
           autoCapitalize="off"
+          autoCorrect="off"
           spellCheck={false}
           enterKeyHint="send"
           disabled={expired || busy}
           aria-invalid={noSignal ? "true" : undefined}
           aria-describedby={msgId}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => onChange(clampAnswer(e.target.value))}
         />
         <button
           className="hb-send"
           type="submit"
-          disabled={expired || busy || value.trim().length === 0}
+          disabled={!canSubmit(value, secondsLeft, busy)}
         >
           Send
         </button>

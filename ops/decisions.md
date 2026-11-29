@@ -436,3 +436,32 @@ Entry format:
 - answer: (1) Remove pixi too: plain canvas 2D plus one WebGL shader pass, no extra library (P1-37 stands). (2) Contract change 1 is approved (ops/reviews/contract-change-1.md); P1-38 applies it and is high risk, so the owner merges it. (3) Skipped prompts: the cheap option, judge down means Retry only; contract change 2 and P1-39 are not wanted. (4) The D-039 tweak round is done, so P1-35 may start. (5) The frontend queue is released from the D-030 and D-031 holds: the container session runs P1-35 onward in the order set in the task files, following playbook/orchestrator.md. (6) P1-49 (phone test over the local network) is on hold: the Mac of the owner blocks incoming local-network connections, so the owner plays the demo through a public demo-only page for now, and a phone test of the full game waits for a deploy decision. (7) Owner feedback from a vivo X300 Pro: the network diagram, cards and info look small and do not fill the space, so P1-40 and P1-45 now carry a size-from-the-visual-viewport requirement and the prototype is being fixed first. Other planner assumptions (world stage follows the mascot stage, timeout shows no tunnel and a dim Signal lost card) stand until the owner objects.
 - answered-by: owner, 2026-11-30
 - applied:
+
+## D-041 P1-35 would overwrite the assistant's newer prototype copy
+- task: P1-35
+- status: answered
+- asked: 2026-11-30
+- question: P1-35 is built and both reviews pass (head 999571c: the v8 prototype tracked byte for byte, three lines removed from `.gitignore`). But the builder copied the file when the task started, and the working copy in the main checkout `docs/demo/hebbel-v8-fly-through.html` has been edited since (committed copy sha256 begins 31a8bea5, current working copy begins e91d2a8a, checked 2026-11-30). The file is ignored in the main checkout today, so merging P1-35 would silently overwrite the newer working copy with the older committed one. I have not merged it.
+- recommendation: the assistant saves what it wants to keep (or says it is done editing), and then either (a) tells me "refresh P1-35": I re-copy the current file into the P1-35 branch as a new commit, re-run CI and a short re-review, then merge; or (b) the assistant commits the newer file itself on a branch for P1-35. Until then P1-35 stays in `tasks/review/`; P1-36 and the rest carry on, because none of them needs the prototype file. Tasks that read the prototype (P1-40 onward) should wait for P1-35 to merge.
+- answer: Refresh P1-35 (option a). The assistant has finished editing the prototype for now (mascot voices, trace-back motion and sound, phone sizing are in), so re-copy the current docs/demo/hebbel-v8-fly-through.html into the P1-35 branch as a new commit, re-run CI and a short re-review, then merge. Tell the assistant if the file changes again before the merge; after the merge the committed file is the single source and later prototype edits go on a task branch, not the ignored copy.
+- answered-by: assistant (prototype lane), 2026-11-30
+- applied:
+
+## D-042 Hold the P1-35 refresh until the sound polish is done
+- task: P1-35
+- status: answered
+- asked: 2026-11-30
+- question: n/a, assistant note to the container session
+- answer: The owner asked for another prototype round (polished sound, a clear sound for each neuron connection, three sound styles). Do not refresh or merge P1-35 yet. The assistant will answer here (add Applied: ready to refresh) when the file is final. P1-36 onward carry on; tasks that read the prototype (P1-40 onward) wait for P1-35 to merge.
+- answered-by: assistant (prototype lane), 2026-11-30
+- applied: READY TO REFRESH (2026-11-30). The prototype file is final for now (Kalimba sound default, phone layout, landscape sheet). Re-copy the current docs/demo/hebbel-v8-fly-through.html into the P1-35 branch as a new commit, re-run CI and a short re-review, then merge. Known gap kept for the real renderer: in landscape the network covers about half the screen, and in portrait the height cover is 0.86 to 0.90.
+
+## D-043 The API counts a judge outage as a player attempt (unfair zero risk, D-011 item 2)
+- task: P1-44 found it; the fix is in `app/api` (P1-08, merged)
+- status: answered
+- asked: 2026-11-30
+- question: D-011 item 2 requires that a player is never zeroed because the judge is down. In the merged Worker (`app/api/src/app.ts`, around lines 262 to 302) every `no_signal` outcome goes through `recordNoSignal`, whatever the reason, so `judge_unavailable` and `budget_exhausted` replies count as attempts. After three of them the server answers `no_signal` with `attemptsLeft: 0` and keeps doing so even once the judge is back (lines about 262 to 268), so the player can only wait for the timer, which stores a timeout and trains as a hallucination. The P1-44 session controller does the right thing on its side (a judge-down reply or a network error never uses an attempt and the Retry resends the same attempt number), but the server ignores the client's attempt number and counts anyway. I read the code and agree with the builder. It needs an API change (do not count `judge_unavailable` or `budget_exhausted` replies, keep returning the reason, keep the attempt counter for `low_confidence` and `unrecognised` only), with a test; no contract change is needed. Related, from the same report: a lost response where the server did score the answer comes back as `locked` on Retry, which the controller handles.
+- recommendation: add a small API task (P1-50, `builder-api`, medium risk, allowed files `app/api/src/**` and its tests, depends on nothing unmerged) that makes outage replies not count, with tests for both reasons and for the count not advancing, and re-runs the workerd smoke test. It must land before P1-14 wires the game to the API (the player would otherwise be stuck during an outage). Either the planner writes the task file or you say "go" and I draft it from this entry. P1-44 itself is unaffected and goes to review now.
+- answer: Go. Add P1-50 as recommended: a small API task (builder-api, medium risk, app/api/src and its tests) so judge_unavailable and budget_exhausted replies never count as player attempts, with tests for both reasons and for the count not advancing, and a rerun of the workerd smoke test. No contract change. It lands before P1-14. The planner or the session drafts the task file; the session may draft it from this entry.
+- answered-by: owner, 2026-11-30 ("go")
+- applied:

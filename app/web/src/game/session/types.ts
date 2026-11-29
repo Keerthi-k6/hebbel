@@ -1,0 +1,184 @@
+import type {
+  BatchPlan,
+  EpochSummary,
+  NetworkVisualState,
+  PlayerStateV1,
+  PublicPrompt,
+  RarityReveal,
+  TierId,
+} from "@hebbel/contracts";
+import type { LoadNotice } from "@hebbel/game-core";
+
+export type Settings = PlayerStateV1["settings"];
+
+/** One square of the strip: a tier, a timeout, or not answered yet. */
+export type StripItem = TierId | "timeout" | null;
+
+/** Shown when the judge cannot answer. Exact copy from D-011 and contract change 2. */
+export const JUDGE_RESTING_MESSAGE =
+  "The judge is resting. Try again in a minute";
+/** Exact text of a no-signal reply. */
+export const NO_SIGNAL_MESSAGE = "no signal. try again";
+
+export type InputError = "empty" | "too_long";
+
+/**
+ * Why the field is held. `network` keeps the typed text and offers Retry; the
+ * timer keeps running. `rate_limited` waits, then re-enables the field.
+ * `judge_resting` stops the timer and offers Retry only.
+ */
+export type Hold =
+  | { kind: "network"; message: string }
+  | { kind: "rate_limited"; message: string; retryInMs: number }
+  | { kind: "judge_resting"; message: string };
+
+interface Common {
+  dayId: string;
+  dayNumber: number;
+  /** Prompt on screen, 1..7. */
+  position: number;
+  strip: StripItem[];
+  settings: Settings;
+  /** False when the last save was refused (private mode, quota). */
+  storageOk: boolean;
+}
+
+export interface PromptView {
+  prompt: PublicPrompt;
+  durationMs: number;
+  remainingMs: number;
+  attemptsLeft: number;
+}
+
+export interface CardData {
+  tier: TierId;
+  display: string | null;
+  points: number;
+  explanation?: string;
+  source?: { url: string; title?: string };
+  rarity: RarityReveal;
+  /** True when the server returned the earlier result for this prompt. */
+  locked: boolean;
+}
+
+export interface LoadingSnapshot {
+  phase: "loading";
+}
+
+export interface ErrorSnapshot {
+  phase: "error";
+  message: string;
+  /** Call `start()` again. */
+  canRetry: true;
+}
+
+export interface IntroSnapshot extends Common {
+  phase: "intro";
+  notice: LoadNotice;
+  /** True when a round was already under way: the next prompt starts with a full timer. */
+  resumed: boolean;
+  streak: number;
+  /** The overview as it stands, drawn with no animation. */
+  network: NetworkVisualState;
+}
+
+export interface PromptSnapshot extends Common, PromptView {
+  phase: "prompt";
+  /** Typed text kept after a failed call, for the field to show again. */
+  pendingText: string;
+  inputError: InputError | null;
+  hold: Hold | null;
+  /** False while the field is held. */
+  canType: boolean;
+}
+
+export interface JudgingSnapshot extends Common, PromptView {
+  phase: "judging";
+}
+
+export interface NoSignalSnapshot extends Common, PromptView {
+  phase: "no_signal";
+  message: typeof NO_SIGNAL_MESSAGE;
+  /** At zero only the timer can end the prompt. */
+  canType: boolean;
+  inputError: InputError | null;
+  hold: Hold | null;
+  pendingText: string;
+}
+
+/**
+ * A scored answer (a dead end is a scored `hall`). `before`, `plan` and `after`
+ * are separate: `after` stays null until the renderer reports it is done (or the
+ * player skips), so the UI never shows the result early.
+ */
+export interface ScoredSnapshot extends Common {
+  phase: "scored";
+  step: "animating" | "card";
+  before: NetworkVisualState;
+  plan: BatchPlan;
+  after: NetworkVisualState | null;
+  card: CardData;
+  /** True when the player skipped the animation; the renderer should cut to the end. */
+  skipped: boolean;
+  /** From the `waitForContinue` setting: when false the UI may move on by itself. */
+  autoContinue: boolean;
+}
+
+export interface TimeoutSnapshot extends Common {
+  phase: "timeout";
+  /** The overview after the timeout trained as a hallucination. No plan, no tunnel. */
+  network: NetworkVisualState;
+  /** Rarity and explanation from the server, once the call returns. */
+  reveal: { rarity: RarityReveal; explanation?: string } | null;
+  /** True when the timeout call failed. Shown quietly; the timeout is still recorded. */
+  revealFailed: boolean;
+  autoContinue: boolean;
+}
+
+export interface EpochEndSnapshot extends Common {
+  phase: "epoch_end";
+  /** For `playEpochEnd`. */
+  summary: EpochSummary;
+  /** For the share card. Tiers only, never answers. */
+  share: {
+    number: number;
+    tiers: TierId[];
+    timedOut: boolean[];
+    points: number;
+    streak: number;
+    stage: 0 | 1 | 2 | 3 | 4;
+  };
+  network: NetworkVisualState;
+}
+
+export type SessionSnapshot =
+  | LoadingSnapshot
+  | ErrorSnapshot
+  | IntroSnapshot
+  | PromptSnapshot
+  | JudgingSnapshot
+  | NoSignalSnapshot
+  | ScoredSnapshot
+  | TimeoutSnapshot
+  | EpochEndSnapshot;
+
+export interface SessionController {
+  subscribe(listener: () => void): () => void;
+  getSnapshot(): SessionSnapshot;
+  /** Loads state and today's day. Also the retry from the `error` phase. */
+  start(): Promise<void>;
+  /** Sends the answer. Trims and checks 1 to 60 characters first. */
+  submit(text: string): Promise<void>;
+  /** Sends the held text again after a network error or the judge resting. */
+  retry(): Promise<void>;
+  /** From the intro and from a card: on to the next prompt or the epoch end. */
+  continue(): void;
+  /** The renderer finished the batch: show the card. */
+  animationDone(): void;
+  /** The player skipped the animation. */
+  skipAnimation(): void;
+  setSettings(patch: Partial<Settings>): void;
+  /** Polls the timer. The controller also calls it on its own ticker. */
+  tick(): void;
+  dispose(): void;
+}

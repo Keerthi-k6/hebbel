@@ -1,4 +1,4 @@
-import type { SceneRenderer } from "@hebbel/contracts";
+import type { MascotMood, SceneRenderer } from "@hebbel/contracts";
 import { FakeHost, ManualClock } from "./fake-dom";
 import { defaultOptions, epochSummary, makePlan, makeState } from "./fixtures";
 
@@ -25,7 +25,20 @@ export const REQUIRED_METHODS = [
   "dispose",
 ] as const;
 
-export const VALID_IDS = ["canvas", "pixi", "three"];
+export const VALID_IDS = ["canvas"];
+
+export const MOODS: readonly MascotMood[] = [
+  "awake",
+  "meh",
+  "sad",
+  "sleep",
+  "happy",
+  "listen",
+  "think",
+  "smug",
+  "dizzy",
+  "dim",
+];
 
 /** Every check returns a list of problems. An empty list means it passed. */
 export type Problems = string[];
@@ -58,7 +71,7 @@ export async function checkMethods(create: CreateRenderer): Promise<Problems> {
     if (typeof bag[m] !== "function") problems.push(`missing method ${m}`);
   }
   if (!VALID_IDS.includes(renderer.id))
-    problems.push(`id "${String(renderer.id)}" is not canvas, pixi or three`);
+    problems.push(`id "${String(renderer.id)}" is not canvas`);
   if (
     typeof bag.onFrameStats !== "undefined" &&
     typeof bag.onFrameStats !== "function"
@@ -225,7 +238,7 @@ export async function checkSurface(create: CreateRenderer): Promise<Problems> {
   const { env, renderer } = await mounted(create);
   renderer.setQuality("low");
   renderer.setQuality("high");
-  for (const mood of ["awake", "meh", "sad", "sleep", "happy"] as const) {
+  for (const mood of MOODS) {
     renderer.setMascot({ stage: 4, mood });
   }
   await env.clock.frames(3);

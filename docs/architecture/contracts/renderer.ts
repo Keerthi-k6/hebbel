@@ -44,7 +44,17 @@ export interface NetworkVisualState {
   epoch: number;
 }
 
-export type MascotMood = "awake" | "meh" | "sad" | "sleep" | "happy";
+export type MascotMood =
+  | "awake" // idle
+  | "meh"
+  | "sad" // signal lost
+  | "sleep"
+  | "happy" // joy and excited; the renderer reads the strength from the plan tier
+  | "listen" // a prompt is open and the player is typing
+  | "think" // the answer is being judged
+  | "smug" // a confident answer, a common one
+  | "dizzy" // hallucination
+  | "dim"; // the dimmed signal-lost state
 
 export interface MascotVisual {
   stage: 0 | 1 | 2 | 3 | 4; // init, tiny, small, large, frontier
@@ -75,8 +85,8 @@ export interface RendererOptions {
 }
 
 export interface SceneRenderer {
-  readonly id: "canvas" | "pixi" | "three";
-  mount(host: HTMLElement, options: RendererOptions): Promise<void>; // rejects if the backend cannot start (e.g. no WebGL)
+  readonly id: "canvas";
+  mount(host: HTMLElement, options: RendererOptions): Promise<void>; // degrades to its own 2D tunnel without WebGL; rejects only when 2D canvas is unavailable
   resize(width: number, height: number, dpr: number): void;
   setNetwork(state: NetworkVisualState): void; // instant, no animation
   setMascot(mascot: MascotVisual): void;
