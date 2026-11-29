@@ -202,6 +202,10 @@ describe("page shell css (D-077)", () => {
     const scene = /\.hb-scene\s*\{([^}]*)\}/.exec(play)?.[1] ?? "";
     expect(decl(scene, "position")).toBe("fixed");
     expect(decl(scene, "z-index")).toBe("0");
+    // The scene host is the design page's game background layer (D-077 point 1).
+    const island = read("../play/PlayIsland.tsx");
+    expect(island).toContain('id="game"');
+    expect(island).toContain('className="hb-scene"');
   });
 
   it("the panels follow the island's hero in the page flow", () => {
