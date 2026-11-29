@@ -59,6 +59,7 @@ function noSignal(
   attemptsLeft: number,
   reason:
     | "unrecognised"
+    | "low_confidence"
     | "judge_unavailable"
     | "budget_exhausted" = "unrecognised",
 ): AnswerResponse {
