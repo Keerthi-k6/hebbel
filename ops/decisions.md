@@ -340,6 +340,16 @@ Entry format:
 - answered-by: the assistant, under the owner's instruction to run the backend in parallel with the prototype, 2026-11-30. The owner can reverse this
 - applied:
 
+## D-032 The animation sequence for one answer, confirmed by the owner
+- task: the v8 prototype, then the renderer port and P1-14
+- status: answered
+- asked: 2026-11-30
+- question: in what order does one answer play?
+- recommendation: n/a, the owner confirmed this order.
+- answer: (1) The player sends the answer and the view goes straight into the tunnel: inside the input neuron, looking down a dark tunnel. There is no overview and no lit route beforehand. (2) The tunnel lights up ahead of the camera, layer by layer, and then the signal and camera rush down it. The locked rule still holds: the route is made before the signal moves, now inside the tunnel. Tier sets the width, brightness, speed and flares. (3) The view arrives at the pixel mascot and feeds it. (4) Only then does the view pull out to the whole network, and the new connection is revealed: it draws itself into the network, thicker and brighter, with the backward wave running along it, and it stays that way for later batches. Before that moment the overview does not show the new connection. (5) Then the result card. A hallucination starts the same way, the tunnel ends in a dead neuron, the signal breaks apart, the camera stalls, the mascot is sad, and the pull-out shows the weakened connection. Port this order into the renderer after the prototype is approved. If the frozen `SceneRenderer` contract needs a new hook (for example for the tunnel and the reveal), write `ops/reviews/contract-change-<n>.md` for the planner.
+- answered-by: owner, 2026-11-30 ("this is how it is")
+- applied:
+
 ## D-032 P1-15: unparsable Checks line, a root script, and the golden labels
 - task: P1-15 (medium risk, backend lane)
 - status: open
