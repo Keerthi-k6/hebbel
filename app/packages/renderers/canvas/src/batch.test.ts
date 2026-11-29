@@ -158,6 +158,67 @@ function stateAfter(plan: BatchPlan): NetworkVisualState {
   return s;
 }
 
+interface Snapshot {
+  edges: { w: number; tier: TierId | null | undefined }[];
+  neurons: {
+    level: number;
+    tint: TierId | null;
+    dead: boolean;
+    act: number;
+    lit: number;
+    inputTier: TierId | null;
+  }[];
+}
+
+function snapshot(r: CanvasRenderer): Snapshot {
+  const edges: Snapshot["edges"] = [];
+  for (let layer = 1; layer < LAYERS.length; layer++)
+    for (let from = 0; from < (LAYERS[layer - 1] ?? 0); from++)
+      for (let to = 0; to < (LAYERS[layer] ?? 0); to++) {
+        const ref = { layer, from, to };
+        edges.push({
+          w: r.getEdgeWeight(ref) ?? Number.NaN,
+          tier: r.getEdgeTier(ref),
+        });
+      }
+  const neurons: Snapshot["neurons"] = [];
+  LAYERS.forEach((size, layer) => {
+    for (let index = 0; index < size; index++) {
+      const n = r.getNeuron({ layer, index });
+      if (n) neurons.push(n);
+    }
+  });
+  return { edges, neurons };
+}
+
+/** The state the game layer passes after the batch, by game-core's rule: edges by delta, neurons once per segment. */
+function expectedState(plan: BatchPlan): NetworkVisualState {
+  const s = stateAfter(plan);
+  const first: number[] = [0];
+  for (let l = 1; l < LAYERS.length; l++)
+    first[l] = (first[l - 1] ?? 0) + (LAYERS[l - 1] ?? 0);
+  if (plan.tier !== "hall") {
+    const segments = new Map<number, Set<number>>();
+    for (const e of plan.activeEdges) {
+      const set = segments.get(e.layer) ?? new Set<number>();
+      set.add((first[e.layer - 1] ?? 0) + e.from);
+      set.add((first[e.layer] ?? 0) + e.to);
+      segments.set(e.layer, set);
+    }
+    for (const set of segments.values())
+      for (const n of set) {
+        s.neuronLevels[n] = Math.min(
+          1,
+          (s.neuronLevels[n] ?? 0) + TIERS[plan.tier].weight * 0.4,
+        );
+        s.neuronTint[n] = plan.tier;
+      }
+  }
+  s.inputs[plan.position - 1] = plan.tier;
+  if (plan.deadNeuron) s.deadToday.push({ ...plan.deadNeuron });
+  return s;
+}
+
 const TIER_LIST = Object.keys(TIERS) as TierId[];
 
 afterEach(() => {
@@ -268,30 +329,54 @@ describe("playBatch: the answer sequence (D-032b)", () => {
   });
 
   it("matches the new state at onBackwardDone, so setNetwork afterwards causes no jump", async () => {
-    for (const hall of [false, true]) {
-      const s = await setup();
-      const plan = makePlan(hall ? "hall" : "frontier", hall);
-      let atHook: number[] = [];
-      let tints: (TierId | null)[] = [];
-      await play(s, plan, undefined, () => {
-        atHook = allWeights(s.r);
-        tints = plan.path.map((p) => s.r.getNeuron(p)?.tint ?? null);
-      });
-      const expected = Array.from(stateAfter(plan).edgeWeights);
-      expect(atHook).toHaveLength(expected.length);
-      atHook.forEach((w, i) => {
-        expect(w).toBeCloseTo(expected[i] ?? 0, 5);
-      });
-      // A hallucination leaves neuron tints alone; a scored answer tints the route.
-      for (const t of tints.slice(1)) expect(t).toBe(hall ? null : plan.tier);
-      const next = stateAfter(plan);
-      s.r.setNetwork(next);
-      const after = allWeights(s.r);
-      after.forEach((w, i) => {
-        expect(w).toBeCloseTo(atHook[i] ?? 0, 5);
-      });
-      s.r.dispose();
+    for (const reducedMotion of [false, true]) {
+      for (const tier of ["slop", "fine", "frontier", "hall"] as TierId[]) {
+        const hall = tier === "hall";
+        const s = await setup({ ...defaultOptions, reducedMotion });
+        const plan = makePlan(tier, hall);
+        let atHook: Snapshot | null = null;
+        await play(s, plan, undefined, () => {
+          atHook = snapshot(s.r);
+        });
+        if (!atHook) throw new Error("onBackwardDone never fired");
+        const hooked: Snapshot = atHook;
+        // What the game layer will pass, built by game-core's own rule (tests mirror it, the renderer does not).
+        s.r.setNetwork(expectedState(plan));
+        const after = snapshot(s.r);
+        expect(after.edges).toHaveLength(hooked.edges.length);
+        hooked.edges.forEach((e, i) => {
+          expect(e.w).toBeCloseTo(after.edges[i]?.w ?? Number.NaN, 5);
+          expect(e.tier).toBe(after.edges[i]?.tier);
+        });
+        hooked.neurons.forEach((n, i) => {
+          const m = after.neurons[i];
+          expect(n.level).toBeCloseTo(m?.level ?? Number.NaN, 5);
+          expect(n.tint).toBe(m?.tint);
+          expect(n.dead).toBe(m?.dead);
+          expect(n.act).toBe(0);
+          expect(n.lit).toBe(m?.lit);
+          expect(n.inputTier).toBe(m?.inputTier);
+        });
+        s.r.dispose();
+      }
     }
+  });
+
+  it("cuts into the tunnel at full opacity and brightens from black", async () => {
+    const s = await setup();
+    const opacities: number[] = [];
+    await play(s, makePlan("fine"), () => {
+      if (s.r.getPhase() === "enter")
+        opacities.push(s.r.getTunnelInfo().opacity);
+    });
+    expect(opacities.length).toBeGreaterThan(5);
+    expect(opacities.every((o) => o === 1)).toBe(true);
+    const ramp = s.tunnel.looks
+      .map((l) => l.brightness)
+      .filter((b): b is number => typeof b === "number");
+    expect(ramp[0]).toBe(0);
+    expect(Math.max(...ramp)).toBeGreaterThan(0.5);
+    s.r.dispose();
   });
 
   it("makes the new connection thicker and brighter while it draws in, then settles", async () => {
@@ -422,7 +507,10 @@ describe("playBatch: mascot reaction and tier look", () => {
     const run = async (tier: TierId) => {
       const s = await setup();
       const { frames } = await play(s, makePlan(tier));
-      const look = s.tunnel.looks[0] ?? {};
+      const look = {
+        ...(s.tunnel.looks[0] ?? {}),
+        brightness: Math.max(...s.tunnel.looks.map((l) => l.brightness ?? 0)),
+      };
       s.r.dispose();
       return { look, frames };
     };

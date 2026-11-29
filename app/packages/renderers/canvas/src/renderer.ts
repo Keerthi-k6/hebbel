@@ -75,14 +75,16 @@ export type BatchPhase =
   | "backward";
 
 /** Fixed step times at speed 1, in ms. */
-const ENTER_MS = 260;
-const ROUTE_LAYER_MS = 340;
-const ROUTE_HOLD_MS = 280;
+// Timings follow the v8 prototype (promptStep, revealConnection) where it sets them.
+const ENTER_MS = 450; // the tunnel brightens from black
+const ENTER_HOLD_MS = 380;
+const ROUTE_HOLD_MS = 260;
 const ARRIVE_FLARE_MS = 320;
-const ARRIVE_HOLD_MS = 350;
-const ARRIVE_HOLD_FAIL_MS = 600;
-const PULL_MS = 550;
-const BACK_LAYER_MS = 450;
+const ARRIVE_HOLD_MS = 900;
+const ARRIVE_HOLD_FAIL_MS = 1000;
+const PULL_MS = 2100;
+const PULL_REDUCED_MS = 1500;
+const BACK_LAYER_MS = 300;
 const BACK_SETTLE_MS = 450;
 const SETTLE_MS = 500;
 
@@ -372,11 +374,32 @@ export class CanvasRenderer implements SceneRenderer {
   }
 
   /** Test aid: what is drawn on a neuron. */
-  getNeuron(
-    ref: NeuronRef,
-  ): { level: number; tint: TierId | null; dead: boolean } | undefined {
+  getNeuron(ref: NeuronRef):
+    | {
+        level: number;
+        tint: TierId | null;
+        dead: boolean;
+        act: number;
+        lit: number;
+        inputTier: TierId | null;
+      }
+    | undefined {
     const n = this.neuronAt(ref);
-    return n ? { level: n.level, tint: n.tint, dead: n.dead } : undefined;
+    return n
+      ? {
+          level: n.level,
+          tint: n.tint,
+          dead: n.dead,
+          act: n.act,
+          lit: n.lit,
+          inputTier: n.inputTier,
+        }
+      : undefined;
+  }
+
+  /** Test aid: the tint an edge is drawn with. */
+  getEdgeTier(ref: EdgeRef): TierId | null | undefined {
+    return this.edgeAt(ref)?.tier;
   }
 
   /** Test aid: how many particles and rings are alive. */
@@ -820,6 +843,14 @@ export class CanvasRenderer implements SceneRenderer {
     const tun = this.tunnelState;
     this.strongHappy = style.weight >= 0.7;
     this.resetTransient();
+    const look = lookFor(plan.tier, {
+      reducedMotion: reduced,
+      camera: this.camera,
+    });
+    // Brighter tiers light each layer a little faster, as in the prototype.
+    const layerMs = reduced
+      ? 320
+      : Math.round(400 - Math.min(1.2, look.brightness) * 110);
 
     // The edges grouped by layer. The overview does not touch them until the pull-out.
     const byLayer = new Map<number, Edge[]>();
@@ -841,23 +872,24 @@ export class CanvasRenderer implements SceneRenderer {
     tun.litDepth = 0;
     tun.deadEnd = fail;
     tun.layers = clamp(depth, 2, 6);
-    this.tunnel?.setLook(
-      lookFor(plan.tier, { reducedMotion: reduced, camera: this.camera }),
-    );
+    this.tunnel?.setLook({ ...look, brightness: 0 });
     this.phase = "enter";
+    this.tunnelOpacity = 1;
     this.showTunnel(true);
+    // A cut into the tunnel, brightening from black. The overview is never seen on the way in.
     await this.step(
-      this.timeline.tween(0, 1, reduced ? 1 : ENTER_MS, easeInOut, (v) => {
-        this.tunnelOpacity = v;
+      this.timeline.tween(0, 1, ENTER_MS, ease, (v) => {
+        this.tunnel?.setLook({ brightness: look.brightness * v });
       }),
       run,
     );
+    await this.step(this.timeline.wait(ENTER_HOLD_MS), run);
 
     // Step 2: the route lights ahead of the camera, layer by layer. No signal yet.
     this.phase = "route";
     if (reduced || layerOrder.length <= 1) {
       await this.step(
-        this.timeline.tween(0, 1, ROUTE_LAYER_MS, ease, (v) => {
+        this.timeline.tween(0, 1, layerMs, ease, (v) => {
           tun.litDepth = v;
         }),
         run,
@@ -866,7 +898,7 @@ export class CanvasRenderer implements SceneRenderer {
       const n = layerOrder.length;
       for (let i = 0; i < n; i++) {
         await this.step(
-          this.timeline.tween(0, 1, ROUTE_LAYER_MS, ease, (v) => {
+          this.timeline.tween(0, 1, layerMs, ease, (v) => {
             tun.litDepth = (i + v) / n;
           }),
           run,
@@ -916,13 +948,12 @@ export class CanvasRenderer implements SceneRenderer {
     // Step 4a: the view pulls out to the whole network. The overview still shows the old connection.
     this.phase = "pullout";
     this.reactAtMascot(plan, r.dead, fail);
-    await this.step(
-      this.timeline.tween(1, 0, reduced ? 1 : PULL_MS, easeInOut, (v) => {
-        this.tunnelOpacity = v;
-      }),
-      run,
-    );
-    this.showTunnel(false);
+    const pullMs = reduced ? PULL_REDUCED_MS : PULL_MS;
+    const pull = this.timeline.tween(1, 0, pullMs, easeInOut, (v) => {
+      this.tunnelOpacity = v;
+    });
+    // As in the prototype, the new connection starts to draw in once the view is about halfway out.
+    await this.step(this.timeline.wait(pullMs * 0.5), run);
 
     // Step 4b: the new connection draws itself in, thicker and brighter, with the backward wave.
     // The weights change on screen, and the result stays.
@@ -946,15 +977,18 @@ export class CanvasRenderer implements SceneRenderer {
         if (!fail) e.tier = plan.tier;
       }
       if (!fail) {
-        const touched = new Set<Neuron>();
-        for (const e of active) {
-          touched.add(e.a);
-          touched.add(e.b);
-        }
-        for (const n of touched) {
-          n.act = 1;
-          n.tint = plan.tier;
-          n.level = Math.min(1, n.level + style.weight * 0.4);
+        // A neuron on two segments grows once per segment, so count each layer on its own.
+        for (const l of group) {
+          const touched = new Set<Neuron>();
+          for (const e of byLayer.get(l) ?? []) {
+            touched.add(e.a);
+            touched.add(e.b);
+          }
+          for (const n of touched) {
+            n.act = 1;
+            n.tint = plan.tier;
+            n.level = Math.min(1, n.level + style.weight * 0.4);
+          }
         }
       }
       await this.step(
@@ -976,10 +1010,16 @@ export class CanvasRenderer implements SceneRenderer {
       }),
       run,
     );
+    await this.step(pull, run);
+    this.showTunnel(false);
     for (const { edge } of r.edges) {
       edge.p = 0;
       edge.bright = 0;
+      edge.flash = 0;
     }
+    // Rest the picture exactly as setNetwork would draw it: no glow, edges take their end neuron's tint.
+    for (const n of this.neurons) n.act = 0;
+    for (const e of this.edges) e.tier = e.b.tint;
     hooks.onBackwardDone?.();
   }
 
