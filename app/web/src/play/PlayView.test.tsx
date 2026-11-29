@@ -22,7 +22,17 @@ import {
   scoredResp,
   setup,
 } from "./harness";
-import { hudData, type PlayActions, PlayView } from "./PlayView";
+import {
+  BOOT_FLAVOUR,
+  BOOT_TEXT,
+  hudData,
+  NETWORK_HOLD_TEXT,
+  type PlayActions,
+  PlayView,
+  READYING_SECONDS,
+  readyingText,
+  readyingTick,
+} from "./PlayView";
 
 const noop = () => {};
 const actions: PlayActions = {
@@ -68,13 +78,30 @@ describe("PlayView phases", () => {
     expect(h).toContain("Retry");
   });
 
+  it("loading: the boot copy", async () => {
+    const t = setup();
+    t.director.attach();
+    const h = html(t);
+    expect(h).toContain(BOOT_TEXT);
+    expect(h).toContain(BOOT_FLAVOUR);
+    expect(h).not.toContain("Loading today's seven prompts.");
+  });
+
   it("prompt: the prompt text, the timer and the input", async () => {
     const { t } = await ready();
     t.controller.continue();
     const h = html(t);
-    expect(h).toContain("Batch 1 of 7");
+    expect(h).toContain("Round 1 of 7");
     expect(h).toContain("Name a vector database");
     expect(h).toContain('role="timer"');
+  });
+
+  it("round language: no Batch string remains in the rendered play UI", async () => {
+    const { t } = await ready();
+    t.controller.continue();
+    const h = html(t);
+    expect(h).toContain("Round 1 / 7");
+    expect(h).not.toContain("Batch");
   });
 
   it("no signal: the exact message", async () => {
@@ -147,13 +174,16 @@ describe("PlayView phases", () => {
     expect(h).not.toContain(">Retry<");
   });
 
-  it("a network error keeps the message and offers Retry", async () => {
+  it("a network error shows the brief's connection copy and offers Retry", async () => {
     const { t } = await ready();
     t.controller.continue();
     t.api.answer.mockRejectedValueOnce(new ApiError("network"));
     await t.controller.submit("hm");
     const h = html(t);
-    expect(h).toContain("Can&#x27;t reach the server");
+    expect(h).toContain("Couldn&#x27;t check that answer. Try sending again.");
+    expect(NETWORK_HOLD_TEXT).toBe(
+      "Couldn't check that answer. Try sending again.",
+    );
     expect(h).toContain(">Retry<");
   });
 
@@ -168,14 +198,14 @@ describe("PlayView phases", () => {
     expect(h).not.toContain(">Continue<");
     const hud = hudData(t.director.getView());
     expect(hud?.strip[0]).toBeNull();
-    expect(hud?.todayB).toBe(0);
+    expect(hud?.score).toBe(0);
     scene.finish();
     await flush();
     h = html(t);
     expect(h).toContain("Frontier result");
     expect(h).toContain("Continue");
     expect(hudData(t.director.getView())?.strip[0]).toBe("frontier");
-    expect(hudData(t.director.getView())?.todayB).toBe(100);
+    expect(hudData(t.director.getView())?.score).toBe(100);
   });
 
   it("scored: the card is a bottom sheet inside the dock (P1-56)", async () => {
@@ -206,7 +236,7 @@ describe("PlayView phases", () => {
     expect(h).toContain("Signal lost");
     expect(scene.fake.playBatch).not.toHaveBeenCalled();
     expect(hudData(t.director.getView())?.strip[0]).toBeNull();
-    expect(hudData(t.director.getView())?.batch).toBe(1);
+    expect(hudData(t.director.getView())?.round).toBe(1);
   });
 
   it("epoch end: the summary", async () => {
@@ -240,6 +270,23 @@ describe("PlayView phases", () => {
     await t.controller.start();
     const h = html(t);
     expect(h.split("saved in this browser").length - 1).toBe(1);
+  });
+});
+
+describe("readying countdown", () => {
+  it("pins the exact string", () => {
+    expect(readyingText(3)).toBe("Training starts in 3");
+    expect(readyingText(1)).toBe("Training starts in 1");
+  });
+  it("counts down from three and then ends", () => {
+    expect(READYING_SECONDS).toBe(3);
+    expect(readyingTick(3, false)).toBe(2);
+    expect(readyingTick(2, false)).toBe(1);
+    expect(readyingTick(1, false)).toBeNull();
+  });
+  it("reduce effects skips the wait at once (failure path)", () => {
+    expect(readyingTick(3, true)).toBeNull();
+    expect(readyingTick(1, true)).toBeNull();
   });
 });
 

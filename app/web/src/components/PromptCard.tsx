@@ -18,12 +18,14 @@ export function PromptCard({ position, text }: PromptCardProps) {
       {...enterProps(off)}
     >
       <div className="hb-kicker">
-        Batch {position} of {BATCH_COUNT}
+        Round {position} of {BATCH_COUNT}
       </div>
       <h2 className="hb-pq" id="hb-prompt-text">
         {text}
       </h2>
-      <p className="hb-hint">▼ rarer answers teach the network more ▼</p>
+      {position === 1 ? (
+        <p className="hb-hint">Rarer answers light up more of the network.</p>
+      ) : null}
     </motion.section>
   );
 }
