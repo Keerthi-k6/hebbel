@@ -24,6 +24,7 @@ import {
   STRETCH_LANDSCAPE,
   STRETCH_PORTRAIT,
 } from "./layout";
+import { mascotCells } from "./mascot";
 import { CanvasRenderer } from "./renderer";
 import { SHINE, SHINE_CAPS, TIER_STYLE } from "./tiers";
 import { clamp } from "./timeline";
@@ -413,6 +414,78 @@ describe("CanvasRenderer", () => {
         expect(m.x + 4.5 * m.drawn).toBeLessThanOrEqual(w);
       }
       r.dispose();
+    });
+
+    it("draws the mascot's cells at least 56 CSS px wide and tall at stages 0 to 3 (D-064)", async () => {
+      // Measures the drawn bounding box on the fake surface, never the base cell size:
+      // the P1-56-era test asserted the base cell and let a 20 px mascot pass (D-064).
+      const VIEWPORTS: [number, number, { top: number; bottom: number }][] = [
+        [360, 915, { top: 64, bottom: 170 }],
+        [412, 915, { top: 64, bottom: 170 }],
+        [1440, 900, { top: 56, bottom: 100 }],
+      ];
+      for (const [w, h, insets] of VIEWPORTS) {
+        const { r, clock, host } = await setup(
+          { ...defaultOptions, reducedMotion: true },
+          { width: w, height: h, insets },
+        );
+        r.setNetwork(makeState());
+        r.resize(w, h, 1);
+        for (const stage of [0, 1, 2, 3] as const) {
+          r.setMascot({ stage, mood: "awake" });
+          // Past the reduced-motion stage fade (700 ms), so the drawn stage scale is settled.
+          await clock.frames(50);
+          const m = r.getMascotAt();
+          const cells = mascotCells(stage, "awake");
+          const extent = (pick: "x" | "y") => {
+            const lo = Math.min(...cells.map((c) => c[pick]));
+            const hi = Math.max(
+              ...cells.map((c) => c[pick] + c[pick === "x" ? "w" : "h"]),
+            );
+            return hi - lo;
+          };
+          // The mascot's cells are the frame's last fillRect calls: the world and the
+          // nodes draw earlier, the flash and the dev sheet are off.
+          const fills = host.children[0]?.context.calls.filter(
+            (c) => c.name === "fillRect",
+          );
+          const tail = fills?.slice(-cells.length) ?? [];
+          expect(tail).toHaveLength(cells.length);
+          const xs: number[] = [];
+          const ys: number[] = [];
+          for (const call of tail) {
+            // A fillRect always records four numbers; the fallbacks keep strict TS happy.
+            const a = call.args as number[];
+            const x = a[0] ?? 0;
+            const y = a[1] ?? 0;
+            const rw = a[2] ?? 0;
+            const rh = a[3] ?? 0;
+            xs.push(x, x + rw);
+            ys.push(y, y + rh);
+          }
+          const bw = Math.max(...xs) - Math.min(...xs);
+          const bh = Math.max(...ys) - Math.min(...ys);
+          expect(
+            bw,
+            `${w}x${h} stage ${stage} drawn width`,
+          ).toBeGreaterThanOrEqual(56);
+          expect(
+            bh,
+            `${w}x${h} stage ${stage} drawn height`,
+          ).toBeGreaterThanOrEqual(56);
+          // The cells are painted at the boosted cell, not the base one: drop the boost
+          // from the draw and these fail, which is the hole the old test left open.
+          expect(
+            bw,
+            `${w}x${h} stage ${stage} boosted width`,
+          ).toBeGreaterThanOrEqual(extent("x") * m.drawn - 2);
+          expect(
+            bh,
+            `${w}x${h} stage ${stage} boosted height`,
+          ).toBeGreaterThanOrEqual(extent("y") * m.drawn - 2);
+        }
+        r.dispose();
+      }
     });
 
     it("keeps every neuron and the mascot inside the free area at the phone sizes", async () => {

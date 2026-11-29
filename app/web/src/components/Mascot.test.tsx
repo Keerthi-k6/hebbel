@@ -43,11 +43,36 @@ describe("mascot faces", () => {
     expect(html).toContain('class="hb-mascot"');
     expect(html).toContain('aria-hidden="true"');
   });
-  it("is at least 56 CSS px by default, so the face reads on the card (D-059b finding 3)", () => {
-    const html = render(<Mascot stage={1} mood="idle" />);
-    const size = Number(/width="(\d+)"/.exec(html)?.[1]);
-    expect(size).toBeGreaterThanOrEqual(56);
-    expect(html).toContain(`height="${size}"`);
+  it("is at least 56 CSS px by default at every stage, so the face reads on the card (D-059b finding 3, D-064)", () => {
+    // The sheet layout only sizes the svg up from here (.hb-reveal .hb-mascot clamps it
+    // to 64 to 96 px), so the attribute is the floor, not the drawn size.
+    for (const stage of [0, 1, 2, 3, 4] as const) {
+      const html = render(<Mascot stage={stage} mood="idle" />);
+      const size = Number(/width="(\d+)"/.exec(html)?.[1]);
+      expect(size, `stage ${stage}`).toBeGreaterThanOrEqual(56);
+      expect(html).toContain(`height="${size}"`);
+    }
+  });
+  it("draws a head of at least 5 by 5 cells with two separated eyes at stage 0 (D-064)", () => {
+    const cells = mascotCells(0, "idle");
+    // Cells are [x, y, w, h, fill]; the head spans the cells' extent.
+    const x0 = Math.min(...cells.map((c) => c[0]));
+    const x1 = Math.max(...cells.map((c) => c[0] + c[2]));
+    const y0 = Math.min(...cells.map((c) => c[1]));
+    const y1 = Math.max(...cells.map((c) => c[1] + c[3]));
+    expect(x1 - x0, "head width").toBeGreaterThanOrEqual(5);
+    expect(y1 - y0, "head height").toBeGreaterThanOrEqual(5);
+    const dark = cells.filter(
+      (c) => c[4] === "#07100b" && c[1] + c[3] / 2 < 4.5,
+    );
+    expect(
+      dark.some((c) => c[0] + c[2] <= 4.5),
+      "left eye",
+    ).toBe(true);
+    expect(
+      dark.some((c) => c[0] >= 4.5),
+      "right eye",
+    ).toBe(true);
   });
   it("shows the excited face for emergent and the plain happy for fine, as the v8 demo maps them", () => {
     const card = (tier: "fine" | "emergent") =>
