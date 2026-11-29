@@ -7,6 +7,7 @@ import {
   checkHookOrder,
   checkInsets,
   checkMethods,
+  checkOneBatchAtATime,
   checkSpeedScaling,
   checkSurface,
   MOODS,
@@ -21,6 +22,8 @@ interface Flaws {
   hooksBackwards?: boolean;
   ignoreSpeed?: boolean;
   leakLoop?: boolean;
+  noBusyGuard?: boolean;
+  lateResolve?: boolean;
   missingSnapshot?: boolean;
   badId?: boolean;
   moods?: MascotMood[];
@@ -41,6 +44,7 @@ function fake(flaws: Flaws): CreateRenderer {
     let loop: number | null = null;
     let disposed = false;
     let tick = 0;
+    let busy = false;
     const waiters: { at: number; fn: () => void }[] = [];
     const frame = (c: ManualClock) => (t: number) => {
       tick += 16 * (flaws.ignoreSpeed ? 1 : speed);
@@ -97,14 +101,13 @@ function fake(flaws: Flaws): CreateRenderer {
         if (plan.path.some((n) => n.layer > 10)) {
           throw new RangeError("path outside the network");
         }
-        await sleep(600);
-        if (flaws.hooksBackwards) hooks?.onBackwardDone?.();
-        else hooks?.onRouteLaid?.();
-        await sleep(400);
-        hooks?.onSignalArrived?.();
-        await sleep(400);
-        if (flaws.hooksBackwards) hooks?.onRouteLaid?.();
-        else hooks?.onBackwardDone?.();
+        if (busy && !flaws.noBusyGuard) throw new Error("already playing");
+        busy = true;
+        try {
+          await playSteps(plan, hooks);
+        } finally {
+          busy = false;
+        }
       },
       playEpochEnd: async () => {},
       setSpeed: (m: number) => {
@@ -119,6 +122,20 @@ function fake(flaws: Flaws): CreateRenderer {
         if (!flaws.leakLoop && loop !== null) clock.caf(loop);
         for (const w of waiters.splice(0)) w.fn();
       },
+    };
+    const playSteps = async (
+      _plan: unknown,
+      hooks: import("@hebbel/contracts").BatchHooks | undefined,
+    ) => {
+      await sleep(600);
+      if (flaws.hooksBackwards) hooks?.onBackwardDone?.();
+      else hooks?.onRouteLaid?.();
+      await sleep(400);
+      hooks?.onSignalArrived?.();
+      await sleep(400);
+      if (flaws.hooksBackwards) hooks?.onRouteLaid?.();
+      else hooks?.onBackwardDone?.();
+      if (flaws.lateResolve) await sleep(2000);
     };
     if (flaws.missingSnapshot) delete r.snapshot;
     return r as unknown as SceneRenderer;
@@ -171,6 +188,22 @@ describe("conformance checks", () => {
     expect(
       problems.some((p) => p.includes("expected [route,signal,backward]")),
     ).toBe(true);
+  });
+
+  it("pass the one-batch-at-a-time check for a well-behaved renderer", async () => {
+    expect(await checkOneBatchAtATime(fake({}))).toEqual([]);
+  });
+
+  it("flag a renderer that accepts a second batch while one runs", async () => {
+    const problems = await checkOneBatchAtATime(fake({ noBusyGuard: true }));
+    expect(problems.some((p) => p.includes("must reject with an Error"))).toBe(
+      true,
+    );
+  });
+
+  it("flag a playBatch that resolves long after onBackwardDone", async () => {
+    const problems = await checkHookOrder(fake({ lateResolve: true }));
+    expect(problems.some((p) => p.includes("expected right after"))).toBe(true);
   });
 
   it("flag a renderer that ignores setSpeed", async () => {

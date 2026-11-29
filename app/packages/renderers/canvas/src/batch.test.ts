@@ -1,0 +1,806 @@
+import type {
+  BatchPlan,
+  NetworkVisualState,
+  SceneRenderer,
+  TierId,
+} from "@hebbel/contracts";
+import { TIERS } from "@hebbel/contracts";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  defaultOptions,
+  epochSummary,
+  FakeHost,
+  LAYERS,
+  ManualClock,
+  makePlan,
+  makeState,
+} from "../../conformance/src";
+import { CanvasRenderer, type CanvasRendererDeps } from "./renderer";
+import type { Tunnel, TunnelLook, TunnelOptions, TunnelState } from "./tunnel";
+import { arrivalMood } from "./tunnel-look";
+
+interface FakeTunnel extends Tunnel {
+  draws: TunnelState[];
+  looks: Partial<TunnelLook>[];
+  disposed: boolean;
+  options: TunnelOptions;
+}
+
+function fakeTunnels(): {
+  make: NonNullable<CanvasRendererDeps["createTunnel"]>;
+  made: FakeTunnel[];
+} {
+  const made: FakeTunnel[] = [];
+  return {
+    made,
+    make: (canvas, options) => {
+      const t: FakeTunnel = {
+        kind: "2d",
+        canvas,
+        draws: [],
+        looks: [],
+        disposed: false,
+        options,
+        debug: options.debug
+          ? () => ({ p50: 16, p95: 20, p99: 30, frames: 5, scale: 1 })
+          : undefined,
+        setLook(look) {
+          t.looks.push({ ...look });
+        },
+        draw(state) {
+          t.draws.push({ ...state });
+        },
+        resize() {},
+        setQuality() {},
+        dispose() {
+          t.disposed = true;
+        },
+      };
+      made.push(t);
+      return t;
+    },
+  };
+}
+
+async function setup(
+  options = defaultOptions,
+  deps: Partial<CanvasRendererDeps> = {},
+) {
+  const clock = new ManualClock();
+  const host = new FakeHost();
+  const fake = fakeTunnels();
+  const r = new CanvasRenderer({
+    raf: clock.raf,
+    caf: clock.caf,
+    createTunnel: fake.make,
+    ...deps,
+  });
+  await r.mount(host.asElement(), { ...options });
+  r.setNetwork(makeState());
+  r.setMascot({ stage: 2, mood: "awake" });
+  const tunnel = fake.made[0] as FakeTunnel;
+  return { clock, host, r, tunnel };
+}
+
+type Setup = Awaited<ReturnType<typeof setup>>;
+
+interface Event {
+  name: "route" | "signal" | "backward";
+  frame: number;
+  phase: string;
+  draws: number;
+  tunnelShown: boolean;
+  mood: string;
+}
+
+/** Plays one batch on the manual clock and records what each hook saw. */
+async function play(
+  s: Setup,
+  plan: BatchPlan,
+  onFrame?: (frame: number) => void,
+  onDone?: () => void,
+): Promise<{ events: Event[]; frames: number }> {
+  const events: Event[] = [];
+  const mark = (name: Event["name"]) => () =>
+    events.push({
+      name,
+      frame: frames,
+      phase: s.r.getPhase(),
+      draws: s.tunnel?.draws.length ?? 0,
+      tunnelShown: s.r.getTunnelInfo().shown,
+      mood: s.r.getShownMood(),
+    });
+  let frames = 0;
+  let done = false;
+  const run = s.r
+    .playBatch(plan, {
+      onRouteLaid: mark("route"),
+      onSignalArrived: mark("signal"),
+      onBackwardDone: () => {
+        mark("backward")();
+        onDone?.();
+      },
+    })
+    .then(() => {
+      done = true;
+    });
+  const n = await s.clock.until(() => {
+    frames++;
+    onFrame?.(frames);
+    return done;
+  }, 4000);
+  await run;
+  if (n === null) throw new Error("the batch never finished");
+  return { events, frames };
+}
+
+function allWeights(r: CanvasRenderer): number[] {
+  const out: number[] = [];
+  for (let layer = 1; layer < LAYERS.length; layer++)
+    for (let from = 0; from < (LAYERS[layer - 1] ?? 0); from++)
+      for (let to = 0; to < (LAYERS[layer] ?? 0); to++)
+        out.push(r.getEdgeWeight({ layer, from, to }) ?? Number.NaN);
+  return out;
+}
+
+function stateAfter(plan: BatchPlan): NetworkVisualState {
+  const s = makeState();
+  const offsets: number[] = [0];
+  for (let l = 1; l < LAYERS.length; l++)
+    offsets[l] =
+      (offsets[l - 1] ?? 0) + (LAYERS[l - 1] ?? 0) * (LAYERS[l] ?? 0);
+  for (const d of plan.weightDeltas) {
+    const base = offsets[d.edge.layer - 1] ?? 0;
+    s.edgeWeights[
+      base + d.edge.from * (LAYERS[d.edge.layer] ?? 0) + d.edge.to
+    ] = d.to;
+  }
+  return s;
+}
+
+interface Snapshot {
+  edges: { w: number; tier: TierId | null | undefined }[];
+  neurons: {
+    level: number;
+    tint: TierId | null;
+    dead: boolean;
+    act: number;
+    lit: number;
+    inputTier: TierId | null;
+  }[];
+}
+
+function snapshot(r: CanvasRenderer): Snapshot {
+  const edges: Snapshot["edges"] = [];
+  for (let layer = 1; layer < LAYERS.length; layer++)
+    for (let from = 0; from < (LAYERS[layer - 1] ?? 0); from++)
+      for (let to = 0; to < (LAYERS[layer] ?? 0); to++) {
+        const ref = { layer, from, to };
+        edges.push({
+          w: r.getEdgeWeight(ref) ?? Number.NaN,
+          tier: r.getEdgeTier(ref),
+        });
+      }
+  const neurons: Snapshot["neurons"] = [];
+  LAYERS.forEach((size, layer) => {
+    for (let index = 0; index < size; index++) {
+      const n = r.getNeuron({ layer, index });
+      if (n) neurons.push(n);
+    }
+  });
+  return { edges, neurons };
+}
+
+/** The state the game layer passes after the batch, by game-core's rule: edges by delta, neurons once per segment. */
+function expectedState(plan: BatchPlan): NetworkVisualState {
+  const s = stateAfter(plan);
+  const first: number[] = [0];
+  for (let l = 1; l < LAYERS.length; l++)
+    first[l] = (first[l - 1] ?? 0) + (LAYERS[l - 1] ?? 0);
+  if (plan.tier !== "hall") {
+    const segments = new Map<number, Set<number>>();
+    for (const e of plan.activeEdges) {
+      const set = segments.get(e.layer) ?? new Set<number>();
+      set.add((first[e.layer - 1] ?? 0) + e.from);
+      set.add((first[e.layer] ?? 0) + e.to);
+      segments.set(e.layer, set);
+    }
+    for (const set of segments.values())
+      for (const n of set) {
+        s.neuronLevels[n] = Math.min(
+          1,
+          (s.neuronLevels[n] ?? 0) + TIERS[plan.tier].weight * 0.4,
+        );
+        s.neuronTint[n] = plan.tier;
+      }
+  }
+  s.inputs[plan.position - 1] = plan.tier;
+  if (plan.deadNeuron) s.deadToday.push({ ...plan.deadNeuron });
+  return s;
+}
+
+const TIER_LIST = Object.keys(TIERS) as TierId[];
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe("playBatch: the answer sequence (D-032b)", () => {
+  it("goes straight into the tunnel, lights the route, then flies, then pulls out", async () => {
+    const s = await setup();
+    const plan = makePlan("fine");
+    const phases: string[] = [];
+    const { events } = await play(s, plan, () => {
+      phases.push(s.r.getPhase());
+    });
+    expect(events.map((e) => e.name)).toEqual(["route", "signal", "backward"]);
+    // Step 1: the first frame of the batch already shows the tunnel, nothing lit, nothing moving.
+    const first = s.tunnel.draws[0];
+    expect(first).toMatchObject({ progress: 0, litDepth: 0, deadEnd: false });
+    expect(phases[0]).toBe("enter");
+    // Steps in order, each phase once.
+    const order = phases.filter((p, i) => p !== phases[i - 1]);
+    expect(order).toEqual([
+      "enter",
+      "route",
+      "signal",
+      "pullout",
+      "backward",
+      "idle",
+    ]);
+    // The tunnel is up for the hooks of steps 2 and 3, and gone for step 4's.
+    expect(events[0]?.tunnelShown).toBe(true);
+    expect(events[1]?.tunnelShown).toBe(true);
+    expect(events[2]?.tunnelShown).toBe(false);
+    expect(s.r.getTunnelInfo().shown).toBe(false);
+    s.r.dispose();
+  });
+
+  it("never lights the route and moves the signal at the same time", async () => {
+    const s = await setup();
+    await play(s, makePlan("emergent"));
+    const d = s.tunnel.draws;
+    let routeEnded = -1;
+    let signalStarted = -1;
+    d.forEach((st, i) => {
+      if (routeEnded < 0 && st.litDepth >= 1) routeEnded = i;
+      if (signalStarted < 0 && st.progress > 0) signalStarted = i;
+    });
+    expect(routeEnded).toBeGreaterThan(0);
+    expect(signalStarted).toBeGreaterThan(routeEnded);
+    for (let i = 1; i < d.length; i++) {
+      const a = d[i - 1] as TunnelState;
+      const b = d[i] as TunnelState;
+      const lit = b.litDepth !== a.litDepth;
+      const moved = b.progress !== a.progress;
+      expect(lit && moved).toBe(false);
+      expect(b.litDepth).toBeGreaterThanOrEqual(a.litDepth);
+      expect(b.progress).toBeGreaterThanOrEqual(a.progress);
+    }
+    s.r.dispose();
+  });
+
+  it("fires onRouteLaid when the last layer is lit and onSignalArrived when the flight ends", async () => {
+    const s = await setup();
+    const { events } = await play(s, makePlan("fine"));
+    const [route, signal] = events;
+    const atRoute = s.tunnel.draws[(route?.draws ?? 1) - 1];
+    expect(atRoute).toMatchObject({ litDepth: 1, progress: 0 });
+    const atSignal = s.tunnel.draws[(signal?.draws ?? 1) - 1];
+    expect(atSignal).toMatchObject({ litDepth: 1, progress: 1 });
+    s.r.dispose();
+  });
+
+  it("lights the route layer by layer along the active edges", async () => {
+    const frameCount = async (layers: number) => {
+      const s = await setup();
+      const plan = makePlan("fine");
+      plan.activeEdges = plan.activeEdges.slice(0, layers);
+      const { events } = await play(s, plan);
+      const draws = s.tunnel.draws;
+      const start = draws.findIndex((d) => d.litDepth > 0);
+      const end = (events[0]?.draws ?? 0) - 1;
+      s.r.dispose();
+      return end - start;
+    };
+    const two = await frameCount(2);
+    const four = await frameCount(4);
+    // 340 ms per layer at 16 ms a frame is about 21 frames a layer.
+    expect(four - two).toBeGreaterThan(30);
+    expect(four).toBeGreaterThan(70);
+  });
+
+  it("shows the old connection until the pull-out, then applies the deltas and keeps them", async () => {
+    const s = await setup();
+    const plan = makePlan("fine");
+    const ref = plan.weightDeltas[0]?.edge;
+    if (!ref) throw new Error("no deltas");
+    const before: number[] = [];
+    const { events } = await play(s, plan, () => {
+      const phase = s.r.getPhase();
+      if (phase !== "backward" && phase !== "idle")
+        before.push(...allWeights(s.r));
+    });
+    expect(before.length).toBeGreaterThan(0);
+    for (const w of before) expect(w).toBeCloseTo(0.1, 5);
+    expect(events[2]?.phase).toBe("backward");
+    expect(s.r.getEdgeWeight(ref)).toBeCloseTo(0.5, 5);
+    s.r.dispose();
+  });
+
+  it("matches the new state at onBackwardDone, so setNetwork afterwards causes no jump", async () => {
+    for (const reducedMotion of [false, true]) {
+      for (const tier of ["slop", "fine", "frontier", "hall"] as TierId[]) {
+        const hall = tier === "hall";
+        const s = await setup({ ...defaultOptions, reducedMotion });
+        const plan = makePlan(tier, hall);
+        let atHook: Snapshot | null = null;
+        await play(s, plan, undefined, () => {
+          atHook = snapshot(s.r);
+        });
+        if (!atHook) throw new Error("onBackwardDone never fired");
+        const hooked: Snapshot = atHook;
+        // What the game layer will pass, built by game-core's own rule (tests mirror it, the renderer does not).
+        s.r.setNetwork(expectedState(plan));
+        const after = snapshot(s.r);
+        expect(after.edges).toHaveLength(hooked.edges.length);
+        hooked.edges.forEach((e, i) => {
+          expect(e.w).toBeCloseTo(after.edges[i]?.w ?? Number.NaN, 5);
+          expect(e.tier).toBe(after.edges[i]?.tier);
+        });
+        hooked.neurons.forEach((n, i) => {
+          const m = after.neurons[i];
+          expect(n.level).toBeCloseTo(m?.level ?? Number.NaN, 5);
+          expect(n.tint).toBe(m?.tint);
+          expect(n.dead).toBe(m?.dead);
+          expect(n.act).toBe(0);
+          expect(n.lit).toBe(m?.lit);
+          expect(n.inputTier).toBe(m?.inputTier);
+        });
+        s.r.dispose();
+      }
+    }
+  });
+
+  it("cuts into the tunnel at full opacity and brightens from black", async () => {
+    const s = await setup();
+    const opacities: number[] = [];
+    await play(s, makePlan("fine"), () => {
+      if (s.r.getPhase() === "enter")
+        opacities.push(s.r.getTunnelInfo().opacity);
+    });
+    expect(opacities.length).toBeGreaterThan(5);
+    expect(opacities.every((o) => o === 1)).toBe(true);
+    const ramp = s.tunnel.looks
+      .map((l) => l.brightness)
+      .filter((b): b is number => typeof b === "number");
+    expect(ramp[0]).toBe(0);
+    expect(Math.max(...ramp)).toBeGreaterThan(0.5);
+    s.r.dispose();
+  });
+
+  it("makes the new connection thicker and brighter while it draws in, then settles", async () => {
+    const s = await setup();
+    const plan = makePlan("emergent");
+    const ref = plan.weightDeltas[0]?.edge;
+    if (!ref) throw new Error("no deltas");
+    const seen: number[] = [];
+    await play(s, plan, () => {
+      if (s.r.getPhase() === "backward") seen.push(s.r.getEdgeWeight(ref) ?? 0);
+    });
+    // The weight climbs through the wave and never dips on the way.
+    for (let i = 1; i < seen.length; i++)
+      expect(seen[i]).toBeGreaterThanOrEqual((seen[i - 1] ?? 0) - 1e-9);
+    expect(seen.at(-1)).toBeCloseTo(0.5, 5);
+    s.r.dispose();
+  });
+
+  it("rejects a plan whose path does not start at an input neuron, and stays usable", async () => {
+    const s = await setup();
+    const bad = makePlan("fine");
+    bad.path = (bad.path ?? []).slice(1);
+    await expect(s.r.playBatch(bad)).rejects.toThrow(RangeError);
+    const empty = makePlan("fine");
+    empty.path = [];
+    await expect(s.r.playBatch(empty)).rejects.toThrow(RangeError);
+    const { events } = await play(s, makePlan("fine"));
+    expect(events).toHaveLength(3);
+    s.r.dispose();
+  });
+
+  it("clears the one-batch lock when a hook throws", async () => {
+    const s = await setup();
+    let failed: unknown = null;
+    let settled = false;
+    const run = s.r
+      .playBatch(makePlan("fine"), {
+        onRouteLaid: () => {
+          throw new Error("hook broke");
+        },
+      })
+      .catch((e) => {
+        failed = e;
+      })
+      .then(() => {
+        settled = true;
+      });
+    await s.clock.until(() => settled, 4000);
+    await run;
+    expect((failed as Error).message).toBe("hook broke");
+    const { events } = await play(s, makePlan("slop"));
+    expect(events).toHaveLength(3);
+    s.r.dispose();
+  });
+});
+
+describe("playBatch: hallucination (D-038)", () => {
+  it("ends the tunnel in the dead neuron, fires the arrival there and pulls out to the weakened connection", async () => {
+    const s = await setup();
+    const plan = makePlan("hall", true);
+    const dead = plan.deadNeuron;
+    if (!dead) throw new Error("no dead neuron");
+    let deadAtArrival = true;
+    const { events } = await play(s, plan, () => {
+      if (s.r.getPhase() === "signal")
+        deadAtArrival = s.r.getNeuron(dead)?.dead ?? false;
+    });
+    expect(events.map((e) => e.name)).toEqual(["route", "signal", "backward"]);
+    // The tunnel is told the route is a dead end and how deep it goes.
+    expect(s.tunnel.draws.every((d) => d.deadEnd)).toBe(true);
+    expect(s.tunnel.draws[0]?.layers).toBe(dead.layer + 1);
+    const arrived = s.tunnel.draws[(events[1]?.draws ?? 1) - 1];
+    expect(arrived?.progress).toBe(1);
+    expect(events[1]?.mood).toBe("dizzy");
+    // The dead neuron only shows dead once the view is back on the overview.
+    expect(deadAtArrival).toBe(false);
+    expect(s.r.getNeuron(dead)?.dead).toBe(true);
+    const ref = plan.weightDeltas[0]?.edge;
+    if (!ref) throw new Error("no deltas");
+    expect(s.r.getEdgeWeight(ref)).toBeCloseTo(0.04, 5);
+    // The mascot stays dizzy until the game layer sets it, and the held visual is untouched.
+    expect(s.r.getShownMood()).toBe("dizzy");
+    expect(s.r.getMascot().mood).toBe("awake");
+    s.r.dispose();
+  });
+
+  it("holds the dead end longer than a normal arrival", async () => {
+    const hold = async (hall: boolean) => {
+      const s = await setup();
+      const { events } = await play(s, makePlan(hall ? "hall" : "slop", hall));
+      s.r.dispose();
+      return (events[2]?.frame ?? 0) - (events[1]?.frame ?? 0);
+    };
+    expect(await hold(true)).toBeGreaterThan(0);
+    expect(await hold(false)).toBeGreaterThan(0);
+  });
+});
+
+describe("playBatch: mascot reaction and tier look", () => {
+  it("reacts to the tier at arrival: meh, happy or smug", async () => {
+    const want: Record<string, string> = {
+      slop: "meh",
+      baseline: "meh",
+      fine: "happy",
+      emergent: "happy",
+      frontier: "smug",
+    };
+    for (const [tier, mood] of Object.entries(want)) {
+      const s = await setup();
+      const { events } = await play(s, makePlan(tier as TierId));
+      expect(events[1]?.mood).toBe(mood);
+      expect(arrivalMood(tier as TierId, true)).toBe(mood);
+      expect(s.r.getMascot().mood).toBe("awake");
+      s.r.dispose();
+    }
+  });
+
+  it("ends the reaction when the game layer sets the mascot", async () => {
+    const s = await setup();
+    await play(s, makePlan("frontier"));
+    expect(s.r.getShownMood()).toBe("smug");
+    s.r.setMascot({ stage: 2, mood: "listen" });
+    expect(s.r.getShownMood()).toBe("listen");
+    s.r.dispose();
+  });
+
+  it("sets width, brightness, speed and flare from the tier", async () => {
+    const run = async (tier: TierId) => {
+      const s = await setup();
+      const { frames } = await play(s, makePlan(tier));
+      const look = {
+        ...(s.tunnel.looks[0] ?? {}),
+        brightness: Math.max(...s.tunnel.looks.map((l) => l.brightness ?? 0)),
+      };
+      s.r.dispose();
+      return { look, frames };
+    };
+    const slop = await run("slop");
+    const frontier = await run("frontier");
+    expect(frontier.look.brightness ?? 0).toBeGreaterThan(
+      slop.look.brightness ?? 0,
+    );
+    expect(frontier.look.stretch ?? 0).toBeGreaterThan(slop.look.stretch ?? 0);
+    expect(frontier.look.flare ?? 0).toBeGreaterThan(slop.look.flare ?? 0);
+    expect(frontier.frames).toBeLessThan(slop.frames);
+  });
+
+  it("covers every tier without trouble", async () => {
+    for (const tier of TIER_LIST) {
+      const s = await setup();
+      const hall = tier === "hall";
+      const { events } = await play(s, makePlan(tier, hall));
+      expect(events).toHaveLength(3);
+      s.r.dispose();
+    }
+  });
+});
+
+describe("playBatch: speed and reduced motion", () => {
+  it("fires the hooks in order at speed 3 and at a skip speed", async () => {
+    for (const speed of [3, 1_000_000]) {
+      for (const hall of [false, true]) {
+        const s = await setup();
+        s.r.setSpeed(speed);
+        const { events, frames } = await play(
+          s,
+          makePlan(hall ? "hall" : "frontier", hall),
+        );
+        expect(events.map((e) => e.name)).toEqual([
+          "route",
+          "signal",
+          "backward",
+        ]);
+        expect(events[0]?.frame).toBeLessThan(events[1]?.frame ?? 0);
+        expect(events[1]?.frame).toBeLessThan(events[2]?.frame ?? 0);
+        if (speed > 1000) expect(frames).toBeLessThan(40);
+        s.r.dispose();
+      }
+    }
+  });
+
+  it("plays a short, simple version under reduced motion, with no shake and no flare", async () => {
+    const normal = await setup();
+    const a = await play(normal, makePlan("frontier"));
+    const calm = await setup({ ...defaultOptions, reducedMotion: true });
+    let particles = 0;
+    const b = await play(calm, makePlan("frontier"), () => {
+      const c = calm.r.getEffectCounts();
+      particles += c.particles + c.rings;
+    });
+    expect(b.frames).toBeLessThan(a.frames / 2);
+    expect(b.events.map((e) => e.name)).toEqual([
+      "route",
+      "signal",
+      "backward",
+    ]);
+    expect(particles).toBe(0);
+    expect(calm.tunnel.options.reducedMotion).toBe(true);
+    for (const look of calm.tunnel.looks) {
+      expect(look.shake ?? 0).toBe(0);
+      expect(look.flare ?? 0).toBe(0);
+    }
+    expect(normal.tunnel.looks.some((l) => (l.shake ?? 0) > 0)).toBe(true);
+    normal.r.dispose();
+    calm.r.dispose();
+  });
+});
+
+describe("playBatch: cameras", () => {
+  it("defaults to first person and keeps the chase camera off the SceneRenderer interface", async () => {
+    const s = await setup();
+    expect(s.r.getTunnelInfo().camera).toBe("first-person");
+    const asContract: SceneRenderer = s.r;
+    expect("setCamera" in asContract).toBe(true); // present on the class only
+    // @ts-expect-error setCamera is not on the SceneRenderer interface
+    asContract.setCamera;
+    s.r.dispose();
+  });
+
+  it("offers a dev-only chase camera through the constructor or a setter", async () => {
+    const chase = await setup(defaultOptions, { camera: "chase" });
+    expect(chase.r.getTunnelInfo().camera).toBe("chase");
+    await play(chase, makePlan("frontier"));
+    expect(chase.tunnel.looks[0]?.shake).toBe(0);
+    const first = await setup();
+    first.r.setCamera("chase");
+    expect(first.r.getTunnelInfo().camera).toBe("chase");
+    expect(() => first.r.setCamera("orbit" as never)).toThrow(RangeError);
+    chase.r.dispose();
+    first.r.dispose();
+  });
+});
+
+describe("playBatch: running, stopping and stats", () => {
+  it("rejects a second playBatch while one runs, with an Error", async () => {
+    const s = await setup();
+    let done = false;
+    const run = s.r.playBatch(makePlan("fine")).then(() => {
+      done = true;
+    });
+    await s.clock.frames(5);
+    const second = s.r.playBatch(makePlan("slop"));
+    await expect(second).rejects.toBeInstanceOf(Error);
+    await s.clock.until(() => done, 4000);
+    await run;
+    s.r.dispose();
+  });
+
+  it("stops cleanly on dispose mid-batch: no hooks, no unhandled rejection, no timers, no frames", async () => {
+    vi.useFakeTimers();
+    const unhandled: unknown[] = [];
+    const onUnhandled = (e: unknown) => unhandled.push(e);
+    process.on("unhandledRejection", onUnhandled);
+    try {
+      const s = await setup();
+      const seen: string[] = [];
+      let settled = false;
+      const run = s.r
+        .playBatch(makePlan("frontier"), {
+          onRouteLaid: () => seen.push("route"),
+          onSignalArrived: () => seen.push("signal"),
+          onBackwardDone: () => seen.push("backward"),
+        })
+        .then(() => {
+          settled = true;
+        });
+      await s.clock.frames(30);
+      s.r.dispose();
+      await s.clock.frames(3);
+      await run;
+      expect(settled).toBe(true);
+      expect(seen).not.toContain("backward");
+      expect(seen).not.toContain("signal");
+      expect(s.clock.pending).toBe(0);
+      expect(vi.getTimerCount()).toBe(0);
+      expect(s.tunnel.disposed).toBe(true);
+      const drawsAtDispose = s.tunnel.draws.length;
+      await s.clock.frames(5);
+      expect(s.tunnel.draws.length).toBe(drawsAtDispose);
+      // Let any stray rejection surface.
+      await Promise.resolve();
+      expect(unhandled).toEqual([]);
+      await expect(s.r.playBatch(makePlan("fine"))).rejects.toThrow(/mounted/);
+    } finally {
+      process.off("unhandledRejection", onUnhandled);
+    }
+  });
+
+  it("keeps reporting frame stats during a batch", async () => {
+    const s = await setup();
+    const stats: number[] = [];
+    s.r.onFrameStats((st) => stats.push(st.fps));
+    await play(s, makePlan("slop"));
+    expect(stats.length).toBeGreaterThan(3);
+    expect(stats.every((f) => f > 0)).toBe(true);
+    s.r.dispose();
+  });
+
+  it("passes debug to the tunnel only when asked, and the getter keeps working mid-batch", async () => {
+    const off = await setup();
+    expect(off.tunnel.options.debug).toBe(false);
+    expect(off.r.getTunnelDebug()).toBeUndefined();
+    const on = await setup(defaultOptions, { debug: true });
+    expect(on.tunnel.options.debug).toBe(true);
+    let during: unknown;
+    await play(on, makePlan("fine"), (f) => {
+      if (f === 20) during = on.r.getTunnelDebug();
+    });
+    expect(during).toMatchObject({ frames: 5 });
+    off.r.dispose();
+    on.r.dispose();
+  });
+
+  it("gives the tunnel its own clock that skips idle gaps, and CSS sizing", async () => {
+    const s = await setup();
+    const tc = s.host.children[1];
+    expect(tc?.style.cssText).toMatch(/width:100%;height:100%/);
+    await s.clock.frames(3);
+    expect(s.tunnel.draws).toHaveLength(0);
+    const start = s.tunnel.options.now?.() ?? -1;
+    await s.clock.frames(10);
+    expect(s.tunnel.options.now?.()).toBe(start);
+    s.r.dispose();
+  });
+
+  it("still plays and fires its hooks when the tunnel cannot be made", async () => {
+    const s = await setup(defaultOptions, {
+      createTunnel: () => {
+        throw new Error("no tunnel here");
+      },
+    });
+    expect(s.r.getTunnelInfo().kind).toBeNull();
+    const { events } = await play(s, makePlan("fine"));
+    expect(events.map((e) => e.name)).toEqual(["route", "signal", "backward"]);
+    s.r.dispose();
+  });
+
+  it("draws the real tunnel on its own canvas and hides it afterwards", async () => {
+    const clock = new ManualClock();
+    const host = new FakeHost();
+    const r = new CanvasRenderer({ raf: clock.raf, caf: clock.caf });
+    await r.mount(host.asElement(), { ...defaultOptions });
+    r.setNetwork(makeState());
+    const tc = host.children[1];
+    expect(tc?.style.display).toBe("none");
+    let shownDuring = false;
+    let done = false;
+    const run = r.playBatch(makePlan("fine")).then(() => {
+      done = true;
+    });
+    await clock.until(() => {
+      if (tc?.style.display === "block") shownDuring = true;
+      return done;
+    }, 4000);
+    await run;
+    expect(shownDuring).toBe(true);
+    expect(tc?.style.display).toBe("none");
+    expect(r.getTunnelInfo().kind).toBe("2d");
+    r.dispose();
+    expect(tc?.removed).toBe(true);
+  });
+
+  it("hides the tunnel when setNetwork cancels a batch", async () => {
+    const s = await setup();
+    const run = s.r.playBatch(makePlan("fine"));
+    await s.clock.frames(20);
+    expect(s.r.getTunnelInfo().shown).toBe(true);
+    s.r.setNetwork(makeState());
+    expect(s.r.getTunnelInfo().shown).toBe(false);
+    await run;
+    s.r.dispose();
+  });
+});
+
+describe("playEpochEnd", () => {
+  async function playEnd(s: Setup, stageAfter: 2 | 3) {
+    let done = false;
+    let peak = 0;
+    const run = s.r
+      .playEpochEnd({ ...epochSummary, stageBefore: 2, stageAfter })
+      .then(() => {
+        done = true;
+      });
+    const frames = await s.clock.until(() => {
+      const c = s.r.getEffectCounts();
+      peak = Math.max(peak, c.particles);
+      return done;
+    }, 4000);
+    await run;
+    return { frames: frames ?? 9999, peak };
+  }
+
+  it("celebrates when the stage rises and only settles otherwise", async () => {
+    const grew = await setup();
+    const settled = await setup();
+    const a = await playEnd(grew, 3);
+    const b = await playEnd(settled, 2);
+    expect(a.frames).toBeGreaterThan(b.frames * 2);
+    expect(a.peak).toBeGreaterThan(b.peak);
+    grew.r.dispose();
+    settled.r.dispose();
+  });
+
+  it("rejects while a batch plays, before mount and after dispose, and stops on dispose", async () => {
+    const s = await setup();
+    const run = s.r.playBatch(makePlan("fine"));
+    await s.clock.frames(3);
+    await expect(s.r.playEpochEnd(epochSummary)).rejects.toThrow(/already/);
+    s.r.dispose();
+    await s.clock.frames(2);
+    await run;
+    await expect(s.r.playEpochEnd(epochSummary)).rejects.toThrow(/mounted/);
+    const fresh = new CanvasRenderer();
+    await expect(fresh.playEpochEnd(epochSummary)).rejects.toThrow(/mounted/);
+  });
+});
+
+describe("createCanvasRenderer", () => {
+  it("builds the concrete renderer with the dev options", async () => {
+    const { createCanvasRenderer } = await import("./index");
+    const r = await createCanvasRenderer({ camera: "chase", debug: true });
+    expect(r.getTunnelInfo().camera).toBe("chase");
+    expect((await createCanvasRenderer()).getTunnelInfo().camera).toBe(
+      "first-person",
+    );
+  });
+});

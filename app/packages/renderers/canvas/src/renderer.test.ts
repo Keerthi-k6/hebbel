@@ -2,6 +2,7 @@ import type { BatchPlan } from "@hebbel/contracts";
 import { describe, expect, it } from "vitest";
 import {
   defaultOptions,
+  epochSummary,
   FakeHost,
   LAYERS,
   ManualClock,
@@ -73,7 +74,14 @@ describe("CanvasRenderer", () => {
     const order = phases.filter(
       (p, i) => p !== phases[i - 1] && !(i === 0 && p === "idle"),
     );
-    expect(order).toEqual(["route", "signal", "backward", "idle"]);
+    expect(order).toEqual([
+      "enter",
+      "route",
+      "signal",
+      "pullout",
+      "backward",
+      "idle",
+    ]);
   });
 
   it("starts a hallucination signal and ends it at the dead neuron", async () => {
@@ -112,13 +120,44 @@ describe("CanvasRenderer", () => {
     }
   });
 
-  it("cancels the previous batch when a new one starts, without its hooks", async () => {
+  it("rejects a second playBatch while one is running, and lets the first finish", async () => {
     const { r, clock } = await setup();
     const seen: string[] = [];
     const first = r.playBatch(makePlan("fine"), {
       onBackwardDone: () => seen.push("first"),
     });
     await clock.frames(10);
+    await expect(
+      r.playBatch(makePlan("slop"), {
+        onBackwardDone: () => seen.push("second"),
+      }),
+    ).rejects.toThrow(Error);
+    await expect(r.playEpochEnd(epochSummary)).rejects.toThrow(/already/);
+    let done = false;
+    const wait = first.then(() => {
+      done = true;
+    });
+    await clock.until(() => done, 4000);
+    await wait;
+    expect(seen).toEqual(["first"]);
+    // Once it is over, the next one is accepted.
+    let again = false;
+    const next = r.playBatch(makePlan("slop")).then(() => {
+      again = true;
+    });
+    await clock.until(() => again, 4000);
+    await next;
+    expect(again).toBe(true);
+  });
+
+  it("lets setNetwork cancel a batch without its hooks, then accepts a new one", async () => {
+    const { r, clock } = await setup();
+    const seen: string[] = [];
+    const first = r.playBatch(makePlan("fine"), {
+      onBackwardDone: () => seen.push("first"),
+    });
+    await clock.frames(10);
+    r.setNetwork(makeState());
     let done = false;
     const second = r
       .playBatch(makePlan("slop"), {
@@ -312,13 +351,19 @@ describe("CanvasRenderer", () => {
     expect(clock.pending).toBe(0);
   });
 
-  it("mounts with no WebGL at all and never asks for it", async () => {
+  it("mounts with no WebGL: the main canvas asks only for 2D and the tunnel has its own canvas", async () => {
     const { host, clock, r } = await setup();
     await clock.frames(3);
     const asked = host.created.flatMap((c) => c.contextRequests);
     expect(asked.length).toBeGreaterThan(0);
-    expect(asked.every((k) => k === "2d")).toBe(true);
-    expect(host.children).toHaveLength(1);
+    // The main canvas asks for 2D only. The tunnel has its own canvas and asks for WebGL first.
+    const [main, tunnel, ...sprites] = host.created;
+    expect(main?.contextRequests.every((k) => k === "2d")).toBe(true);
+    expect(tunnel?.contextRequests[0]).toBe("webgl");
+    for (const c of sprites)
+      expect(c.contextRequests.every((k) => k === "2d")).toBe(true);
+    expect(host.children).toEqual([main, tunnel]);
+    expect(tunnel?.style.cssText).toMatch(/width:100%;height:100%/);
     r.dispose();
   });
 

@@ -96,6 +96,7 @@ export async function checkHookOrder(
     const seen: HookName[] = [];
     const frameAt: number[] = [];
     let resolved = false;
+    let resolvedAt = -1;
     const run = renderer
       .playBatch(makePlan(hallucination ? "hall" : "frontier", hallucination), {
         onRouteLaid: () => {
@@ -113,6 +114,7 @@ export async function checkHookOrder(
       })
       .then(() => {
         resolved = true;
+        resolvedAt = env.clock.now;
       });
     if (seen.length > 0) problems.push("a hook ran before the first frame");
     const frames = await env.clock.until(() => resolved, 4000);
@@ -122,6 +124,11 @@ export async function checkHookOrder(
     if (seen.join(",") !== "route,signal,backward") {
       problems.push(
         `${label}: hooks fired as [${seen.join(",")}], expected [route,signal,backward]`,
+      );
+    }
+    if (resolvedAt - (frameAt[2] ?? Number.POSITIVE_INFINITY) > 48) {
+      problems.push(
+        `${label}: playBatch resolved ${resolvedAt - (frameAt[2] ?? 0)} ms after onBackwardDone, expected right after`,
       );
     }
     for (let i = 1; i < frameAt.length; i++) {
@@ -140,6 +147,59 @@ export async function checkHookOrder(
   await env.clock.until(() => done, 4000);
   await quiet;
   if (!done) problems.push("playBatch without hooks never resolved");
+  renderer.dispose();
+  return problems;
+}
+
+/**
+ * One batch at a time: a second playBatch while one runs rejects with an Error, the first one
+ * still plays to the end with its hooks in order, and the next batch is accepted afterwards.
+ */
+export async function checkOneBatchAtATime(
+  create: CreateRenderer,
+): Promise<Problems> {
+  const problems: Problems = [];
+  const { env, renderer } = await mounted(create);
+  const seen: string[] = [];
+  let done = false;
+  const first = renderer
+    .playBatch(makePlan("fine"), {
+      onRouteLaid: () => seen.push("route"),
+      onSignalArrived: () => seen.push("signal"),
+      onBackwardDone: () => seen.push("backward"),
+    })
+    .then(() => {
+      done = true;
+    });
+  await env.clock.frames(3);
+  let rejection: unknown = null;
+  const second = renderer.playBatch(makePlan("slop"), {
+    onRouteLaid: () => seen.push("second"),
+  });
+  second.catch((err: unknown) => {
+    rejection = err;
+  });
+  await env.clock.frames(2);
+  if (!(rejection instanceof Error))
+    problems.push(
+      "a second playBatch while one runs must reject with an Error",
+    );
+  const frames = await env.clock.until(() => done, 4000);
+  await first;
+  if (frames === null) problems.push("the first batch never finished");
+  if (seen.join(",") !== "route,signal,backward") {
+    problems.push(
+      `after a rejected second batch the hooks fired as [${seen.join(",")}], expected [route,signal,backward]`,
+    );
+  }
+  let again = false;
+  const next = renderer.playBatch(makePlan("slop")).then(() => {
+    again = true;
+  });
+  await env.clock.until(() => again, 4000);
+  await next;
+  if (!again)
+    problems.push("a new batch was not accepted after the first one ended");
   renderer.dispose();
   return problems;
 }
