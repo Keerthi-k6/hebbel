@@ -20,6 +20,9 @@ export const STAGE_NAMES = [
 
 export type Blink = false | true | "half";
 
+/** The dark ink the faces are drawn with, the page's own. */
+const INK = "#07100b";
+
 /** Extras that change over time or with the plan tier, all optional. */
 export interface MascotLook {
   /** true is eyes shut, "half" is mid-blink. */
@@ -236,6 +239,55 @@ export function mascotCells(
     R(6, 0, 1, 1, GOLD);
   }
   return out;
+}
+
+/**
+ * The face marks the play scene paints over the page's tiny grids (D-084). The page's stage 0
+ * grid is a single cell and its stage 1 grid has eye bars but no mouth, and the page gets away
+ * with it because it draws them small. The play scene draws every stage at the D-064 56 CSS px
+ * floor, where a blank square reads as broken, so the draw adds the missing face: two separate
+ * dark eyes and a mouth, scaled into the small head. The grids themselves stay the page's,
+ * pinned cell by cell by the parity test.
+ */
+export function tinyFaceCells(
+  stage: 0 | 1,
+  mood: MascotMood,
+  look: MascotLook = {},
+): Cell[] {
+  const out: Cell[] = [];
+  const R = (x: number, y: number, w: number, h: number) =>
+    out.push({ x, y, w, h, fill: INK });
+  // Eyes shut while blinking, asleep or dim; half-open mid-blink, as the big faces do.
+  const shut = look.blink === true || mood === "sleep" || mood === "dim";
+  const half = !shut && look.blink === "half";
+  if (stage === 0) {
+    // Inside the single body cell at (4, 4): two eyes with a clear gap, a mouth below.
+    const eh = shut ? 0.08 : half ? 0.14 : 0.26;
+    const ey = shut ? 4.36 : half ? 4.3 : 4.22;
+    R(4.16, ey, 0.2, eh);
+    R(4.64, ey, 0.2, eh);
+    R(4.28, 4.66, 0.44, 0.12);
+    return out;
+  }
+  // Stage 1: the page's eye bars already sit at 4.4; add the mouth its grid leaves out.
+  R(3.8, 4.82, 1.4, 0.16);
+  return out;
+}
+
+/**
+ * The cells the play scene paints: the page's grid, plus the face the tiny stages need to read
+ * at the draw floor (D-084). The page's grids carry a full face from stage 2 on, so there the
+ * draw is the grid, and the parity test pins it cell by cell.
+ */
+export function mascotDrawCells(
+  stage: MascotVisual["stage"],
+  mood: MascotMood,
+  look: MascotLook = {},
+): Cell[] {
+  const cells = mascotCells(stage, mood, look);
+  if (stage === 0 || stage === 1)
+    return [...cells, ...tinyFaceCells(stage, mood, look)];
+  return cells;
 }
 
 /** A damped spring: starts at amp, overshoots and settles. `m` is in seconds. */

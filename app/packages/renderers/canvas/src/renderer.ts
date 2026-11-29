@@ -53,6 +53,7 @@ import {
   type Blink,
   Blinker,
   mascotCells,
+  mascotDrawCells,
   mascotPose,
   type Pose,
   STAGE_NAMES,
@@ -2223,7 +2224,7 @@ export class CanvasRenderer implements SceneRenderer {
     );
     if (pose.rot) ctx.rotate(pose.rot);
     if (pose.sx !== 1 || pose.sy !== 1) ctx.scale(pose.sx, pose.sy);
-    for (const c of mascotCells(stage, mood, look)) {
+    for (const c of mascotDrawCells(stage, mood, look)) {
       const l = Math.round(x0 + c.x * cell);
       const tp = Math.round(y0 + c.y * cell);
       const r = Math.round(x0 + (c.x + c.w) * cell);
@@ -2248,8 +2249,10 @@ export class CanvasRenderer implements SceneRenderer {
       mascotBoost(this.portrait, this.tunnelShown ? this.tunnelOpacity : 0);
     // D-064's floor on the page's own grids (D-073): where a page grid is smaller than the
     // floor at this size, scale the cell — never the grid — so the drawn sprite keeps the
-    // 56 CSS px minimum on every surface.
-    const cells = mascotCells(stage, mood, look);
+    // 56 CSS px minimum on every surface. The drawn cells carry the tiny stages' face too
+    // (D-084): the page's stage 0 and 1 grids have no full face, and floored to 56 px a blank
+    // square reads as broken.
+    const cells = mascotDrawCells(stage, mood, look);
     let x0 = Number.POSITIVE_INFINITY;
     let x1 = Number.NEGATIVE_INFINITY;
     let y0 = Number.POSITIVE_INFINITY;
