@@ -47,10 +47,12 @@ const diff = (a: readonly (string | null)[], b: readonly (string | null)[]) =>
   a.reduce((n, v, i) => (v === b[i] ? n : n + 1), 0);
 
 describe("mascotCells", () => {
-  it("gives a face at every stage: two eyes, and a mouth for every mood that has one", () => {
+  it("gives a face at every stage from the page's 5 by 5 head on: two eyes, and a mouth", () => {
+    // D-073: the page's own grids. Its stage 0 is a single cell and its stage 1 has eye bars
+    // only, so the face check starts where the page's face starts, at stage 2.
     const dark = (stage: 0 | 1 | 2 | 3 | 4, mood: MascotMood) =>
       mascotCells(stage, mood).filter((c) => c.fill === "#07100b");
-    for (const stage of STAGES) {
+    for (const stage of [2, 3, 4] as const) {
       for (const mood of MOODS) {
         const marks = dark(stage, mood);
         // Dark marks that are the eyes alone: happy has six, dizzy has four, the rest two.
@@ -61,9 +63,23 @@ describe("mascotCells", () => {
     }
   });
 
-  it("keeps stage 0 a small face, and grows through the stages", () => {
-    const body = mascotCells(0, "awake").filter((c) => c.fill !== "#07100b");
-    expect(body.length).toBeGreaterThan(1);
+  it("follows the page's early grids: a single cell, then a 3 by 3 head with eye bars", () => {
+    for (const mood of MOODS) {
+      const zero = mascotCells(0, mood);
+      expect(zero, `stage 0 ${mood}`).toEqual([
+        { x: 4, y: 4, w: 1, h: 1, fill: zero[0]?.fill },
+      ]);
+      const one = mascotCells(1, mood);
+      // The 3 by 3 head plus the page's two eye bars, and no mouth yet.
+      expect(one.length, `stage 1 ${mood}`).toBe(11);
+      expect(
+        one.some((c) => c.fill === "#07100b" && c.y > 4.8),
+        `stage 1 ${mood} mouth`,
+      ).toBe(false);
+    }
+  });
+
+  it("grows through the stages, as the page's grids do", () => {
     const height = (stage: 0 | 1 | 2 | 3 | 4) => {
       const b = mascotCells(stage, "awake").filter((c) => c.fill !== "#07100b");
       return (
@@ -107,8 +123,10 @@ describe("mascotCells", () => {
     }
   });
 
-  it("gives all ten expressions a different picture at every stage", () => {
-    for (const stage of STAGES) {
+  it("gives all ten expressions a different picture where the page draws faces (stages 2 to 4)", () => {
+    // The page's stages 0 and 1 draw no face yet, so moods that share its palette share a
+    // picture there by design; from stage 2 on every expression is its own.
+    for (const stage of [2, 3, 4] as const) {
       const key = (m: MascotMood) => JSON.stringify(mascotCells(stage, m));
       expect(new Set(MOODS.map(key)).size).toBe(MOODS.length);
     }
@@ -171,8 +189,10 @@ describe("mascotCells", () => {
     return cells;
   };
 
-  it("is a face at every stage: 5 by 5 head, two separated eyes, a mouth (D-064)", () => {
-    for (const stage of STAGES) {
+  it("is a face from the page's 5 by 5 head on: two separated eyes, a mouth (D-064, D-073)", () => {
+    // The page's stage 0 (one cell) and stage 1 (3 by 3, eye bars) are pinned above; the face
+    // check runs from stage 2, where the page's own head is a full face.
+    for (const stage of [2, 3, 4] as const) {
       const fault = faceFault(mascotCells(stage, "awake"));
       expect(fault, `stage ${stage}`).toBeNull();
     }
@@ -191,14 +211,17 @@ describe("mascotCells", () => {
     expect(faceFault(bar), "merged eye bar").not.toBeNull();
   });
 
-  it("keeps the two eyes separate at every stage, mood and blink (no merged eye bar)", () => {
-    for (const stage of STAGES) {
+  it("keeps the two eyes separate wherever the page draws eyes, mood and blink included", () => {
+    // The page's stage 0 is a single cell with no eyes; from stage 1 on the eyes are two
+    // groups, one each side of the middle.
+    for (const stage of [1, 2, 3, 4] as const) {
       for (const mood of MOODS) {
         for (const blink of [false, true, "half"] as const) {
-          // Dark marks in the eye band (their centre above the mouth line), grouped by
-          // overlapping x span. Exactly two groups, one each side of the middle.
+          // Dark marks above the mouth line (the page's stage 1 eye bars sit at 4.4, the
+          // later faces' mouths at 4.9 and below that), grouped by overlapping x span.
+          // Exactly two groups, one each side of the middle.
           const eyes = mascotCells(stage, mood, { blink }).filter(
-            (c) => c.fill === DARK && c.y + c.h / 2 < 4.5,
+            (c) => c.fill === DARK && c.y + c.h / 2 < 4.9,
           );
           const spans = eyes
             .map((c) => [c.x, c.x + c.w] as [number, number])
@@ -224,8 +247,9 @@ describe("mascotCells", () => {
         }
       }
     }
-    // The excited face (the strong happy) keeps two separate eyes too.
-    for (const stage of STAGES) {
+    // The excited face (the strong happy) keeps two separate eyes too, where the page
+    // draws a face.
+    for (const stage of [2, 3, 4] as const) {
       const eyes = mascotCells(stage, "happy", { strong: true }).filter(
         (c) => c.fill === DARK && c.y + c.h / 2 < 4.5,
       );
