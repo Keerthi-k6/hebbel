@@ -1,8 +1,10 @@
-import type { BatchPlan } from "@hebbel/contracts";
+import type { BatchPlan, TierId } from "@hebbel/contracts";
 import { describe, expect, it } from "vitest";
 import {
   defaultOptions,
   epochSummary,
+  FakeCanvas,
+  type FakeContext2D,
   FakeHost,
   LAYERS,
   ManualClock,
@@ -23,6 +25,8 @@ import {
   STRETCH_PORTRAIT,
 } from "./layout";
 import { CanvasRenderer } from "./renderer";
+import { SHINE, SHINE_CAPS, TIER_STYLE } from "./tiers";
+import { clamp } from "./timeline";
 
 async function setup(options = defaultOptions, hostOpts = {}) {
   const clock = new ManualClock();
@@ -1174,5 +1178,275 @@ describe("CanvasRenderer", () => {
       await clock.frame();
       expect(r.getView().yaw).toBeGreaterThan(0.2);
     });
+  });
+});
+
+/**
+ * A fake canvas whose context also records every style property set, so the shine tests can read
+ * the alphas the renderer actually drew, not only the constants it holds.
+ */
+class RecordingCanvas extends FakeCanvas {
+  readonly sets: { name: string; value: unknown }[] = [];
+
+  override getContext(kind: string): FakeContext2D | null {
+    const inner = super.getContext(kind);
+    if (!inner) return null;
+    return new Proxy(inner, {
+      get: (target, prop) => {
+        if (prop === "sets") return this.sets;
+        const v = Reflect.get(target, prop, target);
+        return typeof v === "function" ? (v as () => unknown).bind(target) : v;
+      },
+      set: (target, prop, value) => {
+        if (typeof prop === "string") this.sets.push({ name: prop, value });
+        return Reflect.set(target, prop, value, target);
+      },
+    }) as FakeContext2D;
+  }
+}
+
+/** The alpha of a recorded css colour, or null when the property carries no colour. */
+function alphaOf(style: unknown): number | null {
+  if (typeof style !== "string") return null;
+  if (style.startsWith("#")) return 1;
+  const m = /rgba?\(([^)]*)\)/.exec(style);
+  if (!m) return null;
+  const a = Number((m[1] ?? "").split(",")[3]);
+  return Number.isFinite(a) ? a : 1;
+}
+
+/** The alphas the renderer stroked in one tier colour, from the recorded property sets. */
+function strokeAlphas(
+  sets: { name: string; value: unknown }[],
+  rgb: string,
+): number[] {
+  const out: number[] = [];
+  for (const s of sets) {
+    if (s.name !== "strokeStyle" || typeof s.value !== "string") continue;
+    if (!s.value.startsWith(`rgba(${rgb},`)) continue;
+    const a = alphaOf(s.value);
+    if (a !== null) out.push(a);
+  }
+  return out;
+}
+
+describe("shine pass: the demo look constants (D-061 item 3)", () => {
+  const within = (a: number, b: number) =>
+    expect(Math.abs(a - b) / b).toBeLessThanOrEqual(0.1);
+
+  /** Like `setup`, but the main canvas records every style property set. */
+  async function shineSetup(options = defaultOptions, hostOpts = {}) {
+    const clock = new ManualClock();
+    const host = new FakeHost(hostOpts);
+    const doc = host.ownerDocument as {
+      createElement: (tag: string) => FakeCanvas;
+    };
+    doc.createElement = (tag: string) => {
+      if (tag !== "canvas") throw new Error(`cannot create <${tag}>`);
+      const c = new RecordingCanvas();
+      c.has2d = host.has2d;
+      return c;
+    };
+    const r = new CanvasRenderer({ raf: clock.raf, caf: clock.caf });
+    await r.mount(host.asElement(), { ...options });
+    const canvas = host.children[0];
+    if (!(canvas instanceof RecordingCanvas)) throw new Error("no recorder");
+    return { clock, host, r, canvas, sets: canvas.sets };
+  }
+
+  it("pins the demo's node glow and core alphas", () => {
+    // v7: glow r*(2.6+3.4*lvl) at .16+.75*lvl*pul+.15*(1-lvl)*pul, pul .75+.25*sin,
+    // core fill .35+.65*lvl, pale rim .25+.4*lvl. Within 10 percent.
+    within(SHINE.nodes.glowSizeBase, 2.6);
+    within(SHINE.nodes.glowSizeGain, 3.4);
+    within(SHINE.nodes.glowAlphaBase, 0.16);
+    within(SHINE.nodes.glowAlphaGain, 0.75);
+    within(SHINE.nodes.glowAlphaRest, 0.15);
+    within(SHINE.nodes.pulseBase, 0.75);
+    within(SHINE.nodes.pulseGain, 0.25);
+    within(SHINE.nodes.coreAlphaBase, 0.35);
+    within(SHINE.nodes.coreAlphaGain, 0.65);
+    within(SHINE.nodes.rimAlphaBase, 0.25);
+    within(SHINE.nodes.rimAlphaGain, 0.4);
+  });
+
+  it("pins the demo's route width, brightness and signal head", () => {
+    // v7 route: (1.6+2.6*weight)*U*s wide, core at .95*bright, head glow 9*U*s at .9;
+    // the halo is the v8 demo's anti-blowout layer: .08 at lw*2.6, at most 30. Within 10 percent.
+    within(SHINE.route.widthBase, 1.6);
+    within(SHINE.route.widthGain, 2.6);
+    within(SHINE.route.widthCap, 12);
+    within(SHINE.route.haloAlpha, 0.08);
+    within(SHINE.route.haloWidthGain, 2.6);
+    within(SHINE.route.haloWidthCap, 30);
+    within(SHINE.route.coreAlpha, 0.95);
+    within(SHINE.route.failAlpha, 0.95);
+    within(SHINE.route.headSize, 9);
+    within(SHINE.route.headAlpha, 0.9);
+    within(SHINE.route.dashUnit, 5);
+    // the width follows the tier's weight, as the demo's curW does
+    const width = (w: number) =>
+      SHINE.route.widthBase + SHINE.route.widthGain * w;
+    expect(width(TIER_STYLE.frontier.weight)).toBeGreaterThan(
+      width(TIER_STYLE.baseline.weight),
+    );
+    expect(width(TIER_STYLE.baseline.weight)).toBeGreaterThan(
+      width(TIER_STYLE.slop.weight),
+    );
+  });
+
+  it("keeps the demo's tier colours exactly", () => {
+    // docs/demo/hebbel-v7-network.html, the TIERS table: gold for frontier.
+    const demo: Record<TierId, string> = {
+      hall: "255,79,216",
+      slop: "170,150,118",
+      baseline: "47,191,106",
+      fine: "61,255,122",
+      emergent: "77,226,255",
+      frontier: "255,233,160",
+    };
+    for (const [tier, rgb] of Object.entries(demo) as [TierId, string][]) {
+      expect(TIER_STYLE[tier].rgb).toBe(rgb);
+    }
+  });
+
+  it("pins the demo's bloom layers", () => {
+    within(SHINE.bloom.signalGlowSize, 22);
+    within(SHINE.bloom.signalGlowAlpha, 1);
+    within(SHINE.bloom.signalCoreSize, 7);
+    within(SHINE.bloom.pulseSize, 7);
+    within(SHINE.bloom.pulseAlpha, 0.75);
+    within(SHINE.bloom.trailSize, 5);
+    within(SHINE.bloom.trailAlpha, 0.7);
+    within(SHINE.bloom.trailMs, 420);
+    within(SHINE.bloom.mascotGlowSize, 9);
+    within(SHINE.bloom.mascotGlowIdle, 0.2);
+    within(SHINE.bloom.mascotGlowStrong, 0.32);
+    within(SHINE.bloom.mascotGlowFeed, 0.8);
+    within(SHINE.bloom.edgeFlashAlpha, 0.9);
+    within(SHINE.bloom.edgeFlashWidthBase, 1.2);
+    within(SHINE.bloom.edgeFlashWidthGain, 3);
+    within(SHINE.bloom.ringAlpha, 0.8);
+    within(SHINE.bloom.stageFlashAlpha, 0.16);
+  });
+
+  it("caps every element at its named maximum, so nothing blows out", () => {
+    for (const cap of Object.values(SHINE_CAPS)) {
+      expect(cap).toBeGreaterThan(0);
+      expect(cap).toBeLessThanOrEqual(1);
+    }
+    // The brightest each element's formula can draw, from the constants alone. A constant raised
+    // past its cap fails here.
+    const pul = SHINE.nodes.pulseBase + SHINE.nodes.pulseGain;
+    const nodeGlow =
+      SHINE.nodes.glowAlphaBase +
+      SHINE.nodes.glowAlphaGain * pul +
+      SHINE.nodes.glowAlphaRest * 0;
+    expect(nodeGlow).toBeLessThanOrEqual(SHINE_CAPS.nodeGlow + 1e-9);
+    expect(SHINE.route.coreAlpha).toBeLessThanOrEqual(
+      SHINE_CAPS.routeCore + 1e-9,
+    );
+    expect(SHINE.route.failAlpha).toBeLessThanOrEqual(
+      SHINE_CAPS.routeCore + 1e-9,
+    );
+    expect(SHINE.route.haloAlpha).toBeLessThanOrEqual(
+      SHINE_CAPS.routeHalo + 1e-9,
+    );
+    expect(SHINE.bloom.signalGlowAlpha).toBeLessThanOrEqual(
+      SHINE_CAPS.signalHead + 1e-9,
+    );
+    expect(SHINE.bloom.pulseAlpha).toBeLessThanOrEqual(SHINE_CAPS.pulse + 1e-9);
+    expect(SHINE.bloom.trailAlpha).toBeLessThanOrEqual(SHINE_CAPS.trail + 1e-9);
+    expect(
+      clamp(SHINE.bloom.mascotGlowIdle + SHINE.bloom.mascotGlowFeed),
+    ).toBeLessThanOrEqual(SHINE_CAPS.mascotGlow + 1e-9);
+    expect(SHINE.bloom.edgeFlashAlpha).toBeLessThanOrEqual(
+      SHINE_CAPS.edgeFlash + 1e-9,
+    );
+    expect(SHINE.bloom.ringAlpha).toBeLessThanOrEqual(SHINE_CAPS.ring + 1e-9);
+    expect(SHINE.bloom.stageFlashAlpha).toBeLessThanOrEqual(
+      SHINE_CAPS.stageFlash + 1e-9,
+    );
+  });
+
+  it("draws the route at the demo's brightness in the tier's colour", async () => {
+    const { r, clock, sets } = await shineSetup();
+    r.setNetwork(makeState());
+    let done = false;
+    const run = r.playBatch(makePlan("frontier")).then(() => {
+      done = true;
+    });
+    await clock.until(() => r.getPhase() === "backward" || done, 4000);
+    sets.length = 0;
+    for (let i = 0; i < 6 && !done; i++) await clock.frame();
+    const alphas = strokeAlphas(sets, TIER_STYLE.frontier.rgb);
+    await clock.until(() => done, 4000);
+    await run;
+    expect(alphas.length).toBeGreaterThan(0);
+    const peak = Math.max(...alphas);
+    // v7 brightness: the core burns at .95, not the dimmed .82*rb the old pass drew (about .44
+    // for frontier). The halo stays faint, so the colour survives.
+    expect(peak).toBeGreaterThanOrEqual(0.85);
+    expect(peak).toBeLessThanOrEqual(SHINE_CAPS.routeCore + 0.01);
+  });
+
+  it("keeps the learned route gold at rest", async () => {
+    const { r, clock, sets } = await shineSetup();
+    r.setNetwork(makeState());
+    let done = false;
+    const run = r.playBatch(makePlan("frontier")).then(() => {
+      done = true;
+    });
+    await clock.until(() => done, 4000);
+    await run;
+    // The demo's e.rgb = T.rgb: the route keeps the lesson's colour after the wave.
+    expect(r.getEdgeTier({ layer: 1, from: 0, to: 1 })).toBe("frontier");
+    sets.length = 0;
+    await clock.frames(2);
+    const alphas = strokeAlphas(sets, TIER_STYLE.frontier.rgb);
+    expect(alphas.length).toBeGreaterThan(0);
+    expect(Math.max(...alphas)).toBeGreaterThan(0.1);
+  });
+
+  it("draws bold node glow, under the cap, at rest", async () => {
+    const { r, clock, sets } = await shineSetup();
+    const neurons = LAYERS.reduce((a, b) => a + b, 0);
+    r.setNetwork(
+      makeState({ neuronLevels: new Float32Array(neurons).fill(1) }),
+    );
+    sets.length = 0;
+    await clock.frames(3);
+    const ga = sets
+      .filter((s) => s.name === "globalAlpha")
+      .map((s) => Number(s.value))
+      .filter((a) => Number.isFinite(a));
+    // The renderer resets globalAlpha to 1 between layers; the drawn glow alphas sit under it.
+    const drawn = ga.filter((a) => a < 1);
+    expect(drawn.length).toBeGreaterThan(0);
+    const peak = Math.max(...drawn);
+    // Bold: a learned node's glow reaches past .6 of the v7 ceiling. Never past it.
+    expect(peak).toBeGreaterThan(0.6);
+    expect(peak).toBeLessThanOrEqual(SHINE_CAPS.nodeGlow + 0.01);
+  });
+
+  it("never draws an alpha above 1 through a whole batch", async () => {
+    const { r, clock, canvas } = await shineSetup();
+    r.setNetwork(makeState());
+    let done = false;
+    const run = r.playBatch(makePlan("frontier")).then(() => {
+      done = true;
+    });
+    let frames = 0;
+    while (!done && frames < 600) {
+      await clock.frame();
+      frames++;
+      for (const s of canvas.sets) {
+        const a = alphaOf(s.value);
+        if (a !== null) expect(a).toBeLessThanOrEqual(1.0001);
+      }
+      canvas.sets.length = 0;
+    }
+    await run;
+    expect(done).toBe(true);
   });
 });
