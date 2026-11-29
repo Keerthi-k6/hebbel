@@ -20,6 +20,12 @@ import type {
   Settings,
 } from "../game/session";
 import type { DirectorView } from "./director";
+import {
+  ChallengeCompare,
+  ChallengeIntro,
+  type ShareDeps,
+  ShareSection,
+} from "./ShareSection";
 import { sumPoints } from "./saved";
 
 export interface PlayActions {
@@ -93,8 +99,20 @@ export function hudData(view: DirectorView): HudData | null {
   };
 }
 
-function Panel({ children }: { children: ReactNode }) {
-  return <section className="hb-prompt hb-glass hb-panel">{children}</section>;
+function Panel({
+  children,
+  scroll = false,
+}: {
+  children: ReactNode;
+  scroll?: boolean;
+}) {
+  return (
+    <section
+      className={`hb-prompt hb-glass hb-panel${scroll ? " hb-panelscroll" : ""}`}
+    >
+      {children}
+    </section>
+  );
 }
 
 function cardData(
@@ -122,7 +140,15 @@ function cardData(
   };
 }
 
-function Center({ view, a }: { view: DirectorView; a: PlayActions }) {
+function Center({
+  view,
+  a,
+  share,
+}: {
+  view: DirectorView;
+  a: PlayActions;
+  share?: ShareDeps | undefined;
+}) {
   const s = view.snapshot;
   switch (s.phase) {
     case "loading":
@@ -157,6 +183,7 @@ function Center({ view, a }: { view: DirectorView; a: PlayActions }) {
             <p className="hb-hint">Streak: {s.streak} days</p>
           ) : null}
           {notice ? <p className="hb-note">{notice}</p> : null}
+          {share ? <ChallengeIntro challenge={share.challenge} /> : null}
           <button type="button" className="hb-cta" onClick={a.next}>
             {s.resumed ? "Resume" : "Start"}
           </button>
@@ -188,7 +215,7 @@ function Center({ view, a }: { view: DirectorView; a: PlayActions }) {
       );
     case "epoch_end":
       return (
-        <Panel>
+        <Panel scroll={share !== undefined}>
           <div className="hb-kicker">Epoch {s.summary.epoch} done</div>
           <h2 className="hb-pq">+{s.summary.points}B today.</h2>
           <p className="hb-hint">
@@ -199,6 +226,27 @@ function Center({ view, a }: { view: DirectorView; a: PlayActions }) {
             <p className="hb-hint">Your model grew a stage.</p>
           ) : null}
           <p className="hb-hint">Come back tomorrow for seven new prompts.</p>
+          {share ? (
+            <>
+              <ChallengeCompare
+                challenge={share.challenge}
+                tiers={s.share.tiers}
+                dayId={s.dayId}
+              />
+              <ShareSection
+                deps={share}
+                input={{
+                  dayId: s.dayId,
+                  epoch: s.summary.epoch,
+                  points: s.share.points,
+                  tiers: s.share.tiers,
+                  stage: s.share.stage,
+                  lossFrom: s.summary.lossStart,
+                  lossTo: s.summary.lossEnd,
+                }}
+              />
+            </>
+          ) : null}
         </Panel>
       );
     default:
@@ -249,9 +297,12 @@ function PromptDock({ s, a }: { s: RoundSnapshot; a: PlayActions }) {
 export function PlayView({
   view,
   actions,
+  share,
 }: {
   view: DirectorView;
   actions: PlayActions;
+  /** Share and challenge. Left out, the island plays without them. */
+  share?: ShareDeps;
 }) {
   const s = view.snapshot;
   const settings = "settings" in s ? s.settings : DEFAULT_SETTINGS;
@@ -268,7 +319,7 @@ export function PlayView({
     <HebbelRoot reduceEffects={view.reduceEffects}>
       <FloatingLayout
         top={hud ? <Hud {...hud} /> : null}
-        center={<Center view={view} a={actions} />}
+        center={<Center view={view} a={actions} share={share} />}
         bottom={
           <>
             {inRound ? (

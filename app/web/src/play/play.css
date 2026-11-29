@@ -41,3 +41,56 @@ body {
 .hb-dock > .hb-btn {
   min-height: var(--hb-touch, 44px);
 }
+/* Share and challenge */
+.hb-panelscroll {
+  max-height: calc(var(--hb-vh, 100dvh) * 0.7);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.hb-sharebox,
+.hb-challenge {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  text-align: left;
+}
+.hb-challenge {
+  align-items: center;
+}
+.hb-shareactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hb-shareactions .hb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  text-decoration: none;
+}
+.hb-sharebox .hb-snap {
+  display: block;
+  -webkit-touch-callout: default;
+  user-select: auto;
+}
+.hb-sharebox .hb-btn,
+.hb-share .hb-btn {
+  min-height: 44px;
+}
+.hb-field {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 4px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--color-hb-fg);
+  background: rgb(10 20 20 / 0.7);
+  border: 1px solid rgb(157 230 255 / 0.2);
+  border-radius: 6px;
+  padding: 8px;
+  resize: none;
+}

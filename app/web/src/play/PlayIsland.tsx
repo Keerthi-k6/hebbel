@@ -1,13 +1,22 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { createApiClient } from "../game/api";
 import {
   createSessionController,
   type SessionController,
 } from "../game/session";
+import { NO_CHALLENGE, readChallenge } from "./challenge";
 import { PlayDirector } from "./director";
 import { type PlayActions, PlayView } from "./PlayView";
+import type { ShareDeps } from "./ShareSection";
 import { browserStorage, readTotals } from "./saved";
 import { DPR_CAP, startScene } from "./scene";
+import { browserShareEnv } from "./share-env";
 import "./play.css";
 
 interface Runtime {
@@ -39,7 +48,23 @@ function Playing({ rt }: { rt: Runtime }) {
     replay: () => director.replay(),
     settings: (patch) => controller.setSettings(patch),
   };
-  return <PlayView view={view} actions={actions} />;
+  const share = useMemo<ShareDeps>(
+    () => ({
+      // Read once. The fragment stays in the browser: no request carries it.
+      challenge:
+        typeof window === "undefined"
+          ? NO_CHALLENGE
+          : readChallenge(window.location.hash),
+      env: browserShareEnv(),
+      linkBase:
+        typeof window === "undefined"
+          ? ""
+          : `${window.location.origin}${window.location.pathname}`,
+      loadSnapshot: () => director.snapshot(),
+    }),
+    [director],
+  );
+  return <PlayView view={view} actions={actions} share={share} />;
 }
 
 /** The playable page: a full-viewport scene behind the floating interface. */
