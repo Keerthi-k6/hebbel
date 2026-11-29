@@ -54,15 +54,10 @@ export function findSansSerifRules(source: string): string[] {
   return hits;
 }
 
-/** Stylesheets and component sources the scan covers, and why each skip exists. */
+/** Stylesheets and component sources the scan covers. */
 const SCAN_EXTENSIONS = [".css", ".ts", ".tsx", ".astro"];
 // Tests plant violations on purpose (the failure path below), so they stay out of the scan.
 const TEST_FILE = /\.(?:test|spec)\.(?:ts|tsx)$/;
-// PENDING (D-073 follow-up): the dev lab drawer still carries `system-ui, sans-serif`,
-// but app/web/src/lab/lab.css is outside this task's allowed files, so the builder may
-// not edit it. Remove this skip as soon as the lab font lands on the token; the scan
-// then covers every stylesheet under app/web/src with no exceptions.
-const PENDING_SKIP = ["lab/lab.css"];
 
 function scanTargets(): string[] {
   const files = readdirSync(SRC, {
@@ -77,7 +72,7 @@ function scanTargets(): string[] {
     files.length,
     "the scan found no sources: the glob broke",
   ).toBeGreaterThan(10);
-  return files.filter((f) => !PENDING_SKIP.includes(f));
+  return files;
 }
 
 describe("font token", () => {

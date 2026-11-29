@@ -10,9 +10,9 @@
   gap: 6px;
   max-width: calc(100vw - 16px);
   color: #e6f0ea;
-  font:
-    14px / 1.4 system-ui,
-    sans-serif;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
 }
 .lab-toggle,
 .lab-btn {
@@ -96,9 +96,9 @@
 .lab-log {
   margin: 0;
   padding-left: 22px;
-  font:
-    12px / 1.5 ui-monospace,
-    monospace;
+  font-family: var(--font-hb-mono);
+  font-size: 12px;
+  line-height: 1.5;
 }
 .lab-gallery {
   position: relative;
