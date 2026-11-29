@@ -18,7 +18,12 @@ function build(outDir: string, env: Record<string, string>) {
   const res = spawnSync("npx", ["astro", "build", "--outDir", outDir], {
     cwd: WEB,
     encoding: "utf8",
-    env: { ...process.env, ASTRO_TELEMETRY_DISABLED: "1", ...env },
+    env: {
+      ...process.env,
+      ASTRO_TELEMETRY_DISABLED: "1",
+      NODE_ENV: "production",
+      ...env,
+    },
   });
   if (res.status !== 0) {
     throw new Error(`astro build failed: ${res.stdout}${res.stderr}`);
@@ -26,6 +31,8 @@ function build(outDir: string, env: Record<string, string>) {
 }
 
 function textFiles(dir: string): string[] {
+  // Built _astro/*.js is not scanned: the bundle holds common words (math, continue)
+  // that match short answers, so it would only produce false alarms.
   return readdirSync(dir).flatMap((n) => {
     const p = join(dir, n);
     if (statSync(p).isDirectory()) return textFiles(p);
@@ -51,9 +58,12 @@ function openAnswers(): string[] {
 
 function findLeaks(text: string, answers: readonly string[]): string[] {
   return answers.filter((a) => {
+    // Answers under three characters are skipped on purpose: they would match
+    // ordinary page text and only produce noise.
     if (a.length < 3) return false;
     const escaped = a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return new RegExp(`\\b${escaped}\\b`, "i").test(text);
+    // Lookarounds, not \b, so answers that start or end in symbols (C++) match.
+    return new RegExp(`(?<!\\w)${escaped}(?!\\w)`, "i").test(text);
   });
 }
 
@@ -157,6 +167,12 @@ describe("built site", () => {
     for (const f of files) {
       expect(findLeaks(readFileSync(f, "utf8"), answers), f).toEqual([]);
     }
+  });
+
+  it("the leak check matches answers that end in symbols", () => {
+    expect(findLeaks("<p>I like C++ a lot</p>", ["C++"])).toEqual(["C++"]);
+    expect(findLeaks("<p>xC++</p>", ["C++"])).toEqual([]);
+    expect(findLeaks("<p>abcd</p>", ["abc"])).toEqual([]);
   });
 
   it("the leak check does catch an answer (failure path)", () => {

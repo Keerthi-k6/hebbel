@@ -48,6 +48,15 @@ describe("og strip", () => {
     expect(puts()).toBe(1);
   });
 
+  it("shares one cache entry across extra and reordered params", async () => {
+    const { cache, puts } = fakeCache();
+    const app = createOgApp(() => cache);
+    await app.request(`http://x/og/strip.svg?t=${T}&n=3`);
+    await app.request(`http://x/og/strip.svg?n=3&utm=a&t=${T}`);
+    await app.request(`http://x/og/strip.svg?t=${T}&n=03&x=1`);
+    expect(puts()).toBe(1);
+  });
+
   it("returns 400 for bad input and never caches it", async () => {
     const { cache, puts } = fakeCache();
     const app = createOgApp(() => cache);

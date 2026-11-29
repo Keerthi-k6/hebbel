@@ -23,7 +23,7 @@ export const STATIC_PAGES: readonly PageInfo[] = [
   {
     path: "/about/",
     title: "About Hebbel and how to say it",
-    description: "What Hebbel is, who makes it and how to pronounce the name.",
+    description: "What Hebbel is and how to pronounce the name.",
   },
   {
     path: "/privacy/",

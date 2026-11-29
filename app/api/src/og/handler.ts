@@ -31,9 +31,15 @@ export function createOgApp(cache: () => EdgeCache | null = defaultCache) {
         "Cache-Control": "no-store",
       });
     }
+    // Key on the validated values only, so extra or reordered params share one entry.
+    const key = new Request(
+      `${new URL(c.req.url).origin}${OG_STRIP_PATH}?t=${tiers
+        .map((t) => t ?? "none")
+        .join(",")}&n=${epoch}`,
+    );
     const store = cache();
     if (store) {
-      const hit = await store.match(c.req.raw);
+      const hit = await store.match(key);
       if (hit) return hit;
     }
     const res = new Response(renderStripSvg({ epoch, tiers }), {
@@ -43,7 +49,7 @@ export function createOgApp(cache: () => EdgeCache | null = defaultCache) {
         "X-Content-Type-Options": "nosniff",
       },
     });
-    if (store) await store.put(c.req.raw, res.clone());
+    if (store) await store.put(key, res.clone());
     return res;
   });
   return app;
