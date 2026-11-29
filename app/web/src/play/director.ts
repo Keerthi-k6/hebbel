@@ -1,0 +1,518 @@
+import {
+  type BatchPlan,
+  BatchPlanSchema,
+  type MascotMood,
+  type MascotVisual,
+  type NetworkVisualState,
+  type SceneRenderer,
+  type TierId,
+} from "@hebbel/contracts";
+import type {
+  ScoredSnapshot,
+  SessionController,
+  SessionSnapshot,
+} from "../game/session";
+import { createFrameBudget, type FrameBudget } from "./frame-budget";
+import type { SavedTotals } from "./saved";
+
+/**
+ * The director sits between the session controller and the scene renderer (D-032b). It holds the
+ * order of calls, so the interface stays a plain function of what it publishes.
+ *
+ * It knows the renderer only through the SceneRenderer contract, and it never looks at answers:
+ * it passes on the tier, the plan and the two network states the controller computed.
+ *
+ * Rules it keeps:
+ * - A scored answer plays as setNetwork(before), playBatch(plan), then, only after the pull-out
+ *   ended, animationDone. The card snapshot carries `after`, and only then is setNetwork(after)
+ *   called. The card is published after that call.
+ * - Renderer plays never overlap: each one waits for the one before it.
+ * - Calls are keyed, so the controller's timer ticks and settings changes never repeat a
+ *   setNetwork (which would cancel a play in progress).
+ * - Nothing here disposes the renderer from inside a hook.
+ */
+
+type Stage = MascotVisual["stage"];
+
+export const FAST_SPEED = 2;
+/** Pause before a card moves on by itself when "wait for me" is off (estimate). */
+export const AUTO_CONTINUE_MS = 4000;
+
+export const TIER_MOOD: Record<TierId, MascotMood> = {
+  hall: "dizzy",
+  slop: "meh",
+  baseline: "meh",
+  fine: "happy",
+  emergent: "happy",
+  frontier: "smug",
+};
+
+const MOODS: readonly MascotMood[] = [
+  "awake",
+  "meh",
+  "sad",
+  "sleep",
+  "happy",
+  "listen",
+  "think",
+  "smug",
+  "dizzy",
+  "dim",
+];
+
+export const TEXT_MODE_NOTE =
+  "The scene couldn't start, so you're playing with text and cards.";
+export const LOW_QUALITY_NOTE =
+  "This device is struggling, so the scene switched to low quality.";
+
+export type SceneMode = "pending" | "canvas" | "text";
+
+export interface DirectorView {
+  /** The snapshot, published after the renderer calls for it were made. */
+  snapshot: SessionSnapshot;
+  scene: SceneMode;
+  /** The mascot stage, from the saved totals (it grows at the end of an epoch). */
+  stage: Stage;
+  /** Billions saved before today's epoch. */
+  baseB: number;
+  loss: number;
+  epoch: number;
+  /** Quiet one-liners: text mode, low quality. */
+  notes: string[];
+  /** True while a replay hides the card. */
+  replaying: boolean;
+  /** The player's last typed answer, kept for a card whose answer has no display name. */
+  lastAnswer: string;
+  /** Reduce effects: the setting, or the system reduced-motion preference. */
+  reduceEffects: boolean;
+}
+
+export interface DirectorDeps {
+  controller: SessionController;
+  readTotals: () => SavedTotals;
+  /** The system "reduce motion" preference. */
+  reducedMotion?: boolean;
+  /** Runs `fn` after `ms`; returns the cancel function. Defaults to setTimeout. */
+  timer?: (fn: () => void, ms: number) => () => void;
+  autoContinueMs?: number;
+}
+
+const defaultTimer = (fn: () => void, ms: number) => {
+  const id = setTimeout(fn, ms);
+  return () => clearTimeout(id);
+};
+
+export function validPlan(
+  plan: BatchPlan,
+  before: NetworkVisualState,
+): boolean {
+  if (!BatchPlanSchema.safeParse(plan).success) return false;
+  // The schema allows any non-negative index. The renderer needs ones that exist.
+  const layers = before.topology.layers;
+  const neuron = (n: { layer: number; index: number }) =>
+    n.layer < layers.length && n.index < (layers[n.layer] ?? 0);
+  const edge = (e: { layer: number; from: number; to: number }) =>
+    e.layer < layers.length &&
+    e.from < (layers[e.layer - 1] ?? 0) &&
+    e.to < (layers[e.layer] ?? 0);
+  return (
+    plan.path.every(neuron) &&
+    plan.activeEdges.every(edge) &&
+    plan.weightDeltas.every((d) => edge(d.edge)) &&
+    (plan.deadNeuron === null || neuron(plan.deadNeuron))
+  );
+}
+
+function mascotOk(m: MascotVisual): boolean {
+  return (
+    Number.isInteger(m.stage) &&
+    m.stage >= 0 &&
+    m.stage <= 4 &&
+    MOODS.includes(m.mood)
+  );
+}
+
+export class PlayDirector {
+  private readonly c: SessionController;
+  private readonly timer: NonNullable<DirectorDeps["timer"]>;
+  private readonly autoMs: number;
+  private readonly listeners = new Set<() => void>();
+  private readonly budget: FrameBudget;
+  private renderer: SceneRenderer | null = null;
+  private unsubscribe: (() => void) | null = null;
+  private disposed = false;
+  private view: DirectorView;
+  private autoLow = false;
+  private lastSettingsKey = "";
+  private mascotKey = "";
+  private netKey = "";
+  private batchKey = "";
+  private epochKey = "";
+  private autoKey = "";
+  private cancelAuto: (() => void) | null = null;
+  private runToken = 0;
+  private playing: Promise<void> | null = null;
+  private sawRound = false;
+  private lastBatch: { snap: ScoredSnapshot } | null = null;
+  private baseKnown = false;
+  private wanted: { key: string; state: NetworkVisualState } | null = null;
+
+  constructor(private readonly deps: DirectorDeps) {
+    this.c = deps.controller;
+    this.timer = deps.timer ?? defaultTimer;
+    this.autoMs = deps.autoContinueMs ?? AUTO_CONTINUE_MS;
+    this.budget = createFrameBudget({ onSlow: () => this.switchToLow() });
+    this.view = {
+      snapshot: this.c.getSnapshot(),
+      scene: "pending",
+      stage: 0,
+      baseB: 0,
+      loss: Number.NaN,
+      epoch: 1,
+      notes: [],
+      replaying: false,
+      lastAnswer: "",
+      reduceEffects: deps.reducedMotion === true,
+    };
+  }
+
+  // ---- store for the interface ----
+
+  subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  };
+
+  getView = (): DirectorView => this.view;
+
+  private publish(patch: Partial<DirectorView>): void {
+    if (this.disposed) return;
+    this.view = { ...this.view, ...patch };
+    for (const l of [...this.listeners]) l();
+  }
+
+  // ---- life cycle ----
+
+  /** Starts listening to the controller. Call before `controller.start()`. */
+  attach(): void {
+    if (this.unsubscribe || this.disposed) return;
+    this.unsubscribe = this.c.subscribe(() =>
+      this.handle(this.c.getSnapshot()),
+    );
+    this.handle(this.c.getSnapshot());
+  }
+
+  /** The scene is ready. Draws the current state with no animation. */
+  setRenderer(renderer: SceneRenderer): void {
+    if (this.disposed || this.renderer) return;
+    this.renderer = renderer;
+    this.mascotKey = "";
+    this.netKey = "";
+    this.lastSettingsKey = "";
+    try {
+      renderer.onFrameStats?.((s) => this.budget.report(s.frameMs));
+    } catch {
+      // A renderer without stats still draws.
+    }
+    this.publish({ scene: "canvas" });
+    if (this.wanted) this.setNetwork(this.wanted.key, this.wanted.state);
+    this.handle(this.c.getSnapshot());
+  }
+
+  /** The scene could not start. The game goes on as text and cards. */
+  setSceneFailed(): void {
+    if (this.disposed || this.renderer) return;
+    this.publish({ scene: "text", notes: this.notesWith(TEXT_MODE_NOTE) });
+  }
+
+  /** Stops listening. It does not dispose the renderer: the page owns that. */
+  dispose(): void {
+    this.disposed = true;
+    this.runToken++;
+    this.cancelAuto?.();
+    this.cancelAuto = null;
+    this.unsubscribe?.();
+    this.unsubscribe = null;
+    this.listeners.clear();
+    this.renderer = null;
+  }
+
+  // ---- actions from the interface ----
+
+  submit(text: string): Promise<void> {
+    this.view = { ...this.view, lastAnswer: text.trim() };
+    return this.c.submit(text);
+  }
+
+  /** Plays the last batch again, then shows the card as before. */
+  replay(): void {
+    const r = this.renderer;
+    const last = this.lastBatch;
+    if (!r || !last || this.view.replaying || this.disposed) return;
+    const { snap } = last;
+    if (!snap.after || !validPlan(snap.plan, snap.before)) return;
+    const after = snap.after;
+    const run = ++this.runToken;
+    this.publish({ replaying: true });
+    const flow = async () => {
+      await this.playing;
+      if (run !== this.runToken) return;
+      try {
+        r.setNetwork(snap.before);
+        await r.playBatch(snap.plan);
+      } catch {
+        // The picture failed; the card comes back all the same.
+      }
+      if (run !== this.runToken) return;
+      this.safe(() => r.setNetwork(after));
+      this.setMascot({
+        stage: this.view.stage,
+        mood: TIER_MOOD[snap.plan.tier],
+      });
+      this.publish({ replaying: false });
+    };
+    this.playing = flow().finally(() => {
+      this.playing = null;
+    });
+  }
+
+  // ---- reacting to snapshots ----
+
+  private safe(fn: () => void): void {
+    try {
+      fn();
+    } catch {
+      // A bad value or a failed renderer must not take the page down.
+    }
+  }
+
+  private setMascot(m: MascotVisual): void {
+    const r = this.renderer;
+    if (!r || !mascotOk(m)) return;
+    const key = `${m.stage}:${m.mood}:${m.evolving === true}`;
+    if (key === this.mascotKey) return;
+    this.mascotKey = key;
+    this.safe(() => r.setMascot(m));
+  }
+
+  private setNetwork(key: string, state: NetworkVisualState): void {
+    // Remembered, so a scene that starts late draws the overview as it stands.
+    this.wanted = { key, state };
+    const r = this.renderer;
+    if (!r || key === this.netKey) return;
+    this.netKey = key;
+    this.safe(() => r.setNetwork(state));
+  }
+
+  private notesWith(note: string): string[] {
+    return this.view.notes.includes(note)
+      ? this.view.notes
+      : [...this.view.notes, note];
+  }
+
+  private applySettings(s: SessionSnapshot): void {
+    if (!("settings" in s)) return;
+    const reduce = s.settings.reduceEffects || this.deps.reducedMotion === true;
+    if (reduce !== this.view.reduceEffects)
+      this.view = { ...this.view, reduceEffects: reduce };
+    const r = this.renderer;
+    if (!r) return;
+    const key = `${s.settings.fastMode}:${s.settings.reduceEffects}:${this.autoLow}`;
+    if (key === this.lastSettingsKey) return;
+    this.lastSettingsKey = key;
+    this.safe(() => r.setSpeed(s.settings.fastMode ? FAST_SPEED : 1));
+    this.safe(() =>
+      r.setQuality(s.settings.reduceEffects || this.autoLow ? "low" : "high"),
+    );
+  }
+
+  private switchToLow(): void {
+    if (this.autoLow || this.disposed) return;
+    this.autoLow = true;
+    this.lastSettingsKey = "";
+    this.applySettings(this.view.snapshot);
+    this.publish({ notes: this.notesWith(LOW_QUALITY_NOTE) });
+  }
+
+  private scheduleAuto(key: string, on: boolean): void {
+    if (!on) {
+      this.cancelAuto?.();
+      this.cancelAuto = null;
+      this.autoKey = "";
+      return;
+    }
+    if (key === this.autoKey) return;
+    this.cancelAuto?.();
+    this.autoKey = key;
+    this.cancelAuto = this.timer(() => {
+      this.cancelAuto = null;
+      if (!this.disposed) this.c.continue();
+    }, this.autoMs);
+  }
+
+  private handle(s: SessionSnapshot): void {
+    if (this.disposed) return;
+    this.applySettings(s);
+    const patch: Partial<DirectorView> = { snapshot: s };
+    const day = "dayId" in s ? s.dayId : "";
+    let auto: { key: string; on: boolean } = { key: "", on: false };
+    switch (s.phase) {
+      case "loading":
+      case "error":
+        break;
+      case "intro": {
+        const totals = this.deps.readTotals();
+        this.sawRound = false;
+        this.baseKnown = true;
+        Object.assign(patch, {
+          stage: totals.stage,
+          baseB: totals.pointsAllTime,
+          loss: s.network.loss,
+          epoch: s.network.epoch,
+        });
+        this.setNetwork(`intro:${day}`, s.network);
+        this.setMascot({ stage: totals.stage, mood: "awake" });
+        break;
+      }
+      case "prompt":
+      case "no_signal":
+        this.sawRound = true;
+        this.setMascot({ stage: this.view.stage, mood: "listen" });
+        break;
+      case "judging":
+        this.sawRound = true;
+        this.setMascot({ stage: this.view.stage, mood: "think" });
+        break;
+      case "scored":
+        this.sawRound = true;
+        if (s.step === "animating") {
+          this.startBatch(s);
+          patch.loss = s.before.loss;
+          patch.epoch = s.before.epoch;
+        } else if (s.after) {
+          const key = `${day}:${s.position}`;
+          this.lastBatch = { snap: s };
+          // The pull-out is over (or skipped). Only now does the renderer get `after`.
+          this.setNetwork(`after:${key}`, s.after);
+          this.setMascot({
+            stage: this.view.stage,
+            mood: TIER_MOOD[s.card.tier],
+          });
+          patch.loss = s.after.loss;
+          patch.epoch = s.after.epoch;
+          auto = { key: `card:${key}`, on: s.autoContinue };
+        }
+        break;
+      case "timeout":
+        this.sawRound = true;
+        this.setNetwork(`timeout:${day}:${s.position}`, s.network);
+        this.setMascot({ stage: this.view.stage, mood: "sad" });
+        patch.loss = s.network.loss;
+        patch.epoch = s.network.epoch;
+        auto = { key: `timeout:${day}:${s.position}`, on: s.autoContinue };
+        break;
+      case "epoch_end":
+        this.endOfEpoch(s, patch);
+        break;
+    }
+    this.scheduleAuto(auto.key, auto.on);
+    this.publish(patch);
+  }
+
+  /** The overview is already right from the last card; the epoch end only adds the celebration. */
+  private endOfEpoch(
+    s: Extract<SessionSnapshot, { phase: "epoch_end" }>,
+    patch: Partial<DirectorView>,
+  ): void {
+    const day = s.dayId;
+    const key = `${day}:end`;
+    patch.loss = s.summary.lossEnd;
+    patch.epoch = s.summary.epoch;
+    if (!this.baseKnown) {
+      // A finished day opens straight here: the saved total already holds today's points.
+      this.baseKnown = true;
+      patch.baseB = Math.max(
+        0,
+        this.deps.readTotals().pointsAllTime - s.summary.points,
+      );
+    }
+    if (this.epochKey === key) return;
+    this.epochKey = key;
+    const { stageBefore, stageAfter } = s.summary;
+    const r = this.renderer;
+    if (!this.sawRound) {
+      // Reload on a finished day: no animation.
+      patch.stage = stageAfter;
+      this.setNetwork(`end:${key}`, s.network);
+      this.setMascot({ stage: stageAfter, mood: "awake" });
+      return;
+    }
+    patch.stage = stageBefore;
+    this.setMascot({ stage: stageBefore, mood: "awake" });
+    if (!r) {
+      patch.stage = stageAfter;
+      return;
+    }
+    const run = ++this.runToken;
+    const flow = async () => {
+      await this.playing;
+      if (run !== this.runToken) return;
+      try {
+        await r.playEpochEnd(s.summary);
+      } catch {
+        // The celebration is optional.
+      }
+      if (run !== this.runToken) return;
+      this.setMascot({
+        stage: stageAfter,
+        mood: stageAfter > stageBefore ? "happy" : "awake",
+      });
+      this.publish({ stage: stageAfter });
+    };
+    this.playing = flow().finally(() => {
+      this.playing = null;
+    });
+  }
+
+  private startBatch(s: ScoredSnapshot): void {
+    const key = `${s.dayId}:${s.position}`;
+    if (key === this.batchKey) return;
+    this.batchKey = key;
+    const run = ++this.runToken;
+    const r = this.renderer;
+    if (!r || !validPlan(s.plan, s.before)) {
+      // No scene, or a plan the scene cannot draw: treat the hooks as done at once.
+      this.finishSoon(run);
+      return;
+    }
+    const flow = async () => {
+      await this.playing;
+      if (run !== this.runToken) return;
+      try {
+        r.setNetwork(s.before);
+        this.netKey = `before:${key}`;
+        await r.playBatch(s.plan, {
+          // Nothing else happens inside the hook.
+          onBackwardDone: () => {},
+        });
+      } catch {
+        // A failed play is the same as a finished one for the game.
+      }
+      if (run !== this.runToken) return;
+      // The pull-out has ended (or the play was cut short): now the card may come.
+      this.c.animationDone();
+    };
+    this.playing = flow().finally(() => {
+      this.playing = null;
+    });
+  }
+
+  /** Calls `animationDone` after the current snapshot has been handled. */
+  private finishSoon(run: number): void {
+    queueMicrotask(() => {
+      if (!this.disposed && run === this.runToken) this.c.animationDone();
+    });
+  }
+}

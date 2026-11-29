@@ -1,16 +1,15 @@
 ---
-import Counter from "../components/Counter";
+import { VIEWPORT_META } from "../components/layout";
+import PlayIsland from "../play/PlayIsland";
 import "../styles/global.css";
 ---
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content={VIEWPORT_META} />
     <title>Hebbel</title>
   </head>
-  <body class="bg-hebbel-bg p-8 text-hebbel-fg">
-    <h1 class="text-2xl">Hebbel</h1>
-    <p class="mb-4">Placeholder page. The game arrives in Phase 1.</p>
-    <Counter client:load />
+  <body>
+    <PlayIsland client:only="react" />
   </body>
 </html>
