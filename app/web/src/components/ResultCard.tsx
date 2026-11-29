@@ -4,13 +4,7 @@ import { motion } from "motion/react";
 import type { CSSProperties } from "react";
 import { Mascot, type MascotMood, type MascotStage } from "./Mascot";
 import { useMotionOff } from "./motion-props";
-import {
-  lossText,
-  SIGNAL_LOST_LINE,
-  safeHttpUrl,
-  TIER_LINES,
-  weightText,
-} from "./tiers";
+import { SIGNAL_LOST_LINE, safeHttpUrl, TIER_LINES } from "./tiers";
 
 export type ResultCardData =
   | {
@@ -34,10 +28,15 @@ export interface ResultCardProps {
   /** Gallery cards sit in a grid and do not animate in. */
   inGallery?: boolean;
   /**
-   * Bottom-sheet form (P1-56): mascot at the left of the tier and answer, one row for points and
-   * weight and loss, and a clamped explanation. The game dock uses this; the gallery does not.
+   * Bottom-sheet form (P1-56): mascot at the left of the tier and answer, a points row, and a
+   * clamped explanation. The game dock uses this; the gallery does not.
    */
   sheet?: boolean;
+  /**
+   * Label for the continue button (P1-78): "Next round" by default, "See recap" on the seventh
+   * result (the brief's solo-run table).
+   */
+  continueLabel?: string;
 }
 
 /** Card mood per tier (D-038). Signal lost uses "sad", as the decision says. */
@@ -85,6 +84,7 @@ export function ResultCard({
   onContinue,
   inGallery = false,
   sheet = false,
+  continueLabel = "Next round",
 }: ResultCardProps) {
   const off = useMotionOff();
   const lost = result.kind === "lost";
@@ -102,9 +102,8 @@ export function ResultCard({
   const rare = rarityLine(result.rarity);
   const title = lost ? "Signal lost" : tier.name;
   const glyph = lost ? "◌" : tier.glyph;
-  // Points always come from TIERS, never from a payload.
+  // Points always come from TIERS, never from a payload (D-067b: display only).
   const points = lost ? 0 : tier.points;
-  const sub = lost ? "no input" : weightText(tierId);
   const classes = `hb-reveal${sheet ? " hb-sheet" : ""}${inGallery ? " hb-static" : ""}`;
   return (
     <motion.article
@@ -137,10 +136,7 @@ export function ResultCard({
           </div>
         </div>
         <div className="hb-rmeta">
-          <p className="hb-rpts">
-            +{points}B · {sub}
-          </p>
-          {lost ? null : <p className="hb-rloss">{lossText(tierId)}</p>}
+          <p className="hb-rpts">+{points} pts</p>
         </div>
         <p className="hb-rline">
           {lost ? SIGNAL_LOST_LINE : TIER_LINES[tierId]}
@@ -159,18 +155,18 @@ export function ResultCard({
       </div>
       {onContinue ? (
         <button type="button" className="hb-cta" onClick={onContinue}>
-          Continue
+          {continueLabel}
         </button>
       ) : null}
     </motion.article>
   );
 }
 
-/** The spoken text for a result. */
+/** The spoken text for a result: the tier name and the display points (D-067b). */
 export function resultAnnouncement(result: ResultCardData): string {
   if (result.kind === "lost") return "Signal lost. The timer ran out.";
   const t = TIERS[result.tier];
-  return `${t.name}. Plus ${t.points} billion parameters.`;
+  return `${t.name}. Plus ${t.points} points.`;
 }
 
 /**

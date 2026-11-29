@@ -203,7 +203,7 @@ describe("PlayView phases", () => {
     await flush();
     h = html(t);
     expect(h).toContain("Frontier result");
-    expect(h).toContain("Continue");
+    expect(h).toContain("Next round");
     expect(hudData(t.director.getView())?.strip[0]).toBe("frontier");
     expect(hudData(t.director.getView())?.score).toBe(100);
   });

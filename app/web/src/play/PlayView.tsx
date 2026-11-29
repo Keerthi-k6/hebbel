@@ -411,6 +411,9 @@ export function PlayView({
                   result={card}
                   mascotStage={view.stage}
                   onContinue={actions.next}
+                  continueLabel={
+                    "position" in s && s.position >= 7 ? "See recap" : undefined
+                  }
                 />
                 <ResultAnnouncer result={card} />
               </>

@@ -24,6 +24,7 @@ import {
   resultAnnouncement,
 } from "./ResultCard";
 import { ShareCard, safeImageSrc } from "./ShareCard";
+import { SIGNAL_LOST_LINE, TIER_LINES } from "./tiers";
 
 const noop = () => {};
 const rarity: RarityReveal = {
@@ -37,7 +38,7 @@ const rarity: RarityReveal = {
 
 describe("ResultCard per tier", () => {
   for (const id of TIER_IDS) {
-    it(`shows name, points and loss for ${id}`, () => {
+    it(`shows name, points and the brief's line for ${id}`, () => {
       const html = render(
         <ResultCard
           result={{ kind: "scored", tier: id, display: "Cerebras", rarity }}
@@ -46,10 +47,11 @@ describe("ResultCard per tier", () => {
         />,
       );
       expect(html).toContain(TIERS[id].name);
-      expect(html).toContain(`+${TIERS[id].points}B`);
+      expect(html).toContain(`+${TIERS[id].points} pts`);
+      expect(html).toContain(TIER_LINES[id]);
       expect(html).toContain(`data-tier="${id}"`);
       expect(html).toContain("Cerebras");
-      expect(html).toContain("Continue");
+      expect(html).toContain("Next round");
       expect(html).toContain("estimate");
     });
   }
@@ -66,9 +68,8 @@ describe("ResultCard per tier", () => {
       />,
     );
     expect(html).toContain('data-tier="hall"');
-    expect(html).toContain("loss +12%");
-    expect(html).toContain("weight lost");
-    expect(html).not.toContain("Continue");
+    expect(html).toContain("bananas");
+    expect(html).not.toContain("Next round");
   });
   it("shows the signal lost card", () => {
     const html = render(
@@ -80,7 +81,8 @@ describe("ResultCard per tier", () => {
     );
     expect(html).toContain("Signal lost");
     expect(html).toContain('data-tier="lost"');
-    expect(html).toContain("+0B");
+    expect(html).toContain("+0 pts");
+    expect(html).toContain(SIGNAL_LOST_LINE);
   });
   it("renders answer and rarity text as text, never HTML", () => {
     const evil = "<img src=x onerror=alert(1)>";
@@ -145,14 +147,52 @@ describe("ResultCard per tier", () => {
       s: 9999,
     } as never;
     const html = render(<ResultCard result={result} mascotStage={3} />);
-    expect(html).toContain("+5B");
+    expect(html).toContain("+5 pts");
     expect(html).not.toContain("9999");
+  });
+  it("shows +5, +45 and +0 pts, and no B, weight or loss text (P1-78)", () => {
+    const slop = render(
+      <ResultCard
+        result={{ kind: "scored", tier: "slop", display: "x" }}
+        mascotStage={3}
+      />,
+    );
+    const fine = render(
+      <ResultCard
+        result={{ kind: "scored", tier: "fine", display: "x" }}
+        mascotStage={3}
+      />,
+    );
+    const lost = render(
+      <ResultCard result={{ kind: "lost" }} mascotStage={3} />,
+    );
+    expect(slop).toContain("+5 pts");
+    expect(fine).toContain("+45 pts");
+    expect(lost).toContain("+0 pts");
+    for (const html of [slop, fine, lost]) {
+      expect(html).not.toMatch(/\d+B\b/);
+      expect(html).not.toMatch(/weight/i);
+      expect(html).not.toMatch(/\bloss\b/i);
+    }
+  });
+  it("the points check catches the old +B line (failure path)", () => {
+    // The pre-P1-78 card read "+5B · weight 0.05 · loss −2%"; the pin above must fail on it.
+    const old = '<p class="hb-rpts">+5B · weight 0.05</p>';
+    expect(old).not.toContain("+5 pts");
+    expect(old).toMatch(/\d+B\b/);
+    expect(old).toMatch(/weight/i);
   });
   it("announces the result", () => {
     expect(resultAnnouncement({ kind: "lost" })).toContain("Signal lost");
     expect(
       resultAnnouncement({ kind: "scored", tier: "frontier", display: null }),
-    ).toContain("Frontier");
+    ).toBe("Frontier. Plus 100 points.");
+    expect(
+      resultAnnouncement({ kind: "scored", tier: "slop", display: null }),
+    ).toBe("Slop. Plus 5 points.");
+    expect(
+      resultAnnouncement({ kind: "scored", tier: "fine", display: null }),
+    ).not.toContain("billion parameters");
   });
 });
 
@@ -399,7 +439,7 @@ describe("ShareCard", () => {
 });
 
 describe("result card bottom sheet (P1-56)", () => {
-  it("renders the sheet form with the mascot, tier, answer, meta, line, rarity and Continue", () => {
+  it("renders the sheet form with the mascot, tier, answer, points, line, rarity and the button", () => {
     const html = render(
       <ResultCard
         sheet
@@ -414,7 +454,6 @@ describe("result card bottom sheet (P1-56)", () => {
       "hb-rtier",
       "hb-rans",
       "hb-rpts",
-      "hb-rloss",
       "hb-rline",
       "hb-rrare",
       "hb-cta",
@@ -486,7 +525,6 @@ describe("result card bottom sheet (P1-56)", () => {
       "hb-rtier",
       "hb-rans",
       "hb-rpts",
-      "hb-rloss",
       "hb-rline",
       "hb-rexp",
       "hb-rrare",
@@ -519,7 +557,7 @@ describe("ResultAnnouncer", () => {
     );
     expect(html).toContain('role="status"');
     expect(html).toContain('aria-live="polite"');
-    expect(html).toContain("Emergent. Plus 70 billion parameters.");
+    expect(html).toContain("Emergent. Plus 70 points.");
   });
   it("stays empty with no result", () => {
     expect(render(<ResultAnnouncer result={null} />)).toMatch(/><\/div>/);
@@ -674,7 +712,7 @@ describe("sound controls (P1-58)", () => {
 describe("result card hierarchy", () => {
   const order = (html: string, parts: string[]) =>
     parts.map((p) => html.indexOf(p));
-  it("lists tier, answer, points and weight, loss, line, rarity, Continue in that order", () => {
+  it("lists tier, answer, points, line, rarity and the button in that order", () => {
     const html = render(
       <ResultCard
         result={{ kind: "scored", tier: "fine", display: "Qdrant", rarity }}
@@ -686,15 +724,13 @@ describe("result card hierarchy", () => {
       "hb-rtier",
       "hb-rans",
       "hb-rpts",
-      "hb-rloss",
       "hb-rline",
       "hb-rrare",
       "hb-cta",
     ]);
     expect(at.every((i) => i >= 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
-    expect(html).toContain("weight 0.45");
-    expect(html).toContain("loss −18%");
+    expect(html).toContain("+45 pts");
   });
   it("gives each tier its mood, and signal lost a sad face", () => {
     expect(MOODS).toEqual({
@@ -723,6 +759,48 @@ describe("result card hierarchy", () => {
     );
     expect(html).not.toContain("hb-rloss");
     expect(html).not.toContain("loss ");
+  });
+  it("reads Next round by default and See recap when the card says so (P1-78)", () => {
+    const next = render(
+      <ResultCard
+        result={{ kind: "scored", tier: "fine", display: "x" }}
+        mascotStage={3}
+        onContinue={noop}
+      />,
+    );
+    expect(next).toContain(">Next round</button>");
+    expect(next).not.toContain(">Continue</button>");
+    const recap = render(
+      <ResultCard
+        result={{ kind: "scored", tier: "frontier", display: "x" }}
+        mascotStage={3}
+        onContinue={noop}
+        continueLabel="See recap"
+      />,
+    );
+    expect(recap).toContain(">See recap</button>");
+    expect(recap).not.toContain(">Next round</button>");
+  });
+  it("renders the brief's mascot line on the card for every tier (P1-78)", () => {
+    for (const id of TIER_IDS) {
+      const html = render(
+        <ResultCard
+          result={{ kind: "scored", tier: id, display: "x" }}
+          mascotStage={3}
+        />,
+      );
+      expect(html, id).toContain(TIER_LINES[id]);
+    }
+    const lost = render(
+      <ResultCard result={{ kind: "lost" }} mascotStage={3} />,
+    );
+    expect(lost).toContain("Time’s up. Nothing reached the pixel.");
+  });
+  it("the card line check catches the old copy (failure path)", () => {
+    // The pre-P1-78 card lines; the pin above must fail while these are on the card.
+    const oldSlop = "Pure slop. The weight barely moved.";
+    expect(oldSlop).not.toBe(TIER_LINES.slop);
+    expect(oldSlop).toMatch(/weight/);
   });
   it("keeps a long answer as text, wrapped, with no markup", () => {
     const long = `${"<i>x</i>".repeat(10)}${"w".repeat(60)}`;
