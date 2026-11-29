@@ -441,6 +441,32 @@ describe("merge:dev refusals", { timeout: GIT_TEST_TIMEOUT_MS }, () => {
     );
   });
 
+  // D-059: the gate tooling is a security surface, so a low risk gate task still needs
+  // both reviewers; the reviewer part alone refuses.
+  it.each(["app/tools/ops/review-lib.mjs", "app/tools/ci/merge-dev-lib.mjs"])(
+    "refuses a missing security review when the allowed files touch %s",
+    async (file) => {
+      const { dir } = setup({
+        allowed: [file],
+        changes: { [file]: "// gate\n" },
+        review: (head) => `# R\n\n${reviewSection("reviewer", head)}`,
+      });
+      expect(await refusal(mergeDev({ id: ID, cwd: dir, ...quiet }))).toMatch(
+        /no review from security-reviewer/,
+      );
+    },
+  );
+
+  it("merges a low risk gate task when both reviews pass", async () => {
+    const { dir } = setup({
+      allowed: ["app/tools/ops/**"],
+      changes: { "app/tools/ops/review-lib.mjs": "// gate\n" },
+    });
+    await expect(
+      mergeDev({ id: ID, cwd: dir, ...quiet }),
+    ).resolves.toBeTruthy();
+  });
+
   it("refuses a block verdict", async () => {
     const { dir } = setup({
       review: (head) =>
@@ -664,6 +690,11 @@ describe("required reviewers follow the task (D-056)", () => {
       ".dev.vars",
       ".claude/hooks/**",
       ".claude/settings.json",
+      // the gate tooling itself (D-059)
+      "app/tools/ops/**",
+      "app/tools/ops/review-lib.mjs",
+      "app/tools/ci/merge-dev-lib.mjs",
+      "app/tools/ci/merge-dev*",
     ]) {
       const { required, reason } = requiredReviewers({
         risk: "low",
@@ -699,11 +730,29 @@ describe("required reviewers follow the task (D-056)", () => {
     expect(surfaceHit("app/tools/ci/secret-scan.mjs")?.category).toBe(
       "secrets handling",
     );
+    expect(surfaceHit("app/tools/ops/**")?.category).toBe(
+      "the review and merge gate tooling",
+    );
+    expect(surfaceHit("app/tools/ci/merge-dev-lib.mjs")?.category).toBe(
+      "the review and merge gate tooling",
+    );
+    expect(surfaceHit("app/tools/ci/merge-dev*")?.category).toBe(
+      "the review and merge gate tooling",
+    );
+    // ci tooling that is not the gate stays outside the gate surface
+    expect(surfaceHit("app/tools/ci/record-result.mjs")).toBeNull();
     expect(surfaceHit("src/**")).toBeNull();
   });
 
   it("broad globs hit the surface through the probe paths", () => {
     expect(surfaceHit("app/**")?.category).toBe("the API");
+    // "app/tools/**" also covers the content tools, which is reported first; both
+    // surfaces need both reviewers, so only the label differs.
+    expect(surfaceHit("app/tools/**")?.category).toBe("the content tools");
+    // a glob whose text matches no rule still fires through the gate probe paths
+    expect(surfaceHit("app/tools/ci/merge*")?.category).toBe(
+      "the review and merge gate tooling",
+    );
     expect(surfaceHit("**")).not.toBeNull();
   });
 
