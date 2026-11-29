@@ -28,9 +28,9 @@ import {
   openDays,
   secondsToReset,
 } from "./content/days";
+import { DEV_STUB_MODEL, devStubShare } from "./devstub";
 import { type ApiConfig, type ApiEnv, readConfig } from "./env";
 import { fail, readJsonBody } from "./http";
-import { DEV_STUB_MODEL, devStubShare } from "./devstub";
 import { buildJudge, type JudgeSetup } from "./judge";
 import { projectScored, publicReason, type StoredResult } from "./project";
 import { buildRarity, listedKey, unlistedKey } from "./rarity";

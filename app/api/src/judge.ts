@@ -60,8 +60,7 @@ export function buildJudge(env: ApiEnv, cfg: ApiConfig): JudgeSetup {
     }
     if (name === "fixture") {
       providers.push(
-        devStubEnabled(env, cfg.config.JUDGE_CHAIN) &&
-          !cfg.config.GROQ_API_KEY
+        devStubEnabled(env, cfg.config.JUDGE_CHAIN) && !cfg.config.GROQ_API_KEY
           ? createDevStubProvider({
               script: FIXTURE_JUDGE_SCRIPT,
               unlistedMaxTier: cfg.policy.unlistedMaxTier,

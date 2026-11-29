@@ -7,8 +7,8 @@ import { createApp } from "./app";
 import { BUNDLED_FIXTURES_B64 } from "./content/bundled.generated";
 import { loadContent } from "./content/days";
 import {
-  DEV_STUB_NOTE,
   createDevStubProvider,
+  DEV_STUB_NOTE,
   devStubEnabled,
   devStubShare,
   devStubTier,
@@ -39,7 +39,12 @@ beforeEach(async () => {
 });
 
 // The real buildJudge runs here: no judge override.
-const call = (env: Record<string, string>, n: number, prompt: number, text: string) => {
+const call = (
+  env: Record<string, string>,
+  n: number,
+  prompt: number,
+  text: string,
+) => {
   const app = createApp({
     now: () => NOON,
     content: loadContent([], BUNDLED_FIXTURES_B64),
@@ -53,11 +58,22 @@ const call = (env: Record<string, string>, n: number, prompt: number, text: stri
     testEnv(kit.db, env),
   );
 };
-const json = async (r: Response) => (await r.json()) as Record<string, any>; // biome-ignore lint/suspicious/noExplicitAny: test reads loose JSON
+interface Body {
+  kind?: string;
+  tier?: string;
+  scoredBy?: string;
+  explanation: string;
+  rarity: { estimated: boolean; sharePct: number | null };
+}
+const json = async (r: Response) => (await r.json()) as Body;
 
 const count = async (table: string): Promise<number> =>
   Number(
-    (await kit.db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).first<{ n: number }>())?.n,
+    (
+      await kit.db
+        .prepare(`SELECT COUNT(*) AS n FROM ${table}`)
+        .first<{ n: number }>()
+    )?.n,
   );
 
 describe("devStubEnabled", () => {
@@ -125,7 +141,11 @@ describe("stub provider", () => {
       output: { valid: false, tier: null },
     });
     const ok = await p.judge(req("fortranish99"), sig);
-    expect(ok).toMatchObject({ ok: true, provider: "fixture", model: "dev-stub-v1" });
+    expect(ok).toMatchObject({
+      ok: true,
+      provider: "fixture",
+      model: "dev-stub-v1",
+    });
   });
 });
 
@@ -138,7 +158,9 @@ describe("answer route with the stub", () => {
     expect(["slop", "baseline", "fine", "emergent"]).toContain(body.tier);
     expect(body.explanation.endsWith(DEV_STUB_NOTE)).toBe(true);
     expect(body.rarity.estimated).toBe(true);
-    expect(body.rarity.sharePct).toBe(Math.round(devStubShare("fortranish99") * 1000) / 1000);
+    expect(body.rarity.sharePct).toBe(
+      Math.round(devStubShare("fortranish99") * 1000) / 1000,
+    );
     // same answer, other session: same tier and share (never cached)
     const again = await json(await call(ON, 2, 1, "fortranish99"));
     expect(again.tier).toBe(body.tier);
@@ -147,12 +169,16 @@ describe("answer route with the stub", () => {
   });
 
   it("keeps scripted replies: elixir is fine, asdfgh is no signal, bananas is a hallucination", async () => {
-    expect(await json(await call(ON, 1, 1, "elixir"))).toMatchObject({ tier: "fine" });
+    expect(await json(await call(ON, 1, 1, "elixir"))).toMatchObject({
+      tier: "fine",
+    });
     expect(await json(await call(ON, 2, 1, "asdfgh"))).toMatchObject({
       kind: "no_signal",
       reason: "low_confidence",
     });
-    expect(await json(await call(ON, 3, 1, "bananas"))).toMatchObject({ tier: "hall" });
+    expect(await json(await call(ON, 3, 1, "bananas"))).toMatchObject({
+      tier: "hall",
+    });
   });
 
   it("does not put stub answers in a public list", async () => {
@@ -177,9 +203,17 @@ describe("answer route with the stub", () => {
   });
 
   it("with the stub off an unscripted answer is a judge outage and not an attempt", async () => {
-    for (const env of [{}, { JUDGE_MODE: "other" }, { ...ON, GROQ_API_KEY: "k" }]) {
+    for (const env of [
+      {} as Record<string, string>,
+      { JUDGE_MODE: "other" },
+      { ...ON, GROQ_API_KEY: "k" },
+    ]) {
       const body = await json(await call(env, 1, 1, "fortranish99"));
-      expect(body).toMatchObject({ kind: "no_signal", reason: "judge_unavailable", attemptsLeft: 3 });
+      expect(body).toMatchObject({
+        kind: "no_signal",
+        reason: "judge_unavailable",
+        attemptsLeft: 3,
+      });
     }
   });
 });
@@ -193,7 +227,13 @@ describe("cache guard", () => {
         tier: "fine",
         matched: null,
         normalised: "n",
-        provenance: { scoredBy: "judge", provider: "fixture", model: "dev-stub-v1", promptVersion: "judge-v1", at: NOON.toISOString() },
+        provenance: {
+          scoredBy: "judge",
+          provider: "fixture",
+          model: "dev-stub-v1",
+          promptVersion: "judge-v1",
+          at: NOON.toISOString(),
+        },
       },
       createdAt: NOON.toISOString(),
     });
