@@ -14,6 +14,11 @@
   display: flex;
   flex-direction: column;
   min-height: var(--hb-vh, 100dvh);
+  /* The hero clips its own background layers (D-081): the board, the mascot pad and the
+     pink trace end stay inside the hero box, so nothing leaks into the panels below.
+     isolation keeps the layers' z-index inside the hero's own stacking context. */
+  overflow: hidden;
+  isolation: isolate;
   pointer-events: none;
 }
 

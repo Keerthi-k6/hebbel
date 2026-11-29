@@ -32,6 +32,29 @@ body.hb-playing {
 body.hb-playing .site-copy {
   display: none;
 }
+
+/* Idle scene (D-081): while the hero and the panels show (no playing class, no title-to-play
+   transition), the scene host shows no network and no mascot. The page ground (html, body in
+   play.css) is the plain dark layer the design page puts behind the panels, so the hidden
+   host leaves exactly that. The fade brings the scene in with the first frame of play, in
+   step with the title board's .7s exit, so play never pops in. */
+.hb-scene {
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+body.hb-playing .hb-scene {
+  opacity: 1;
+}
+/* Reduce effects removes the fade: the system setting, or the in-game switch, which lives on
+   .hb-root beside the scene host inside .hb-play. */
+@media (prefers-reduced-motion: reduce) {
+  .hb-scene {
+    transition: none;
+  }
+}
+.hb-play:has(.hb-root[data-reduce-effects="true"]) .hb-scene {
+  transition: none;
+}
 .hb-caps {
   text-transform: uppercase;
   letter-spacing: 0.14em;
