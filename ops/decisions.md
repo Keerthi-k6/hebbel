@@ -601,7 +601,7 @@ Entry format:
 
 ## D-056 Review tooling still requires both reviewers; D-055 item 2 needs a chore
 - task: a small chore (the session assigns the id) on the review and merge tooling
-- status: open
+- status: answered
 - asked: 2026-11-29
 - question: D-055 says one reviewer pass for low and medium risk tasks, the security reviewer only for high risk tasks and for anything touching the API, the content tools, network access, dependencies or secrets. But app/tools/ops/review-lib.mjs and app/tools/ci/merge-dev-lib.mjs hard-code REVIEWERS = ["reviewer", "security-reviewer"]: prepare, combine, check and merge:dev all refuse a missing security part, so a low or medium risk task cannot merge with one review. P1-62 ran both reviewers just to get through the gate.
 - recommendation: a small chore (low risk; allowed files app/tools/ops/review-lib.mjs, app/tools/ops/review.mjs, app/tools/ci/merge-dev-lib.mjs and their tests): the required reviewer set follows the task — both reviewers for high risk and for any task whose allowed files touch app/api, app/tools/content, network access, dependencies (package.json or lockfiles) or secrets handling; the reviewer alone otherwise. The task's risk and allowed files decide, read from the task file in the queue checkout (merge-dev already reads risk that way, so a branch cannot change its own gate). Say "go" and the session writes the chore task and runs it through the queue; say "keep both" and the session keeps running both reviewers for every task.
@@ -616,7 +616,7 @@ Entry format:
 
 ## D-058 P1-56 needs a one-line edit outside its allowed files (lab/build.test.ts)
 - task: P1-56 (built, head 423f3d6, task:finish passed)
-- status: open
+- status: answered
 - asked: 2026-11-29
 - question: the task's dev-handle criterion asks for a build test proving window.__hebbelPlay is absent from the production build, "like the lab handle in P1-47". That test's LAB_MARKERS list lives in app/web/src/lab/build.test.ts, which is outside P1-56's allowed files, so the builder stopped short of it (a static test in PlayView.test.tsx pins the dev-only wiring meanwhile). The needed edit is one line: add "__hebbelPlay" to LAB_MARKERS, so the existing build test also fails if the play handle ships.
 - recommendation: as with D-046: add app/web/src/lab/build.test.ts to P1-56's allowed files in the queue copy (tasks/review/), limited to that one LAB_MARKERS line. Say "go" and the session has the builder apply exactly that edit, rerun npm run ci, and the reviews run on the new head. Say "skip" and the criterion is amended to the static test only, with the build-test line moved to the P1-18 exit list.

@@ -36,6 +36,7 @@ The network keeps the demo's proportions and fills the free area like v7 and v8,
 - `app/web/src/components/FloatingLayout.tsx`, `layout.ts`, `ResultCard.tsx`, `Hud.tsx`, `InputBar.tsx`, `PromptCard.tsx` and their tests (`components.test.tsx`, `FloatingLayout.test.tsx`, `layout.test.ts`, `game-css.test.ts`)
 - `app/web/src/styles/game.css`
 - `app/web/src/play/play.css`, `app/web/src/play/PlayView.tsx`, `PlayView.test.tsx`, `PlayIsland.tsx`, `scene.ts`
+- `app/web/src/lab/build.test.ts` (one edit only, D-058: add `"__hebbelPlay"` to `LAB_MARKERS`)
 
 ## Acceptance criteria
 
