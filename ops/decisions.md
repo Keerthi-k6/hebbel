@@ -589,3 +589,12 @@ Entry format:
 - answer: (1) Restart P1-56 from the task file, as the handoff says. (2) The owner runs git worktree prune in the repo folder (the stale container worktree records block task:start), and disables the Bash sandbox of the ALF session with /sandbox. (3) Go on a small chore (builder-ui or builder-core, low risk, allowed file app/biome.json only): add !**/.wrangler to files.includes so a running dev server cannot break npm run ci. Tests only if the file has any; run npm run ci after.
 - answered-by: owner (go), 2026-11-30; recorded by the assistant
 - applied: (1) confirmed, P1-56 restarts from the task file (log, 2026-11-29). (2) git worktree prune done by the owner (worktree list clean); the Bash sandbox of this session is still on at 2026-11-29 13:20 (listen EPERM on 127.0.0.1), so task:finish and npm run ci still wait for it. (3) chore task written as P1-64 (tasks/todo/P1-64-biome-ignore-wrangler.md), queue session, 2026-11-29.
+
+## D-055 Speed up the queue
+- task: all queue work from here
+- status: answered
+- asked: 2026-11-30
+- question: n/a, owner direction ("can you speed up the tasks a bit")
+- answer: Run faster without lowering the safety gates. (1) Parallel builders are allowed when their allowed files do not overlap, up to three at a time (the ALF session has no token limit; the load-related test timeouts were fixed in P1-63). Lockfile tasks still run one at a time. Examples: P1-62 (game-core) can run beside P1-56 (renderer layout); P1-54 waits for P1-56 because they share the play files; P1-58 waits for P1-56 and P1-62. (2) One reviewer pass for low and medium risk tasks; the security reviewer only for high risk tasks and for anything touching the API, the content tools, network access, dependencies or secrets. High risk tasks keep both reviews and the owner merge. (3) Reviews run as soon as CI is green; do not wait for other tasks to finish. Reviewer round 2 only for blocking findings. (4) The advisor is consulted only after two failed check runs or at 70 percent of the budget, as before. (5) Non-blocking findings go on the P1-18 exit list or a follow-up list, they do not stop a merge. (6) Unchanged: CI must pass, frozen contracts are never edited without a contract change, allowed files only, no secrets in any prompt, nothing goes to main, and high risk tasks wait for the owner merge. (7) Quality gates P1-16, P1-17, P1-18, P1-20 and P1-48 stay parked until the owner has played an MVP they like.
+- answered-by: owner, 2026-11-30; recorded by the assistant
+- applied:
