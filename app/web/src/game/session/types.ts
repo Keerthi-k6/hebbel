@@ -14,18 +14,18 @@ export type Settings = PlayerStateV1["settings"];
 /** One square of the strip: a tier, a timeout, or not answered yet. */
 export type StripItem = TierId | "timeout" | null;
 
-/** Shown when the judge cannot answer. Exact copy from D-011 and contract change 2. */
-export const JUDGE_RESTING_MESSAGE =
-  "The judge is resting. Try again in a minute";
+/** Shown when the judge cannot answer. The panel keeps the field editable and offers Retry. */
+export const JUDGE_RESTING_MESSAGE = "The judge is resting.";
 /** Exact text of a no-signal reply. */
 export const NO_SIGNAL_MESSAGE = "no signal. try again";
 
 export type InputError = "empty" | "too_long";
 
 /**
- * Why the field is held. `network` keeps the typed text and offers Retry; the
- * timer keeps running. `rate_limited` waits, then re-enables the field.
- * `judge_resting` stops the timer and offers Retry only.
+ * Why the field is held. The field stays editable in every hold (P1-54); the hold only
+ * says what sending may do. `network` keeps the typed text and offers Retry, and the
+ * timer keeps running. `judge_resting` is the same, plus "Try a different answer".
+ * `rate_limited` waits its seconds; sending is refused until the wait is over.
  */
 export type Hold =
   | { kind: "network"; message: string }
@@ -135,6 +135,15 @@ export interface TimeoutSnapshot extends Common {
   autoContinue: boolean;
 }
 
+/**
+ * The prompt was voided (D-048 Q4): the judge was down for the whole timer, so nothing
+ * was recorded and nothing trained. A replay puts the same prompt back with a fresh
+ * timer and full attempts. A reload lands here too, as a fresh prompt (nothing is stored).
+ */
+export interface VoidedSnapshot extends Common {
+  phase: "voided";
+}
+
 export interface EpochEndSnapshot extends Common {
   phase: "epoch_end";
   /** For `playEpochEnd`. */
@@ -160,6 +169,7 @@ export type SessionSnapshot =
   | NoSignalSnapshot
   | ScoredSnapshot
   | TimeoutSnapshot
+  | VoidedSnapshot
   | EpochEndSnapshot;
 
 export interface SessionController {
@@ -171,6 +181,8 @@ export interface SessionController {
   submit(text: string): Promise<void>;
   /** Sends the held text again after a network error or the judge resting. */
   retry(): Promise<void>;
+  /** From the voided panel: the same prompt again, with a fresh timer and full attempts. */
+  replay(): void;
   /** From the intro and from a card: on to the next prompt or the epoch end. */
   continue(): void;
   /** The renderer finished the batch: show the card. */

@@ -235,6 +235,25 @@ describe("phases and the mascot", () => {
     expect(scene.mascots.at(-1)?.mood).toBe("sad");
     expect(scene.fake.playBatch).not.toHaveBeenCalled();
   });
+
+  it("voided: dim mascot, no tunnel, no auto-continue (P1-54)", async () => {
+    const t = setup();
+    const scene = await toPrompt(t);
+    t.api.answer.mockResolvedValue({
+      kind: "no_signal",
+      attemptsLeft: 2,
+      reason: "judge_unavailable",
+    });
+    await t.controller.submit("hm");
+    await flush();
+    t.advance(25_000);
+    t.controller.tick();
+    await flush();
+    expect(t.controller.getSnapshot().phase).toBe("voided");
+    expect(scene.mascots.at(-1)?.mood).toBe("dim");
+    expect(scene.fake.playBatch).not.toHaveBeenCalled();
+    expect(t.timers.every((x) => x.cancelled)).toBe(true);
+  });
 });
 
 describe("settings", () => {
@@ -287,6 +306,34 @@ describe("settings", () => {
 });
 
 describe("replay", () => {
+  it("from the voided panel puts the same prompt back with a fresh timer (P1-54)", async () => {
+    const t = setup();
+    const scene = await toPrompt(t);
+    t.api.answer.mockResolvedValue({
+      kind: "no_signal",
+      attemptsLeft: 2,
+      reason: "judge_unavailable",
+    });
+    await t.controller.submit("hm");
+    await flush();
+    t.advance(25_000);
+    t.controller.tick();
+    await flush();
+    expect(t.controller.getSnapshot().phase).toBe("voided");
+    t.director.replay();
+    await flush();
+    const p = t.controller.getSnapshot();
+    expect(p).toMatchObject({
+      phase: "prompt",
+      position: 1,
+      attemptsLeft: 3,
+      remainingMs: 25_000,
+    });
+    // The batch replay never ran: the action went to the controller instead.
+    expect(scene.fake.playBatch).not.toHaveBeenCalled();
+    expect(t.director.getView().replaying).toBe(false);
+  });
+
   it("replays from a card, then shows the card again", async () => {
     const t = setup();
     const scene = await toPrompt(t);

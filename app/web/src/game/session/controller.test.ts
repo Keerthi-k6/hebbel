@@ -357,7 +357,7 @@ describe("no signal", () => {
 
 describe("judge down", () => {
   it.each(["judge_unavailable", "budget_exhausted"] as const)(
-    "%s stops the timer and offers Retry only",
+    "%s keeps the timer running and offers both actions",
     async (reason) => {
       const t = setup();
       await toPrompt(t);
@@ -369,29 +369,39 @@ describe("judge down", () => {
         kind: "judge_resting",
         message: JUDGE_RESTING_MESSAGE,
       });
-      expect(p.hold?.message).toBe(
-        "The judge is resting. Try again in a minute",
-      );
-      expect(p.canType).toBe(false);
+      expect(p.hold?.message).toBe("The judge is resting.");
+      // The field stays editable and the timer resumes the moment the reply arrives.
+      expect(p.canType).toBe(true);
       expect(p.attemptsLeft).toBe(3);
       expect(p.pendingText).toBe("guess");
-      // A long wait does not time the prompt out.
-      t.advance(120_000);
+      t.advance(3_000);
       t.c.tick();
       const later = phase(t.snap(), "prompt");
-      expect(later.remainingMs).toBe(21_000);
-      await t.c.submit("something else");
-      expect(t.api.answer).toHaveBeenCalledTimes(1);
-      // Retry sends the held text again, as the same attempt.
+      expect(later.remainingMs).toBe(18_000);
+      // Typing a different answer and sending it starts a fresh send at the same attempt.
       t.api.answer.mockResolvedValueOnce(scoredResp("baseline"));
-      await t.c.retry();
+      await t.c.submit("something else");
       expect(t.api.answer).toHaveBeenCalledTimes(2);
       expect(t.api.answer.mock.calls[1]?.[0].attempt).toBe(1);
+      expect(t.api.answer.mock.calls[1]?.[0].answer).toBe("something else");
       expect(t.snap().phase).toBe("scored");
     },
   );
 
-  it("shows the message again when the judge is still down", async () => {
+  it("retry resends the held text at the same attempt number", async () => {
+    const t = setup();
+    await toPrompt(t);
+    t.api.answer.mockResolvedValueOnce(noSignal(2, "judge_unavailable"));
+    await t.c.submit("guess");
+    t.api.answer.mockResolvedValueOnce(scoredResp("baseline"));
+    await t.c.retry();
+    expect(t.api.answer).toHaveBeenCalledTimes(2);
+    expect(t.api.answer.mock.calls[1]?.[0].attempt).toBe(1);
+    expect(t.api.answer.mock.calls[1]?.[0].answer).toBe("guess");
+    expect(t.snap().phase).toBe("scored");
+  });
+
+  it("shows the message again when the judge is still down, with the field editable", async () => {
     const t = setup();
     await toPrompt(t);
     t.api.answer.mockResolvedValue(noSignal(2, "judge_unavailable"));
@@ -399,7 +409,133 @@ describe("judge down", () => {
     await t.c.retry();
     const p = phase(t.snap(), "prompt");
     expect(p.hold?.kind).toBe("judge_resting");
+    expect(p.canType).toBe(true);
     expect(p.attemptsLeft).toBe(3);
+    // The timer is still running after the second outage reply.
+    t.advance(1_000);
+    t.c.tick();
+    expect(phase(t.snap(), "prompt").remainingMs).toBe(24_000);
+  });
+
+  it("ten outages in a row never leave the round without an action or eat attempts", async () => {
+    const t = setup();
+    await toPrompt(t);
+    t.api.answer.mockResolvedValue(noSignal(0, "judge_unavailable"));
+    for (let i = 0; i < 10; i++) {
+      await t.c.submit(i % 2 === 0 ? "same text" : `other ${i}`);
+      const s = t.snap();
+      expect(s.phase === "prompt" || s.phase === "no_signal").toBe(true);
+      const view = s as Extract<SessionSnapshot, { hold: unknown }>;
+      expect(view.hold?.kind).toBe("judge_resting");
+      expect(view.canType).toBe(true);
+      expect(view.attemptsLeft).toBe(3);
+      const before = view.remainingMs;
+      t.advance(1_000);
+      t.c.tick();
+      // The timer is running after every reply: the seconds keep counting down.
+      expect(phase(t.snap(), "prompt").remainingMs).toBe(before - 1_000);
+    }
+    expect(t.api.answer.mock.calls.map((x) => x[0].attempt)).toEqual(
+      Array(10).fill(1),
+    );
+  });
+
+  it("voids the prompt when the timer runs out during an outage", async () => {
+    const t = setup();
+    await toPrompt(t);
+    const before = t.storage.getItem(PLAYER_STATE_KEY);
+    t.api.answer.mockResolvedValue(noSignal(2, "judge_unavailable"));
+    await t.c.submit("guess");
+    t.advance(25_000);
+    t.c.tick();
+    const v = phase(t.snap(), "voided");
+    expect(v.position).toBe(1);
+    expect(v.strip[0]).toBeNull();
+    // Nothing stored, nothing sent to the timeout endpoint.
+    expect(t.storage.getItem(PLAYER_STATE_KEY)).toBe(before);
+    expect(t.api.timeout).not.toHaveBeenCalled();
+    // A replay is the same prompt with a fresh timer and full attempts.
+    t.c.replay();
+    const p = phase(t.snap(), "prompt");
+    expect(p.position).toBe(1);
+    expect(p.prompt.id).toBe(day().prompts[0]?.id);
+    expect(p.remainingMs).toBe(25_000);
+    expect(p.attemptsLeft).toBe(3);
+    expect(p.hold).toBeNull();
+    // And the judge is back: the answer scores as usual.
+    t.api.answer.mockResolvedValueOnce(scoredResp("fine"));
+    await t.c.submit("guess");
+    expect(t.snap().phase).toBe("scored");
+  });
+
+  it("a reload on the voided panel resumes the same prompt with a fresh timer", async () => {
+    const t = setup();
+    await toPrompt(t);
+    t.api.answer.mockResolvedValue(noSignal(2, "judge_unavailable"));
+    await t.c.submit("guess");
+    t.advance(25_000);
+    t.c.tick();
+    phase(t.snap(), "voided");
+    const second = setup({ storage: t.storage });
+    await second.c.start();
+    const intro = phase(second.snap(), "intro");
+    expect(intro.position).toBe(1);
+    second.c.continue();
+    const p = phase(second.snap(), "prompt");
+    expect(p.position).toBe(1);
+    expect(p.remainingMs).toBe(25_000);
+    expect(p.attemptsLeft).toBe(3);
+  });
+
+  it("an outage then a counted no signal makes the expiry a timeout, not a void", async () => {
+    const t = setup();
+    await toPrompt(t);
+    t.api.answer.mockResolvedValueOnce(noSignal(2, "judge_unavailable"));
+    await t.c.submit("a");
+    t.api.answer.mockResolvedValueOnce(noSignal(1));
+    await t.c.submit("b");
+    expect(phase(t.snap(), "no_signal").attemptsLeft).toBe(1);
+    t.advance(25_000);
+    t.c.tick();
+    await vi.waitFor(() => expect(t.snap().phase).toBe("timeout"));
+    expect(t.api.timeout).toHaveBeenCalledOnce();
+  });
+
+  it("a timer that runs out with nothing sent is a normal timeout", async () => {
+    const t = setup();
+    await toPrompt(t);
+    t.advance(25_000);
+    t.c.tick();
+    await vi.waitFor(() => expect(t.snap().phase).toBe("timeout"));
+    expect(t.api.timeout).toHaveBeenCalledOnce();
+  });
+
+  it("a submit that lands on an expired timer voids too", async () => {
+    const t = setup();
+    await toPrompt(t);
+    t.api.answer.mockResolvedValue(noSignal(2, "judge_unavailable"));
+    await t.c.submit("guess");
+    t.advance(25_000);
+    await t.c.submit("late");
+    expect(t.snap().phase).toBe("voided");
+    expect(t.api.timeout).not.toHaveBeenCalled();
+  });
+
+  it("drops a late reply from a send abandoned by a restart", async () => {
+    const t = setup();
+    await toPrompt(t);
+    let release: (r: AnswerResponse) => void = () => {};
+    t.api.answer.mockReturnValueOnce(
+      new Promise<AnswerResponse>((r) => {
+        release = r;
+      }),
+    );
+    const pending = t.c.submit("guess");
+    await t.c.start();
+    release(scoredResp("fine"));
+    await pending;
+    expect(t.storage.getItem(PLAYER_STATE_KEY)).not.toContain('"tier":"fine"');
+    expect(t.snap().phase).toBe("intro");
   });
 });
 
@@ -474,7 +610,7 @@ describe("edge cases", () => {
     const n = phase(t.snap(), "no_signal");
     expect(n.hold?.kind).toBe("judge_resting");
     expect(n.attemptsLeft).toBe(2);
-    expect(n.canType).toBe(false);
+    expect(n.canType).toBe(true);
     t.api.answer.mockResolvedValueOnce(scoredResp("slop"));
     await t.c.retry();
     expect(t.api.answer.mock.calls[2]?.[0].attempt).toBe(2);
@@ -483,7 +619,7 @@ describe("edge cases", () => {
 });
 
 describe("failures", () => {
-  it("rate_limited shows the wait, then re-enables the field", async () => {
+  it("rate_limited shows the wait, keeps the field editable and refuses to send", async () => {
     const t = setup();
     await toPrompt(t);
     t.api.answer.mockRejectedValueOnce(
@@ -492,7 +628,8 @@ describe("failures", () => {
     await t.c.submit("guess");
     const p = phase(t.snap(), "prompt");
     expect(p.hold).toMatchObject({ kind: "rate_limited", retryInMs: 7000 });
-    expect(p.canType).toBe(false);
+    // The field stays editable while the wait runs (P1-54); only sending is refused.
+    expect(p.canType).toBe(true);
     expect(p.attemptsLeft).toBe(3);
     await t.c.submit("again");
     expect(t.api.answer).toHaveBeenCalledTimes(1);

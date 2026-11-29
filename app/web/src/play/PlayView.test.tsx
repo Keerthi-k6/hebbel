@@ -82,7 +82,7 @@ describe("PlayView phases", () => {
   });
 
   it.each(["judge_unavailable", "budget_exhausted"] as const)(
-    "judge resting (%s): the exact message and a Retry button",
+    "judge resting (%s): both actions at once and an editable field",
     async (reason) => {
       const { t } = await ready();
       t.controller.continue();
@@ -94,10 +94,38 @@ describe("PlayView phases", () => {
       await t.controller.submit("hm");
       const h = html(t);
       expect(h).toContain(JUDGE_RESTING_MESSAGE);
-      expect(h).toContain("Retry");
+      expect(h).toContain("Try a different answer");
+      expect(h).toContain(">Retry<");
       expect(h).not.toContain("no signal. try again");
+      // The answer field and Send stay enabled while the judge is down (P1-54).
+      const field = /<input[^>]*hb-field[^>]*>/.exec(h)?.[0] ?? "";
+      expect(field).not.toContain("disabled");
+      const send = /<button[^>]*hb-send[^>]*>/.exec(h)?.[0] ?? "";
+      expect(send).not.toContain("disabled");
     },
   );
+
+  it("voided: the panel with its single button, no signal lost card", async () => {
+    const { t, scene } = await ready();
+    t.controller.continue();
+    t.api.answer.mockResolvedValue({
+      kind: "no_signal",
+      attemptsLeft: 2,
+      reason: "judge_unavailable",
+    });
+    await t.controller.submit("hm");
+    t.advance(25_000);
+    t.controller.tick();
+    const h = html(t);
+    expect(h).toContain("Prompt voided");
+    expect(h).toContain(
+      "The judge was down the whole time, so this one does not count.",
+    );
+    expect(h).toContain("Try this prompt again");
+    expect(h).not.toContain("Signal lost");
+    // The mascot dims (P1-54).
+    expect(scene.mascots.at(-1)?.mood).toBe("dim");
+  });
 
   it("rate limited: shows the wait, no Retry", async () => {
     const { t } = await ready();

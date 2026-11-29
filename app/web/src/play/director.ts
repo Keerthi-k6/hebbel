@@ -262,8 +262,16 @@ export class PlayDirector {
     }
   }
 
-  /** Plays the last batch again, then shows the card as before. */
+  /**
+   * Replays what is on screen: the last batch on a card, or, from the voided panel
+   * (P1-54), the same prompt with a fresh timer. The interface has one replay action;
+   * the phase decides what it means.
+   */
   replay(): void {
+    if (this.c.getSnapshot().phase === "voided") {
+      this.c.replay();
+      return;
+    }
     const r = this.renderer;
     const last = this.lastBatch;
     const now = this.c.getSnapshot();
@@ -446,6 +454,11 @@ export class PlayDirector {
         patch.loss = s.network.loss;
         patch.epoch = s.network.epoch;
         auto = { key: `timeout:${day}:${s.position}`, on: s.autoContinue };
+        break;
+      case "voided":
+        // Nothing was recorded and nothing trained: the mascot just dims (P1-54).
+        this.sawRound = true;
+        this.setMascot({ stage: this.view.stage, mood: "dim" });
         break;
       case "epoch_end":
         this.endOfEpoch(s, patch);
