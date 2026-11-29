@@ -1,16 +1,26 @@
 ---
-// Static text under the game, on the same dark backdrop (the scene host stays fixed behind).
+// Static text under the game, on the same deep-space backdrop (the scene host stays fixed
+// behind everything, so the column stays transparent and there is no colour seam at the join).
 // Plain HTML so crawlers and no-JavaScript visitors get real content.
 import { STATIC_PAGES } from "../pages/_pages";
+
+interface Props {
+  /** Wider column for the home page, so the card gallery and share card fit. */
+  wide?: boolean;
+}
+
+const { wide = false } = Astro.props;
 ---
-<main class="site-copy">
+<main class:list={["site-copy", { "site-copy-wide": wide }]}>
   <slot />
-  <nav aria-label="Site">
-    <ul>
-      <li><a href="/">Play</a></li>
-      {STATIC_PAGES.filter((p) => p.path !== "/").map((p) => <li><a href={p.path}>{p.title}</a></li>)}
-    </ul>
-  </nav>
+  <footer class="site-footer">
+    <nav aria-label="Site">
+      <ul>
+        <li><a href="/">Play</a></li>
+        {STATIC_PAGES.filter((p) => p.path !== "/").map((p) => <li><a href={p.path}>{p.title}</a></li>)}
+      </ul>
+    </nav>
+  </footer>
 </main>
 <style is:global>
   .site-copy {
@@ -20,11 +30,16 @@ import { STATIC_PAGES } from "../pages/_pages";
     margin: 0 auto;
     padding: 2rem 1.25rem 3rem;
     color: #d7e3ff;
-    background: rgba(5, 8, 10, 0.88);
     line-height: 1.55;
   }
+  .site-copy-wide { max-width: 64rem; }
   .site-copy a { color: #7cf5c4; }
   .site-copy h1, .site-copy h2 { line-height: 1.2; }
   .site-copy ul { padding-left: 1.2rem; }
+  .site-footer {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #1d2a22;
+  }
   body { background: #05080a; }
 </style>

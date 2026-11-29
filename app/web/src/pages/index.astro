@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import { VIEWPORT_META } from "../components/layout";
+import Landing, { LandingShare } from "../components/Landing";
 import SiteCopy from "../layouts/SiteCopy.astro";
 import { faqLd, HOW_TO_PLAY_FAQ, readSiteEnv, webApplicationLd } from "../layouts/site";
 import PlayIsland from "../play/PlayIsland";
@@ -16,18 +17,9 @@ const env = readSiteEnv(import.meta.env);
   jsonLd={[webApplicationLd(env), faqLd(HOW_TO_PLAY_FAQ)]}
 >
   <PlayIsland client:only="react" />
-  <SiteCopy>
-    <h1>Hebbel</h1>
-    <p>
-      Hebbel is a daily trivia game about AI and the whole software industry. Each day brings
-      seven typed prompts. The rarer your correct answer, the more your small neural network learns.
-    </p>
+  <SiteCopy wide>
+    <Landing />
+    <LandingShare client:visible />
     <noscript><p>The game needs scripts turned on. The rest of this site works without it.</p></noscript>
-    <h2>How to play</h2>
-    <p>
-      Read the prompt, type an answer and send it before the timer runs out. Common answers are
-      slop. Rare ones light up the network. Made-up ones are hallucinations. No login needed.
-      <a href="/how-to-play/">Read the full guide.</a>
-    </p>
   </SiteCopy>
 </Base>
