@@ -120,6 +120,27 @@ describe("main", () => {
     expect(noKey.errs.join("\n")).toContain("GROQ_API_KEY is not set");
   });
 
+  it("refuses --golden and --out outside the repository", async () => {
+    const a = await run(["--golden", "/etc/passwd"]);
+    expect(a.code).toBe(2);
+    expect(a.errs.join("\n")).toContain(
+      "--golden must be inside the repository",
+    );
+    const b = await run(["--out", "../../../../../outside"]);
+    expect(b.code).toBe(2);
+    expect(b.errs.join("\n")).toContain("--out must be inside the repository");
+  });
+
+  it("explains each fixture disagreement in the report", async () => {
+    const out = tmp();
+    await run(["--chain", "fixture", "--out", out]);
+    const md = readFileSync(join(out, readdirSync(out)[0] ?? ""), "utf8");
+    for (const id of ["g-0039", "g-0054", "g-0058"]) {
+      expect(md).toMatch(new RegExp(`\\| ${id} \\|.*\\| (Scripted)`));
+    }
+    expect(md).not.toMatch(/FAIL|FAILED/);
+  });
+
   it("exits 2 for a malformed golden file, naming the line", async () => {
     const dir = tmp();
     const bad = join(dir, "bad.jsonl");

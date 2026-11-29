@@ -20,6 +20,7 @@
     "lint": "biome check .",
     "typecheck": "tsc -b",
     "test": "vitest run",
+    "eval": "npm run eval --workspace @hebbel/tool-eval --",
     "ci": "npm run lint && npm run typecheck && npm run test && npm run scan:secrets && npm run audit:report && npm run ci:record",
     "task:start": "node --no-warnings --experimental-strip-types tools/ops/src/cli.ts start",
     "task:finish": "node --no-warnings --experimental-strip-types tools/ops/src/cli.ts finish",

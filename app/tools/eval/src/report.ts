@@ -7,10 +7,12 @@ export interface ReportInfo {
   throttleMs: number;
   promptVersion: string;
   isFixture: boolean;
+  /** Why a case differs from its label, by case id. Only the fixture chain supplies these. */
+  notes?: Record<string, string>;
 }
 
 const mark = (s: "pass" | "fail" | "n/a") =>
-  s === "pass" ? "pass" : s === "fail" ? "FAIL" : "n/a";
+  s === "pass" ? "Pass" : s === "fail" ? "Fail" : "n/a";
 
 /** Markdown report. Cases are named by id only, so the report does not spread the golden set. */
 export function renderReport(s: Summary, info: ReportInfo): string {
@@ -25,7 +27,7 @@ export function renderReport(s: Summary, info: ReportInfo): string {
     `- Failed provider attempts: ${s.infraFailures} (counted apart from model errors); cases retried after a rate limit: ${s.retried}`,
     "",
   );
-  lines.push(`## Result: ${s.passed ? "gate passed" : "gate FAILED"}`, "");
+  lines.push(`## Result: ${s.passed ? "gate passed" : "gate failed"}`, "");
   if (info.isFixture) {
     lines.push(
       "This run used the fixture judge. It is a scripted stand-in, so it checks the runner and says nothing about any model. Do not use this result to choose a model.",
@@ -72,11 +74,11 @@ export function renderReport(s: Summary, info: ReportInfo): string {
     lines.push("None.", "");
   } else {
     lines.push(
-      "| Case | Expected | Got | Tags |",
-      "|---|---|---|---|",
+      "| Case | Expected | Got | Tags | Why |",
+      "|---|---|---|---|---|",
       ...s.disagreements.map(
         (d) =>
-          `| ${d.id} | ${d.expected} | ${d.actual} | ${d.tags.join(", ")} |`,
+          `| ${d.id} | ${d.expected} | ${d.actual} | ${d.tags.join(", ")} | ${info.notes?.[d.id] ?? "no note"} |`,
       ),
       "",
     );

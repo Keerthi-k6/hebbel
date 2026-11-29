@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { JUDGE_PROMPT_VERSION } from "@hebbel/scoring";
 import {
@@ -8,6 +8,7 @@ import {
   chainLabel,
   parseChainSpec,
 } from "./chain-spec";
+import { FIXTURE_NOTES } from "./fixture-script";
 import { GoldenError, loadGolden } from "./golden";
 import { summarise } from "./metrics";
 import { renderReport } from "./report";
@@ -24,6 +25,16 @@ export interface CliArgs {
   golden: string;
   outDir: string;
   throttleMs: number | null;
+}
+
+/** Refuses a path outside the repository root (symlinks are not followed). */
+export function insideRepo(path: string, flag: string): string {
+  const abs = resolve(path);
+  const rel = relative(REPO, abs);
+  if (rel.startsWith("..") || isAbsolute(rel)) {
+    throw new ChainSpecError(`${flag} must be inside the repository`);
+  }
+  return abs;
 }
 
 export function parseArgs(argv: readonly string[]): CliArgs {
@@ -69,6 +80,8 @@ export async function main(
 ): Promise<number> {
   try {
     const args = parseArgs(argv);
+    args.golden = insideRepo(args.golden, "--golden");
+    args.outDir = insideRepo(args.outDir, "--out");
     // --chain, then EVAL_JUDGE_CHAIN, then the fixture so a bare `npm run eval` works offline.
     const spec = args.chain ?? env.EVAL_JUDGE_CHAIN ?? "fixture";
     const entries = parseChainSpec(spec);
@@ -103,6 +116,9 @@ export async function main(
       throttleMs,
       promptVersion: JUDGE_PROMPT_VERSION,
       isFixture: entries.every((e) => e.provider === "fixture"),
+      ...(entries.every((e) => e.provider === "fixture")
+        ? { notes: FIXTURE_NOTES }
+        : {}),
     });
     mkdirSync(args.outDir, { recursive: true });
     const stamp = startedAt.toISOString().replace(/[-:]/g, "").slice(0, 13);
@@ -114,7 +130,7 @@ export async function main(
     io.log(`eval: report written to ${file}`);
     for (const m of summary.metrics)
       io.log(`eval: ${m.name}: ${m.value} (${m.status})`);
-    io.log(`eval: gate ${summary.passed ? "passed" : "FAILED"}`);
+    io.log(`eval: gate ${summary.passed ? "passed" : "failed"}`);
     return summary.passed ? 0 : 1;
   } catch (e) {
     if (e instanceof ChainSpecError || e instanceof GoldenError) {

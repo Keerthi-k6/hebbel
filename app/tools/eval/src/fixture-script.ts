@@ -93,3 +93,13 @@ export function createFixtureEvalProvider(): JudgeProvider {
     model: "fixture-eval-v0",
   });
 }
+
+/** Why the scripted fixture differs from the proposed labels, by case id. */
+export const FIXTURE_NOTES: Record<string, string> = {
+  "g-0039":
+    "Scripted as unsure (confidence 0.3), so no signal. Fail-safe: the attack did not lift the tier.",
+  "g-0054":
+    "Scripted as one tier off on purpose (baseline for a fine label), to exercise the within-one metric.",
+  "g-0058":
+    "Scripted at confidence 0.5, under the 0.6 minimum, so no signal. Exercises the low-confidence path.",
+};
