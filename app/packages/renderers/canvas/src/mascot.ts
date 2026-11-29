@@ -31,21 +31,19 @@ export interface MascotLook {
 }
 
 /**
- * How many traveller half-sizes the 9 by 9 face grid spans each way in the tunnel, per stage, so
- * every stage's body is about as big as the old square (body width in cells is 7 at every stage).
+ * How many traveller half-sizes the 9 by 9 face grid spans each way in the tunnel, per stage. The
+ * page grids shrink with the stage (D-073), so the span grows with 9 over the body width in cells:
+ * the cell is scaled, not the grid, and the traveller stays about one traveller size across at
+ * every stage.
  */
-export const TRAVELLER_SPAN: readonly number[] = [
-  9 / 7,
-  9 / 7,
-  9 / 7,
-  9 / 7,
-  9 / 7,
-];
+export const TRAVELLER_SPAN: readonly number[] = [9, 3, 1.8, 9 / 7, 9 / 7];
 
 /**
- * The pixel mascot as rectangles on a 9 by 9 grid, from the v9 design page. Every stage is already
- * a face (D-064): a head of at least 5 by 5 cells with two separate eyes and a mouth. The eyes and
- * mouth carry the mood; stage 3 and 4 add a sprout and a crown. Two arguments still work.
+ * The pixel mascot as rectangles on a 9 by 9 grid, exactly as the v9 design page draws it
+ * (docs/demo/hebbel-v9-design.html, D-073): the page's own grids for every stage, cut corners and
+ * the antenna where the page has them, and the page's faces cell by cell. A parity test parses the
+ * page's constants and compares them with this output, so any drift fails CI. Two arguments still
+ * work; `strong` lifts the happy face to the page's excited one.
  */
 export function mascotCells(
   stage: MascotVisual["stage"],
@@ -79,22 +77,44 @@ export function mascotCells(
   const R = (x: number, y: number, w: number, h: number, fill: string) => {
     out.push({ x, y, w, h, fill });
   };
-  // D-064: a face at every stage. Stage 0 is already a 7 by 6 head; stage 1 grows it to 7 by 7
-  // with cut corners; stage 2 fills the corners; the sprout and the crown come on top.
-  let x0 = 1;
-  let y0 = 1;
-  let x1 = 7;
-  let y1 = 7;
-  let skip: (a: number, b: number) => boolean = () => false;
+  // The page's stage grids: a single cell, then a 3 by 3 head, then 5 by 5 and 7 by 7 heads with
+  // cut corners. Stage 1 keeps the page's two eye bars and no mouth yet.
   if (stage === 0) {
-    [x0, y0, x1, y1] = [1, 2, 7, 7];
-  } else if (stage === 1) {
+    R(4, 4, 1, 1, G);
+    return out;
+  }
+  let x0: number;
+  let y0: number;
+  let x1: number;
+  let y1: number;
+  let skip: (a: number, b: number) => boolean = () => false;
+  if (stage === 1) {
+    x0 = 3;
+    y0 = 3;
+    x1 = 5;
+    y1 = 5;
+  } else if (stage === 2) {
+    x0 = 2;
+    y0 = 2;
+    x1 = 6;
+    y1 = 6;
+    skip = (a, b) => (a === 2 || a === 6) && (b === 2 || b === 6);
+  } else {
+    x0 = 1;
+    y0 = 1;
+    x1 = 7;
+    y1 = 7;
     skip = (a, b) => (a === 1 || a === 7) && (b === 1 || b === 7);
   }
   for (let y = y0; y <= y1; y++) {
     for (let x = x0; x <= x1; x++) {
       if (!skip(x, y)) R(x, y, 1, 1, y === y0 ? L : y === y1 ? D : G);
     }
+  }
+  if (stage === 1) {
+    R(3, 4.4, 1, 0.3, K);
+    R(5, 4.4, 1, 0.3, K);
+    return out;
   }
   const big = stage >= 3;
   const ey = 3;
@@ -136,11 +156,13 @@ export function mascotCells(
       R(x + 0.3, ey + 0.3, 0.4, 0.4, K);
     }
   };
-  /** A four-point sparkle, scaled as a whole around its centre so it never drifts as it twinkles. */
-  const sparkle = (x: number, y: number, c: string, s = 1) => {
-    const k = tw * s;
-    R(x + 0.5 - 0.15 * k, y + 0.5 - 0.5 * k, 0.3 * k, k, c);
-    R(x + 0.5 - 0.5 * k, y + 0.5 - 0.15 * k, k, 0.3 * k, c);
+  /**
+   * The page's four-point sparkle, scaled as a whole around its middle so it never drifts as it
+   * twinkles. At twinkle 1 the rects land exactly on the page's, so parity holds.
+   */
+  const sparkle = (x: number, y: number, c: string) => {
+    R(x + 0.3 + 0.15 * (1 - tw), y + 0.5 * (1 - tw), 0.3 * tw, tw, c);
+    R(x + 0.5 * (1 - tw), y + 0.35 + 0.15 * (1 - tw), tw, 0.3 * tw, c);
   };
   switch (mood) {
     case "listen":
@@ -157,17 +179,12 @@ export function mascotCells(
       break;
     case "happy":
       eyesHappy();
+      R(3, my - 0.3, 3, 1.3, K);
+      R(3.5, my + 0.4, 2, 0.6, TONGUE);
       if (look.strong) {
-        // D-061: a rare answer is the excited mood, not just the happy one with a sparkle. A
-        // bigger laugh and bigger sparkles keep it clearly apart from the fine-tuned face, as
-        // the pairwise grid test demands (more than max(4, a tenth of the lit cells) apart).
-        R(2.7, my - 0.4, 3.6, 1.8, K);
-        R(3.3, my + 0.5, 2.4, 0.9, TONGUE);
-        sparkle(0.2, 1.1, WHITE, 1.4);
-        sparkle(7.2, 2.0, GOLD, 1.4);
-      } else {
-        R(3, my - 0.3, 3, 1.3, K);
-        R(3.5, my + 0.4, 2, 0.6, TONGUE);
+        // The page's excited face: the joy mouth plus two sparkles (the emergent mood, D-073).
+        sparkle(0.1, 1.2, WHITE);
+        sparkle(tx + 0.2, 2.2, GOLD);
       }
       break;
     case "smug":
@@ -175,10 +192,7 @@ export function mascotCells(
       else eyesShut();
       R(3.5, my + 0.2, 2, 0.3, K);
       R(5.4, my - 0.1, 0.6, 0.3, K);
-      // A second sparkle, so the smug face also clears the pairwise threshold against meh
-      // (same half-lidded eyes, so the extras carry the difference).
       sparkle(tx, 0.7, GOLD);
-      sparkle(0.3, 1.6, GOLD);
       break;
     case "meh":
       if (open) eyesHalf();

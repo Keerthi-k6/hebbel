@@ -2240,11 +2240,27 @@ export class CanvasRenderer implements SceneRenderer {
     const { stage } = this.mascot;
     const mood = this.shownMood();
     const reduced = this.options.reducedMotion;
-    const cell =
+    const look = this.lookFor(this.blinker, t, mood);
+    const base =
       this.mascotCell *
       this.mascotScale *
       stageScale *
       mascotBoost(this.portrait, this.tunnelShown ? this.tunnelOpacity : 0);
+    // D-064's floor on the page's own grids (D-073): where a page grid is smaller than the
+    // floor at this size, scale the cell — never the grid — so the drawn sprite keeps the
+    // 56 CSS px minimum on every surface.
+    const cells = mascotCells(stage, mood, look);
+    let x0 = Number.POSITIVE_INFINITY;
+    let x1 = Number.NEGATIVE_INFINITY;
+    let y0 = Number.POSITIVE_INFINITY;
+    let y1 = Number.NEGATIVE_INFINITY;
+    for (const c of cells) {
+      x0 = Math.min(x0, c.x);
+      x1 = Math.max(x1, c.x + c.w);
+      y0 = Math.min(y0, c.y);
+      y1 = Math.max(y1, c.y + c.h);
+    }
+    const cell = Math.max(base, 56 / Math.max(1, x1 - x0, y1 - y0));
     if (!this.lowFx) {
       const feed = clamp(1 - (t - this.feedT) / 900);
       const lvl =
@@ -2289,7 +2305,7 @@ export class CanvasRenderer implements SceneRenderer {
       stage,
       mood,
       pose,
-      this.lookFor(this.blinker, t, mood),
+      look,
       1,
     );
     if (mood === "sleep") {

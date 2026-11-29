@@ -1,7 +1,9 @@
 /**
  * The card mascot. Its mood type belongs to the interface and is separate from the renderer
- * contract's mascot mood (D-038). Faces are ported from the v9 design page (D-065), re-gridded so
- * every stage is already a face (D-064).
+ * contract's mascot mood (D-038). The grids are exactly the v9 design page's (D-073): the page's
+ * own stage grids, cut corners and antenna included, and the page's faces cell by cell. A parity
+ * test parses the page's constants and compares them with these grids and the renderer's, so any
+ * drift fails CI.
  */
 export const MASCOT_MOODS = [
   "idle",
@@ -35,6 +37,7 @@ export function mascotCells(
   const GOLD = "#ffe9a0";
   const TEAR = "#4de2ff";
   const TONGUE = "#ff7a9a";
+  const WHITE = "#eafff2";
   const out: Cell[] = [];
   if (mood === "sleep" || mood === "sad") {
     G = "#2f8f5b";
@@ -53,23 +56,44 @@ export function mascotCells(
   }
   const R = (x: number, y: number, w: number, h: number, f: string) =>
     out.push([x, y, w, h, f]);
-  // D-064: a face at every stage. Stage 0 is already a 7 by 6 head; stage 1 grows it to 7 by 7
-  // with cut corners; stage 2 fills the corners; the sprout and the crown come on top. Same
-  // grids as the renderer's mascot.
-  let x0 = 1;
-  let y0 = 1;
-  let x1 = 7;
-  let y1 = 7;
-  let skip: (a: number, b: number) => boolean = () => false;
+  // The page's stage grids: a single cell, then a 3 by 3 head with two eye bars and no mouth
+  // yet, then 5 by 5 and 7 by 7 heads with cut corners.
   if (stage === 0) {
-    [x0, y0, x1, y1] = [1, 2, 7, 7];
-  } else if (stage === 1) {
+    R(4, 4, 1, 1, G);
+    return out;
+  }
+  let x0: number;
+  let y0: number;
+  let x1: number;
+  let y1: number;
+  let skip: (a: number, b: number) => boolean = () => false;
+  if (stage === 1) {
+    x0 = 3;
+    y0 = 3;
+    x1 = 5;
+    y1 = 5;
+  } else if (stage === 2) {
+    x0 = 2;
+    y0 = 2;
+    x1 = 6;
+    y1 = 6;
+    skip = (a, b) => (a === 2 || a === 6) && (b === 2 || b === 6);
+  } else {
+    x0 = 1;
+    y0 = 1;
+    x1 = 7;
+    y1 = 7;
     skip = (a, b) => (a === 1 || a === 7) && (b === 1 || b === 7);
   }
   for (let y = y0; y <= y1; y++) {
     for (let x = x0; x <= x1; x++) {
       if (!skip(x, y)) R(x, y, 1, 1, y === y0 ? L : y === y1 ? D : G);
     }
+  }
+  if (stage === 1) {
+    R(3, 4.4, 1, 0.3, K);
+    R(5, 4.4, 1, 0.3, K);
+    return out;
   }
   const big = stage >= 3;
   const ey = 3;
@@ -107,11 +131,10 @@ export function mascotCells(
       R(x + 0.3, ey + 0.3, 0.4, 0.4, K);
     }
   };
-  /** A four-point sparkle, scaled as a whole around its centre. Same shape as the renderer's. */
-  const sparkle = (x: number, y: number, c: string, s = 1) => {
-    const k = s;
-    R(x + 0.5 - 0.15 * k, y + 0.5 - 0.5 * k, 0.3 * k, k, c);
-    R(x + 0.5 - 0.5 * k, y + 0.5 - 0.15 * k, k, 0.3 * k, c);
+  /** The page's four-point sparkle, exactly as the page draws it. */
+  const sparkle = (x: number, y: number, c: string) => {
+    R(x + 0.3, y, 0.3, 1, c);
+    R(x, y + 0.35, 1, 0.3, c);
   };
   switch (mood) {
     case "listening":
@@ -128,16 +151,12 @@ export function mascotCells(
       break;
     case "happy":
       eyesHappy();
+      R(3, my - 0.3, 3, 1.3, K);
+      R(3.5, my + 0.4, 2, 0.6, TONGUE);
       if (strong) {
-        // The excited face for a rare answer, same as the renderer's (D-061): a bigger laugh
-        // and bigger sparkles than the fine-tuned happy face.
-        R(2.7, my - 0.4, 3.6, 1.8, K);
-        R(3.3, my + 0.5, 2.4, 0.9, TONGUE);
-        sparkle(0.2, 1.1, "#eafff2", 1.4);
-        sparkle(7.2, 2.0, GOLD, 1.4);
-      } else {
-        R(3, my - 0.3, 3, 1.3, K);
-        R(3.5, my + 0.4, 2, 0.6, TONGUE);
+        // The page's excited face: the joy mouth plus two sparkles (the emergent mood, D-073).
+        sparkle(0.1, 1.2, WHITE);
+        sparkle(tx + 0.2, 2.2, GOLD);
       }
       break;
     case "smug":
@@ -146,7 +165,6 @@ export function mascotCells(
       R(3.5, my + 0.2, 2, 0.3, K);
       R(5.4, my - 0.1, 0.6, 0.3, K);
       sparkle(tx, 0.7, GOLD);
-      sparkle(0.3, 1.6, GOLD);
       break;
     case "meh":
       if (open) eyesHalf();
@@ -192,6 +210,21 @@ export function mascotCells(
   return out;
 }
 
+/**
+ * The viewBox tight around the sprite's own cells: the page grids shrink with the stage, so the
+ * cell is scaled up to fill the svg instead of the grid being changed, and the drawn mascot stays
+ * at its size on every surface (D-064, D-073).
+ */
+function viewBoxFor(cells: readonly Cell[]): string {
+  const xs = cells.map((c) => [c[0], c[0] + c[2]] as const);
+  const ys = cells.map((c) => [c[1], c[1] + c[3]] as const);
+  const x0 = Math.min(...xs.map((v) => v[0]));
+  const y0 = Math.min(...ys.map((v) => v[0]));
+  const w = Math.max(...xs.map((v) => v[1])) - x0;
+  const h = Math.max(...ys.map((v) => v[1])) - y0;
+  return `${x0} ${y0} ${w} ${h}`;
+}
+
 /** Small animation per mood is done in CSS from data-mood, inside .hb-root, so Reduce effects switches it off. */
 export function Mascot({
   stage,
@@ -205,19 +238,20 @@ export function Mascot({
   /** True for the excited face: a rare answer's happy (emergent and up), as the renderer draws it. */
   strong?: boolean;
 }) {
+  const cells = mascotCells(stage, mood, undefined, strong);
   return (
     <svg
       className="hb-mascot"
       data-mood={mood}
       data-strong={strong ? "true" : undefined}
-      viewBox="0 0 9 9"
+      viewBox={viewBoxFor(cells)}
       width={size}
       height={size}
       shapeRendering="crispEdges"
       aria-hidden="true"
       focusable="false"
     >
-      {mascotCells(stage, mood, undefined, strong).map(([x, y, w, h, f]) => (
+      {cells.map(([x, y, w, h, f]) => (
         <rect
           key={`${x}-${y}-${w}-${h}-${f}`}
           x={x}

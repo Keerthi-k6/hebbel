@@ -688,7 +688,8 @@ describe("playBatch: mascot reaction and tier look", () => {
     expect(faces[faces.length - 1]).toEqual(
       mascotCells(0, "smug", { strong: true }),
     );
-    for (const face of faces) expect(face.length).toBeGreaterThan(1);
+    // The page's stage 0 grid is exactly one cell (D-073), so one is the floor.
+    for (const face of faces) expect(face.length).toBeGreaterThanOrEqual(1);
     // A small body gets a big grid, so the traveller is about as big at every stage.
     expect(s.tunnel?.spans.every((v) => v === TRAVELLER_SPAN[0])).toBe(true);
     s.r.dispose();
