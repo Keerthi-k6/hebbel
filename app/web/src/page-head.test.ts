@@ -2,7 +2,6 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import config, { API_PROXY_PREFIX, devServerFsDeny } from "../astro.config.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (p: string) => readFileSync(join(here, p), "utf8");
@@ -10,11 +9,36 @@ const read = (p: string) => readFileSync(join(here, p), "utf8");
 const index = read("pages/index.astro");
 const base = read("layouts/Base.astro");
 
-describe("astro config", () => {
-  it("turns the dev toolbar off", () => {
+// Variable path keeps tsc from asking for types for the .mjs file.
+const configPath = "../astro.config.mjs";
+
+interface AstroConfigShape {
+  devToolbar?: { enabled?: boolean };
+  vite?: {
+    server?: { proxy?: Record<string, unknown>; fs?: { deny?: string[] } };
+  };
+}
+
+async function loadConfig() {
+  const mod = (await import(/* @vite-ignore */ configPath)) as {
+    default: AstroConfigShape;
+    API_PROXY_PREFIX: string;
+    devServerFsDeny: string[];
+  };
+  return mod;
+}
+
+describe("astro config", { timeout: 30000 }, () => {
+  it("turns the dev toolbar off", async () => {
+    const { default: config } = await loadConfig();
     expect(config.devToolbar?.enabled).toBe(false);
   });
-  it("still carries the proxy and the deny list", () => {
+  it("still carries the proxy and the deny list", async () => {
+    const {
+      default: config,
+      API_PROXY_PREFIX,
+      devServerFsDeny,
+    } = await loadConfig();
     const server = config.vite?.server;
     expect(server?.proxy).toHaveProperty(API_PROXY_PREFIX);
     expect(server?.fs?.deny).toEqual(devServerFsDeny);
