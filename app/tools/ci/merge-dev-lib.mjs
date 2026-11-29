@@ -81,6 +81,19 @@ export const SECURITY_SURFACE = [
       ".claude/hooks/pre-check.sh",
     ],
   },
+  {
+    // The gate itself (D-059): a task that can touch the review or merge tooling always
+    // gets both reviewers, whatever its risk label, so the rule cannot be edited away
+    // by a task the rule would have gated.
+    category: "the review and merge gate tooling",
+    re: /(?:^|\/)(?:tools\/ops(?:\/|$)|merge-dev)/,
+    paths: [
+      "app/tools/ops/review-lib.mjs",
+      "app/tools/ops/review.mjs",
+      "app/tools/ci/merge-dev-lib.mjs",
+      "app/tools/ci/merge-dev.mjs",
+    ],
+  },
 ];
 
 /**
