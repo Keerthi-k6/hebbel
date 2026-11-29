@@ -697,3 +697,12 @@ Entry format:
 - answer: This widens D-063. The assistant decides and records without asking, including: scope of the design carry-over from docs/demo/hebbel-v9-design.html, task order and splitting, answers to session questions, allowed-files changes, merging high risk tasks into dev once both reviews pass and the preconditions hold, reviewer rules, and fix rounds. The owner is asked only before: touching anything in the ADP folder or other employer material, and installing or adding any package, dependency or tool (npm packages, Playwright and its browsers, Homebrew formulae, global tools). Unchanged safety floors that no instruction removes: never push or merge to main, never read or print a secret or key, no deploy or infrastructure change, no billing or purchases, no deleting data, no force-push, and no secrets in any ALF prompt. The ALF session keeps asking through ops/decisions.md and the assistant answers on the next check. Playwright (P1-48, P1-60) needs a package install, so it stays parked until the owner says yes. docs/demo/hebbel-v9-design.html and ops/design-brief-v9.md are in the repo as the design reference (D-065).
 - answered-by: owner, 2026-11-30
 - applied:
+
+## D-067 Playwright install approved; game rules stay, points are display only
+- task: P1-48, P1-60, the v9 carry-over tasks
+- status: answered
+- asked: 2026-11-30
+- question: n/a, owner answer to the two flags in the assistant message of 2026-11-30
+- answer: (1) The owner approves installing Playwright (the package and its browsers) for P1-48 and P1-60: they are un-parked and may run after the v9 mascot and title tasks, the install is done by the queue session inside the task (one lockfile task at a time, exact version pin as the repo rules say, caches inside the repository, no global install on the Mac), and only Playwright and what it needs may be added. (2) Game rules do not change: the real game keeps its model (B and weight, tiers, contracts). The points shown in the brief (5, 20, 45, 70 and 100 per tier, 700 maximum, pixel charge as a percentage) are a display-only mapping from the tier of each round, computed on the client from the round tiers and stored nowhere new; no contract or player-state change. A hallucination and a lost signal show 0 pts.
+- answered-by: owner, 2026-11-30
+- applied:
