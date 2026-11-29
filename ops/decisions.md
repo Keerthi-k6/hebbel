@@ -698,7 +698,7 @@ Entry format:
 - answered-by: owner, 2026-11-30
 - applied:
 
-## D-067 Playwright install approved; game rules stay, points are display only
+## D-067b Playwright install approved; game rules stay, points are display only (renamed from D-067: id collision with the sample run question)
 - task: P1-48, P1-60, the v9 carry-over tasks
 - status: answered
 - asked: 2026-11-30
@@ -709,7 +709,7 @@ Entry format:
 
 ## D-067 Should the "Watch the fly-through" sample run be in Phase A?
 - task: the v9 carry-over (P1-75, P1-77), possibly a new task
-- status: open
+- status: answered
 - asked: 2026-11-30
 - question: the owner brief puts a "Watch the fly-through" sample run (a scripted playback with no score entry) in both How to play and Settings, but D-065's Phase A list does not include it, and it is a real feature (a scripted batch playback that scores nothing), not just copy. The planner left it out of every task and noted the omission.
 - recommendation: leave it out of Phase A (the ten planned tasks finish the owner's listed scope), and add it as its own task afterwards if the owner wants it. Say "in" and the session has the planner write the task (it would run a scripted batch through the existing director with no score entry, dev-lab style); say "later" and it goes on the follow-up list; say "drop" and the copy references come out of the brief tables.
