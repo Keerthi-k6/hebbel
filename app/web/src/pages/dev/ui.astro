@@ -1,0 +1,23 @@
+---
+import "../../styles/global.css";
+import DevUi from "../../components/dev/DevUi";
+
+// Dev only (decision D-026). The preview is an Astro React island, so the dev server adds the
+// React plugin preamble. DevUi loads the preview only behind import.meta.env.DEV, so a production
+// build drops it. Delete this page before launch.
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex" />
+    <title>Interface preview</title>
+  </head>
+  <body class="bg-hebbel-bg p-4 text-hebbel-fg md:p-8">
+    <h1 class="mb-1 text-2xl">Interface preview</h1>
+    <p class="mb-4">Development only. Fake data, no answers.</p>
+    <DevUi client:only="react">
+      <p slot="fallback">Not available in this build.</p>
+    </DevUi>
+  </body>
+</html>

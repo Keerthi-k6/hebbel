@@ -108,6 +108,14 @@ Copy this block for each entry.
 - Fix: Run `merge:dev` from a checkout on `dev`; the second dry run did, and left nothing behind. A person removed the leftover worktree once.
 - Follow-up: Make `merge:dev` refuse to run unless the current branch is `dev`, with a test.
 
+### 2026-11-29: the gallery merged with green CI and showed nothing in the browser
+
+- Date: 2026-11-29
+- What went wrong: The dev-only renderer gallery (P1-22) merged after passing CI and two reviews, but in the dev server the page showed only a heading. It loaded its React component through a hand-written dynamic import instead of an Astro island, so the React plugin's dev startup code was missing and the component threw "can't detect preamble". The interface components from P1-10 were also not shown on any page.
+- How it was caught: The first real-browser check of the dev server, with the Chrome DevTools tools, a console check and a screenshot.
+- Fix: Tasks P1-28 (use an Astro island, with a test that guards the cause) and P1-29 (a `/dev/ui` preview page).
+- Follow-up: CI and the reviews cannot see dev-only runtime errors, because nothing opens a browser. For any task that adds a page, require a real-browser check of the dev server before the task counts as done. An end-to-end browser test (P1-16) will cover the built site, not the dev server.
+
 ### 2026-11-28: the guard hook read a sed script as a file path
 
 - Date: 2026-11-28

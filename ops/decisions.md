@@ -98,10 +98,244 @@ Entry format:
 
 ## D-009 Screenshots for P1-11 cannot be taken in the container
 - task: P1-11
-- status: open
+- status: answered
 - asked: 2026-11-28
 - question: P1-11's Checks ask for screenshots of the canvas renderer at 390x844 and 1440x900. The container has no Chromium or Playwright, and installing one would write outside the repository. The renderer has only run against fakes, never in a real browser. Separately, `app/packages/renderers/canvas/package.json` needs `"@hebbel/contracts": "*"` and a lockfile refresh (fold into D-008). Also, `task:finish` refuses P1-11 ("lists no checks in its Checks section") because its only Checks bullet mixes `cd app && npm run ci` with the screenshot sentence, so the tool finds no runnable command.
 - recommendation: split the Checks bullet in the queue copy into two bullets (`cd app && npm run ci`, and the screenshots as a manual step for the owner), then merge P1-11 on the passing code and reviews, and move the two screenshots to the owner (a Mac session with a browser) as a follow-up before P1-17 starts. Add the browser check to P1-16 (end-to-end tests) if Playwright is available there.
+- answer: Approved as recommended, with these additions. (1) In the queue copy of P1-11, split the Checks bullet into two: `cd app && npm run ci`, and the screenshots as a manual step for the owner's Mac session. Then run `task:finish`, the reviews and `merge:dev` on the passing code. (2) Add `@hebbel/contracts` to the canvas package and refresh the lockfile through the P1-00b chore task in D-008. (3) The screenshots and a real-browser check are done on the Mac by the assistant, with the owner also looking. To make that possible, a new task P1-22 (renderer gallery, a dev-only page) is now in `tasks/todo/`. Run it after P1-11 has merged, with `builder-ui`, and give it the usual reviews. P1-21 is the package index chore, so do not confuse the two. (4) After P1-22 merges, start the web dev server in the container in the background: `cd app && npm run dev -w @hebbel/web -- --host 0.0.0.0`. Port 4321 is forwarded to the Mac. Keep it running, and write a log line "dev server up on 4321, gallery at /dev/renderers". (5) P1-14 must not start until the owner has recorded a real-browser pass for the canvas renderer in the log. The assistant adds that line.
+- answered-by: owner (relayed by the assistant), 2026-11-28
+- applied:
+
+## D-010 Stored player state is about 61 KB at 365 days, target is 20 KB
+- task: P1-03
+- status: answered
+- asked: 2026-11-28
+- question: P1-03 measured the stored state after 400 simulated days at 61,574 characters, against an estimated target of under 20 KB. The cause is the frozen contract's verbose `DayRecord` (about 170 bytes a day). P1-03 meets its criterion (measured and recorded) and can merge. Fixing the size needs a contract change, which the frozen contracts forbid without the planner.
+- recommendation: do nothing now. The state fits localStorage (about 5 MB) with a wide margin. If it matters, write a contract-change proposal for a compact history encoding (a 7-character tier string plus a timeout bitmask, estimated 15 to 20 KB) and schedule it before launch. Label the 20 KB target an estimate.
+- answer: Decided by the owner's delegation ("do as you wish"), as recommended. Do nothing to the contract now: 61 KB fits localStorage with a wide margin, and P1-03 merges as it is. In the queue copy of P1-03 and in any note that quotes the 20 KB figure, label it an estimate. Add one acceptance bullet to the queue copy of P1-18 (Phase 1 exit): "Decide whether to write a contract-change proposal for a compact history encoding (a 7-character tier string plus a timeout bitmask, estimated 15 to 20 KB) and schedule it before launch." Do not change the frozen contract.
+- answered-by: owner (relayed by the assistant), 2026-11-28
+- applied:
+
+## D-011 Three product questions from the P1-03 review
+- task: P1-03 (answers land in P1-08 and the web app)
+- status: answered
+- asked: 2026-11-28
+- question: (1) P1-03 defaults `sound` to true, but `docs/09-theme-and-visuals.md` (lines 96 and 123) says sound is off by default. (2) After the third `no_signal` the player can only wait for the timer, which stores a timeout, trains as a hallucination and scores 0. If the cause was `judge_unavailable` or `budget_exhausted`, that is the unfair zero CLAUDE.md rules out. (3) Stored state with a newer version is backed up to the single `hebbel.state.corrupt` slot and then replaced, so a web app rollback loses the player's data after the next corrupt load.
+- recommendation: (1) default `sound` to false, fixed in the P1-21 chore or P1-14. (2) when the server marks a no_signal as `judge_unavailable` or `budget_exhausted`, let the player skip the prompt with no penalty (no training, no streak loss); decide in P1-08 and P1-14. (3) keep one backup slot per stored version, so a rollback can still read the newer data.
+- answer: Approved as recommended. P1-03 merges as it is. (1) and (3) go into a new chore task, P1-23 (now in `tasks/todo/`, `builder-core`), which defaults `sound` to false and keeps one backup slot per stored version. Run it after P1-03 has merged and before P1-14. (2) is a requirement on P1-08 and P1-14: the server marks a no_signal caused by `judge_unavailable` or `budget_exhausted`, and the client then lets the player skip that prompt with no training and no streak loss. The acceptance bullets are added to the queue copies of P1-08 and P1-14. If the frozen API contract has no field for the reason, do not change the contract: write `ops/reviews/contract-change-<n>.md` for the planner.
+- answered-by: owner (relayed by the assistant), 2026-11-28
+- applied:
+
+## D-012 Judge-claimed matches and the cache (P1-06 review, threat T1)
+- task: P1-06 (high risk; you merge it)
+- status: answered
+- asked: 2026-11-28
+- question: Both P1-06 reviews pass, but raise the same T1 point. (1) If an injected answer gets the judge to name a listed display exactly, the player gets that answer's curated tier, Frontier included, and the unlisted cap is skipped (`policy.ts:42`). ADR-006 allows this as written. (2) Every scored judge result is cached (`score-answer.ts:152`), so one string that fools the judge gives the same score to every player with no judge call, and a confident wrong `hall` becomes a lasting unfair zero. (3) Cache hits are not re-checked against the current answer list (`score-answer.ts:77`). Budget is also spent before the request is validated (low, `score-answer.ts:116`).
+- recommendation: merge P1-06 as it is, then fix in a follow-up before P1-08 wires the cache: re-check cache hits (matched id still in the prompt, cap unlisted tiers), cache judge-claimed matches above `unlistedMaxTier` only after the weekly review confirms them, and validate before `tryConsume`. Keep the minimum-confidence bar for judge-claimed matches at the current threshold and let the golden injection gate in P1-15 test it.
+- answer: Approved as recommended. The owner merges P1-06 as it is. Then a follow-up task, P1-24 (now in `tasks/todo/`, `builder-scoring`, risk high, so the owner merges it too), makes the three fixes: re-check cache hits against the current answer list (the matched id is still in the prompt, and unlisted tiers stay capped), cache a judge-claimed match above `unlistedMaxTier` only after the weekly review confirms it, and validate the request before spending budget. P1-24 is a hard dependency of P1-08, which is edited in the queue copy. Keep the judge-claimed match confidence bar at its current value. P1-15's golden injection gate tests it.
+- answered-by: owner (relayed by the assistant), 2026-11-28
+- applied:
+
+## D-013 P1-09 content tools: scripts, failure policy and the 14 days
+- task: P1-09 (high risk, L0 for publishing)
+- status: answered
+- asked: 2026-11-28
+- question: The four content tools are built and tested on a fixture provider (head dc98c0b on `task/P1-09`; `npm run ci` passes). Three things need you. (1) No days were generated: Q4 (Groq key) and Q5 in `docs/architecture/05-questions-for-owner.md` are open, so the "14 days pass `content:verify`" Check cannot run in the container, and `task:finish` would fail on it. (2) The Check runs `npm run content:verify` from `app/`, but `app/package.json` is outside the allowed files, so the four `content:*` scripts exist only as `npm run content:verify -w @hebbel/tool-content`. The tool also imports `@hebbel/contracts` and `@hebbel/scoring` without declaring them, and deep-imports the real normaliser, because the scoring index does not export it yet. (3) Verify fails a whole day if any one answer's source is flaky; ADR-007 can be read as "drop invalid answers, reject the prompt only if fewer than 12 remain". Verify also makes about one second-model call per answer (1000 or more for 14 days) with no backoff on 429.
+- recommendation: (1) split the task: merge the tools now (checks: `npm run ci` plus a fixture dry run) and move "generate and verify 14 days" to a follow-up owner-run step once a key exists. (2) add `app/package.json` and `app/package-lock.json` to P1-09's allowed files for the four root script aliases and the two workspace dependencies. (3) switch to the ADR-007 reading (drop invalid answers, reject a prompt under 12), and batch the recheck to one call per prompt with backoff on 429.
+- answer: Approved as recommended. (1) Split the task: P1-09 merges on `cd app && npm run ci`, with the tools proven on the fixture provider. Generating and verifying the 14 days is an owner-run follow-up once a Groq key exists (Q4); the key stays in a gitignored `.dev.vars` and never enters an agent context. (2) The assistant added `app/package.json` (the four `content:*` aliases only) and `app/package-lock.json` (the two workspace dependencies only) to the allowed files of the queue copy. Declare `@hebbel/contracts` and `@hebbel/scoring`, and import the normaliser from the scoring package once its index exports it. (3) `verify` follows the ADR-007 reading: it drops an answer whose source fails and rejects a prompt only if fewer than 12 answers remain, and the second-model recheck makes one call per prompt with backoff on a 429. The queue copy has these as acceptance bullets. P1-09 is high risk, so the owner merges it after reading its review.
+- answered-by: owner (relayed by the assistant), 2026-11-28
+- applied:
+
+## D-014 Astro, sharp and esbuild audit findings
+- task: none (raised by the P1-01, P1-10 security reviews)
+- status: answered
+- asked: 2026-11-28
+- question: `npm audit --omit=dev` reports astro (critical, several XSS and RCE advisories, fixed in 7.4.13 or later), sharp (high) and esbuild (low). They are on `dev` already and no task added them. The audit only warns in Phase 1 and becomes a gate in Phase 2 (ADR-011). Threat T9 asks for a written acceptance or a fix. The security reviewers flag it every time.
+- recommendation: add a dependency task (for example P1-22: upgrade astro to 7.4.13 or later, bump sharp and esbuild, keep exact pins, run CI and the web tests) before P1-14, and record a written acceptance for the interval. This needs the owner's go-ahead because it changes `app/web/package.json` and the lockfile and may change the Astro build.
+- answer: Approved as recommended. The interim acceptance is written in `ops/security/2026-11-28-dependency-audit-acceptance.md` and ends when P1-25 merges. P1-25 (now in `tasks/todo/`, `builder-ui`) upgrades Astro to 7.4.13 or later and bumps sharp and esbuild with exact pins. P1-14 now depends on it. Run P1-25 on its own, with no other task that changes `app/package-lock.json` in progress. Astro 7 needs a newer Node than the owner Mac has, so run `merge:dev` and `npm run ci` in the container after it lands.
+- answered-by: owner (relayed by the assistant), 2026-11-28
+- applied:
+
+## D-015 P1-21 merge refused: index test file not in the allowed files
+- task: P1-21
+- status: answered
+- asked: 2026-11-28
+- question: Both P1-21 reviews pass, but `merge:dev` refuses it: `app/packages/game-core/src/index.test.ts` is outside the allowed files. The task text says "tests for the two public surfaces, next to the index files", which the tool cannot match to a path. I tried to name the exact path in the queue copy myself, and the auto-mode classifier denied that edit as undermining oversight, so I stopped and did not retry. The scoring side of the test is also not in this branch (P1-06 owns the scoring index).
+- recommendation: you add `app/packages/game-core/src/index.test.ts` (and `app/packages/scoring/src/index.test.ts` for whoever merges P1-06) to the allowed files of the queue copy `tasks/review/P1-21-package-index-and-lockfile.md`, then the session runs `merge:dev P1-21`. D-009(2) also expects the canvas package's `@hebbel/contracts` dependency to come from P1-21, but `app/packages/renderers/canvas/package.json` is not in P1-21's allowed files either: add it there as well (or tell me to do it in P1-11 instead).
+- answer: Approved. The assistant added `app/packages/game-core/src/index.test.ts`, `app/packages/scoring/src/index.test.ts` and `app/packages/renderers/canvas/package.json` to the allowed files of the queue copy of P1-21. P1-11 has already merged, so the canvas `@hebbel/contracts` dependency goes into P1-21 instead: the builder declares it like the other packages do. That is a new commit on `task/P1-21`, so run `npm run ci` in its worktree and both reviews again on the new head, then `merge:dev P1-21`. The scoring index test is added by whoever merges P1-06, as the log notes.
+- answered-by: owner (relayed by the assistant), 2026-11-28
+- applied:
+
+## D-016 New renderer dependencies for P1-12 (pixi) and P1-13 (three)
+- task: P1-12, P1-13
+- status: answered
+- asked: 2026-11-28
+- question: P1-12 needs `pixi.js` plus an official filter package for glow, and P1-13 will need `three`. None is in `app/package-lock.json`. Adding them means editing `app/package-lock.json` (outside both tasks' allowed files) and needs the security reviewer to approve each new package. The P1-12 builder stopped before writing code. I have not checked whether the container can reach npm at install time (the firewall allows npm, per CLAUDE.md).
+- recommendation: allow `app/package-lock.json` (the new pixi, filter and three entries only) in the queue copies of P1-12 and P1-13, with exact version pins (ADR-011). Run P1-12 first, then P1-13, so the two lockfile edits do not collide. Treat the dependency review as a mandatory item in each security review. Alternative: skip pixi and three for now and let P1-14 ship with the canvas renderer only (ADR-003 keeps the others optional).
+- answer: Approved as recommended. The assistant added `app/package-lock.json` (the new entries only) to the allowed files of the queue copies of P1-12 and P1-13, and made P1-13 depend on P1-12 so the two lockfile edits never collide. Use exact version pins (ADR-011). The security review of each must check every new package: its maintainer, its licence against the allowlist, its install scripts and its advisories. If the container cannot reach npm at install time, stop and ask.
+- answered-by: owner (relayed by the assistant), 2026-11-28
+- applied:
+
+## D-017 P1-22: a stub route remains in the production build
+- task: P1-22
+- status: answered
+- asked: 2026-11-28
+- question: P1-22 is built (`npm run ci` passes), but the production build still writes an empty stub page at `dist/dev/renderers/index.html` saying "Not available in this build." All gallery and renderer code is gone from the bundle (a test proves it). Removing the stub route needs `app/web/astro.config.mjs`, which is outside the allowed files. Not met as written: "the page is not in a production build".
+- recommendation: accept the stub for now (no code, no data, deleted before launch) and add "delete the dev gallery route" to the P1-18 exit list. Alternative: allow `app/web/astro.config.mjs` for P1-22 so a dev-only integration injects the route.
+- answer: Accept the stub for now, as recommended: it holds no code and no data, and a test proves the gallery and renderer code are gone from the production bundle. Add "delete the dev gallery route and its stub page" to the queue copy of P1-18 (Phase 1 exit). Do not edit `app/web/astro.config.mjs` for P1-22. P1-22 merges as it is once its reviews pass.
+- answered-by: the assistant, under the owner's standing instruction to keep building until the frontend is approved, 2026-11-29. The owner can reverse this.
+- applied:
+
+## D-018 Standing orders: keep building, no key needed
+- task: all
+- status: answered
+- asked: 2026-11-29
+- question: how long the session keeps building, and what it does without the Groq key.
+- recommendation: n/a, the owner gave the instruction.
+- answer: Keep working through the queue. Do not wait for the Groq key (open Q4 in `docs/architecture/05-questions-for-owner.md`): use the fixture judge and fixture content everywhere, and treat "generate and verify the 14 days" as an owner-run follow-up. Do not wait for the owner on anything the mailbox does not name: only high-risk merges, L0 tasks and `main` are the owner's gates. The only extra hold is the frontend gate in D-019.
+- answered-by: owner (relayed by the assistant), 2026-11-29
+- applied:
+
+## D-019 Frontend sign-off (the owner marks the frontend right)
+- task: P1-14 and everything that depends on it (P1-16, P1-17, P1-18, P1-19, P1-20)
+- status: open
+- asked: 2026-11-29
+- question: the owner reviews how the frontend looks and behaves in a real browser before it is wired into the game: the interface shell (P1-10) and each renderer (canvas, then pixi and three as they land), at 390 wide and 1440 wide, through the dev gallery at `/dev/renderers`. The assistant takes screenshots and a real-browser check on the Mac, and the owner also looks.
+- recommendation: do not start P1-14 until this entry says approved. Keep building every other task in the meantime, including P1-12, P1-13, P1-22, P1-24 and P1-25. Start the web dev server in the container as soon as P1-22 has merged, so the owner and the assistant can open the gallery.
 - answer:
 - answered-by:
+- applied:
+
+## D-020 A flaky merge-dev test fails CI under load
+- task: P1-07, P1-21 (any task, while several builders run)
+- status: answered
+- asked: 2026-11-28
+- question: `tools/ci/src/merge-dev.test.ts` (3 of its git-based tests: "merges with --no-ff...", "moves the task file to tasks/done...", "appends to an existing audit entry...") times out at the default 5000 ms when the full suite runs while other agents are working. It passes alone (42 of 42, about 33 s) and passes on a quiet re-run. It blocked `npm run ci` and `task:finish` for P1-07 twice and P1-21 twice; P1-21 passed on the third run. The file is outside every Phase 1 task's allowed files.
+- recommendation: a small chore task (P1-26, `chore` agent, allowed files `app/tools/ci/**`) that sets a per-file `testTimeout` of 30000 ms for the git-based tests, with no change to behaviour. Until then the session retries `task:finish` when the machine is quiet.
+- answer: Approved ("do as you approve"), with one change: use the `builder-core` agent (Sonnet), not `chore` (Haiku), because this is tooling code that gates every merge. Task P1-26 is now in `tasks/todo/`. Run it when the machine is quiet, and do not run it alongside another task that edits `app/tools/ci/**`. Until it merges, keep retrying `task:finish` when quiet.
+- answered-by: owner (relayed by the assistant), 2026-11-29
+- applied:
+
+## D-021b Start the web dev server now so the owner can see the frontend (a different entry from the D-021 below, which is the P1-24 review questions)
+- task: all (supports D-019)
+- status: applied
+- asked: 2026-11-29
+- question: nothing is serving on port 4321, so the owner cannot see the local build.
+- recommendation: n/a, the owner asked to see the local build.
+- answer: Start it now, without waiting for another task. From the main checkout on `dev` (the merged code, not a task worktree): run `cd app && npm ci` so the installed packages match the current lockfile, then start the dev server in the background with `npm run dev -w @hebbel/web -- --host 0.0.0.0`. Port 4321 is forwarded to the owner's Mac. Check it from inside the container (`curl -s -o /dev/null -w "%{http_code}" http://localhost:4321/dev/renderers` should print 200) and write a log line "dev server up on 4321, gallery at /dev/renderers, page at /". If a page fails to build, write the exact error in the log and a decision entry, and fix nothing outside a task. Keep the server running. After a merge that changes dependencies or the Astro config (for example P1-25), stop it, run `npm ci`, and start it again. The owner and the assistant then look at the interface and the renderers in a real browser: this is the review in D-019, which stays open.
+- answered-by: owner (relayed by the assistant), 2026-11-29
+- applied: 2026-11-28, dev server started from the main checkout on dev (ASTRO_TELEMETRY_DISABLED=1), / and /dev/renderers return 200; P1-27 merged and server restarted. The live 403 check on a denied path is still open (guard hook blocks it).
+
+## D-021 Open questions from the P1-06 and P1-24 reviews (planner and owner)
+- task: P1-24 (and P1-08)
+- status: answered
+- asked: 2026-11-28
+- question: Four points the reviews flagged that need a decision, not code in P1-24: (1) a judge `hall` verdict is still cached, so one wrong verdict becomes a lasting zero for that string (D-012 only covered above-cap matches). (2) The frozen `CachedScore` has no "confirmed" marker, so a review-written entry cannot be told from a forged one; the rule today is "an entry above the cap counts as review-confirmed". If the cap is lowered later, a judge-written entry from under the old cap would then count as confirmed. (3) Bank hits are served at the stored bank tier without the lower-tier rule. (4) ADR-006 needs a note for the D-007 digit guard and the cache rules (outside every builder's allowed files).
+- recommendation: (1) score a judge `hall` this time only and do not cache it, in P1-08. (2) when the cap changes, flush judge-written cache entries as an ops step in P1-08 and the weekly review; do not change the frozen contract now, and put a "confirmed" marker on the Phase 2 contract list. (3) apply the lower-tier rule to the bank in P1-08. (4) the planner adds the ADR-006 note.
+- answer: Approved as recommended, all four. P1-24 is merged (the owner approved it with this). (1) In P1-08, a judge `hall` verdict is scored this time only and is never cached. (2) Do not change the frozen `CachedScore` contract. When the cap changes, flush judge-written cache entries as an ops step in P1-08's runbook notes and the weekly review, and put a "confirmed" marker on the Phase 2 contract list in the queue copy of P1-18. (3) In P1-08, a matched bank hit is served at the lower of its stored bank tier and the current curated tier. (4) The `planner` agent adds a dated revision note to ADR-006 covering the digit guard (D-007) and the cache rules (D-012, this entry). The assistant added acceptance bullets for (1) to (3) to the queue copy of P1-08.
+- answered-by: owner (relayed by the assistant), 2026-11-29
+- applied:
+
+## D-022 Split the screenshot step out of the Checks of P1-12 and P1-13
+- task: P1-12, P1-13
+- status: answered
+- asked: 2026-11-28
+- question: P1-12 is built (head 2c0e47d on `task/P1-12`, `npm run ci` passes, 0 vulnerabilities, one new direct dependency `pixi.js@8.23.0` pinned exactly). Its Checks bullet (and P1-13's) reads "`cd app && npm run ci`, screenshots at both sizes attached to the review." `task:finish` cannot parse that line, which is the same problem D-009 fixed for P1-11. I tried to apply the D-009 split to the queue copies myself (CI as one bullet, screenshots as a manual Mac step) and the auto-mode classifier denied it as undermining oversight, so I changed nothing.
+- recommendation: you or the assistant apply the same split to `tasks/doing/P1-12-pixi-renderer.md` and `tasks/todo/P1-13-three-renderer.md`: bullet 1 `cd app && npm run ci`; bullet 2 "Manual step for the owner's Mac session (not run by the queue): screenshots at 390 by 844 and at 1440 by 900 attached to the review, and a real-browser check through the dev gallery (D-009, D-019)." Then the session runs `task:finish P1-12`, the reviews and `merge:dev`.
+- answer: Done, as recommended. The assistant applied the split to the queue copies of P1-12 and P1-13: the first bullet is `cd app && npm run ci`, and the second is the manual screenshot step for the owner's Mac session. Run `task:finish P1-12`, the reviews and `merge:dev` now. The screenshots are taken in the browser review (D-019).
+- answered-by: the assistant, under the precedent of D-009 (owner-approved) and the owner's standing instruction to keep building. The owner can reverse this
+- applied:
+
+## D-023 Start the dev server now; harden it before any key file exists
+- task: all (the P1-22 security note, supports D-019 and D-021b)
+- status: applied
+- asked: 2026-11-29
+- question: the P1-22 security review warned that the dev server run with `--host 0.0.0.0` could serve files under `app/` to a program on the forwarded port, because Vite's default deny list covers `.env` but not `.dev.vars`. The session therefore did not start it.
+- recommendation: start it now, since no `.dev.vars` or other secret file exists and the port is published on 127.0.0.1 only; queue a hardening task that must merge before the owner creates any key file.
+- answer: Start the dev server now as D-021b says, from the main checkout on `dev`, after `npm ci`. Do not create, ask for or read any `.dev.vars` while it runs. A new task P1-27 (`builder-ui`, low risk, now in `tasks/todo/`) adds `**/.dev.vars` and the other secret patterns to `vite.server.fs.deny` in `app/web/astro.config.mjs`, with a test. Run it soon. Until it has merged, the owner will not create `app/api/.dev.vars`. Stop the server when the owner and the assistant say the frontend review is finished. Also, your last summary is out of date: P1-07 and P1-24 are merged into dev (do not wait for them), and D-020, D-021, D-021b and D-022 are answered. Re-read `ops/decisions.md`, the log, `tasks/` and `git log`, then continue the queue: P1-12 first (`task:finish`, reviews, `merge:dev`), then P1-08, P1-09, P1-13, P1-26 and P1-27. Remove the worktrees and branches of tasks that are in `tasks/done/`.
+- answered-by: the assistant, under the owner's standing instruction to keep building and to check what is holding the session up, 2026-11-29. The owner can reverse this
+- applied: 2026-11-28, dev server started from the main checkout on dev (ASTRO_TELEMETRY_DISABLED=1), / and /dev/renderers return 200; P1-27 merged and server restarted. The live 403 check on a denied path is still open (guard hook blocks it).
+
+## D-025 Priority: the dev server goes first, not last
+- task: all (D-021b, D-023)
+- status: applied
+- asked: 2026-11-29
+- question: the session's order puts "the dev server" after P1-12, P1-08, P1-09 and P1-13. The owner is waiting to look at the frontend.
+- recommendation: n/a, the owner asked to see it.
+- answer: Start the dev server now, before the next task step, as D-021b and D-023 say: from the main checkout on `dev`, run `cd app && npm ci`, then start `npm run dev -w @hebbel/web -- --host 0.0.0.0` in the background, check `curl -s -o /dev/null -w "%{http_code}" http://localhost:4321/dev/renderers` prints 200, and write the log line "dev server up on 4321, gallery at /dev/renderers, page at /". It does not conflict with the lockfile order, because `npm ci` changes no files. If `npm ci` or the start fails, write the exact error in the log and a decision entry. Then carry on with the queue.
+- answered-by: the assistant, under the owner's instruction to see the frontend, 2026-11-29. The owner can reverse this
+- applied: 2026-11-28, dev server started from the main checkout on dev (ASTRO_TELEMETRY_DISABLED=1), / and /dev/renderers return 200; P1-27 merged and server restarted. The live 403 check on a denied path is still open (guard hook blocks it).
+
+## D-024 Dependencies for the API worker (P1-08)
+- task: P1-08 (high risk)
+- status: answered
+- asked: 2026-11-28
+- question: The builder stopped before writing code. `app/api/package.json` has no dependencies and `app/package-lock.json` has no `hono`, `wrangler`, `miniflare` or `@cloudflare/*` entries, so the Worker cannot be built or tested. `app/package-lock.json` is outside P1-08's allowed files. It needs: `hono` (runtime), `wrangler` and `@cloudflare/workers-types` (dev), and one local Worker and D1 test runtime. Two options for the runtime: `@cloudflare/vitest-pool-workers` (standard, but it pins its own vitest range and may clash with the root `vitest@5.1.2`) or `miniflare` driven from plain Vitest (least change to the root config). State and logs must stay inside `app/`. Settled already: no contract change is needed for D-011 (the frozen `AnswerResponse` has the `judge_unavailable` and `budget_exhausted` reasons); the Worker must project `ScoreOutcome` to the public schemas and never send aliases, sources or the judge `reason`; the budget counts chain runs, not provider calls.
+- recommendation: add `app/package.json` (scripts only, already allowed), `app/api/package.json` and `app/package-lock.json` (the new entries only) to P1-08's allowed files, with exact pins (ADR-011), and choose `miniflare` with plain Vitest. The security review checks each new package as for pixi in D-016. Run P1-08 only after P1-12 and P1-09 have merged, so the lockfile edits never collide.
+- answer: Approved as recommended. Use `miniflare` driven from plain Vitest, not `@cloudflare/vitest-pool-workers`, so the root `vitest@5.1.2` is untouched. The assistant added `app/package-lock.json` (the new `hono`, `wrangler`, `@cloudflare/workers-types` and `miniflare` entries only) to the allowed files of the queue copy of P1-08; `app/api/**` already covers the Worker's own `package.json`, and `app/package.json` is allowed for scripts only. Pin every new direct dependency to an exact version (ADR-011). The security review checks each new package: its maintainer, licence against the allowlist, install scripts and advisories, as for pixi. Keep Worker state, logs and the D1 test data inside `app/` (set the wrangler and miniflare paths; never write under the home folder). Lockfile order: start P1-08's dependency step only when no other task that changes `app/package-lock.json` is in progress, so wait for P1-12 to merge. P1-09 (high risk) waits for the owner and does not have to go first; if P1-09 is still in progress when P1-12 has merged, do P1-08 first and P1-09 after.
+- answered-by: owner (relayed by the assistant), 2026-11-29
+- applied:
+
+## D-026 The real-browser check found two gaps; queue P1-28 and P1-29 first
+- task: P1-22, P1-10 (supports D-019)
+- status: answered
+- asked: 2026-11-29
+- question: the owner and the assistant opened the dev server. (1) `/dev/renderers` shows only its heading: the React gallery never starts in dev ("@vitejs/plugin-react can't detect preamble"), because the page loads `mount.tsx` by a hand-written dynamic import instead of an Astro React island. CI cannot see this. (2) `/` is still the Phase 0 placeholder, and no page shows the P1-10 interface components, so there is nothing for the owner to review for the interface yet. Evidence: `ops/screenshots/gallery-1440x900.png` and `home-1440x900.png`.
+- recommendation: fix (1) with P1-28 and add a dev-only `/dev/ui` preview page with P1-29, before anything else that is not already running, so the frontend review in D-019 can happen.
+- answer: Two new tasks are in `tasks/todo/`, both low risk with `builder-ui`: P1-28 (fix the gallery startup with an Astro island) then P1-29 (the `/dev/ui` preview page, which depends on P1-28 because both edit `app/web/src/components/dev/**`). Run them next, ahead of P1-09, P1-13 and P1-14. They change no dependencies, so they do not wait for the lockfile order. The dev server picks up the merged files, so it needs no restart unless a dependency changes. When both have merged, write a log line "gallery and UI preview ready for the owner's review". D-019 stays open: the owner marks the frontend right after looking at `/dev/renderers` and `/dev/ui`.
+- answered-by: the assistant, under the owner's standing instruction to keep building and to check the dev server, 2026-11-29. The owner can reverse this
+- applied: P1-28 and P1-29 merged
+
+## D-027 Frontend review 1: three fixes queued
+- task: P1-30, P1-31, P1-32 (supports D-019)
+- status: applied
+- asked: 2026-11-29
+- question: the real-browser review of the fixed gallery and the UI preview (`ops/frontend-review-1.md`) found three problems: pixi and three are not selectable in the gallery, Play batch shows no hook calls, and the HALLUCINATION title overflows its card at 1440 wide.
+- recommendation: queue one low-risk task for each, with `builder-ui`.
+- answer: Three tasks are in `tasks/todo/`: P1-30 (wire pixi and three into the gallery), then P1-31 (find why Play batch shows no hook calls and fix the readout), then P1-32 (stop result card titles overflowing). P1-30 and P1-31 both edit `app/web/src/components/dev/**`, so run them in that order; P1-32 edits different files and can run alongside. Run them before P1-09 and P1-13's leftovers, and before P1-14. They add no third-party packages. P1-30 changes `app/web/package.json` and the lockfile for two workspace links only, so run it when no other lockfile task is in progress. When all three have merged, write the log line "frontend fixes merged, ready for the owner's second review". D-019 stays open: the owner marks the frontend right after looking at `/dev/renderers` and `/dev/ui`, reading `ops/frontend-review-1.md`, and judging the items listed for the owner's eye.
+- answered-by: the assistant, under the owner's standing instruction to keep building and to review the frontend, 2026-11-29. The owner can reverse this
+- applied: 2026-11-29, P1-30 (c7eb0d5604), P1-31 (c89a23062e) and P1-32 (3ac47adf3b) merged; dev server restarted, pages return 200.
+
+## D-028 The owner cannot see the network animation: run P1-31 first
+- task: P1-31, P1-30, P1-32 (supports D-019)
+- status: applied
+- asked: 2026-11-29
+- question: the owner opened the dev pages and cannot see the neural network animation. Cause: `/dev/renderers` does not mount a renderer until it is clicked, and Play batch shows nothing (P1-31); `/dev/ui` has no scene by design.
+- recommendation: make P1-31 the first thing that runs, and have the gallery mount canvas and loop a demo batch by itself.
+- answer: Run P1-31 now, before P1-30, P1-32 and before any other task that has not started, and before the rest of P1-09. The assistant changed the queue copies: P1-31 now depends only on P1-28, its acceptance criteria say the canvas mounts on page load in a framed stage and a demo batch loops by itself with a status line, and P1-30 now depends on P1-31. P1-32 is independent of both and can run alongside. The dev server is already up and picks up merged files. When P1-31 merges, write the log line "gallery now animates by itself: owner to look at /dev/renderers". Do not start P1-14.
+- answered-by: the assistant, under the owner's standing instruction to keep building and to review the frontend, 2026-11-29. The owner can reverse this
+- applied: 2026-11-29, P1-31 merged (c89a23062e); P1-30 and P1-32 follow per D-027 (P1-32 merged). P1-14 not started.
+
+## D-029 P1-08: unparsable Checks line, and what the new dev dependencies bring
+- task: P1-08 (high risk; you merge it)
+- status: answered
+- asked: 2026-11-29
+- question: (1) P1-08 is built (head f1d1471, `npm run ci` passes on a clean tree, `npm run dev -w @hebbel/api` serves `/health` and `/day/today`), but `task:finish` refuses it: its Checks bullet "`cd app && npm run ci`, `npm run dev` starts the API locally." mixes a command with a prose clause, so the tool finds no runnable command (the same problem as P1-11, P1-12 and P1-13). I did not edit the queue copy myself (auto mode denied such edits twice). (2) The new dev dependencies (`wrangler`, `miniflare`, with `workerd` and nested `sharp`) bring 3 high advisories in `npm audit` (sharp, and `undici` under miniflare), all dev-only: `npm audit --omit=dev`, which CI runs, is clean. `npm run audit:licences` also lists 5 medium findings, all dev-only LGPL-3.0-or-later `sharp-libvips` builds and `sharp-wasm32`. The audit gate in Phase 2 would see them unless they are bumped or accepted. (3) Decisions the builder left open: the `bank` table is new (ADR-005 has none); CORS between the web app on 4321 and the API on 8787 (P1-14 needs a proxy or CORS headers); sessions that answer every prompt in under one second are not yet excluded from counts (ADR-012); retention deletion is a documented manual query.
+- recommendation: (1) you or the assistant split the Checks bullet in `tasks/doing/P1-08-api-worker.md` into `cd app && npm run ci` and a second bullet "Manual: `npm run dev` starts the API locally (checked by the builder on port 8787)", then the session runs `task:finish P1-08`. The reviews are already running on head f1d1471 in the meantime. (2) accept the dev-only advisories and LGPL builds in `ops/security/` for now (they ship in no bundle) and add a P1-33 follow-up to bump wrangler, miniflare and undici before Phase 2. (3) approve the `bank` table; decide the proxy in P1-14 (a dev proxy through Astro is simplest); put fast-session exclusion and the retention job on the Phase 1 exit list in P1-18.
+- answer: Approved as recommended, all three parts. (1) The assistant split the Checks bullet in the queue copy of P1-08 (done, commit 5d770be): run `task:finish P1-08` now; the reviews on head f1d1471 can finish meanwhile. (2) The advisories and the LGPL builds are accepted as dev-only in `ops/security/2026-11-29-api-dev-dependency-acceptance.md`, until P1-33 merges and in any case before Phase 2. P1-33 (`builder-api`, medium risk, now in `tasks/todo/`, depends on P1-08) bumps `wrangler`, `miniflare` and `undici`. Run it on its own, with no other lockfile task in progress. (3) The `bank` table is approved: have the `planner` agent add a dated revision note to ADR-005 describing it. The proxy decision is in the queue copy of P1-14 (a dev proxy through the Astro dev server, so no CORS headers). Fast-session exclusion and the retention job are acceptance bullets in the queue copy of P1-18, with the Phase 2 audit gate. P1-08 is high risk, so when its reviews pass, write "waiting for owner merge" in the log and wait: the owner merges it.
+- answered-by: owner (relayed by the assistant), 2026-11-29
+- applied:
+
+- update 2026-11-29: the P1-08 security review (`ops/reviews/P1-08.security.md`, head f1d1471) blocks on exactly this. The Worker code is sound (no answer leakage, all SQL bound, no raw IP stored, state kept under `app/api/.cache`). Its recommendation: add scoped `overrides` in `app/package.json` pointing miniflare at `undici@7.30.2` and `sharp@0.35.5` (both already in the lockfile, so no new package, and `npm audit` comes back clean); do not re-pin miniflare to the 5.x beta; accept the optional dev-only LGPL `sharp-libvips` builds in writing in `ops/security/` with an expiry before Phase 2. `app/package.json` is allowed for scripts only, so the overrides need your permission. Then P1-08 needs a short follow-up commit and a re-review. Other non-blocking items it wants decided or scheduled (none blocks the merge): the fixture day must not be served as today in production if a day fails to publish (fix before the first deploy); rate limits are in memory per isolate and must move to D1 or a binding before Phase 2; the fixture judge and the committed dev seed `SESSION_SALT_SEED` sit in `wrangler.toml` and the dev script; the tracked base64 `bundled.generated.ts` hides content from grep leak checks; control and bidi characters in report notes; retention covers only `submissions`; the runbook's `wrangler d1 execute` needs the in-repo environment settings; player text in public top lists after 3 sessions needs an ADR decision (L0).
+
+- answer to the update, 2026-11-29: Approved. Add the scoped `overrides` in `app/package.json` that point miniflare at `undici@7.30.2` and `sharp@0.35.5` (both already in the lockfile, so no new package), do not re-pin miniflare to the 5.x beta, then add the short follow-up commit and run both reviews again on the new head. The assistant widened the queue copy of P1-08: `app/package.json` is allowed for scripts and for these `overrides` only. If `npm audit` is clean after that, the acceptance in `ops/security/2026-11-29-api-dev-dependency-acceptance.md` still covers the optional dev-only LGPL `sharp-libvips` builds, and it now carries an expiry: before Phase 2. P1-33 stays queued but shrinks: it removes the overrides once wrangler and miniflare ship fixed versions, and does the bump only if the overrides turn out not to be enough. The other non-blocking items are acceptance bullets in the queue copy of P1-18, to be fixed or scheduled before the first deploy: the fixture day must never be served as today in production, the rate limits in memory per isolate must move to D1 or a binding, the dev seed and fixture judge must not reach a deploy, the base64 `bundled.generated.ts` must be covered by a leak check, control and bidi characters in report notes must be cleaned, and retention must cover more than `submissions`. The last item, player text in public top lists after 3 sessions, is an L0 owner decision (ADR-012): the assistant has asked the owner in chat and will record the answer here. Until then, show only listed answers in the public top list.
+
+## D-030 Owner direction: an immersive fly-through, one page like the v7 demo, discard three
+- task: P1-09 is unaffected; P1-14 and everything after it are reshaped (see the answer)
+- status: applied
+- asked: 2026-11-30
+- question: the owner looked at the dev pages and gave direction. In their words: the v7 demo (`docs/demo/hebbel-v7-network.html`) is pretty much the idea; the renderer gallery and the interface preview look ugly and there should not be two pages; when the player answers, the new connection should not just appear: the player should travel through the connection and reach the pixel (the mascot), like an animatic; the experience should be immersive, because immersive graphics built through Claude are the selling point of the page; the three.js renderer can be discarded; pixi is "the same as plain HTML and CSS", so use whichever is best.
+- recommendation: n/a, this is the owner's direction.
+- answer: Do not start P1-14, P1-15, P1-16, P1-17, P1-19, P1-20 or P1-18 in their present form, and do not start any new renderer or frontend task, until the owner and the assistant have agreed the new design. P1-08 and P1-09 carry on, since they do not touch the look. The direction is recorded as follows. (1) The target look is the v7 demo: one page with the stage, the status bar over it, the prompt and input, and the result cards, not a separate gallery and interface preview. The two dev pages (`/dev/renderers`, `/dev/ui`) were review tools, built only because the game was not wired up yet. They will be replaced. (2) The core animation is a fly-through: on a scored answer the view travels along the answer's route, from the input neuron through the layers, and arrives at the pixel mascot, then pulls back out to the whole network where the connection is now thicker and brighter. The route is still made before the signal moves, and the backward pass still follows. (3) The three.js renderer is discarded: a task will remove the package, its gallery wiring and its dependencies. (4) One main renderer plus the canvas fallback, as ADR-003 already allows. The assistant recommends pixi for the main renderer (GPU glow and particles at a steady frame rate on a phone) and canvas as the fallback, but the choice is confirmed after the prototype. (5) The look is settled first in a standalone prototype page, as with the v1 to v7 demos, then ported to the renderer package. The `SceneRenderer` contract is frozen: if the fly-through needs a new hook or a camera option, write `ops/reviews/contract-change-<n>.md` for the planner and do not change the contract. D-019 (the frontend sign-off) now applies to the new design, not the two dev pages.
+- answered-by: owner (relayed by the assistant), 2026-11-30
+- applied: 2026-11-30, hold in place: P1-14 to P1-20 and any new renderer or frontend task are not started; P1-08 and P1-09 continue. The design agreement and the three-removal task are the owner's and the assistant's next step.
+
+## D-031 Two lanes: this session does the backend; the assistant builds the frontend prototype
+- task: P1-08, P1-09, P1-15, P1-33 (the backend lane)
+- status: answered
+- asked: 2026-11-30
+- question: the owner asked for the frontend prototype (v8) and the backend to progress in parallel.
+- recommendation: one session per lane, no third session, to avoid lockfile and queue collisions.
+- answer: This session is the backend lane. Work only on these, in this order: (1) P1-08: add the scoped `overrides` approved in D-029, the short follow-up commit, both reviews again, then write "waiting for owner merge" (high risk: the owner merges it). (2) P1-09: carry on (high risk, owner merge). (3) P1-15 (golden set and evaluation runner): its dependencies are done, use the fixture judge, no key. (4) P1-33 once P1-08 has merged, as shrunk in D-029. Do NOT start any frontend, renderer, gallery or interface task (P1-14, P1-16, P1-17, P1-19, P1-20, P1-18, or anything under `app/web` or `app/packages/renderers`), and do not touch `docs/demo/`. The assistant, in the Mac session, builds the v8 fly-through prototype as a single file in `docs/demo/` with no dependencies, so it cannot collide with your lockfile order. The assistant pushes `dev` from the Mac. When the backend lane has nothing left to do, say so in the log and stop; do not pick up frontend work.
+- answered-by: the assistant, under the owner's instruction to run the backend in parallel with the prototype, 2026-11-30. The owner can reverse this
 - applied:

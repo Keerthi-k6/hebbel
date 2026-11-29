@@ -9,11 +9,15 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "@astrojs/react": "5.0.7",
+    "@astrojs/react": "7.1.9",
+    "@hebbel/renderer-canvas": "*",
+    "@hebbel/renderer-pixi": "*",
+    "@hebbel/renderer-three": "*",
     "@tailwindcss/vite": "4.3.5",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "astro": "6.4.8",
+    "astro": "7.4.13",
+    "motion": "14.14.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tailwindcss": "4.3.5"
