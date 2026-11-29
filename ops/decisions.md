@@ -543,3 +543,13 @@ Entry format:
 - answer: (Q1) The mascot shows a face at every stage, including the one-pixel stage a new player starts with, and the stage may grow during the day, not only at the end of an epoch (P1-55 is no longer held at L0 for this). (Q2) Sound is on by default for new players (it still starts only after the first tap, with a clear mute toggle); the settings default in game-core changes accordingly, and the owner saved game can be switched on once in Controls. (Q3) Per-neuron notes use contract change 4: an additive optional onLayerLit hook; the planner writes ops/reviews/contract-change-4.md and an apply task (high risk, the owner merges); P1-59 depends on it. (Q4) If the judge is down for the whole 25 seconds, the prompt is voided with no penalty and can be replayed: this needs a small game-core change and a task for it. (g) When the owner supplies the Groq key, the dev stub is switched off by removing JUDGE_MODE dev-stub from the app/api dev script; add this line to the P1-18 exit list next to the fixture judge must not reach a deploy rule.
 - answered-by: owner, 2026-11-30
 - applied:
+
+## D-049 P1-47: renderer dev methods ship in the production bundle
+- task: P1-47 (built, head cb73afd, CI green; reviews about to run)
+- status: open
+- asked: 2026-11-30
+- question: P1-47 meets every criterion except 7. The lab code is absent from the production bundle (the build test proves it), but `devShowExpressions`, `getTunnelDebug` and `setCamera` are methods on `CanvasRenderer`, which the game ships, so their names appear in `dist/_astro`. They cannot be removed from `lab/`. Amend the criterion, or add a renderer task?
+- recommendation: amend criterion 7 as D-044 did for the renderer markers: the lab UI and fixtures must be absent, and the three small renderer methods are allowed (they are inert without the lab). Merge P1-47 as built. If the owner wants them gone, add a renderer task that moves them into a dev-only subclass (P1-55 already edits the renderer, so it could carry that).
+- answer:
+- answered-by:
+- applied:
