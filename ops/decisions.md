@@ -409,3 +409,12 @@ Entry format:
 - answer: The tunnel is not clear, smooth or immersive enough: improve contrast and wedge definition, streak quality, anti-aliasing, speed easing (accelerate, hold, ease out), the glowing vanishing point, and frame pacing. The result cards are cluttered: background network shows through them, titles overflow or wrap, and the hierarchy is flat. Use opaque or frosted panels, one-line titles, one clear hierarchy, nothing clipped (status bar included) at 1440, 1024 and 390.
 - answered-by: owner, 2026-11-30 (with a screenshot of the card gallery)
 - applied:
+
+## D-038 Declutter to v7 contrast, give the mascot expressions, make the tunnel smooth
+- task: the v8 prototype
+- status: answered
+- asked: 2026-11-30
+- question: n/a, owner feedback after trying the second v8 build
+- answer: v7 has better contrast and v8 is too cluttered: strip back to a calm, near-black scene where the route and signal are the brightest things. Give the mascot a range of expressions that follow the game (idle, listening, thinking, happy, smug, meh, dizzy on hallucination, sad on signal lost) with small animations. The tunnel looks glitchy and not smooth, worst on the hallucination (dead end) tunnel, while the connection-to-connection animation is smooth: find the cause by measurement (flicker from per-frame jitter, aliasing, timing, abrupt dead-end steps, GPU cost), report frame-time percentiles and make pacing even.
+- answered-by: owner, 2026-11-30
+- applied:
