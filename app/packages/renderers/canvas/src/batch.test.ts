@@ -860,10 +860,11 @@ describe("playBatch: cameras (D-068)", () => {
 
   it("fires the same hooks in the same order for both cameras at every speed", async () => {
     const modes = [
-      { name: "normal", speed: 1, reduced: false },
-      { name: "fast mode", speed: 3, reduced: false },
-      { name: "reduce effects", speed: 1, reduced: true },
-      { name: "skip animation", speed: 1_000_000, reduced: false },
+      { name: "normal", speed: 1, reduced: false, low: false },
+      { name: "fast mode", speed: 3, reduced: false, low: false },
+      // The game's Reduce effects sets both reduced motion and the low quality.
+      { name: "reduce effects", speed: 1, reduced: true, low: true },
+      { name: "skip animation", speed: 1_000_000, reduced: false, low: false },
     ] as const;
     for (const camera of ["chase", "first-person"] as const) {
       for (const mode of modes) {
@@ -872,6 +873,7 @@ describe("playBatch: cameras (D-068)", () => {
           { camera },
         );
         s.r.setSpeed(mode.speed);
+        if (mode.low) s.r.setQuality("low");
         const seen: string[] = [];
         let done = false;
         const run = s.r
