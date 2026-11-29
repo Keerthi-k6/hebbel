@@ -35,6 +35,9 @@ iptables -F; iptables -X
 iptables -t nat -F; iptables -t nat -X
 iptables -t mangle -F; iptables -t mangle -X
 ipset destroy hebbel-allowed 2>/dev/null || true
+# A re-run on a live container starts from the default-drop policy below. Open it first, or the GitHub
+# fetch further down hangs with no route. The drop policy is set again before the self-test.
+iptables -P INPUT ACCEPT; iptables -P FORWARD ACCEPT; iptables -P OUTPUT ACCEPT
 if [ -n "$DOCKER_DNS_RULES" ]; then
   iptables -t nat -N DOCKER_OUTPUT 2>/dev/null || true
   iptables -t nat -N DOCKER_POSTROUTING 2>/dev/null || true
@@ -50,7 +53,7 @@ iptables -A OUTPUT -o lo -j ACCEPT
 ipset create hebbel-allowed hash:net
 
 # GitHub: published ranges (web, api, git), IPv4 only.
-gh_ranges=$(curl -fsS https://api.github.com/meta)
+gh_ranges=$(curl -fsS --connect-timeout 10 --max-time 30 https://api.github.com/meta)
 echo "$gh_ranges" | jq -e '.web and .api and .git' >/dev/null
 while read -r cidr; do
   ipset add -exist hebbel-allowed "$cidr"
