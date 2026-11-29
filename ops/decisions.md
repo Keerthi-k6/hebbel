@@ -608,7 +608,8 @@ Entry format:
 
 ## D-057 P1-62 merge refused on shorthand paths in the task file's allowed-files list
 - task: P1-62 (built, reviewed, dd49ada, both reviews pass)
-- status: open
+- status: answered
+- answer: Go. The owner said "continue" in chat (2026-11-29), approving the recommendation: expand the shorthand paths to full paths in the queue copy; the allowed set is unchanged.
 - asked: 2026-11-29
 - question: merge:dev refused P1-62: the task file's allowed-files bullet lists the state test files in shorthand ("app/packages/game-core/src/state/player.ts`, `player.test.ts`, `flow.test.ts`, `migrate.test.ts`, `store.test.ts`" and likewise "index.ts`, `index.test.ts`"), but the merge rule matches full paths, so player.test.ts, flow.test.ts, store.test.ts and index.test.ts read as outside the set. The builder changed exactly the files the task names, and both reviewers verified all 12 changed files are inside the intended set. Nothing is added or removed by spelling the four paths out in full.
 - recommendation: approve a formatting-only edit of the queue copy (tasks/review/P1-62-void-prompt-and-sound-default.md): expand the shorthand to the full paths (app/packages/game-core/src/state/player.test.ts, flow.test.ts, migrate.test.ts, store.test.ts, app/packages/game-core/src/index.test.ts). The allowed set is unchanged; then merge:dev P1-62 runs. Say "go" (here or by editing this entry) and the session applies it. If you prefer, the owner can instead merge task/P1-62 into dev by hand, as with high-risk tasks.

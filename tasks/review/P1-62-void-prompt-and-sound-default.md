@@ -30,8 +30,8 @@ The round state machine can void the prompt on screen and replay it, with no cha
 ## Allowed files
 
 - `app/packages/game-core/src/round/**` (the machine, its exports and tests)
-- `app/packages/game-core/src/state/player.ts`, `player.test.ts`, `flow.test.ts`, `migrate.test.ts`, `store.test.ts`
-- `app/packages/game-core/src/index.ts`, `index.test.ts` (exports only)
+- `app/packages/game-core/src/state/player.ts`, `app/packages/game-core/src/state/player.test.ts`, `app/packages/game-core/src/state/flow.test.ts`, `app/packages/game-core/src/state/migrate.test.ts`, `app/packages/game-core/src/state/store.test.ts`
+- `app/packages/game-core/src/index.ts`, `app/packages/game-core/src/index.test.ts` (exports only)
 - Expectation lines only, in tests under `app/web/src/game/session/` and `app/web/src/play/` that assert the old default `sound: false` (no other edit there; P1-54 owns that code)
 
 ## Acceptance criteria
