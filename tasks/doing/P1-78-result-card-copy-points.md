@@ -36,6 +36,8 @@ The result card shows the brief's mascot line and points per tier, with "+{point
 - `app/web/src/components/ResultCard.tsx`
 - `app/web/src/components/tiers.ts`, `app/web/src/components/tiers.test.ts`
 - `app/web/src/components/components.test.tsx` (the result card tests)
+- `app/web/src/play/PlayView.test.tsx` (one word only, under the D-063/D-066 standing permission: line 206 "Continue" becomes "Next round")
+- `app/web/src/play/PlayView.tsx` (one line only, under the D-063/D-066 standing permission: pass continueLabel="See recap" on the seventh round's card)
 
 ## Acceptance criteria
 
