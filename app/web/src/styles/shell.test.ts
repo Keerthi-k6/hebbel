@@ -5,8 +5,10 @@ import { describe, expect, it } from "vitest";
 /**
  * Page shell tests (D-077): the hero is a normal in-flow section at the top, the panels
  * follow it in flow with near-opaque backgrounds, and while a run is in progress the body
- * class hides the panels and locks the page. The checks run on the shell CSS at each width
- * the media queries apply to (360, 412, 1148 and 1440 wide), in the game-css test style.
+ * class hides the panels and locks the page. Idle scene (D-081): while the hero and the
+ * panels show, the scene host shows no network and no mascot, and the hero clips its own
+ * background layers. The checks run on the shell CSS at each width the media queries apply
+ * to (360, 412, 1148 and 1440 wide), in the game-css test style.
  */
 const read = (rel: string): string =>
   readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
@@ -73,6 +75,14 @@ const blocksOf = (css: string, selector: string): Block[] =>
 
 const decl = (body: string, prop: string): string | undefined =>
   body.match(new RegExp(`(?:^|[;\\s])${prop}:\\s*([^;]+)`))?.[1]?.trim();
+
+/** Every value a property takes across the blocks that declare it: any block that
+   disagrees with the others is a violation, so a planted override cannot hide. */
+function declAll(blocks: Block[], prop: string): string[] {
+  return blocks
+    .map((b) => decl(b.body, prop))
+    .filter((v): v is string => v !== undefined);
+}
 
 /** The alpha of a background declaration: an opaque hex or a slash-less rgb counts as 1. */
 function backgroundAlpha(body: string): number {
@@ -196,6 +206,107 @@ function playingShellViolation(css: string): string | null {
   return null;
 }
 
+/** The scene host while the page is idle (D-081): no network, no mascot, and a fade so the
+   first frame of play never pops in. The playing class brings it back. */
+function idleSceneViolation(css: string): string | null {
+  const idle = blocksOf(css, ".hb-scene").filter((b) => b.media === null);
+  const opacity = declAll(idle, "opacity");
+  const hidden =
+    declAll(idle, "visibility").includes("hidden") ||
+    (opacity.length > 0 && opacity.every((v) => v === "0"));
+  if (!hidden) return ".hb-scene shows the network while the page is idle";
+  // The fade must be declared on the idle host. The reduce rules that switch it off sit in
+  // their own blocks (checked by sceneReduceViolation), so a declared fade here is enough.
+  const fades = declAll(idle, "transition");
+  if (!fades.some((t) => /opacity|visibility/.test(t)))
+    return ".hb-scene has no fade, so play would pop in";
+  const playing = blocksOf(css, "body.hb-playing .hb-scene");
+  const shown =
+    declAll(playing, "visibility").includes("visible") ||
+    (playing.length > 0 && declAll(playing, "opacity").every((v) => v === "1"));
+  if (!shown)
+    return "the scene does not fade in while the playing class is set";
+  return null;
+}
+
+/** Reduce effects removes the scene's fade: the system setting and the in-game switch. */
+function sceneReduceViolation(css: string): string | null {
+  const none = (b: Block) =>
+    (decl(b.body, "transition") ?? "").includes("none");
+  const media = parse(css).filter(
+    (b) =>
+      b.selector === ".hb-scene" &&
+      b.media?.includes("prefers-reduced-motion") === true,
+  );
+  if (!media.some(none))
+    return "the reduced-motion setting does not remove the scene's fade";
+  const switched = parse(css).filter(
+    (b) =>
+      b.selector.includes(".hb-scene") &&
+      b.selector.includes('data-reduce-effects="true"'),
+  );
+  if (!switched.some(none))
+    return "the reduce-effects switch does not remove the scene's fade";
+  return null;
+}
+
+/** The hero's background layers (D-081): each is absolute inside the hero, never fixed, and
+   placed within the hero's vertical bounds, so with the hero clipping (below) none of them
+   can reach the panels. */
+const HERO_LAYERS = [
+  ".hb-titleboard",
+  ".hb-boardart",
+  ".hb-titlepulse",
+  ".hb-titlestation",
+];
+
+/** The vertical placement one layer block declares: inset 0, or a top at or above the hero's
+   top edge and no further down than its bottom edge (100 percent). */
+function layerBelowHero(body: string): string | null {
+  const inset = decl(body, "inset");
+  if (inset !== undefined) return inset === "0" ? null : `inset is ${inset}`;
+  const bottom = decl(body, "bottom");
+  if (bottom !== undefined && bottom !== "auto") return `bottom is ${bottom}`;
+  const top = decl(body, "top");
+  const pct = top === undefined ? Number.NaN : Number.parseFloat(top);
+  if (top === undefined || !top.endsWith("%") || Number.isNaN(pct) || pct > 100)
+    return `top is ${top ?? "missing"}`;
+  return null;
+}
+
+function heroLayerViolation(css: string): string | null {
+  for (const sel of HERO_LAYERS) {
+    const hits = blocksOf(css, sel);
+    if (hits.length === 0) return `no rule for the hero layer ${sel}`;
+    for (const b of hits) {
+      const where = b.media ? ` inside ${b.media}` : "";
+      // A media override that only restyles the layer inherits its placement.
+      const pos = decl(b.body, "position");
+      if (pos !== undefined && pos !== "absolute")
+        return `${sel} is ${pos}, not absolute inside the hero${where}`;
+      const vertical = ["top", "bottom", "inset"].some(
+        (p) => decl(b.body, p) !== undefined,
+      );
+      if (!vertical) continue;
+      const below = layerBelowHero(b.body);
+      if (below) return `${sel} can reach below the hero: ${below}${where}`;
+    }
+  }
+  return null;
+}
+
+/** The hero clips its own layers (D-081): overflow hidden and isolation isolate. */
+function heroClipViolation(css: string): string | null {
+  const base = blocksOf(css, ".hb-title").filter((b) => b.media === null);
+  const overflow = declAll(base, "overflow");
+  if (overflow.length === 0 || !overflow.every((v) => v === "hidden"))
+    return `.hb-title overflow is ${overflow.join(", ") || "missing"}`;
+  const isolation = declAll(base, "isolation");
+  if (!isolation.every((v) => v === "isolate"))
+    return `.hb-title isolation is ${isolation.join(", ") || "missing"}`;
+  return null;
+}
+
 describe("page shell css (D-077)", () => {
   it("one fixed full-viewport background layer sits behind everything", () => {
     const play = read("../play/play.css").replace(/\/\*[\s\S]*?\*\//g, "");
@@ -223,6 +334,16 @@ describe("page shell css (D-077)", () => {
   it("the playing rules live in game.css, next to the floating layout", () => {
     expect(playingShellViolation(gameCss)).toBeNull();
   });
+
+  it("the idle-scene rules live in game.css, next to the playing rules (D-081)", () => {
+    expect(idleSceneViolation(gameCss)).toBeNull();
+    expect(sceneReduceViolation(gameCss)).toBeNull();
+  });
+
+  it("the hero clip rules live in title.css, next to the hero layers (D-081)", () => {
+    expect(heroClipViolation(titleCss)).toBeNull();
+    expect(heroLayerViolation(titleCss)).toBeNull();
+  });
 });
 
 describe("page shell at each width", () => {
@@ -234,6 +355,18 @@ describe("page shell at each width", () => {
       expect(panelOpacityViolation(css), "panel opacity").toBeNull();
       expect(heroHeightViolation(css), "hero height").toBeNull();
       expect(playingShellViolation(css), "playing shell").toBeNull();
+    });
+    it(`the idle scene is hidden and the hero clips its layers at ${width} wide (D-081)`, () => {
+      const css = shellAt(width);
+      expect(idleSceneViolation(css), "idle scene").toBeNull();
+      // The reduce rules are width-independent and shellAt flattens their media away, so
+      // they are checked on the sources with the media blocks intact.
+      expect(
+        sceneReduceViolation(SHELL_CSS.join("\n")),
+        "scene reduce",
+      ).toBeNull();
+      expect(heroClipViolation(css), "hero clip").toBeNull();
+      expect(heroLayerViolation(css), "hero layers").toBeNull();
     });
   }
 });
@@ -272,5 +405,32 @@ describe("shell test failure paths", () => {
     expect(heroHeightViolation(".hb-title { position: relative; }")).toMatch(
       /min-height/,
     );
+  });
+
+  it("a planted visible-while-idle scene rule fails the idle test (D-081)", () => {
+    expect(idleSceneViolation(gameCss)).toBeNull();
+    const planted = `${gameCss}\n.hb-scene { opacity: 1; }`;
+    expect(idleSceneViolation(planted)).toMatch(/idle/);
+    const muted = `${gameCss}\nbody.hb-playing .hb-scene { opacity: 0; }`;
+    expect(idleSceneViolation(muted)).toMatch(/playing class/);
+    const abrupt = gameCss.replace(
+      "transition: opacity 0.7s ease;",
+      "transition: none;",
+    );
+    expect(abrupt).not.toBe(gameCss);
+    expect(idleSceneViolation(abrupt)).toMatch(/fade/);
+  });
+
+  it("a planted unclipped hero layer fails the clip test (D-081)", () => {
+    expect(heroClipViolation(titleCss)).toBeNull();
+    expect(heroLayerViolation(titleCss)).toBeNull();
+    const visible = `${titleCss}\n.hb-title { overflow: visible; }`;
+    expect(heroClipViolation(visible)).toMatch(/overflow/);
+    const loose = `${titleCss}\n.hb-title { isolation: auto; }`;
+    expect(heroClipViolation(loose)).toMatch(/isolation/);
+    const low = `${titleCss}\n.hb-titlepulse { top: 120%; }`;
+    expect(heroLayerViolation(low)).toMatch(/below the hero/);
+    const pinned = `${titleCss}\n.hb-boardart { position: fixed; }`;
+    expect(heroLayerViolation(pinned)).toMatch(/fixed/);
   });
 });
