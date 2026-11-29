@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { AnswerTag } from "./AnswerTag";
 import { CardGallery } from "./CardGallery";
 import { Controls } from "./Controls";
-import { Hud } from "./Hud";
+import { chargePercent, Hud } from "./Hud";
 import {
   canSubmit,
   clampAnswer,
@@ -200,6 +200,35 @@ describe("result card title overflow", () => {
   });
 });
 
+describe("HUD css (P1-76)", () => {
+  const css = readFileSync(
+    fileURLToPath(new URL("../styles/game.css", import.meta.url)),
+    "utf8",
+  );
+  const rule = (sel: string) =>
+    css.match(new RegExp(`${sel.replace(/\./g, "\\.")} \\{([^}]*)\\}`))?.[1];
+
+  it("keeps the status bar a full-width flex row that fits 360, 412 and 1440", () => {
+    const hud = rule(".hb-hud") ?? "";
+    expect(hud).toContain("width: 100%");
+    expect(hud).toContain("display: flex");
+    // Fluid sizes from the viewport unit, so the three boxes fit on phones and desktops.
+    for (const sel of [".hb-hbox .hb-l", ".hb-hbox .hb-v", ".hb-count"]) {
+      const body = rule(sel) ?? "";
+      expect(body, sel).toContain("clamp(");
+      expect(body, sel).toContain("var(--hb-u)");
+    }
+  });
+  it("keeps the seven-square strip and the round counter", () => {
+    expect(rule(".hb-sq")).toBeDefined();
+    expect(rule(".hb-strip")).toBeDefined();
+    expect(rule(".hb-count") ?? "").toContain("white-space: nowrap");
+  });
+  it("the css check can fail", () => {
+    expect(rule(".hb-nope")).toBeUndefined();
+  });
+});
+
 describe("InputBar timer", () => {
   it("maps seconds to states", () => {
     expect(timerState(20)).toBe("running");
@@ -245,44 +274,63 @@ describe("InputBar timer", () => {
       'maxLength="60"',
     );
   });
+  it("says Checking answer… while the answer is scored, and nothing when idle", () => {
+    expect(render(<InputBar {...props} secondsLeft={10} checking />)).toContain(
+      "Checking answer…",
+    );
+    expect(render(<InputBar {...props} secondsLeft={10} />)).not.toContain(
+      "Checking",
+    );
+  });
 });
 
 describe("HUD, prompt and controls", () => {
-  it("shows size, today, epoch, batch and loss", () => {
+  it("shows the round, the score and the pixel charge (the brief's HUD)", () => {
     const html = render(
-      <Hud
-        modelB={1750}
-        todayB={310}
-        strip={["slop", "hall", null]}
-        epoch={2}
-        batch={2}
-        loss={2.31}
-      />,
+      <Hud round={3} score={355} strip={["slop", "hall", null]} />,
     );
-    expect(html).toContain("1750B");
-    expect(html).toContain("+310B today");
-    expect(html).toContain("Epoch 2 · batch 2 of 7");
-    expect(html).toContain("2.31");
-    expect(html).toContain("Batch 2: Hallucination");
+    expect(html).toContain("Score");
+    expect(html).toContain("355");
+    expect(html).toContain("Pixel charge");
+    expect(html).toContain("51%");
+    expect(html).toContain("Round 3 / 7");
+    expect(html).toContain("Round 2: Hallucination");
   });
-  it("survives non-finite numbers", () => {
+  it("the charge is the score as a percentage of 700 (D-067b)", () => {
+    expect(chargePercent(0)).toBe(0);
+    expect(chargePercent(355)).toBe(51);
+    expect(chargePercent(700)).toBe(100);
+    expect(render(<Hud round={1} score={0} strip={[]} />)).toContain(">0%<");
+    expect(render(<Hud round={7} score={700} strip={[]} />)).toContain("100%");
+  });
+  it("survives non-finite numbers and out-of-range rounds", () => {
     const html = render(
-      <Hud
-        modelB={Number.NaN}
-        todayB={-5}
-        strip={[]}
-        epoch={0}
-        batch={99}
-        loss={Number.NaN}
-      />,
+      <Hud round={99} score={Number.NaN} strip={[]} loss={Number.NaN} />,
     );
-    expect(html).toContain("0B");
-    expect(html).toContain("batch 7 of 7");
+    expect(html).toContain("0%");
+    expect(html).toContain("Round 7 / 7");
+  });
+  it("the model-size and loss boxes are gone (failure path)", () => {
+    const html = render(
+      <Hud round={1} score={0} strip={[]} modelB={1750} loss={2.31} />,
+    );
+    expect(html).not.toContain("Model");
+    expect(html).not.toContain("Loss");
+    expect(html).not.toContain("1750B");
+    expect(html).not.toContain("2.31");
   });
   it("renders the prompt as text", () => {
     const html = render(<PromptCard position={3} text="<b>name a thing</b>" />);
-    expect(html).toContain("Batch 3 of 7");
+    expect(html).toContain("Round 3 of 7");
     expect(html).not.toContain("<b>");
+  });
+  it("the first-round hint is on round 1 only", () => {
+    expect(render(<PromptCard position={1} text="x" />)).toContain(
+      "Rarer answers light up more of the network.",
+    );
+    expect(render(<PromptCard position={2} text="x" />)).not.toContain(
+      "Rarer answers",
+    );
   });
   it("labels every control", () => {
     const html = render(
@@ -504,6 +552,9 @@ describe("answer field for a phone keyboard", () => {
     expect(id).toBeTruthy();
     expect(html).toContain(`for="${id}"`);
     expect(html).toContain("Your answer");
+  });
+  it("carries the brief's placeholder", () => {
+    expect(input).toContain('placeholder="Type one answer…"');
   });
   it("sits in a form, so Enter and Send both submit", () => {
     expect(html).toMatch(/^<form/);

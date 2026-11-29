@@ -1,6 +1,6 @@
 import { MAX_ANSWER_LENGTH, TIERS, type TierId } from "@hebbel/contracts";
 import { DEFAULT_SETTINGS, type LoadNotice } from "@hebbel/game-core";
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
   Controls,
   FloatingLayout,
@@ -63,21 +63,43 @@ export const INPUT_ERRORS = {
   too_long: `Keep it to ${MAX_ANSWER_LENGTH} characters.`,
 } as const;
 
+/** The loading panel (the brief's start state) and its boot flavour line. */
+export const BOOT_TEXT = "Booting…";
+export const BOOT_FLAVOUR = "Please provide one (1) thought.";
+/** A temporary connection failure while scoring (the brief's copy; the hold keeps Retry). */
+export const NETWORK_HOLD_TEXT =
+  "Couldn't check that answer. Try sending again.";
+
+/** The readying wait between Begin training and the first prompt (estimate: 3 seconds). */
+export const READYING_SECONDS = 3;
+
+export const readyingText = (seconds: number) =>
+  `Training starts in ${seconds}`;
+
+/** One tick of the readying countdown; null ends it. Reduce effects skips the wait at once. */
+export function readyingTick(
+  secondsLeft: number,
+  reduceEffects: boolean,
+): number | null {
+  if (reduceEffects || secondsLeft <= 1) return null;
+  return secondsLeft - 1;
+}
+
 const tierOf = (t: TierId | "timeout" | null): TierId | null =>
   t && t !== "timeout" ? t : null;
 
 export interface HudData {
-  modelB: number;
-  todayB: number;
+  /** The round on screen, 1 to 7. */
+  round: number;
+  /** The run score: the display-only points total (D-067b). */
+  score: number;
   strip: (TierId | null)[];
-  epoch: number;
-  batch: number;
-  loss: number;
 }
 
 /**
- * What the status bar shows. While a scored answer is still animating, its square and its points
- * stay hidden: they would give the tier away before the pull-out ends.
+ * What the status bar shows: the round, the run score and the pixel charge (the brief's HUD).
+ * While a scored answer is still animating, its square and its points stay hidden: they would
+ * give the tier away before the pull-out ends.
  */
 export function hudData(view: DirectorView): HudData | null {
   const s = view.snapshot;
@@ -86,18 +108,11 @@ export function hudData(view: DirectorView): HudData | null {
     s.phase === "scored" && s.step === "animating" ? s.position - 1 : -1;
   const shown = s.strip.map((t, i) => (i === hidden ? null : t));
   const strip = shown.map(tierOf);
-  const today =
+  const score =
     s.phase === "epoch_end"
       ? s.share.points
       : sumPoints(strip, (t) => TIERS[t].points);
-  return {
-    modelB: view.baseB + today,
-    todayB: today,
-    strip,
-    epoch: view.epoch,
-    batch: shown.filter((t) => t !== null).length,
-    loss: view.loss,
-  };
+  return { round: s.position, score, strip };
 }
 
 function Panel({
@@ -144,10 +159,13 @@ function cardData(
 function Center({
   view,
   a,
+  onBegin,
   share,
 }: {
   view: DirectorView;
   a: PlayActions;
+  /** From the intro panel: runs the readying countdown first, unless it is skipped. */
+  onBegin: () => void;
   share?: ShareDeps | undefined;
 }) {
   const s = view.snapshot;
@@ -156,8 +174,9 @@ function Center({
       return (
         <Panel>
           <p className="hb-hint" role="status">
-            Loading today's seven prompts.
+            {BOOT_TEXT}
           </p>
+          <p className="hb-hint">{BOOT_FLAVOUR}</p>
         </Panel>
       );
     case "error":
@@ -185,7 +204,7 @@ function Center({
           ) : null}
           {notice ? <p className="hb-note">{notice}</p> : null}
           {share ? <ChallengeIntro challenge={share.challenge} /> : null}
-          <button type="button" className="hb-cta" onClick={a.next}>
+          <button type="button" className="hb-cta" onClick={onBegin}>
             {s.resumed ? "Resume" : "Start"}
           </button>
         </Panel>
@@ -260,10 +279,14 @@ function PromptDock({ s, a }: { s: RoundSnapshot; a: PlayActions }) {
   const inputError = "inputError" in s ? s.inputError : null;
   const busy = s.phase === "judging" || ("canType" in s && !s.canType);
   const retryable = hold?.kind === "network" || hold?.kind === "judge_resting";
+  // The rate-limit wait and the judge's own message are more precise than the brief's
+  // connection-failure line, so they keep their copy (P1-76).
   const holdText =
     hold?.kind === "rate_limited"
       ? `Too many tries. Wait ${Math.max(1, Math.ceil(hold.retryInMs / 1000))} seconds.`
-      : (hold?.message ?? "");
+      : hold?.kind === "network"
+        ? NETWORK_HOLD_TEXT
+        : (hold?.message ?? "");
   // The field keeps the draft while the judge is down; this puts the cursor back
   // in it, text selected, so a different answer is one keystroke away (P1-54).
   const focusAnswer = () => {
@@ -285,6 +308,7 @@ function PromptDock({ s, a }: { s: RoundSnapshot; a: PlayActions }) {
           noSignal={s.phase === "no_signal"}
           shakeKey={s.phase === "no_signal" ? 3 - s.attemptsLeft : 0}
           busy={busy}
+          checking={s.phase === "judging"}
         />
       </div>
       {holdText || inputError ? (
@@ -326,6 +350,28 @@ export function PlayView({
   const s = view.snapshot;
   const settings = "settings" in s ? s.settings : DEFAULT_SETTINGS;
   const hud = hudData(view);
+  // The readying countdown between Begin training and the first prompt. The ref keeps the
+  // tick reading the latest settings and action without restarting the timer on a re-render.
+  const [readying, setReadying] = useState<number | null>(null);
+  const latest = useRef({ reduce: view.reduceEffects, next: actions.next });
+  latest.current = { reduce: view.reduceEffects, next: actions.next };
+  useEffect(() => {
+    if (readying === null) return;
+    const id = setTimeout(() => {
+      const step = readyingTick(readying, latest.current.reduce);
+      setReadying(step);
+      if (step === null) latest.current.next();
+    }, 1000);
+    return () => clearTimeout(id);
+  }, [readying]);
+  const begin = () => {
+    // Reduce effects skips the wait at once; a resumed run goes straight back to its prompt.
+    if (view.reduceEffects || s.phase !== "intro" || s.resumed) {
+      actions.next();
+      return;
+    }
+    setReadying(READYING_SECONDS);
+  };
   const inRound =
     s.phase === "prompt" || s.phase === "judging" || s.phase === "no_signal";
   const notes = [...view.notes];
@@ -345,7 +391,17 @@ export function PlayView({
     <HebbelRoot reduceEffects={view.reduceEffects}>
       <FloatingLayout
         top={hud ? <Hud {...hud} /> : null}
-        center={<Center view={view} a={actions} share={share} />}
+        center={
+          readying === null ? (
+            <Center view={view} a={actions} onBegin={begin} share={share} />
+          ) : (
+            <Panel>
+              <p className="hb-hint" role="status">
+                {readyingText(readying)}
+              </p>
+            </Panel>
+          )
+        }
         bottom={
           <>
             {card ? (

@@ -6,6 +6,9 @@ export type TimerState = "running" | "low" | "expired";
 
 export const LOW_SECONDS = 5;
 
+/** Shown in the status line while the answer is being scored (the brief's sending state). */
+export const CHECKING_MESSAGE = "Checking answer…";
+
 export function timerState(secondsLeft: number): TimerState {
   if (!(secondsLeft > 0)) return "expired";
   return secondsLeft <= LOW_SECONDS ? "low" : "running";
@@ -49,6 +52,8 @@ export interface InputBarProps {
   shakeKey?: number;
   /** Disable while the answer is being scored. */
   busy?: boolean;
+  /** True while the answer is being scored: the status line says Checking answer…. */
+  checking?: boolean;
 }
 
 export function InputBar({
@@ -60,6 +65,7 @@ export function InputBar({
   noSignal = false,
   shakeKey = 0,
   busy = false,
+  checking = false,
 }: InputBarProps) {
   const inputId = useId();
   const msgId = useId();
@@ -89,7 +95,7 @@ export function InputBar({
       }}
     >
       <div className="hb-msg" id={msgId} role="status" aria-live="polite">
-        {noSignal ? NO_SIGNAL_MESSAGE : ""}
+        {noSignal ? NO_SIGNAL_MESSAGE : checking ? CHECKING_MESSAGE : ""}
       </div>
       <div className="hb-inputrow hb-glass">
         <div
@@ -112,6 +118,7 @@ export function InputBar({
           inputMode="text"
           value={value}
           maxLength={MAX_ANSWER_LENGTH}
+          placeholder="Type one answer…"
           autoComplete="off"
           autoCapitalize="off"
           autoCorrect="off"
