@@ -743,12 +743,12 @@ Entry format:
 
 ## D-071 The guide's example panel uses two fixture-day answers (Pinecone, Qdrant) and the leak guard forbids them
 - task: P1-75 (built, head b0cfd05, blocked at its L0), and P1-80 will hit the same wall
-- status: open
+- status: answered
 - asked: 2026-11-30
 - question: the v9 brief's How-to-play example panel names "Pinecone" (Slop, +5 pts) and "Qdrant" (Fine-tuned, +45 pts) as the worked example. Both are answers in content/fixtures/day-fixture.json (prompt "Name a vector database"), and the anti-leak guard in app/web/src/layouts/seo-build.test.ts fails any built page containing a fixture answer. The criterion (brief copy verbatim) and the guard (ADR-012: no day answer published while a day is open) cannot both hold. The risk is real but conditional: the guide page is permanent copy, so a live day that ever runs that prompt would find two of its answers pre-published on the site.
 - recommendation: (a) allowlist the exact example-panel strings in the leak check as owner-brief site copy (the owner chose these words for the guide; the guard keeps catching every other fixture answer everywhere else), and keep a comment naming the collision risk so a future content task that banks those answers for a live day sees it. Alternatives: (b) exclude the example rows from the scanned text (weaker: the strings still ship); (c) change the example words in the brief to names not in the bank (owner call, the brief is their copy). P1-75 is cut tonight per D-069 either way; the branch holds the finished work at b0cfd05.
 
-## D-071 Answers to the planner questions and the order with D-069 and D-070
+## D-071b Answers to the planner questions and the order with D-069 and D-070 (renamed from D-071: id collision)
 - task: P1-73 to P1-86
 - status: answered
 - asked: 2026-11-30
