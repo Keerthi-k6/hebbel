@@ -370,3 +370,13 @@ Entry format:
 - answer: Merge P1-33 as it is: it is only a lockfile prune, and both reviews passed. (1) Do NOT scope the sharp override: the global override keeps `npm audit` clean and the scoped form risks astro sharp. (2) The assistant applied the wording changes to `ops/security/2026-11-29-api-dev-dependency-acceptance.md` by hand (4 licence findings, the advisories marked resolved by the overrides, the win32 builds named, LGPL noted as also in the web chain, and the new expiry). (3) The re-check of `npm view miniflare dist-tags` and `npm view wrangler dist-tags` before Phase 2, and the open LGPL decision, are acceptance bullets in the queue copy of P1-18. The merge was blocked only by the untracked v8 prototype file, which the assistant has now ignored in `.gitignore`, so the tree is clean: run `merge:dev P1-33` again.
 - answered-by: the assistant, under the owner standing instruction to keep the backend lane moving, 2026-11-30. The owner can reverse this
 - applied:
+
+## D-034 The tunnel effect to build: a polar warp-speed tunnel
+- task: the v8 prototype, then the renderer port
+- status: answered
+- asked: 2026-11-30
+- question: what should the tunnel phase of the answer animation look like?
+- recommendation: n/a, the owner showed a reference and said to take inspiration, but this is the effect they want.
+- answer: A polar warp-speed tunnel looking down the axis: walls cut into bold, high-contrast alternating wedges that fan out from a bright vanishing point; panels on the walls stretched radially into speed streaks (longer and blurrier toward the screen edge, shrinking to nothing at the centre); strong depth from the 1/r mapping; a small traveller at dead centre as the destination; speed read from how stretched the streaks are. Hebbel owns the content, not the effect: the walls show our circuit-board look, the route layers as glowing nodes and the answer tag text; the palette is our dark terminal look with neon accents; the traveller is the pixel mascot, tiny at first and growing as it is approached. Built as a WebGL fragment shader in the prototype, with a plain 2D fallback. Order of the animation stays as in D-032b. Technique references: https://iquilezles.org/articles/tunnel/ and https://lodev.org/cgtutor/tunnel.html
+- answered-by: owner, 2026-11-30 ("you can take inspo, but this is the effect I want")
+- applied:
