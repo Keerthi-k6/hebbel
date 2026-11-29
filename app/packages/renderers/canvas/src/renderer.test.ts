@@ -10,6 +10,14 @@ import {
   makePlan,
   makeState,
 } from "../../conformance/src";
+import {
+  ALONG_RATIO,
+  layerU,
+  MIN_RADIUS_HIDDEN,
+  MIN_RADIUS_INPUT,
+  STRETCH_LANDSCAPE,
+  STRETCH_PORTRAIT,
+} from "./layout";
 import { CanvasRenderer } from "./renderer";
 
 async function setup(options = defaultOptions, hostOpts = {}) {
@@ -431,9 +439,10 @@ describe("CanvasRenderer", () => {
         expect(minX).toBeGreaterThan(0);
         expect(maxX).toBeLessThan(w);
         expect(m.y).toBeGreaterThan(maxY);
-        // It uses the free height, and the nodes are big enough to read.
+        // It uses the free height, and the nodes are big enough to read. The mascot cell has its
+        // own floor (3.5): the cap for the links may lower it below the old 5.
         expect((m.y - minY) / (h - 64 - 170)).toBeGreaterThan(0.65);
-        expect(m.cell).toBeGreaterThanOrEqual(5);
+        expect(m.cell).toBeGreaterThanOrEqual(3.5);
         r.dispose();
       }
     });
@@ -513,6 +522,194 @@ describe("CanvasRenderer", () => {
       await r.mount(host.asElement(), { ...defaultOptions });
       await clock.frames(2);
       expect(r.getLayoutInfo().insets).toEqual({ top: 0, bottom: 0 });
+    });
+  });
+
+  describe("layout geometry at ten window sizes (P1-56)", () => {
+    const SIZES: [number, number][] = [
+      [360, 640],
+      [390, 844],
+      [412, 915],
+      [450, 980],
+      [1024, 768],
+      [1280, 720],
+      [1440, 900],
+      [1920, 1080],
+      [1920, 600],
+      [2576, 801],
+    ];
+    // Realistic dock heights: the prompt phase and the intro (estimates from the task).
+    const DOCKS = [230, 100];
+    const TOP = 64;
+    // u spacing between neighbouring layers of the five-layer network.
+    const GAP_U = layerU(5, 1) - layerU(5, 0);
+
+    async function measureAt(w: number, h: number, dock: number) {
+      const { r } = await setup(defaultOptions, {
+        width: w,
+        height: h,
+        insets: { top: TOP, bottom: dock },
+      });
+      r.setNetwork(makeState());
+      r.setMascot({ stage: 2, mood: "awake" });
+      r.resize(w, h, 1);
+      const info = r.getLayoutInfo();
+      const free = {
+        x0: 4,
+        x1: w - 4,
+        y0: TOP,
+        y1: h - info.insets.bottom,
+      };
+      let x0 = 1e9;
+      let x1 = -1e9;
+      let y0 = 1e9;
+      let y1 = -1e9;
+      let minHidden = 1e9;
+      let minInput = 1e9;
+      for (let l = 0; l < LAYERS.length; l++) {
+        for (let i = 0; i < (LAYERS[l] ?? 0); i++) {
+          const p = r.getNeuronAt({ layer: l, index: i });
+          if (!p) throw new Error("missing neuron");
+          x0 = Math.min(x0, p.x);
+          x1 = Math.max(x1, p.x);
+          y0 = Math.min(y0, p.y);
+          y1 = Math.max(y1, p.y);
+          if (l === 0) minInput = Math.min(minInput, p.r);
+          else minHidden = Math.min(minHidden, p.r);
+        }
+      }
+      const m = r.getMascotAt();
+      x0 = Math.min(x0, m.x);
+      x1 = Math.max(x1, m.x);
+      y0 = Math.min(y0, m.y);
+      y1 = Math.max(y1, m.y);
+      return {
+        r,
+        info,
+        free,
+        box: { x0, x1, y0, y1 },
+        m,
+        minHidden,
+        minInput,
+      };
+    }
+
+    for (const dock of DOCKS) {
+      it(`keeps the picture inside the free area, centred, at a ${dock} px dock`, async () => {
+        for (const [w, h] of SIZES) {
+          const t = await measureAt(w, h, dock);
+          const fw = t.free.x1 - t.free.x0;
+          const fh = t.free.y1 - t.free.y0;
+          expect(t.box.x0, `${w}x${h} left`).toBeGreaterThanOrEqual(
+            t.free.x0 - 0.5,
+          );
+          expect(t.box.x1, `${w}x${h} right`).toBeLessThanOrEqual(
+            t.free.x1 + 0.5,
+          );
+          expect(t.box.y0, `${w}x${h} top`).toBeGreaterThanOrEqual(
+            t.free.y0 - 0.5,
+          );
+          expect(t.box.y1, `${w}x${h} bottom`).toBeLessThanOrEqual(
+            t.free.y1 + 0.5,
+          );
+          expect(
+            Math.abs((t.box.x0 + t.box.x1) / 2 - (t.free.x0 + t.free.x1) / 2),
+            `${w}x${h} centred x`,
+          ).toBeLessThanOrEqual(0.03 * fw);
+          expect(
+            Math.abs((t.box.y0 + t.box.y1) / 2 - (t.free.y0 + t.free.y1) / 2),
+            `${w}x${h} centred y`,
+          ).toBeLessThanOrEqual(0.03 * fh);
+          const hCov = (t.box.y1 - t.box.y0) / fh;
+          const wCov = (t.box.x1 - t.box.x0) / fw;
+          // The height is used, or the width is the limit and is used.
+          expect(hCov >= 0.7 || wCov >= 0.9, `${w}x${h} coverage`).toBe(true);
+          if (w >= 1440)
+            expect(hCov, `${w}x${h} height`).toBeGreaterThanOrEqual(0.7);
+          t.r.dispose();
+        }
+      });
+
+      it(`keeps the design gap and the mascot attached at a ${dock} px dock`, async () => {
+        for (const [w, h] of SIZES) {
+          const t = await measureAt(w, h, dock);
+          const limit = t.info.portrait ? STRETCH_PORTRAIT : STRETCH_LANDSCAPE;
+          // The layer gap never passes the stretch limit times the design gap.
+          expect(t.info.frame.along, `${w}x${h} gap`).toBeLessThanOrEqual(
+            t.info.frame.across * ALONG_RATIO * limit + 1e-6,
+          );
+          expect(t.info.frame.stretch, `${w}x${h} stretch`).toBeLessThanOrEqual(
+            limit + 1e-9,
+          );
+          // The mascot sits within 1.15 gaps of the nearest output neuron.
+          const gap = t.info.frame.along * GAP_U;
+          let near = 1e9;
+          const out = LAYERS[LAYERS.length - 1] ?? 0;
+          for (let i = 0; i < out; i++) {
+            const p = t.r.getNeuronAt({ layer: LAYERS.length - 1, index: i });
+            if (!p) throw new Error("missing output neuron");
+            near = Math.min(near, Math.hypot(p.x - t.m.x, p.y - t.m.y));
+          }
+          expect(near, `${w}x${h} mascot`).toBeLessThanOrEqual(1.15 * gap);
+          t.r.dispose();
+        }
+      });
+
+      it(`keeps nodes and the mascot readable at a ${dock} px dock`, async () => {
+        for (const [w, h] of SIZES) {
+          const t = await measureAt(w, h, dock);
+          expect(t.minHidden, `${w}x${h} hidden node`).toBeGreaterThanOrEqual(
+            MIN_RADIUS_HIDDEN,
+          );
+          expect(t.minInput, `${w}x${h} input node`).toBeGreaterThanOrEqual(
+            MIN_RADIUS_INPUT,
+          );
+          expect(t.m.cell, `${w}x${h} mascot cell`).toBeGreaterThanOrEqual(3.5);
+          t.r.dispose();
+        }
+      });
+    }
+
+    it("stays inside the free area with the keyboard open", async () => {
+      // Visual viewport 412 by about 520; the dock holds only the input row (estimate).
+      const t = await measureAt(412, 520, 70);
+      const fw = t.free.x1 - t.free.x0;
+      const fh = t.free.y1 - t.free.y0;
+      expect(t.box.x0).toBeGreaterThanOrEqual(t.free.x0 - 0.5);
+      expect(t.box.x1).toBeLessThanOrEqual(t.free.x1 + 0.5);
+      expect(t.box.y0).toBeGreaterThanOrEqual(t.free.y0 - 0.5);
+      expect(t.box.y1).toBeLessThanOrEqual(t.free.y1 + 0.5);
+      expect((t.box.y1 - t.box.y0) / 520).toBeGreaterThanOrEqual(0.4);
+      expect(fw).toBeGreaterThan(0);
+      expect(fh).toBeGreaterThan(0);
+      t.r.dispose();
+    });
+
+    it("getGeometry reports the numbers the checks use", async () => {
+      const { r } = await setup(defaultOptions, {
+        width: 412,
+        height: 915,
+        insets: { top: 64, bottom: 230 },
+      });
+      r.setNetwork(makeState());
+      r.setMascot({ stage: 2, mood: "awake" });
+      r.resize(412, 915, 1);
+      const g = r.getGeometry();
+      expect(g.width).toBe(412);
+      expect(g.height).toBe(915);
+      expect(g.insets).toEqual({ top: 64, bottom: 230 });
+      expect(g.free.y0).toBe(64);
+      expect(g.free.y1).toBe(915 - 230);
+      expect(g.box.x0).toBeLessThan(g.box.x1);
+      expect(g.box.y0).toBeLessThan(g.box.y1);
+      expect(g.minNodeRadius).toBeGreaterThanOrEqual(MIN_RADIUS_HIDDEN);
+      expect(g.mascot.cell).toBeGreaterThanOrEqual(3.5);
+      expect(g.stretch).toBeGreaterThanOrEqual(1);
+      // The reported box matches the test aids.
+      const m = r.getMascotAt();
+      expect(g.mascot.x).toBeCloseTo(m.x, 6);
+      expect(g.mascot.y).toBeCloseTo(m.y, 6);
+      r.dispose();
     });
   });
 

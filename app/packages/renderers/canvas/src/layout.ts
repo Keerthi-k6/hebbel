@@ -21,8 +21,11 @@ export function layerU(layerCount: number, layer: number): number {
   return layerCount <= 1 ? 0 : -1 + (1.8 * layer) / (layerCount - 1);
 }
 
+/** How far the mascot sits past the last layer, in u (v8: MASCOT_U 1.25, last layer 0.8). */
+export const MASCOT_GAP_U = 0.45;
+
 export function mascotU(layerCount: number): number {
-  return layerU(layerCount, layerCount - 1) + 0.45;
+  return layerU(layerCount, layerCount - 1) + MASCOT_GAP_U;
 }
 
 export function layerRadius(size: number): number {
@@ -84,9 +87,11 @@ export interface Frame {
   depth: number;
   focal: number;
   portrait: boolean;
+  /** How far the growth axis is stretched past the design: 1 to the stretch limit. */
+  stretch: number;
 }
 
-/** The view turns by at most this much (idle sway plus a finger drag). The fit holds across it. */
+/** The view turns by at most this much (idle sway plus a finger drag). Only the idle part is fitted. */
 export const MAX_YAW = 0.78;
 export const MAX_PITCH = 0.36;
 const PITCH_AT_MAX_YAW = 0.12;
@@ -118,7 +123,6 @@ export function worldPos(
 const U_FIRST = -1;
 /** Middle of the first layer and the mascot for a five-layer network. */
 const U_MID = (U_FIRST + 1.25) / 2;
-const U_SPAN = 1.25 - U_FIRST;
 
 export interface Projected {
   x: number;
@@ -172,13 +176,23 @@ export function mascotHalfExtent(cell: number, boost = 1): number {
   return 4.5 * cell * boost * MASCOT_ROOM;
 }
 
+/** Half the mascot's drawn size at rest: 4.5 cells and the boost, no hop room. */
+export function mascotRestExtent(cell: number, boost = 1): number {
+  return 4.5 * cell * boost;
+}
+
 export interface FitInput {
   width: number;
   height: number;
   insets: Insets;
   portrait: boolean;
-  /** Half the mascot's drawn size in pixels, at its biggest. */
+  /** Half the mascot's drawn size in pixels, at its biggest (hop room included). */
   mascotHalf: number;
+  /**
+   * Half the mascot's drawn size at rest, hop room left out. The picture is centred on this box, so
+   * the idle head-room does not push it off centre. Defaults to `mascotHalf`.
+   */
+  mascotRest?: number;
   /** Half the size of a node with its glow, in pixels. */
   nodeMargin: number;
 }
@@ -200,19 +214,60 @@ export function freeArea(i: FitInput): FreeArea {
   };
 }
 
-/** The corners of the range limitView allows, plus the middle of each side. */
+/** The idle sway the fit allows for (rad). A finger drag may go further while held and eases back. Estimates. */
+export const IDLE_YAW = 0.12;
+export const IDLE_PITCH = 0.05;
+
+/** Most the layer spacing may stretch past the design to use a tall phone (estimates, D-051 follow-up). */
+export const STRETCH_PORTRAIT = 1.35;
+export const STRETCH_LANDSCAPE = 1.15;
+
+/**
+ * The design: along-axis pixels per across-axis pixel at no stretch. With the node and mascot margins
+ * this gives the v8 overview box, about 1.2 wide to 1 tall in landscape (turned in portrait). Estimate.
+ */
+export const ALONG_RATIO = 1.0;
+
+/** Smallest on-screen radius of a node, in pixels (estimates). */
+export const MIN_RADIUS_HIDDEN = 3.5;
+export const MIN_RADIUS_INPUT = 5;
+
+/** The node's drawn radius: the v7 size (6 for an input, 3.6 for a hidden node) with a floor. */
+export function nodeRadius(
+  layer: number,
+  unit: number,
+  scale: number,
+  act = 0,
+): number {
+  const base = (layer === 0 ? 6 : 3.6) * unit * scale * (1 + 0.5 * act);
+  return Math.max(layer === 0 ? MIN_RADIUS_INPUT : MIN_RADIUS_HIDDEN, base);
+}
+
+/** How long a change of insets takes to settle (estimate). */
+export const INSET_EASE_MS = 250;
+
+/** Ease-out cubic: 0 at 0, 1 at 1, clamped outside. */
+export function easeOutCubic(k: number): number {
+  const x = Number.isFinite(k) ? Math.max(0, Math.min(1, k)) : 1;
+  return 1 - (1 - x) ** 3;
+}
+
+/** The insets part way from one to the next, `k` being elapsed time over INSET_EASE_MS. */
+export function easeInsets(from: Insets, to: Insets, k: number): Insets {
+  const e = easeOutCubic(k);
+  return {
+    top: from.top + (to.top - from.top) * e,
+    bottom: from.bottom + (to.bottom - from.bottom) * e,
+  };
+}
+
+/** Rest plus the corners of the idle sway. */
 const VIEWS: readonly (readonly [number, number])[] = [
   [0, 0],
-  [MAX_YAW, PITCH_AT_MAX_YAW],
-  [MAX_YAW, -PITCH_AT_MAX_YAW],
-  [-MAX_YAW, PITCH_AT_MAX_YAW],
-  [-MAX_YAW, -PITCH_AT_MAX_YAW],
-  [0, MAX_PITCH],
-  [0, -MAX_PITCH],
-  [MAX_YAW / 2, (MAX_PITCH + PITCH_AT_MAX_YAW) / 2],
-  [MAX_YAW / 2, -(MAX_PITCH + PITCH_AT_MAX_YAW) / 2],
-  [-MAX_YAW / 2, (MAX_PITCH + PITCH_AT_MAX_YAW) / 2],
-  [-MAX_YAW / 2, -(MAX_PITCH + PITCH_AT_MAX_YAW) / 2],
+  [IDLE_YAW, IDLE_PITCH],
+  [IDLE_YAW, -IDLE_PITCH],
+  [-IDLE_YAW, IDLE_PITCH],
+  [-IDLE_YAW, -IDLE_PITCH],
 ];
 const RING = 12;
 
@@ -223,8 +278,22 @@ interface Box {
   y1: number;
 }
 
-/** The box of everything drawn, over the full range the view can turn. */
+/** The box of everything drawn, at rest and across the idle sway. */
 export function measure(frame: Frame, i: FitInput): Box {
+  return sweepBox(frame, i, i.mascotHalf, VIEWS);
+}
+
+/** The box of the picture at rest, with the mascot at its drawn size and no hop room. */
+export function restBox(frame: Frame, i: FitInput): Box {
+  return sweepBox(frame, i, i.mascotRest ?? i.mascotHalf, [[0, 0]]);
+}
+
+function sweepBox(
+  frame: Frame,
+  i: FitInput,
+  mascotHalf: number,
+  views: readonly (readonly [number, number])[],
+): Box {
   const box: Box = { x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9 };
   const grow = (p: Projected, m: number) => {
     box.x0 = Math.min(box.x0, p.x - m);
@@ -232,7 +301,7 @@ export function measure(frame: Frame, i: FitInput): Box {
     box.y0 = Math.min(box.y0, p.y - m);
     box.y1 = Math.max(box.y1, p.y + m);
   };
-  for (const [yaw, pitch] of VIEWS) {
+  for (const [yaw, pitch] of views) {
     for (let k = 0; k < 5; k++) {
       const u = layerU(5, k);
       for (let r = 0; r < RING; r++) {
@@ -247,15 +316,15 @@ export function measure(frame: Frame, i: FitInput): Box {
       }
     }
     const m = project(worldPos(mascotU(5), 0, 0, frame), frame, yaw, pitch);
-    grow(m, i.mascotHalf * m.s);
+    grow(m, mascotHalf * m.s);
   }
   return box;
 }
 
 /**
- * Sizes the picture to the free area between the status bar and the dock, so a phone's tall screen
- * is used. Solved by measuring the projected extremes and adjusting until the box fits, then
- * shrinking a little more if it still overflows. The result holds across the whole view turn.
+ * Sizes the picture to the free area between the status bar and the dock. The design keeps its
+ * proportions: it is scaled uniformly to fit and centred, and extra width is left as space. Only the
+ * growth axis may stretch, up to a limit, to use a tall phone. Fitted at rest plus the idle sway.
  */
 export function computeFrame(i: FitInput): Frame {
   const free = freeArea(i);
@@ -265,48 +334,74 @@ export function computeFrame(i: FitInput): Frame {
   const frame: Frame = {
     cx: (free.x0 + free.x1) / 2,
     cy: (free.y0 + free.y1) / 2,
-    along: (i.portrait ? fh : fw) / U_SPAN,
-    across: (i.portrait ? fw : fh) / 2.2,
+    along: 0,
+    across: 0,
     depth: 0,
     focal: Math.max(360, short * 1.15),
     portrait: i.portrait,
+    stretch: 1,
   };
-  frame.depth = frame.across * 0.55;
-  const acrossMin = frame.across * 0.25;
-  const limit = (v: number, lo: number, hi: number) =>
-    Math.max(lo, Math.min(hi, v));
-  for (let n = 0; n < 14; n++) {
+  const set = (across: number, stretch: number) => {
+    frame.across = across;
+    frame.stretch = stretch;
+    frame.along = across * ALONG_RATIO * stretch;
+    frame.depth = across * 0.55;
+  };
+  // Centre on the picture at rest, so the mascot's hop head-room does not push it off centre.
+  const centreOnRest = (): void => {
+    const b = restBox(frame, i);
+    frame.cx += (free.x0 + free.x1) / 2 - (b.x0 + b.x1) / 2;
+    frame.cy += (free.y0 + free.y1) / 2 - (b.y0 + b.y1) / 2;
+  };
+  const fits = (across: number, stretch: number, slack = 1): boolean => {
+    set(across, stretch);
+    centreOnRest();
+    // Positional: the box must sit inside the free area, not just be small enough.
+    const gx = (slack - 1) * fw;
+    const gy = (slack - 1) * fh;
     const b = measure(frame, i);
-    const bw = Math.max(1, b.x1 - b.x0);
-    const bh = Math.max(1, b.y1 - b.y0);
-    const sx = fw / bw;
-    const sy = fh / bh;
-    const sAlong = i.portrait ? sy : sx;
-    const sAcross = i.portrait ? sx : sy;
-    frame.along *= limit(sAlong, 0.7, 1.4) ** 0.85;
-    frame.across = Math.max(
-      acrossMin,
-      frame.across * limit(sAcross, 0.7, 1.4) ** 0.85,
+    return (
+      b.x0 >= free.x0 - gx &&
+      b.x1 <= free.x1 + gx &&
+      b.y0 >= free.y0 - gy &&
+      b.y1 <= free.y1 + gy
     );
-    frame.depth = frame.across * 0.55;
-    frame.cx += (free.x0 + free.x1) / 2 - (b.x0 + b.x1) / 2;
-    frame.cy += (free.y0 + free.y1) / 2 - (b.y0 + b.y1) / 2;
+  };
+  // Largest uniform scale that fits.
+  let lo = 4;
+  let hi = Math.max(fw, fh) * 2;
+  for (let n = 0; n < 22; n++) {
+    const mid = (lo + hi) / 2;
+    if (fits(mid, 1)) lo = mid;
+    else hi = mid;
   }
-  for (let n = 0; n < 60; n++) {
-    const b = measure(frame, i);
-    if (
-      b.x0 >= free.x0 - 0.5 &&
-      b.x1 <= free.x1 + 0.5 &&
-      b.y0 >= free.y0 - 0.5 &&
-      b.y1 <= free.y1 + 0.5
-    )
-      break;
-    frame.along *= 0.985;
-    frame.across = Math.max(acrossMin, frame.across * 0.985);
-    frame.depth = frame.across * 0.55;
-    frame.cx += (free.x0 + free.x1) / 2 - (b.x0 + b.x1) / 2;
-    frame.cy += (free.y0 + free.y1) / 2 - (b.y0 + b.y1) / 2;
+  // Then stretch along the growth axis while it still fits. A little slack here, because a longer
+  // axis nudges the perspective across; the scale is settled again below.
+  const maxStretch = i.portrait ? STRETCH_PORTRAIT : STRETCH_LANDSCAPE;
+  let k = 1;
+  if (fits(lo, maxStretch, 1.03)) k = maxStretch;
+  else {
+    let a = 1;
+    let z = maxStretch;
+    for (let n = 0; n < 14; n++) {
+      const mid = (a + z) / 2;
+      if (fits(lo, mid, 1.03)) a = mid;
+      else z = mid;
+    }
+    k = a;
   }
+  if (k > 1) {
+    let a = lo * 0.9;
+    let z = lo * 1.02;
+    for (let n = 0; n < 12; n++) {
+      const mid = (a + z) / 2;
+      if (fits(mid, k)) a = mid;
+      else z = mid;
+    }
+    lo = a;
+  }
+  set(lo, k);
+  centreOnRest();
   return frame;
 }
 
@@ -328,4 +423,16 @@ export function edgeCount(topology: NetworkTopology): number {
     total += (topology.layers[i - 1] ?? 0) * (topology.layers[i] ?? 0);
   }
   return total;
+}
+
+/** How much of the gap between the output layer and the mascot the mascot may cover, so the links show. Estimate. */
+export const MASCOT_GAP_SHARE = 0.65;
+
+/**
+ * The biggest base cell for the mascot, given the gap between layers in pixels and the boost in
+ * force: the sprite is 9 cells tall, so half of it must stay within its share of the gap.
+ */
+export function mascotCellCap(gap: number, boost: number): number {
+  if (!(gap > 0) || !(boost > 0)) return 3.5;
+  return Math.max(3.5, (MASCOT_GAP_SHARE * gap) / (4.5 * boost));
 }

@@ -16,19 +16,29 @@ import {
   checkTopology,
   clampInsets,
   computeFrame,
+  easeInsets,
   edgeCount,
   type Frame,
+  freeArea,
+  type FreeArea,
+  IDLE_PITCH,
+  IDLE_YAW,
+  INSET_EASE_MS,
   type Insets,
   isPortrait,
   layerRadius,
   layerU,
   limitView,
+  MASCOT_GAP_U,
   mascotBoost,
+  mascotCellCap,
   mascotCellSize,
   mascotHalfExtent,
+  mascotRestExtent,
   mascotU,
   neuronAngle,
   neuronCount,
+  nodeRadius,
   parseInset,
   project,
   worldPos,
@@ -44,7 +54,7 @@ import {
   twinkle,
 } from "./mascot";
 import { seeded } from "./rng";
-import { NEUTRAL_RGB, TIER_IDS_LOCAL, TIER_STYLE } from "./tiers";
+import { NEUTRAL_RGB, TIER_IDS_LOCAL, TIER_STYLE, V7_LOOK } from "./tiers";
 import { clamp, ease, easeInOut, lerp, linear, Timeline } from "./timeline";
 import {
   createTunnel,
@@ -187,7 +197,7 @@ const MOOD_LIST: readonly MascotMood[] = [
   "dizzy",
   "dim",
 ];
-const INSET_POLL_MS = 500;
+const INSET_POLL_MS = 100;
 const WORLD_FADE_MS = 2600;
 const WORLD_FADE_REDUCED_MS = 700;
 const DRAG_YAW_PER_PX = 0.008;
@@ -254,8 +264,12 @@ export class CanvasRenderer implements SceneRenderer {
     depth: 40,
     focal: 400,
     portrait: false,
+    stretch: 1,
   };
+  /** What the host asks for. The picture follows it with an ease (`fitInsets`). */
   private insets: Insets = { top: 0, bottom: 0 };
+  private fitInsets: Insets = { top: 0, bottom: 0 };
+  private insetAnim: { from: Insets; t0: number } | null = null;
   private insetPollAt = 0;
   private mascotCell = 5;
   private lowFx = false;
@@ -431,6 +445,9 @@ export class CanvasRenderer implements SceneRenderer {
     width: number;
     height: number;
     insets: Insets;
+    fitInsets: Insets;
+    frame: { along: number; across: number; stretch: number };
+    unit: number;
   } {
     return {
       portrait: this.portrait,
@@ -438,15 +455,22 @@ export class CanvasRenderer implements SceneRenderer {
       width: this.width,
       height: this.height,
       insets: { ...this.insets },
+      fitInsets: { ...this.fitInsets },
+      frame: {
+        along: this.view.along,
+        across: this.view.across,
+        stretch: this.view.stretch,
+      },
+      unit: this.unit,
     };
   }
 
   /** Test aid: where a neuron is drawn at rest (no sway, no drag). */
-  getNeuronAt(ref: NeuronRef): { x: number; y: number } | undefined {
+  getNeuronAt(ref: NeuronRef): { x: number; y: number; r: number } | undefined {
     const n = this.neuronAt(ref);
     if (!n) return undefined;
     const p = project(worldPos(n.u, n.l1, n.l2, this.view), this.view, 0, 0);
-    return { x: p.x, y: p.y };
+    return { x: p.x, y: p.y, r: nodeRadius(n.layer, this.unit, p.s) };
   }
 
   /** Test aid: where the mascot is drawn at rest. */
@@ -464,6 +488,58 @@ export class CanvasRenderer implements SceneRenderer {
       worldParams(this.mascot.stage, this.lowFx).mascotScale *
       mascotBoost(this.portrait);
     return { x: p.x, y: p.y, cell: this.mascotCell, drawn };
+  }
+
+  /**
+   * Dev aid (P1-56): the layout numbers the geometry checks use, at rest. The free area between the
+   * insets, the bounding box of every neuron and the mascot, the smallest node radius on screen and
+   * the mascot's spot. `window.__hebbelPlay` exposes it in the dev build for Playwright.
+   */
+  getGeometry(): {
+    width: number;
+    height: number;
+    insets: Insets;
+    free: FreeArea;
+    box: FreeArea;
+    minNodeRadius: number;
+    mascot: { x: number; y: number; cell: number };
+    stretch: number;
+  } {
+    const free = freeArea({
+      width: this.width,
+      height: this.height,
+      insets: this.insets,
+      portrait: this.portrait,
+      mascotHalf: 0,
+      nodeMargin: 0,
+    });
+    const box = { x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9 };
+    let minNodeRadius = Number.POSITIVE_INFINITY;
+    for (const n of this.neurons) {
+      const p = project(worldPos(n.u, n.l1, n.l2, this.view), this.view, 0, 0);
+      const r = nodeRadius(n.layer, this.unit, p.s);
+      box.x0 = Math.min(box.x0, p.x - r);
+      box.x1 = Math.max(box.x1, p.x + r);
+      box.y0 = Math.min(box.y0, p.y - r);
+      box.y1 = Math.max(box.y1, p.y + r);
+      minNodeRadius = Math.min(minNodeRadius, r);
+    }
+    const m = this.getMascotAt();
+    const half = 4.5 * m.drawn;
+    box.x0 = Math.min(box.x0, m.x - half);
+    box.x1 = Math.max(box.x1, m.x + half);
+    box.y0 = Math.min(box.y0, m.y - half);
+    box.y1 = Math.max(box.y1, m.y + half);
+    return {
+      width: this.width,
+      height: this.height,
+      insets: { ...this.insets },
+      free,
+      box,
+      minNodeRadius: Number.isFinite(minNodeRadius) ? minNodeRadius : 0,
+      mascot: { x: m.x, y: m.y, cell: m.cell },
+      stretch: this.view.stretch,
+    };
   }
 
   /** Test aid: the stage the world is showing right now (0 to 4, between stages while it fades). */
@@ -1272,6 +1348,8 @@ export class CanvasRenderer implements SceneRenderer {
       this.height,
     );
     this.insets = this.readInsets();
+    this.fitInsets = { ...this.insets };
+    this.insetAnim = null;
     this.refit();
     this.tunnel?.resize(this.width, this.height, this.dpr);
   }
@@ -1305,18 +1383,32 @@ export class CanvasRenderer implements SceneRenderer {
 
   /** Sizes the picture to the free area between the insets. Runs on resize and when the insets move. */
   private refit(): void {
-    const cell = mascotCellSize(this.width, this.height, this.insets);
+    const boost = mascotBoost(this.portrait);
+    const fitWith = (cell: number): Frame =>
+      computeFrame({
+        width: this.width,
+        height: this.height,
+        insets: this.fitInsets,
+        portrait: this.portrait,
+        mascotHalf: mascotHalfExtent(cell, boost),
+        mascotRest: mascotRestExtent(cell, boost),
+        nodeMargin: 12,
+      });
+    let cell = mascotCellSize(this.width, this.height, this.fitInsets);
+    let frame = fitWith(cell);
+    // The mascot must not cover the links to the output layer: cap it by the layer gap, then refit.
+    const capped = Math.min(
+      cell,
+      mascotCellCap(MASCOT_GAP_U * frame.along, boost),
+    );
+    if (capped < cell) {
+      cell = capped;
+      frame = fitWith(cell);
+    }
     this.mascotCell = cell;
-    this.view = computeFrame({
-      width: this.width,
-      height: this.height,
-      insets: this.insets,
-      portrait: this.portrait,
-      mascotHalf: mascotHalfExtent(cell, mascotBoost(this.portrait)),
-      nodeMargin: 12,
-    });
+    this.view = frame;
     // Nodes, lines and glow grow with the picture, so a phone's tall screen is used.
-    this.unit = clamp(this.view.across / 110, 1, 2);
+    this.unit = clamp(this.view.across / 110, 1, 2.2);
   }
 
   private buildGlows(): void {
@@ -1350,6 +1442,7 @@ export class CanvasRenderer implements SceneRenderer {
     const scale =
       this.speed * (this.options.reducedMotion ? REDUCED_SPEEDUP : 1);
     this.timeline.update(dt * scale);
+    if (this.insetAnim) this.stepInsetAnim(time);
     this.updateView(time, dt);
     this.updateProjection();
     this.updateEffects(time, dt * scale);
@@ -1380,6 +1473,24 @@ export class CanvasRenderer implements SceneRenderer {
     if (next.top === this.insets.top && next.bottom === this.insets.bottom)
       return;
     this.insets = next;
+    if (this.options.reducedMotion) {
+      this.fitInsets = { ...next };
+      this.insetAnim = null;
+      this.refit();
+      return;
+    }
+    this.insetAnim = { from: { ...this.fitInsets }, t0: this.t };
+    this.stepInsetAnim(this.t);
+  }
+
+  /** Moves the fitted insets toward the host's, easing over INSET_EASE_MS. */
+  private stepInsetAnim(time: number): void {
+    const a = this.insetAnim;
+    if (!a) return;
+    const k = (time - a.t0) / INSET_EASE_MS;
+    this.fitInsets =
+      k >= 1 ? { ...this.insets } : easeInsets(a.from, this.insets, k);
+    if (k >= 1) this.insetAnim = null;
     this.refit();
   }
 
@@ -1391,8 +1502,8 @@ export class CanvasRenderer implements SceneRenderer {
       this.dragPitch *= k;
     }
     const reduced = this.options.reducedMotion;
-    const sway = reduced ? 0 : 0.3 * Math.sin(t / 3500);
-    const nod = reduced ? 0 : 0.1 * Math.sin(t / 5200);
+    const sway = reduced ? 0 : IDLE_YAW * Math.sin(t / 3500);
+    const nod = reduced ? 0 : IDLE_PITCH * Math.sin(t / 5200);
     const v = limitView(sway + this.dragYaw, nod + this.dragPitch);
     this.yawNow = v.yaw;
     this.pitchNow = v.pitch;
@@ -1707,8 +1818,11 @@ export class CanvasRenderer implements SceneRenderer {
       const s = (e.a.ss + e.b.ss) / 2;
       const rgb = e.tier ? TIER_STYLE[e.tier].rgb : NEUTRAL_RGB;
       // Calm at rest: learned connections read, idle ones almost vanish (D-038, D-039).
-      ctx.strokeStyle = `rgba(${rgb},${(0.03 + 0.5 * e.w) * rv})`;
-      ctx.lineWidth = Math.min(9, (0.7 + 2.6 * e.w) * U * s);
+      ctx.strokeStyle = `rgba(${rgb},${(V7_LOOK.edgeAlphaBase + V7_LOOK.edgeAlphaGain * e.w) * rv})`;
+      ctx.lineWidth = Math.min(
+        9,
+        (V7_LOOK.edgeWidthBase + V7_LOOK.edgeWidthGain * e.w) * U * s,
+      );
       ctx.beginPath();
       ctx.moveTo(e.a.sx, e.a.sy);
       ctx.lineTo(e.b.sx, e.b.sy);
@@ -1760,7 +1874,11 @@ export class CanvasRenderer implements SceneRenderer {
         if (rv <= 0) continue;
         const pul = 0.75 + 0.25 * Math.sin(t / 500 + n.phase);
         const lvl = Math.max(n.act, n.level * 0.85);
-        const r = (n.layer === 0 ? 6 : 4.2) * U * n.ss * (1 + 0.6 * n.act);
+        const r =
+          (n.layer === 0 ? V7_LOOK.glowInput : V7_LOOK.glowHidden) *
+          U *
+          n.ss *
+          (1 + 0.6 * n.act);
         const gs = r * (2.6 + 3.4 * lvl);
         const key = n.tint ?? "neutral";
         const img = this.glows.get(key);
@@ -1813,7 +1931,7 @@ export class CanvasRenderer implements SceneRenderer {
       const rv = this.layerReveal(n.layer);
       if (rv <= 0) continue;
       const lvl = Math.max(n.act, n.level);
-      const r = (n.layer === 0 ? 6 : 3.6) * U * n.ss * (1 + 0.5 * n.act);
+      const r = nodeRadius(n.layer, U, n.ss, n.act);
       if (n.layer === 0 && n.inputTier && n.lit > 0) {
         this.core(
           n.inputTier,
@@ -1865,8 +1983,11 @@ export class CanvasRenderer implements SceneRenderer {
     for (const n of out) {
       const w = clamp(n.level);
       const rgb = n.tint ? TIER_STYLE[n.tint].rgb : NEUTRAL_RGB;
-      ctx.strokeStyle = `rgba(${rgb},${(0.03 + 0.5 * w) * rv})`;
-      ctx.lineWidth = Math.min(9, (0.7 + 2.6 * w) * U * n.ss);
+      ctx.strokeStyle = `rgba(${rgb},${(V7_LOOK.edgeAlphaBase + V7_LOOK.edgeAlphaGain * w) * rv})`;
+      ctx.lineWidth = Math.min(
+        9,
+        (V7_LOOK.edgeWidthBase + V7_LOOK.edgeWidthGain * w) * U * n.ss,
+      );
       ctx.beginPath();
       ctx.moveTo(n.sx, n.sy);
       ctx.lineTo(this.mascotX, this.mascotY);
