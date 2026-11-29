@@ -706,3 +706,10 @@ Entry format:
 - answer: (1) The owner approves installing Playwright (the package and its browsers) for P1-48 and P1-60: they are un-parked and may run after the v9 mascot and title tasks, the install is done by the queue session inside the task (one lockfile task at a time, exact version pin as the repo rules say, caches inside the repository, no global install on the Mac), and only Playwright and what it needs may be added. (2) Game rules do not change: the real game keeps its model (B and weight, tiers, contracts). The points shown in the brief (5, 20, 45, 70 and 100 per tier, 700 maximum, pixel charge as a percentage) are a display-only mapping from the tier of each round, computed on the client from the round tiers and stored nowhere new; no contract or player-state change. A hallucination and a lost signal show 0 pts.
 - answered-by: owner, 2026-11-30
 - applied:
+
+## D-067 Should the "Watch the fly-through" sample run be in Phase A?
+- task: the v9 carry-over (P1-75, P1-77), possibly a new task
+- status: open
+- asked: 2026-11-30
+- question: the owner brief puts a "Watch the fly-through" sample run (a scripted playback with no score entry) in both How to play and Settings, but D-065's Phase A list does not include it, and it is a real feature (a scripted batch playback that scores nothing), not just copy. The planner left it out of every task and noted the omission.
+- recommendation: leave it out of Phase A (the ten planned tasks finish the owner's listed scope), and add it as its own task afterwards if the owner wants it. Say "in" and the session has the planner write the task (it would run a scripted batch through the existing director with no score entry, dev-lab style); say "later" and it goes on the follow-up list; say "drop" and the copy references come out of the brief tables.
