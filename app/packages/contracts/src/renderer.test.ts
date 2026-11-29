@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 import {
+  type BatchHooks,
   BatchPlanSchema,
   DEFAULT_TOPOLOGY,
   NetworkTopologySchema,
@@ -50,5 +51,25 @@ describe("renderer data contracts", () => {
     expect(NetworkTopologySchema.safeParse({ layers: [7] }).success).toBe(
       false,
     );
+  });
+
+  it("keeps BatchHooks additive: old hooks alone and onLayerLit both fit", () => {
+    const oldOnly = {
+      onRouteLaid() {},
+      onSignalArrived() {},
+      onBackwardDone() {},
+    };
+    const withLayer = {
+      ...oldOnly,
+      onLayerLit(_step: number, _steps: number) {},
+    };
+    expectTypeOf(oldOnly).toExtend<BatchHooks>();
+    expectTypeOf(withLayer).toExtend<BatchHooks>();
+    expectTypeOf<
+      NonNullable<BatchHooks["onLayerLit"]>
+    >().parameters.toEqualTypeOf<[step: number, steps: number]>();
+    // @ts-expect-error onLayerLit takes numbers, not strings
+    const bad: BatchHooks = { onLayerLit(_step: string, _steps: string) {} };
+    expect(bad).toBeDefined();
   });
 });

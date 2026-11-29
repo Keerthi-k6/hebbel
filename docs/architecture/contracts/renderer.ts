@@ -72,6 +72,10 @@ export interface EpochSummary {
 }
 
 export interface BatchHooks {
+  // Contract change 4. Once per route segment, in order, before onRouteLaid. step is 0 to steps - 1, steps is at least 1
+  // and equals the distinct layers with edges in plan.activeEdges. No spacing guarantee (reduced motion calls them together).
+  // No calls after a cancel. No answer, tier or neuron data. A throwing hook must not stop the batch.
+  onLayerLit?(step: number, steps: number): void;
   onRouteLaid?(): void; // forward pass step 1 finished
   onSignalArrived?(): void; // signal reached the mascot, or died at the dead neuron
   onBackwardDone?(): void; // weights updated on screen
