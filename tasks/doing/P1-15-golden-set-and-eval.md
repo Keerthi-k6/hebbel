@@ -21,6 +21,7 @@ Write about 50 golden cases and the runner that scores them with any judge chain
 ## Allowed files
 
 - `content/golden/**`, `app/tools/eval/**`, `ops/eval/` (reports)
+- `app/package.json` (the `eval` script only) (D-032)
 
 ## Acceptance criteria
 
@@ -31,7 +32,8 @@ Write about 50 golden cases and the runner that scores them with any judge chain
 
 ## Checks
 
-- `cd app && npm run ci`, a fixture-chain report committed.
+- `cd app && npm run ci`
+- Manual: a fixture-chain report is committed in `ops/eval/` (checked by hand) (D-032).
 
 ## Out of scope
 
