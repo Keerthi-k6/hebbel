@@ -6,7 +6,7 @@ workstream: eval
 model: sonnet
 risk: medium
 autonomy: L1
-depends_on: [P1-48, P1-53, P1-54, P1-55, P1-56, P1-58]
+depends_on: [P1-48, P1-53, P1-54, P1-55, P1-56, P1-58, P1-59, P1-62]
 turn_budget: 80
 ---
 
@@ -33,8 +33,9 @@ A set of real-browser checks on `http://localhost:4321` (the real game, with the
 - Keyboard open: emulate it at 412 wide by about 520 high (the viewport resize, a stated stand-in for the real keyboard). The input row and Send are visible and the network is still inside the free area.
 - Sheet: answer prompt 1 with a listed answer (for example Haskell). At every phone size the result sheet is at most 30 percent of the viewport height (36 percent at 640, estimates from P1-56), is full width, never covers the status bar, and the network is visible above it. Continue is at least 44 px tall and inside the viewport.
 - Mascot: the geometry handle reports a mascot size of at least 40 px on a phone at the overview and the sheet, and a screenshot comparison on a small region around the mascot shows more than one colour of cells (a face, not a lone square). A stage 0 new player is the case under test.
-- Sound: before any tap `window.__hebbelAudio.log()` has no event with `played: true`. After switching Sound on and answering a prompt, the log shows the cue order whoosh, boing, chord (and the notes before the whoosh, if P1-59 has landed) and a mood voice. The checks use the event names and order; `played` is asserted only where the browser's audio context is running.
-- Judge down: route `/api/v1/answer` to always return `no_signal` with `judge_unavailable`. After the answer the field stays editable, after about 20 seconds (page clock advanced) the panel offers "Try a different answer" and "Retry", the countdown is moving again, and 10 attempts in a row never leave the page without an action.
+- Sound: a fresh browser profile has Sound on by default (D-048) and before any tap `window.__hebbelAudio.log()` has no event with `played: true`. After the first tap and an answer to a prompt, the log shows the neuron notes (one per lit layer, P1-59), then the cue order whoosh, boing, chord and a mood voice. Switching Sound off with the speaker button stops further cues, and a saved state with sound off stays off. The checks use the event names and order; `played` is asserted only where the browser's audio context is running.
+- Judge down: route `/api/v1/answer` to always return `no_signal` with `judge_unavailable`. After the answer the field stays editable, "Try a different answer" and "Retry" show at once, the countdown keeps moving, and 10 attempts in a row never leave the page without an action. When the page clock passes the 25 seconds the voided panel appears ("Prompt voided"), no timeout is sent, the status bar and the network are unchanged, and "Try this prompt again" gives the same prompt with a fresh timer. A reload on the panel shows the same prompt.
+- Growth during the day: seed the saved state a few points below the stage 2 threshold (500 B), answer with a rare listed answer, and see the mascot grow once on that answer, before its card, and not again at the epoch end.
 - Dev stub: with the stub on, an unlisted answer (`fortranish99`) gives a scored card with the dev-stub line and the word estimate, for all seven prompts in a full round.
 - Each size and each test is independent, and the suite passes three times in a row. `test:e2e` stays out of `npm run ci` (local only until Q1 of the test plan).
 

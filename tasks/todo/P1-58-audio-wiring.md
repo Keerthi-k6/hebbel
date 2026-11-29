@@ -6,7 +6,7 @@ workstream: ui
 model: sonnet
 risk: medium
 autonomy: L1
-depends_on: [P1-52, P1-54, P1-56]
+depends_on: [P1-52, P1-54, P1-56, P1-62]
 turn_budget: 80
 ---
 
@@ -45,7 +45,8 @@ No contract change. The per-neuron notes need a per-layer cue from the renderer 
   - Skip, fast mode and replay: skip cuts the whoosh and any queued cue; fast mode plays the same cues at the faster pace; replay plays the same cues again. Reduce effects does not mute sound (they are separate switches).
 - Controls: a "Sound" switch and a "Sound style" choice (Kalimba, Glass, Retro; Kalimba first and default) in the drawer, at least 44 px targets, labelled in sentence case. The switch writes `settings.sound` through `controller.setSettings`. The style writes through the audio module (its own storage key). Both survive a reload.
 - Unlock: `PlayIsland` attaches the gesture unlock on mount, so the first tap (Start) unlocks audio, including on iOS Safari. No cue is audible before that tap. The first Start tap must also play the `listen` voice of the first prompt (the tap and the unlock are the same gesture).
-- Default: the setting stays as game-core defines it (`sound` false) until the owner answers question Q2. The switch must therefore be easy to find: it is the first item in the drawer. If Q2 is answered "on for new players", that is a small separate change in `game-core` and is not done here.
+- Default (D-048, Q2): sound is on by default for new players. The default itself is set in game-core by P1-62; this task only reads it (the `DEFAULT_SETTINGS` fallback in `PlayView.tsx` takes its value from game-core instead of a literal `false`). Sound still starts only after the first tap. A saved game keeps its saved value, so the owner's saved game (sound off) is switched on once in Controls.
+- A clear mute toggle that is visible with the drawer closed: a 44 px speaker button in the Controls summary row (state shown by icon and an accessible name, "Sound on" and "Sound off"), next to the drawer toggle. It does the same as the Sound switch inside the drawer. Both show the same state.
 - Never throws: with no `AudioContext`, a blocked context or a failing cue the game plays on in silence, and a test with a throwing fake audio shows the director still reaches the card.
 - Dev only: `window.__hebbelAudio` exposes `log()` and `ready()` (absent from the production build, with a build test) so Playwright (P1-60) can check the order of the cues without hearing them.
 - Existing director, play and controls tests keep passing. At least one failure path per mapping rule.
@@ -60,4 +61,5 @@ No contract change. The per-neuron notes need a per-layer cue from the renderer 
 
 - The per-neuron note for each connection as it lights (P1-59).
 - Changing the engine's palettes or adding sounds, a mute shortcut outside the drawer, haptics.
-- The default value of `settings.sound` (Q2).
+- The default value of `settings.sound` (P1-62).
+- A timeout or void cue: a voided prompt makes no sound (it is not a loss).

@@ -120,3 +120,5 @@ One line per task, added by the session that runs the queue (`playbook/orchestra
 - 2026-11-30 Playtest findings D-047 (assistant, owner): no sound, tiny faceless mascot, result card covers half the screen, laptop layout flat, dev toolbar and a 404, and a judge dead end without a key; the planner writes the follow-ups P1-52 onward. Not started by me until the task files exist. My timeout entry renamed D-047b.
 - 2026-11-30 P1-19 built (dba2284), reviews running. One criterion partly met (Worker share-image route unmounted, SVG not PNG): D-048. P1-46 finish still waits for a quiet machine (D-047b).
 - 2026-11-30 P1-46 finished (review), reviews running. P1-47 built (cb73afd) and finished; criterion 7 partly met, D-049 asks (recommend amend). P1-19 reviewer blocked (route unmounted = D-048; privacy line contradicts D-045b): builder fixing the privacy line and non-blocking items; the unmounted-route block waits on D-048.
+- 2026-11-30 P1-46 merged (8ff745e) after passing reviews.
+- 2026-11-30 P1-47 reviews both pass (cb73afd); merge held until the owner answers D-049 (criterion 7). Review: ops/reviews/P1-47.md.
