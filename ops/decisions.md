@@ -580,3 +580,12 @@ Entry format:
 - answer: Stop the dev container. The owner runs two sessions on the Mac, both in the repo folder: (A) this corp Claude session, resumed: planning, visual checks in a real browser, high-risk reviews and merges, pushing dev after the secret scan, relaying decisions; (B) an ALF session (GLM models, the owner own ALF alias, VPN on) that runs the queue per playbook/orchestrator.md and the handoff file. This is an exception to the rule that hands-off sessions run in the container (ADR-015, playbook/isolation.md), accepted by the owner for now. Conditions: the Mac Node must be 22.23.4 or later (Astro 7), the owner upgrades it; session B needs its Bash sandbox off for worktrees and dev-server ports, which only the owner can change; the guard hook stays on (no pushes to main, no secret file names, no writes outside the repo); no secrets in any ALF prompt; the Groq key stays out of session B; session B never pushes main and does not push dev (session A pushes). The game is served by session B from the Mac with npm run dev (web 4321, API 8787, both on 127.0.0.1). Revisit when the network allows npm from the container.
 - answered-by: owner, 2026-11-30
 - applied:
+
+## D-054 Restart P1-56 from the task file, and keep a dev server cache out of CI
+- task: P1-56, a small chore (the session assigns the id)
+- status: answered
+- asked: 2026-11-30
+- question: the ALF session (hebbel-f1) reported by message: the stopped P1-56 builder work is unreachable without Docker, and a dev server cache in app/api/.wrangler produced 115 Biome errors in CI.
+- answer: (1) Restart P1-56 from the task file, as the handoff says. (2) The owner runs git worktree prune in the repo folder (the stale container worktree records block task:start), and disables the Bash sandbox of the ALF session with /sandbox. (3) Go on a small chore (builder-ui or builder-core, low risk, allowed file app/biome.json only): add !**/.wrangler to files.includes so a running dev server cannot break npm run ci. Tests only if the file has any; run npm run ci after.
+- answered-by: owner (go), 2026-11-30; recorded by the assistant
+- applied:
