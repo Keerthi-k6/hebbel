@@ -25,7 +25,7 @@ export const REQUIRED_METHODS = [
   "dispose",
 ] as const;
 
-export const VALID_IDS = ["canvas", "pixi"];
+export const VALID_IDS = ["canvas"];
 
 /** Every check returns a list of problems. An empty list means it passed. */
 export type Problems = string[];
@@ -58,7 +58,7 @@ export async function checkMethods(create: CreateRenderer): Promise<Problems> {
     if (typeof bag[m] !== "function") problems.push(`missing method ${m}`);
   }
   if (!VALID_IDS.includes(renderer.id))
-    problems.push(`id "${String(renderer.id)}" is not canvas or pixi`);
+    problems.push(`id "${String(renderer.id)}" is not canvas`);
   if (
     typeof bag.onFrameStats !== "undefined" &&
     typeof bag.onFrameStats !== "function"

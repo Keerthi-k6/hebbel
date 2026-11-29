@@ -90,10 +90,19 @@ describe("conformance checks", () => {
     expect(problems).toContain("missing method snapshot");
   });
 
-  it("accept canvas and pixi ids and reject any other id", async () => {
+  it("accept the canvas id and reject any other id", async () => {
     expect(await checkMethods(fake({}))).toEqual([]);
     const problems = await checkMethods(fake({ badId: true }));
-    expect(problems).toContain('id "three" is not canvas or pixi');
+    expect(problems).toContain('id "three" is not canvas');
+  });
+
+  it("reject pixi, which was dropped", async () => {
+    const make: CreateRenderer = async (env) => {
+      const r = await fake({})(env);
+      (r as { id: string }).id = "pixi";
+      return r;
+    };
+    expect(await checkMethods(make)).toContain('id "pixi" is not canvas');
   });
 
   it("flag hooks that fire in the wrong order", async () => {
