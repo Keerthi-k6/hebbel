@@ -16,6 +16,9 @@ describe("scoring public surface", () => {
       "createJudgeChain",
       "createFixtureProvider",
       "buildJudgePrompt",
+      "createGroqProvider",
+      "createWorkersAiProvider",
+      "GROQ_CHAT_URL",
     ]) {
       expect(names[key], key).toBeDefined();
     }
@@ -24,5 +27,11 @@ describe("scoring public surface", () => {
 
   it("does not invent names", () => {
     expect(scoring).not.toHaveProperty("notAThing");
+  });
+
+  it("keeps the groq reply parsers internal", () => {
+    expect(scoring).not.toHaveProperty("parseJudgeReply");
+    expect(scoring).not.toHaveProperty("parseRetryAfter");
+    expect(scoring).not.toHaveProperty("isAbortError");
   });
 });
