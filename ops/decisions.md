@@ -380,3 +380,13 @@ Entry format:
 - answer: A polar warp-speed tunnel looking down the axis: walls cut into bold, high-contrast alternating wedges that fan out from a bright vanishing point; panels on the walls stretched radially into speed streaks (longer and blurrier toward the screen edge, shrinking to nothing at the centre); strong depth from the 1/r mapping; a small traveller at dead centre as the destination; speed read from how stretched the streaks are. Hebbel owns the content, not the effect: the walls show our circuit-board look, the route layers as glowing nodes and the answer tag text; the palette is our dark terminal look with neon accents; the traveller is the pixel mascot, tiny at first and growing as it is approached. Built as a WebGL fragment shader in the prototype, with a plain 2D fallback. Order of the animation stays as in D-032b. Technique references: https://iquilezles.org/articles/tunnel/ and https://lodev.org/cgtutor/tunnel.html
 - answered-by: owner, 2026-11-30 ("you can take inspo, but this is the effect I want")
 - applied:
+
+## D-035 The setting is deep space (the v7 look), not a circuit board
+- task: the v8 prototype, then the renderer port and the locked theme
+- status: answered
+- asked: 2026-11-30
+- question: should the scene be a circuit board ("inside a computer") or the deep-space look of the v7 demo?
+- recommendation: n/a, the owner decided.
+- answer: Deep space, as in the v7 demo: a near-black blue-green void with soft nebula glow, star dust at several depths, thin glowing filaments like synapses (soft links, not right-angled traces), and soft glowing nodes, in v7 teal, cyan and green. No circuit board, chips, pads or traces anywhere. This reverses the "inside a computer" setting in the locked theme (docs/10-locked-theme.md, the Setting line, which called the starfield a placeholder) and the circuit-board background in the canvas renderer (P1-11). The tunnel walls in the v8 prototype use the same deep-space language. When the prototype is approved, update docs/10-locked-theme.md (the Setting line, the animation order in steps 2 to 5 per D-032b, and a v8 row in the demo history), and give the renderer port the deep-space background.
+- answered-by: owner, 2026-11-30 ("I do not like the circuit board, I like the previous design")
+- applied:
