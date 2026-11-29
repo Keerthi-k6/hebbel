@@ -436,3 +436,13 @@ Entry format:
 - answer: (1) Remove pixi too: plain canvas 2D plus one WebGL shader pass, no extra library (P1-37 stands). (2) Contract change 1 is approved (ops/reviews/contract-change-1.md); P1-38 applies it and is high risk, so the owner merges it. (3) Skipped prompts: the cheap option, judge down means Retry only; contract change 2 and P1-39 are not wanted. (4) The D-039 tweak round is done, so P1-35 may start. (5) The frontend queue is released from the D-030 and D-031 holds: the container session runs P1-35 onward in the order set in the task files, following playbook/orchestrator.md. (6) P1-49 (phone test over the local network) is on hold: the Mac of the owner blocks incoming local-network connections, so the owner plays the demo through a public demo-only page for now, and a phone test of the full game waits for a deploy decision. (7) Owner feedback from a vivo X300 Pro: the network diagram, cards and info look small and do not fill the space, so P1-40 and P1-45 now carry a size-from-the-visual-viewport requirement and the prototype is being fixed first. Other planner assumptions (world stage follows the mascot stage, timeout shows no tunnel and a dim Signal lost card) stand until the owner objects.
 - answered-by: owner, 2026-11-30
 - applied:
+
+## D-041 P1-35 would overwrite the assistant's newer prototype copy
+- task: P1-35
+- status: open
+- asked: 2026-11-30
+- question: P1-35 is built and both reviews pass (head 999571c: the v8 prototype tracked byte for byte, three lines removed from `.gitignore`). But the builder copied the file when the task started, and the working copy in the main checkout `docs/demo/hebbel-v8-fly-through.html` has been edited since (committed copy sha256 begins 31a8bea5, current working copy begins e91d2a8a, checked 2026-11-30). The file is ignored in the main checkout today, so merging P1-35 would silently overwrite the newer working copy with the older committed one. I have not merged it.
+- recommendation: the assistant saves what it wants to keep (or says it is done editing), and then either (a) tells me "refresh P1-35": I re-copy the current file into the P1-35 branch as a new commit, re-run CI and a short re-review, then merge; or (b) the assistant commits the newer file itself on a branch for P1-35. Until then P1-35 stays in `tasks/review/`; P1-36 and the rest carry on, because none of them needs the prototype file. Tasks that read the prototype (P1-40 onward) should wait for P1-35 to merge.
+- answer:
+- answered-by:
+- applied:
