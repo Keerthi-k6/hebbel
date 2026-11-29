@@ -63,6 +63,8 @@ interface Harness {
   call: (req: Request) => Promise<Response>;
   providerCalls: () => number;
   setNow: (d: Date) => void;
+  /** Forces the judge provider to fail (an outage) while true. */
+  setJudgeDown: (down: boolean) => void;
 }
 
 function harness(
@@ -71,9 +73,21 @@ function harness(
   script: Record<string, unknown> = FIXTURE_JUDGE_SCRIPT,
 ): Harness {
   let now = NOON;
-  const provider = createFixtureProvider({
+  let down = false;
+  const fixture = createFixtureProvider({
     script: script as never,
   });
+  // Test-local wrapper: while `down`, the provider throws and the chain reports an outage.
+  const provider = {
+    ...fixture,
+    judge: (...args: Parameters<typeof fixture.judge>) => {
+      if (down) {
+        fixture.calls.push(args[0]);
+        throw new Error("forced outage");
+      }
+      return fixture.judge(...args);
+    },
+  };
   const app = createApp({
     now: () => now,
     content: content ?? loadContent([], BUNDLED_FIXTURES_B64),
@@ -85,9 +99,12 @@ function harness(
   const e = testEnv(kit.db, env);
   return {
     call: (req) => Promise.resolve(app.fetch(req, e)),
-    providerCalls: () => provider.calls.length,
+    providerCalls: () => fixture.calls.length,
     setNow: (d) => {
       now = d;
+    },
+    setJudgeDown: (d) => {
+      down = d;
     },
   };
 }
@@ -323,7 +340,7 @@ describe("POST answer", () => {
     const budget = harness({ DAILY_JUDGE_BUDGET: "0" });
     expect(await json(await answer(budget, 1, "elixir"))).toEqual({
       kind: "no_signal",
-      attemptsLeft: 2,
+      attemptsLeft: 3,
       reason: "budget_exhausted",
     });
     expect(budget.providerCalls()).toBe(0);
@@ -331,7 +348,7 @@ describe("POST answer", () => {
     const h = harness();
     expect(await json(await answer(h, 2, "something unscripted"))).toEqual({
       kind: "no_signal",
-      attemptsLeft: 2,
+      attemptsLeft: 3,
       reason: "judge_unavailable",
     });
     expect(await json(await answer(h, 3, "asdfgh"))).toEqual({
@@ -339,6 +356,86 @@ describe("POST answer", () => {
       attemptsLeft: 2,
       reason: "low_confidence",
     });
+  });
+
+  const lockRow = () =>
+    kit.db
+      .prepare("SELECT no_signal_count AS n, last_reason AS r FROM locks")
+      .all<{ n: number; r: string | null }>()
+      .then((r) => r.results);
+
+  it("D-043: a judge outage does not use up an attempt, and the player can retry once it is back", async () => {
+    const h = harness();
+    h.setJudgeDown(true);
+    for (let i = 0; i < 3; i++) {
+      expect(await json(await answer(h, 1, "elixir"))).toEqual({
+        kind: "no_signal",
+        attemptsLeft: 3,
+        reason: "judge_unavailable",
+      });
+    }
+    h.setJudgeDown(false);
+    const fourth = await json(await answer(h, 1, "elixir"));
+    expect(fourth.kind).toBe("scored");
+  });
+
+  it("D-043: budget_exhausted does not count either, and scoring resumes with budget", async () => {
+    const dry = harness({ DAILY_JUDGE_BUDGET: "0" });
+    for (let i = 0; i < 5; i++) {
+      expect(await json(await answer(dry, 1, "elixir"))).toEqual({
+        kind: "no_signal",
+        attemptsLeft: 3,
+        reason: "budget_exhausted",
+      });
+    }
+    expect(dry.providerCalls()).toBe(0);
+    const funded = harness();
+    expect((await json(await answer(funded, 1, "elixir"))).kind).toBe(
+      "scored",
+    );
+  });
+
+  it("D-043: an outage reply writes nothing to the lock row", async () => {
+    const h = harness();
+    h.setJudgeDown(true);
+    await answer(h, 1, "elixir");
+    expect(await count("locks")).toBe(0);
+
+    h.setJudgeDown(false);
+    await answer(h, 1, "asdfgh"); // low_confidence, counts
+    h.setJudgeDown(true);
+    await answer(h, 1, "elixir");
+    await answer(h, 1, "elixir");
+    expect(await lockRow()).toEqual([{ n: 1, r: "low_confidence" }]);
+  });
+
+  it("D-043: an outage carries the unchanged remaining count, not a constant", async () => {
+    const h = harness();
+    const left = async (text: string) =>
+      (await json(await answer(h, 1, text))).attemptsLeft;
+    expect(await left("asdfgh")).toBe(2);
+    h.setJudgeDown(true);
+    const out = await json(await answer(h, 1, "elixir"));
+    expect(out).toEqual({
+      kind: "no_signal",
+      attemptsLeft: 2,
+      reason: "judge_unavailable",
+    });
+    h.setJudgeDown(false);
+    expect(await left("asdfgh")).toBe(1);
+  });
+
+  it("D-043: at the limit the last player reason is reported, never an outage reason", async () => {
+    const h = harness();
+    for (let i = 0; i < 3; i++) await answer(h, 1, "asdfgh");
+    h.setJudgeDown(true);
+    const calls = h.providerCalls();
+    expect(await json(await answer(h, 1, "elixir"))).toEqual({
+      kind: "no_signal",
+      attemptsLeft: 0,
+      reason: "low_confidence",
+    });
+    expect(h.providerCalls()).toBe(calls);
   });
 
   it("counts no_signal retries on the server and stops calling the judge after the last one", async () => {
