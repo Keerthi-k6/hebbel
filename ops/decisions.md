@@ -525,7 +525,7 @@ Entry format:
 - answered-by: owner, 2026-11-30 ("go")
 - applied:
 
-## D-048 P1-19: mount the share-image route, and SVG versus PNG
+## D-050 P1-19: mount the share-image route, and SVG versus PNG (renamed from D-048: id collision with the playtest answers D-048)
 - task: P1-19 (built; both reviews running)
 - status: open
 - asked: 2026-11-30
