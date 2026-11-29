@@ -121,6 +121,7 @@ function stage(root: string, mutate?: (r: VerifyReport) => void) {
     providers: ["groq:test"],
     validAnswers: {},
     issues: [],
+    dropped: [],
     verifiedAt: "2026-11-28T00:00:00.000Z",
   };
   mutate?.(report);
@@ -187,6 +188,47 @@ describe("publish", () => {
       r.passed = false;
     });
     expect(() => loadVerifiedDay(root, "2026-12-01")).toThrow(/did not pass/);
+  });
+
+  it("strips dropped answers on publish and bank, keeping 12", () => {
+    const root = tmpRoot();
+    const d = dirs(root);
+    const day = testDay();
+    const first = day.prompts[0];
+    if (!first?.answers[0]) throw new Error("fixture");
+    first.answers.push({
+      ...first.answers[0],
+      id: "a13",
+      display: "Answer 13",
+      aliases: ["ans 13"],
+    });
+    writeJsonInside(d.staging, `${d.stagingDays}/${day.dayId}.json`, day);
+    writeJsonInside(d.staging, `${d.stagingReports}/${day.dayId}.json`, {
+      dayId: day.dayId,
+      contentVersion: day.contentVersion,
+      contentHash: contentHash(day.prompts),
+      passed: true,
+      providers: ["groq:test"],
+      validAnswers: {},
+      issues: [],
+      dropped: [
+        {
+          code: "source_failed",
+          promptId: first.id,
+          answerId: "a13",
+          message: "x",
+        },
+      ],
+      verifiedAt: "2026-11-28T00:00:00.000Z",
+    });
+    expect(loadVerifiedDay(root, day.dayId).prompts[0]?.answers).toHaveLength(
+      12,
+    );
+    publishDay(root, { dayId: day.dayId, approvedBy: "owner" });
+    const out = DaySchema.parse(
+      JSON.parse(readFileSync(`${d.days}/${day.dayId}.json`, "utf8")),
+    );
+    expect(out.prompts[0]?.answers.some((a) => a.id === "a13")).toBe(false);
   });
 
   it("refuses when nothing is staged", () => {

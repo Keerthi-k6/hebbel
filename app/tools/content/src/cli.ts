@@ -86,6 +86,7 @@ async function main(): Promise<number> {
         console.log(
           `${day.dayId}: ${report.passed ? "pass" : `FAIL (${report.issues.length} issues)`}`,
         );
+        console.log(`  dropped answers: ${report.dropped.length}`);
         for (const i of report.issues.slice(0, 10))
           console.log(`  [${i.code}] ${i.message}`);
         if (!report.passed) failed++;

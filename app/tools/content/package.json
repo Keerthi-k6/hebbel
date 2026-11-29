@@ -11,5 +11,9 @@
     "content:verify": "node --no-warnings --import ./src/register.mjs --experimental-strip-types src/cli.ts verify",
     "content:bank": "node --no-warnings --import ./src/register.mjs --experimental-strip-types src/cli.ts bank",
     "content:publish": "node --no-warnings --import ./src/register.mjs --experimental-strip-types src/cli.ts publish"
+  },
+  "dependencies": {
+    "@hebbel/contracts": "*",
+    "@hebbel/scoring": "*"
   }
 }

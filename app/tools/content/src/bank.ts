@@ -1,5 +1,5 @@
 import { type BankEntry, BankEntrySchema, type Day } from "@hebbel/contracts";
-import { normalise } from "@hebbel/scoring/src/normalise/index.ts";
+import { normalise } from "@hebbel/scoring";
 import { ContentError, dirs, writeJsonInside } from "./paths.ts";
 
 /** Typo variants per answer form, working value. */

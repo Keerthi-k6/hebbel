@@ -39,7 +39,19 @@ export function loadVerifiedDay(root: string, dayId: string): Day {
       `day ${dayId} changed since verify; rerun content:verify`,
     );
   }
-  return day;
+  // strip the answers verify dropped; the schema re-checks the 12-answer minimum
+  const drop = new Set(
+    (report.dropped ?? []).map((i) => `${i.promptId}/${i.answerId}`),
+  );
+  const prompts = day.prompts.map((p) => ({
+    ...p,
+    answers: p.answers.filter((a) => !drop.has(`${p.id}/${a.id}`)),
+  }));
+  return DaySchema.parse({
+    ...day,
+    prompts,
+    contentVersion: `h${contentHash(prompts)}`,
+  });
 }
 
 /**

@@ -1,3 +1,11 @@
+export class HttpError extends Error {
+  status: number;
+  constructor(status: number) {
+    super(`model call failed: HTTP ${status}`);
+    this.status = status;
+  }
+}
+
 export type ModelTask = "generate" | "recheck";
 
 export interface ModelRequest {
@@ -46,7 +54,7 @@ export function providerFromEnv(
           }),
         },
       );
-      if (!res.ok) throw new Error(`model call failed: HTTP ${res.status}`);
+      if (!res.ok) throw new HttpError(res.status);
       const body: unknown = await res.json();
       const content = (
         body as { choices?: { message?: { content?: unknown } }[] }
@@ -65,7 +73,10 @@ export function fixtureProvider(
   return {
     name: "fixture",
     async complete(req) {
-      if (req.task === "recheck") return JSON.stringify({ supported });
+      if (req.task === "recheck") {
+        const ids = [...req.user.matchAll(/^id=(\S+) /gm)].map((m) => m[1]);
+        return JSON.stringify({ supported: supported ? ids : [] });
+      }
       const prompts = Array.from({ length: 7 }, (_, p) => ({
         text: `Name a fixture thing number ${p + 1}`,
         category: "tools",
