@@ -427,3 +427,12 @@ Entry format:
 - answer: The v8 face expressions are liked. One last tweak round: better mascot wobble and small animations, frontier connections dimmed to v7 brightness, and mobile-first testing (the game is mostly played on phones). Further tunnel motion work waits until v1 runs locally. After this round the next step is integration with the backend (replace the demo content with the real API and game-core) and a dev page the owner can open on their phone to play the whole flow end to end. Hosting that page is a deploy/infrastructure step, so it is an owner gate: the assistant proposes options and the owner chooses (see the assistant message of 2026-11-30).
 - answered-by: owner, 2026-11-30
 - applied:
+
+## D-040 Integration go-ahead: renderer choice, contract change 1, skips, phone feedback
+- task: P1-35 to P1-49, P1-14, P1-16 to P1-20
+- status: answered
+- asked: 2026-11-30
+- question: the planner asked about pixi, contract change 1 and skipped prompts after writing P1-35 to P1-49
+- answer: (1) Remove pixi too: plain canvas 2D plus one WebGL shader pass, no extra library (P1-37 stands). (2) Contract change 1 is approved (ops/reviews/contract-change-1.md); P1-38 applies it and is high risk, so the owner merges it. (3) Skipped prompts: the cheap option, judge down means Retry only; contract change 2 and P1-39 are not wanted. (4) The D-039 tweak round is done, so P1-35 may start. (5) The frontend queue is released from the D-030 and D-031 holds: the container session runs P1-35 onward in the order set in the task files, following playbook/orchestrator.md. (6) P1-49 (phone test over the local network) is on hold: the Mac of the owner blocks incoming local-network connections, so the owner plays the demo through a public demo-only page for now, and a phone test of the full game waits for a deploy decision. (7) Owner feedback from a vivo X300 Pro: the network diagram, cards and info look small and do not fill the space, so P1-40 and P1-45 now carry a size-from-the-visual-viewport requirement and the prototype is being fixed first. Other planner assumptions (world stage follows the mascot stage, timeout shows no tunnel and a dim Signal lost card) stand until the owner objects.
+- answered-by: owner, 2026-11-30
+- applied:

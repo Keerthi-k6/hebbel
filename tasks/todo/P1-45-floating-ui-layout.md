@@ -50,3 +50,8 @@ Make the interface components float over a full-bleed scene, the way the v8 prot
 
 - The renderer, the API, game logic and state (P1-14).
 - The page layout for sections below the first screen (P1-19).
+
+
+## Owner feedback from a real phone (2026-11-30, D-040)
+
+The owner played the demo on a vivo X300 Pro (tall, about 20:9 portrait, about 410 to 450 CSS px wide, device pixel ratio about 3). The network diagram looked small and did not fill the space, and the cards and info text looked small. Size everything from the visual viewport (width and height), use the full free area between the status bar and the bottom panels, scale nodes, lines and glow with it, use the full width for cards with at least 15 px body text, and check at 360x640, 390x844, 412x915 and 430x932 in portrait, with and without the keyboard.

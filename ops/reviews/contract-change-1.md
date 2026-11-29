@@ -3,7 +3,7 @@
 - proposed by: the planner, at the owner's request (D-030, D-032b, D-035, D-039)
 - date: written with the v8 task set (P1-35 to P1-49); see `ops/decisions.md` for dates
 - contracts touched: `renderer` (`docs/architecture/contracts/renderer.ts`, `app/packages/contracts/src/renderer.ts`) and `player-state` (`docs/architecture/contracts/player-state.ts`, `app/packages/contracts/src/player-state.ts`)
-- decision: **open**. The author of a proposal must not approve it, so the owner decides. Task P1-38 applies this change and does not start until the owner has written "approved" here (or in `ops/decisions.md`). P1-38 is high risk, so the owner merges it.
+- decision: **approved** by the owner on 2026-11-30 (relayed by the assistant, D-040). The earlier wording follows: The author of a proposal must not approve it, so the owner decides. Task P1-38 applies this change and does not start until the owner has written "approved" here (or in `ops/decisions.md`). P1-38 is high risk, so the owner merges it.
 
 ## What changes
 
