@@ -475,7 +475,7 @@ Entry format:
 - answered-by: owner, 2026-11-30 ("the frontend is good for now, wire with backend, I want to see end to end game now")
 - applied:
 
-## D-045 LGPL for shipped code, and the public rarity list
+## D-045b LGPL for shipped code, and the public rarity list (renamed from D-045: id collision with the session entry about P1-50)
 - task: P1-18 exit list, P1-20, Phase 2 gates
 - status: answered
 - asked: 2026-11-30
