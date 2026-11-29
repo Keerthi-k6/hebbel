@@ -29,6 +29,7 @@ The /how-to-play/ page carries the brief's How to play copy (the three steps and
 - `app/web/src/pages/how-to-play.astro`
 - `app/web/src/layouts/site.ts`
 - `app/web/src/layouts/site.test.ts`
+- `app/web/src/layouts/seo-build.test.ts` (the leak-guard allowlist only, under the D-063/D-066 standing permission per D-071 option (a): allowlist the exact example-panel strings "Pinecone — Slop — +5 pts" and "Qdrant — Fine-tuned — +45 pts" as owner-brief site copy, with a comment naming the collision risk)
 - `app/web/src/pages/_pages.ts` (the /how-to-play/ title and description only)
 
 ## Acceptance criteria
