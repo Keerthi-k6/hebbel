@@ -12,7 +12,7 @@ export function PromptCard({ position, text }: PromptCardProps) {
   const off = useMotionOff();
   return (
     <motion.section
-      className="hb-prompt"
+      className="hb-prompt hb-glass"
       aria-labelledby="hb-prompt-text"
       key={position}
       {...enterProps(off)}

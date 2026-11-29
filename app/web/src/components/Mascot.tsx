@@ -1,21 +1,53 @@
-export type MascotMood = "awake" | "meh" | "sad" | "sleep";
+/**
+ * The card mascot. Its mood type belongs to the interface and is separate from the renderer
+ * contract's mascot mood (D-038). Faces are ported from the v8 prototype.
+ */
+export const MASCOT_MOODS = [
+  "idle",
+  "listening",
+  "thinking",
+  "happy",
+  "smug",
+  "meh",
+  "dizzy",
+  "sad",
+  "dim",
+  "sleep",
+] as const;
+export type MascotMood = (typeof MASCOT_MOODS)[number];
 export type MascotStage = 0 | 1 | 2 | 3 | 4;
+export type MascotBlink = "half" | "shut";
 
 type Cell = readonly [x: number, y: number, w: number, h: number, fill: string];
 
-/** Pixel mascot cells, ported from the v7 demo. Stage: init, tiny, small, large, frontier. */
-export function mascotCells(stage: MascotStage, mood: MascotMood): Cell[] {
+/** Pixel mascot cells. Stage: init, tiny, small, large, frontier. */
+export function mascotCells(
+  stage: MascotStage,
+  mood: MascotMood,
+  blink?: MascotBlink,
+): Cell[] {
   let G = "#3dff7a";
   let L = "#8dffb4";
   let D = "#1fbf57";
   const K = "#07100b";
   const GOLD = "#ffe9a0";
   const TEAR = "#4de2ff";
+  const TONGUE = "#ff7a9a";
   const out: Cell[] = [];
   if (mood === "sleep" || mood === "sad") {
     G = "#2f8f5b";
     L = "#3fae72";
     D = "#226b44";
+  }
+  if (mood === "dim") {
+    G = "#3d5a4b";
+    L = "#4f6e5e";
+    D = "#2c4237";
+  }
+  if (mood === "happy" || mood === "smug") {
+    G = "#7dffa6";
+    L = "#d2ffe0";
+    D = "#3dff7a";
   }
   const R = (x: number, y: number, w: number, h: number, f: string) =>
     out.push([x, y, w, h, f]);
@@ -41,32 +73,111 @@ export function mascotCells(stage: MascotStage, mood: MascotMood): Cell[] {
       if (!skip(x, y)) R(x, y, 1, 1, y === y0 ? L : y === y1 ? D : G);
     }
   }
-  if (mood === "sleep" || stage === 1) {
-    const ey = stage === 1 ? 4.6 : stage === 2 ? 3.6 : 4.1;
-    R(3, ey, 1, 0.3, K);
-    R(5, ey, 1, 0.3, K);
-  } else if (stage === 2) {
-    R(3, 3, 1, 1, K);
-    R(5, 3, 1, 1, K);
-    if (mood === "sad") {
-      R(3, 4.1, 0.5, 0.7, TEAR);
-      R(3.5, 5.2, 2, 0.3, K);
+  if (stage === 1) {
+    R(3, 4.4, 1, 0.3, K);
+    R(5, 4.4, 1, 0.3, K);
+    return out;
+  }
+  const big = stage >= 3;
+  const ey = 3;
+  const eh = big ? 2 : 1;
+  const my = big ? 5.3 : 4.9;
+  const lx = 3;
+  const rx = 5;
+  const tx = big ? 7.4 : 6.5;
+  const half = blink === "half";
+  const open = !blink || half;
+  const eyesHalf = () => {
+    R(lx, ey + eh * 0.45, 1, eh * 0.55, K);
+    R(rx, ey + eh * 0.45, 1, eh * 0.55, K);
+  };
+  const eyesOpen = (dy = 0, dx = 0) => {
+    if (half) return eyesHalf();
+    R(lx + dx, ey + dy, 1, eh, K);
+    R(rx + dx, ey + dy, 1, eh, K);
+  };
+  const eyesShut = () => {
+    R(lx, ey + eh * 0.5, 1, 0.35, K);
+    R(rx, ey + eh * 0.5, 1, 0.35, K);
+  };
+  const eyesHappy = () => {
+    for (const x of [lx, rx]) {
+      R(x - 0.2, ey + 0.5, 0.4, 0.4, K);
+      R(x + 0.2, ey + 0.1, 0.6, 0.4, K);
+      R(x + 0.8, ey + 0.5, 0.4, 0.4, K);
     }
-  } else {
-    R(3, 3, 1, 2, K);
-    R(5, 3, 1, 2, K);
-    if (mood === "sad") {
-      R(3, 5.6, 1, 0.3, K);
-      R(4, 5.3, 1, 0.3, K);
-      R(5, 5.6, 1, 0.3, K);
-      R(2.2, 4.3, 0.5, 0.9, TEAR);
-    } else if (mood === "meh") {
-      R(3, 5.5, 3, 0.3, K);
-    } else {
-      R(3, 5.3, 1, 0.3, K);
-      R(4, 5.6, 1, 0.3, K);
-      R(5, 5.3, 1, 0.3, K);
+  };
+  const eyesSpiral = () => {
+    for (const x of [lx, rx]) {
+      R(x - 0.15, ey - 0.15, 1.3, 1.3, K);
+      R(x + 0.1, ey + 0.1, 0.8, 0.8, G);
+      R(x + 0.3, ey + 0.3, 0.4, 0.4, K);
     }
+  };
+  const sparkle = (x: number, y: number, c: string) => {
+    R(x + 0.3, y, 0.3, 1, c);
+    R(x, y + 0.35, 1, 0.3, c);
+  };
+  switch (mood) {
+    case "listening":
+      if (open) eyesOpen(-0.25, 0);
+      else eyesShut();
+      R(4, my - 0.1, 1, 0.8, K);
+      break;
+    case "thinking":
+      if (open) eyesOpen(-0.4, 0.3);
+      else eyesShut();
+      R(4.2, my + 0.2, 1.5, 0.3, K);
+      R(tx, 1.1, 0.5, 0.5, L);
+      R(tx + 0.8, 0.4, 0.4, 0.4, L);
+      break;
+    case "happy":
+      eyesHappy();
+      R(3, my - 0.3, 3, 1.3, K);
+      R(3.5, my + 0.4, 2, 0.6, TONGUE);
+      sparkle(tx, 2.2, GOLD);
+      break;
+    case "smug":
+      if (open) eyesHalf();
+      else eyesShut();
+      R(3.5, my + 0.2, 2, 0.3, K);
+      R(5.4, my - 0.1, 0.6, 0.3, K);
+      sparkle(tx, 0.7, GOLD);
+      break;
+    case "meh":
+      if (open) eyesHalf();
+      else eyesShut();
+      R(3, my + 0.2, 3, 0.3, K);
+      break;
+    case "dizzy":
+      eyesSpiral();
+      R(3, my + 0.2, 0.75, 0.3, K);
+      R(3.75, my + 0.5, 0.75, 0.3, K);
+      R(4.5, my + 0.2, 0.75, 0.3, K);
+      R(5.25, my + 0.5, 0.75, 0.3, K);
+      R(tx - 0.2, 2.2, 0.45, 0.8, TEAR);
+      break;
+    case "sad":
+      if (open) eyesOpen();
+      else eyesShut();
+      R(3, my + 0.45, 1, 0.3, K);
+      R(4, my + 0.15, 1, 0.3, K);
+      R(5, my + 0.45, 1, 0.3, K);
+      R(lx - 0.65, ey + eh, 0.5, 0.8, TEAR);
+      break;
+    case "dim":
+      eyesShut();
+      R(3.5, my + 0.3, 2, 0.3, K);
+      break;
+    case "sleep":
+      eyesShut();
+      break;
+    default:
+      if (open) eyesOpen();
+      else eyesShut();
+      R(3, my, 1, 0.3, K);
+      R(4, my + 0.3, 1, 0.3, K);
+      R(5, my, 1, 0.3, K);
   }
   if (stage === 3) R(4, 0, 1, 1, G);
   if (stage === 4) {
@@ -77,6 +188,7 @@ export function mascotCells(stage: MascotStage, mood: MascotMood): Cell[] {
   return out;
 }
 
+/** Small animation per mood is done in CSS from data-mood, inside .hb-root, so Reduce effects switches it off. */
 export function Mascot({
   stage,
   mood,
@@ -88,6 +200,8 @@ export function Mascot({
 }) {
   return (
     <svg
+      className="hb-mascot"
+      data-mood={mood}
       viewBox="0 0 9 9"
       width={size}
       height={size}

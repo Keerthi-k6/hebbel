@@ -7,9 +7,16 @@ import { AnswerTag } from "./AnswerTag";
 import { CardGallery } from "./CardGallery";
 import { Controls } from "./Controls";
 import { Hud } from "./Hud";
-import { InputBar, timerFraction, timerState } from "./InputBar";
+import {
+  canSubmit,
+  clampAnswer,
+  InputBar,
+  timerFraction,
+  timerState,
+} from "./InputBar";
 import { PromptCard } from "./PromptCard";
 import {
+  MOODS,
   ResultAnnouncer,
   ResultCard,
   rarityLine,
@@ -355,5 +362,165 @@ describe("ResultAnnouncer", () => {
   });
   it("stays empty with no result", () => {
     expect(render(<ResultAnnouncer result={null} />)).toMatch(/><\/div>/);
+  });
+});
+
+describe("answer field for a phone keyboard", () => {
+  const html = render(
+    <InputBar
+      value=""
+      onChange={noop}
+      onSubmit={noop}
+      secondsLeft={20}
+      totalSeconds={25}
+    />,
+  );
+  const input = html.match(/<input[^>]*>/)?.[0] ?? "";
+  it("is a real text input with the keyboard hints set", () => {
+    expect(input).toContain('type="text"');
+    expect(input).toContain('inputMode="text"');
+    expect(input).toContain('autoCapitalize="off"');
+    expect(input).toContain('autoCorrect="off"');
+    expect(input).toContain('spellCheck="false"');
+    expect(input).toContain('autoComplete="off"');
+    expect(input).toContain('enterKeyHint="send"');
+    expect(input).toContain('maxLength="60"');
+  });
+  it("has a visible-to-screen-readers label tied to the input", () => {
+    const id = input.match(/ id="([^"]+)"/)?.[1];
+    expect(id).toBeTruthy();
+    expect(html).toContain(`for="${id}"`);
+    expect(html).toContain("Your answer");
+  });
+  it("sits in a form, so Enter and Send both submit", () => {
+    expect(html).toMatch(/^<form/);
+    expect(html).toContain('type="submit"');
+  });
+  it("starts with Send disabled while the field is empty", () => {
+    expect(html).toMatch(/<button[^>]*disabled/);
+  });
+});
+
+describe("answer limits", () => {
+  it("clamps overlong text to 60 characters", () => {
+    expect(clampAnswer("a".repeat(90))).toHaveLength(60);
+    expect(clampAnswer("short")).toBe("short");
+    expect(clampAnswer("")).toBe("");
+  });
+  it("submits only with text, time left and not busy", () => {
+    expect(canSubmit("qdrant", 10, false)).toBe(true);
+    expect(canSubmit("", 10, false)).toBe(false);
+    expect(canSubmit("   ", 10, false)).toBe(false);
+    expect(canSubmit("qdrant", 0, false)).toBe(false);
+    expect(canSubmit("qdrant", 10, true)).toBe(false);
+    expect(canSubmit("qdrant", Number.NaN, false)).toBe(false);
+  });
+});
+
+describe("no signal message", () => {
+  it("shows the exact lower-case wording above the input row, with the shake hook", () => {
+    const html = render(
+      <InputBar
+        value="zzz"
+        onChange={noop}
+        onSubmit={noop}
+        secondsLeft={10}
+        totalSeconds={25}
+        noSignal
+        shakeKey={2}
+      />,
+    );
+    expect(html.indexOf("no signal. try again")).toBeGreaterThan(-1);
+    expect(html.indexOf("no signal. try again")).toBeLessThan(
+      html.indexOf("hb-inputrow"),
+    );
+  });
+});
+
+describe("controls drawer", () => {
+  const props = {
+    onReplay: noop,
+    onSkip: noop,
+    fast: false,
+    onFastChange: noop,
+    reduceEffects: false,
+    onReduceEffectsChange: noop,
+    waitForContinue: false,
+    onWaitForContinueChange: noop,
+  };
+  it("is a collapsed details element with a Controls summary", () => {
+    const html = render(<Controls {...props} />);
+    expect(html).toMatch(/^<details class="hb-drawer[^"]*"(?![^>]*\sopen)/);
+    expect(html).toContain("<summary");
+    expect(html).toContain(">Controls<");
+  });
+  it("can start open", () => {
+    expect(render(<Controls {...props} open />)).toMatch(/<details[^>]* open/);
+  });
+});
+
+describe("result card hierarchy", () => {
+  const order = (html: string, parts: string[]) =>
+    parts.map((p) => html.indexOf(p));
+  it("lists tier, answer, points and weight, loss, line, rarity, Continue in that order", () => {
+    const html = render(
+      <ResultCard
+        result={{ kind: "scored", tier: "fine", display: "Qdrant", rarity }}
+        mascotStage={3}
+        onContinue={noop}
+      />,
+    );
+    const at = order(html, [
+      "hb-rtier",
+      "hb-rans",
+      "hb-rpts",
+      "hb-rloss",
+      "hb-rline",
+      "hb-rrare",
+      "hb-cta",
+    ]);
+    expect(at.every((i) => i >= 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    expect(html).toContain("weight 0.45");
+    expect(html).toContain("loss −18%");
+  });
+  it("gives each tier its mood, and signal lost a sad face", () => {
+    expect(MOODS).toEqual({
+      hall: "dizzy",
+      slop: "meh",
+      baseline: "meh",
+      fine: "happy",
+      emergent: "happy",
+      frontier: "smug",
+    });
+    expect(
+      render(<ResultCard result={{ kind: "lost" }} mascotStage={3} />),
+    ).toContain('data-mood="sad"');
+    expect(
+      render(
+        <ResultCard
+          result={{ kind: "scored", tier: "hall", display: null, answer: "x" }}
+          mascotStage={3}
+        />,
+      ),
+    ).toContain('data-mood="dizzy"');
+  });
+  it("shows no loss line on signal lost", () => {
+    const html = render(
+      <ResultCard result={{ kind: "lost" }} mascotStage={3} />,
+    );
+    expect(html).not.toContain("hb-rloss");
+    expect(html).not.toContain("loss ");
+  });
+  it("keeps a long answer as text, wrapped, with no markup", () => {
+    const long = `${"<i>x</i>".repeat(10)}${"w".repeat(60)}`;
+    const html = render(
+      <ResultCard
+        result={{ kind: "scored", tier: "slop", display: long }}
+        mascotStage={3}
+      />,
+    );
+    expect(html).not.toContain("<i>");
+    expect(html).toContain("&lt;i&gt;");
   });
 });

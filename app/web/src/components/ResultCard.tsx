@@ -35,13 +35,14 @@ export interface ResultCardProps {
   inGallery?: boolean;
 }
 
-const MOODS: Record<TierId, MascotMood> = {
-  hall: "sad",
+/** Card mood per tier (D-038). Signal lost uses "sad", as the decision says. */
+export const MOODS: Record<TierId, MascotMood> = {
+  hall: "dizzy",
   slop: "meh",
-  baseline: "awake",
-  fine: "awake",
-  emergent: "awake",
-  frontier: "awake",
+  baseline: "meh",
+  fine: "happy",
+  emergent: "happy",
+  frontier: "smug",
 };
 
 function pctText(p: number): string {
@@ -101,17 +102,19 @@ export function ResultCard({
     >
       <Mascot stage={mascotStage} mood={lost ? "sad" : MOODS[tierId]} />
       <h3 className="hb-rtier">
-        <span aria-hidden="true">{glyph} </span>
-        {title}
+        <span className="hb-rg" aria-hidden="true">
+          {glyph}
+        </span>
+        <span>{title}</span>
       </h3>
       {answer ? <p className="hb-rans">“{answer}”</p> : null}
       <p className="hb-rpts">
         +{points}B · {sub}
-        {lost ? "" : ` · ${lossText(tierId)}`}
       </p>
+      {lost ? null : <p className="hb-rloss">{lossText(tierId)}</p>}
       <p className="hb-rline">{lost ? SIGNAL_LOST_LINE : TIER_LINES[tierId]}</p>
       {result.explanation ? (
-        <p className="hb-rline">{result.explanation}</p>
+        <p className="hb-rexp">{result.explanation}</p>
       ) : null}
       {rare ? <p className="hb-rrare">{rare}</p> : null}
       {link ? (
