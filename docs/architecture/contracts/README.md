@@ -26,3 +26,4 @@ Conventions:
 
 - 2026-11-30: contract change 1 (renderer id is `canvas`, five new mascot moods, `settings.renderer` is `auto`/`canvas` with legacy values read as `auto`), see `ops/reviews/contract-change-1.md`.
 - 2026-11-30: contract change 3 (`attemptsLeft` on a `no_signal` reply accepts 0 to 3, was 0 to 2), see `ops/reviews/contract-change-3.md`.
+- 2026-11-30: contract change 4 (optional `onLayerLit(step, steps)` hook on `BatchHooks`, one call per route segment), see `ops/reviews/contract-change-4.md`.

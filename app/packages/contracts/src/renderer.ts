@@ -74,6 +74,20 @@ export interface EpochSummary {
 }
 
 export interface BatchHooks {
+  /**
+   * The route lights one segment (one layer to the next) at a time. Called once per segment,
+   * in order, when that segment starts to light.
+   * - `steps` is the number of segments lit for this batch, at least 1. It equals the number of
+   *   distinct layers with edges in `plan.activeEdges` (smaller for a dead end).
+   * - `step` runs from 0 to `steps - 1`, once each, strictly increasing.
+   * - All calls come after `playBatch` starts and before `onRouteLaid`.
+   * - Reduced motion, fast mode and a missing tunnel still make every call, in order. Do not
+   *   assume any spacing between calls; they may arrive together.
+   * - A cancelled batch (newer `setNetwork`, `playBatch` or `dispose`) makes no further calls.
+   * - Carries no answer, tier or neuron data. The host already holds the `BatchPlan`.
+   * - A hook that throws must not stop the batch. The renderer catches the error and carries on.
+   */
+  onLayerLit?(step: number, steps: number): void;
   onRouteLaid?(): void;
   onSignalArrived?(): void;
   onBackwardDone?(): void;
