@@ -11,7 +11,10 @@ import {
   parseAllowedFiles,
   parseFrontMatter,
   parseReview,
+  queueGate,
   Refusal,
+  requiredReviewers,
+  surfaceHit,
 } from "../merge-dev-lib.mjs";
 import {
   commitAll,
@@ -28,7 +31,17 @@ const ID = "P9-01";
 // several agents share the machine (D-020).
 const GIT_TEST_TIMEOUT_MS = 30_000;
 
-function taskFile(risk: string): string {
+function taskFile(risk: string, allowed?: string[]): string {
+  // Default: the original demo list, which touches app/package.json and so needs both
+  // reviewers under D-056. A custom list replaces the bullets outright.
+  const bullets =
+    allowed === undefined
+      ? [
+          "`src/**` (new)",
+          "`docs/{a,b}/` (new)",
+          "`app/package.json` (scripts only)",
+        ]
+      : allowed.map((p) => `\`${p}\``);
   return [
     "---",
     `id: ${ID}`,
@@ -42,9 +55,7 @@ function taskFile(risk: string): string {
     "",
     "## Allowed files",
     "",
-    "- `src/**` (new)",
-    "- `docs/{a,b}/` (new)",
-    "- `app/package.json` (scripts only)",
+    ...bullets.map((b) => `- ${b}`),
     "",
     "## Checks",
     "",
@@ -81,6 +92,7 @@ function goodReview(head: string): string {
 
 type Setup = {
   risk?: string;
+  allowed?: string[];
   noTaskFile?: boolean;
   changes?: Record<string, string>;
   review?: ((head: string) => string) | null;
@@ -109,7 +121,7 @@ function setup(options: Setup = {}) {
     write(
       dir,
       `tasks/${options.taskDir ?? "review"}/${ID}-demo.md`,
-      taskFile(options.risk ?? "low"),
+      taskFile(options.risk ?? "low", options.allowed),
     );
   commitAll(dir, "base");
   // merge:dev runs from the checkout on dev, so the queue checkout is dev.
@@ -287,6 +299,24 @@ describe("merge:dev success path", { timeout: GIT_TEST_TIMEOUT_MS }, () => {
       mergeDev({ id: ID, cwd: dir, ...quiet }),
     ).resolves.toBeTruthy();
   });
+
+  it("merges with a single review for a plain low risk task (D-056)", async () => {
+    const { dir } = setup({
+      allowed: ["src/**"],
+      review: (head) => `# R\n\n${reviewSection("reviewer", head)}`,
+    });
+    await mergeDev({ id: ID, cwd: dir, ...quiet });
+    const audit = readFileSync(join(dir, "ops/audit", `${ID}.md`), "utf8");
+    expect(audit).toContain("reviews: reviewer pass");
+    expect(audit).not.toContain("security-reviewer");
+  });
+
+  it("accepts an extra security review on a plain task", async () => {
+    const { dir } = setup({ allowed: ["src/**"] });
+    await expect(
+      mergeDev({ id: ID, cwd: dir, ...quiet }),
+    ).resolves.toBeTruthy();
+  });
 });
 
 describe("merge:dev refusals", { timeout: GIT_TEST_TIMEOUT_MS }, () => {
@@ -393,6 +423,17 @@ describe("merge:dev refusals", { timeout: GIT_TEST_TIMEOUT_MS }, () => {
 
   it("refuses when one reviewer is missing", async () => {
     const { dir } = setup({
+      review: (head) => `# R\n\n${reviewSection("reviewer", head)}`,
+    });
+    expect(await refusal(mergeDev({ id: ID, cwd: dir, ...quiet }))).toMatch(
+      /no review from security-reviewer/,
+    );
+  });
+
+  it("refuses a missing security review when the allowed files touch the API", async () => {
+    const { dir } = setup({
+      allowed: ["app/api/**"],
+      changes: { "app/api/src/thing.ts": "export {};\n" },
       review: (head) => `# R\n\n${reviewSection("reviewer", head)}`,
     });
     expect(await refusal(mergeDev({ id: ID, cwd: dir, ...quiet }))).toMatch(
@@ -588,5 +629,100 @@ describe("parsers", () => {
     expect(checkReviews(goodReview(head), "P9-02", head).join()).toMatch(
       /is for task P9-01/,
     );
+  });
+
+  it("checks only the required reviewers when a set is given", () => {
+    const head = "a".repeat(40);
+    const single = `# R\n\n${reviewSection("reviewer", head)}`;
+    expect(checkReviews(single, ID, head, ["reviewer"])).toEqual([]);
+    expect(checkReviews(single, ID, head).join()).toMatch(
+      /no review from security-reviewer/,
+    );
+  });
+});
+
+describe("required reviewers follow the task (D-056)", () => {
+  it("requires both for high risk", () => {
+    expect(requiredReviewers({ risk: "high", patterns: ["src/**"] })).toEqual({
+      required: ["reviewer", "security-reviewer"],
+      reason: "risk: high",
+    });
+  });
+
+  it("requires both when the allowed files touch a security surface", () => {
+    for (const pattern of [
+      "app/api/**",
+      "app/api",
+      "app/tools/content/src/**",
+      "content/golden/**",
+      "app/web/src/game/api/**",
+      "app/packages/scoring/src/providers/groq.ts",
+      "app/package-lock.json",
+      "app/package.json",
+      "app/tools/ci/secret-scan.mjs",
+      "ops/secret-scan-allowlist.txt",
+      ".dev.vars",
+      ".claude/hooks/**",
+      ".claude/settings.json",
+    ]) {
+      const { required, reason } = requiredReviewers({
+        risk: "low",
+        patterns: [pattern],
+      });
+      expect(required).toEqual(["reviewer", "security-reviewer"]);
+      expect(reason).toContain("allowed files touch");
+    }
+  });
+
+  it("needs only the reviewer for a plain low or medium risk task", () => {
+    for (const risk of ["low", "medium"]) {
+      const { required, reason } = requiredReviewers({
+        risk,
+        patterns: ["src/**", "app/packages/game-core/**", "docs/**"],
+      });
+      expect(required).toEqual(["reviewer"]);
+      expect(reason).toContain(`risk: ${risk}`);
+    }
+  });
+
+  it("reports the surface category a pattern hits", () => {
+    expect(surfaceHit("app/api/**")?.category).toBe("the API");
+    expect(surfaceHit("app/tools/content/**")?.category).toBe(
+      "the content tools",
+    );
+    expect(surfaceHit("app/packages/scoring/src/providers/**")?.category).toBe(
+      "network access",
+    );
+    // The browser API client matches the API rule first; both need the security reviewer.
+    expect(surfaceHit("app/web/src/game/api/**")?.category).toBe("the API");
+    expect(surfaceHit("app/package-lock.json")?.category).toBe("dependencies");
+    expect(surfaceHit("app/tools/ci/secret-scan.mjs")?.category).toBe(
+      "secrets handling",
+    );
+    expect(surfaceHit("src/**")).toBeNull();
+  });
+
+  it("broad globs hit the surface through the probe paths", () => {
+    expect(surfaceHit("app/**")?.category).toBe("the API");
+    expect(surfaceHit("**")).not.toBeNull();
+  });
+
+  it("reads the gate from the queue checkout", () => {
+    const dir = makeScratch("gate");
+    dirs.push(dir);
+    initRepo(dir);
+    write(dir, `tasks/review/${ID}-demo.md`, taskFile("low", ["src/**"]));
+    commitAll(dir, "task file");
+    expect(queueGate({ root: dir, id: ID })).toEqual({
+      taskFile: `tasks/review/${ID}-demo.md`,
+      required: ["reviewer"],
+      reason: expect.stringContaining("risk: low"),
+    });
+  });
+
+  it("returns null without a queue task file", () => {
+    const dir = makeScratch("nogate");
+    dirs.push(dir);
+    expect(queueGate({ root: dir, id: ID })).toBeNull();
   });
 });
