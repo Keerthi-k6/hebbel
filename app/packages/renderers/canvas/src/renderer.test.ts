@@ -15,6 +15,10 @@ import {
   layerU,
   MIN_RADIUS_HIDDEN,
   MIN_RADIUS_INPUT,
+  mascotBoost,
+  mascotHalfExtent,
+  mascotRestExtent,
+  measure,
   STRETCH_LANDSCAPE,
   STRETCH_PORTRAIT,
 } from "./layout";
@@ -734,6 +738,133 @@ describe("CanvasRenderer", () => {
       const m = r.getMascotAt();
       expect(g.mascot.x).toBeCloseTo(m.x, 6);
       expect(g.mascot.y).toBeCloseTo(m.y, 6);
+      r.dispose();
+    });
+  });
+
+  describe("fills the free area on the limiting side (P1-70)", () => {
+    const SIZES: [number, number][] = [
+      [360, 640],
+      [390, 844],
+      [412, 915],
+      [450, 980],
+      [1024, 768],
+      [1280, 720],
+      [1440, 900],
+      [1920, 1080],
+      [1920, 600],
+      [2576, 801],
+    ];
+    const DOCKS = [230, 100];
+    const TOP = 64;
+    const GAP_U = layerU(5, 1) - layerU(5, 0);
+
+    for (const dock of DOCKS) {
+      it(`fills the limiting side with the drawn box at a ${dock} px dock`, async () => {
+        for (const [w, h] of SIZES) {
+          const { r } = await setup(defaultOptions, {
+            width: w,
+            height: h,
+            insets: { top: TOP, bottom: dock },
+          });
+          r.setNetwork(makeState());
+          r.setMascot({ stage: 2, mood: "awake" });
+          r.resize(w, h, 1);
+          const g = r.getGeometry();
+          const info = r.getLayoutInfo();
+          const fw = g.free.x1 - g.free.x0;
+          const fh = g.free.y1 - g.free.y0;
+          const wCov = (g.box.x1 - g.box.x0) / fw;
+          const hCov = (g.box.y1 - g.box.y0) / fh;
+          const fill = `h=${(hCov * 100).toFixed(1)}% w=${(wCov * 100).toFixed(1)}%`;
+          // Inside the free area, centred in it.
+          expect(g.box.x0, `${w}x${h} left`).toBeGreaterThanOrEqual(
+            g.free.x0 - 0.5,
+          );
+          expect(g.box.x1, `${w}x${h} right`).toBeLessThanOrEqual(
+            g.free.x1 + 0.5,
+          );
+          expect(g.box.y0, `${w}x${h} top`).toBeGreaterThanOrEqual(
+            g.free.y0 - 0.5,
+          );
+          expect(g.box.y1, `${w}x${h} bottom`).toBeLessThanOrEqual(
+            g.free.y1 + 0.5,
+          );
+          expect(
+            Math.abs(g.box.x0 + g.box.x1 - g.free.x0 - g.free.x1) / 2 / fw,
+            `${w}x${h} centred x`,
+          ).toBeLessThanOrEqual(0.03);
+          expect(
+            Math.abs(g.box.y0 + g.box.y1 - g.free.y0 - g.free.y1) / 2 / fh,
+            `${w}x${h} centred y`,
+          ).toBeLessThanOrEqual(0.03);
+          // The limiting side is the axis whose reserved box comes nearest to the free area's
+          // edge (the fit scales until that edge is touched); the drawn network must cover at
+          // least 90 percent of it.
+          const unit = Math.min(2.2, Math.max(1, info.frame.across / 110));
+          const boost = mascotBoost(info.portrait);
+          const union = measure(info.frame, {
+            width: w,
+            height: h,
+            insets: g.insets,
+            portrait: info.portrait,
+            mascotHalf: mascotHalfExtent(g.mascot.cell, boost),
+            mascotRest: mascotRestExtent(g.mascot.cell, boost),
+            nodeMargin: 6 * unit + 1.5,
+          });
+          const minX = Math.min(union.x0 - g.free.x0, g.free.x1 - union.x1);
+          const minY = Math.min(union.y0 - g.free.y0, g.free.y1 - union.y1);
+          const heightLimits = minY <= minX;
+          expect(
+            (heightLimits ? hCov : wCov) >= 0.9,
+            `${w}x${h} fill (${fill})`,
+          ).toBe(true);
+          // The stretch caps bind the along-axis spacing, never the uniform scale.
+          const limit = info.portrait ? STRETCH_PORTRAIT : STRETCH_LANDSCAPE;
+          expect(info.frame.stretch, `${w}x${h} stretch`).toBeLessThanOrEqual(
+            limit + 1e-9,
+          );
+          expect(info.frame.along, `${w}x${h} gap`).toBeLessThanOrEqual(
+            info.frame.across * ALONG_RATIO * limit + 1e-6,
+          );
+          // The mascot stays attached and the nodes stay readable.
+          const gap = info.frame.along * GAP_U;
+          let near = 1e9;
+          const out = LAYERS[LAYERS.length - 1] ?? 0;
+          for (let i = 0; i < out; i++) {
+            const p = r.getNeuronAt({ layer: LAYERS.length - 1, index: i });
+            if (!p) throw new Error("missing output neuron");
+            near = Math.min(
+              near,
+              Math.hypot(p.x - g.mascot.x, p.y - g.mascot.y),
+            );
+          }
+          expect(near, `${w}x${h} mascot`).toBeLessThanOrEqual(1.15 * gap);
+          expect(
+            g.minNodeRadius,
+            `${w}x${h} hidden node`,
+          ).toBeGreaterThanOrEqual(MIN_RADIUS_HIDDEN);
+          expect(g.mascot.cell, `${w}x${h} mascot cell`).toBeGreaterThanOrEqual(
+            3.5,
+          );
+          r.dispose();
+        }
+      });
+    }
+
+    it("still fills at least 40 percent of the height with the keyboard open", async () => {
+      const { r } = await setup(defaultOptions, {
+        width: 412,
+        height: 520,
+        insets: { top: 56, bottom: 70 },
+      });
+      r.setNetwork(makeState());
+      r.setMascot({ stage: 2, mood: "awake" });
+      r.resize(412, 520, 1);
+      const g = r.getGeometry();
+      expect(g.box.y0).toBeGreaterThanOrEqual(g.free.y0 - 0.5);
+      expect(g.box.y1).toBeLessThanOrEqual(g.free.y1 + 0.5);
+      expect((g.box.y1 - g.box.y0) / 520).toBeGreaterThanOrEqual(0.4);
       r.dispose();
     });
   });
