@@ -38,6 +38,7 @@ export const LAB_MARKERS = [
   "Fixture text, not a real explanation.",
   "Name a tool people use to track bugs in code.",
   "Show every expression on one sheet",
+  "Still learning.",
   // The old dev pages, which must stay gone:
   "RendererGallery",
   "Hook calls",

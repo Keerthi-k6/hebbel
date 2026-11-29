@@ -137,7 +137,7 @@ export function LabDrawer(p: LabDrawerProps) {
               <option value="auto">Automatic</option>
               {MOODS.map((m) => (
                 <option key={m} value={m}>
-                  {m}
+                  {m.charAt(0).toUpperCase() + m.slice(1)}
                 </option>
               ))}
             </select>

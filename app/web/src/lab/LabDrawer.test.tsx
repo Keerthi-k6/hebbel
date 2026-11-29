@@ -75,7 +75,7 @@ describe("LabDrawer", () => {
       "dizzy",
       "dim",
     ]) {
-      expect(h).toContain(`>${m}<`);
+      expect(h).toContain(`>${m.charAt(0).toUpperCase() + m.slice(1)}<`);
     }
   });
 
