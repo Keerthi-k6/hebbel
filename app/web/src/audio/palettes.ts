@@ -149,7 +149,18 @@ export function isVoicedMood(value: unknown): value is MascotMood {
 
 /** Maps a contract mood to a v8 voice. `happy` is `excited` with a strong tier, else `joy`. */
 export function voiceFor(mood: MascotMood, strong: boolean): VoiceName | null {
-  if (!isVoicedMood(mood)) return null;
-  if (mood === "happy") return strong ? "excited" : "joy";
-  return mood;
+  switch (mood) {
+    case "happy":
+      return strong ? "excited" : "joy";
+    case "listen":
+    case "think":
+    case "smug":
+    case "meh":
+    case "dizzy":
+    case "sad":
+    case "dim":
+      return mood;
+    default:
+      return null;
+  }
 }
