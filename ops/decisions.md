@@ -517,13 +517,13 @@ Entry format:
 
 ## D-047b More load-related test timeouts: secret-scan tests (same class as D-020; renamed from D-047: id collision with the playtest findings)
 - task: P1-46 (and any task finishing while other builders and the dev servers run)
-- status: answered
+- status: applied
 - asked: 2026-11-30
 - question: `task:finish P1-46` failed twice in a row on `app/tools/ci/src/secret-scan.test.ts`, each time a different git-based test ("finds a tracked secret file and a secret in a tracked file", then "finds a secret in a new file that is not added yet, and skips ignored folders"), each with "Test timed out in 5000ms", with the load average at about 10 (three builders and two dev servers running). The tests are not broken: this is the same cause as D-020 (git-based tests with the default 5 s timeout), now in a second file. P1-26 raised the timeout only in `merge-dev.test.ts`. The P1-46 code itself is green on the builder's own run (1145 tests).
 - recommendation: a small chore task (id assigned by the planner: P1-52 onward is reserved for the playtest follow-ups in D-047) (builder-core, allowed files `app/tools/ci/**`) that gives every git-based or scratch-repo test in `app/tools/ci/src/*.test.ts` and `app/tools/ops/src/*.test.ts` (and the security tools if they have the same pattern) a per-describe 30000 ms timeout, tests only, no behaviour change, as P1-26 did. Until it merges I retry `task:finish` when the machine is quiet. Say "go" (or have the planner write the task) and I start it after the current builders finish.
 - answer: Go. Add the small chore (builder-core, allowed files app/tools/ci/** and the git-based tests under app/tools/ops/src and the security tools if they follow the same pattern): a per-describe 30000 ms timeout for every git-based or scratch-repo test, tests only, no behaviour change, as P1-26 did. The planner or the session assigns the id after the playtest follow-ups; the session retries task:finish for P1-46 when the machine is quiet until it merges.
 - answered-by: owner, 2026-11-30 ("go")
-- applied:
+- applied: task P1-63 written (tasks/todo and docs/architecture/tasks); queue it next.
 
 ## D-050 P1-19: mount the share-image route, and SVG versus PNG (renamed from D-048: id collision with the playtest answers D-048)
 - task: P1-19 (built; both reviews running)
