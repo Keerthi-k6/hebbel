@@ -155,3 +155,77 @@ describe("round", () => {
     expect(round.currentPosition).toBe(8);
   });
 });
+
+describe("void and replay on the round", () => {
+  it("voids without recording anything and pauses the timer", () => {
+    const { round, clock, saved } = make();
+    round.start();
+    clock.now += 10_000;
+    round.voidPrompt();
+    expect(round.state).toBe("voided");
+    expect(round.timerRunning).toBe(false);
+    expect(round.results[0]).toBeNull();
+    expect(round.currentPosition).toBe(1);
+    expect(saved).toEqual([]);
+    expect(() => round.tick()).not.toThrow();
+    expect(round.tick()).toBe(false);
+  });
+
+  it("replays at the same position with fresh attempts and a full timer", () => {
+    const { round, clock } = make();
+    round.start();
+    clock.now += 20_000;
+    round.submit();
+    round.applyResponse(noSignal(2));
+    round.voidPrompt();
+    round.replay();
+    expect(round.state).toBe("prompt");
+    expect(round.position).toBe(1);
+    expect(round.attemptsLeft).toBe(3);
+    expect(round.remainingMs()).toBe(25_000);
+    expect(round.timerRunning).toBe(true);
+    expect(round.submit()).toBe(1);
+  });
+
+  it("voids from submitting and never records a late reply as a result", () => {
+    const { round, saved } = make();
+    round.start();
+    round.submit();
+    round.voidPrompt();
+    expect(round.state).toBe("voided");
+    expect(() => round.applyResponse(scored())).toThrow();
+    expect(saved).toEqual([]);
+    round.replay();
+    expect(round.state).toBe("prompt");
+  });
+
+  it("refuses to void or replay outside their states in development", () => {
+    const { round } = make();
+    expect(() => round.voidPrompt()).toThrow();
+    expect(() => round.replay()).toThrow();
+    round.start();
+    expect(() => round.replay()).toThrow();
+  });
+
+  it("is quiet about void and replay outside development", () => {
+    const { round } = make({ dev: false });
+    round.voidPrompt();
+    expect(round.state).toBe("idle");
+    round.start();
+    round.replay();
+    expect(round.state).toBe("prompt");
+  });
+
+  it("plays on after a void and replay as if the prompt were fresh", () => {
+    const { round, saved } = make();
+    round.start();
+    round.voidPrompt();
+    round.replay();
+    round.submit();
+    round.applyResponse(scored());
+    round.animationDone();
+    round.continue();
+    expect(round.position).toBe(2);
+    expect(saved).toEqual([[1, { tier: "fine", display: "Rust", points: 45 }]]);
+  });
+});

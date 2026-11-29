@@ -4,6 +4,7 @@ import { rebuild } from "../network";
 import {
   baseEpochs,
   beginDay,
+  DEFAULT_SETTINGS,
   effectiveStreak,
   freshState,
   networkFor,
@@ -250,8 +251,9 @@ describe("streak and grace", () => {
 });
 
 describe("settings", () => {
-  it("defaults sound to off for a new player", () => {
-    expect(freshState(UUID, START).settings.sound).toBe(false);
+  it("defaults sound to on for a new player", () => {
+    expect(freshState(UUID, START).settings.sound).toBe(true);
+    expect(DEFAULT_SETTINGS.sound).toBe(true);
   });
 
   it("rejects a non-boolean sound setting", () => {

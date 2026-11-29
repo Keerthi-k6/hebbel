@@ -10,5 +10,6 @@ export {
   type RoundStateName,
   transition,
 } from "./machine";
+export { type OutageReply, outageVoid } from "./outage";
 export { Round, type RoundOptions, type RoundResult } from "./round";
 export { type Clock, PROMPT_SECONDS, PromptTimer } from "./timer";

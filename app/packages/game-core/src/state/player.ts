@@ -26,12 +26,16 @@ import {
   isPlayableDay,
 } from "./days";
 
+// Sound is on by default for new players (D-048 Q2). It still starts only after
+// the first tap; that is the audio module's rule, not a setting. A saved state
+// keeps its stored value: there is no migration step, so only a state created
+// new (no stored value) gets `true`.
 export const DEFAULT_SETTINGS: PlayerStateV1["settings"] = {
   renderer: "auto",
   fastMode: false,
   reduceEffects: false,
   waitForContinue: true,
-  sound: false,
+  sound: true,
 };
 
 export function freshState(sessionId: string, nowMs: number): PlayerStateV1 {

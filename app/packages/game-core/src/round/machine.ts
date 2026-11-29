@@ -5,6 +5,7 @@ export const ROUND_STATES = [
   "prompt",
   "submitting",
   "no-signal",
+  "voided",
   "animating",
   "card",
   "epoch-end",
@@ -20,6 +21,8 @@ export type RoundEvent =
   | { type: "SCORED" }
   | { type: "LOCKED" }
   | { type: "TIMEOUT" }
+  | { type: "VOID" }
+  | { type: "REPLAY" }
   | { type: "ANIMATION_DONE" }
   | { type: "CONTINUE" }
   | { type: "EPOCH_DONE" };
@@ -81,10 +84,18 @@ function next(
           : null;
       }
       if (event.type === "TIMEOUT") return { ...m, state: "animating" };
+      if (event.type === "VOID") {
+        // Judge outage: the prompt is voided, not timed out. Nothing is recorded;
+        // the position stays so a reload resumes the same prompt.
+        return { ...m, state: "voided", attemptsLeft: opts.maxAttempts };
+      }
       return null;
     case "submitting":
       if (event.type === "SCORED" || event.type === "LOCKED") {
         return { ...m, state: "animating" };
+      }
+      if (event.type === "VOID") {
+        return { ...m, state: "voided", attemptsLeft: opts.maxAttempts };
       }
       if (event.type === "NO_SIGNAL") {
         // Trust the lower of the server's count and ours.
@@ -97,6 +108,15 @@ function next(
         return m.attemptsLeft > 0 ? { ...m, state: "prompt" } : null;
       }
       if (event.type === "TIMEOUT") return { ...m, state: "animating" };
+      if (event.type === "VOID") {
+        return { ...m, state: "voided", attemptsLeft: opts.maxAttempts };
+      }
+      return null;
+    case "voided":
+      // Only a replay leaves this state, and it lands back on the same prompt.
+      if (event.type === "REPLAY") {
+        return { ...m, state: "prompt", attemptsLeft: opts.maxAttempts };
+      }
       return null;
     case "animating":
       return event.type === "ANIMATION_DONE" ? { ...m, state: "card" } : null;
