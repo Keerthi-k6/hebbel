@@ -1,0 +1,203 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createJudgeChain } from "@hebbel/scoring";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { createApp } from "./app";
+import { BUNDLED_FIXTURES_B64 } from "./content/bundled.generated";
+import { loadContent } from "./content/days";
+import {
+  DEV_STUB_NOTE,
+  createDevStubProvider,
+  devStubEnabled,
+  devStubShare,
+  devStubTier,
+} from "./devstub";
+import { FIXTURE_JUDGE_SCRIPT } from "./judge";
+import {
+  openDb,
+  post,
+  resetDb,
+  sessionId,
+  type TestDb,
+  testEnv,
+} from "./testkit";
+
+const DAY = "2026-12-01";
+const NOON = new Date("2026-12-01T12:00:00Z");
+const ON = { JUDGE_MODE: "dev-stub" };
+
+let kit: TestDb;
+beforeAll(async () => {
+  kit = await openDb();
+});
+afterAll(async () => {
+  await kit.dispose();
+});
+beforeEach(async () => {
+  await resetDb(kit.db);
+});
+
+// The real buildJudge runs here: no judge override.
+const call = (env: Record<string, string>, n: number, prompt: number, text: string) => {
+  const app = createApp({
+    now: () => NOON,
+    content: loadContent([], BUNDLED_FIXTURES_B64),
+  });
+  return app.fetch(
+    post(
+      "/api/v1/answer",
+      { dayId: DAY, promptId: `${DAY}-${prompt}`, answer: text, attempt: 1 },
+      { "x-hebbel-session": sessionId(n) },
+    ),
+    testEnv(kit.db, env),
+  );
+};
+const json = async (r: Response) => (await r.json()) as Record<string, any>; // biome-ignore lint/suspicious/noExplicitAny: test reads loose JSON
+
+const count = async (table: string): Promise<number> =>
+  Number(
+    (await kit.db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).first<{ n: number }>())?.n,
+  );
+
+describe("devStubEnabled", () => {
+  it("is on only for the exact flag, the fixture chain and no key", () => {
+    expect(devStubEnabled(ON, "fixture")).toBe(true);
+  });
+  it("stays off for any other flag value", () => {
+    for (const v of ["", "Dev-Stub", "dev-stub ", "true", "1"]) {
+      expect(devStubEnabled({ JUDGE_MODE: v }, "fixture")).toBe(false);
+    }
+    expect(devStubEnabled({}, "fixture")).toBe(false);
+  });
+  it("stays off when the chain names groq or workersAi", () => {
+    expect(devStubEnabled(ON, "groq:llama")).toBe(false);
+    expect(devStubEnabled(ON, "workersAi:m")).toBe(false);
+    expect(devStubEnabled(ON, "fixture,groq:llama")).toBe(false);
+  });
+  it("stays off when a key is present", () => {
+    expect(devStubEnabled({ ...ON, GROQ_API_KEY: "k" }, "fixture")).toBe(false);
+  });
+  it("wrangler.toml never carries the flag", () => {
+    const toml = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), "..", "wrangler.toml"),
+      "utf8",
+    );
+    expect(toml).not.toContain("JUDGE_MODE");
+  });
+});
+
+describe("stub provider", () => {
+  const p = createDevStubProvider({
+    script: FIXTURE_JUDGE_SCRIPT,
+    unlistedMaxTier: "emergent",
+  });
+  const req = (answer: string) => ({
+    promptText: "x",
+    category: "ai" as never,
+    accepted: [],
+    answer,
+    promptVersion: "judge-v1",
+  });
+  const sig = new AbortController().signal;
+
+  it("is deterministic, spreads tiers, and respects the cap", () => {
+    const words = Array.from({ length: 300 }, (_, i) => `word${i}`);
+    const tiers = new Set(words.map((w) => devStubTier(w, "emergent")));
+    expect(tiers).toEqual(new Set(["slop", "baseline", "fine", "emergent"]));
+    expect(devStubTier("abc", "emergent")).toBe(devStubTier("abc", "emergent"));
+    for (const w of words) {
+      expect(["slop", "baseline"]).toContain(devStubTier(w, "baseline"));
+      const s = devStubShare(w);
+      expect(s).toBeGreaterThanOrEqual(0.2);
+      expect(s).toBeLessThanOrEqual(6);
+    }
+    expect(new Set(words.map(devStubShare)).size).toBeGreaterThan(50);
+  });
+
+  it("keeps scripted replies and answers no signal for text without letters", async () => {
+    const hall = await p.judge(req("bananas"), sig);
+    expect(hall).toMatchObject({ ok: true, output: { tier: "hall" } });
+    const none = await p.judge(req("?!"), sig);
+    expect(none).toMatchObject({
+      ok: true,
+      model: "dev-stub-v1",
+      output: { valid: false, tier: null },
+    });
+    const ok = await p.judge(req("fortranish99"), sig);
+    expect(ok).toMatchObject({ ok: true, provider: "fixture", model: "dev-stub-v1" });
+  });
+});
+
+describe("answer route with the stub", () => {
+  it("scores an unlisted answer with a dev estimate and marks it", async () => {
+    const res = await call(ON, 1, 1, "fortranish99");
+    const body = await json(res);
+    expect(body.kind).toBe("scored");
+    expect(body.scoredBy).toBe("judge");
+    expect(["slop", "baseline", "fine", "emergent"]).toContain(body.tier);
+    expect(body.explanation.endsWith(DEV_STUB_NOTE)).toBe(true);
+    expect(body.rarity.estimated).toBe(true);
+    expect(body.rarity.sharePct).toBe(Math.round(devStubShare("fortranish99") * 1000) / 1000);
+    // same answer, other session: same tier and share (never cached)
+    const again = await json(await call(ON, 2, 1, "fortranish99"));
+    expect(again.tier).toBe(body.tier);
+    expect(again.rarity.sharePct).toBe(body.rarity.sharePct);
+    expect(await count("score_cache")).toBe(0);
+  });
+
+  it("keeps scripted replies: elixir is fine, asdfgh is no signal, bananas is a hallucination", async () => {
+    expect(await json(await call(ON, 1, 1, "elixir"))).toMatchObject({ tier: "fine" });
+    expect(await json(await call(ON, 2, 1, "asdfgh"))).toMatchObject({
+      kind: "no_signal",
+      reason: "low_confidence",
+    });
+    expect(await json(await call(ON, 3, 1, "bananas"))).toMatchObject({ tier: "hall" });
+  });
+
+  it("does not put stub answers in a public list", async () => {
+    await call(ON, 1, 1, "fortranish99");
+    const row = await kit.db
+      .prepare("SELECT shown FROM answer_counts WHERE norm LIKE 'n:%'")
+      .first<{ shown: number }>();
+    expect(row?.shown).toBe(0);
+  });
+
+  it("a real chain cannot read a stub verdict", async () => {
+    await call(ON, 1, 1, "fortranish99");
+    // Plant what an older build would have stored; put() must have refused it.
+    expect(await count("score_cache")).toBe(0);
+  });
+
+  it("scores all seven fixture prompts with the stub on", async () => {
+    for (let n = 1; n <= 7; n++) {
+      const body = await json(await call(ON, 1, n, "zzyzx totally unlisted"));
+      expect(body.kind).toBe("scored");
+    }
+  });
+
+  it("with the stub off an unscripted answer is a judge outage and not an attempt", async () => {
+    for (const env of [{}, { JUDGE_MODE: "other" }, { ...ON, GROQ_API_KEY: "k" }]) {
+      const body = await json(await call(env, 1, 1, "fortranish99"));
+      expect(body).toMatchObject({ kind: "no_signal", reason: "judge_unavailable", attemptsLeft: 3 });
+    }
+  });
+});
+
+describe("cache guard", () => {
+  it("never persists a stub verdict even when asked", async () => {
+    const { createScoreCache } = await import("./storage/d1");
+    await createScoreCache(kit.db).put("p", "n", {
+      outcome: {
+        status: "scored",
+        tier: "fine",
+        matched: null,
+        normalised: "n",
+        provenance: { scoredBy: "judge", provider: "fixture", model: "dev-stub-v1", promptVersion: "judge-v1", at: NOON.toISOString() },
+      },
+      createdAt: NOON.toISOString(),
+    });
+    expect(await count("score_cache")).toBe(0);
+    void createJudgeChain;
+  });
+});

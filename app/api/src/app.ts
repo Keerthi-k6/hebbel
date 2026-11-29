@@ -30,6 +30,7 @@ import {
 } from "./content/days";
 import { type ApiConfig, type ApiEnv, readConfig } from "./env";
 import { fail, readJsonBody } from "./http";
+import { DEV_STUB_MODEL, devStubShare } from "./devstub";
 import { buildJudge, type JudgeSetup } from "./judge";
 import { projectScored, publicReason, type StoredResult } from "./project";
 import { buildRarity, listedKey, unlistedKey } from "./rarity";
@@ -237,13 +238,26 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
       sessionId,
     );
 
-    const scoredResponse = async (stored: StoredResult) =>
-      projectScored(
+    const scoredResponse = async (stored: StoredResult) => {
+      const rarity = await buildRarity(
+        db,
+        prompt,
+        cfg.RARITY_MIN_SAMPLES,
+        stored.countKey,
+      );
+      return projectScored(
         prompt,
         stored,
-        await buildRarity(db, prompt, cfg.RARITY_MIN_SAMPLES, stored.countKey),
+        stored.devStub
+          ? {
+              ...rarity,
+              estimated: true,
+              sharePct: devStubShare(stored.countKey.slice(2)),
+            }
+          : rarity,
         day.contentVersion,
       );
+    };
     const send = (res: AnswerResponse) =>
       c.json(AnswerResponseSchema.parse(res));
 
@@ -316,6 +330,9 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
       });
     }
 
+    const isDevStub =
+      outcome.provenance.scoredBy === "judge" &&
+      outcome.provenance.model === DEV_STUB_MODEL;
     const stored: StoredResult = {
       tier: outcome.tier,
       matchedId: outcome.matched?.id ?? null,
@@ -323,6 +340,7 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
       countKey: outcome.matched
         ? listedKey(outcome.matched.id)
         : unlistedKey(outcome.normalised),
+      ...(isDevStub ? { devStub: true } : {}),
     };
     const won = await closeLock(
       db,
@@ -345,7 +363,9 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
     await recordScored(db, {
       promptId: prompt.id,
       countKey: stored.countKey,
-      shown: outcome.matched !== null || outcome.tier !== "hall",
+      // D-045b: a stub-scored answer never enters a public list.
+      shown:
+        !isDevStub && (outcome.matched !== null || outcome.tier !== "hall"),
       norm: outcome.normalised,
       result: outcome.tier,
       sessionHash,

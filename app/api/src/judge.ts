@@ -9,6 +9,7 @@ import {
   createWorkersAiProvider,
   type WorkersAiBinding,
 } from "@hebbel/scoring/src/providers/workers-ai";
+import { createDevStubProvider, devStubEnabled } from "./devstub";
 import type { ApiConfig, ApiEnv } from "./env";
 
 export interface JudgeSetup {
@@ -58,7 +59,15 @@ export function buildJudge(env: ApiEnv, cfg: ApiConfig): JudgeSetup {
       throw new Error(`JUDGE_CHAIN names an unknown provider: ${name}`);
     }
     if (name === "fixture") {
-      providers.push(createFixtureProvider({ script: FIXTURE_JUDGE_SCRIPT }));
+      providers.push(
+        devStubEnabled(env, cfg.config.JUDGE_CHAIN) &&
+          !cfg.config.GROQ_API_KEY
+          ? createDevStubProvider({
+              script: FIXTURE_JUDGE_SCRIPT,
+              unlistedMaxTier: cfg.policy.unlistedMaxTier,
+            })
+          : createFixtureProvider({ script: FIXTURE_JUDGE_SCRIPT }),
+      );
     } else if (name === "groq") {
       // An absent key means the groq provider is skipped (config contract).
       if (cfg.config.GROQ_API_KEY && model) {
