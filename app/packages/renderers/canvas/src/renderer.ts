@@ -43,14 +43,48 @@ import {
 import { seeded } from "./rng";
 import { NEUTRAL_RGB, TIER_IDS_LOCAL, TIER_STYLE } from "./tiers";
 import { clamp, ease, easeInOut, lerp, linear, Timeline } from "./timeline";
+import {
+  createTunnel,
+  type Tunnel,
+  type TunnelCanvas,
+  type TunnelOptions,
+  type TunnelState,
+} from "./tunnel";
+import { arrivalMood, type CameraMode, lookFor, TIER_FX } from "./tunnel-look";
 import { makeSprite, StageBlend, WorldArt, worldParams } from "./world";
 
 export interface CanvasRendererDeps {
   raf?: (callback: (time: number) => void) => number;
   caf?: (id: number) => void;
+  /** Dev only. First person is the default; the chase camera trails the traveller. */
+  camera?: CameraMode;
+  /** Dev only: expose the tunnel frame-time percentiles through `getTunnelDebug`. */
+  debug?: boolean;
+  /** Test seam: builds the tunnel. Defaults to the real one. */
+  createTunnel?: (canvas: TunnelCanvas, options: TunnelOptions) => Tunnel;
 }
 
-export type BatchPhase = "idle" | "route" | "signal" | "backward";
+export type { CameraMode } from "./tunnel-look";
+
+export type BatchPhase =
+  | "idle"
+  | "enter"
+  | "route"
+  | "signal"
+  | "pullout"
+  | "backward";
+
+/** Fixed step times at speed 1, in ms. */
+const ENTER_MS = 260;
+const ROUTE_LAYER_MS = 340;
+const ROUTE_HOLD_MS = 280;
+const ARRIVE_FLARE_MS = 320;
+const ARRIVE_HOLD_MS = 350;
+const ARRIVE_HOLD_FAIL_MS = 600;
+const PULL_MS = 550;
+const BACK_LAYER_MS = 450;
+const BACK_SETTLE_MS = 450;
+const SETTLE_MS = 500;
 
 interface Neuron {
   layer: number;
@@ -165,6 +199,26 @@ export class CanvasRenderer implements SceneRenderer {
   private readonly raf: NonNullable<CanvasRendererDeps["raf"]>;
   private readonly caf: NonNullable<CanvasRendererDeps["caf"]>;
   private readonly timeline = new Timeline();
+  private readonly makeTunnel: NonNullable<CanvasRendererDeps["createTunnel"]>;
+  private camera: CameraMode;
+  private readonly debugOn: boolean;
+
+  // The tunnel lives on its own canvas above the overview. It shows only during a batch.
+  private tunnel: Tunnel | null = null;
+  private tunnelCanvas: HTMLCanvasElement | null = null;
+  private tunnelShown = false;
+  private tunnelOpacity = 0;
+  private tunnelClock = 0;
+  private tunnelWasShown = false;
+  private readonly tunnelState: TunnelState = {
+    progress: 0,
+    litDepth: 0,
+    deadEnd: false,
+    layers: 5,
+  };
+  private busy = false;
+  // The mascot's reaction to a scored answer. It never changes the held MascotVisual and ends on the next setMascot.
+  private reaction: MascotMood | null = null;
 
   private host: HTMLElement | null = null;
   private canvas: HTMLCanvasElement | null = null;
@@ -283,7 +337,51 @@ export class CanvasRenderer implements SceneRenderer {
         if (typeof cancelAnimationFrame === "function")
           cancelAnimationFrame(id);
       });
+    this.makeTunnel = deps.createTunnel ?? createTunnel;
+    this.camera = deps.camera === "chase" ? "chase" : "first-person";
+    this.debugOn = deps.debug === true;
     this.buildNetwork(this.topology);
+  }
+
+  /** Dev only: switch the camera for the next batch. Not part of SceneRenderer. */
+  setCamera(camera: CameraMode): void {
+    if (camera !== "first-person" && camera !== "chase") {
+      throw new RangeError('camera must be "first-person" or "chase"');
+    }
+    this.camera = camera;
+  }
+
+  /** Dev only: the tunnel frame-time percentiles, when `debug` was set. */
+  getTunnelDebug(): ReturnType<NonNullable<Tunnel["debug"]>> | undefined {
+    return this.tunnel?.debug?.();
+  }
+
+  /** Test aid: what the tunnel is showing. */
+  getTunnelInfo(): {
+    shown: boolean;
+    opacity: number;
+    kind: Tunnel["kind"] | null;
+    camera: CameraMode;
+  } {
+    return {
+      shown: this.tunnelShown,
+      opacity: this.tunnelOpacity,
+      kind: this.tunnel?.kind ?? null,
+      camera: this.camera,
+    };
+  }
+
+  /** Test aid: what is drawn on a neuron. */
+  getNeuron(
+    ref: NeuronRef,
+  ): { level: number; tint: TierId | null; dead: boolean } | undefined {
+    const n = this.neuronAt(ref);
+    return n ? { level: n.level, tint: n.tint, dead: n.dead } : undefined;
+  }
+
+  /** Test aid: how many particles and rings are alive. */
+  getEffectCounts(): { particles: number; rings: number } {
+    return { particles: this.particles.length, rings: this.rings.length };
   }
 
   /** Test aid: which part of the forward and backward pass is on screen. */
@@ -385,6 +483,7 @@ export class CanvasRenderer implements SceneRenderer {
     canvas.style.cssText =
       "position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;user-select:none";
     host.appendChild(canvas);
+    this.mountTunnel(host, doc);
     this.buildGlows();
     this.world = new WorldArt(doc);
     this.attachDrag(canvas);
@@ -400,14 +499,76 @@ export class CanvasRenderer implements SceneRenderer {
     this.applySize(width, height, dpr);
   }
 
+  /**
+   * The tunnel gets its own canvas and its own context request (WebGL first, 2D as the fallback).
+   * It sits above the overview, hidden, and the module sets only the backing size, so CSS sizes it.
+   */
+  private mountTunnel(host: HTMLElement, doc: Document): void {
+    try {
+      const tc = doc.createElement("canvas");
+      tc.style.cssText =
+        "position:absolute;inset:0;width:100%;height:100%;display:none;opacity:0;pointer-events:none";
+      host.appendChild(tc);
+      this.tunnelCanvas = tc;
+      this.tunnel = this.makeTunnel(tc as unknown as TunnelCanvas, {
+        quality: this.lowFx ? "low" : "normal",
+        reducedMotion: this.options.reducedMotion,
+        now: () => this.tunnelClock,
+        debug: this.debugOn,
+      });
+    } catch {
+      // No tunnel: the batch still plays its steps and hooks, with the overview as the only picture.
+      this.tunnel = null;
+    }
+  }
+
+  private showTunnel(on: boolean): void {
+    this.tunnelShown = on;
+    if (!on) this.tunnelOpacity = 0;
+    this.paintTunnelBox();
+  }
+
+  private paintTunnelBox(): void {
+    const c = this.tunnel?.canvas as unknown as
+      | { style?: { display: string; opacity?: string } }
+      | undefined;
+    if (!c?.style) return;
+    const display = this.tunnelShown ? "block" : "none";
+    if (c.style.display !== display) c.style.display = display;
+    const op = String(Math.round(this.tunnelOpacity * 1000) / 1000);
+    if (c.style.opacity !== op) c.style.opacity = op;
+  }
+
+  private drawTunnel(raw: number): void {
+    const tunnel = this.tunnel;
+    if (!tunnel) return;
+    if (!this.tunnelShown) {
+      this.tunnelWasShown = false;
+      return;
+    }
+    // The tunnel measures its own frame times, so give it a clock that skips idle gaps.
+    this.tunnelClock += this.tunnelWasShown ? raw : 16;
+    this.tunnelWasShown = true;
+    this.paintTunnelBox();
+    tunnel.draw(this.tunnelState);
+  }
+
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
     this.runId++;
+    this.busy = false;
     this.timeline.clear();
     if (this.rafId !== null) this.caf(this.rafId);
     this.rafId = null;
     this.detachDrag();
+    this.tunnelShown = false;
+    this.tunnel?.dispose();
+    this.tunnel = null;
+    (
+      this.tunnelCanvas as unknown as { remove?: () => void } | null
+    )?.remove?.();
+    this.tunnelCanvas = null;
     this.canvas?.remove();
     this.canvas = null;
     this.ctx = null;
@@ -482,7 +643,9 @@ export class CanvasRenderer implements SceneRenderer {
     }
     const evolving = mascot.evolving === true && this.mascot.evolving !== true;
     const stageChanged = mascot.stage !== this.mascot.stage;
-    if (mascot.mood !== this.mascot.mood) this.moodT = this.t;
+    const shown = this.shownMood();
+    this.reaction = null;
+    if (mascot.mood !== shown) this.moodT = this.t;
     // A rise shows as a brief cyan flash over the cross-fade, as in the prototype. Never on the first call.
     if (this.mascotSet && mascot.stage > this.mascot.stage)
       this.flashT = this.t;
@@ -507,6 +670,7 @@ export class CanvasRenderer implements SceneRenderer {
   setQuality(quality: "high" | "low"): void {
     this.options = { ...this.options, quality };
     this.lowFx = quality === "low";
+    this.tunnel?.setQuality(this.lowFx ? "low" : "normal");
     if (this.lowFx) this.pulses = [];
   }
 
@@ -520,47 +684,66 @@ export class CanvasRenderer implements SceneRenderer {
 
   async playBatch(plan: BatchPlan, hooks?: BatchHooks): Promise<void> {
     if (!this.mounted) throw new Error("renderer is not mounted");
+    if (this.busy) throw new Error("a batch or epoch end is already playing");
     const resolved = this.resolvePlan(plan);
     const run = this.beginRun();
+    this.busy = true;
     try {
       await this.runBatch(plan, resolved, hooks ?? {}, run);
     } catch (err) {
       if (err !== ABORT) throw err;
     } finally {
-      if (run === this.runId) this.phase = "idle";
-      this.signal.on = false;
+      if (run === this.runId) this.finishRun();
     }
   }
 
   async playEpochEnd(summary: EpochSummary): Promise<void> {
     if (!this.mounted) throw new Error("renderer is not mounted");
+    if (this.busy) throw new Error("a batch or epoch end is already playing");
     const run = this.beginRun();
+    this.busy = true;
     try {
       const grew = summary.stageAfter > summary.stageBefore;
-      // A wave of light sweeps from the input layer to the mascot.
-      for (let l = 1; l < this.layers.length; l++) {
-        for (const e of this.edges) if (e.layer === l) e.flash = 1;
-        for (const n of this.layers[l] ?? []) n.act = 1;
-        await this.step(
-          this.timeline.tween(1, 0, 260, ease, (v) => {
-            for (const e of this.edges) if (e.layer === l) e.flash = v;
-          }),
-          run,
+      if (grew) {
+        // The celebration: a wave of light sweeps from the input layer to the mascot, then it evolves.
+        for (let l = 1; l < this.layers.length; l++) {
+          for (const e of this.edges) if (e.layer === l) e.flash = 1;
+          for (const n of this.layers[l] ?? []) n.act = 1;
+          await this.step(
+            this.timeline.tween(1, 0, 260, ease, (v) => {
+              for (const e of this.edges) if (e.layer === l) e.flash = v;
+            }),
+            run,
+          );
+        }
+        this.mascotPopT = this.t;
+        this.burst(
+          this.mascotX,
+          this.mascotY,
+          TIER_STYLE.frontier.rgb,
+          36,
+          2.2,
+          0,
         );
+        this.startEvolution();
+        await this.step(this.timeline.wait(1400), run);
+      } else {
+        // A short settle: one soft pop on the mascot and a breath.
+        this.mascotPopT = this.t;
+        this.burst(
+          this.mascotX,
+          this.mascotY,
+          TIER_STYLE.frontier.rgb,
+          10,
+          1.6,
+          0,
+        );
+        await this.step(this.timeline.wait(SETTLE_MS), run);
       }
-      this.mascotPopT = this.t;
-      this.burst(
-        this.mascotX,
-        this.mascotY,
-        TIER_STYLE.frontier.rgb,
-        grew ? 36 : 16,
-        2.2,
-        0,
-      );
-      if (grew) this.startEvolution();
-      await this.step(this.timeline.wait(grew ? 1400 : 500), run);
     } catch (err) {
       if (err !== ABORT) throw err;
+    } finally {
+      if (run === this.runId) this.finishRun();
     }
   }
 
@@ -602,6 +785,8 @@ export class CanvasRenderer implements SceneRenderer {
         );
       path.push(n);
     }
+    if (path.length === 0 || path[0]?.layer !== 0)
+      throw new RangeError("plan path must start at an input neuron");
     let dead: Neuron | null = null;
     if (plan.deadNeuron) {
       dead = this.neuronAt(plan.deadNeuron) ?? null;
@@ -617,6 +802,11 @@ export class CanvasRenderer implements SceneRenderer {
     return { edges, path, dead, deltas };
   }
 
+  /**
+   * One scored answer, in the order the owner confirmed (D-032b): straight into the tunnel, the
+   * route lights ahead layer by layer, then the signal rushes down it, then the mascot is fed, and
+   * only then the view pulls out and the new connection draws itself in.
+   */
   private async runBatch(
     plan: BatchPlan,
     r: ReturnType<CanvasRenderer["resolvePlan"]>,
@@ -624,115 +814,133 @@ export class CanvasRenderer implements SceneRenderer {
     run: number,
   ): Promise<void> {
     const style = TIER_STYLE[plan.tier];
+    const fx = TIER_FX[plan.tier];
     const fail = !plan.reachesOutput;
+    const reduced = this.options.reducedMotion;
+    const tun = this.tunnelState;
     this.strongHappy = style.weight >= 0.7;
-    const input = this.layers[0]?.[plan.position - 1];
     this.resetTransient();
 
-    // The answer enters at its input neuron.
-    if (input) {
-      input.inputTier = plan.tier;
-      input.act = 1;
-      await this.step(
-        this.timeline.tween(
-          input.lit,
-          1,
-          250,
-          easeInOut,
-          (v) => (input.lit = v),
-        ),
-        run,
-      );
-    }
-
-    // Forward pass, step 1: the route lights up through the layers. No signal yet.
-    this.phase = "route";
+    // The edges grouped by layer. The overview does not touch them until the pull-out.
     const byLayer = new Map<number, Edge[]>();
     for (const { edge } of r.edges) {
-      edge.p = 0;
-      edge.bright = 1;
-      edge.curTier = plan.tier;
-      edge.curFail = fail;
       const list = byLayer.get(edge.layer) ?? [];
       list.push(edge);
       byLayer.set(edge.layer, list);
     }
     const layerOrder = [...byLayer.keys()].sort((a, b) => a - b);
-    for (const l of layerOrder) {
-      const list = byLayer.get(l) ?? [];
+
+    // Step 1: straight into the tunnel from inside the input neuron. No overview, no lit route.
+    const input = r.path[0];
+    if (input) {
+      input.inputTier = plan.tier;
+      input.lit = 1;
+    }
+    const depth = plan.deadNeuron ? plan.deadNeuron.layer + 1 : r.path.length;
+    tun.progress = 0;
+    tun.litDepth = 0;
+    tun.deadEnd = fail;
+    tun.layers = clamp(depth, 2, 6);
+    this.tunnel?.setLook(
+      lookFor(plan.tier, { reducedMotion: reduced, camera: this.camera }),
+    );
+    this.phase = "enter";
+    this.showTunnel(true);
+    await this.step(
+      this.timeline.tween(0, 1, reduced ? 1 : ENTER_MS, easeInOut, (v) => {
+        this.tunnelOpacity = v;
+      }),
+      run,
+    );
+
+    // Step 2: the route lights ahead of the camera, layer by layer. No signal yet.
+    this.phase = "route";
+    if (reduced || layerOrder.length <= 1) {
       await this.step(
-        this.timeline.tween(0, 1, 340, ease, (v) => {
-          for (const e of list) e.p = v;
+        this.timeline.tween(0, 1, ROUTE_LAYER_MS, ease, (v) => {
+          tun.litDepth = v;
+        }),
+        run,
+      );
+    } else {
+      const n = layerOrder.length;
+      for (let i = 0; i < n; i++) {
+        await this.step(
+          this.timeline.tween(0, 1, ROUTE_LAYER_MS, ease, (v) => {
+            tun.litDepth = (i + v) / n;
+          }),
+          run,
+        );
+      }
+    }
+    tun.litDepth = 1;
+    hooks.onRouteLaid?.();
+    await this.step(this.timeline.wait(ROUTE_HOLD_MS), run);
+
+    // Step 3: only now do the signal and the camera rush down the route.
+    this.phase = "signal";
+    await this.step(
+      this.timeline.tween(
+        0,
+        1,
+        reduced ? fx.flightMs / 2 : fx.flightMs,
+        linear,
+        (v) => {
+          tun.progress = v;
+        },
+      ),
+      run,
+    );
+    tun.progress = 1;
+    this.setArrivalMood(arrivalMood(plan.tier, plan.reachesOutput));
+    hooks.onSignalArrived?.();
+    if (!reduced) {
+      const base = lookFor(plan.tier, {
+        reducedMotion: false,
+        camera: this.camera,
+      }).flare;
+      await this.step(
+        this.timeline.tween(0, 1, ARRIVE_FLARE_MS, linear, (v) => {
+          this.tunnel?.setLook({
+            flare: lerp(base, 1, Math.sin(v * Math.PI)),
+          });
         }),
         run,
       );
     }
-    hooks.onRouteLaid?.();
-    await this.step(this.timeline.wait(280), run);
+    await this.step(
+      this.timeline.wait(fail ? ARRIVE_HOLD_FAIL_MS : ARRIVE_HOLD_MS),
+      run,
+    );
 
-    // Forward pass, step 2: only now does the signal travel.
-    this.phase = "signal";
-    const nodes = r.path;
-    const sig = this.signal;
-    sig.tier = plan.tier;
-    sig.fail = fail;
-    sig.nodes = nodes;
-    sig.toMascot = !fail;
-    sig.prog = 0;
-    sig.lastNear = null;
-    sig.on = nodes.length > 0;
-    if (sig.on) {
-      const end = fail ? nodes.length - 1 : nodes.length;
-      const ms = (style.signalMs * Math.max(1, end)) / 2;
-      await this.step(
-        this.timeline.tween(
-          0,
-          Math.max(0, end),
-          ms,
-          fail ? linear : easeInOut,
-          (v) => (sig.prog = v),
-        ),
-        run,
-      );
-    }
-    sig.on = false;
-    if (fail) {
-      const dead = r.dead ?? nodes[nodes.length - 1] ?? null;
-      if (dead) {
-        dead.dead = true;
-        this.burst(dead.sx, dead.sy, TIER_STYLE.hall.rgb, 34, 2.4, 0.08);
-        this.ringAt(dead.sx, dead.sy, TIER_STYLE.hall.rgb, 46 * this.unit);
-      }
-      if (!this.options.reducedMotion) this.shakeUntil = this.t + 400;
-    } else {
-      const strong = TIER_STYLE[plan.tier].weight >= 0.7;
-      this.burst(
-        this.mascotX,
-        this.mascotY,
-        style.rgb,
-        strong ? 28 : 14,
-        strong ? 2.6 : 1.6,
-        0,
-      );
-      this.mascotPopT = this.t;
-      this.feedKey = plan.tier;
-      this.feedT = this.t;
-      if (strong)
-        this.ringAt(this.mascotX, this.mascotY, style.rgb, 70 * this.unit);
-    }
-    hooks.onSignalArrived?.();
-    await this.step(this.timeline.wait(fail ? 500 : 300), run);
+    // Step 4a: the view pulls out to the whole network. The overview still shows the old connection.
+    this.phase = "pullout";
+    this.reactAtMascot(plan, r.dead, fail);
+    await this.step(
+      this.timeline.tween(1, 0, reduced ? 1 : PULL_MS, easeInOut, (v) => {
+        this.tunnelOpacity = v;
+      }),
+      run,
+    );
+    this.showTunnel(false);
 
-    // Backward pass: weights change on screen, layer by layer from the output.
+    // Step 4b: the new connection draws itself in, thicker and brighter, with the backward wave.
+    // The weights change on screen, and the result stays.
     this.phase = "backward";
     const deltaLayers = new Set<number>([
       ...byLayer.keys(),
       ...r.deltas.map((d) => d.edge.layer),
     ]);
     const backOrder = [...deltaLayers].sort((a, b) => b - a);
-    for (const l of backOrder) {
-      const active = byLayer.get(l) ?? [];
-      const deltas = r.deltas.filter((d) => d.edge.layer === l);
+    for (const { edge } of r.edges) {
+      edge.bright = 1;
+      edge.curTier = plan.tier;
+      edge.curFail = fail;
+    }
+    const waves = reduced ? [backOrder] : backOrder.map((l) => [l]);
+    for (const group of waves) {
+      const active = group.flatMap((l) => byLayer.get(l) ?? []);
+      const deltas = r.deltas.filter((d) => group.includes(d.edge.layer));
       for (const e of active) {
         e.flash = 1;
         if (!fail) e.tier = plan.tier;
@@ -750,21 +958,78 @@ export class CanvasRenderer implements SceneRenderer {
         }
       }
       await this.step(
-        this.timeline.tween(0, 1, 450, ease, (v) => {
+        this.timeline.tween(0, 1, BACK_LAYER_MS, ease, (v) => {
           for (const d of deltas) d.edge.w = clamp(lerp(d.from, d.to, v));
-          for (const e of active) e.flash = 1 - v;
+          for (const e of active) {
+            e.p = v;
+            e.flash = 1 - v;
+          }
         }),
         run,
       );
     }
-    hooks.onBackwardDone?.();
+    // Every delta lands exactly, including edges whose layer had no wave of their own.
+    for (const d of r.deltas) d.edge.w = clamp(d.to);
     await this.step(
-      this.timeline.tween(1, 0, 700, easeInOut, (v) => {
+      this.timeline.tween(1, 0, BACK_SETTLE_MS, easeInOut, (v) => {
         for (const { edge } of r.edges) edge.bright = v;
       }),
       run,
     );
-    for (const { edge } of r.edges) edge.p = 0;
+    for (const { edge } of r.edges) {
+      edge.p = 0;
+      edge.bright = 0;
+    }
+    hooks.onBackwardDone?.();
+  }
+
+  /** The mascot takes on its reaction at the moment the signal arrives. */
+  private setArrivalMood(mood: MascotMood): void {
+    if (this.shownMood() !== mood) this.moodT = this.t;
+    this.reaction = mood;
+  }
+
+  /** The face on screen: the batch reaction until the game layer sets the mascot again. */
+  private shownMood(): MascotMood {
+    return this.reaction ?? this.mascot.mood;
+  }
+
+  /** Test aid: the mood drawn right now, which may be a batch reaction. */
+  getShownMood(): MascotMood {
+    return this.shownMood();
+  }
+
+  /** The feed, or the dead end, shows on the overview as the view pulls out. */
+  private reactAtMascot(
+    plan: BatchPlan,
+    dead: Neuron | null,
+    fail: boolean,
+  ): void {
+    const style = TIER_STYLE[plan.tier];
+    if (fail) {
+      const spot = dead ?? this.layers[plan.path[0]?.layer ?? 0]?.[0] ?? null;
+      if (dead) dead.dead = true;
+      if (spot) {
+        this.burst(spot.sx, spot.sy, TIER_STYLE.hall.rgb, 34, 2.4, 0.08);
+        this.ringAt(spot.sx, spot.sy, TIER_STYLE.hall.rgb, 46 * this.unit);
+      }
+      if (!this.options.reducedMotion) this.shakeUntil = this.t + 400;
+      return;
+    }
+    const strong = style.weight >= 0.7;
+    this.burst(
+      this.mascotX,
+      this.mascotY,
+      style.rgb,
+      strong ? 28 : 14,
+      strong ? 2.6 : 1.6,
+      0,
+    );
+    this.mascotPopT = this.t;
+    this.feedKey = plan.tier;
+    this.feedT = this.t;
+    if (strong)
+      this.ringAt(this.mascotX, this.mascotY, style.rgb, 70 * this.unit);
   }
 
   private beginRun(): number {
@@ -775,9 +1040,19 @@ export class CanvasRenderer implements SceneRenderer {
   /** Stop whatever is playing. The old promise resolves without calling its remaining hooks. */
   private cancelRun(): void {
     this.runId++;
+    this.busy = false;
     this.timeline.clear();
     this.phase = "idle";
     this.signal.on = false;
+    this.showTunnel(false);
+  }
+
+  /** The run that owns the loop ended on its own: back to rest. */
+  private finishRun(): void {
+    this.busy = false;
+    this.phase = "idle";
+    this.signal.on = false;
+    this.showTunnel(false);
   }
 
   private async step(job: Promise<void>, run: number): Promise<void> {
@@ -909,6 +1184,7 @@ export class CanvasRenderer implements SceneRenderer {
     );
     this.insets = this.readInsets();
     this.refit();
+    this.tunnel?.resize(this.width, this.height, this.dpr);
   }
 
   /** The host's clear zones, from the optional CSS custom properties. Bad values count as zero. */
@@ -989,6 +1265,7 @@ export class CanvasRenderer implements SceneRenderer {
     this.updateProjection();
     this.updateEffects(time, dt * scale);
     this.draw(time);
+    this.drawTunnel(raw);
   };
 
   /** About once a second: frames per second and the mean frame time over that window. */
@@ -1512,7 +1789,8 @@ export class CanvasRenderer implements SceneRenderer {
   private drawMascot(t: number, stageScale: number): void {
     const ctx = this.ctx;
     if (!ctx) return;
-    const { stage, mood } = this.mascot;
+    const { stage } = this.mascot;
+    const mood = this.shownMood();
     const reduced = this.options.reducedMotion;
     const cell = this.mascotCell * this.mascotScale * stageScale;
     if (!this.lowFx) {

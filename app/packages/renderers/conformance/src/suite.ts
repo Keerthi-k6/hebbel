@@ -6,6 +6,7 @@ import {
   checkHookOrder,
   checkInsets,
   checkMethods,
+  checkOneBatchAtATime,
   checkSpeedScaling,
   checkSurface,
 } from "./checks";
@@ -24,6 +25,9 @@ export function runRendererConformance(
     });
     it("calls the hooks in order: route, then signal, then backward pass", async () => {
       expect(await checkHookOrder(create)).toEqual([]);
+    });
+    it("plays one batch at a time and rejects a second", async () => {
+      expect(await checkOneBatchAtATime(create)).toEqual([]);
     });
     it("scales time with setSpeed", async () => {
       expect(await checkSpeedScaling(create)).toEqual([]);
