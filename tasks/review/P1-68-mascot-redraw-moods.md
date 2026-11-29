@@ -35,6 +35,7 @@ The mascot matches the v8 sprite (head, two eyes, mouth, antenna), is at least 5
 - `app/web/src/components/Mascot.tsx`, `app/web/src/components/Mascot.test.tsx`
 - `app/web/src/audio/` (every file, the mood voices)
 - `app/web/src/play/director.ts`, `app/web/src/play/director.test.ts`, `app/web/src/play/audio-cues.ts`, `app/web/src/play/audio-cues.test.ts`
+- `app/web/src/components/ResultCard.tsx` (one edit only, D-062: pass `strong={!lost && tierId === "emergent"}` to the card Mascot, with a comment)
 
 ## Acceptance criteria
 

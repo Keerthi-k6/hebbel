@@ -657,7 +657,16 @@ Entry format:
 
 ## D-062 P1-68 needs a one-line edit outside its allowed files (ResultCard.tsx strong prop)
 - task: P1-68 (built, head 6552250, task:finish passed)
-- status: open
+- status: answered
 - asked: 2026-11-30
 - question: the criterion "the same moods show on the overview, in the tunnel and on the card" needs the card mascot to render the excited face for an emergent answer. The card mood map lives in app/web/src/components/ResultCard.tsx, outside P1-68's allowed files, so the builder stopped short of it and reports that without the change either fine or emergent shows the wrong face on the card. The needed edit is one prop line plus a comment: pass `strong={!lost && tierId === "emergent"}` to the card Mascot (the Mascot.tsx strong prop and the excited grids are already in the branch, inside the allowed files).
 - recommendation: as with D-046 and D-058: add app/web/src/components/ResultCard.tsx to P1-68's allowed files in the queue copy (tasks/review/), limited to that one strong-prop line. Say "go" and the session has the builder apply exactly that edit, rerun the checks, and the review runs on the new head. Say "skip" and the criterion is amended to the overview and tunnel only, with the card face moved to the follow-up list.
+
+## D-063 Standing permission: the assistant approves small scope fixes without asking
+- task: all queue work
+- status: answered
+- asked: 2026-11-30
+- question: n/a, owner standing instruction ("dont ask my permission for such simple things")
+- answer: The assistant (corp session) decides and records, without asking the owner, small mechanical fixes that unblock the queue: adding a file to a task allowed files for one named line or test marker (as in D-046, D-058, D-062); formatting-only fixes to task files (full paths instead of shorthand); renaming a decision id after a collision; answering a session question whose recommendation is the obvious low-risk default and does not change a rule, a contract or a gate. Each such answer is written in ops/decisions.md with the answered-by line saying the assistant decided under D-063. Still the owner only: merges of high-risk tasks, anything on main, deploys and infrastructure, secrets and keys, billing, deleting data, new dependencies, any change to a frozen contract, the review and gate rules, scope changes that add or drop features, and any legal or employer-policy question. The ALF session keeps writing its questions in ops/decisions.md; the assistant answers eligible ones on the next check.
+- answered-by: owner, 2026-11-30
+- applied:
