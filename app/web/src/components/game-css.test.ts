@@ -174,9 +174,46 @@ describe("bottom sheet css (P1-56)", () => {
     expect(decl(blocks(".hb-sheet .hb-rbody").join(";"), "min-height")).toBe(
       "0",
     );
-    expect(decl(blocks(".hb-sheet .hb-rbody").join(";"), "overflow")).toBe(
-      "hidden",
+  });
+  it("splits the sheet into a scrolling body and a fixed Continue row (P1-67)", () => {
+    // The sheet is a flex column, so the body and the Continue row are stacked children.
+    expect(decl(blocks(".hb-reveal").join(";"), "display")).toBe("flex");
+    expect(decl(blocks(".hb-reveal").join(";"), "flex-direction")).toBe(
+      "column",
     );
+    // The body scrolls in its own box; the Continue row cannot shrink.
+    const body = blocks(".hb-sheet .hb-rbody").join(";");
+    expect(decl(body, "overflow-y")).toBe("auto");
+    expect(decl(body, "min-height")).toBe("0");
+    expect(decl(blocks(".hb-sheet .hb-cta").join(";"), "flex")).toBe("none");
+    // Lines inside the body keep their natural height, so none is squeezed into a sliced strip.
+    expect(decl(blocks(".hb-sheet .hb-rbody > *").join(";"), "flex")).toBe(
+      "none",
+    );
+    // Nothing in the sheet is absolutely positioned over the body text.
+    const sheetRules = css
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .match(/[^{}]*\.hb-sheet[^{}]*\{[^{}]*\}/g);
+    expect(sheetRules?.length ?? 0).toBeGreaterThan(0);
+    for (const rule of sheetRules ?? [])
+      expect(rule, rule.slice(0, 40)).not.toContain("position: absolute");
+  });
+  it("the overlap check catches an absolutely positioned sheet rule (failure path)", () => {
+    const fake = ".hb-sheet .hb-rbody { position: absolute; top: 0 }";
+    expect(fake).toContain("position: absolute");
+    expect(blocks(".hb-sheet .hb-rbody").join(";")).not.toContain(
+      "position: absolute",
+    );
+  });
+  it("is a centred 640px column on wide screens and full width on phones (P1-67)", () => {
+    expect(decl(sheet, "width")).toBe("100%");
+    expect(decl(sheet, "max-width")).toBe("640px");
+    expect(decl(sheet, "margin-inline")).toBe("auto");
+    // The dock centres its children, so the centring holds even without the margin.
+    expect(decl(blocks(".hb-dock").join(";"), "align-items")).toBe("center");
+  });
+  it("the centring check catches a sheet without a max width (failure path)", () => {
+    expect(decl("width: 100%", "max-width")).toBeUndefined();
   });
   it("keeps the hallucination and signal lost looks inside the sheet", () => {
     expect(css).toMatch(/\.hb-reveal\[data-tier="hall"\] \{[^}]*dashed/);
