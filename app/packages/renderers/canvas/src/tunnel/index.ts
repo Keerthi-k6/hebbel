@@ -9,6 +9,8 @@ export {
 } from "./easing";
 export { DEFAULT_SCALER, FrameTimes, ResolutionScaler } from "./quality";
 export type {
+  ChaseFrameState,
+  ChaseSetup,
   FaceCell,
   FramePercentiles,
   ScalerConfig,

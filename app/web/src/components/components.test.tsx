@@ -5,7 +5,7 @@ import { renderToStaticMarkup as render } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AnswerTag } from "./AnswerTag";
 import { CardGallery } from "./CardGallery";
-import { Controls } from "./Controls";
+import { Controls, onCameraSelect } from "./Controls";
 import { chargePercent, Hud } from "./Hud";
 import {
   canSubmit,
@@ -620,6 +620,64 @@ describe("controls drawer", () => {
   });
   it("can start open", () => {
     expect(render(<Controls {...props} open />)).toMatch(/<details[^>]* open/);
+  });
+});
+
+describe("camera choice (D-068)", () => {
+  const props = {
+    onReplay: noop,
+    onSkip: noop,
+    fast: false,
+    onFastChange: noop,
+    reduceEffects: false,
+    onReduceEffectsChange: noop,
+    waitForContinue: false,
+    onWaitForContinueChange: noop,
+  };
+  /** A storage double for the Camera row, like the browser's localStorage. */
+  function storage(initial: Record<string, string> = {}) {
+    const map = new Map(Object.entries(initial));
+    const writes: [string, string][] = [];
+    return {
+      writes,
+      getItem: (k: string) => map.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        map.set(k, v);
+        writes.push([k, v]);
+      },
+    };
+  }
+  it("shows Camera with Follow the signal first and selected by default", () => {
+    const html = render(<Controls {...props} cameraStorage={storage()} />);
+    expect(html).toContain(">Camera");
+    expect(html).toContain("Follow the signal");
+    expect(html).toContain("First person");
+    // Follow the signal comes first in the select and is the selected option.
+    const first = html.indexOf("Follow the signal");
+    const second = html.indexOf("First person");
+    expect(first).toBeGreaterThan(-1);
+    expect(first).toBeLessThan(second);
+    expect(html).toContain('<option value="chase" selected="">');
+    expect(html).not.toContain('<option value="first-person" selected="">');
+  });
+  it("choosing First person writes the value", () => {
+    const s = storage();
+    const set = noop;
+    onCameraSelect("first-person", s, set);
+    expect(s.writes).toEqual([["hebbel.camera", "first-person"]]);
+    // The select then shows First person, read back from the same storage.
+    const html = render(<Controls {...props} cameraStorage={s} />);
+    expect(html).toContain('<option value="first-person" selected="">');
+  });
+  it("a corrupt stored value selects Follow the signal (failure path)", () => {
+    const html = render(
+      <Controls
+        {...props}
+        cameraStorage={storage({ "hebbel.camera": "garbage" })}
+      />,
+    );
+    expect(html).toContain('<option value="chase" selected="">');
+    expect(html).not.toContain('<option value="first-person" selected="">');
   });
 });
 

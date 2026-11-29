@@ -13,6 +13,12 @@ import type {
   TierId,
 } from "@hebbel/contracts";
 import {
+  buildRoute,
+  type ChaseRoute,
+  type MutableVec3,
+  type Vec3,
+} from "./chase";
+import {
   checkTopology,
   clampInsets,
   computeFrame,
@@ -65,18 +71,26 @@ import {
 import { clamp, ease, easeInOut, lerp, linear, Timeline } from "./timeline";
 import {
   createTunnel,
+  routePosition,
+  routeSpeed,
   type Tunnel,
   type TunnelCanvas,
   type TunnelOptions,
   type TunnelState,
 } from "./tunnel";
-import { arrivalMood, type CameraMode, lookFor, TIER_FX } from "./tunnel-look";
+import {
+  arrivalMood,
+  type CameraMode,
+  CHASE_FX,
+  lookFor,
+  TIER_FX,
+} from "./tunnel-look";
 import { makeSprite, StageBlend, WorldArt, worldParams } from "./world";
 
 export interface CanvasRendererDeps {
   raf?: (callback: (time: number) => void) => number;
   caf?: (id: number) => void;
-  /** Dev only. First person is the default; the chase camera trails the traveller. */
+  /** The fly-through camera. Follow the signal (chase) is the default; First person is the warp. */
   camera?: CameraMode;
   /** Dev only: expose the tunnel frame-time percentiles through `getTunnelDebug`. */
   debug?: boolean;
@@ -185,6 +199,21 @@ interface TrailDot {
   y: number;
   t: number;
   rgb: string;
+}
+
+/** One batch's Follow the signal flight (D-068): the route, where the head is, what is lit. */
+interface ChaseBatch {
+  route: ChaseRoute;
+  /** Distance travelled along the route, in world units. */
+  s: number;
+  sStart: number;
+  sEnd: number;
+  /** How far the route is lit: the build front, in world units. */
+  built: number;
+  headOn: boolean;
+  /** Speed as a fraction of cruise, 0 to 1. */
+  vNorm: number;
+  fail: boolean;
 }
 
 /** The host publishes these (pixels) so the picture stays clear of a status bar and a dock. */
@@ -340,6 +369,8 @@ export class CanvasRenderer implements SceneRenderer {
   private shakeUntil = 0;
   private bootProgress = 1;
   private rnd = seeded(2024);
+  /** The Follow the signal flight for the batch that is playing, null in First person. */
+  private chase: ChaseBatch | null = null;
 
   private runId = 0;
   private phase: BatchPhase = "idle";
@@ -368,12 +399,13 @@ export class CanvasRenderer implements SceneRenderer {
           cancelAnimationFrame(id);
       });
     this.makeTunnel = deps.createTunnel ?? createTunnel;
-    this.camera = deps.camera === "chase" ? "chase" : "first-person";
+    // Follow the signal is the default fly-through (D-068); First person stays one option away.
+    this.camera = deps.camera === "first-person" ? "first-person" : "chase";
     this.debugOn = deps.debug === true;
     this.buildNetwork(this.topology);
   }
 
-  /** Dev only: switch the camera for the next batch. Not part of SceneRenderer. */
+  /** Switch the camera for the next batch. Not part of SceneRenderer. */
   setCamera(camera: CameraMode): void {
     if (camera !== "first-person" && camera !== "chase") {
       throw new RangeError('camera must be "first-person" or "chase"');
@@ -965,10 +997,25 @@ export class CanvasRenderer implements SceneRenderer {
     const tun = this.tunnelState;
     this.strongHappy = style.weight >= 0.7;
     this.resetTransient();
-    const look = lookFor(plan.tier, {
-      reducedMotion: reduced,
-      camera: this.camera,
-    });
+    const look = lookFor(plan.tier, { reducedMotion: reduced });
+    // Follow the signal (D-068): the default camera flies its own spline through the plan's
+    // neurons. First person keeps the warp tunnel; a path too short to spline falls back to it.
+    this.chase = this.camera === "chase" ? this.buildChase(r.path, fail) : null;
+    tun.chase = this.chase ?? undefined;
+    if (this.chase) {
+      const c = CHASE_FX[plan.tier];
+      this.tunnel?.setChase?.({
+        route: this.chase.route,
+        fail,
+        tube: c.tube,
+        gap: c.gap,
+        rails: c.rails,
+        roll: c.roll,
+        fovPulse: c.fovPulse,
+      });
+    } else {
+      this.tunnel?.setChase?.(null);
+    }
     // Brighter tiers light each layer a little faster, as in the prototype.
     const layerMs = reduced
       ? 320
@@ -1012,53 +1059,77 @@ export class CanvasRenderer implements SceneRenderer {
     // One call per lit segment (contract change 4): steps is the number of distinct layers
     // with edges in the plan, smaller for a dead end, at least 1.
     const steps = Math.max(1, layerOrder.length);
+    // The chase scene lights the same layers along its own route: the build front moves to the
+    // path node of each layer in turn, as the page's fly.built does.
+    const chaseBuiltTo = (layer: number): number => {
+      const c = this.chase;
+      if (!c) return 0;
+      const node = r.path.findIndex((n) => n.layer === layer);
+      if (node < 0) return c.route.endD;
+      return c.route.nodeD[node] ?? c.route.endD;
+    };
+    const chaseBuiltFrom = (): number => this.chase?.built ?? 0;
     if (reduced || layerOrder.length <= 1) {
       // One move lights every segment at once, so the calls come together at its start.
       for (let i = 0; i < steps; i++)
         this.hook(() => hooks.onLayerLit?.(i, steps));
+      const from = chaseBuiltFrom();
+      const to = this.chase ? this.chase.route.endD : 0;
       await this.step(
         this.timeline.tween(0, 1, layerMs, ease, (v) => {
           tun.litDepth = v;
+          if (this.chase) this.chase.built = lerp(from, to, v);
         }),
         run,
       );
     } else {
       for (let i = 0; i < steps; i++) {
         this.hook(() => hooks.onLayerLit?.(i, steps));
+        const from = chaseBuiltFrom();
+        const to = chaseBuiltTo(layerOrder[i] ?? 0);
         await this.step(
           this.timeline.tween(0, 1, layerMs, ease, (v) => {
             tun.litDepth = (i + v) / steps;
+            if (this.chase) this.chase.built = lerp(from, to, v);
           }),
           run,
         );
       }
     }
     tun.litDepth = 1;
+    // The whole route is lit now, past the end for a success, as the page does after its loop.
+    if (this.chase)
+      this.chase.built = this.chase.route.endD + (fail ? 1 : 4000);
     this.hook(hooks.onRouteLaid);
     await this.step(this.timeline.wait(ROUTE_HOLD_MS), run);
 
     // Step 3: only now do the signal and the camera rush down the route.
     this.phase = "signal";
+    // The chase flight scales with the route's length, as the page's fly.dur rule does; the
+    // warp keeps its built timing (v9 spec section 6).
+    const flightMs = reduced
+      ? fx.flightMs / 2
+      : this.chase
+        ? fx.flightMs *
+          clamp((this.chase.sEnd - this.chase.sStart) / 700, 0.55, 1.4)
+        : fx.flightMs;
     await this.step(
-      this.timeline.tween(
-        0,
-        1,
-        reduced ? fx.flightMs / 2 : fx.flightMs,
-        linear,
-        (v) => {
-          tun.progress = v;
-        },
-      ),
+      this.timeline.tween(0, 1, flightMs, linear, (v) => {
+        tun.progress = v;
+        const c = this.chase;
+        if (c) {
+          c.s = lerp(c.sStart, c.sEnd, routePosition(v, fail));
+          c.vNorm = routeSpeed(v, fail);
+        }
+      }),
       run,
     );
     tun.progress = 1;
+    if (this.chase) this.chase.headOn = false;
     this.setArrivalMood(arrivalMood(plan.tier, plan.reachesOutput));
     this.hook(hooks.onSignalArrived);
     if (!reduced) {
-      const base = lookFor(plan.tier, {
-        reducedMotion: false,
-        camera: this.camera,
-      }).flare;
+      const base = lookFor(plan.tier, { reducedMotion: false }).flare;
       await this.step(
         this.timeline.tween(0, 1, ARRIVE_FLARE_MS, linear, (v) => {
           this.tunnel?.setLook({
@@ -1158,6 +1229,45 @@ export class CanvasRenderer implements SceneRenderer {
     this.hook(hooks.onBackwardDone);
   }
 
+  /**
+   * The Follow the signal route for one batch (D-068): the plan's path neurons in the page's
+   * world frame, splined by buildRoute and ending at the mascot. The renderer's pixel world is
+   * scaled to the page's units (one layer gap is 135, E = 300), so the ported camera lag, tube
+   * and head sizes keep their meaning. A path too short to spline returns null and the batch
+   * falls back to the First person warp.
+   */
+  private buildChase(path: Neuron[], fail: boolean): ChaseBatch | null {
+    if (path.length < 2) return null;
+    const f = this.view;
+    const k = 300 / Math.max(1, f.along);
+    // The page's frame: the growth axis is X, Y is up, Z is depth. The renderer's world has Y
+    // pointing down the screen, so the lateral coordinate flips on the way in.
+    const toWorld = (p: Vec3): MutableVec3 => {
+      const growth = this.portrait ? p[1] : p[0];
+      const lateral = this.portrait ? p[0] : p[1];
+      return [growth * k, -lateral * k, p[2] * k];
+    };
+    const nodes = path.map((n) =>
+      toWorld(worldPos(n.u, n.l1, n.l2, f)),
+    ) as MutableVec3[];
+    const mascot = toWorld(
+      worldPos(mascotU(this.topology.layers.length), 0, 0, f),
+    );
+    const route = buildRoute(nodes, { toMascot: !fail, mascot });
+    const deadD = route.nodeD[route.nodeD.length - 1] ?? route.inputD;
+    return {
+      route,
+      s: route.inputD,
+      sStart: route.inputD,
+      // The page's chase ends: the mascot for a success, a little short of the dead neuron.
+      sEnd: fail ? deadD - 10 : route.length,
+      built: route.inputD,
+      headOn: true,
+      vNorm: 0,
+      fail,
+    };
+  }
+
   /** Calls a batch hook. A hook that throws must not stop the batch (contract change 4). */
   private hook(fn: (() => void) | undefined): void {
     if (!fn) return;
@@ -1230,6 +1340,7 @@ export class CanvasRenderer implements SceneRenderer {
     this.timeline.clear();
     this.phase = "idle";
     this.signal.on = false;
+    this.clearChase();
     this.showTunnel(false);
   }
 
@@ -1238,7 +1349,15 @@ export class CanvasRenderer implements SceneRenderer {
     this.busy = false;
     this.phase = "idle";
     this.signal.on = false;
+    this.clearChase();
     this.showTunnel(false);
+  }
+
+  /** The chase flight is over: drop the route and let the tunnel go back to the warp. */
+  private clearChase(): void {
+    this.chase = null;
+    this.tunnelState.chase = undefined;
+    this.tunnel?.setChase?.(null);
   }
 
   private async step(job: Promise<void>, run: number): Promise<void> {

@@ -176,6 +176,9 @@ export class Fake2D {
   rotate() {
     this.hit("rotate");
   }
+  scale() {
+    this.hit("scale");
+  }
   /** Every fillRect as [x, y, w, h]. */
   rects: number[][] = [];
   fillRect(x = 0, y = 0, w = 0, h = 0) {

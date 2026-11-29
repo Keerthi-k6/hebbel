@@ -18,6 +18,7 @@ export interface Ctx2D {
   restore(): void;
   translate(x: number, y: number): void;
   rotate(a: number): void;
+  scale(x: number, y: number): void;
   fillRect(x: number, y: number, w: number, h: number): void;
   beginPath(): void;
   moveTo(x: number, y: number): void;

@@ -1,11 +1,13 @@
 import type { Backend } from "./backend";
 import type { Ctx2D } from "./canvas-tunnel";
 import { createCanvasBackend } from "./canvas-tunnel";
+import { type ChasePainter, createChasePainter } from "./chase-scene";
 import { boundSpan } from "./face-texture";
 import { Frame } from "./frame";
 import { ContextLostError, createGlBackend } from "./gl-tunnel";
 import { FrameTimes, ResolutionScaler } from "./quality";
 import type {
+  ChaseSetup,
   FaceCell,
   FramePercentiles,
   Tunnel,
@@ -89,6 +91,8 @@ class TunnelController implements Tunnel {
   private readonly createCanvas: () => TunnelCanvas | null;
   private readonly original: TunnelCanvas;
   private spare: TunnelCanvas | null = null;
+  /** The chase scene's own canvas, when the original is bound to WebGL. */
+  private chaseSpare: TunnelCanvas | null = null;
   private originalDisplay = "";
   private cssW: number;
   private cssH: number;
@@ -101,6 +105,10 @@ class TunnelController implements Tunnel {
   private disposed = false;
   private face: readonly FaceCell[] = [];
   private faceSpan = DEFAULT_FACE_SPAN;
+  /** The Follow the signal scene, made on first use. It draws on a 2D context (D-068). */
+  private chasePainter: ChasePainter | null = null;
+  /** Whether the last frame drew the chase scene rather than the warp. */
+  private chaseOn = false;
   readonly debug: (() => FramePercentiles) | undefined;
 
   constructor(
@@ -148,7 +156,10 @@ class TunnelController implements Tunnel {
   }
 
   get canvas(): TunnelCanvas {
-    return this.backend.canvas;
+    // During a chase frame the chase canvas is the one the host shows and fades.
+    return this.chaseOn && this.chasePainter
+      ? this.chasePainter.canvas
+      : this.backend.canvas;
   }
 
   setLook(look: Partial<TunnelLook>): void {
@@ -161,7 +172,15 @@ class TunnelController implements Tunnel {
     this.face = Array.isArray(cells) ? cells : [];
     this.faceSpan = boundSpan(span);
     this.backend.faceChanged(this.face, this.faceSpan);
+    this.chasePainter?.setFace(this.face);
     this.redraw();
+  }
+
+  setChase(setup: ChaseSetup | null): void {
+    if (this.disposed) return;
+    if (setup && !this.chasePainter)
+      this.chasePainter = this.makeChasePainter();
+    this.chasePainter?.setSetup(setup);
   }
 
   /** Apply a look patch. The backend rebuilds its cached colours only when the colour moved. */
@@ -208,6 +227,26 @@ class TunnelController implements Tunnel {
     this.lastState.deadEnd = state?.deadEnd === true;
     this.lastState.layers = state?.layers;
 
+    const chase = state?.chase;
+    if (chase && this.chasePainter) {
+      // The Follow the signal scene replaces the warp for this frame (D-068). It is plain
+      // 2D, so it works with or without WebGL; a draw error is swallowed like the 2D warp's.
+      this.switchChase(true);
+      try {
+        this.chasePainter.draw(
+          chase,
+          this.look,
+          dt,
+          this.reduced,
+          this.quality === "low",
+        );
+      } catch {
+        // One bad frame must not break the batch.
+      }
+      return;
+    }
+    this.switchChase(false);
+
     if (this.backend.kind === "webgl" && this.scaler.update(dt))
       this.applySize();
     const c = this.backend.canvas;
@@ -222,9 +261,49 @@ class TunnelController implements Tunnel {
     this.redraw();
   }
 
+  /** Show the chase canvas or the warp canvas, hiding the other, so only one is ever visible. */
+  private switchChase(on: boolean): void {
+    if (this.chaseOn === on) return;
+    this.chaseOn = on;
+    const show = this.canvas;
+    const hide = on ? this.backend.canvas : this.chasePainter?.canvas;
+    try {
+      if (hide?.style && hide !== show) hide.style.display = "none";
+      if (on && show.style) show.style.display = "block";
+    } catch {
+      // A canvas that cannot be styled still draws; the host keeps it hidden.
+    }
+  }
+
+  /**
+   * Make the chase painter. It prefers the original canvas when that can still give a 2D
+   * context (the 2D warp backend's canvas); a WebGL-bound canvas cannot, so it takes a spare.
+   */
+  private makeChasePainter(): ChasePainter | null {
+    let canvas: TunnelCanvas | null = this.original;
+    let ctx: Ctx2D | null = this.get2d(this.original);
+    if (!ctx) {
+      // A WebGL-bound canvas cannot give a 2D context, so the chase scene takes its own spare.
+      canvas = this.chaseSpare ?? this.newSpareCanvas();
+      this.chaseSpare = canvas;
+      ctx = canvas ? this.get2d(canvas) : null;
+    }
+    if (!canvas || !ctx) return null;
+    const painter = createChasePainter(canvas, ctx);
+    painter.setFace(this.face);
+    const s = this.currentScale() * this.dpr;
+    painter.setBackingSize(
+      Math.round(bound(this.cssW * s, 1, MAX_BACKING_SIZE, 1)),
+      Math.round(bound(this.cssH * s, 1, MAX_BACKING_SIZE, 1)),
+    );
+    return painter;
+  }
+
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.chasePainter?.dispose();
+    this.chasePainter = null;
     this.backend.dispose();
     this.removeSpare();
   }
@@ -238,6 +317,7 @@ class TunnelController implements Tunnel {
     const w = Math.round(bound(this.cssW * s, 1, MAX_BACKING_SIZE, 1));
     const h = Math.round(bound(this.cssH * s, 1, MAX_BACKING_SIZE, 1));
     this.backend.setBackingSize(w, h);
+    this.chasePainter?.setBackingSize(w, h);
   }
 
   /** Render the current frame. A failure in GL switches to 2D; a failure in 2D is swallowed. */
@@ -302,6 +382,22 @@ class TunnelController implements Tunnel {
 
   private freshCanvas(): TunnelCanvas | null {
     if (this.spare) return this.spare;
+    const fresh = this.newSpareCanvas();
+    if (!fresh) return null;
+    this.spare = fresh;
+    try {
+      if (this.original.style) {
+        this.originalDisplay = this.original.style.display;
+        this.original.style.display = "none";
+      }
+    } catch {
+      // The spare still works for drawing even if it could not be placed.
+    }
+    return fresh;
+  }
+
+  /** A fresh canvas placed next to the original, wearing its style. Never throws. */
+  private newSpareCanvas(): TunnelCanvas | null {
     let fresh: TunnelCanvas | null = null;
     try {
       fresh = this.createCanvas();
@@ -315,27 +411,32 @@ class TunnelController implements Tunnel {
       if (o.style && fresh.style) fresh.style.cssText = o.style.cssText;
       fresh.setAttribute?.("aria-hidden", "true");
       o.parentNode?.insertBefore(fresh as never, o.nextSibling ?? null);
-      if (o.style) {
-        this.originalDisplay = o.style.display;
-        o.style.display = "none";
-      }
     } catch {
       // The spare still works for drawing even if it could not be placed.
     }
-    this.spare = fresh;
     return fresh;
   }
 
   private removeSpare(): void {
     const spare = this.spare;
-    if (!spare) return;
     this.spare = null;
-    try {
-      this.original.parentNode?.removeChild(spare as never);
-      if (this.original.style)
-        this.original.style.display = this.originalDisplay;
-    } catch {
-      // Nothing to undo if the page already removed it.
+    if (spare) {
+      try {
+        this.original.parentNode?.removeChild(spare as never);
+        if (this.original.style)
+          this.original.style.display = this.originalDisplay;
+      } catch {
+        // Nothing to undo if the page already removed it.
+      }
+    }
+    const chase = this.chaseSpare;
+    this.chaseSpare = null;
+    if (chase) {
+      try {
+        this.original.parentNode?.removeChild(chase as never);
+      } catch {
+        // Nothing to undo if the page already removed it.
+      }
     }
   }
 }

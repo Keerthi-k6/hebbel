@@ -90,25 +90,67 @@ function rgbOf(tier: TierId): [number, number, number] {
 }
 
 /**
- * The full look for one answer. Reduced motion drops the shake and the flare. The dev-only chase
- * camera trails the traveller: calmer streaks, no shake, a softer flare.
+ * The full look for one answer. Reduced motion drops the shake and the flare. The camera no
+ * longer changes the warp look: the warp tunnel only draws in First person, and the chase
+ * scene reads the shared brightness, flare, shake and streaks at their full tier values.
  */
 export function lookFor(
   tier: TierId,
-  opts: { reducedMotion: boolean; camera: CameraMode },
+  opts: { reducedMotion: boolean },
 ): TunnelLook {
   const base = TIER_FX[tier].look;
-  const chase = opts.camera === "chase";
   return {
     ...base,
-    stretch: base.stretch * (chase ? 0.5 : 1),
-    brightness: base.brightness * (chase ? 0.9 : 1),
-    flare: opts.reducedMotion ? 0 : base.flare * (chase ? 0.5 : 1),
-    shake: opts.reducedMotion || chase ? 0 : base.shake,
+    flare: opts.reducedMotion ? 0 : base.flare,
+    shake: opts.reducedMotion ? 0 : base.shake,
     streaks: opts.reducedMotion ? Math.min(base.streaks, 24) : base.streaks,
     color: rgbOf(tier),
   };
 }
+
+/**
+ * The chase scene's own tier look, value for value from the terminal page's `FX` table: the
+ * tube width, the ring gap, the rail count, the spark count, the camera roll and the pulse the
+ * tier adds to the field of view. The flight time, brightness, flare, shake and streaks are
+ * the shared `TIER_FX` values, which come from the same table.
+ */
+export interface ChaseFx {
+  /** Ring radius in world units (the page's `tube`). */
+  tube: number;
+  /** Rings this far apart along the route (the page's `gap`; smaller is denser). */
+  gap: number;
+  /** Spiral rails around the tube (the page's `rails`). */
+  rails: number;
+  /** Sparks in the arrival burst (the page's `sparks`). */
+  sparks: number;
+  /** Camera roll amplitude, radians (the page's `roll`). */
+  roll: number;
+  /** How much the tier adds to the field of view at speed (the page's `fov`). */
+  fovPulse: number;
+}
+
+export const CHASE_FX: Record<TierId, ChaseFx> = {
+  hall: { tube: 9, gap: 22, rails: 4, sparks: 10, roll: 0.05, fovPulse: 4 },
+  slop: { tube: 6, gap: 30, rails: 3, sparks: 4, roll: 0.025, fovPulse: 0 },
+  baseline: { tube: 9, gap: 25, rails: 4, sparks: 8, roll: 0.04, fovPulse: 4 },
+  fine: { tube: 12, gap: 21, rails: 6, sparks: 12, roll: 0.06, fovPulse: 8 },
+  emergent: {
+    tube: 15,
+    gap: 18,
+    rails: 6,
+    sparks: 18,
+    roll: 0.08,
+    fovPulse: 13,
+  },
+  frontier: {
+    tube: 19,
+    gap: 16,
+    rails: 8,
+    sparks: 28,
+    roll: 0.1,
+    fovPulse: 20,
+  },
+};
 
 /** How the mascot reacts when the signal arrives: happy, smug or meh, dizzy for a dead end. */
 export function arrivalMood(tier: TierId, reachesOutput: boolean): MascotMood {

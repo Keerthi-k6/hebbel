@@ -1,0 +1,549 @@
+import {
+  CHASE,
+  type ChaseCamera,
+  type ChaseFrame,
+  type ChasePose,
+  chaseCamera,
+  flightPose,
+  fogAt as fogOf,
+  type Projected,
+  projectPoint,
+  routeAt,
+  routeFrame,
+  type Vec3,
+} from "../chase";
+import type { Ctx2D } from "./canvas-tunnel";
+import { FACE_GRID } from "./face-texture";
+import type {
+  ChaseFrameState,
+  ChaseSetup,
+  FaceCell,
+  TunnelCanvas,
+  TunnelLook,
+} from "./types";
+
+/**
+ * The Follow the signal scene, ported from the terminal page's chase drawing (D-068):
+ * drawTube, drawFront, drawStreaks, drawHead and the mascot billboard at the route end.
+ * Plain 2D, like the page: this camera never needs WebGL. The controller hands it the route
+ * once per batch and the per-frame state each frame; the maths lives in ../chase.ts.
+ */
+export interface ChasePainter {
+  readonly canvas: TunnelCanvas;
+  setBackingSize(width: number, height: number): void;
+  setSetup(setup: ChaseSetup | null): void;
+  setFace(cells: readonly FaceCell[]): void;
+  draw(
+    state: ChaseFrameState,
+    look: TunnelLook,
+    dtMs: number,
+    reduced: boolean,
+    low: boolean,
+  ): void;
+  dispose(): void;
+}
+
+const TAU = Math.PI * 2;
+const NEAR = CHASE.near;
+const UNLIT_RGB = "120,170,190";
+const MAX_STREAKS = 96;
+
+interface Streak {
+  d: number;
+  ang: number;
+  rad: number;
+}
+
+/** One batched line: colour, alpha, width and its endpoints. */
+interface Line {
+  rgb: string;
+  a: number;
+  w: number;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
+export function createChasePainter(
+  canvas: TunnelCanvas,
+  ctx: Ctx2D,
+): ChasePainter {
+  let w = canvas.width;
+  let h = canvas.height;
+  let setup: ChaseSetup | null = null;
+  let face: readonly FaceCell[] = [];
+  let clock = 0;
+  let tierRgb = "61,255,122";
+  let glow: ReturnType<Ctx2D["createRadialGradient"]> | null = null;
+  let glowRgb = "";
+  let glowR = 0;
+  const streaks: Streak[] = [];
+  const lines: Line[] = [];
+  const pose: ChasePose = { pos: [0, 0, 0], target: [0, 0, 0], fov: 0 };
+  const cam: ChaseCamera = {
+    p: [0, 0, 0],
+    r: [0, 0, 0],
+    u: [0, 0, 0],
+    f: [0, 0, 0],
+    F: 0,
+    ox: 0,
+    oy: 0,
+  };
+  const frame: ChaseFrame = {
+    p: [0, 0, 0],
+    t: [0, 0, 0],
+    n: [0, 0, 0],
+    b: [0, 0, 0],
+  };
+  const P: Projected = { x: 0, y: 0, z: 0, ok: false };
+  const P2: Projected = { x: 0, y: 0, z: 0, ok: false };
+  const tmp: [number, number, number] = [0, 0, 0];
+
+  const rgbOf = (look: TunnelLook): string => {
+    const f = (v: number) => Math.round(Math.min(1, Math.max(0, v)) * 255);
+    return `${f(look.color[0])},${f(look.color[1])},${f(look.color[2])}`;
+  };
+
+  /** The page's sprite(): a soft glow, from one cached gradient per colour. */
+  const sprite = (rgb: string, x: number, y: number, s: number, a: number) => {
+    if (a <= 0.004 || s < 0.5) return;
+    const R = Math.max(2, Math.min(w, h) / 2);
+    if (!glow || glowRgb !== rgb || glowR !== R) {
+      glow = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
+      glow.addColorStop(0, `rgba(${rgb},1)`);
+      glow.addColorStop(0.35, `rgba(${rgb},.35)`);
+      glow.addColorStop(1, `rgba(${rgb},0)`);
+      glowRgb = rgb;
+      glowR = R;
+    }
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, a);
+    ctx.translate(x, y);
+    ctx.scale(s / R, s / R);
+    ctx.fillStyle = glow;
+    ctx.fillRect(-R, -R, R * 2, R * 2);
+    ctx.restore();
+  };
+
+  /** The page's bAdd(): batch the lines, one stroke per colour, alpha and width. */
+  const add = (
+    rgb: string,
+    a: number,
+    lw: number,
+    x1: number,
+    y1: number,
+    x2: number,
+    y2: number,
+  ) => {
+    if (a <= 0.01) return;
+    lines.push({ rgb, a: Math.min(1, a), w: lw, x1, y1, x2, y2 });
+  };
+
+  const flush = () => {
+    ctx.lineCap = "round";
+    for (const l of lines) {
+      ctx.strokeStyle = `rgba(${l.rgb},${l.a})`;
+      ctx.lineWidth = l.w;
+      ctx.beginPath();
+      ctx.moveTo(l.x1, l.y1);
+      ctx.lineTo(l.x2, l.y2);
+      ctx.stroke();
+    }
+    lines.length = 0;
+  };
+
+  const painter: ChasePainter = {
+    canvas,
+    setBackingSize(nw, nh) {
+      if (canvas.width !== nw) canvas.width = nw;
+      if (canvas.height !== nh) canvas.height = nh;
+      w = nw;
+      h = nh;
+      glow = null;
+    },
+    setSetup(next) {
+      setup = next;
+      streaks.length = 0;
+    },
+    setFace(cells) {
+      face = cells;
+    },
+    draw(state, look, dtMs, reduced, low) {
+      const s = setup;
+      ctx.save();
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = "rgb(2,6,9)";
+      ctx.fillRect(0, 0, w, h);
+      if (!s) {
+        ctx.restore();
+        return;
+      }
+      clock += Math.max(0, Math.min(100, dtMs));
+      tierRgb = rgbOf(look);
+      const R = s.route;
+      const fogFar = low ? CHASE.fogFarLow : CHASE.fogFar;
+      const fog = (z: number) => fogOf(z, CHASE.fogNear, fogFar);
+
+      // The pose, the page's flightPose chase branch, with the shake and roll on top.
+      flightPose(R, state.s, "chase", pose);
+      let fov = pose.fov;
+      let roll = 0;
+      if (!reduced) {
+        const A = look.shake * 0.35 * state.vNorm * 2.2;
+        const sx =
+          (Math.sin(clock * 0.037) * 0.6 +
+            Math.sin(clock * 0.019 + 1.3) * 0.4) *
+          A;
+        const sy =
+          (Math.sin(clock * 0.031 + 0.7) * 0.6 +
+            Math.sin(clock * 0.023 + 2.1) * 0.4) *
+          A;
+        const sz = Math.sin(clock * 0.027 + 2.9) * A * 0.6;
+        pose.pos = [pose.pos[0] + sx * 0.3, pose.pos[1] + sy, pose.pos[2] + sz];
+        pose.target = [
+          pose.target[0],
+          pose.target[1] + sy * 0.4,
+          pose.target[2] + sx * 0.6,
+        ];
+        roll = s.roll * Math.sin(clock / 1300);
+        fov += s.fovPulse * 0.55 * state.vNorm;
+      }
+      pose.fov = fov;
+      chaseCamera(pose, w, h, roll, cam);
+
+      // The tube: rings and spiral rails around the route, lit up to the build front.
+      const camS = state.s - CHASE.camLag;
+      const gap = Math.max(4, s.gap);
+      const range = low ? CHASE.tubeRangeLow : CHASE.tubeRange;
+      const NS = low ? CHASE.ringSegmentsLow : CHASE.ringSegments;
+      const K = Math.max(0, Math.round(s.rails));
+      const bright = look.brightness;
+      const white = bright > 0.9;
+      const startD = Math.max(camS + 3, R.inputD - 25);
+      const endD = Math.min(camS + range, R.endD - (s.fail ? 0 : 14));
+      let prevRail: ([number, number] | null)[] | null = null;
+      if (bright > 0.005) {
+        for (let d = Math.ceil(startD / gap) * gap; d <= endD; d += gap) {
+          routeFrame(R, d, frame);
+          projectPoint(cam, frame.p, P);
+          if (!P.ok || P.z <= NEAR + 3) {
+            prevRail = null;
+            continue;
+          }
+          const z = P.z;
+          const fg = fog(z) * Math.max(0, Math.min(1, (z - NEAR - 3) / 30));
+          const k = cam.F / z;
+          const rr = s.tube * (1 + 0.12 * Math.sin(d * 0.045 - clock * 0.006));
+          const lit = d <= state.built;
+          const col = lit ? tierRgb : UNLIT_RGB;
+          const a = bright * fg * 0.5 * (lit ? 1.15 : 0.1);
+          if (a < 0.01) {
+            prevRail = null;
+            continue;
+          }
+          const lw = Math.max(0.6, Math.min(5, 0.9 * k * (s.tube / 10)));
+          // The ring.
+          let px = 0;
+          let py = 0;
+          let ok = false;
+          for (let j = 0; j <= NS; j++) {
+            const ang = (j / NS) * TAU;
+            pointOn(frame, rr, ang, tmp);
+            projectPoint(cam, tmp, P2);
+            if (!P2.ok) {
+              ok = false;
+              continue;
+            }
+            if (ok) {
+              add(col, a, lw, px, py, P2.x, P2.y);
+              if (white && lit)
+                add(
+                  "255,255,255",
+                  a * 0.3,
+                  Math.max(0.5, lw * 0.4),
+                  px,
+                  py,
+                  P2.x,
+                  P2.y,
+                );
+            }
+            px = P2.x;
+            py = P2.y;
+            ok = true;
+          }
+          // The spiral rails, joined ring to ring.
+          const rail: ([number, number] | null)[] = [];
+          for (let j = 0; j < K; j++) {
+            const ang = (j / K) * TAU + d * 0.012;
+            pointOn(frame, rr, ang, tmp);
+            projectPoint(cam, tmp, P2);
+            if (!P2.ok) {
+              rail.push(null);
+              continue;
+            }
+            rail.push([P2.x, P2.y]);
+            const prev = prevRail?.[j];
+            if (prev) add(col, a * 1.3, lw * 1.2, prev[0], prev[1], P2.x, P2.y);
+          }
+          prevRail = rail;
+        }
+        flush();
+        // The build front: one bright ring where the route is being laid.
+        if (state.built > R.inputD + 1 && state.built < R.endD - 1) {
+          routeFrame(R, state.built, frame);
+          projectPoint(cam, frame.p, P);
+          if (P.ok && P.z > NEAR + 3) {
+            const fg = Math.max(0.35, fog(P.z));
+            const k = cam.F / P.z;
+            const rr = s.tube * CHASE.frontScale;
+            const lw = Math.max(1, Math.min(8, 1.6 * k * (s.tube / 10)));
+            const a = Math.min(1, bright + 0.2) * fg;
+            let px = 0;
+            let py = 0;
+            let ok = false;
+            for (let j = 0; j <= 20; j++) {
+              const ang = (j / 20) * TAU;
+              pointOn(frame, rr, ang, tmp);
+              projectPoint(cam, tmp, P2);
+              if (!P2.ok) {
+                ok = false;
+                continue;
+              }
+              if (ok) {
+                add(
+                  tierRgb,
+                  0.35 * a,
+                  Math.min(30, lw * 3.5),
+                  px,
+                  py,
+                  P2.x,
+                  P2.y,
+                );
+                add("255,255,255", 0.9 * a, lw, px, py, P2.x, P2.y);
+              }
+              px = P2.x;
+              py = P2.y;
+              ok = true;
+            }
+            flush();
+            sprite(
+              tierRgb,
+              P.x,
+              P.y,
+              Math.min((Math.min(w, h) / 2) * 0.5, rr * 3 * k),
+              0.8 * a,
+            );
+          }
+        }
+        // Beads of light running along the rails, skipped on the low quality.
+        if (!low) {
+          const beadSpan = gap * 2;
+          const phase = (clock * 0.05 * (1 + bright)) % beadSpan;
+          for (
+            let d = Math.ceil(startD / beadSpan) * beadSpan + phase;
+            d <= Math.min(endD, state.built);
+            d += beadSpan
+          ) {
+            routeFrame(R, d, frame);
+            for (let j = 0; j < K; j += 2) {
+              const ang = (j / K) * TAU + d * 0.012;
+              pointOn(frame, s.tube, ang, tmp);
+              projectPoint(cam, tmp, P2);
+              if (!P2.ok || P2.z <= NEAR + 4) continue;
+              sprite(
+                tierRgb,
+                P2.x,
+                P2.y,
+                Math.min(40, (2.2 * cam.F) / P2.z),
+                bright *
+                  fog(P2.z) *
+                  Math.max(0, Math.min(1, (P2.z - NEAR) / 30)) *
+                  0.9,
+              );
+            }
+          }
+        }
+      }
+
+      // The lit neurons on the route: soft glows, bright cores once the route reaches them.
+      for (let i = 0; i < R.nodes.length; i++) {
+        const nd = R.nodeD[i] ?? 0;
+        if (nd > state.built + 1) continue;
+        projectPoint(cam, R.nodes[i] as Vec3, P);
+        if (!P.ok || P.z <= NEAR + 4) continue;
+        const px = cam.F / P.z;
+        const fg = Math.max(0.3, fog(P.z));
+        sprite(
+          tierRgb,
+          P.x,
+          P.y,
+          Math.min(46, 9 * px),
+          fg * (0.5 + 0.5 * bright),
+        );
+        ctx.globalAlpha = Math.min(1, fg * (0.4 + 0.6 * bright));
+        ctx.fillStyle = `rgb(${tierRgb})`;
+        const sz = Math.max(1.5, Math.min(26, 3.4 * px));
+        ctx.fillRect(P.x - sz / 2, P.y - sz / 2, sz, sz);
+        ctx.globalAlpha = 1;
+      }
+
+      // Streaks of speed past the camera, the page's updateStreaks and drawStreaks.
+      if (!reduced) {
+        const want = Math.min(MAX_STREAKS, low ? 16 : look.streaks);
+        const base = camS;
+        while (streaks.length < want)
+          streaks.push({
+            d: base + 40 + Math.random() * 360,
+            ang: Math.random() * TAU,
+            rad: s.tube * (0.25 + Math.random() * 1.6),
+          });
+        streaks.length = want;
+        const len = 4 + 22 * state.vNorm * Math.min(1.2, bright);
+        for (let i = 0; i < streaks.length; i++) {
+          const st = streaks[i];
+          if (
+            st &&
+            (st.d < base - 4 || st.d > base + 440 || st.d > R.length + 30)
+          ) {
+            st.d = base + 70 + Math.random() * 340;
+            st.ang = Math.random() * TAU;
+            st.rad = s.tube * (0.25 + Math.random() * 1.6);
+            if (st.d > R.length + 30)
+              st.d =
+                base +
+                20 +
+                Math.random() * Math.max(10, R.length + 30 - base - 20);
+          }
+          if (!st) continue;
+          routeFrame(R, st.d, frame);
+          pointOn(frame, st.rad, st.ang, tmp);
+          projectPoint(cam, tmp, P);
+          if (!P.ok) continue;
+          const tail: Vec3 = [
+            tmp[0] - frame.t[0] * len,
+            tmp[1] - frame.t[1] * len,
+            tmp[2] - frame.t[2] * len,
+          ];
+          projectPoint(cam, tail, P2);
+          if (!P2.ok) continue;
+          const fg = fog(P.z) * Math.max(0, Math.min(1, (P2.z - NEAR) / 15));
+          const a =
+            fg * (0.2 + 0.8 * state.vNorm) * (i % 3 === 0 ? 1 : 0.6) * 0.6;
+          add(
+            i % 4 === 0 ? "255,255,255" : tierRgb,
+            a,
+            Math.max(0.6, Math.min(3, 0.9 * (cam.F / P.z) * 0.5)),
+            P2.x,
+            P2.y,
+            P.x,
+            P.y,
+          );
+        }
+        flush();
+      }
+
+      // The signal head and its trail, the page's drawHead chase branch.
+      if (state.headOn) {
+        routeAt(R, state.s, tmp);
+        projectPoint(cam, tmp, P);
+        if (P.ok) {
+          const px = cam.F / P.z;
+          let prev: [number, number] | null = null;
+          const tp: [number, number, number] = [0, 0, 0];
+          for (let i = 0; i <= CHASE.headTrail; i++) {
+            routeAt(R, state.s - i * CHASE.headTrailStep, tp);
+            projectPoint(cam, tp, P2);
+            if (!P2.ok) {
+              prev = null;
+              continue;
+            }
+            if (prev)
+              add(
+                tierRgb,
+                (1 - i / (CHASE.headTrail + 1)) * 0.85,
+                Math.max(
+                  0.8,
+                  Math.min(26, 3.4 * (1 - i / 14) * (cam.F / P2.z)),
+                ),
+                prev[0],
+                prev[1],
+                P2.x,
+                P2.y,
+              );
+            prev = [P2.x, P2.y];
+          }
+          flush();
+          const minD = Math.min(w, h);
+          sprite(
+            tierRgb,
+            P.x,
+            P.y,
+            Math.min(minD * 0.4, 16 * px * (0.7 + 0.5 * bright)),
+            0.9 + look.flare * 0.1,
+          );
+          sprite(tierRgb, P.x, P.y, Math.min(minD * 0.2, 7 * px), 1);
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = "#fff";
+          const sz = Math.max(3, Math.min(40, 2.4 * px));
+          ctx.fillRect(P.x - sz / 2, P.y - sz / 2, sz, sz);
+        }
+      }
+
+      // The mascot at the route end: a billboard wearing the face, never a dark disc behind it.
+      if (!s.fail) {
+        routeAt(R, R.length, tmp);
+        projectPoint(cam, tmp, P);
+        if (P.ok && P.z > NEAR + 2) {
+          const minD = Math.min(w, h);
+          const cell = (CHASE.mascotCell * cam.F) / P.z;
+          if (cell * FACE_GRID <= minD * 1.6) {
+            const fg = Math.max(0.55, fog(P.z));
+            sprite(
+              tierRgb,
+              P.x,
+              P.y,
+              Math.min(minD * 1.2, cell * 9),
+              (0.2 + 0.8 * look.flare) * fg,
+            );
+            const o = (-FACE_GRID / 2) * cell;
+            ctx.globalAlpha = fg;
+            for (const c of face) {
+              ctx.fillStyle = c.fill;
+              ctx.fillRect(
+                o + c.x * cell,
+                o + c.y * cell,
+                Math.max(1, c.w * cell),
+                Math.max(1, c.h * cell),
+              );
+            }
+            ctx.globalAlpha = 1;
+          }
+        }
+      }
+      ctx.restore();
+    },
+    dispose() {
+      glow = null;
+      setup = null;
+      streaks.length = 0;
+      lines.length = 0;
+    },
+  };
+  return painter;
+}
+
+/** A point on the ring circle: centre plus the normal plane scaled by cos and sin. */
+function pointOn(
+  frame: ChaseFrame,
+  radius: number,
+  ang: number,
+  out: [number, number, number],
+): void {
+  const c = Math.cos(ang);
+  const s = Math.sin(ang);
+  out[0] = frame.p[0] + (frame.n[0] * c + frame.b[0] * s) * radius;
+  out[1] = frame.p[1] + (frame.n[1] * c + frame.b[1] * s) * radius;
+  out[2] = frame.p[2] + (frame.n[2] * c + frame.b[2] * s) * radius;
+}
