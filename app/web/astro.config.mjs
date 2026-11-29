@@ -28,6 +28,7 @@ export const devServerProxy = {
 
 export default defineConfig({
   integrations: [react()],
+  devToolbar: { enabled: false },
   vite: {
     plugins: [tailwindcss()],
     server: { fs: { deny: devServerFsDeny }, proxy: devServerProxy },
