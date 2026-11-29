@@ -19,12 +19,15 @@ import {
 import { mascotCells, TRAVELLER_SPAN } from "./mascot";
 import { CanvasRenderer, type CanvasRendererDeps } from "./renderer";
 import type {
+  ChaseSetup,
   FaceCell,
   Tunnel,
   TunnelLook,
   TunnelOptions,
   TunnelState,
 } from "./tunnel";
+import { createTunnel } from "./tunnel";
+import { FakeCanvas } from "./tunnel/fakes";
 import { arrivalMood } from "./tunnel-look";
 
 interface FakeTunnel extends Tunnel {
@@ -32,6 +35,8 @@ interface FakeTunnel extends Tunnel {
   looks: Partial<TunnelLook>[];
   faces: FaceCell[][];
   spans: (number | undefined)[];
+  /** Every setChase call, nulls included, so a test can see the chase setups. */
+  chaseSetups: (ChaseSetup | null)[];
   disposed: boolean;
   options: TunnelOptions;
 }
@@ -51,6 +56,7 @@ function fakeTunnels(): {
         looks: [],
         faces: [],
         spans: [],
+        chaseSetups: [],
         disposed: false,
         options,
         debug: options.debug
@@ -63,8 +69,15 @@ function fakeTunnels(): {
           t.faces.push([...cells]);
           t.spans.push(span);
         },
+        setChase(setup) {
+          t.chaseSetups.push(setup);
+        },
         draw(state) {
-          t.draws.push({ ...state });
+          // The chase state is copied per frame, like the scalars, so a test can read each frame.
+          t.draws.push({
+            ...state,
+            chase: state.chase ? { ...state.chase } : undefined,
+          });
         },
         resize() {},
         setQuality() {},
@@ -772,28 +785,270 @@ describe("playBatch: speed and reduced motion", () => {
   });
 });
 
-describe("playBatch: cameras", () => {
-  it("defaults to first person and keeps the chase camera off the SceneRenderer interface", async () => {
+describe("playBatch: cameras (D-068)", () => {
+  it("defaults to Follow the signal and keeps setCamera off the SceneRenderer interface", async () => {
     const s = await setup();
-    expect(s.r.getTunnelInfo().camera).toBe("first-person");
+    expect(s.r.getTunnelInfo().camera).toBe("chase");
     const asContract: SceneRenderer = s.r;
     expect("setCamera" in asContract).toBe(true); // present on the class only
     // @ts-expect-error setCamera is not on the SceneRenderer interface
     asContract.setCamera;
+    const bare = new CanvasRenderer();
+    expect(bare.getTunnelInfo().camera).toBe("chase");
+    bare.dispose();
     s.r.dispose();
   });
 
-  it("offers a dev-only chase camera through the constructor or a setter", async () => {
-    const chase = await setup(defaultOptions, { camera: "chase" });
-    expect(chase.r.getTunnelInfo().camera).toBe("chase");
-    await play(chase, makePlan("frontier"));
-    expect(chase.tunnel.looks[0]?.shake).toBe(0);
-    const first = await setup();
-    first.r.setCamera("chase");
-    expect(first.r.getTunnelInfo().camera).toBe("chase");
-    expect(() => first.r.setCamera("orbit" as never)).toThrow(RangeError);
-    chase.r.dispose();
-    first.r.dispose();
+  it("keeps First person selectable through the constructor and the setter", async () => {
+    const s = await setup(defaultOptions, { camera: "first-person" });
+    expect(s.r.getTunnelInfo().camera).toBe("first-person");
+    s.r.setCamera("chase");
+    expect(s.r.getTunnelInfo().camera).toBe("chase");
+    s.r.setCamera("first-person");
+    expect(s.r.getTunnelInfo().camera).toBe("first-person");
+    // Failure path: an unknown camera is rejected, never silently kept.
+    expect(() => s.r.setCamera("sideways" as never)).toThrow(RangeError);
+    expect(s.r.getTunnelInfo().camera).toBe("first-person");
+    s.r.dispose();
+  });
+
+  it("builds the chase route, hands it to the tunnel and flies it", async () => {
+    const s = await setup();
+    const plan = makePlan("fine");
+    const { events } = await play(s, plan);
+    expect(events.map((e) => e.name)).toEqual(["route", "signal", "backward"]);
+    const setups = s.tunnel.chaseSetups;
+    expect(setups.length).toBeGreaterThan(0);
+    const first = setups.find((c): c is ChaseSetup => c !== null);
+    if (!first) throw new Error("no chase setup was given to the tunnel");
+    expect(first.fail).toBe(false);
+    expect(first.route.points.length).toBeGreaterThan(20);
+    expect(first.route.length).toBeGreaterThan(300);
+    expect(first.route.nodeD).toHaveLength(
+      plan.path.length + (plan.reachesOutput ? 1 : 0),
+    );
+    // The per-frame state rides on the draws: the head is on through the flight, off at arrival.
+    const withChase = s.tunnel.draws.filter((d) => d.chase);
+    expect(withChase.length).toBeGreaterThan(10);
+    const flying = withChase.filter(
+      (d) => (d.progress ?? 0) > 0 && (d.progress ?? 0) < 1,
+    );
+    expect(flying.length).toBeGreaterThan(0);
+    expect(flying.every((d) => d.chase?.headOn === true)).toBe(true);
+    expect(withChase.some((d) => d.chase?.headOn === false)).toBe(true);
+    // The signal travels the route from the input node to its end.
+    const ss = flying.map((d) => d.chase?.s ?? Number.NaN);
+    expect(Math.min(...ss)).toBeGreaterThanOrEqual(0);
+    expect(Math.max(...ss)).toBeGreaterThan(300);
+    // The route lights ahead of the signal: the build front is past the head early on.
+    const lit = flying.filter(
+      (d) => (d.chase?.built ?? 0) > (d.chase?.s ?? 0) + 50,
+    );
+    expect(lit.length).toBeGreaterThan(0);
+    s.r.dispose();
+  });
+
+  it("First person still plays the warp: the hooks fire and no chase state is sent", async () => {
+    const s = await setup(defaultOptions, { camera: "first-person" });
+    const { events } = await play(s, makePlan("fine"));
+    expect(events.map((e) => e.name)).toEqual(["route", "signal", "backward"]);
+    expect(s.tunnel.chaseSetups.every((c) => c === null)).toBe(true);
+    expect(s.tunnel.draws.every((d) => !d.chase)).toBe(true);
+    expect(s.r.getTunnelInfo().camera).toBe("first-person");
+    s.r.dispose();
+  });
+
+  it("fires the same hooks in the same order for both cameras at every speed", async () => {
+    const modes = [
+      { name: "normal", speed: 1, reduced: false, low: false },
+      { name: "fast mode", speed: 3, reduced: false, low: false },
+      // The game's Reduce effects sets both reduced motion and the low quality.
+      { name: "reduce effects", speed: 1, reduced: true, low: true },
+      { name: "skip animation", speed: 1_000_000, reduced: false, low: false },
+    ] as const;
+    for (const camera of ["chase", "first-person"] as const) {
+      for (const mode of modes) {
+        const s = await setup(
+          { ...defaultOptions, reducedMotion: mode.reduced },
+          { camera },
+        );
+        s.r.setSpeed(mode.speed);
+        if (mode.low) s.r.setQuality("low");
+        const seen: string[] = [];
+        let done = false;
+        const run = s.r
+          .playBatch(makePlan("fine"), {
+            onLayerLit: (i, n) => seen.push(`lit:${i}:${n}`),
+            onRouteLaid: () => seen.push("route"),
+            onSignalArrived: () => seen.push("signal"),
+            onBackwardDone: () => {
+              seen.push("backward");
+              done = true;
+            },
+          })
+          .then(() => {
+            done = true;
+          });
+        await s.clock.until(() => done, 4000);
+        await run;
+        const lits = seen.filter((c) => c.startsWith("lit:"));
+        const rest = seen.filter((c) => !c.startsWith("lit:"));
+        const steps = lits.length
+          ? Number((lits[0] as string).split(":")[2])
+          : 0;
+        expect(lits).toEqual(
+          Array.from({ length: steps }, (_, i) => `lit:${i}:${steps}`),
+        );
+        expect(rest).toEqual(["route", "signal", "backward"]);
+        s.r.dispose();
+      }
+    }
+  });
+
+  it("a throwing hook does not stop the batch, in both cameras", async () => {
+    for (const camera of ["chase", "first-person"] as const) {
+      const s = await setup(defaultOptions, { camera });
+      const seen: string[] = [];
+      let done = false;
+      const boom = () => {
+        throw new Error("broken hook");
+      };
+      const run = s.r
+        .playBatch(makePlan("fine"), {
+          onLayerLit: (i, n) => {
+            seen.push(`lit:${i}:${n}`);
+            boom();
+          },
+          onRouteLaid: () => {
+            seen.push("route");
+            boom();
+          },
+          onSignalArrived: () => {
+            seen.push("signal");
+            boom();
+          },
+          onBackwardDone: () => {
+            seen.push("backward");
+            boom();
+            done = true;
+          },
+        })
+        .then(() => {
+          done = true;
+        });
+      await s.clock.until(() => done, 4000);
+      await run;
+      expect(seen.filter((c) => c.startsWith("lit:")).length).toBeGreaterThan(
+        0,
+      );
+      expect(seen).toContain("route");
+      expect(seen).toContain("signal");
+      expect(seen).toContain("backward");
+      s.r.dispose();
+    }
+  });
+
+  it("a cancelled batch makes no further calls, in both cameras", async () => {
+    for (const camera of ["chase", "first-person"] as const) {
+      const s = await setup(defaultOptions, { camera });
+      const seen: string[] = [];
+      let done = false;
+      const run = s.r
+        .playBatch(makePlan("fine"), {
+          onLayerLit: (i) => seen.push(`lit:${i}`),
+          onRouteLaid: () => seen.push("route"),
+          onSignalArrived: () => seen.push("signal"),
+          onBackwardDone: () => {
+            seen.push("backward");
+            done = true;
+          },
+        })
+        .then(() => {
+          done = true;
+        });
+      await s.clock.frames(30);
+      const at = seen.length;
+      s.r.setNetwork(makeState());
+      await s.clock.until(() => done, 4000);
+      await run;
+      expect(seen.length).toBe(at);
+      expect(seen).not.toContain("backward");
+      s.r.dispose();
+    }
+  });
+
+  it("scores identically whatever the camera: the plan is untouched and the end state matches", async () => {
+    const plan = makePlan("frontier");
+    const before = structuredClone(plan);
+    const snaps: Snapshot[] = [];
+    for (const camera of ["chase", "first-person"] as const) {
+      const s = await setup(defaultOptions, { camera });
+      let atHook: Snapshot | null = null;
+      await play(s, plan, undefined, () => {
+        atHook = snapshot(s.r);
+      });
+      if (!atHook) throw new Error("onBackwardDone never fired");
+      snaps.push(atHook);
+      s.r.dispose();
+    }
+    const skip = await setup();
+    skip.r.setSpeed(1_000_000);
+    let atSkip: Snapshot | null = null;
+    await play(skip, plan, undefined, () => {
+      atSkip = snapshot(skip.r);
+    });
+    if (!atSkip) throw new Error("onBackwardDone never fired");
+    snaps.push(atSkip);
+    skip.r.dispose();
+    // The plan is never mutated, deep-equal before and after, and it carries no points.
+    expect(plan).toEqual(before);
+    expect(Object.keys(plan)).not.toContain("points");
+    // Watching or skipping, chase or First person: the same lit edges and weights.
+    for (const snap of snaps) expect(snap).toEqual(snaps[0]);
+  });
+
+  it("runs the chase camera on the 2D tunnel path when there is no WebGL (canvas fallback)", async () => {
+    const clock = new ManualClock();
+    const host = new FakeHost();
+    // The tunnel fakes' canvas with no WebGL context: the tunnel takes its 2D path, and the
+    // chase scene draws on the same fake 2D surface.
+    const tunnelCanvas = new FakeCanvas();
+    const r = new CanvasRenderer({
+      raf: clock.raf,
+      caf: clock.caf,
+      createTunnel: (_canvas, options) =>
+        createTunnel(tunnelCanvas as never, options),
+    });
+    await r.mount(host.asElement(), { ...defaultOptions });
+    r.setNetwork(makeState());
+    expect(r.getTunnelInfo().kind).toBe("2d");
+    const seen: string[] = [];
+    let done = false;
+    const run = r
+      .playBatch(makePlan("frontier"), {
+        onLayerLit: () => seen.push("lit"),
+        onRouteLaid: () => seen.push("route"),
+        onSignalArrived: () => seen.push("signal"),
+        onBackwardDone: () => {
+          seen.push("backward");
+          done = true;
+        },
+      })
+      .then(() => {
+        done = true;
+      });
+    await clock.until(() => done, 4000);
+    await run;
+    expect(seen[0]).toBe("lit");
+    expect(seen.filter((c) => c === "lit").length).toBeGreaterThan(1);
+    expect(seen).toContain("route");
+    expect(seen).toContain("signal");
+    expect(seen).toContain("backward");
+    // The chase scene really drew on the 2D surface: rings and rails stroked, glows filled.
+    expect(tunnelCanvas.ctx2d.count("stroke")).toBeGreaterThan(50);
+    expect(tunnelCanvas.ctx2d.count("fillRect")).toBeGreaterThan(10);
+    expect(tunnelCanvas.ctx2d.gradients).toBeGreaterThan(0);
+    r.dispose();
   });
 });
 
@@ -984,10 +1239,11 @@ describe("playEpochEnd", () => {
 describe("createCanvasRenderer", () => {
   it("builds the concrete renderer with the dev options", async () => {
     const { createCanvasRenderer } = await import("./index");
-    const r = await createCanvasRenderer({ camera: "chase", debug: true });
-    expect(r.getTunnelInfo().camera).toBe("chase");
-    expect((await createCanvasRenderer()).getTunnelInfo().camera).toBe(
-      "first-person",
-    );
+    const r = await createCanvasRenderer({
+      camera: "first-person",
+      debug: true,
+    });
+    expect(r.getTunnelInfo().camera).toBe("first-person");
+    expect((await createCanvasRenderer()).getTunnelInfo().camera).toBe("chase");
   });
 });

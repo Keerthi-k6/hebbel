@@ -1,3 +1,11 @@
+import { useState } from "react";
+import {
+  type CameraSetting,
+  type CameraStorage,
+  readCameraSetting,
+  writeCameraSetting,
+} from "../play/camera-setting";
+
 export interface ControlsProps {
   onReplay: () => void;
   onSkip: () => void;
@@ -17,6 +25,32 @@ export interface ControlsProps {
   /** The sound style, held by the audio module under its own storage key. */
   soundStyle?: string;
   onSoundStyleChange?: (style: string) => void;
+  /**
+   * The storage the Camera choice lives in. Defaults to the browser's localStorage. The row
+   * wires itself (D-068): the scene listens for changes, so no props flow through the game
+   * layer for it. A test passes its own storage to read and assert the writes.
+   */
+  cameraStorage?: CameraStorage;
+}
+
+/** The two fly-throughs, Follow the signal first and default (D-068). */
+const CAMERAS = [
+  { value: "chase", label: "Follow the signal" },
+  { value: "first-person", label: "First person" },
+] as const;
+
+/**
+ * What the Camera select runs when the player picks one. Exported for the component test:
+ * the test environment renders to static markup, so it calls the handler directly.
+ */
+export function onCameraSelect(
+  value: string,
+  storage: CameraStorage | undefined,
+  set: (camera: CameraSetting) => void,
+): void {
+  const camera = value === "first-person" ? "first-person" : "chase";
+  writeCameraSetting(camera, storage);
+  set(camera);
 }
 
 /** The three styles the audio engine ships; Kalimba first and default (P1-58). */
@@ -82,6 +116,9 @@ export function Controls(p: ControlsProps) {
     p.soundStyle !== undefined
       ? { value: p.soundStyle, change: p.onSoundStyleChange }
       : null;
+  const [camera, setCamera] = useState<CameraSetting>(() =>
+    readCameraSetting(p.cameraStorage),
+  );
   return (
     <details className="hb-drawer hb-glass" open={p.open}>
       <summary className="hb-drawer-sum">
@@ -140,6 +177,22 @@ export function Controls(p: ControlsProps) {
             </select>
           </label>
         ) : null}
+        <label className="hb-opt">
+          Camera
+          <select
+            className="hb-btn"
+            value={camera}
+            onChange={(e) =>
+              onCameraSelect(e.target.value, p.cameraStorage, setCamera)
+            }
+          >
+            {CAMERAS.map((c) => (
+              <option key={c.value} value={c.value}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+        </label>
         <Opt label="Fast mode" checked={p.fast} onChange={p.onFastChange} />
         <Opt
           label="Reduce effects"

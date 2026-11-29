@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { buildRoute } from "../chase";
 import { FakeCanvas, FakeClock, FakeGL, type GLOptions } from "./fakes";
 import { createTunnel } from "./index";
 import type {
@@ -459,5 +460,90 @@ describe("traveller face", () => {
     tunnel.setFace(null as never);
     tunnel.draw(STATE);
     expect(canvas.ctx2d.count("fillRect")).toBeGreaterThan(0);
+  });
+});
+
+describe("the chase scene (D-068)", () => {
+  const NODES = [
+    [-300, 0, 0],
+    [-165, 80, 40],
+    [-30, -60, -30],
+    [105, 50, 20],
+    [240, -30, 10],
+  ] as const;
+  const ROUTE = buildRoute(NODES, { toMascot: true, mascot: [375, 0, 0] });
+  const SETUP = {
+    route: ROUTE,
+    fail: false,
+    tube: 12,
+    gap: 21,
+    rails: 6,
+    roll: 0.06,
+    fovPulse: 8,
+  };
+  const CHASE_STATE: TunnelState = {
+    progress: 0.5,
+    litDepth: 1,
+    deadEnd: false,
+    chase: { s: 500, built: 980, headOn: true, vNorm: 1 },
+  };
+
+  it("draws on its own spare canvas when the tunnel canvas is bound to WebGL", () => {
+    const { tunnel, gl, canvas, spares } = make();
+    expect(tunnel.kind).toBe("webgl");
+    tunnel.resize(390, 844, 2);
+    tunnel.setChase?.(SETUP);
+    tunnel.draw(CHASE_STATE);
+    // The chase scene is plain 2D on a fresh canvas; the GL canvas is hidden and untouched.
+    expect(spares.length).toBe(1);
+    const spare = spares[0];
+    if (!spare) throw new Error("no spare canvas");
+    expect(tunnel.canvas).toBe(spare);
+    expect(spare.style.display).toBe("block");
+    expect(canvas.style.display).toBe("none");
+    expect(spare.ctx2d.count("stroke")).toBeGreaterThan(20);
+    expect(spare.ctx2d.count("fillRect")).toBeGreaterThan(0);
+    expect(gl?.draws).toBe(0);
+    // Back on a warp frame the spare hides and the GL canvas shows again.
+    tunnel.draw(STATE);
+    expect(tunnel.canvas).toBe(canvas);
+    expect(spare.style.display).toBe("none");
+    expect(gl?.draws).toBe(1);
+    tunnel.dispose();
+  });
+
+  it("reuses the tunnel canvas when the warp already runs on 2D", () => {
+    const { tunnel, canvas, spares } = make(null);
+    tunnel.setChase?.(SETUP);
+    tunnel.draw(CHASE_STATE);
+    expect(spares).toHaveLength(0);
+    expect(tunnel.canvas).toBe(canvas);
+    expect(canvas.ctx2d.count("stroke")).toBeGreaterThan(20);
+    tunnel.dispose();
+  });
+
+  it("falls back to the warp when a chase frame arrives without a setup", () => {
+    const { tunnel, gl } = make();
+    tunnel.draw({ ...CHASE_STATE, chase: undefined });
+    expect(gl?.draws).toBe(1);
+    // A setup that cannot be made (no spare canvas available) also keeps the warp working.
+    const bare = make(null, { has2d: false }, {});
+    bare.tunnel.setChase?.(SETUP);
+    expect(() => bare.tunnel.draw(CHASE_STATE)).not.toThrow();
+    bare.tunnel.dispose();
+  });
+
+  it("keeps the chase canvas sized with the tunnel and removes it on dispose", () => {
+    const { tunnel, spares } = make();
+    tunnel.resize(390, 844, 2);
+    tunnel.setChase?.(SETUP);
+    tunnel.draw(CHASE_STATE);
+    const spare = spares[0];
+    if (!spare) throw new Error("no spare canvas");
+    expect(spare.width).toBe(780);
+    expect(spare.height).toBe(1688);
+    tunnel.dispose();
+    // The spare canvas is taken out of the page on dispose.
+    expect(spare.parentNode?.children).not.toContain(spare);
   });
 });

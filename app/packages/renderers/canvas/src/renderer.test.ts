@@ -1503,21 +1503,32 @@ describe("shine pass: the demo look constants (D-061 item 3)", () => {
   });
 
   it("never draws an alpha above 1 through a whole batch", async () => {
-    const { r, clock, canvas } = await shineSetup();
+    const { r, clock, host, canvas } = await shineSetup();
     r.setNetwork(makeState());
     let done = false;
     const run = r.playBatch(makePlan("frontier")).then(() => {
       done = true;
     });
+    // The tunnel canvas carries the chase scene (D-068), so its alphas are checked too.
+    const tunnelCanvas = host.children[1];
+    const tunnelSets =
+      tunnelCanvas instanceof RecordingCanvas ? tunnelCanvas.sets : null;
     let frames = 0;
-    while (!done && frames < 600) {
+    // The chase flight scales with the route's length (D-068), so a frontier batch runs
+    // longer than the old warp flight; the cap only guards against a runaway loop.
+    while (!done && frames < 1200) {
       await clock.frame();
       frames++;
       for (const s of canvas.sets) {
         const a = alphaOf(s.value);
         if (a !== null) expect(a).toBeLessThanOrEqual(1.0001);
       }
+      for (const s of tunnelSets ?? []) {
+        const a = alphaOf(s.value);
+        if (a !== null) expect(a).toBeLessThanOrEqual(1.0001);
+      }
       canvas.sets.length = 0;
+      if (tunnelSets) tunnelSets.length = 0;
     }
     await run;
     expect(done).toBe(true);

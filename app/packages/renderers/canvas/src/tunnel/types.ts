@@ -2,6 +2,9 @@
  * Public types of the tunnel module. Nothing here knows about plans, hooks or
  * game types: the caller passes numbers, the tunnel draws them.
  */
+import type { ChaseRoute } from "../chase";
+
+export type { ChaseRoute } from "../chase";
 
 /** The slice of a canvas element the tunnel touches. A real canvas fits. */
 export interface TunnelCanvas {
@@ -70,6 +73,41 @@ export interface TunnelState {
   layers?: number;
   /** Optional tier look for this frame. Same as `setLook`, bounded the same way. */
   look?: Partial<TunnelLook>;
+  /**
+   * Present when this frame shows the Follow the signal chase scene instead of the warp
+   * (D-068). Needs a chase setup from `setChase`; without one the frame falls back to the warp.
+   */
+  chase?: ChaseFrameState;
+}
+
+/** The chase scene's per-batch setup: its route and the tier's own look (D-068). */
+export interface ChaseSetup {
+  /** The sampled spline through the lit neurons, in world units (see ../chase.ts). */
+  route: ChaseRoute;
+  /** True when the route stops at a dead neuron and never reaches the mascot. */
+  fail: boolean;
+  /** Ring radius in world units (the page's `FX.tube`). */
+  tube: number;
+  /** Rings this far apart along the route (the page's `FX.gap`; smaller is denser). */
+  gap: number;
+  /** Spiral rails around the tube (the page's `FX.rails`). */
+  rails: number;
+  /** Camera roll amplitude, radians (the page's `FX.roll`). */
+  roll: number;
+  /** How much the tier adds to the field of view at speed (the page's `FX.fov`). */
+  fovPulse: number;
+}
+
+/** The chase scene's per-frame state. Plain numbers, bounded by the caller. */
+export interface ChaseFrameState {
+  /** Distance travelled along the route, in world units. */
+  s: number;
+  /** How far the route is lit, in world units: the build front. */
+  built: number;
+  /** Whether the glowing signal head is showing. */
+  headOn: boolean;
+  /** Speed as a fraction of the cruise speed, 0 to 1, for the streak length. */
+  vNorm: number;
 }
 
 export type TunnelFailureReason =
@@ -132,6 +170,11 @@ export interface Tunnel {
   setLook(look: Partial<TunnelLook>): void;
   /** The face of the traveller at the vanishing point. Empty draws a plain green body. */
   setFace(cells: readonly FaceCell[], span?: number): void;
+  /**
+   * Gives the Follow the signal scene its route and look for the batches that pass
+   * `chase` in their state. Null clears it. Optional: a warp-only tunnel ignores it.
+   */
+  setChase?(setup: ChaseSetup | null): void;
   draw(state: TunnelState): void;
   resize(width: number, height: number, dpr: number): void;
   setQuality(quality: TunnelQuality): void;

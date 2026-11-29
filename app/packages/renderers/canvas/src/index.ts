@@ -19,7 +19,7 @@ export {
 export const createRenderer: RendererFactory = async () => new CanvasRenderer();
 
 /**
- * Dev only: the concrete renderer with the extra options (the chase camera, the tunnel debug
+ * Dev only: the concrete renderer with the extra options (the camera choice, the tunnel debug
  * getter). The game uses `createRenderer`, which returns the plain SceneRenderer.
  */
 export async function createCanvasRenderer(
