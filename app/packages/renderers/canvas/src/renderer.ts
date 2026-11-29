@@ -23,6 +23,7 @@ import {
   layerRadius,
   layerU,
   limitView,
+  mascotBoost,
   mascotCellSize,
   mascotHalfExtent,
   mascotU,
@@ -443,14 +444,20 @@ export class CanvasRenderer implements SceneRenderer {
   }
 
   /** Test aid: where the mascot is drawn at rest. */
-  getMascotAt(): { x: number; y: number; cell: number } {
+  getMascotAt(): { x: number; y: number; cell: number; drawn: number } {
     const p = project(
       worldPos(mascotU(this.topology.layers.length), 0, 0, this.view),
       this.view,
       0,
       0,
     );
-    return { x: p.x, y: p.y, cell: this.mascotCell };
+    // `cell` is the base size; `drawn` is what the overview paints at rest, boost and stage included.
+    const drawn =
+      this.mascotCell *
+      p.s *
+      worldParams(this.mascot.stage, this.lowFx).mascotScale *
+      mascotBoost(this.portrait);
+    return { x: p.x, y: p.y, cell: this.mascotCell, drawn };
   }
 
   /** Test aid: the stage the world is showing right now (0 to 4, between stages while it fades). */
@@ -739,6 +746,7 @@ export class CanvasRenderer implements SceneRenderer {
             run,
           );
         }
+        this.linkFlash = 1;
         this.mascotPopT = this.t;
         this.burst(
           this.mascotX,
@@ -969,7 +977,11 @@ export class CanvasRenderer implements SceneRenderer {
       edge.curFail = fail;
     }
     const waves = reduced ? [backOrder] : backOrder.map((l) => [l]);
+    let firstWave = true;
     for (const group of waves) {
+      // The mascot's links light with the first backward wave, which starts at the output layer.
+      if (firstWave && !fail) this.linkFlash = 1;
+      firstWave = false;
       const active = group.flatMap((l) => byLayer.get(l) ?? []);
       const deltas = r.deltas.filter((d) => group.includes(d.edge.layer));
       for (const e of active) {
@@ -1056,6 +1068,7 @@ export class CanvasRenderer implements SceneRenderer {
       if (!this.options.reducedMotion) this.shakeUntil = this.t + 400;
       return;
     }
+    this.linkFlash = 1;
     const strong = style.weight >= 0.7;
     this.burst(
       this.mascotX,
@@ -1101,6 +1114,7 @@ export class CanvasRenderer implements SceneRenderer {
   }
 
   private resetTransient(): void {
+    this.linkFlash = 0;
     for (const e of this.edges) {
       e.p = 0;
       e.bright = 0;
@@ -1263,7 +1277,7 @@ export class CanvasRenderer implements SceneRenderer {
       height: this.height,
       insets: this.insets,
       portrait: this.portrait,
-      mascotHalf: mascotHalfExtent(cell),
+      mascotHalf: mascotHalfExtent(cell, mascotBoost(this.portrait)),
       nodeMargin: 12,
     });
     // Nodes, lines and glow grow with the picture, so a phone's tall screen is used.
@@ -1434,7 +1448,22 @@ export class CanvasRenderer implements SceneRenderer {
 
   private mascotScale = 1;
 
+  /** 0 to 1: how brightly the output neurons' links to the mascot flash now. Decays by itself. */
+  private linkFlash = 0;
+
+  /** Test aid: the links drawn from each output neuron to the mascot. */
+  getLinks(): { index: number; level: number; flash: number }[] {
+    const out = this.layers[this.layers.length - 1] ?? [];
+    return out.map((n) => ({
+      index: n.index,
+      level: n.level,
+      flash: this.linkFlash,
+    }));
+  }
+
   private updateEffects(t: number, dt: number): void {
+    if (this.linkFlash > 0)
+      this.linkFlash = Math.max(0, this.linkFlash - dt / 700);
     for (const n of this.neurons) {
       if (n.act > 0) n.act = Math.max(0, n.act - dt / 900);
     }
@@ -1681,6 +1710,7 @@ export class CanvasRenderer implements SceneRenderer {
         ctx.stroke();
       }
     }
+    this.drawLinks(U);
     if (!this.lowFx) {
       for (const n of this.neurons) {
         const rv = this.layerReveal(n.layer);
@@ -1778,6 +1808,37 @@ export class CanvasRenderer implements SceneRenderer {
     if (this.sheetOn) this.drawSheet(t);
   }
 
+  /**
+   * The mascot's own connections: one line from every output neuron to the mascot, drawn like the
+   * other connections (D-048 follow-up, P1-55). Weight is the neuron's learned level. Decoration
+   * only: no EdgeRef, no BatchPlan entry.
+   */
+  private drawLinks(U: number): void {
+    const ctx = this.ctx;
+    const out = this.layers[this.layers.length - 1];
+    if (!ctx || !out) return;
+    const rv = this.layerReveal(this.layers.length - 1);
+    if (rv <= 0) return;
+    for (const n of out) {
+      const w = clamp(n.level);
+      const rgb = n.tint ? TIER_STYLE[n.tint].rgb : NEUTRAL_RGB;
+      ctx.strokeStyle = `rgba(${rgb},${(0.03 + 0.5 * w) * rv})`;
+      ctx.lineWidth = Math.min(9, (0.7 + 2.6 * w) * U * n.ss);
+      ctx.beginPath();
+      ctx.moveTo(n.sx, n.sy);
+      ctx.lineTo(this.mascotX, this.mascotY);
+      ctx.stroke();
+      if (this.linkFlash > 0) {
+        ctx.strokeStyle = `rgba(255,255,255,${0.9 * this.linkFlash * rv})`;
+        ctx.lineWidth = (1.2 + 3 * this.linkFlash) * U * n.ss;
+        ctx.beginPath();
+        ctx.moveTo(n.sx, n.sy);
+        ctx.lineTo(this.mascotX, this.mascotY);
+        ctx.stroke();
+      }
+    }
+  }
+
   /** How the mascot looks right now: blink, sparkle and whether a rare answer put it in a strong mood. */
   private lookFor(
     blinker: Blinker,
@@ -1832,7 +1893,11 @@ export class CanvasRenderer implements SceneRenderer {
     const { stage } = this.mascot;
     const mood = this.shownMood();
     const reduced = this.options.reducedMotion;
-    const cell = this.mascotCell * this.mascotScale * stageScale;
+    const cell =
+      this.mascotCell *
+      this.mascotScale *
+      stageScale *
+      mascotBoost(this.portrait, this.tunnelShown ? this.tunnelOpacity : 0);
     if (!this.lowFx) {
       const feed = clamp(1 - (t - this.feedT) / 900);
       const lvl = mood === "sad" ? 0.12 : stage >= 3 ? 0.32 : 0.2;
@@ -1872,7 +1937,7 @@ export class CanvasRenderer implements SceneRenderer {
       this.lookFor(this.blinker, t, mood),
       1,
     );
-    if (mood === "sleep" && stage > 0) {
+    if (mood === "sleep") {
       const bob = reduced ? 0 : Math.sin(t / 700) * cell * 0.3;
       ctx.fillStyle = "rgba(157,184,166,.7)";
       ctx.font = `${Math.round(cell * 2)}px ui-monospace,Menlo,monospace`;

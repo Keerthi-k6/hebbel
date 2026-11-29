@@ -30,6 +30,9 @@ export interface MascotLook {
   twinkle?: number;
 }
 
+/** Stage 0 is the stage 1 face scaled by this, around the middle of the grid. */
+const STAGE0_SCALE = 2 / 3;
+
 /**
  * The pixel mascot as rectangles on a 9 by 9 grid, from the v8 prototype. The eyes and mouth carry
  * the mood; stage 3 and 4 add a sprout and a crown. Two arguments still work.
@@ -67,8 +70,14 @@ export function mascotCells(
     out.push({ x, y, w, h, fill });
   };
   if (stage === 0) {
-    R(4, 4, 1, 1, G);
-    return out;
+    // D-048: a face at every stage. Stage 0 is the stage 1 face drawn two thirds as big (a 2 by 2 body).
+    return mascotCells(1, mood, look).map((c) => ({
+      x: 4.5 + (c.x - 4.5) * STAGE0_SCALE,
+      y: 4.5 + (c.y - 4.5) * STAGE0_SCALE,
+      w: c.w * STAGE0_SCALE,
+      h: c.h * STAGE0_SCALE,
+      fill: c.fill,
+    }));
   }
   let x0: number;
   let y0: number;
@@ -89,15 +98,11 @@ export function mascotCells(
       if (!skip(x, y)) R(x, y, 1, 1, y === y0 ? L : y === y1 ? D : G);
     }
   }
-  if (stage === 1) {
-    R(3, 4.4, 1, 0.3, K);
-    R(5, 4.4, 1, 0.3, K);
-    return out;
-  }
   const big = stage >= 3;
-  const ey = 3;
+  const tiny = stage === 1;
+  const ey = tiny ? 3.25 : 3;
   const eh = big ? 2 : 1;
-  const my = big ? 5.3 : 4.9;
+  const my = tiny ? 4.75 : big ? 5.3 : 4.9;
   const lx = 3;
   const rx = 5;
   const tx = big ? 7.4 : 6.5;

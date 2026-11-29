@@ -375,6 +375,30 @@ describe("CanvasRenderer", () => {
       [430, 932],
     ];
 
+    it("draws the mascot big at 412 by 915 and keeps all of it, hop included, in the free area at every stage", async () => {
+      const w = 412;
+      const h = 915;
+      const { r } = await setup(defaultOptions, {
+        width: w,
+        height: h,
+        insets: { top: 64, bottom: 170 },
+      });
+      r.setNetwork(makeState());
+      for (const stage of [0, 1, 2, 3, 4] as const) {
+        r.setMascot({ stage, mood: "awake" });
+        r.resize(w, h, 3);
+        const m = r.getMascotAt();
+        expect(m.cell).toBeLessThanOrEqual(9);
+        expect(m.drawn).toBeGreaterThanOrEqual(1.5 * m.cell * 0.82);
+        // Body is 4.5 cells each way; the hop goes up 1.7 cells and the landing squash 0.5 below.
+        expect(m.y + 5 * m.drawn).toBeLessThanOrEqual(h - 170 + 0.5);
+        expect(m.y - 6.2 * m.drawn).toBeGreaterThanOrEqual(64);
+        expect(m.x - 4.5 * m.drawn).toBeGreaterThanOrEqual(0);
+        expect(m.x + 4.5 * m.drawn).toBeLessThanOrEqual(w);
+      }
+      r.dispose();
+    });
+
     it("keeps every neuron and the mascot inside the free area at the phone sizes", async () => {
       for (const [w, h] of SIZES) {
         const { r } = await setup(defaultOptions, {
@@ -563,6 +587,54 @@ describe("CanvasRenderer", () => {
         return canvas?.context.calls.length ?? 0;
       };
       expect(await count(4)).toBeGreaterThan(await count(0));
+    });
+  });
+
+  describe("mascot links", () => {
+    it("joins every output neuron to the mascot and draws the lines at rest", async () => {
+      const { r, clock, host } = await setup();
+      r.setNetwork(makeState());
+      r.setMascot({ stage: 2, mood: "awake" });
+      await clock.frames(80);
+      const outCount = LAYERS[LAYERS.length - 1] ?? 0;
+      expect(r.getLinks()).toHaveLength(outCount);
+      const m = r.getMascotAt();
+      const canvas = host.children[0];
+      canvas?.context.calls.splice(0);
+      await clock.frames(1);
+      const calls = canvas?.context.calls ?? [];
+      let drawn = 0;
+      calls.forEach((c, i) => {
+        const nx = calls[i + 1];
+        if (
+          c.name === "moveTo" &&
+          nx?.name === "lineTo" &&
+          Math.abs(Number(nx.args[0]) - m.x) < 25 &&
+          Math.abs(Number(nx.args[1]) - m.y) < 25
+        )
+          drawn++;
+      });
+      // The camera sways a little at rest, so match near the mascot, not on its exact spot.
+      expect(drawn).toBe(outCount);
+    });
+
+    it("takes the weight from the neuron's learned level and adds no edge", async () => {
+      const { r } = await setup();
+      const state = makeState();
+      r.setNetwork(state);
+      const last = LAYERS.length - 1;
+      const level = (state.neuronLevels ?? []).length;
+      expect(level).toBeGreaterThan(0);
+      for (const l of r.getLinks()) {
+        expect(l.level).toBeGreaterThanOrEqual(0);
+        expect(l.level).toBeLessThanOrEqual(1);
+      }
+      expect(
+        r.getEdgeWeight({ layer: last, from: 0, to: 0 }),
+      ).toBeGreaterThanOrEqual(0);
+      expect(r.getEdgeWeight({ layer: last + 1, from: 0, to: 0 })).toBe(
+        undefined,
+      );
     });
   });
 
