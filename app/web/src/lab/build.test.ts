@@ -32,6 +32,7 @@ afterAll(() => rmSync(out, { recursive: true, force: true }));
  */
 export const LAB_MARKERS = [
   "__hebbelLab",
+  "__hebbelPlay",
   "Lab controls",
   "Hooks, in the order they fire",
   "Dead end (plays as a hallucination)",
