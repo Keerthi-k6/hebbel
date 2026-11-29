@@ -27,6 +27,8 @@ The renderer and the card component draw the design page's sprite grids cell by 
 
 - `app/packages/renderers/canvas/src/mascot.ts`, `app/packages/renderers/canvas/src/mascot.test.ts`
 - `app/web/src/components/Mascot.tsx`, `app/web/src/components/Mascot.test.tsx`
+- `app/packages/renderers/canvas/src/renderer.ts` (drawMascot only, under the D-063/D-066 standing permission: scale the cell per sprite so the drawn extent meets the 56 CSS px floor — cell = max(cell, 56/extent) — which satisfies D-064 and D-073 together)
+- `app/packages/renderers/canvas/src/batch.test.ts` (one line only, under the same permission: the traveller face assertion becomes face.length >= 1, since the page's stage-0 grid is exactly one cell)
 
 ## Acceptance criteria
 
