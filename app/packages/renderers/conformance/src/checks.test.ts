@@ -1,10 +1,12 @@
-import type { SceneRenderer } from "@hebbel/contracts";
+import type { MascotMood, SceneRenderer } from "@hebbel/contracts";
 import { describe, expect, it } from "vitest";
 import {
   type CreateRenderer,
   checkDispose,
   checkHookOrder,
   checkMethods,
+  checkSurface,
+  MOODS,
   checkSpeedScaling,
 } from "./checks";
 import type { ManualClock } from "./fake-dom";
@@ -19,6 +21,8 @@ interface Flaws {
   leakLoop?: boolean;
   missingSnapshot?: boolean;
   badId?: boolean;
+  moods?: MascotMood[];
+  oldMoodsOnly?: boolean;
 }
 
 function fake(flaws: Flaws): CreateRenderer {
@@ -48,7 +52,13 @@ function fake(flaws: Flaws): CreateRenderer {
       },
       resize: () => {},
       setNetwork: () => {},
-      setMascot: () => {},
+      setMascot: (m) => {
+        const old = ["awake", "meh", "sad", "sleep", "happy"];
+        if (flaws.oldMoodsOnly && !old.includes(m.mood)) {
+          throw new RangeError(`unknown mood ${m.mood}`);
+        }
+        flaws.moods?.push(m.mood);
+      },
       playBatch: async (_plan, hooks) => {
         await sleep(600);
         if (flaws.hooksBackwards) hooks?.onBackwardDone?.();
@@ -103,6 +113,19 @@ describe("conformance checks", () => {
       return r;
     };
     expect(await checkMethods(make)).toContain('id "pixi" is not canvas');
+  });
+
+  it("accept every mood in setMascot", async () => {
+    const moods: MascotMood[] = [];
+    await checkSurface(fake({ moods }));
+    for (const mood of MOODS) expect(moods).toContain(mood);
+    expect(MOODS).toHaveLength(10);
+  });
+
+  it("surface a renderer that only knows the old moods", async () => {
+    await expect(checkSurface(fake({ oldMoodsOnly: true }))).rejects.toThrow(
+      "unknown mood listen",
+    );
   });
 
   it("flag hooks that fire in the wrong order", async () => {

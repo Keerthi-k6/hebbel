@@ -23,3 +23,5 @@ Conventions:
 - `RarityReveal.top[].display` is never raw player text. It is the bank's display form when the answer matched, otherwise the normalised answer (trimmed, at most 60 characters). Plain text with no markup; the UI renders it as text only, never as HTML.
 - URLs in sources and answers are `http` or `https` only.
 - All numbers in `TIERS` are working values from `../../10-locked-theme.md`, to be tuned with real data.
+
+- 2026-11-30: contract change 1 (renderer id is `canvas`, five new mascot moods, `settings.renderer` is `auto`/`canvas` with legacy values read as `auto`), see `ops/reviews/contract-change-1.md`.
