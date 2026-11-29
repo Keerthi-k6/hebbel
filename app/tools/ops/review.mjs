@@ -44,11 +44,12 @@ export function main(argv, { cwd = process.cwd(), log = console.log } = {}) {
     const root = repoRoot(cwd);
     const head = resolveHead(root, id, headArg);
     if (command === "prepare") {
-      const prompts = prepareReview({ root, id, head });
+      const gate = prepareReview({ root, id, head });
       if (flags.has("--json")) {
-        log(JSON.stringify(prompts, null, 2));
+        log(JSON.stringify(gate, null, 2));
       } else {
-        for (const p of prompts) {
+        log(`required reviewers: ${gate.required.join(", ")} (${gate.reason})`);
+        for (const p of gate.prompts) {
           log(`===== agent: ${p.agent} | writes: ${p.out} =====`);
           log(p.prompt);
         }
@@ -63,8 +64,15 @@ export function main(argv, { cwd = process.cwd(), log = console.log } = {}) {
         keepParts: flags.has("--keep-parts"),
       });
       log(`wrote ${result.file} for commit ${head.slice(0, 10)}`);
+      log(
+        `required reviewers: ${result.required.join(", ")} (${result.reason})`,
+      );
       for (const [name, verdict] of Object.entries(result.verdicts))
         log(`${name}: ${verdict}`);
+      for (const name of Object.keys(result.verdicts).filter(
+        (n) => !result.required.includes(n),
+      ))
+        log(`extra review kept: ${name} (not required for this task)`);
       if (result.mergeProblems.length > 0) {
         log(`merge:dev would refuse: ${result.mergeProblems.join("; ")}`);
         return 1;

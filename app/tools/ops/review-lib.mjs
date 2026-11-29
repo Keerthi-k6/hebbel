@@ -1,7 +1,8 @@
-// Review flow helpers (P0-08). The two reviewer agents each write their own part file;
-// combineReview() checks both and joins them into the single ops/reviews/<id>.md that
-// the merge script (tools/ci/merge-dev-lib.mjs) reads. The parser and the pass/block
-// rules come from merge-dev-lib, so the two cannot drift apart.
+// Review flow helpers (P0-08). The reviewer agents each write their own part file;
+// combineReview() checks them and joins them into the single ops/reviews/<id>.md that
+// the merge script (tools/ci/merge-dev-lib.mjs) reads. The parser, the pass/block rules
+// and the required reviewer set (D-055 item 2, D-056) come from merge-dev-lib, so the
+// two cannot drift apart.
 import {
   existsSync,
   mkdirSync,
@@ -10,7 +11,12 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { checkReviews, parseReview, REVIEWERS } from "../ci/merge-dev-lib.mjs";
+import {
+  checkReviews,
+  parseReview,
+  queueGate,
+  REVIEWERS,
+} from "../ci/merge-dev-lib.mjs";
 
 export const COMBINED_MARKER =
   "<!-- combined by tools/ops/review.mjs; do not edit by hand -->";
@@ -168,11 +174,29 @@ export function checkPart(text, { id, reviewer, head }) {
 }
 
 /**
- * Joins the two part files into the format merge-dev reads. Pure: no file access.
- * @param {{ id: string, head: string, parts: Record<string, string | null | undefined> }} input
+ * The required reviewer set for a task, read from the task file in the queue checkout
+ * (tasks/review/ or tasks/doing/, never the branch). Throws when the queue checkout has
+ * no task file, because the set cannot be decided without it.
+ * @param {string} root @param {string} id
+ * @returns {{ taskFile: string, required: string[], reason: string }}
+ */
+function gateFor(root, id) {
+  const gate = queueGate({ root, id });
+  if (!gate)
+    throw new ReviewError(
+      `no task file for ${id} in tasks/review/ or tasks/doing/: the required reviewers follow the task's risk and allowed files (D-056)`,
+    );
+  return gate;
+}
+
+/**
+ * Joins the part files into the format merge-dev reads. Pure: no file access. Parts from
+ * reviewers who are not required are still checked and kept; a missing required part is
+ * a problem.
+ * @param {{ id: string, head: string, parts: Record<string, string | null | undefined>, required?: string[] }} input
  * @returns {{ text: string | null, problems: string[], verdicts: Record<string, string | undefined> }}
  */
-export function combineParts({ id, head, parts }) {
+export function combineParts({ id, head, parts, required = REVIEWERS }) {
   assertId(id);
   assertHead(head);
   /** @type {string[]} */
@@ -184,7 +208,8 @@ export function combineParts({ id, head, parts }) {
   for (const part of PARTS) {
     const text = parts[part.reviewer];
     if (text == null || text.trim() === "") {
-      problems.push(`${part.reviewer}: part file is missing or empty`);
+      if (required.includes(part.reviewer))
+        problems.push(`${part.reviewer}: part file is missing or empty`);
       continue;
     }
     const checked = checkPart(text, { id, reviewer: part.reviewer, head });
@@ -194,21 +219,22 @@ export function combineParts({ id, head, parts }) {
   }
   if (problems.length > 0) return { text: null, problems, verdicts };
   const text = `# Review: ${id}\n\n${COMBINED_MARKER}\n\n${sections.join("\n")}`;
-  // Self-check with the merge script's own parser: both reviewers present, same commit.
+  // Self-check with the merge script's own parser: every required reviewer present.
   const roles = new Set(parseReview(text).map((r) => r.reviewer));
-  for (const name of REVIEWERS)
+  for (const name of required)
     if (!roles.has(name))
       problems.push(`combined file lost the ${name} section`);
   return { text: problems.length > 0 ? null : text, problems, verdicts };
 }
 
 /**
- * Reads both parts, refuses on any problem, writes ops/reviews/<id>.md and removes the
+ * Reads the parts, refuses on any problem, writes ops/reviews/<id>.md and removes the
  * part files (so the checkout stays clean for merge:dev once the combined file is committed).
  * @param {{ root: string, id: string, head: string, keepParts?: boolean }} options
- * @returns {{ file: string, verdicts: Record<string, string | undefined>, mergeProblems: string[] }}
+ * @returns {{ file: string, required: string[], reason: string, verdicts: Record<string, string | undefined>, mergeProblems: string[] }}
  */
 export function combineReview({ root, id, head, keepParts = false }) {
+  const gate = gateFor(root, id);
   const target = combinedPath(root, id);
   if (
     existsSync(target) &&
@@ -224,7 +250,12 @@ export function combineReview({ root, id, head, keepParts = false }) {
     const file = partPath(root, id, part);
     parts[part.reviewer] = existsSync(file) ? readFileSync(file, "utf8") : null;
   }
-  const { text, problems, verdicts } = combineParts({ id, head, parts });
+  const { text, problems, verdicts } = combineParts({
+    id,
+    head,
+    parts,
+    required: gate.required,
+  });
   if (text === null) throw new ReviewError("refusing to combine", problems);
   mkdirSync(reviewsDir(root, id), { recursive: true });
   writeFileSync(target, text);
@@ -232,8 +263,10 @@ export function combineReview({ root, id, head, keepParts = false }) {
     for (const part of PARTS) rmSync(partPath(root, id, part), { force: true });
   return {
     file: target,
+    required: gate.required,
+    reason: gate.reason,
     verdicts,
-    mergeProblems: checkReviews(text, id, head),
+    mergeProblems: checkReviews(text, id, head, gate.required),
   };
 }
 
@@ -244,9 +277,10 @@ export function combineReview({ root, id, head, keepParts = false }) {
  */
 export function checkCombined({ root, id, head }) {
   assertHead(head);
+  const gate = gateFor(root, id);
   const file = combinedPath(root, id);
   if (!existsSync(file)) return [`ops/reviews/${id}.md does not exist`];
-  return checkReviews(readFileSync(file, "utf8"), id, head);
+  return checkReviews(readFileSync(file, "utf8"), id, head, gate.required);
 }
 
 /**
@@ -306,14 +340,18 @@ export function buildPrompt({ id, part, head, outPath, worktree }) {
 }
 
 /**
- * Builds both prompts.
+ * Builds the prompts for the required reviewers (D-056): the set follows the task's risk
+ * and allowed files, read from the queue checkout.
  * @param {{ root: string, id: string, head: string }} options
- * @returns {{ reviewer: string, agent: string, out: string, prompt: string }[]}
+ * @returns {{ required: string[], reason: string, prompts: { reviewer: string, agent: string, out: string, prompt: string }[] }}
  */
 export function prepareReview({ root, id, head }) {
+  const gate = gateFor(root, id);
   const wt = join(root, ".worktrees", id);
   const worktree = existsSync(wt) ? wt : undefined;
-  return PARTS.map((part) => {
+  const prompts = PARTS.filter((part) =>
+    gate.required.includes(part.reviewer),
+  ).map((part) => {
     const out = partPath(root, id, part);
     return {
       reviewer: part.reviewer,
@@ -328,4 +366,5 @@ export function prepareReview({ root, id, head }) {
       }),
     };
   });
+  return { required: gate.required, reason: gate.reason, prompts };
 }
