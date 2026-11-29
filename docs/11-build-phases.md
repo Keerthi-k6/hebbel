@@ -10,7 +10,7 @@ Status: agreed on 28 November 2026. Phases 1 and 2 are the owner's. Phase 0 was 
 | Platform | A website. Installable app support is not decided and can wait. |
 | Topic scope | AI and the whole software industry. Anyone in computing should be able to play. |
 | Content | Automated, with guardrails (see "Content automation"). |
-| Rendering | Build several animation variants and let the owner choose (see Phase 1). |
+| Rendering | One renderer: plain canvas 2D plus one WebGL shader pass, no extra library (D-030, D-040). The setting is deep space, not a circuit board (D-035). |
 | Development method | Hands-off development as an experiment: agents code, test, review and open pull requests, humans hold the gates (see Phase 0). The workflow is documented so it can be published. |
 | Merge rule | Agents may auto-merge into a `dev` branch when required checks are green and the AI review has no blocking findings. A human approves merges to `main`, deploys, and anything involving secrets, money or deleting data. |
 | CI | Tests, linting, type checks, secret scan and build only. No paid AI in CI, so CI costs nothing. AI review runs in the owner's own Claude Code sessions. |
@@ -93,11 +93,7 @@ Scope:
 2. Real scoring: normalise, exact and alias match, fuzzy match, score cache, and an LLM judge for unknown answers. The judge sits behind an interface and works with a personal API key in local development. It must treat the player's text as data, never as instructions.
 3. A local API that already has the shape of the future production API, so that Phase 2 is a deploy and not a rewrite. The plan assumes Cloudflare Workers with local D1 and KV emulation, which need no cloud account to run.
 4. Content: about two weeks of days (14 days, 98 prompts) with accepted answers, aliases, draft tiers and a source for each, produced by a first version of the content script and spot-checked by the owner.
-5. Several interchangeable animation variants of the same scene, selected with a URL switch, so the owner can compare them in the real game on a phone and choose. Planned variants:
-   - A: plain canvas, as in the v7 demo (the baseline and the fallback).
-   - B: dropped in favour of plain canvas, see ADR-003.
-   - C: a 3D renderer (for example three.js): discarded in D-030.
-   - Each variant is also a chance to try the "inside a computer" setting. Game logic must not know which renderer is running.
+5. One renderer for the scene: plain canvas 2D, plus one WebGL fragment-shader pass for the tunnel, with a 2D fallback inside it (D-030, D-039, D-040). The setting is deep space, as in the v7 demo (D-035). Game logic must not know which renderer is running. Earlier variants, all dropped: B, in favour of plain canvas (ADR-003); C, a three.js renderer (D-030); pixi (D-040).
 6. Mobile first: 390 by 844 phone and desktop, reduced motion, skip and fast modes, an automatic fallback when frames are slow.
 7. Tests: unit tests for normalisation, matching, the judge's output validation and the loss and weight maths. A first golden set of about 50 answers. One end-to-end test of a full round.
 8. SEO baseline: static pages, the archive template, structured data and share previews (ADR-014, task P1-19).
@@ -111,7 +107,7 @@ Workstreams (these refine `08-workstreams.md`; contracts are frozen first by the
 | Scoring and content | Normalisation, matching, judge interface, cache, content schema, seed content |
 | Local API | Endpoints for today's prompts, answer scoring and results, with validation and rate limits |
 | UI shell | HUD, prompt card, input bar, result cards, gallery, share card, mobile layout, accessibility |
-| Renderer variants | One renderer per variant behind a common scene interface |
+| Renderer | One renderer (canvas 2D plus one WebGL pass) behind a common scene interface |
 | Tests and eval | Unit tests, golden set, end-to-end test |
 
 Interface contracts to freeze before parallel work: content schema, scoring function, API schema, judge output schema, scene renderer interface, persisted player-state format.
@@ -120,7 +116,7 @@ Exit criteria:
 
 - Fourteen days of content play end to end on a phone and a laptop.
 - Scoring passes the unit tests and the first golden set at the accuracy target set in the plan.
-- At least two renderer variants are selectable in the real game and the owner has picked a direction.
+- The renderer shows the owner-approved look (D-039) in the real game, with the 2D fallback working.
 - A full round runs at a steady frame rate on a mid-range phone, or falls back cleanly.
 - Nothing needs a cloud account or a public URL.
 
