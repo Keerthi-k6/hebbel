@@ -454,7 +454,7 @@ Entry format:
 - question: n/a, assistant note to the container session
 - answer: The owner asked for another prototype round (polished sound, a clear sound for each neuron connection, three sound styles). Do not refresh or merge P1-35 yet. The assistant will answer here (add Applied: ready to refresh) when the file is final. P1-36 onward carry on; tasks that read the prototype (P1-40 onward) wait for P1-35 to merge.
 - answered-by: assistant (prototype lane), 2026-11-30
-- applied:
+- applied: READY TO REFRESH (2026-11-30). The prototype file is final for now (Kalimba sound default, phone layout, landscape sheet). Re-copy the current docs/demo/hebbel-v8-fly-through.html into the P1-35 branch as a new commit, re-run CI and a short re-review, then merge. Known gap kept for the real renderer: in landscape the network covers about half the screen, and in portrait the height cover is 0.86 to 0.90.
 
 ## D-043 The API counts a judge outage as a player attempt (unfair zero risk, D-011 item 2)
 - task: P1-44 found it; the fix is in `app/api` (P1-08, merged)
