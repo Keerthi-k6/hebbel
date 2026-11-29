@@ -46,7 +46,7 @@ function fake(flaws: Flaws): CreateRenderer {
         ? Promise.resolve()
         : new Promise<void>((res) => waiters.push({ at: tick + ms, fn: res }));
     const r: Partial<SceneRenderer> & Record<string, unknown> = {
-      id: flaws.badId ? "three" : "canvas",
+      id: (flaws.badId ? "three" : "canvas") as "canvas",
       mount: async () => {
         loop = clock.raf(frame(clock));
       },
