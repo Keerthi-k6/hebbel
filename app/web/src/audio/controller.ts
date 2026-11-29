@@ -99,6 +99,8 @@ export interface Audio {
   log(): readonly AudioLogEvent[];
   /** The tunnel whoosh is at its peak: voices are skipped. */
   setWhooshActive(on: boolean): void;
+  /** Stops the whoosh and any queued cue (the skip cut). Also clears the whoosh gate. */
+  cut(): void;
   /** Listens for gestures (and visibility changes) until the context runs. Returns a detach function. */
   attachGestureUnlock(target: EventTarget): () => void;
   dispose(): void;
@@ -150,6 +152,11 @@ export function createAudio(deps: AudioDeps = {}): Audio {
   let whooshActive = false;
   let lastVoice = Number.NEGATIVE_INFINITY;
   let lastChord = Number.NEGATIVE_INFINITY;
+  /**
+   * The last voice asked for while the context was still locked, so the first tap can play it:
+   * the tap unlocks the audio and the same gesture's voice is replayed once it runs (P1-58).
+   */
+  let pendingVoice: { mood: MascotMood; opts: VoiceOptions } | null = null;
   let style: StyleName = DEFAULT_STYLE;
   const events: AudioLogEvent[] = [];
   const stateListeners = new Set<() => void>();
@@ -245,6 +252,11 @@ export function createAudio(deps: AudioDeps = {}): Audio {
       engine = null;
     }
     notifyState();
+    const p = pendingVoice;
+    if (ready() && p) {
+      pendingVoice = null;
+      voice(p.mood, { ...p.opts, force: true });
+    }
     return ready();
   }
 
@@ -377,6 +389,7 @@ export function createAudio(deps: AudioDeps = {}): Audio {
     }
     if (!running()) {
       e.skipped = "locked";
+      pendingVoice = { mood, opts };
       return;
     }
     const v = voiceFor(mood, !!opts.strong);
@@ -474,6 +487,16 @@ export function createAudio(deps: AudioDeps = {}): Audio {
     log: () => events.slice(),
     setWhooshActive: (on) => {
       if (!disposed) whooshActive = !!on;
+    },
+    cut: () => {
+      // Cleared even when there is nothing to stop, so a skip never leaves the gate shut.
+      whooshActive = false;
+      if (disposed || !ctx || !engine) return;
+      try {
+        engine.cut(ctx.currentTime + 0.005);
+      } catch {
+        // A failed cut leaves the sound playing; that is not an error.
+      }
     },
     attachGestureUnlock,
     dispose,

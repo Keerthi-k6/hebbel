@@ -6,6 +6,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { createAudio } from "../audio";
 import { createApiClient } from "../game/api";
 import {
   createSessionController,
@@ -13,16 +14,20 @@ import {
 } from "../game/session";
 import { NO_CHALLENGE, readChallenge } from "./challenge";
 import { PlayDirector } from "./director";
-import { type PlayActions, PlayView } from "./PlayView";
+import { type PlayActions, PlayView, type SoundControls } from "./PlayView";
 import type { ShareDeps } from "./ShareSection";
 import { browserStorage, readTotals } from "./saved";
 import { DPR_CAP, startScene } from "./scene";
 import { browserShareEnv } from "./share-env";
 import "./play.css";
 
+/** The audio module instance (the Web Audio engine behind the director's interface). */
+type AudioModule = ReturnType<typeof createAudio>;
+
 interface Runtime {
   controller: SessionController;
   director: PlayDirector;
+  audio: AudioModule;
 }
 
 /** The numbers the layout geometry checks use, from the renderer's dev aid. */
@@ -85,12 +90,45 @@ function systemReducedMotion(): boolean {
   }
 }
 
+interface AudioDevHandle {
+  log(): ReturnType<AudioModule["log"]>;
+  ready(): boolean;
+}
+
+interface AudioDevHost {
+  __hebbelAudio?: AudioDevHandle;
+}
+
+/** Dev only (P1-58): the cue log and readiness, so Playwright can check the order of the cues. */
+function installAudioDev(audio: AudioModule): () => void {
+  const handle: AudioDevHandle = {
+    log: () => audio.log(),
+    ready: () => audio.ready(),
+  };
+  const host = window as unknown as AudioDevHost;
+  host.__hebbelAudio = handle;
+  return () => {
+    if (host.__hebbelAudio === handle) delete host.__hebbelAudio;
+  };
+}
+
 function Playing({ rt }: { rt: Runtime }) {
-  const { controller, director } = rt;
+  const { controller, director, audio } = rt;
   const view = useSyncExternalStore(
     director.subscribe,
     director.getView,
     director.getView,
+  );
+  const [style, setStyle] = useState(audio.getStyle());
+  const sound = useMemo<SoundControls>(
+    () => ({
+      style,
+      onStyleChange: (next) => {
+        audio.setStyle(next);
+        setStyle(audio.getStyle());
+      },
+    }),
+    [audio, style],
   );
   const actions: PlayActions = {
     start: () => void controller.start(),
@@ -117,7 +155,7 @@ function Playing({ rt }: { rt: Runtime }) {
     }),
     [director],
   );
-  return <PlayView view={view} actions={actions} share={share} />;
+  return <PlayView view={view} actions={actions} share={share} sound={sound} />;
 }
 
 /** The playable page: a full-viewport scene behind the floating interface. */
@@ -131,6 +169,7 @@ export default function PlayIsland() {
     let cancelled = false;
     let stopResize: (() => void) | null = null;
     let removeHandle: (() => void) | null = null;
+    let removeAudioDev: (() => void) | null = null;
     let renderer: Awaited<ReturnType<typeof startScene>> = null;
     const storage = browserStorage();
     const reducedMotion = systemReducedMotion();
@@ -139,13 +178,17 @@ export default function PlayIsland() {
       storage,
       clock: () => Date.now(),
     });
+    // Sound starts only after the first tap: the gesture unlock below arms on mount (P1-58).
+    const audio = createAudio();
     const director = new PlayDirector({
       controller,
       readTotals: () => readTotals(storage),
       reducedMotion,
+      audio,
     });
+    const detachUnlock = audio.attachGestureUnlock(window);
     director.attach();
-    setRt({ controller, director });
+    setRt({ controller, director, audio });
     void controller.start();
 
     const saved = readTotals(storage);
@@ -181,6 +224,8 @@ export default function PlayIsland() {
         removeHandle = installPlayHandle(r, () =>
           document.querySelector<HTMLElement>(".hb-reveal.hb-sheet"),
         );
+        // Dev only: the audio cue log for the Playwright checks (P1-58). Dead code in production.
+        removeAudioDev = installAudioDev(audio);
       }
     });
 
@@ -188,8 +233,11 @@ export default function PlayIsland() {
       cancelled = true;
       stopResize?.();
       removeHandle?.();
+      removeAudioDev?.();
+      detachUnlock();
       director.dispose();
       controller.dispose();
+      audio.dispose();
       renderer?.dispose();
     };
   }, []);

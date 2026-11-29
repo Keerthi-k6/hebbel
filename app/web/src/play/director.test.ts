@@ -2,10 +2,12 @@ import { PLAYER_STATE_KEY, type TierId } from "@hebbel/contracts";
 import { createMemoryStorage } from "@hebbel/game-core";
 import { describe, expect, it, vi } from "vitest";
 import { JUDGE_RESTING_MESSAGE } from "../game/session";
+import type { DirectorAudio } from "./audio-cues";
 import {
   AUTO_CONTINUE_MS,
   FAST_SPEED,
   LOW_QUALITY_NOTE,
+  PlayDirector,
   TEXT_MODE_NOTE,
   TIER_MOOD,
 } from "./director";
@@ -17,6 +19,7 @@ import {
   scoredResp,
   setup,
 } from "./harness";
+import { readTotals } from "./saved";
 
 async function toPrompt(t: Harness, withScene = true) {
   const scene = fakeRenderer();
@@ -31,6 +34,73 @@ async function answer(t: Harness, tier: TierId) {
   t.api.answer.mockResolvedValueOnce(scoredResp(tier));
   await t.controller.submit("my guess");
   await flush();
+}
+
+/** A fake audio that records the calls the director makes, in order. */
+function fakeAudio(): { audio: DirectorAudio; calls: string[] } {
+  const calls: string[] = [];
+  const audio: DirectorAudio = {
+    cue: (name, o) =>
+      calls.push(
+        `cue:${name}${o?.tier ? `:${o.tier}` : ""}${o?.duration ? `:${o.duration}` : ""}`,
+      ),
+    voice: (mood, o) =>
+      calls.push(
+        `voice:${mood}${o?.delay !== undefined ? `:d${o.delay}` : ""}${o?.paired ? ":paired" : ""}${o?.strong ? ":strong" : ""}`,
+      ),
+    unlock: () => Promise.resolve(true),
+    setEnabled: (on) => calls.push(`enabled:${on}`),
+    setStyle: () => {},
+    setWhooshActive: (on) => calls.push(`whoosh:${on}`),
+    cut: () => calls.push("cut"),
+  };
+  return { audio, calls };
+}
+
+/** A fake audio whose every call throws: the game must play on in silence. */
+function throwingAudio(): DirectorAudio {
+  return {
+    cue: () => {
+      throw new RangeError("cue broke");
+    },
+    voice: () => {
+      throw new RangeError("voice broke");
+    },
+    unlock: () => Promise.reject(new Error("unlock broke")),
+    setEnabled: () => {
+      throw new RangeError("setEnabled broke");
+    },
+    setStyle: () => {
+      throw new RangeError("setStyle broke");
+    },
+    setWhooshActive: () => {
+      throw new RangeError("setWhooshActive broke");
+    },
+    cut: () => {
+      throw new RangeError("cut broke");
+    },
+  };
+}
+
+/** A director with the audio dependency, on the harness controller. */
+async function toPromptWithAudio(t: Harness, audio: DirectorAudio) {
+  const scene = fakeRenderer();
+  const director = new PlayDirector({
+    controller: t.controller,
+    readTotals: () => readTotals(t.storage),
+    audio,
+  });
+  director.attach();
+  director.setRenderer(scene.r);
+  await t.controller.start();
+  t.controller.continue();
+  return { scene, director };
+}
+
+function hooksOf(scene: FakeScene, call = -1) {
+  const hooks = scene.fake.playBatch.mock.calls.at(call)?.[1];
+  if (!hooks) throw new Error("playBatch was not called with hooks");
+  return hooks;
 }
 
 describe("scored answer order (D-032b)", () => {
@@ -597,5 +667,210 @@ describe("growth during the day (D-048)", () => {
       mood: "awake",
     });
     expect(evolvingCalls(scene2)).toHaveLength(0);
+  });
+});
+
+describe("audio cues (P1-58)", () => {
+  it("the prompt voices listen and judging voices think", async () => {
+    const t = setup();
+    const { audio, calls } = fakeAudio();
+    const { scene } = await toPromptWithAudio(t, audio);
+    expect(calls).toEqual(["enabled:true", "voice:listen"]);
+    t.api.answer.mockResolvedValueOnce(scoredResp("fine"));
+    await t.controller.submit("my guess");
+    await flush();
+    expect(calls).toEqual(["enabled:true", "voice:listen", "voice:think"]);
+    scene.finish();
+  });
+
+  it("onRouteLaid starts the whoosh for the tier's flight time; onSignalArrived ends it", async () => {
+    const t = setup();
+    const { audio, calls } = fakeAudio();
+    const { scene } = await toPromptWithAudio(t, audio);
+    t.api.answer.mockResolvedValueOnce(scoredResp("fine"));
+    await t.controller.submit("my guess");
+    await flush();
+    calls.length = 0;
+    hooksOf(scene).onRouteLaid?.();
+    expect(calls).toEqual(["whoosh:true", "cue:whoosh:4000"]);
+    calls.length = 0;
+    hooksOf(scene).onSignalArrived?.();
+    expect(calls).toEqual([
+      "whoosh:false",
+      "cue:boing",
+      "cue:chord:fine",
+      "voice:happy:d0.3:paired",
+    ]);
+    scene.finish();
+  });
+
+  it("a hallucination plays the dead-end cue and the dizzy voice", async () => {
+    const t = setup();
+    const { audio, calls } = fakeAudio();
+    const { scene } = await toPromptWithAudio(t, audio);
+    await answer(t, "hall");
+    calls.length = 0;
+    hooksOf(scene).onSignalArrived?.();
+    expect(calls).toEqual([
+      "whoosh:false",
+      "cue:boing",
+      "cue:deadend",
+      "voice:dizzy:d0.3:paired",
+    ]);
+    scene.finish();
+  });
+
+  it("a strong tier uses the strong voice", async () => {
+    const t = setup();
+    const { audio, calls } = fakeAudio();
+    const { scene } = await toPromptWithAudio(t, audio);
+    await answer(t, "frontier");
+    calls.length = 0;
+    hooksOf(scene).onSignalArrived?.();
+    expect(calls).toContain("cue:chord:frontier");
+    expect(calls).toContain("voice:smug:d0.3:paired:strong");
+    scene.finish();
+  });
+
+  it("fast mode and reduce effects speed the whoosh up, and neither mutes", async () => {
+    const t = setup();
+    const { audio, calls } = fakeAudio();
+    const { scene } = await toPromptWithAudio(t, audio);
+    t.controller.setSettings({ fastMode: true, reduceEffects: true });
+    await answer(t, "emergent");
+    calls.length = 0;
+    hooksOf(scene).onRouteLaid?.();
+    // 3300 ms flight, run at twice the speed twice over.
+    expect(calls).toEqual(["whoosh:true", "cue:whoosh:825"]);
+    expect(calls).not.toContain("enabled:false");
+    scene.finish();
+  });
+
+  it("skip cuts the whoosh and any queued cue", async () => {
+    const t = setup();
+    const { audio, calls } = fakeAudio();
+    const { scene } = await toPromptWithAudio(t, audio);
+    await answer(t, "fine");
+    hooksOf(scene).onRouteLaid?.();
+    expect(calls).toContain("cue:whoosh:4000");
+    t.controller.skipAnimation();
+    await flush();
+    expect(calls).toContain("cut");
+    expect(t.controller.getSnapshot()).toMatchObject({ step: "card" });
+    scene.finish();
+  });
+
+  it("a timeout plays lost once, and ticks never repeat it", async () => {
+    const t = setup();
+    const { audio, calls } = fakeAudio();
+    const { scene } = await toPromptWithAudio(t, audio);
+    t.advance(26_000);
+    t.controller.tick();
+    await flush();
+    expect(calls.filter((c) => c === "cue:lost")).toHaveLength(1);
+    t.controller.tick();
+    t.controller.tick();
+    expect(calls.filter((c) => c === "cue:lost")).toHaveLength(1);
+    expect(scene.fake.playBatch).not.toHaveBeenCalled();
+  });
+
+  it("a no-signal reply and a judge-resting hold make no sound", async () => {
+    const t = setup();
+    const { audio, calls } = fakeAudio();
+    const { scene } = await toPromptWithAudio(t, audio);
+    t.api.answer.mockResolvedValueOnce({
+      kind: "no_signal",
+      attemptsLeft: 2,
+      reason: "unrecognised",
+    });
+    await t.controller.submit("hm");
+    await flush();
+    // Only the judging think: the reply itself is silent.
+    expect(calls).toEqual(["enabled:true", "voice:listen", "voice:think"]);
+    t.api.answer.mockResolvedValueOnce({
+      kind: "no_signal",
+      attemptsLeft: 2,
+      reason: "judge_unavailable",
+    });
+    await t.controller.submit("hm");
+    await flush();
+    // The second judging voices think again; the judge-resting hold adds nothing.
+    expect(calls).toEqual([
+      "enabled:true",
+      "voice:listen",
+      "voice:think",
+      "voice:think",
+    ]);
+    expect(scene.fake.playBatch).not.toHaveBeenCalled();
+  });
+
+  it("replay plays the same cues again", async () => {
+    const t = setup();
+    const { audio, calls } = fakeAudio();
+    const { scene, director } = await toPromptWithAudio(t, audio);
+    await answer(t, "fine");
+    scene.finish();
+    await flush();
+    calls.length = 0;
+    director.replay();
+    expect(scene.fake.playBatch).toHaveBeenCalledTimes(2);
+    hooksOf(scene).onRouteLaid?.();
+    expect(calls).toEqual(["whoosh:true", "cue:whoosh:4000"]);
+    scene.finish();
+    await flush();
+  });
+
+  it("a growth at the epoch end plays the frontier chord and the happy voice", async () => {
+    const t = setup();
+    const { audio, calls } = fakeAudio();
+    const { scene } = await toPromptWithAudio(t, audio);
+    for (let i = 0; i < 6; i++) {
+      await answer(t, "hall");
+      scene.finish();
+      await flush();
+      t.controller.continue();
+    }
+    await answer(t, "baseline");
+    scene.finish();
+    await flush();
+    t.controller.continue();
+    await flush();
+    expect(scene.fake.playEpochEnd).toHaveBeenCalledOnce();
+    calls.length = 0;
+    scene.finish();
+    await flush();
+    // The finish also replays the stale batch hooks; the growth cues come last.
+    expect(calls.slice(-2)).toEqual([
+      "cue:chord:frontier",
+      "voice:happy:strong",
+    ]);
+  });
+
+  it("a failing audio never takes the game down (failure path)", async () => {
+    const t = setup();
+    const { scene } = await toPromptWithAudio(t, throwingAudio());
+    await answer(t, "fine");
+    expect(() => hooksOf(scene).onRouteLaid?.()).not.toThrow();
+    expect(() => hooksOf(scene).onSignalArrived?.()).not.toThrow();
+    scene.finish();
+    await flush();
+    expect(t.controller.getSnapshot()).toMatchObject({
+      phase: "scored",
+      step: "card",
+    });
+    t.controller.continue();
+    t.advance(26_000);
+    t.controller.tick();
+    await flush();
+    expect(t.controller.getSnapshot().phase).toBe("timeout");
+  });
+
+  it("no audio dependency: the game runs with no sound and no error", async () => {
+    const t = setup();
+    const scene = await toPrompt(t);
+    await answer(t, "fine");
+    scene.finish();
+    await flush();
+    expect(t.controller.getSnapshot()).toMatchObject({ step: "card" });
   });
 });

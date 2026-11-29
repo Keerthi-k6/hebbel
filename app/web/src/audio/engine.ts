@@ -27,6 +27,8 @@ export interface Engine {
   out: AudioNode;
   /** Schedules a cue at time `t` (context seconds). Returns the start time actually used. */
   play(cue: EnginePlay, t: number): number;
+  /** Stops everything still scheduled or playing at `t` (context seconds): the skip cut. */
+  cut(t: number): void;
 }
 
 const clamp = (v: number, lo: number, hi: number) =>
@@ -107,6 +109,32 @@ export function makeEngine(c: AudioContext, style: StyleName): Engine {
   conv.connect(hp);
   const noise = seededNoise(c, 0.03, 4242);
   let nextAt = 0;
+  /** Sources this engine has scheduled, so a skip can cut the whoosh and any queued cue. */
+  const scheduled: { src: AudioScheduledSourceNode; stopAt: number }[] = [];
+
+  /** Starts a source and remembers it until its stop time, so `cut` can reach it. */
+  function start(src: AudioScheduledSourceNode, t: number, stopAt: number) {
+    src.start(t);
+    src.stop(stopAt);
+    scheduled.push({ src, stopAt });
+    if (scheduled.length > 64) {
+      const now = c.currentTime;
+      for (let i = scheduled.length - 1; i >= 0; i--)
+        if ((scheduled[i]?.stopAt ?? 0) <= now) scheduled.splice(i, 1);
+    }
+  }
+
+  function cut(t: number) {
+    for (const { src, stopAt } of scheduled.splice(0)) {
+      if (stopAt <= t) continue;
+      try {
+        // Before the start time this cancels the cue; after it, it stops the sound.
+        src.stop(t);
+      } catch {
+        // Already stopped: nothing to cut.
+      }
+    }
+  }
 
   function voiceOut(pan: number): AudioNode {
     const g = c.createGain();
@@ -146,16 +174,14 @@ export function makeEngine(c: AudioContext, style: StyleName): Engine {
       lg.gain.value = vibDepth;
       l.connect(lg);
       lg.connect(o.frequency);
-      l.start(t);
-      l.stop(t + dur + 0.05);
+      start(l, t, t + dur + 0.05);
     }
     a.gain.setValueAtTime(0.0001, t);
     a.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), t + attack);
     a.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(a);
     a.connect(dest);
-    o.start(t);
-    o.stop(t + dur + 0.05);
+    start(o, t, t + dur + 0.05);
   }
 
   function click(dest: AudioNode, t: number, gain: number, freq: number) {
@@ -171,8 +197,7 @@ export function makeEngine(c: AudioContext, style: StyleName): Engine {
     s.connect(bp);
     bp.connect(a);
     a.connect(dest);
-    s.start(t);
-    s.stop(t + 0.02);
+    start(s, t, t + 0.02);
   }
 
   /** One plucked note in the style's voice. */
@@ -208,8 +233,7 @@ export function makeEngine(c: AudioContext, style: StyleName): Engine {
       ba.gain.exponentialRampToValueAtTime(0.0001, t + decay);
       bo.connect(ba);
       ba.connect(dest);
-      bo.start(t);
-      bo.stop(t + decay + 0.05);
+      start(bo, t, t + decay + 0.05);
       osc(dest, "sine", f * 2, f * 2, t, 0.08, g * 0.18, 0.002);
       osc(dest, "sine", f * 3, f * 3, t, 0.035, g * 0.07, 0.002);
       click(dest, t, g * 0.35, 1200);
@@ -293,8 +317,7 @@ export function makeEngine(c: AudioContext, style: StyleName): Engine {
         src.connect(bp);
         bp.connect(a);
         a.connect(bus);
-        src.start(t);
-        src.stop(t + dur + 0.05);
+        start(src, t, t + dur + 0.05);
         return t;
       }
       case "boing":
@@ -320,8 +343,7 @@ export function makeEngine(c: AudioContext, style: StyleName): Engine {
           ba.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
           bo.connect(ba);
           ba.connect(vlp);
-          bo.start(t);
-          bo.stop(t + 0.32);
+          start(bo, t, t + 0.32);
           return t;
         }
         const spec = VOICES[cue.voice];
@@ -356,5 +378,5 @@ export function makeEngine(c: AudioContext, style: StyleName): Engine {
     }
   }
 
-  return { out, play };
+  return { out, play, cut };
 }

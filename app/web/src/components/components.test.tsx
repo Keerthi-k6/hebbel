@@ -520,6 +520,54 @@ describe("controls drawer", () => {
   });
 });
 
+describe("sound controls (P1-58)", () => {
+  const props = {
+    onReplay: noop,
+    onSkip: noop,
+    fast: false,
+    onFastChange: noop,
+    reduceEffects: false,
+    onReduceEffectsChange: noop,
+    waitForContinue: false,
+    onWaitForContinueChange: noop,
+  };
+  it("shows the Sound switch, the style choice and the speaker button", () => {
+    const html = render(
+      <Controls
+        {...props}
+        sound
+        onSoundChange={noop}
+        soundStyle="kalimba"
+        onSoundStyleChange={noop}
+      />,
+    );
+    expect(html).toContain(">Sound</label>");
+    expect(html).toContain("Sound style");
+    expect(html).toContain('aria-label="Sound on"');
+    expect(html).toContain('aria-pressed="true"');
+    // Kalimba first and default, then Glass, then Retro.
+    const at = ["kalimba", "glass", "retro"].map((v) =>
+      html.indexOf(`value="${v}"`),
+    );
+    expect(at.every((i) => i >= 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+  });
+  it("the speaker button shows Sound off when muted", () => {
+    const html = render(
+      <Controls {...props} sound={false} onSoundChange={noop} />,
+    );
+    expect(html).toContain('aria-label="Sound off"');
+    expect(html).toContain('aria-pressed="false"');
+    expect(html).not.toContain("Sound style");
+  });
+  it("no sound props: no speaker button, no switch, no style (failure path)", () => {
+    const html = render(<Controls {...props} />);
+    expect(html).not.toContain("aria-label=");
+    expect(html).not.toContain(">Sound</label>");
+    expect(html).not.toContain("Sound style");
+  });
+});
+
 describe("result card hierarchy", () => {
   const order = (html: string, parts: string[]) =>
     parts.map((p) => html.indexOf(p));

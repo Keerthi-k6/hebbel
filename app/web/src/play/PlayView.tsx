@@ -1,5 +1,5 @@
 import { MAX_ANSWER_LENGTH, TIERS, type TierId } from "@hebbel/contracts";
-import type { LoadNotice } from "@hebbel/game-core";
+import { DEFAULT_SETTINGS, type LoadNotice } from "@hebbel/game-core";
 import { type ReactNode, useRef, useState } from "react";
 import {
   Controls,
@@ -38,13 +38,14 @@ export interface PlayActions {
   settings(patch: Partial<Settings>): void;
 }
 
-const DEFAULT_SETTINGS: Settings = {
-  renderer: "auto",
-  fastMode: false,
-  reduceEffects: false,
-  waitForContinue: true,
-  sound: true,
-};
+/**
+ * The sound style, held by the audio module under its own storage key (P1-58). The on/off
+ * switch needs no entry here: it is `settings.sound`, written through `actions.settings`.
+ */
+export interface SoundControls {
+  style: string;
+  onStyleChange(style: string): void;
+}
 
 export const NOTICE_TEXT: Record<LoadNotice, string> = {
   none: "",
@@ -313,11 +314,14 @@ export function PlayView({
   view,
   actions,
   share,
+  sound,
 }: {
   view: DirectorView;
   actions: PlayActions;
   /** Share and challenge. Left out, the island plays without them. */
   share?: ShareDeps;
+  /** The sound style wiring. Left out, the drawer shows no style choice. */
+  sound?: SoundControls;
 }) {
   const s = view.snapshot;
   const settings = "settings" in s ? s.settings : DEFAULT_SETTINGS;
@@ -382,6 +386,15 @@ export function PlayView({
                 onWaitForContinueChange={(on) =>
                   actions.settings({ waitForContinue: on })
                 }
+                {...(sound
+                  ? {
+                      sound: settings.sound,
+                      onSoundChange: (on: boolean) =>
+                        actions.settings({ sound: on }),
+                      soundStyle: sound.style,
+                      onSoundStyleChange: sound.onStyleChange,
+                    }
+                  : {})}
               />
             ) : null}
           </>

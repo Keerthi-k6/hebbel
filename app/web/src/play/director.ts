@@ -1,4 +1,5 @@
 import {
+  type BatchHooks,
   type BatchPlan,
   BatchPlanSchema,
   type MascotMood,
@@ -14,6 +15,12 @@ import type {
   SessionController,
   SessionSnapshot,
 } from "../game/session";
+import {
+  type DirectorAudio,
+  isStrongTier,
+  VOICE_DELAY_S,
+  whooshMs,
+} from "./audio-cues";
 import { createFrameBudget, type FrameBudget } from "./frame-budget";
 import { type SavedTotals, sumPoints } from "./saved";
 
@@ -100,6 +107,11 @@ export interface DirectorDeps {
   /** Runs `fn` after `ms`; returns the cancel function. Defaults to setTimeout. */
   timer?: (fn: () => void, ms: number) => () => void;
   autoContinueMs?: number;
+  /**
+   * Sound, behind its interface (P1-58). Optional: without it the game plays in silence,
+   * and a failing call never takes the page down.
+   */
+  audio?: DirectorAudio;
 }
 
 const defaultTimer = (fn: () => void, ms: number) => {
@@ -141,6 +153,7 @@ export class PlayDirector {
   private readonly c: SessionController;
   private readonly timer: NonNullable<DirectorDeps["timer"]>;
   private readonly autoMs: number;
+  private readonly audio: DirectorAudio | null;
   private readonly listeners = new Set<() => void>();
   private readonly budget: FrameBudget;
   private renderer: SceneRenderer | null = null;
@@ -154,6 +167,11 @@ export class PlayDirector {
   private batchKey = "";
   private epochKey = "";
   private autoKey = "";
+  private cutKey = "";
+  /** The last phase seen, so a cue fires when a phase is entered, not on every tick. */
+  private lastPhase: SessionSnapshot["phase"] | "" = "";
+  /** The last value the sound switch was applied as, so it is sent once. */
+  private soundOn: boolean | null = null;
   private cancelAuto: (() => void) | null = null;
   private runToken = 0;
   private playing: Promise<void> | null = null;
@@ -166,6 +184,7 @@ export class PlayDirector {
     this.c = deps.controller;
     this.timer = deps.timer ?? defaultTimer;
     this.autoMs = deps.autoContinueMs ?? AUTO_CONTINUE_MS;
+    this.audio = deps.audio ?? null;
     this.budget = createFrameBudget({ onSlow: () => this.switchToLow() });
     this.view = {
       snapshot: this.c.getSnapshot(),
@@ -290,7 +309,7 @@ export class PlayDirector {
     const flow = async () => {
       try {
         r.setNetwork(snap.before);
-        await r.playBatch(snap.plan);
+        await r.playBatch(snap.plan, this.batchAudio(snap));
       } catch {
         // The picture failed; the card comes back all the same.
       }
@@ -316,6 +335,16 @@ export class PlayDirector {
       fn();
     } catch {
       // A bad value or a failed renderer must not take the page down.
+    }
+  }
+
+  /** One sound call, guarded: a failing cue means silence, never an error (P1-58). */
+  private withAudio(fn: (a: DirectorAudio) => void): void {
+    if (!this.audio) return;
+    try {
+      fn(this.audio);
+    } catch {
+      // The game plays on in silence.
     }
   }
 
@@ -348,6 +377,11 @@ export class PlayDirector {
     const reduce = s.settings.reduceEffects || this.deps.reducedMotion === true;
     if (reduce !== this.view.reduceEffects)
       this.view = { ...this.view, reduceEffects: reduce };
+    // The sound switch follows the setting; reduce effects is a separate switch (P1-58).
+    if (this.audio && s.settings.sound !== this.soundOn) {
+      this.soundOn = s.settings.sound;
+      this.withAudio((a) => a.setEnabled(this.soundOn === true));
+    }
     const r = this.renderer;
     if (!r) return;
     const key = `${s.settings.fastMode}:${s.settings.reduceEffects}:${this.autoLow}`;
@@ -386,6 +420,9 @@ export class PlayDirector {
   private handle(s: SessionSnapshot): void {
     if (this.disposed) return;
     this.applySettings(s);
+    // Cues fire when a phase is entered; ticks and settings changes never repeat one (P1-58).
+    const entered = s.phase !== this.lastPhase;
+    this.lastPhase = s.phase;
     const patch: Partial<DirectorView> = { snapshot: s };
     const day = "dayId" in s ? s.dayId : "";
     let auto: { key: string; on: boolean } = { key: "", on: false };
@@ -418,10 +455,14 @@ export class PlayDirector {
       case "no_signal":
         this.sawRound = true;
         this.setMascot({ stage: this.view.stage, mood: "listen" });
+        // The prompt appears: the listen voice. A no-signal reply stays quiet (P1-58).
+        if (entered && s.phase === "prompt")
+          this.withAudio((a) => a.voice("listen"));
         break;
       case "judging":
         this.sawRound = true;
         this.setMascot({ stage: this.view.stage, mood: "think" });
+        if (entered) this.withAudio((a) => a.voice("think"));
         break;
       case "scored":
         this.sawRound = true;
@@ -434,6 +475,11 @@ export class PlayDirector {
           this.lastBatch = { snap: s };
           // The pull-out is over (or skipped). Only now does the renderer get `after`.
           this.setNetwork(`after:${key}`, s.after);
+          if (s.skipped && this.cutKey !== key) {
+            // A skip cuts the whoosh and any queued cue (P1-58).
+            this.cutKey = key;
+            this.withAudio((a) => a.cut());
+          }
           // D-048: a threshold crossed on this answer grows the mascot now, once, after the pull-out.
           const grown = this.growthAt(s);
           this.setMascot({
@@ -449,6 +495,7 @@ export class PlayDirector {
         break;
       case "timeout":
         this.sawRound = true;
+        if (entered) this.withAudio((a) => a.cue("lost"));
         this.setNetwork(`timeout:${day}:${s.position}`, s.network);
         this.setMascot({ stage: this.view.stage, mood: "sad" });
         patch.loss = s.network.loss;
@@ -544,15 +591,56 @@ export class PlayDirector {
         // The celebration is optional.
       }
       if (run !== this.runToken) return;
+      const grew = stageAfter > stageBefore;
       this.setMascot({
         stage: stageAfter,
-        mood: stageAfter > stageBefore ? "happy" : "awake",
+        mood: grew ? "happy" : "awake",
       });
+      // A growth at the epoch end: the frontier chord with the happy voice (P1-58).
+      if (grew)
+        this.withAudio((a) => {
+          a.cue("chord", { tier: "frontier" });
+          a.voice("happy", { strong: true });
+        });
       this.publish({ stage: stageAfter });
     };
     this.playing = flow().finally(() => {
       this.playing = null;
     });
+  }
+
+  /**
+   * The sound for one batch, from the renderer's hooks (P1-58): the whoosh as the tunnel
+   * rushes, then at arrival the boing, the tier chord or the dead-end cue, and the mood
+   * voice a beat later, as v8 does.
+   */
+  private batchAudio(s: ScoredSnapshot): BatchHooks {
+    return {
+      onBackwardDone: () => {},
+      onRouteLaid: () =>
+        this.withAudio((a) => {
+          a.setWhooshActive(true);
+          a.cue("whoosh", {
+            duration: whooshMs(
+              s.plan.tier,
+              s.settings.fastMode,
+              s.settings.reduceEffects || this.deps.reducedMotion === true,
+            ),
+          });
+        }),
+      onSignalArrived: () =>
+        this.withAudio((a) => {
+          a.setWhooshActive(false);
+          a.cue("boing");
+          if (s.plan.reachesOutput) a.cue("chord", { tier: s.plan.tier });
+          else a.cue("deadend");
+          a.voice(TIER_MOOD[s.plan.tier], {
+            delay: VOICE_DELAY_S,
+            paired: true,
+            strong: isStrongTier(s.plan.tier),
+          });
+        }),
+    };
   }
 
   private startBatch(s: ScoredSnapshot): void {
@@ -572,10 +660,7 @@ export class PlayDirector {
       try {
         r.setNetwork(s.before);
         this.netKey = `before:${key}`;
-        await r.playBatch(s.plan, {
-          // Nothing else happens inside the hook.
-          onBackwardDone: () => {},
-        });
+        await r.playBatch(s.plan, this.batchAudio(s));
       } catch {
         // A failed play is the same as a finished one for the game.
       }

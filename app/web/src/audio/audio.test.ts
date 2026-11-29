@@ -295,6 +295,83 @@ describe("voices", () => {
   });
 });
 
+describe("cut (skip)", () => {
+  it("stops the whoosh and clears the whoosh gate", async () => {
+    const { audio } = setup();
+    await audio.unlock();
+    audio.setWhooshActive(true);
+    audio.voice("happy");
+    expect(audio.log().at(-1)).toMatchObject({
+      played: false,
+      skipped: "whoosh",
+    });
+    audio.cue("whoosh", { duration: 2000 });
+    expect(audio.log().at(-1)).toMatchObject({ played: true });
+    audio.cut();
+    audio.voice("happy");
+    expect(audio.log().at(-1)).toMatchObject({ played: true });
+  });
+
+  it("is a safe no-op before unlock and after dispose (failure path)", async () => {
+    const { audio } = setup();
+    expect(() => audio.cut()).not.toThrow();
+    await audio.unlock();
+    audio.dispose();
+    expect(() => audio.cut()).not.toThrow();
+  });
+});
+
+describe("first tap (P1-58)", () => {
+  it("a voice asked while locked plays once the unlock lands", async () => {
+    const { audio } = setup();
+    audio.voice("listen");
+    expect(audio.log().at(-1)).toMatchObject({
+      played: false,
+      skipped: "locked",
+    });
+    await audio.unlock();
+    const v = audio.log().filter((e) => e.kind === "voice");
+    expect(v.map((e) => e.played)).toEqual([false, true]);
+    expect(v[1]?.name).toBe("listen");
+  });
+
+  it("keeps only the last locked voice", async () => {
+    const { audio, tick } = setup();
+    audio.voice("listen");
+    tick(500);
+    audio.voice("think");
+    await audio.unlock();
+    const v = audio.log().filter((e) => e.kind === "voice");
+    expect(v.map((e) => [e.name, e.played])).toEqual([
+      ["listen", false],
+      ["think", false],
+      ["think", true],
+    ]);
+  });
+
+  it("an unvoiced mood is never queued", async () => {
+    const { audio } = setup();
+    audio.voice("sleep");
+    await audio.unlock();
+    expect(audio.log().filter((e) => e.kind === "voice")).toHaveLength(1);
+  });
+
+  it("a failed unlock keeps the voice pending for the next gesture", async () => {
+    const { audio, fake } = setup({ resume: "reject" });
+    audio.voice("listen");
+    await expect(audio.unlock()).resolves.toBe(false);
+    expect(
+      audio.log().filter((e) => e.kind === "voice" && e.played),
+    ).toHaveLength(0);
+    // The context starts on its own later: the next unlock plays the pending voice.
+    fake.instances[0]?.setState("running");
+    await expect(audio.unlock()).resolves.toBe(true);
+    expect(
+      audio.log().filter((e) => e.kind === "voice" && e.played),
+    ).toHaveLength(1);
+  });
+});
+
 describe("log and dispose", () => {
   it("caps the log at 300 events, newest kept", async () => {
     const { audio } = setup();
