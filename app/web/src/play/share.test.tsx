@@ -472,7 +472,7 @@ describe("challenge link", () => {
     );
     const out = html(t, deps({ challenge }));
     expect(out).toContain("The challenger&#x27;s seven tiers");
-    expect(out).toContain("Start");
+    expect(out).toContain("Begin training");
     expect(out).not.toContain(INVALID_CHALLENGE_NOTE);
   });
 
@@ -486,7 +486,7 @@ describe("challenge link", () => {
     expect(out).not.toContain("challenger");
     expect(out).not.toContain(frag.slice(3, 20));
     expect(out).not.toContain("9999");
-    expect(out).toContain("Start");
+    expect(out).toContain("Begin training");
   });
 
   it("compares both strips at the end and never changes the player's state", async () => {

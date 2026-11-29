@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
   Controls,
   FloatingLayout,
+  GameMenu,
   HebbelRoot,
   Hud,
   InputBar,
@@ -11,6 +12,8 @@ import {
   ResultAnnouncer,
   ResultCard,
   type ResultCardData,
+  TitleBoardFade,
+  TitleScreen,
 } from "../components";
 import type {
   JudgingSnapshot,
@@ -27,6 +30,7 @@ import {
   ShareSection,
 } from "./ShareSection";
 import { sumPoints } from "./saved";
+import "./title.css";
 
 export interface PlayActions {
   start(): void;
@@ -159,13 +163,10 @@ function cardData(
 function Center({
   view,
   a,
-  onBegin,
   share,
 }: {
   view: DirectorView;
   a: PlayActions;
-  /** From the intro panel: runs the readying countdown first, unless it is skipped. */
-  onBegin: () => void;
   share?: ShareDeps | undefined;
 }) {
   const s = view.snapshot;
@@ -188,28 +189,10 @@ function Center({
           </button>
         </Panel>
       );
-    case "intro": {
-      const notice = NOTICE_TEXT[s.notice];
-      return (
-        <Panel>
-          <div className="hb-kicker">Day {s.dayNumber}</div>
-          <h2 className="hb-pq">Seven prompts. Rarer answers teach more.</h2>
-          <p className="hb-hint">
-            {s.resumed
-              ? `Picking up at prompt ${s.position} of 7.`
-              : "25 seconds each. Type your answer and send it."}
-          </p>
-          {s.streak > 0 ? (
-            <p className="hb-hint">Streak: {s.streak} days</p>
-          ) : null}
-          {notice ? <p className="hb-note">{notice}</p> : null}
-          {share ? <ChallengeIntro challenge={share.challenge} /> : null}
-          <button type="button" className="hb-cta" onClick={onBegin}>
-            {s.resumed ? "Resume" : "Start"}
-          </button>
-        </Panel>
-      );
-    }
+    case "intro":
+      // The title screen (P1-74) replaces the intro panel; it renders at the root, under
+      // the floating layout, so the board can sit between the scene and the interface.
+      return null;
     case "scored":
       // The result card is a bottom sheet in the dock (P1-56); the centre stays free.
       return null;
@@ -372,8 +355,36 @@ export function PlayView({
     }
     setReadying(READYING_SECONDS);
   };
+  // The board's .7s fade into the network: the title layer unmounts when the phase leaves
+  // the intro, so a fade-only board layer lingers for the transition instead (P1-74).
+  const [boardLeaving, setBoardLeaving] = useState(false);
+  const prevPhase = useRef(s.phase);
+  useEffect(() => {
+    const wasIntro = prevPhase.current === "intro";
+    prevPhase.current = s.phase;
+    if (!wasIntro || s.phase === "intro") return;
+    setBoardLeaving(true);
+    const id = setTimeout(
+      () => setBoardLeaving(false),
+      view.reduceEffects ? 0 : 700,
+    );
+    return () => clearTimeout(id);
+  }, [s.phase, view.reduceEffects]);
   const inRound =
     s.phase === "prompt" || s.phase === "judging" || s.phase === "no_signal";
+  // A run is under way: the menu shows Resume and Back to title leaves it (P1-74).
+  const runActive =
+    inRound ||
+    s.phase === "scored" ||
+    s.phase === "timeout" ||
+    s.phase === "voided";
+  // The settings surface until P1-77 lands is the existing controls drawer.
+  const controlsHost = useRef<HTMLDivElement>(null);
+  const openControls = () => {
+    const d =
+      controlsHost.current?.querySelector<HTMLDetailsElement>("details");
+    if (d) d.open = true;
+  };
   const notes = [...view.notes];
   if ("storageOk" in s && !s.storageOk) notes.push(STORAGE_NOTE);
   if (s.phase === "timeout" && s.revealFailed) {
@@ -389,11 +400,25 @@ export function PlayView({
       : null;
   return (
     <HebbelRoot reduceEffects={view.reduceEffects}>
+      {s.phase === "intro" ? (
+        <TitleScreen
+          resumed={s.resumed}
+          notice={NOTICE_TEXT[s.notice]}
+          challenge={
+            share ? <ChallengeIntro challenge={share.challenge} /> : null
+          }
+          stage={view.stage}
+          starting={readying !== null}
+          onBegin={begin}
+        />
+      ) : boardLeaving ? (
+        <TitleBoardFade />
+      ) : null}
       <FloatingLayout
         top={hud ? <Hud {...hud} /> : null}
         center={
           readying === null ? (
-            <Center view={view} a={actions} onBegin={begin} share={share} />
+            <Center view={view} a={actions} share={share} />
           ) : (
             <Panel>
               <p className="hb-hint" role="status">
@@ -431,30 +456,41 @@ export function PlayView({
               </p>
             ))}
             {hasControls ? (
-              <Controls
-                onReplay={actions.replay}
-                onSkip={actions.skip}
-                canSkip={s.phase === "scored" && s.step === "animating"}
-                fast={settings.fastMode}
-                onFastChange={(on) => actions.settings({ fastMode: on })}
-                reduceEffects={settings.reduceEffects}
-                onReduceEffectsChange={(on) =>
-                  actions.settings({ reduceEffects: on })
-                }
-                waitForContinue={settings.waitForContinue}
-                onWaitForContinueChange={(on) =>
-                  actions.settings({ waitForContinue: on })
-                }
-                {...(sound
-                  ? {
-                      sound: settings.sound,
-                      onSoundChange: (on: boolean) =>
-                        actions.settings({ sound: on }),
-                      soundStyle: sound.style,
-                      onSoundStyleChange: sound.onStyleChange,
+              <div className="hb-menurow">
+                <GameMenu
+                  runActive={runActive}
+                  roundLive={inRound}
+                  onBegin={begin}
+                  onBackToTitle={() => actions.start()}
+                  onOpenSettings={openControls}
+                />
+                <div className="hb-drawerhost" ref={controlsHost}>
+                  <Controls
+                    onReplay={actions.replay}
+                    onSkip={actions.skip}
+                    canSkip={s.phase === "scored" && s.step === "animating"}
+                    fast={settings.fastMode}
+                    onFastChange={(on) => actions.settings({ fastMode: on })}
+                    reduceEffects={settings.reduceEffects}
+                    onReduceEffectsChange={(on) =>
+                      actions.settings({ reduceEffects: on })
                     }
-                  : {})}
-              />
+                    waitForContinue={settings.waitForContinue}
+                    onWaitForContinueChange={(on) =>
+                      actions.settings({ waitForContinue: on })
+                    }
+                    {...(sound
+                      ? {
+                          sound: settings.sound,
+                          onSoundChange: (on: boolean) =>
+                            actions.settings({ sound: on }),
+                          soundStyle: sound.style,
+                          onSoundStyleChange: sound.onStyleChange,
+                        }
+                      : {})}
+                  />
+                </div>
+              </div>
             ) : null}
           </>
         }

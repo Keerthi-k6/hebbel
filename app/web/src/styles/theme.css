@@ -13,6 +13,9 @@
   --color-hb-cyan: #4de2ff;
   --color-hb-warn: #ffb347;
   --color-hb-send: #b0285f;
+  /* v9 title tokens (docs/design/v9-spec.md section 1): brand and headings on the title. */
+  --color-hb-phosphor: #8df7af;
+  --color-hb-paper: #d5e7e4;
   --color-hb-tier-hall: #e5484d;
   --color-hb-tier-slop: #a9825b;
   --color-hb-tier-baseline: #2fbf6a;

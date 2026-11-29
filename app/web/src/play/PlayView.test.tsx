@@ -61,11 +61,32 @@ async function ready() {
 }
 
 describe("PlayView phases", () => {
-  it("intro: a start button and the day", async () => {
+  it("intro: the title screen with the brief's copy, the old panel gone", async () => {
     const { t } = await ready();
     const h = html(t);
-    expect(h).toContain("Day 12");
-    expect(h).toContain("Start");
+    expect(h).toContain("Think of a better answer.");
+    expect(h).toContain("Begin training");
+    expect(h).not.toContain("Seven prompts. Rarer answers teach more.");
+  });
+
+  it("the circuit board renders on the title layer only (D-065 item 3)", async () => {
+    const { t } = await ready();
+    const onTitle = html(t);
+    expect(onTitle).toContain("hb-titleboard");
+    expect(onTitle).toContain("hb-boardart");
+    t.controller.continue();
+    const inPlay = html(t);
+    expect(inPlay).not.toContain("hb-titleboard");
+    expect(inPlay).not.toContain("hb-boardart");
+  });
+
+  it("no play component other than the title mounts the board (failure path)", () => {
+    const dir = fileURLToPath(new URL(".", import.meta.url));
+    for (const f of readdirSync(dir).filter(
+      (f) => /\.(ts|tsx)$/.test(f) && !/\.test\./.test(f),
+    )) {
+      expect(readFileSync(dir + f, "utf8"), f).not.toContain("hb-boardart");
+    }
   });
 
   it("an API error shows the friendly message and Retry", async () => {

@@ -22,4 +22,11 @@ export {
 } from "./ResultCard";
 export { ShareCard, type ShareCardProps } from "./ShareCard";
 export { buildShareText, type ShareInput } from "./share-text";
+export {
+  GameMenu,
+  type GameMenuProps,
+  TitleBoardFade,
+  TitleScreen,
+  type TitleScreenProps,
+} from "./TitleScreen";
 export { NO_SIGNAL_MESSAGE } from "./tiers";
