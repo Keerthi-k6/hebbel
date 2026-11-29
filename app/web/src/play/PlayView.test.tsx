@@ -146,6 +146,38 @@ describe("PlayView phases", () => {
     expect(html(t)).toContain("no signal. try again");
   });
 
+  it("no signal, unrecognised: the brief's miss line, not the judge's line (D-082 point 3)", async () => {
+    const { t } = await ready();
+    t.controller.continue();
+    t.api.answer.mockResolvedValueOnce({
+      kind: "no_signal",
+      attemptsLeft: 2,
+      reason: "unrecognised",
+    });
+    await t.controller.submit("zzz");
+    const h = html(t);
+    expect(h).toContain(
+      "That answer isn&#x27;t on this round&#x27;s list. Try another.",
+    );
+    // The failure path: under the old single-line behaviour this line showed for both
+    // reply kinds, so this assertion is what fails on a revert.
+    expect(h).not.toContain("no signal. try again");
+  });
+
+  it("no signal, low confidence: the locked judge line, not the miss line", async () => {
+    const { t } = await ready();
+    t.controller.continue();
+    t.api.answer.mockResolvedValueOnce({
+      kind: "no_signal",
+      attemptsLeft: 2,
+      reason: "low_confidence",
+    });
+    await t.controller.submit("hm");
+    const h = html(t);
+    expect(h).toContain("no signal. try again");
+    expect(h).not.toContain("on this round&#x27;s list");
+  });
+
   it.each(["judge_unavailable", "budget_exhausted"] as const)(
     "judge resting (%s): both actions at once and an editable field",
     async (reason) => {

@@ -18,6 +18,20 @@ export type StripItem = TierId | "timeout" | null;
 export const JUDGE_RESTING_MESSAGE = "The judge is resting.";
 /** Exact text of a no-signal reply. */
 export const NO_SIGNAL_MESSAGE = "no signal. try again";
+/** The brief's miss line (D-082 point 3): the answer is not on this round's list. */
+export const MISS_MESSAGE =
+  "That answer isn't on this round's list. Try another.";
+
+/**
+ * The counted no-signal reasons that reach the UI. The judge's own troubles
+ * (`judge_unavailable`, `budget_exhausted`) never do: they become a hold instead.
+ */
+export type NoSignalReason = "unrecognised" | "low_confidence";
+
+/** The line for a counted no-signal reply (D-082 point 3): the brief's miss line when the answer is not on the list, the locked judge line for low confidence. */
+export function noSignalMessage(reason: NoSignalReason | undefined): string {
+  return reason === "unrecognised" ? MISS_MESSAGE : NO_SIGNAL_MESSAGE;
+}
 
 export type InputError = "empty" | "too_long";
 
@@ -98,6 +112,12 @@ export interface JudgingSnapshot extends Common, PromptView {
 
 export interface NoSignalSnapshot extends Common, PromptView {
   phase: "no_signal";
+  /**
+   * Why the judge gave no signal, from the reply (D-082 point 3): it picks the line,
+   * the brief's miss line or the locked judge one. The controller always sets it;
+   * test fakes may omit it and render as low confidence.
+   */
+  reason?: NoSignalReason;
   message: typeof NO_SIGNAL_MESSAGE;
   /** At zero only the timer can end the prompt. */
   canType: boolean;

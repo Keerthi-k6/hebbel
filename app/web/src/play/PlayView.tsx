@@ -33,6 +33,7 @@ import type {
   SessionSnapshot,
   Settings,
 } from "../game/session";
+import { noSignalMessage } from "../game/session";
 import type { DirectorView } from "./director";
 import { personalBest, recordLine } from "./personal-best";
 import {
@@ -412,6 +413,9 @@ function PromptDock({ s, a }: { s: RoundSnapshot; a: PlayActions }) {
           secondsLeft={s.remainingMs / 1000}
           totalSeconds={s.durationMs / 1000}
           noSignal={s.phase === "no_signal"}
+          noSignalMessage={
+            s.phase === "no_signal" ? noSignalMessage(s.reason) : undefined
+          }
           shakeKey={s.phase === "no_signal" ? 3 - s.attemptsLeft : 0}
           busy={busy}
           checking={s.phase === "judging"}

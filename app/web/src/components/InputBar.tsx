@@ -47,8 +47,14 @@ export interface InputBarProps {
   onSubmit: () => void;
   secondsLeft: number;
   totalSeconds: number;
-  /** Show "no signal. try again" and shake the field. Change shakeKey to shake again. */
+  /** Show the no-signal line and shake the field. Change shakeKey to shake again. */
   noSignal?: boolean;
+  /**
+   * The no-signal line to show (D-082 point 3): the brief's miss line for an
+   * unrecognised answer, the locked judge line for low confidence. Left out, the
+   * locked line stands.
+   */
+  noSignalMessage?: string;
   shakeKey?: number;
   /** Disable while the answer is being scored. */
   busy?: boolean;
@@ -63,6 +69,7 @@ export function InputBar({
   secondsLeft,
   totalSeconds,
   noSignal = false,
+  noSignalMessage,
   shakeKey = 0,
   busy = false,
   checking = false,
@@ -95,7 +102,11 @@ export function InputBar({
       }}
     >
       <div className="hb-msg" id={msgId} role="status" aria-live="polite">
-        {noSignal ? NO_SIGNAL_MESSAGE : checking ? CHECKING_MESSAGE : ""}
+        {noSignal
+          ? (noSignalMessage ?? NO_SIGNAL_MESSAGE)
+          : checking
+            ? CHECKING_MESSAGE
+            : ""}
       </div>
       <div className="hb-inputrow hb-glass">
         <div
