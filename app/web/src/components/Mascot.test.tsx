@@ -322,3 +322,35 @@ describe("title sprite parity (D-079)", () => {
     expect(cellDiff(rows(titleMascotCells(true)), planted)).toBeGreaterThan(0);
   });
 });
+
+describe("title and play scene share the sprite path (D-084)", () => {
+  it("the play scene's grid at the title sprite's stage and mood is the title sprite", () => {
+    // The title sprite is the stage 2 awake grid (D-079). The play scene's draw paints the
+    // renderer grid builder's cells for the same inputs, so both surfaces render the same
+    // sprite; the canvas package pins that its drawn cells equal this grid from stage 2 on,
+    // where the page's own grid already carries the face.
+    for (const blink of [false, true]) {
+      expect(titleMascotCells(blink)).toEqual(
+        rendererCells(TITLE_MASCOT_STAGE, "awake", { blink }).map((c) => [
+          c.x,
+          c.y,
+          c.w,
+          c.h,
+          c.fill,
+        ]),
+      );
+    }
+  });
+  it("failure path: a title sprite off the play scene's grid fails the check", () => {
+    // Control: the comparator is not vacuous — a sprite from another stage drifts.
+    expect(titleMascotCells(false)).not.toEqual(
+      rendererCells(3 as MascotStage, "awake", {}).map((c) => [
+        c.x,
+        c.y,
+        c.w,
+        c.h,
+        c.fill,
+      ]),
+    );
+  });
+});

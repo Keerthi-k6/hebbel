@@ -5,8 +5,10 @@ import {
   type Cell,
   IDENTITY_POSE,
   mascotCells,
+  mascotDrawCells,
   mascotPose,
   TRAVELLER_SPAN,
+  tinyFaceCells,
   twinkle,
 } from "./mascot";
 
@@ -335,6 +337,77 @@ describe("mascotCells", () => {
   });
 });
 
+describe("mascotDrawCells (D-084)", () => {
+  const DARK = "#07100b";
+
+  it("adds the face the tiny grids lack: two separate dark eyes and a mouth", () => {
+    for (const mood of MOODS) {
+      for (const blink of [false, true, "half"] as const) {
+        const dark = mascotDrawCells(0, mood, { blink }).filter(
+          (c) => c.fill === DARK,
+        );
+        expect(
+          dark.length,
+          `stage 0 ${mood} blink ${blink} marks`,
+        ).toBeGreaterThanOrEqual(3);
+        const eyes = dark.filter((c) => c.y + c.h / 2 < 4.55);
+        const mouth = dark.filter((c) => c.y + c.h / 2 >= 4.55);
+        expect(eyes.length, `stage 0 ${mood} blink ${blink} eyes`).toBe(2);
+        expect(mouth.length, `stage 0 ${mood} blink ${blink} mouth`).toBe(1);
+        expect(
+          (eyes[0]?.x ?? 0) + (eyes[0]?.w ?? 0),
+          `stage 0 ${mood} blink ${blink} eye gap`,
+        ).toBeLessThanOrEqual(eyes[1]?.x ?? 0);
+        // Stage 1: the page's two eye bars plus the mouth its grid leaves out.
+        const darkOne = mascotDrawCells(1, mood, { blink }).filter(
+          (c) => c.fill === DARK,
+        );
+        expect(darkOne.length, `stage 1 ${mood} blink ${blink}`).toBe(3);
+        expect(
+          darkOne.some((c) => c.y > 4.7),
+          `stage 1 ${mood} blink ${blink} mouth`,
+        ).toBe(true);
+      }
+    }
+  });
+
+  it("shuts the tiny eyes for a blink, asleep and dim, half-open mid-blink", () => {
+    const open = tinyFaceCells(0, "awake");
+    const shut = tinyFaceCells(0, "awake", { blink: true });
+    const half = tinyFaceCells(0, "awake", { blink: "half" });
+    expect(JSON.stringify(shut)).not.toBe(JSON.stringify(open));
+    expect(JSON.stringify(tinyFaceCells(0, "sleep"))).not.toBe(
+      JSON.stringify(open),
+    );
+    expect(JSON.stringify(tinyFaceCells(0, "dim"))).not.toBe(
+      JSON.stringify(open),
+    );
+    expect(half[0]?.h ?? 0).toBeLessThan(open[0]?.h ?? 0);
+    expect(half[0]?.h ?? 0).toBeGreaterThan(shut[0]?.h ?? 0);
+  });
+
+  it("is the page's grid wherever the page draws a face, so parity holds", () => {
+    for (const stage of [2, 3, 4] as const) {
+      for (const mood of MOODS) {
+        for (const blink of [false, true, "half"] as const) {
+          expect(mascotDrawCells(stage, mood, { blink })).toEqual(
+            mascotCells(stage, mood, { blink }),
+          );
+        }
+      }
+    }
+  });
+
+  it("failure path: the bare grids carry no full face, so the draw layer carries it", () => {
+    // Reverting the draw-layer fix leaves the stage 0 sprite without a single dark cell
+    // and the stage 1 sprite without a mouth, which fails the drawn-face tests.
+    expect(mascotCells(0, "awake").some((c) => c.fill === DARK)).toBe(false);
+    expect(
+      mascotCells(1, "awake").some((c) => c.fill === DARK && c.y > 4.7),
+    ).toBe(false);
+  });
+});
+
 describe("mascotPose", () => {
   const base = { t: 5000, moodT: 4800, popT: 4900 };
   it("gives the resting pose with reduced motion, for every mood", () => {
@@ -409,6 +482,18 @@ describe("Blinker", () => {
     expect(run("awake", true)).toEqual(["false"]);
     expect(run("sleep", false)).toEqual(["false"]);
     expect(run("dizzy", false)).toEqual(["false"]);
+  });
+
+  it("returns to the open frame within a fixed number of frames (D-084)", () => {
+    // A blink that never returned would leave the mascot eye-shut for good (D-084's first
+    // suspect). Every blink, a double one included, is over well inside 600 ms: about 37
+    // frames at 60 fps.
+    const b = new Blinker(7);
+    for (let t = 0; t < 60000; t += 5) {
+      if (b.look(t, "awake", false) !== false) {
+        expect(b.look(t + 600, "awake", false), `blink at ${t}`).toBe(false);
+      }
+    }
   });
 });
 

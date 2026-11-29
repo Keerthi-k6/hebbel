@@ -24,7 +24,7 @@ import {
   STRETCH_LANDSCAPE,
   STRETCH_PORTRAIT,
 } from "./layout";
-import { mascotCells } from "./mascot";
+import { mascotCells, mascotDrawCells } from "./mascot";
 import { CanvasRenderer } from "./renderer";
 import { SHINE, SHINE_CAPS, TIER_STYLE } from "./tiers";
 import { clamp } from "./timeline";
@@ -436,7 +436,9 @@ describe("CanvasRenderer", () => {
           // Past the reduced-motion stage fade (700 ms), so the drawn stage scale is settled.
           await clock.frames(50);
           const m = r.getMascotAt();
-          const cells = mascotCells(stage, "awake");
+          // The sprite paints its drawn cells — the page grid plus the tiny stages' face
+          // (D-084) — so the tail must be measured against the drawn list, not the grid.
+          const cells = mascotDrawCells(stage, "awake");
           const extent = (pick: "x" | "y") => {
             const lo = Math.min(...cells.map((c) => c[pick]));
             const hi = Math.max(
@@ -1302,6 +1304,167 @@ function strokeAlphas(
   }
   return out;
 }
+
+/**
+ * A fake canvas that records the fill style in force for every fill, so a test can count the
+ * dark cells that were really painted, not only the ones the grid lists.
+ */
+class StyleRecordingCanvas extends FakeCanvas {
+  readonly fills: { args: unknown[]; fill: string }[] = [];
+
+  override getContext(kind: string): FakeContext2D | null {
+    const inner = super.getContext(kind);
+    if (!inner) return null;
+    let fill = "";
+    return new Proxy(inner, {
+      get: (target, prop) => {
+        if (prop === "fillRect") {
+          return (...args: unknown[]) => {
+            this.fills.push({ args, fill });
+            const v = Reflect.get(target, prop, target) as (
+              ...a: unknown[]
+            ) => void;
+            return v(...args);
+          };
+        }
+        const v = Reflect.get(target, prop, target);
+        return typeof v === "function" ? (v as () => unknown).bind(target) : v;
+      },
+      set: (target, prop, value) => {
+        if (prop === "fillStyle" && typeof value === "string") fill = value;
+        return Reflect.set(target, prop, value, target);
+      },
+    }) as FakeContext2D;
+  }
+}
+
+describe("the drawn mascot's face (D-084)", () => {
+  const DARK = "#07100b";
+  // The idle mood plus the moods a scored answer arrives in (arrivalMood).
+  const FACE_MOODS = ["awake", "dizzy", "meh", "smug", "happy"] as const;
+
+  /** Mounts a renderer whose canvases record every fill with the ink it was painted in. */
+  async function faceSetup() {
+    const clock = new ManualClock();
+    const host = new FakeHost({
+      width: 412,
+      height: 915,
+      insets: { top: 64, bottom: 170 },
+    });
+    const doc = host.ownerDocument as {
+      createElement: (tag: string) => FakeCanvas;
+    };
+    doc.createElement = (tag: string) => {
+      if (tag !== "canvas") throw new Error(`cannot create <${tag}>`);
+      return new StyleRecordingCanvas();
+    };
+    const r = new CanvasRenderer({ raf: clock.raf, caf: clock.caf });
+    await r.mount(host.asElement(), {
+      ...defaultOptions,
+      reducedMotion: true,
+    });
+    return { clock, host, r };
+  }
+
+  /** Every fillRect the canvas painted, with the fill style each was painted in. */
+  const paintedRects = (canvas: FakeCanvas | undefined) => {
+    const fills =
+      canvas instanceof StyleRecordingCanvas ? canvas.fills : undefined;
+    return (fills ?? []).map((f) => {
+      const a = f.args as number[];
+      return {
+        x: a[0] ?? 0,
+        y: a[1] ?? 0,
+        w: a[2] ?? 0,
+        h: a[3] ?? 0,
+        fill: f.fill,
+      };
+    });
+  };
+
+  /** What is missing from a sprite's dark marks, or null when it reads as a face. */
+  const faceFault = (
+    rects: readonly {
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+      fill: string;
+    }[],
+  ): string | null => {
+    const dark = rects.filter((r) => r.fill === DARK);
+    if (dark.length < 3) return "fewer than three dark marks painted";
+    // Cluster the dark marks by overlapping y span, top to bottom: an eyes band, then a
+    // mouth band below it.
+    const bands: { bottom: number; cells: typeof dark }[] = [];
+    for (const c of [...dark].sort((a, b) => a.y - b.y)) {
+      const last = bands[bands.length - 1];
+      if (last && c.y <= last.bottom + 1e-9) {
+        last.bottom = Math.max(last.bottom, c.y + c.h);
+        last.cells.push(c);
+      } else {
+        bands.push({ bottom: c.y + c.h, cells: [c] });
+      }
+    }
+    if (bands.length < 2) return "the eyes and the mouth paint as one band";
+    const spans = (bands[0]?.cells ?? [])
+      .map((c) => [c.x, c.x + c.w] as [number, number])
+      .sort((a, b) => a[0] - b[0]);
+    let groups = 0;
+    let end = Number.NEGATIVE_INFINITY;
+    for (const [a, b] of spans) {
+      if (a > end + 1e-9) groups++;
+      end = Math.max(end, b);
+    }
+    if (groups < 2) return "the painted eyes read as one bar";
+    if (!bands.slice(1).some((b) => b.cells.length > 0))
+      return "no mouth painted below the eyes";
+    return null;
+  };
+
+  it("paints two separate dark eyes and a mouth at stages 0, 1, 2 and 4, idle and tier moods, 56 px or more", async () => {
+    for (const stage of [0, 1, 2, 4] as const) {
+      for (const mood of FACE_MOODS) {
+        const { r, clock, host } = await faceSetup();
+        r.setNetwork(makeState());
+        r.setMascot({ stage, mood });
+        r.resize(412, 915, 1);
+        // Past the reduced-motion stage fade, so the drawn size is settled.
+        await clock.frames(50);
+        // The sprite paints one fill per drawn cell, in order, and they are the frame's
+        // last fills: the world and the nodes draw earlier, the flash is off, no mood in
+        // this loop adds the sleep text.
+        const cells = mascotDrawCells(stage, mood);
+        const tail = paintedRects(host.children[0]).slice(-cells.length);
+        expect(tail, `${stage} ${mood}`).toHaveLength(cells.length);
+        tail.forEach((rect, i) => {
+          expect(rect.fill, `${stage} ${mood} cell ${i}`).toBe(cells[i]?.fill);
+        });
+        const xs = tail.flatMap((rect) => [rect.x, rect.x + rect.w]);
+        const ys = tail.flatMap((rect) => [rect.y, rect.y + rect.h]);
+        const bw = Math.max(...xs) - Math.min(...xs);
+        const bh = Math.max(...ys) - Math.min(...ys);
+        expect(bw, `${stage} ${mood} painted width`).toBeGreaterThanOrEqual(56);
+        expect(bh, `${stage} ${mood} painted height`).toBeGreaterThanOrEqual(
+          56,
+        );
+        expect(faceFault(tail), `${stage} ${mood} painted face`).toBeNull();
+        r.dispose();
+      }
+    }
+  });
+
+  it("fails the face check on the bare page grids, so reverting the fix fails it", () => {
+    // The stage 0 grid is one green cell and the stage 1 grid has no mouth: without the
+    // draw layer's tiny-face cells the painted sprite fails the same check used above.
+    expect(faceFault(mascotCells(0, "awake"))).not.toBeNull();
+    expect(faceFault(mascotCells(1, "awake"))).not.toBeNull();
+    // And the checker itself still catches a merged eye bar.
+    expect(
+      faceFault([{ x: 0, y: 0, w: 9, h: 9, fill: "#3dff7a" }]),
+    ).not.toBeNull();
+  });
+});
 
 describe("shine pass: the demo look constants (D-061 item 3)", () => {
   const within = (a: number, b: number) =>
