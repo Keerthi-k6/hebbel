@@ -54,7 +54,14 @@ import {
   twinkle,
 } from "./mascot";
 import { seeded } from "./rng";
-import { NEUTRAL_RGB, TIER_IDS_LOCAL, TIER_STYLE, V7_LOOK } from "./tiers";
+import {
+  NEUTRAL_RGB,
+  SHINE,
+  SHINE_CAPS,
+  TIER_IDS_LOCAL,
+  TIER_STYLE,
+  V7_LOOK,
+} from "./tiers";
 import { clamp, ease, easeInOut, lerp, linear, Timeline } from "./timeline";
 import {
   createTunnel,
@@ -1142,9 +1149,12 @@ export class CanvasRenderer implements SceneRenderer {
       edge.bright = 0;
       edge.flash = 0;
     }
-    // Rest the picture exactly as setNetwork would draw it: no glow, edges take their end neuron's tint.
+    // Rest the picture exactly as setNetwork would draw it: no glow. The learned route keeps the
+    // lesson's colour at rest, as the demo's e.rgb = T.rgb does (gold for frontier, D-061 item 3);
+    // every other connection takes its end neuron's tint.
     for (const n of this.neurons) n.act = 0;
     for (const e of this.edges) e.tier = e.b.tint;
+    if (!fail) for (const { edge } of r.edges) edge.tier = plan.tier;
     this.hook(hooks.onBackwardDone);
   }
 
@@ -1675,7 +1685,7 @@ export class CanvasRenderer implements SceneRenderer {
         near.act = 1;
       }
     }
-    this.trail = this.trail.filter((q) => t - q.t < 420);
+    this.trail = this.trail.filter((q) => t - q.t < SHINE.bloom.trailMs);
     for (const p of this.particles) {
       p.x += (p.vx * dt) / 16;
       p.y += (p.vy * dt) / 16;
@@ -1848,14 +1858,19 @@ export class CanvasRenderer implements SceneRenderer {
       ctx.stroke();
       if (e.p > 0 && e.bright > 0) {
         const cur = TIER_STYLE[e.curFail ? "hall" : e.curTier];
-        // From the prototype's v7-brightness fix (D-039): wide, heavy routes overlap a lot, so the
-        // strongest tier is dimmed to keep its colour, and a soft halo carries the glow.
+        // The v7 demo's route (D-061 item 3): the core burns at the demo's brightness with the
+        // tier's colour (gold for frontier), and a soft halo carries the glow so the colour stays.
         const heavy = e.curFail ? 0.3 : Math.max(0.3, cur.weight);
-        const rb = (0.86 + 0.03 * stage) * (0.92 - 0.32 * heavy);
-        const lw = Math.min(12, (1.6 + 2.6 * heavy) * U * s);
+        const lw = Math.min(
+          SHINE.route.widthCap,
+          (SHINE.route.widthBase + SHINE.route.widthGain * heavy) * U * s,
+        );
         if (!e.curFail && !this.lowFx) {
-          ctx.strokeStyle = `rgba(${cur.rgb},${0.08 * rb * e.bright})`;
-          ctx.lineWidth = Math.min(30, lw * 2.6);
+          ctx.strokeStyle = `rgba(${cur.rgb},${Math.min(SHINE_CAPS.routeHalo, SHINE.route.haloAlpha * e.bright)})`;
+          ctx.lineWidth = Math.min(
+            SHINE.route.haloWidthCap,
+            lw * SHINE.route.haloWidthGain,
+          );
           ctx.beginPath();
           ctx.moveTo(e.a.sx, e.a.sy);
           ctx.lineTo(
@@ -1864,9 +1879,10 @@ export class CanvasRenderer implements SceneRenderer {
           );
           ctx.stroke();
         }
-        ctx.strokeStyle = `rgba(${cur.rgb},${(e.curFail ? 0.95 : 0.82 * rb) * e.bright})`;
+        ctx.strokeStyle = `rgba(${cur.rgb},${Math.min(SHINE_CAPS.routeCore, (e.curFail ? SHINE.route.failAlpha : SHINE.route.coreAlpha) * e.bright)})`;
         ctx.lineWidth = lw;
-        if (e.curFail) ctx.setLineDash([5 * U, 5 * U]);
+        if (e.curFail)
+          ctx.setLineDash([SHINE.route.dashUnit * U, SHINE.route.dashUnit * U]);
         const px = e.a.sx + (e.b.sx - e.a.sx) * e.p;
         const py = e.a.sy + (e.b.sy - e.a.sy) * e.p;
         ctx.beginPath();
@@ -1875,11 +1891,21 @@ export class CanvasRenderer implements SceneRenderer {
         ctx.stroke();
         ctx.setLineDash([]);
         if (e.p < 1)
-          this.glow(e.curFail ? "hall" : e.curTier, px, py, 9 * U * s, 0.9);
+          this.glow(
+            e.curFail ? "hall" : e.curTier,
+            px,
+            py,
+            SHINE.route.headSize * U * s,
+            SHINE.route.headAlpha,
+          );
       }
       if (e.flash > 0) {
-        ctx.strokeStyle = `rgba(255,255,255,${0.9 * e.flash})`;
-        ctx.lineWidth = (1.2 + 3 * e.flash) * U * s;
+        ctx.strokeStyle = `rgba(255,255,255,${Math.min(SHINE_CAPS.edgeFlash, SHINE.bloom.edgeFlashAlpha * e.flash)})`;
+        ctx.lineWidth =
+          (SHINE.bloom.edgeFlashWidthBase +
+            SHINE.bloom.edgeFlashWidthGain * e.flash) *
+          U *
+          s;
         ctx.beginPath();
         ctx.moveTo(e.a.sx, e.a.sy);
         ctx.lineTo(e.b.sx, e.b.sy);
@@ -1891,19 +1917,29 @@ export class CanvasRenderer implements SceneRenderer {
       for (const n of this.neurons) {
         const rv = this.layerReveal(n.layer);
         if (rv <= 0) continue;
-        const pul = 0.75 + 0.25 * Math.sin(t / 500 + n.phase);
+        const pul =
+          SHINE.nodes.pulseBase +
+          SHINE.nodes.pulseGain * Math.sin(t / 500 + n.phase);
         const lvl = Math.max(n.act, n.level * 0.85);
         const r =
           (n.layer === 0 ? V7_LOOK.glowInput : V7_LOOK.glowHidden) *
           U *
           n.ss *
           (1 + 0.6 * n.act);
-        const gs = r * (2.6 + 3.4 * lvl);
+        const gs =
+          r * (SHINE.nodes.glowSizeBase + SHINE.nodes.glowSizeGain * lvl);
         const key = n.tint ?? "neutral";
         const img = this.glows.get(key);
         if (!img) continue;
-        ctx.globalAlpha =
-          rv * clamp(0.16 + 0.75 * lvl * pul + 0.15 * (1 - lvl) * pul);
+        ctx.globalAlpha = Math.min(
+          SHINE_CAPS.nodeGlow,
+          rv *
+            clamp(
+              SHINE.nodes.glowAlphaBase +
+                SHINE.nodes.glowAlphaGain * lvl * pul +
+                SHINE.nodes.glowAlphaRest * (1 - lvl) * pul,
+            ),
+        );
         ctx.drawImage(img, n.sx - gs, n.sy - gs, gs * 2, gs * 2);
       }
       ctx.globalAlpha = 1;
@@ -1914,22 +1950,31 @@ export class CanvasRenderer implements SceneRenderer {
         q.tier,
         lerp(q.edge.a.sx, q.edge.b.sx, p),
         lerp(q.edge.a.sy, q.edge.b.sy, p),
-        7 * U * q.edge.a.ss,
-        Math.sin(p * Math.PI) * 0.75,
+        SHINE.bloom.pulseSize * U * q.edge.a.ss,
+        Math.min(
+          SHINE_CAPS.pulse,
+          SHINE.bloom.pulseAlpha * Math.sin(p * Math.PI),
+        ),
       );
     }
     for (const q of this.trail) {
-      const age = (t - q.t) / 420;
+      const age = (t - q.t) / SHINE.bloom.trailMs;
       if (age >= 1) continue;
-      const sz = 5 * U * (1 - age * 0.6);
-      ctx.fillStyle = `rgba(${q.rgb},${0.7 * (1 - age)})`;
+      const sz = SHINE.bloom.trailSize * U * (1 - age * 0.6);
+      ctx.fillStyle = `rgba(${q.rgb},${Math.min(SHINE_CAPS.trail, SHINE.bloom.trailAlpha * (1 - age))})`;
       ctx.fillRect(q.x - sz / 2, q.y - sz / 2, sz, sz);
     }
     const sig = this.signal;
     if (sig.on) {
-      this.glow(sig.fail ? "hall" : sig.tier, sig.x, sig.y, 22 * U, 1);
+      this.glow(
+        sig.fail ? "hall" : sig.tier,
+        sig.x,
+        sig.y,
+        SHINE.bloom.signalGlowSize * U,
+        Math.min(SHINE_CAPS.signalHead, SHINE.bloom.signalGlowAlpha),
+      );
       ctx.fillStyle = "#fff";
-      const ps = 7 * U;
+      const ps = SHINE.bloom.signalCoreSize * U;
       ctx.fillRect(sig.x - ps / 2, sig.y - ps / 2, ps, ps);
     }
     for (const p of this.particles) {
@@ -1939,7 +1984,7 @@ export class CanvasRenderer implements SceneRenderer {
     for (const r of this.rings) {
       const k = (t - r.t0) / 800;
       if (k < 0 || k > 1) continue;
-      ctx.strokeStyle = `rgba(${r.rgb},${(1 - k) * 0.8})`;
+      ctx.strokeStyle = `rgba(${r.rgb},${Math.min(SHINE_CAPS.ring, SHINE.bloom.ringAlpha * (1 - k))})`;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(r.x, r.y, r.max * ease(k), 0, TAU);
@@ -1971,10 +2016,10 @@ export class CanvasRenderer implements SceneRenderer {
         const rgb = n.tint ? TIER_STYLE[n.tint].rgb : NEUTRAL_RGB;
         ctx.beginPath();
         ctx.arc(n.sx, n.sy, r, 0, TAU);
-        ctx.fillStyle = `rgba(${rgb},${rv * (0.35 + 0.65 * lvl)})`;
+        ctx.fillStyle = `rgba(${rgb},${rv * (SHINE.nodes.coreAlphaBase + SHINE.nodes.coreAlphaGain * lvl)})`;
         ctx.fill();
         ctx.lineWidth = 1;
-        ctx.strokeStyle = `rgba(216,255,230,${rv * (0.25 + 0.4 * lvl)})`;
+        ctx.strokeStyle = `rgba(216,255,230,${rv * (SHINE.nodes.rimAlphaBase + SHINE.nodes.rimAlphaGain * lvl)})`;
         ctx.stroke();
       }
     }
@@ -1982,7 +2027,7 @@ export class CanvasRenderer implements SceneRenderer {
     ctx.restore();
     const fk = (t - this.flashT) / 700;
     if (fk >= 0 && fk < 1 && !this.options.reducedMotion) {
-      ctx.fillStyle = `rgba(77,226,255,${0.16 * (1 - fk)})`;
+      ctx.fillStyle = `rgba(77,226,255,${Math.min(SHINE_CAPS.stageFlash, SHINE.bloom.stageFlashAlpha * (1 - fk))})`;
       ctx.fillRect(0, 0, W, H);
     }
     if (this.sheetOn) this.drawSheet(t);
@@ -2083,14 +2128,22 @@ export class CanvasRenderer implements SceneRenderer {
       mascotBoost(this.portrait, this.tunnelShown ? this.tunnelOpacity : 0);
     if (!this.lowFx) {
       const feed = clamp(1 - (t - this.feedT) / 900);
-      const lvl = mood === "sad" ? 0.12 : stage >= 3 ? 0.32 : 0.2;
+      const lvl =
+        mood === "sad"
+          ? 0.12
+          : stage >= 3
+            ? SHINE.bloom.mascotGlowStrong
+            : SHINE.bloom.mascotGlowIdle;
       const img =
         this.glows.get(feed > 0 ? this.feedKey : "mascot") ??
         this.glows.get("mascot");
       if (img) {
-        const r = cell * 9;
+        const r = cell * SHINE.bloom.mascotGlowSize;
         ctx.globalCompositeOperation = "lighter";
-        ctx.globalAlpha = clamp(lvl + 0.8 * feed);
+        ctx.globalAlpha = Math.min(
+          SHINE_CAPS.mascotGlow,
+          clamp(lvl + SHINE.bloom.mascotGlowFeed * feed),
+        );
         ctx.drawImage(img, this.mascotX - r, this.mascotY - r, r * 2, r * 2);
         ctx.globalAlpha = 1;
         ctx.globalCompositeOperation = "source-over";
