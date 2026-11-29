@@ -67,6 +67,25 @@ function findLeaks(text: string, answers: readonly string[]): string[] {
   });
 }
 
+/**
+ * The owner brief's example panel (ops/design-brief-v9.md, "How to play") is
+ * permanent site copy on the guide page, and D-071 allowlists its exact
+ * strings here: the two rows and the closing line, which also names Qdrant.
+ * Collision risk: a future live day that banks Pinecone or Qdrant as answers
+ * would find them pre-published on the guide page. The allowlist is
+ * exact-string, so the guard still fails on every other fixture answer and on
+ * any appearance of these words outside the full panel strings.
+ */
+const BRIEF_EXAMPLE_PANEL = [
+  "Pinecone — Slop — +5 pts",
+  "Qdrant — Fine-tuned — +45 pts",
+  "Both fit. Qdrant leaves a stronger trace. The mascot has already formed an opinion.",
+];
+
+function stripAllowlistedCopy(text: string): string {
+  return BRIEF_EXAMPLE_PANEL.reduce((t, row) => t.replaceAll(row, ""), text);
+}
+
 describe("built site", () => {
   beforeAll(() => {
     rmSync(OUT, { recursive: true, force: true });
@@ -165,7 +184,10 @@ describe("built site", () => {
     const files = textFiles(OUT);
     expect(files.length).toBeGreaterThan(10);
     for (const f of files) {
-      expect(findLeaks(readFileSync(f, "utf8"), answers), f).toEqual([]);
+      expect(
+        findLeaks(stripAllowlistedCopy(readFileSync(f, "utf8")), answers),
+        f,
+      ).toEqual([]);
     }
   });
 
@@ -178,5 +200,28 @@ describe("built site", () => {
   it("the leak check does catch an answer (failure path)", () => {
     const answers = openAnswers();
     expect(findLeaks(`<p>${answers[0]}</p>`, answers)).toContain(answers[0]);
+  });
+
+  it("the example-panel allowlist hides only the exact panel strings (failure path)", () => {
+    const answers = openAnswers();
+    const page = `<li>Pinecone — Slop — +5 pts</li><li>Qdrant — Fine-tuned — +45 pts</li><p>Both fit. Qdrant leaves a stronger trace. The mascot has already formed an opinion.</p>`;
+    expect(findLeaks(stripAllowlistedCopy(page), answers)).toEqual([]);
+    // A bare mention, a different answer on the same page, or a broken row
+    // still trips the guard.
+    expect(
+      findLeaks(stripAllowlistedCopy("<p>Pinecone</p>"), answers),
+    ).toContain("Pinecone");
+    expect(
+      findLeaks(
+        stripAllowlistedCopy("<p>Milvus is on the same page</p>"),
+        answers,
+      ),
+    ).toContain("Milvus");
+    expect(
+      findLeaks(
+        stripAllowlistedCopy("<li>Pinecone — Slop — +6 pts</li>"),
+        answers,
+      ),
+    ).toContain("Pinecone");
   });
 });
