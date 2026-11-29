@@ -534,3 +534,12 @@ Entry format:
 - answer:
 - answered-by:
 - applied:
+
+## D-048 Answers to the playtest follow-up questions
+- task: P1-52 to P1-60 and follow-ups
+- status: answered
+- asked: 2026-11-30
+- question: the planner Q1 to Q4 after writing P1-52 to P1-60
+- answer: (Q1) The mascot shows a face at every stage, including the one-pixel stage a new player starts with, and the stage may grow during the day, not only at the end of an epoch (P1-55 is no longer held at L0 for this). (Q2) Sound is on by default for new players (it still starts only after the first tap, with a clear mute toggle); the settings default in game-core changes accordingly, and the owner saved game can be switched on once in Controls. (Q3) Per-neuron notes use contract change 4: an additive optional onLayerLit hook; the planner writes ops/reviews/contract-change-4.md and an apply task (high risk, the owner merges); P1-59 depends on it. (Q4) If the judge is down for the whole 25 seconds, the prompt is voided with no penalty and can be replayed: this needs a small game-core change and a task for it. (g) When the owner supplies the Groq key, the dev stub is switched off by removing JUDGE_MODE dev-stub from the app/api dev script; add this line to the P1-18 exit list next to the fixture judge must not reach a deploy rule.
+- answered-by: owner, 2026-11-30
+- applied:
