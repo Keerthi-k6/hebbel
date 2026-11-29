@@ -1,5 +1,5 @@
 import type { JudgeProvider } from "@hebbel/contracts";
-import { createGroqProvider } from "@hebbel/scoring/src/providers/groq";
+import { createGroqProvider } from "@hebbel/scoring";
 import { createFixtureEvalProvider } from "./fixture-script";
 
 export class ChainSpecError extends Error {

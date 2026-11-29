@@ -7,4 +7,6 @@ export * from "./normalise";
 export * from "./policy/config";
 export * from "./policy/fuzzy-guard";
 export * from "./policy/policy";
+export * from "./providers/groq";
+export * from "./providers/workers-ai";
 export * from "./score/score-answer";
