@@ -1,0 +1,420 @@
+/*
+ * The v9 title screen (P1-74): the pixel circuit board layer, the wordmark and intro block,
+ * the mascot pad and the menu dialog. Numbers follow docs/design/v9-spec.md sections 1 to 3.
+ * The board is allowed on the title only (D-065 item 3): every rule here is scoped under
+ * .hb-title, which PlayView mounts only while the run has not started.
+ */
+.hb-title {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* The board layer: fades in on mount, dims while the run starts, gone once the prompt docks. */
+.hb-titleboard {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #080f16;
+  opacity: 1;
+  transition: opacity 0.7s ease;
+  animation: hb-titlein 0.7s ease both;
+}
+.hb-title[data-starting="true"] .hb-titleboard {
+  opacity: 0.88;
+}
+.hb-boardart {
+  position: absolute;
+  inset: 0;
+  background-image: var(--hb-board-desktop, none);
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+}
+/* The scanline overlay sits on the board layer only. */
+.hb-titleboard::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0 3px,
+    #03070e66 3px 4px
+  );
+}
+
+/* One pulse that gets almost all the way to the pad, then fades. */
+.hb-titlepulse {
+  position: absolute;
+  left: 62%;
+  top: 66.4%;
+  width: 7px;
+  height: 7px;
+  background: #f099ae;
+  box-shadow: 0 0 10px #ec638599;
+  animation: hb-boardpulse 5s steps(14, end) infinite;
+}
+.hb-title[data-starting="true"] .hb-titlepulse {
+  animation: hb-titlestart 0.4s ease-out both;
+}
+
+/* The mascot on its terminal pad. */
+.hb-titlestation {
+  position: absolute;
+  left: 75.2%;
+  top: 58%;
+  display: grid;
+  justify-items: center;
+  transform: translate(-50%, -100%);
+}
+.hb-titlemascot {
+  position: relative;
+  width: 108px;
+  height: 108px;
+  filter: drop-shadow(0 0 14px #44f59160);
+}
+.hb-titlemascot > svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+/* The slow blink: the shut face swaps in for 135 ms of every 4100 ms. Its base opacity is 0,
+   so with animations off (reduce effects) the awake face stays. */
+.hb-titleblink {
+  opacity: 0;
+  animation: hb-titleblink 4100ms steps(1, end) infinite;
+}
+.hb-titlepad {
+  width: clamp(83px, 10vw, 132px);
+  height: 12px;
+  background: #111f25;
+  border: 2px solid #6d4d59;
+  border-bottom-color: #412d3d;
+  box-shadow: 0 4px 0 #241d29;
+}
+
+/* The intro block: wordmark, headline, body, actions, facts, small links. */
+.hb-titleintro {
+  position: absolute;
+  top: 50%;
+  left: max(28px, calc((100% - 1160px) / 2));
+  transform: translateY(-45%);
+  width: min(530px, 48%);
+  pointer-events: auto;
+}
+.hb-wordmark {
+  margin: 0;
+  font-size: clamp(40px, 8vw, 72px);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--color-hb-phosphor);
+}
+.hb-titlehead {
+  margin: 10px 0 8px;
+  font-size: clamp(19px, 2.4vw, 30px);
+  letter-spacing: -0.035em;
+  font-weight: 400;
+  color: var(--color-hb-paper);
+}
+.hb-titlebody {
+  margin: 0 0 21px;
+  max-width: 44ch;
+  font-size: clamp(13px, 1.35vw, 16px);
+  line-height: 1.65;
+  color: #b0c6bf;
+}
+.hb-titleactions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.hb-titleparty {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+}
+.hb-titleprimary,
+.hb-titleplain {
+  min-height: 53px;
+  min-width: 44px;
+  padding: 10px 14px;
+  border: 1px solid;
+  border-radius: 0;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.hb-titleprimary {
+  color: #0b2218;
+  background: var(--color-hb-phosphor);
+  border-color: var(--color-hb-phosphor);
+  box-shadow: 3px 3px 0 #2b684b;
+}
+.hb-titleprimary:hover {
+  color: #03130b;
+  background: #b8ffca;
+}
+.hb-titleplain {
+  color: var(--color-hb-cyan);
+  background: #0c171f;
+  border-color: #4dacb9;
+}
+.hb-titleplain:hover {
+  background: #102732;
+  border-color: #93f6ff;
+}
+/* The unavailable entry (D-065 item 6): visible, dimmed, inert. */
+.hb-titleplain[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: default;
+}
+.hb-titleplain[aria-disabled="true"]:hover {
+  background: #0c171f;
+  border-color: #4dacb9;
+}
+.hb-titlenote {
+  margin: 0;
+  font-size: 11px;
+  color: var(--color-hb-muted);
+}
+.hb-titlefacts {
+  margin: 15px 0 0;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: #a8bfb7;
+}
+.hb-titlelinks {
+  display: flex;
+  gap: 14px;
+  margin: 10px 0 0;
+  font-size: 12px;
+}
+.hb-titlelinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-hb-cyan);
+  text-decoration: underline;
+}
+
+/* The menu dialog (native dialog: showModal keeps focus inside, Escape closes). */
+.hb-menurow {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  pointer-events: auto;
+}
+.hb-menu {
+  display: flex;
+  flex: none;
+}
+.hb-drawerhost {
+  flex: 1;
+  min-width: 0;
+}
+.hb-menudialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(520px, calc(100% - 26px));
+  max-height: calc(100dvh - 30px);
+  overflow: auto;
+  padding: 25px;
+  border: 1px solid #5d9398;
+  border-radius: 0;
+  background: #0d1822;
+  color: var(--color-hb-paper);
+  font: inherit;
+  box-shadow: 5px 5px 0 #09121a;
+}
+.hb-menudialog::backdrop {
+  background: #02060cd9;
+}
+.hb-menudialog h2 {
+  margin: 0 0 14px;
+  font-size: 24px;
+  font-weight: 400;
+  color: var(--color-hb-phosphor);
+}
+.hb-menucloseform {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  margin: 0;
+}
+.hb-menuclose {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid #244449;
+  border-radius: 0;
+  background: #0c1820;
+  color: var(--color-hb-paper);
+  font: inherit;
+  font-size: 18px;
+  cursor: pointer;
+}
+.hb-menuclose:hover {
+  border-color: var(--color-hb-cyan);
+}
+.hb-menulist {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 18px;
+}
+.hb-menuitem {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #29434a;
+  border-radius: 0;
+  background: #080e11;
+  color: var(--color-hb-fg);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.hb-menuitem:hover {
+  border-color: var(--color-hb-cyan);
+  color: var(--color-hb-cyan);
+}
+.hb-menuprimary {
+  background: #13331f;
+  color: var(--color-hb-green);
+  border-color: var(--color-hb-green);
+  font-weight: 800;
+}
+.hb-menuprimary:hover {
+  background: var(--color-hb-green);
+  color: #07190d;
+}
+.hb-menuitem[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: default;
+}
+.hb-menuitem[aria-disabled="true"]:hover {
+  border-color: #29434a;
+  color: var(--color-hb-fg);
+}
+.hb-menutag {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-hb-muted);
+}
+.hb-menunote {
+  margin: 15px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid #244449;
+  font-size: 12px;
+  color: var(--color-hb-muted);
+}
+
+/* Phones: the title and both actions sit above the mascot, in the first view. */
+@media (max-width: 680px) {
+  .hb-titleintro {
+    left: 18px;
+    top: 20%;
+    width: calc(100% - 36px);
+    transform: none;
+  }
+  .hb-wordmark {
+    font-size: clamp(34px, 12vw, 48px);
+  }
+  .hb-titlebody {
+    max-width: 38ch;
+    margin-bottom: 13px;
+    font-size: 15.5px;
+  }
+  .hb-titleactions {
+    gap: 7px;
+  }
+  .hb-titleprimary,
+  .hb-titleplain {
+    min-height: 44px;
+    padding: 8px 9px;
+    font-size: 11px;
+  }
+  .hb-titlestation {
+    left: 62.2%;
+    top: 74%;
+  }
+  .hb-boardart {
+    background-image: var(--hb-board-mobile, none);
+  }
+}
+@media (max-height: 590px) and (min-width: 681px) {
+  .hb-titleintro {
+    top: 50%;
+  }
+}
+@media (max-height: 590px) and (max-width: 680px) {
+  .hb-titleintro {
+    top: 100px;
+  }
+  .hb-titlestation {
+    left: 75%;
+    top: 89%;
+  }
+}
+
+@keyframes hb-titlein {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes hb-boardpulse {
+  0%,
+  9% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  22% {
+    opacity: 1;
+  }
+  62% {
+    opacity: 1;
+  }
+  81%,
+  100% {
+    opacity: 0;
+    transform: translateX(7vw);
+  }
+}
+@keyframes hb-titlestart {
+  from {
+    opacity: 1;
+    left: 40%;
+    top: 60%;
+  }
+  to {
+    opacity: 1;
+    left: 75%;
+    top: 56%;
+  }
+}
+@keyframes hb-titleblink {
+  0%,
+  3.2% {
+    opacity: 1;
+  }
+  3.3%,
+  100% {
+    opacity: 0;
+  }
+}
