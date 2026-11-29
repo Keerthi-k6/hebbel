@@ -441,6 +441,19 @@ describe("traveller face", () => {
     );
   });
 
+  it("scales the 2D face by the span, and a bad span falls back to the default", () => {
+    const widest = (span: unknown) => {
+      const { tunnel, canvas } = make(null);
+      tunnel.setFace(CELLS, span as number);
+      tunnel.draw(STATE);
+      const rects = canvas.ctx2d.rects.slice(-CELLS.length);
+      return Math.max(...rects.map((r) => r[2] ?? 0));
+    };
+    expect(widest(4.5)).toBeGreaterThan(widest(1.8));
+    expect(widest(Number.NaN)).toBe(widest(1.8));
+    expect(widest(99)).toBe(widest(6));
+  });
+
   it("ignores a face that is not a list", () => {
     const { tunnel, canvas } = make(null);
     tunnel.setFace(null as never);

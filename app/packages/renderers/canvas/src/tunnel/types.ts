@@ -55,6 +55,9 @@ export interface FaceCell {
   fill: string;
 }
 
+/** The face grid spans this many traveller half-sizes each way, unless `setFace` says otherwise. */
+export const DEFAULT_FACE_SPAN = 1.8;
+
 /** What one frame needs. Everything is a plain number or boolean. */
 export interface TunnelState {
   /** Fraction of the flight time that has passed, 0 to 1. The tunnel applies the speed easing. */
@@ -128,7 +131,7 @@ export interface Tunnel {
   readonly canvas: TunnelCanvas;
   setLook(look: Partial<TunnelLook>): void;
   /** The face of the traveller at the vanishing point. Empty draws a plain green body. */
-  setFace(cells: readonly FaceCell[]): void;
+  setFace(cells: readonly FaceCell[], span?: number): void;
   draw(state: TunnelState): void;
   resize(width: number, height: number, dpr: number): void;
   setQuality(quality: TunnelQuality): void;

@@ -10,7 +10,7 @@ export interface Backend {
   /** Called when the look changes, never per frame. */
   lookChanged(look: TunnelLook): void;
   /** The traveller's face changed. Called when it changes, never per frame. */
-  faceChanged(cells: readonly FaceCell[]): void;
+  faceChanged(cells: readonly FaceCell[], span: number): void;
   /** Draw one frame. May throw; the controller falls back to 2D. */
   render(frame: Frame, look: TunnelLook): void;
   dispose(): void;

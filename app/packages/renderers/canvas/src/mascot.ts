@@ -30,6 +30,12 @@ export interface MascotLook {
   twinkle?: number;
 }
 
+/**
+ * How many traveller half-sizes the 9 by 9 face grid spans each way in the tunnel, per stage, so
+ * every stage's body is about as big as the old square (body width in cells is 2, 3, 5, 7, 7).
+ */
+export const TRAVELLER_SPAN: readonly number[] = [4.5, 3, 1.8, 1.3, 1.3];
+
 /** Stage 0 is the stage 1 face scaled by this, around the middle of the grid. */
 const STAGE0_SCALE = 2 / 3;
 

@@ -40,6 +40,7 @@ import {
   mascotPose,
   type Pose,
   STAGE_NAMES,
+  TRAVELLER_SPAN,
   twinkle,
 } from "./mascot";
 import { seeded } from "./rng";
@@ -613,6 +614,7 @@ export class CanvasRenderer implements SceneRenderer {
     this.faceKey = key;
     tunnel.setFace(
       mascotCells(this.mascot.stage, mood, { strong: this.strongHappy }),
+      TRAVELLER_SPAN[this.mascot.stage],
     );
   }
 

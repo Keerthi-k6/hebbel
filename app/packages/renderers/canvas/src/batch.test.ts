@@ -15,7 +15,7 @@ import {
   makePlan,
   makeState,
 } from "../../conformance/src";
-import { mascotCells } from "./mascot";
+import { mascotCells, TRAVELLER_SPAN } from "./mascot";
 import { CanvasRenderer, type CanvasRendererDeps } from "./renderer";
 import type {
   FaceCell,
@@ -30,6 +30,7 @@ interface FakeTunnel extends Tunnel {
   draws: TunnelState[];
   looks: Partial<TunnelLook>[];
   faces: FaceCell[][];
+  spans: (number | undefined)[];
   disposed: boolean;
   options: TunnelOptions;
 }
@@ -48,6 +49,7 @@ function fakeTunnels(): {
         draws: [],
         looks: [],
         faces: [],
+        spans: [],
         disposed: false,
         options,
         debug: options.debug
@@ -56,8 +58,9 @@ function fakeTunnels(): {
         setLook(look) {
           t.looks.push({ ...look });
         },
-        setFace(cells) {
+        setFace(cells, span) {
           t.faces.push([...cells]);
+          t.spans.push(span);
         },
         draw(state) {
           t.draws.push({ ...state });
@@ -517,6 +520,8 @@ describe("playBatch: mascot reaction and tier look", () => {
       mascotCells(0, "smug", { strong: true }),
     );
     for (const face of faces) expect(face.length).toBeGreaterThan(1);
+    // A small body gets a big grid, so the traveller is about as big at every stage.
+    expect(s.tunnel?.spans.every((v) => v === TRAVELLER_SPAN[0])).toBe(true);
     s.r.dispose();
   });
 

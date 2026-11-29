@@ -1,10 +1,10 @@
 import type { Backend } from "./backend";
 import { setCanvasSize } from "./backend";
-import { FACE_GRID, FACE_SPAN } from "./face-texture";
+import { FACE_GRID } from "./face-texture";
 import type { Frame } from "./frame";
 import { MAX_LAYERS } from "./frame";
 import type { FaceCell, TunnelCanvas, TunnelLook } from "./types";
-import { MAX_STREAKS } from "./types";
+import { DEFAULT_FACE_SPAN, MAX_STREAKS } from "./types";
 
 /** The slice of a 2D context the fallback uses. A real one fits. */
 export interface Ctx2D {
@@ -76,6 +76,7 @@ export function createCanvasBackend(canvas: TunnelCanvas, ctx: Ctx2D): Backend {
   let glowFor = 0;
   let dirty = true;
   let face: readonly FaceCell[] = [];
+  let faceSpan = DEFAULT_FACE_SPAN;
 
   const rebuild = (look: TunnelLook) => {
     tier = rgb(look.color, 1);
@@ -104,8 +105,9 @@ export function createCanvasBackend(canvas: TunnelCanvas, ctx: Ctx2D): Backend {
     lookChanged() {
       dirty = true;
     },
-    faceChanged(cells) {
+    faceChanged(cells, span) {
       face = cells;
+      faceSpan = span;
     },
     render(f: Frame, look: TunnelLook) {
       if (dirty || glowFor !== Math.max(1, Math.min(w, h) / 2)) rebuild(look);
@@ -243,9 +245,9 @@ export function createCanvasBackend(canvas: TunnelCanvas, ctx: Ctx2D): Backend {
         ctx.fillStyle = "rgb(61,255,122)";
         ctx.fillRect(-t, -t, t * 2, t * 2);
       } else {
-        // The same face as the overview mascot: the 9 by 9 grid spans FACE_SPAN traveller sizes each way.
-        const g = (t * FACE_SPAN * 2) / FACE_GRID;
-        const o = -t * FACE_SPAN;
+        // The same face as the overview mascot: the 9 by 9 grid spans faceSpan traveller sizes each way.
+        const g = (t * faceSpan * 2) / FACE_GRID;
+        const o = -t * faceSpan;
         for (const c of face) {
           ctx.fillStyle = c.fill;
           const l = Math.round(o + c.x * g);

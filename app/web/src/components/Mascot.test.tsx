@@ -62,12 +62,14 @@ describe("card and renderer mascot parity", () => {
     for (const stage of [0, 1, 2, 3, 4] as const) {
       for (const mood of MASCOT_MOODS) {
         for (const blink of [undefined, "half", "shut"] as const) {
-          const card = mascotCells(stage, mood, blink);
-          const drawn = rendererCells(stage, TO_RENDERER[mood], {
-            blink: blink === "shut" ? true : blink,
-            strong: true,
-          }).map((c) => [c.x, c.y, c.w, c.h, c.fill]);
-          expect(card, `${stage} ${mood} ${blink}`).toEqual(drawn);
+          for (const strong of [true, false]) {
+            const card = mascotCells(stage, mood, blink, strong);
+            const drawn = rendererCells(stage, TO_RENDERER[mood], {
+              blink: blink === "shut" ? true : blink,
+              strong,
+            }).map((c) => [c.x, c.y, c.w, c.h, c.fill]);
+            expect(card, `${stage} ${mood} ${blink} ${strong}`).toEqual(drawn);
+          }
         }
       }
     }

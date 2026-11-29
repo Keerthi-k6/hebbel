@@ -5,6 +5,7 @@ import {
   IDENTITY_POSE,
   mascotCells,
   mascotPose,
+  TRAVELLER_SPAN,
   twinkle,
 } from "./mascot";
 
@@ -29,11 +30,10 @@ describe("mascotCells", () => {
     for (const stage of STAGES) {
       for (const mood of MOODS) {
         const marks = dark(stage, mood);
-        const eyes = mood === "happy" || mood === "dizzy" ? 6 : 2;
+        // Dark marks that are the eyes alone: happy has six, dizzy has four, the rest two.
+        const eyes = mood === "happy" ? 6 : mood === "dizzy" ? 4 : 2;
         expect(marks.length).toBeGreaterThanOrEqual(eyes);
-        if (mood !== "sleep" && mood !== "dim") {
-          expect(marks.length).toBeGreaterThan(eyes === 2 ? 2 : 4);
-        }
+        if (mood !== "sleep") expect(marks.length).toBeGreaterThan(eyes);
       }
     }
   });
@@ -86,11 +86,23 @@ describe("mascotCells", () => {
     }
   });
 
+  it("sizes the traveller's face grid so every stage is about as wide as the old square", () => {
+    for (const stage of STAGES) {
+      const body = mascotCells(stage, "awake").filter(
+        (c) => c.fill !== "#07100b",
+      );
+      const w =
+        Math.max(...body.map((c) => c.x + c.w)) -
+        Math.min(...body.map((c) => c.x));
+      const half = (w / 9) * (TRAVELLER_SPAN[stage] ?? 0);
+      expect(half).toBeGreaterThan(0.8);
+      expect(half).toBeLessThan(1.25);
+    }
+  });
+
   it("grows through five stages", () => {
     const counts = STAGES.map((s) => mascotCells(s, "awake").length);
-    for (let i = 2; i < 3; i++) {
-      expect(counts[i]).toBeGreaterThan(counts[i - 1] ?? 0);
-    }
+    expect(counts[2]).toBeGreaterThan(counts[1] ?? 0);
   });
 
   it("keeps the two-argument call and the old details", () => {

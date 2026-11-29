@@ -10,6 +10,7 @@ import type {
   TunnelFailure,
   TunnelLook,
 } from "./types";
+import { DEFAULT_FACE_SPAN } from "./types";
 import { buildWallTexture, WALL_SIZE } from "./wall-texture";
 
 type GL = WebGLRenderingContext;
@@ -204,6 +205,7 @@ export function createGlBackend(
   };
   canvas.addEventListener?.("webglcontextlost", onContextLost);
   let disposed = false;
+  let faceSpan = DEFAULT_FACE_SPAN;
 
   const backend: Backend = {
     kind: "webgl",
@@ -214,7 +216,8 @@ export function createGlBackend(
     lookChanged() {
       // The look is read each frame from the shared look object.
     },
-    faceChanged(cells) {
+    faceChanged(cells, span) {
+      faceSpan = span;
       if (disposed || ctx.isContextLost()) return;
       uploadFace(cells);
     },
@@ -239,6 +242,7 @@ export function createGlBackend(
       ctx.uniform1f(u.uDead, f.dead);
       ctx.uniform1f(u.uTrav, f.travSize);
       ctx.uniform1f(u.uStreaks, f.streaks);
+      ctx.uniform1f(u.uFaceSpan, faceSpan);
       ctx.uniform3f(u.uTier, look.color[0], look.color[1], look.color[2]);
       ctx.uniform1fv(u.uLayerV, f.layerV);
       ctx.uniform1f(u.uLayerN, f.layerCount);

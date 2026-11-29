@@ -167,7 +167,10 @@ export class Fake2D {
   rotate() {
     this.hit("rotate");
   }
-  fillRect() {
+  /** Every fillRect as [x, y, w, h]. */
+  rects: number[][] = [];
+  fillRect(x = 0, y = 0, w = 0, h = 0) {
+    this.rects.push([x, y, w, h]);
     this.hit("fillRect");
   }
   beginPath() {

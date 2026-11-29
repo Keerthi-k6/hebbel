@@ -1,11 +1,15 @@
-import type { FaceCell } from "./types";
+import { DEFAULT_FACE_SPAN, type FaceCell } from "./types";
 
 /** The traveller's face texture is a 9 by 9 mascot grid at ten pixels a cell. */
 export const FACE_GRID = 9;
 export const FACE_SCALE = 10;
 export const FACE_SIZE = FACE_GRID * FACE_SCALE;
-/** Half the width of the face grid, in half-sizes of the traveller. Shared by the shader and the 2D fallback. */
-export const FACE_SPAN = 1.8;
+/** The face grid spans 1 to 6 traveller half-sizes each way. A bad value falls back to the default. */
+export function boundSpan(span: unknown): number {
+  return typeof span === "number" && Number.isFinite(span)
+    ? Math.min(6, Math.max(1, span))
+    : DEFAULT_FACE_SPAN;
+}
 
 /** Reads `#rrggbb`. Anything else is treated as black, never thrown on. */
 export function parseHex(fill: string): [number, number, number] {
