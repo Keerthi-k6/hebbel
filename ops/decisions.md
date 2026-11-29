@@ -322,13 +322,13 @@ Entry format:
 
 ## D-030 Owner direction: an immersive fly-through, one page like the v7 demo, discard three
 - task: P1-09 is unaffected; P1-14 and everything after it are reshaped (see the answer)
-- status: answered
+- status: applied
 - asked: 2026-11-30
 - question: the owner looked at the dev pages and gave direction. In their words: the v7 demo (`docs/demo/hebbel-v7-network.html`) is pretty much the idea; the renderer gallery and the interface preview look ugly and there should not be two pages; when the player answers, the new connection should not just appear: the player should travel through the connection and reach the pixel (the mascot), like an animatic; the experience should be immersive, because immersive graphics built through Claude are the selling point of the page; the three.js renderer can be discarded; pixi is "the same as plain HTML and CSS", so use whichever is best.
 - recommendation: n/a, this is the owner's direction.
 - answer: Do not start P1-14, P1-15, P1-16, P1-17, P1-19, P1-20 or P1-18 in their present form, and do not start any new renderer or frontend task, until the owner and the assistant have agreed the new design. P1-08 and P1-09 carry on, since they do not touch the look. The direction is recorded as follows. (1) The target look is the v7 demo: one page with the stage, the status bar over it, the prompt and input, and the result cards, not a separate gallery and interface preview. The two dev pages (`/dev/renderers`, `/dev/ui`) were review tools, built only because the game was not wired up yet. They will be replaced. (2) The core animation is a fly-through: on a scored answer the view travels along the answer's route, from the input neuron through the layers, and arrives at the pixel mascot, then pulls back out to the whole network where the connection is now thicker and brighter. The route is still made before the signal moves, and the backward pass still follows. (3) The three.js renderer is discarded: a task will remove the package, its gallery wiring and its dependencies. (4) One main renderer plus the canvas fallback, as ADR-003 already allows. The assistant recommends pixi for the main renderer (GPU glow and particles at a steady frame rate on a phone) and canvas as the fallback, but the choice is confirmed after the prototype. (5) The look is settled first in a standalone prototype page, as with the v1 to v7 demos, then ported to the renderer package. The `SceneRenderer` contract is frozen: if the fly-through needs a new hook or a camera option, write `ops/reviews/contract-change-<n>.md` for the planner and do not change the contract. D-019 (the frontend sign-off) now applies to the new design, not the two dev pages.
 - answered-by: owner (relayed by the assistant), 2026-11-30
-- applied:
+- applied: 2026-11-30, hold in place: P1-14 to P1-20 and any new renderer or frontend task are not started; P1-08 and P1-09 continue. The design agreement and the three-removal task are the owner's and the assistant's next step.
 
 ## D-031 Two lanes: this session does the backend; the assistant builds the frontend prototype
 - task: P1-08, P1-09, P1-15, P1-33 (the backend lane)
