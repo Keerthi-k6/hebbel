@@ -390,3 +390,13 @@ Entry format:
 - answer: Deep space, as in the v7 demo: a near-black blue-green void with soft nebula glow, star dust at several depths, thin glowing filaments like synapses (soft links, not right-angled traces), and soft glowing nodes, in v7 teal, cyan and green. No circuit board, chips, pads or traces anywhere. This reverses the "inside a computer" setting in the locked theme (docs/10-locked-theme.md, the Setting line, which called the starfield a placeholder) and the circuit-board background in the canvas renderer (P1-11). The tunnel walls in the v8 prototype use the same deep-space language. When the prototype is approved, update docs/10-locked-theme.md (the Setting line, the animation order in steps 2 to 5 per D-032b, and a v8 row in the demo history), and give the renderer port the deep-space background.
 - answered-by: owner, 2026-11-30 ("I do not like the circuit board, I like the previous design")
 - applied:
+
+## D-036 Full-bleed: the whole page is the world, and it evolves with model size
+- task: the v8 prototype, then the renderer port and P1-14
+- status: answered
+- asked: 2026-11-30
+- question: should the animation live inside a framed stage, or fill the whole screen?
+- recommendation: n/a, the owner decided, citing Krillion (a daily ocean trivia dive whose world fills the screen and changes with depth).
+- answer: Full-bleed. One fixed full-viewport scene sits behind everything: the overview, the star and nebula backdrop, the warp tunnel and the pull-out all fill the screen, with no bordered stage. The interface (status bar, prompt, input, result card, controls) floats over it as compact, translucent glass panels, docked to the top and bottom edges on a phone. The deep-space backdrop continues behind the sections below the hero. The world evolves with the model size in 4 or 5 stages (tiny to frontier): backdrop tint, dust density, nebula depth, how many nodes and filaments are alive, ambient glow motes, and the mascot growing, with a visible change when the size crosses a threshold. This is inspiration only: no Krillion art, characters or text is copied. The same layout applies when the prototype is ported into the real page (P1-14 and the renderer). Krillion references: https://github.com/silasedel/krillion and the many fan sites; the official site was not confirmed.
+- answered-by: owner, 2026-11-30 ("the animation is not just in a frame, it is like an entire ocean")
+- applied:
