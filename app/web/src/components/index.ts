@@ -1,9 +1,15 @@
 export { AnswerTag, type AnswerTagProps } from "./AnswerTag";
 export { CardGallery } from "./CardGallery";
 export { Controls, type ControlsProps } from "./Controls";
+export { FloatingLayout, type FloatingLayoutProps } from "./FloatingLayout";
 export { HebbelRoot, type HebbelRootProps } from "./HebbelRoot";
 export { Hud, type HudProps } from "./Hud";
 export { InputBar, type InputBarProps } from "./InputBar";
+export {
+  INSET_BOTTOM_VAR,
+  INSET_TOP_VAR,
+  VIEWPORT_META,
+} from "./layout";
 export { Mascot, type MascotMood, type MascotStage } from "./Mascot";
 export { ReduceEffectsContext } from "./motion-props";
 export { PromptCard, type PromptCardProps } from "./PromptCard";
