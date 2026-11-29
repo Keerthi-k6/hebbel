@@ -1,0 +1,22 @@
+---
+import { VIEWPORT_META } from "../../components/layout";
+import LabGate from "../../lab/LabGate";
+import "../../styles/global.css";
+
+// Dev only (D-017, D-030). The lab is an Astro React island, so the dev server adds the React
+// plugin preamble. LabGate loads the lab only behind import.meta.env.DEV, so a production build
+// keeps just this stub. Delete this page before launch.
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content={VIEWPORT_META} />
+    <meta name="robots" content="noindex" />
+    <title>Lab</title>
+  </head>
+  <body>
+    <LabGate client:only="react">
+      <p slot="fallback">Not available in this build.</p>
+    </LabGate>
+  </body>
+</html>
