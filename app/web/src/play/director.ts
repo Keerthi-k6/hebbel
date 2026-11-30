@@ -329,6 +329,7 @@ export class PlayDirector {
     const flow = async () => {
       try {
         r.setNetwork(snap.before);
+        this.setTag(r);
         await r.playBatch(snap.plan, this.batchAudio(snap, false));
       } catch {
         // The picture failed; the card comes back all the same.
@@ -797,6 +798,19 @@ export class PlayDirector {
     };
   }
 
+  /**
+   * The tunnel's answer tag (D-089 item 3): the player's own typed answer rides the signal
+   * as the page's tag element does. It is text the player already typed on this device; no
+   * accepted answer is involved. The knob lives on the concrete renderer, not on the
+   * SceneRenderer contract, so the call is feature-detected and a renderer without it
+   * simply draws no tag. Blank clears it.
+   */
+  private setTag(r: SceneRenderer): void {
+    (
+      r as SceneRenderer & { setBatchTag?: (text: string | null) => void }
+    ).setBatchTag?.(this.view.lastAnswer.trim() || null);
+  }
+
   private startBatch(s: ScoredSnapshot): void {
     const key = `${s.dayId}:${s.position}`;
     if (key === this.batchKey) return;
@@ -814,6 +828,7 @@ export class PlayDirector {
       try {
         r.setNetwork(s.before);
         this.netKey = `before:${key}`;
+        this.setTag(r);
         await r.playBatch(s.plan, this.batchAudio(s, true));
       } catch {
         // A failed play is the same as a finished one for the game.
