@@ -17,9 +17,7 @@
         {
           "id": "python",
           "display": "Python",
-          "aliases": [
-            "py"
-          ],
+          "aliases": ["py"],
           "tier": "slop",
           "estShare": 0.41,
           "sources": [
@@ -32,9 +30,7 @@
         {
           "id": "javascript",
           "display": "JavaScript",
-          "aliases": [
-            "js"
-          ],
+          "aliases": ["js"],
           "tier": "slop",
           "estShare": 0.22,
           "sources": [
@@ -65,7 +61,7 @@
           "estShare": 0.05,
           "sources": [
             {
-              "url": "https://www.iso.org/standard/74528.html"
+              "url": "https://en.wikipedia.org/wiki/C_(programming_language)"
             }
           ],
           "origin": "curated"
@@ -73,9 +69,7 @@
         {
           "id": "c-plus-plus",
           "display": "C++",
-          "aliases": [
-            "cpp"
-          ],
+          "aliases": ["cpp"],
           "tier": "baseline",
           "estShare": 0.04,
           "sources": [
@@ -88,9 +82,7 @@
         {
           "id": "go",
           "display": "Go",
-          "aliases": [
-            "golang"
-          ],
+          "aliases": ["golang"],
           "tier": "baseline",
           "estShare": 0.03,
           "sources": [
@@ -103,9 +95,7 @@
         {
           "id": "typescript",
           "display": "TypeScript",
-          "aliases": [
-            "ts"
-          ],
+          "aliases": ["ts"],
           "tier": "baseline",
           "estShare": 0.03,
           "sources": [
@@ -208,9 +198,7 @@
         {
           "id": "chroma",
           "display": "Chroma",
-          "aliases": [
-            "chromadb"
-          ],
+          "aliases": ["chromadb"],
           "tier": "baseline",
           "estShare": 0.18,
           "sources": [
@@ -370,7 +358,7 @@
           "estShare": 0.44,
           "sources": [
             {
-              "url": "https://arxiv.org/abs/2009.03300"
+              "url": "https://huggingface.co/datasets/cais/mmlu"
             }
           ],
           "origin": "curated"
@@ -417,9 +405,7 @@
         {
           "id": "arc",
           "display": "ARC",
-          "aliases": [
-            "ai2 arc"
-          ],
+          "aliases": ["ai2 arc"],
           "tier": "fine",
           "estShare": 0.04,
           "sources": [
@@ -445,9 +431,7 @@
         {
           "id": "swe-bench",
           "display": "SWE-bench",
-          "aliases": [
-            "swe bench"
-          ],
+          "aliases": ["swe bench"],
           "tier": "emergent",
           "estShare": 0.02,
           "sources": [
@@ -486,9 +470,7 @@
         {
           "id": "big-bench",
           "display": "BIG-bench",
-          "aliases": [
-            "bigbench"
-          ],
+          "aliases": ["bigbench"],
           "tier": "fine",
           "estShare": 0.02,
           "sources": [
@@ -501,9 +483,7 @@
         {
           "id": "mt-bench",
           "display": "MT-Bench",
-          "aliases": [
-            "mt bench"
-          ],
+          "aliases": ["mt bench"],
           "tier": "emergent",
           "estShare": 0.005,
           "sources": [
@@ -516,9 +496,7 @@
         {
           "id": "arc-agi",
           "display": "ARC-AGI",
-          "aliases": [
-            "arc agi"
-          ],
+          "aliases": ["arc agi"],
           "tier": "frontier",
           "estShare": 0.002,
           "sources": [
@@ -582,9 +560,7 @@
         {
           "id": "google",
           "display": "Google",
-          "aliases": [
-            "google tpu"
-          ],
+          "aliases": ["google tpu"],
           "tier": "baseline",
           "estShare": 0.03,
           "sources": [
@@ -713,9 +689,7 @@
         {
           "id": "llama",
           "display": "Llama",
-          "aliases": [
-            "llama 3"
-          ],
+          "aliases": ["llama 3"],
           "tier": "slop",
           "estShare": 0.38,
           "sources": [
@@ -772,7 +746,7 @@
           "estShare": 0.08,
           "sources": [
             {
-              "url": "https://www.deepseek.com"
+              "url": "https://github.com/deepseek-ai/DeepSeek-V3"
             }
           ],
           "origin": "curated"
@@ -850,7 +824,7 @@
           "estShare": 0.003,
           "sources": [
             {
-              "url": "https://cohere.com/command"
+              "url": "https://docs.cohere.com/docs/command-r"
             }
           ],
           "origin": "curated"
@@ -896,9 +870,7 @@
         {
           "id": "github-copilot",
           "display": "GitHub Copilot",
-          "aliases": [
-            "copilot"
-          ],
+          "aliases": ["copilot"],
           "tier": "slop",
           "estShare": 0.31,
           "sources": [
@@ -942,7 +914,7 @@
           "estShare": 0.02,
           "sources": [
             {
-              "url": "https://www.tabnine.com"
+              "url": "https://docs.tabnine.com"
             }
           ],
           "origin": "curated"
@@ -955,7 +927,7 @@
           "estShare": 0.02,
           "sources": [
             {
-              "url": "https://codeium.com"
+              "url": "https://github.com/Exafunction/windsurf.vim"
             }
           ],
           "origin": "curated"
@@ -989,9 +961,7 @@
         {
           "id": "sourcegraph-cody",
           "display": "Sourcegraph Cody",
-          "aliases": [
-            "cody"
-          ],
+          "aliases": ["cody"],
           "tier": "fine",
           "estShare": 0.01,
           "sources": [
@@ -1172,9 +1142,7 @@
         {
           "id": "oneapi",
           "display": "oneAPI",
-          "aliases": [
-            "one api"
-          ],
+          "aliases": ["one api"],
           "tier": "emergent",
           "estShare": 0.004,
           "sources": [
@@ -1216,8 +1184,6 @@
   ],
   "createdBy": {
     "pipelineVersion": "fixture",
-    "models": [
-      "fixture"
-    ]
+    "models": ["fixture"]
   }
 }
