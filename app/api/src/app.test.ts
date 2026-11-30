@@ -306,7 +306,8 @@ describe("fixture day is local-play only (D-029)", () => {
       [asB64(publishedDay(FIXTURE_DAY, 1))],
       BUNDLED_FIXTURES_B64,
     );
-    for (const env of [{}, { JUDGE_MODE: "dev-stub" }]) {
+    const modes: Record<string, string>[] = [{}, { JUDGE_MODE: "dev-stub" }];
+    for (const env of modes) {
       const h = harness(env, content);
       const today = await json(
         await h.call(new Request("http://local/api/v1/day/today")),
