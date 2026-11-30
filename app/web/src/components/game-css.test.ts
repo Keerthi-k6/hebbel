@@ -1,7 +1,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { RarityReveal } from "@hebbel/contracts";
 import { describe, expect, it } from "vitest";
+import { rarityLine } from "./ResultCard";
 
 const css = readFileSync(
   fileURLToPath(new URL("../styles/game.css", import.meta.url)),
@@ -140,9 +142,9 @@ const lastDecl = (sel: string, prop: string) => {
 /**
  * The sheet's whole content height at a viewport width, modelled from the css declarations
  * (D-089 item 6): padding, the head row (the 66px mascot or the tier plus answer), the points
- * row, the one dry line, a two-line clamped explanation, the rarity line at its two-line worst
- * case, the body gaps, the sheet gap and the Continue row. Every rendered line stays whole
- * only while this fits the cap; the dev handle's per-line boxes (P1-67) check the same boxes
+ * row, the one dry line, a two-line clamped explanation, the rarity line at its worst case,
+ * the body gaps, the sheet gap and the Continue row. Every rendered line stays whole only
+ * while this fits the cap; the dev handle's per-line boxes (P1-67) check the same boxes
  * in a real browser, which this environment does not lay out.
  */
 function sheetContentHeight(w: number): number {
@@ -179,14 +181,95 @@ function sheetContentHeight(w: number): number {
     evalLen(decl(blocks(".hb-rpts").join(";"), "font-size") ?? "0", w) * 1.35;
   const line =
     evalLen(decl(blocks(".hb-rline").join(";"), "font-size") ?? "0", w) * 1.4;
-  const exp = evalLen(lastDecl(".hb-rexp", "font-size") ?? "0", w) * 1.4 * 2;
-  const rare =
-    evalLen(decl(blocks(".hb-rrare").join(";"), "font-size") ?? "0", w) *
-    1.35 *
-    2;
+  const expFont = evalLen(lastDecl(".hb-rexp", "font-size") ?? "0", w);
+  const expLh = Number.parseFloat(
+    decl(blocks(".hb-sheet .hb-rexp").join(";"), "line-height") ?? "1.35",
+  );
+  const exp = expFont * expLh * 2;
+  const rareFont = evalLen(
+    decl(blocks(".hb-rrare").join(";"), "font-size") ?? "0",
+    w,
+  );
+  const rareLh = Number.parseFloat(
+    decl(blocks(".hb-sheet .hb-rrare").join(";"), "line-height") ?? "1.3",
+  );
+  const rare = rareFont * rareLh * rarityLines(w);
   const head = Math.max(mascot, tier + ans);
   const body = head + pts + line + exp + rare + bodyGap * 4;
   return top + body + sheetGap + cta + bottom;
+}
+
+/** The play stylesheet, for the recap card's rules (D-093 bug 1). */
+const playCss = readFileSync(
+  fileURLToPath(new URL("../play/play.css", import.meta.url)),
+  "utf8",
+);
+
+/**
+ * The mono advance estimate: the stack is ui-monospace, SFMono-Regular, Menlo, Consolas,
+ * "Courier New" — all about 0.6 em per character. An estimate, like the whole model.
+ */
+const MONO_EM = 0.6;
+
+/** The sheet's inner text width at a viewport width: the dock's 8px side insets and the sheet's 12px padding. */
+function sheetInnerWidth(w: number): number {
+  return Math.min(640, w - 16) - 24;
+}
+
+/**
+ * The wrapped line count of the worst fixture rarity line at a viewport width (D-093 bug 2):
+ * the fit rule applies to every line, so the model uses the longest line the fixture day can
+ * produce, not a two-line average.
+ */
+function rarityLines(w: number): number {
+  const font = evalLen(
+    decl(blocks(".hb-rrare").join(";"), "font-size") ?? "0",
+    w,
+  );
+  const chars = worstFixtureRarityLine().length;
+  return Math.max(1, Math.ceil((chars * font * MONO_EM) / sheetInnerWidth(w)));
+}
+
+let worstLine: string | null = null;
+
+/**
+ * The longest rarity line the fixture day can produce, built with the card's own
+ * rarityLine: per prompt, the top three answers by share (the demo's order), with the
+ * player's own share set to the prompt's smallest, whose "about 0.x%" prefix is the longest.
+ */
+function worstFixtureRarityLine(): string {
+  if (worstLine) return worstLine;
+  const day = JSON.parse(
+    readFileSync(
+      fileURLToPath(
+        new URL(
+          "../../../../content/fixtures/day-fixture.json",
+          import.meta.url,
+        ),
+      ),
+      "utf8",
+    ),
+  ) as {
+    prompts: {
+      answers: { id: string; display: string; estShare: number }[];
+    }[];
+  };
+  const pct = (n: number): number => Math.round(n * 1000) / 10;
+  for (const p of day.prompts) {
+    const top = [...p.answers]
+      .sort((a, b) => b.estShare - a.estShare || a.id.localeCompare(b.id))
+      .slice(0, 3)
+      .map((a) => ({ display: a.display, pct: pct(a.estShare) }));
+    const own = Math.min(...p.answers.map((a) => a.estShare));
+    const reveal: RarityReveal = {
+      estimated: true,
+      sharePct: pct(own),
+      top,
+    };
+    const line = rarityLine(reveal);
+    if (line.length > (worstLine?.length ?? 0)) worstLine = line;
+  }
+  return worstLine ?? "";
 }
 
 /** The declaration block of a keyframe step such as "50%", without its trailing semicolon. */
@@ -510,6 +593,26 @@ describe("result sheet geometry: nothing clipped (D-089 item 6)", () => {
     expect(oldCap(640)).toBeLessThan(sheetContentHeight(360));
     expect(oldCap(640)).toBeLessThan(sheetContentHeight(412));
   });
+
+  it("the worst case is the longest fixture rarity line, and it wraps past two lines on a phone", () => {
+    const line = worstFixtureRarityLine();
+    expect(line.length).toBeGreaterThan(0);
+    // D-093 bug 2's measured line (round 1) is covered: the worst case is at least as long.
+    const d093 =
+      "about 0.4% gave this answer · estimate · top: Python 41%, JavaScript 22%, Java 11%";
+    expect(line.length).toBeGreaterThanOrEqual(d093.length);
+    // Three lines at 360 and 412, two on the wide sheet: the old two-line model was the cut.
+    expect(rarityLines(360)).toBe(3);
+    expect(rarityLines(412)).toBe(3);
+    expect(rarityLines(1440)).toBe(2);
+  });
+
+  it("the fit check catches the P1-107 cap once the worst-case rarity line is counted (failure path)", () => {
+    // The planted P1-107 rule, calc(6dvh + 240px), held the two-line model but cuts the
+    // three-line worst case at 412, so a revert to it fails the fit test above.
+    const p107Cap = (h: number) => 0.06 * h + 240;
+    expect(p107Cap(640)).toBeLessThan(sheetContentHeight(412));
+  });
 });
 
 describe("full-width panels css (P1-56)", () => {
@@ -615,5 +718,172 @@ describe("reduced motion css", () => {
   });
   it("fails to find a rule that does not exist", () => {
     expect(blocks(".hb-nope")).toEqual([]);
+  });
+});
+
+describe("recap card css (D-093 bug 1)", () => {
+  const layer = blocks(".hb-recaplayer", playCss).join(";");
+  const card = blocks(".hb-recap", playCss).join(";");
+
+  const alpha = (background: string): number =>
+    Number.parseFloat(background.match(/\/\s*([\d.]+)\)/)?.[1] ?? "0");
+
+  it("the card is opaque, so no drawn icon shows through its text", () => {
+    const bg = decl(card, "background") ?? "";
+    expect(alpha(bg)).toBeGreaterThanOrEqual(0.95);
+  });
+
+  it("the alpha check catches a translucent recap card (failure path)", () => {
+    // The bug as D-093 measured it: the glass panel's 0.64 alpha let the tier icons
+    // collide with the text.
+    const planted = "background: rgb(6 13 14 / 0.64)";
+    expect(alpha(planted)).toBeLessThan(0.95);
+    expect(alpha(decl(card, "background") ?? "")).not.toBe(alpha(planted));
+  });
+
+  it("the layer covers the viewport and dims the scene behind the card", () => {
+    expect(decl(layer, "position")).toBe("fixed");
+    expect(layer).toContain("inset: 0");
+    const dim = decl(layer, "background") ?? "";
+    expect(alpha(dim)).toBeGreaterThan(0.3);
+    expect(alpha(dim)).toBeLessThan(1);
+    expect(Number.parseInt(decl(layer, "z-index") ?? "0", 10)).toBeGreaterThan(
+      1,
+    );
+  });
+
+  it("the share image preview is sized to the card width, with a height cap", () => {
+    const snap = blocks(".hb-recap .hb-snap", playCss).join(";");
+    expect(decl(snap, "width")).toBe("100%");
+    expect(decl(snap, "max-width")).toBe("100%");
+    expect(snap).toContain("object-fit: cover");
+    expect(decl(snap, "max-height")).toBeDefined();
+  });
+
+  it("the snap check catches the old fixed 260px preview (failure path)", () => {
+    expect(decl("width: 260px; max-width: 100%", "width")).not.toBe("100%");
+  });
+
+  /**
+   * The recap card's content height at a viewport, modelled from the declarations (the same
+   * approach as the sheet's model): the card padding, the kicker, the score, the two hint
+   * lines (hidden by the compact rule on short phone screens), and the share box with the
+   * strip, the three-line share text, the capped preview, the notes at their wrapped worst
+   * case and the three actions. The actions are part of the model, so a fit below the
+   * available height puts Copy result, Challenge a friend and View answers in the first
+   * screen without scrolling. Estimates throughout; the browser check is the corp run.
+   */
+  function recapContentHeight(w: number, h: number): number {
+    const pad = (decl(card, "padding") ?? "")
+      .split(" ")
+      .map((v) => evalLen(v ?? "0", w));
+    const padTop = pad[0] ?? 0;
+    const padX = pad[1] ?? 0;
+    const padBottom = pad.length >= 3 ? (pad[2] ?? 0) : (pad[0] ?? 0);
+    // The layer pads 8px a side (the env safe-area insets are 0 on the checked viewports).
+    const cardW = Math.min(560, w - 16);
+    const inner = cardW - 2 * padX;
+    const compact =
+      w <= 760 &&
+      h <= 660 &&
+      mediaBlock(css, "(max-height: 660px) and (max-width: 760px)").includes(
+        ".hb-hint",
+      );
+    const kicker =
+      evalLen(decl(blocks(".hb-kicker").join(";"), "font-size") ?? "0", w) *
+        1.5 +
+      4;
+    const pq =
+      evalLen(decl(blocks(".hb-pq").join(";"), "font-size") ?? "0", w) * 1.25;
+    const hintFont = evalLen(
+      decl(blocks(".hb-hint").join(";"), "font-size") ?? "0",
+      w,
+    );
+    const hints = compact ? 0 : 2 * (hintFont * 1.5 + 6);
+    const noteFont = evalLen(
+      decl(blocks(".hb-note").join(";"), "font-size") ?? "0",
+      w,
+    );
+    const noteLines = (chars: number) =>
+      Math.max(1, Math.ceil((chars * noteFont * MONO_EM) / inner));
+    const shareGap = evalLen(
+      decl(blocks(".hb-recap .hb-share", playCss).join(";"), "gap") ?? "0",
+      w,
+    );
+    const sharePad = evalLen(
+      decl(blocks(".hb-recap .hb-share", playCss).join(";"), "padding") ?? "0",
+      w,
+    );
+    const strip = evalLen(
+      decl(blocks(".hb-share .hb-sq").join(";"), "height") ?? "0",
+      w,
+    );
+    const pre =
+      evalLen(decl(blocks(".hb-sharetext").join(";"), "font-size") ?? "0", w) *
+      1.5 *
+      3;
+    const snap = evalLen(
+      decl(blocks(".hb-recap .hb-snap", playCss).join(";"), "max-height") ??
+        "0",
+      w,
+    );
+    const btn = evalLen(
+      decl(blocks(".hb-sharebox .hb-btn", playCss).join(";"), "min-height") ??
+        "0",
+      w,
+    );
+    const share =
+      2 * sharePad +
+      noteFont * 1.5 + // "Your signal"
+      strip +
+      pre +
+      snap +
+      noteLines(
+        "The share version shows the score and the tiers, never your answers."
+          .length,
+      ) *
+        noteFont *
+        1.5 +
+      btn +
+      shareGap * 5;
+    const boxGap = evalLen(
+      decl(blocks(".hb-recap .hb-sharebox", playCss).join(";"), "gap") ?? "0",
+      w,
+    );
+    const box =
+      share +
+      noteLines(
+        "Set a score to beat · 315 pts. Your friend gets the same seven prompts."
+          .length,
+      ) *
+        noteFont *
+        1.5 +
+      btn + // Challenge a friend
+      noteFont * 1.5 + // the status line, conservatively non-empty
+      24 + // the collapsed View answers summary (unstyled; estimate)
+      btn + // View Hall of Fame
+      boxGap * 5;
+    return padTop + padBottom + kicker + pq + hints + box;
+  }
+
+  it("the card fits the viewport with all actions in the first screen at 360, 412 and 1440", () => {
+    for (const [w, h] of [
+      [360, 640],
+      [412, 915],
+      [1440, 900],
+    ] as const) {
+      const available = h - 16; // the layer's 8px padding a side
+      const content = recapContentHeight(w, h);
+      expect(
+        content,
+        `${w}x${h}: content ${content.toFixed(1)} exceeds ${available}`,
+      ).toBeLessThanOrEqual(available);
+    }
+  });
+
+  it("the fit check catches an oversized preview cap (failure path)", () => {
+    // A planted 600px preview cap pushes the actions out of the first screen at 360x640.
+    const planted = recapContentHeight(360, 640) - 96 + 600;
+    expect(planted).toBeGreaterThan(640 - 16);
   });
 });

@@ -133,6 +133,65 @@ export function leaveAnswer(
 }
 
 /**
+ * Browser back during play (D-094). Begin training pushes one history entry marked as the
+ * game screen; a popstate then never leaves the site from inside a run. The entry carries
+ * both a state marker and the #play hash, so a plain #play deep link (no marker, no run)
+ * is not mistaken for the game screen: the view renders from the session phase alone.
+ */
+export const PLAY_HASH = "#play";
+export const PLAY_STATE = { hebbel: "play" } as const;
+
+/** True when a history entry carries the game marker. */
+export function isPlayState(state: unknown): boolean {
+  return (
+    typeof state === "object" &&
+    state !== null &&
+    (state as { hebbel?: unknown }).hebbel === "play"
+  );
+}
+
+/** The slice of History the helpers need, so tests can pass a fake. */
+export interface PlayHistory {
+  readonly state: unknown;
+  pushState(data: unknown, unused: string, url?: string | null): void;
+}
+
+/** Pushes the game entry unless the current entry already carries the marker. */
+export function pushPlayEntry(history: PlayHistory): void {
+  if (isPlayState(history.state)) return;
+  history.pushState(PLAY_STATE, "", PLAY_HASH);
+}
+
+/** What a popstate does, from the phase and whether a menu dialog is open (D-094). */
+export type PopAction = "closeDialog" | "confirm" | "leave" | "none";
+
+/**
+ * The popstate decision. An open menu dialog closes first (and the entry is pushed again,
+ * so the game keeps its place). A live round asks the leave confirmation (P1-77's copy);
+ * the result and recap screens return to the hero directly. On the hero a normal back
+ * leaves the site as usual, so the intro is never intercepted.
+ */
+export function popstateAction(
+  phase: SessionSnapshot["phase"],
+  dialogOpen: boolean,
+): PopAction {
+  if (dialogOpen) return "closeDialog";
+  switch (phase) {
+    case "prompt":
+    case "judging":
+    case "no_signal":
+      return "confirm";
+    case "scored":
+    case "timeout":
+    case "voided":
+    case "epoch_end":
+      return "leave";
+    default:
+      return "none";
+  }
+}
+
+/**
  * What a tap on "Send {suggestion}" runs (contract change 6; exported for the component
  * test, whose static markup cannot click). The suggestion goes into the field and is
  * submitted through the normal submit path: it consumes an attempt and the server scores
@@ -281,20 +340,8 @@ export function hudData(view: DirectorView): HudData | null {
   return { round: s.position, score, strip };
 }
 
-function Panel({
-  children,
-  scroll = false,
-}: {
-  children: ReactNode;
-  scroll?: boolean;
-}) {
-  return (
-    <section
-      className={`hb-prompt hb-glass hb-panel${scroll ? " hb-panelscroll" : ""}`}
-    >
-      {children}
-    </section>
-  );
+function Panel({ children }: { children: ReactNode }) {
+  return <section className="hb-prompt hb-glass hb-panel">{children}</section>;
 }
 
 function cardData(
@@ -322,18 +369,7 @@ function cardData(
   };
 }
 
-function Center({
-  view,
-  a,
-  share,
-  stored,
-}: {
-  view: DirectorView;
-  a: PlayActions;
-  share?: ShareDeps | undefined;
-  /** The stored player state, read for the recap's personal best and answers. */
-  stored?: PlayerStateV1 | null | undefined;
-}) {
+function Center({ view, a }: { view: DirectorView; a: PlayActions }) {
   const s = view.snapshot;
   switch (s.phase) {
     case "loading":
@@ -376,49 +412,68 @@ function Center({
           </button>
         </Panel>
       );
-    case "epoch_end": {
-      // The v9 run recap (P1-79): the score over 700, the pixel charge, the personal
-      // best, the private answers, the copy result and challenge actions. The trained
-      // pixel and the network stay in view behind this panel.
-      const score = s.share.points;
-      const line = recordLine(score, personalBest(stored));
-      return (
-        <Panel scroll={share !== undefined}>
-          <div className="hb-kicker">Training complete</div>
-          <p className="hb-pq">
-            {score} / {RUN_MAX}
-          </p>
-          <p className="hb-hint">Pixel charge · {chargePercent(score)}%</p>
-          {line ? (
-            <p className="hb-hint" role="status">
-              {line}
-            </p>
-          ) : null}
-          {share ? (
-            <>
-              <ChallengeCompare
-                challenge={share.challenge}
-                tiers={s.share.tiers}
-                dayId={s.dayId}
-              />
-              <ShareSection
-                deps={share}
-                input={{
-                  dayId: s.dayId,
-                  points: score,
-                  tiers: s.share.tiers,
-                  strip: s.strip,
-                }}
-                answers={recapAnswers(stored?.today?.results)}
-              />
-            </>
-          ) : null}
-        </Panel>
-      );
-    }
+    case "epoch_end":
+      // The recap moved to its own fitted layer over the dimmed scene (D-093 bug 1);
+      // the centre stays free.
+      return null;
     default:
       return null;
   }
+}
+
+/**
+ * The run recap (D-093 bug 1): an opaque card on its own layer. The layer covers the
+ * viewport and dims the scene behind it, so no drawn icon or the mascot can collide with
+ * the card's text or peek below it, and the card fits the viewport with the actions in the
+ * first screen (the css test computes the fit at 360x640, 412x915 and 1440x900). The copy
+ * is the P1-79 recap's, unchanged.
+ */
+function RecapLayer({
+  s,
+  share,
+  stored,
+}: {
+  s: Extract<SessionSnapshot, { phase: "epoch_end" }>;
+  share?: ShareDeps | undefined;
+  stored?: PlayerStateV1 | null | undefined;
+}) {
+  const score = s.share.points;
+  const line = recordLine(score, personalBest(stored));
+  return (
+    <div className="hb-recaplayer">
+      <section className="hb-recap" aria-label="Run recap">
+        <div className="hb-kicker">Training complete</div>
+        <p className="hb-pq">
+          {score} / {RUN_MAX}
+        </p>
+        <p className="hb-hint">Pixel charge · {chargePercent(score)}%</p>
+        {line ? (
+          <p className="hb-hint" role="status">
+            {line}
+          </p>
+        ) : null}
+        {share ? (
+          <>
+            <ChallengeCompare
+              challenge={share.challenge}
+              tiers={s.share.tiers}
+              dayId={s.dayId}
+            />
+            <ShareSection
+              deps={share}
+              input={{
+                dayId: s.dayId,
+                points: score,
+                tiers: s.share.tiers,
+                strip: s.strip,
+              }}
+              answers={recapAnswers(stored?.today?.results)}
+            />
+          </>
+        ) : null}
+      </section>
+    </div>
+  );
 }
 
 type RoundSnapshot = PromptSnapshot | JudgingSnapshot | NoSignalSnapshot;
@@ -548,6 +603,10 @@ export function PlayView({
     return () => clearTimeout(id);
   }, [readying]);
   const begin = () => {
+    // Begin training owns a history entry, so the browser back returns into the game
+    // instead of leaving the site (D-094). The marker guard keeps a resume or a reload
+    // from stacking a second entry.
+    if (s.phase === "intro") pushPlayEntry(window.history);
     // Reduce effects skips the wait at once; a resumed run goes straight back to its prompt.
     if (view.reduceEffects || s.phase !== "intro" || s.resumed) {
       actions.next();
@@ -583,8 +642,38 @@ export function PlayView({
   // title shows Resume, so Back to title goes there directly.
   const [leaveAsk, setLeaveAsk] = useState(false);
   const closeLeaveAsk = () => setLeaveAsk(false);
+  // Keep playing pushes the game entry again: the popstate that opened this dialog already
+  // consumed it, so the next back asks once more instead of leaving the site (D-094).
+  const keepPlaying = () => {
+    closeLeaveAsk();
+    pushPlayEntry(window.history);
+  };
   const backToTitle = () =>
     onLeaveRequest(inRound, () => setLeaveAsk(true), actions.start);
+  // The popstate wiring (D-094): the decision is popstateAction, from the latest phase and
+  // whether the menu dialog is open. The ref keeps the listener reading the latest values
+  // without re-subscribing on every phase change.
+  const popRef = useRef({ phase: s.phase, start: actions.start });
+  popRef.current = { phase: s.phase, start: actions.start };
+  useEffect(() => {
+    const onPop = () => {
+      const { phase, start } = popRef.current;
+      const menu = document.querySelector<HTMLDialogElement>(
+        "dialog.hb-menudialog[open]",
+      );
+      const action = popstateAction(phase, menu !== null);
+      if (action === "closeDialog") {
+        menu?.close();
+        pushPlayEntry(window.history);
+      } else if (action === "confirm") {
+        setLeaveAsk(true);
+      } else if (action === "leave") {
+        start();
+      }
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
   // The settings surface until P1-77 lands is the existing controls drawer.
   const controlsHost = useRef<HTMLDivElement>(null);
   const openControls = () => {
@@ -655,7 +744,7 @@ export function PlayView({
         top={hud ? <Hud {...hud} /> : null}
         center={
           readying === null ? (
-            <Center view={view} a={actions} share={share} stored={stored} />
+            <Center view={view} a={actions} />
           ) : (
             <Panel>
               <p className="hb-hint" role="status">
@@ -731,9 +820,12 @@ export function PlayView({
           </>
         }
       />
+      {s.phase === "epoch_end" ? (
+        <RecapLayer s={s} share={share} stored={stored} />
+      ) : null}
       <LeaveConfirmDialog
         open={leaveAsk}
-        onKeep={closeLeaveAsk}
+        onKeep={keepPlaying}
         onLeave={actions.start}
       />
     </HebbelRoot>

@@ -29,6 +29,7 @@ import {
   FIRST_RUN_CAPTION,
   hudData,
   isPlayingPhase,
+  isPlayState,
   keepEditing,
   LEAVE_CONFIRM_TEXT,
   LEAVE_KEEP_LABEL,
@@ -37,9 +38,13 @@ import {
   leaveAnswer,
   NETWORK_HOLD_TEXT,
   onLeaveRequest,
+  PLAY_HASH,
+  PLAY_STATE,
   PLAYING_CLASS,
   type PlayActions,
   PlayView,
+  popstateAction,
+  pushPlayEntry,
   READYING_SECONDS,
   readyingText,
   readyingTick,
@@ -764,6 +769,75 @@ describe("leave round confirmation (P1-77)", () => {
     expect(src).toContain("onLeaveRequest(inRound");
     // A wiring that never asks would call actions.start() straight from the menu.
     expect(src).toContain("onBackToTitle={backToTitle}");
+  });
+});
+
+describe("browser back during play (D-094)", () => {
+  const dir = fileURLToPath(new URL(".", import.meta.url));
+  it("begin pushes one marked #play entry, and never a second on resume or reload", () => {
+    const pushes: { state: unknown; url: string }[] = [];
+    const history = {
+      state: null,
+      pushState: (data: unknown, _u: string, url?: string) =>
+        pushes.push({ state: data, url: url ?? "" }),
+    };
+    pushPlayEntry(history);
+    expect(pushes).toHaveLength(1);
+    expect(pushes[0]?.url).toBe(PLAY_HASH);
+    expect(isPlayState(pushes[0]?.state)).toBe(true);
+    // The marker guard: a second push on a play entry (resume, reload, keep playing)
+    // would stack a duplicate, so it is skipped.
+    pushPlayEntry({ state: pushes[0]?.state, pushState: history.pushState });
+    expect(pushes).toHaveLength(1);
+  });
+
+  it("a plain #play deep link is not a play entry, and the view never reads the hash", () => {
+    // No marker: the deep link shows the hero, because the view renders from the phase.
+    expect(isPlayState(null)).toBe(false);
+    expect(isPlayState("#play")).toBe(false);
+    expect(isPlayState({ hebbel: "other" })).toBe(false);
+    expect(isPlayState(PLAY_STATE)).toBe(true);
+    const src = readFileSync(`${dir}PlayView.tsx`, "utf8");
+    expect(src).not.toContain("location.hash");
+  });
+
+  it("popstate during a live round asks the leave confirmation", () => {
+    for (const p of ["prompt", "judging", "no_signal"] as const)
+      expect(popstateAction(p, false), p).toBe("confirm");
+  });
+
+  it("popstate on the result and recap screens returns to the hero directly", () => {
+    for (const p of ["scored", "timeout", "voided", "epoch_end"] as const)
+      expect(popstateAction(p, false), p).toBe("leave");
+  });
+
+  it("popstate with the menu open closes the dialog first and keeps the entry", () => {
+    expect(popstateAction("prompt", true)).toBe("closeDialog");
+    expect(popstateAction("epoch_end", true)).toBe("closeDialog");
+  });
+
+  it("the hero is never intercepted: a normal back leaves the site (failure path)", () => {
+    for (const p of ["intro", "loading", "error"] as const)
+      expect(popstateAction(p, false), p).toBe("none");
+    expect(popstateAction("intro", true)).toBe("closeDialog");
+  });
+
+  it("the view wires the push, the listener and the keep-playing re-push", () => {
+    const src = readFileSync(`${dir}PlayView.tsx`, "utf8");
+    // Begin training owns the entry.
+    expect(src).toContain("pushPlayEntry(window.history)");
+    // The listener is registered and decides through popstateAction.
+    expect(src).toContain('addEventListener("popstate"');
+    expect(src).toContain("popstateAction(phase");
+    // Keep playing pushes the consumed entry again.
+    expect(src).toContain("onKeep={keepPlaying}");
+    // The menu dialog is found by its class, so the close works on the hero and in the dock.
+    expect(src).toContain('dialog.hb-menudialog[open]"');
+  });
+
+  it("the wiring check catches a missing listener (failure path)", () => {
+    const src = readFileSync(`${dir}PlayView.tsx`, "utf8");
+    expect(src).not.toContain('addEventListener("popstate2"');
   });
 });
 

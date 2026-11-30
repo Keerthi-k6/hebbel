@@ -1,6 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import SiteCopy from "../../layouts/SiteCopy.astro";
+import { BACK_TO_TITLE_LABEL, backToTitleHref } from "../../layouts/site";
 import { loadClosedDays } from "../_archive";
 import { STATIC_PAGES } from "../_pages";
 
@@ -10,6 +11,7 @@ const days = loadClosedDays();
 ---
 <Base title={page.title} description={page.description} path={page.path}>
   <SiteCopy>
+    <p class="site-backlink"><a href={backToTitleHref(import.meta.env)}>{BACK_TO_TITLE_LABEL}</a></p>
     <h1>Archive</h1>
     <p>Answers appear here once a day has closed. Today's prompts stay hidden until then.</p>
     {days.length === 0
@@ -17,3 +19,8 @@ const days = loadClosedDays();
       : <ul>{days.map((d) => <li><a href={`/archive/${d.dayId}/`}>Hebbel #{d.number}, {d.dayId}</a></li>)}</ul>}
   </SiteCopy>
 </Base>
+<style>
+  .site-backlink {
+    margin: 0 0 1rem;
+  }
+</style>
