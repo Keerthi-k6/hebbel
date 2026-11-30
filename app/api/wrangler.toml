@@ -32,13 +32,12 @@ SUBMISSION_RETENTION_DAYS = "30"
 CONTENT_SOURCE = "bundled"
 
 # Production: deployed with `npx wrangler deploy --env production` (playbook/go-live.md step 9).
-# Wrangler deploys each environment as its own Worker named "<name>-<environment>", so the
-# production worker name is hebbel-api-production and the private URL is
-# https://hebbel-api-production.<account-subdomain>.workers.dev (the runbook's URL placeholder).
-# Secrets are never vars: GROQ_API_KEY and SESSION_SALT_SEED are set with `wrangler secret put`
-# (runbook step 5). The dev stub flag is local-only (D-048 Q4, D-067b): it is set by the dev
-# script alone and never in this file.
+# The production worker name is play (D-099), so the private URL is
+# https://play.hebbel.workers.dev. Secrets are never vars: GROQ_API_KEY and SESSION_SALT_SEED
+# are set with `wrangler secret put` (runbook step 5). The dev stub flag is local-only
+# (D-048 Q4, D-067b): it is set by the dev script alone and never in this file.
 [env.production]
+name = "play"
 
 [env.production.vars]
 # The model id is a placeholder the owner settles at the golden review (P1-116, runbook step 7);
