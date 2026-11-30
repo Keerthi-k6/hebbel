@@ -41,6 +41,7 @@ Policy layer (applied after any judge):
 
 Switching models (also in `../../11-build-phases.md`):
 
+- Working models (D-098): content generation `openai/gpt-oss-120b`, second-model verification `qwen/qwen3.8-27b` (a different family, so the check is independent), judge `openai/gpt-oss-20b` (the default until the live eval). The content tool lists the key's models before a run and stops when a configured model is missing.
 - Change `JUDGE_CHAIN`, run the evaluation, and only switch if the gate passes.
 - Decide per change whether to keep or re-score cache entries made by the old judge.
 

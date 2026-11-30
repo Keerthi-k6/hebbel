@@ -87,10 +87,10 @@ Steps. Use the workspace folder, because the root scripts do not forward flags s
    ```
    cd ../..
    read -s "GROQ_API_KEY?Groq key (hidden): "; echo; export GROQ_API_KEY
-   npm run eval -- --chain groq:llama-3.3-70b-versatile
+   npm run eval -- --chain groq:openai/gpt-oss-20b
    unset GROQ_API_KEY
    ```
-   Check: the report under the eval output folder meets the gate (accuracy, injection resistance). Model choice is a proposal: it is the model the content tool already uses. Confirm it is still offered on Groq's page (verify on the provider's page). If the gate fails, do not deploy with a groq chain. Ask the planner.
+   Check: the report under the eval output folder meets the gate (accuracy, injection resistance). Model choice is a proposal: the judge default is openai/gpt-oss-20b for latency (D-098), while content generation uses openai/gpt-oss-120b and the second-model check uses qwen/qwen3.8-27b. Confirm the judge model is still offered on Groq's page (verify on the provider's page). content:generate and content:verify list the key's models first and stop with a message naming the missing id when a model has been retired. If the gate fails, do not deploy with a groq chain. Ask the planner.
 
 ## 3. Cloudflare account and login
 
@@ -135,7 +135,7 @@ Steps. Use the workspace folder, because the root scripts do not forward flags s
 Config rules (enforced by task P2-01 and its tests, so you only need to know them):
 
 - `app/api/wrangler.toml` has an `[env.production]` block. Environments do not inherit bindings or vars, so the block repeats the D1 binding and every setting.
-- Production sets `ENVIRONMENT = "production"`, `JUDGE_CHAIN = "groq:llama-3.3-70b-versatile"`, `workers_dev = true` and `preview_urls = false`.
+- Production sets `ENVIRONMENT = "production"`, `JUDGE_CHAIN = "groq:openai/gpt-oss-20b"`, `workers_dev = true` and `preview_urls = false`.
 - No file ever holds `JUDGE_MODE`, the fixture chain in production, the dev seed `local-dev-only-seed`, or any key. The only place `dev-stub` may appear is the local `dev` script.
 - Every cloud command uses `--env production`.
 
@@ -280,7 +280,7 @@ Do not do this as part of go-live. Preconditions: P1-18 items marked "blocks goi
 ## Open questions for the owner
 
 1. Hosting split: confirm one origin on Cloudflare (recommended).
-2. Judge model: `llama-3.3-70b-versatile` on Groq is a proposal (the content tool already uses it). Confirm, or name another after the live eval.
+2. Judge model: per D-098 the judge defaults to `openai/gpt-oss-20b` (generation uses `openai/gpt-oss-120b`, the second-model check uses `qwen/qwen3.8-27b`). Confirm, or name another after the live eval.
 3. First live date, so content is generated from it.
 4. Where to run `content:generate` and `content:verify`: Mac Terminal (suggested) or a widened container firewall.
 5. When no day is published for today's date, production answers "No day is open" (P2-07). The build-phases doc says a safe previous day is replayed instead. Which do you want for v1? The planner suggests the honest 404 until the content batch is long enough that it cannot happen.

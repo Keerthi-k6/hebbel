@@ -7,6 +7,7 @@ import {
   ChainSpecError,
   chainLabel,
   parseChainSpec,
+  preflightChain,
 } from "./chain-spec";
 import { FIXTURE_NOTES } from "./fixture-script";
 import { GoldenError, loadGolden } from "./golden";
@@ -90,6 +91,13 @@ export async function main(
       env,
       ...(io.fetch ? { fetch: io.fetch } : {}),
     });
+    // Preflight (D-098): catch a retired model in one second, not as a 404 halfway
+    // through. It runs on real runs; an injected fetch means a test or a dry run,
+    // which supplies its own stub responses (see cli.test.ts) and no model list.
+    if (!io.fetch)
+      await preflightChain(entries, {
+        env,
+      });
     const throttleMs =
       args.throttleMs ?? (usesGroq ? GROQ_DEFAULT_THROTTLE_MS : 0);
     const cases = loadGolden(args.golden);

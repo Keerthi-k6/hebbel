@@ -41,7 +41,7 @@ Changed for the v8 design (D-030 to D-039): it now also waits for the dev lab pa
 - (D-019) The frontend sign-off entry D-019 is closed in `ops/decisions.md`, with the reference to D-039.
 - Each exit criterion marked met or not, with evidence links.
 - ADRs updated where reality differed from the plan.
-- The renderer decision (one canvas renderer with an internal WebGL tunnel pass and 2D fallback, ADR-003 revision) and the judge-model choice recorded. In `ops/phase-1-exit.md`, the exit criterion "at least two renderer variants are selectable" (`docs/11-build-phases.md`) is marked as replaced by D-030 and D-039, not as failed.
+- The renderer decision (one canvas renderer with an internal WebGL tunnel pass and 2D fallback, ADR-003 revision) and the judge-model choice recorded (D-098: generation `openai/gpt-oss-120b`, verification `qwen/qwen3.8-27b`, judge `openai/gpt-oss-20b` pending the live eval). In `ops/phase-1-exit.md`, the exit criterion "at least two renderer variants are selectable" (`docs/11-build-phases.md`) is marked as replaced by D-030 and D-039, not as failed.
 - A list of decisions needed for Phase 2 (domain, Cloudflare account, re-rooting the repository if not done, access protection).
 - Playbook metrics updated, failure log reviewed.
 - Decide whether to write a contract-change proposal for a compact history encoding (a 7-character tier string plus a timeout bitmask, estimated 15 to 20 KB) and schedule it before launch (D-010; the 20 KB figure is an estimate).
