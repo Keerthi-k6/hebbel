@@ -98,3 +98,27 @@ body {
   margin: 2px 0 0;
   color: var(--color-hb-muted);
 }
+
+/*
+ * The FAQ panel (P1-96, D-083): the design page's .faq rules on the site's theme
+ * variables. Native details/summary keeps the answers collapsed until tapped.
+ */
+.hb-faq details {
+  border-bottom: 1px solid var(--color-hb-line);
+}
+.hb-faq summary {
+  padding: 13px 0;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 14px;
+}
+.hb-faq summary::marker {
+  color: var(--color-hb-cyan);
+}
+.hb-faq details p {
+  max-width: 77ch;
+  color: var(--color-hb-muted);
+  margin: 0 0 14px;
+  padding-left: 15px;
+  font-size: 13px;
+}
