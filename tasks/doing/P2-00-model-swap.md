@@ -30,6 +30,7 @@ The three roles use live models, each a constant in one place, with a preflight 
 - `app/tools/content/src/provider.ts`, `app/tools/content/src/provider.test.ts`
 - `app/tools/content/src/cli.ts`, `app/tools/content/src/pipeline.test.ts`
 - `app/tools/eval/src/chain-spec.ts`, `app/tools/eval/src/chain-spec.test.ts` (the default chain only)
+- `app/tools/eval/src/cli.ts` (the preflight call only, under the D-063/D-066 standing permission: call preflightChain after buildProviders; the hardcoded fixture fallback stays — making a bare npm run eval require a key is an owner decision)
 - `app/api/wrangler.toml` (the judge chain line only)
 - `playbook/go-live.md`, `docs/architecture/adr/006-judge-chain.md`, `tasks/todo/P1-18-phase-1-exit.md` (the doc lines only)
 
