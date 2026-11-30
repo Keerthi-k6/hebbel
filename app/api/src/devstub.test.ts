@@ -124,6 +124,231 @@ describe("devStubEnabled", () => {
   });
 });
 
+// The dev stub must be unreachable outside dev (D-048 Q4, D-067b, D-096). Owner step this
+// guards: removing `--var JUDGE_MODE:dev-stub` from the dev script in app/api/package.json
+// when the Groq key arrives (D-048 Q4, runbook step 10). Zero occurrences of the flag in the
+// scanned files also passes, so that removal never breaks this test.
+
+/** The one allowed form of the flag, in the dev script of app/api/package.json only. */
+const DEV_STUB_VAR = "--var JUDGE_MODE:dev-stub";
+
+// A minimal stand-in for wrangler.toml with a correct production block, used to plant the
+// failure paths below without touching the real config.
+const TOML_WITH_PRODUCTION_CHAIN = [
+  "[vars]",
+  'JUDGE_CHAIN = "fixture"',
+  "",
+  "[env.production.vars]",
+  'JUDGE_CHAIN = "groq:openai/gpt-oss-20b"',
+  "",
+].join("\n");
+
+// A minimal stand-in for app/api/package.json with the one allowed flag occurrence.
+const API_PKG_WITH_DEV_STUB = JSON.stringify({
+  scripts: {
+    preview: "wrangler dev",
+    dev: "wrangler dev --var JUDGE_MODE:dev-stub",
+  },
+});
+
+function countOccurrences(haystack: string, needle: string): number {
+  let n = 0;
+  for (
+    let i = haystack.indexOf(needle);
+    i !== -1;
+    i = haystack.indexOf(needle, i + needle.length)
+  ) {
+    n++;
+  }
+  return n;
+}
+
+interface TomlSection {
+  header: string;
+  body: string;
+}
+
+/** Splits a wrangler.toml text into sections by their [header] or [[header]] lines. */
+function tomlSections(toml: string): TomlSection[] {
+  const sections: TomlSection[] = [];
+  let header = "";
+  let lines: string[] = [];
+  const flush = () => sections.push({ header, body: lines.join("\n") });
+  for (const line of toml.split(/\r?\n/)) {
+    const m =
+      /^\s*\[\[\s*([^\]]+?)\s*\]\]\s*$|^\s*\[\s*([^\]]+?)\s*\]\s*$/.exec(line);
+    if (m) {
+      flush();
+      header = m[1] ?? m[2] ?? "";
+      lines = [];
+    } else {
+      lines.push(line);
+    }
+  }
+  flush();
+  return sections;
+}
+
+/**
+ * D-048 Q4, D-096: the guard on a wrangler.toml text. No block may carry JUDGE_MODE, and
+ * every [env.*.vars] block must set a JUDGE_CHAIN that is not the fixture chain: wrangler
+ * inherits top-level vars, so an omitted chain would deploy the local fixture chain. Throws
+ * with the reason, so the real file and the planted failure paths below report the same
+ * violation.
+ */
+function assertNoDevStubInToml(toml: string): void {
+  if (toml.includes("JUDGE_MODE")) {
+    throw new Error(
+      "wrangler.toml carries JUDGE_MODE; the flag is set by the dev script alone",
+    );
+  }
+  for (const section of tomlSections(toml)) {
+    if (!/^env\.[^.]+\.vars$/.test(section.header)) continue;
+    const chain = /^\s*JUDGE_CHAIN\s*=\s*"([^"]*)"/m.exec(section.body);
+    if (!chain) {
+      throw new Error(
+        `[${section.header}] inherits the top-level JUDGE_CHAIN; set a real chain explicitly`,
+      );
+    }
+    if (chain[1]?.includes("fixture")) {
+      throw new Error(
+        `[${section.header}] sets the fixture JUDGE_CHAIN; a deploy judges with the real provider`,
+      );
+    }
+  }
+}
+
+/**
+ * D-048 Q4, D-096: the guard on the deploy-facing configuration. The string dev-stub may
+ * appear only once across all scanned files, only in the dev script of
+ * app/api/package.json, only as the `--var JUDGE_MODE:dev-stub` occurrence. Zero occurrences
+ * also passes: runbook step 10 (the owner removes `--var JUDGE_MODE:dev-stub` from the dev
+ * script in app/api/package.json when the Groq key arrives, D-048 Q4) must not break this
+ * test. Throws with the reason.
+ */
+function assertDevStubOnlyInDevScript(files: Record<string, string>): void {
+  for (const [path, text] of Object.entries(files)) {
+    const total = countOccurrences(text, "dev-stub");
+    if (total === 0) continue;
+    if (path !== "app/api/package.json") {
+      throw new Error(
+        `dev-stub found in ${path}; the flag lives only in the dev script of app/api/package.json`,
+      );
+    }
+    const pkg = JSON.parse(text) as { scripts?: Record<string, string> };
+    const dev = pkg.scripts?.dev ?? "";
+    const inDev = countOccurrences(dev, "dev-stub");
+    if (inDev !== total) {
+      throw new Error(`dev-stub found outside the dev script in ${path}`);
+    }
+    if (total > 1) {
+      throw new Error(`a second dev-stub occurrence in ${path}`);
+    }
+    if (!dev.includes(DEV_STUB_VAR)) {
+      throw new Error(
+        `the dev-stub occurrence in ${path} is not the single ${DEV_STUB_VAR}`,
+      );
+    }
+  }
+}
+
+describe("the dev stub is unreachable outside dev (D-048 Q4, D-067b, D-096)", () => {
+  const srcDir = dirname(fileURLToPath(import.meta.url));
+  const read = (fromSrc: string) => readFileSync(join(srcDir, fromSrc), "utf8");
+  const configFiles = (): Record<string, string> => ({
+    "app/api/wrangler.toml": read("../wrangler.toml"),
+    "app/package.json": read("../../package.json"),
+    "app/api/package.json": read("../package.json"),
+    "app/web/package.json": read("../../web/package.json"),
+  });
+
+  it("wrangler.toml carries no JUDGE_MODE in any block, including the production block", () => {
+    expect(read("../wrangler.toml")).not.toContain("JUDGE_MODE");
+    expect(() => assertNoDevStubInToml(read("../wrangler.toml"))).not.toThrow();
+  });
+
+  it("no wrangler environment block sets a fixture JUDGE_CHAIN", () => {
+    // The top-level [vars] fixture chain is local-only. Every [env.*.vars] block must set
+    // its own real chain: wrangler inherits top-level vars, so an omission would deploy it.
+    const envChains = tomlSections(read("../wrangler.toml"))
+      .filter((s) => /^env\.[^.]+\.vars$/.test(s.header))
+      .map((s) => /^\s*JUDGE_CHAIN\s*=\s*"([^"]*)"/m.exec(s.body)?.[1]);
+    expect(envChains.length).toBeGreaterThan(0);
+    for (const chain of envChains) {
+      expect(chain).toBeDefined();
+      expect(chain).not.toContain("fixture");
+    }
+    expect(() => assertNoDevStubInToml(read("../wrangler.toml"))).not.toThrow();
+  });
+
+  it("dev-stub appears only as the single --var in the dev script of app/api/package.json", () => {
+    expect(() => assertDevStubOnlyInDevScript(configFiles())).not.toThrow();
+  });
+
+  // Failure paths, each planted once against the guards above: the plant makes the guard
+  // throw, so the test fails if the guard ever stops catching it.
+
+  it("fails when JUDGE_MODE is planted in the production environment block", () => {
+    const planted = `${TOML_WITH_PRODUCTION_CHAIN}JUDGE_MODE = "dev-stub"\n`;
+    expect(() => assertNoDevStubInToml(planted)).toThrow(/JUDGE_MODE/);
+  });
+
+  it("fails when the production block sets a fixture JUDGE_CHAIN", () => {
+    const planted = TOML_WITH_PRODUCTION_CHAIN.replace(
+      'JUDGE_CHAIN = "groq:openai/gpt-oss-20b"',
+      'JUDGE_CHAIN = "fixture"',
+    );
+    expect(() => assertNoDevStubInToml(planted)).toThrow(/fixture/);
+  });
+
+  it("fails when a production block omits JUDGE_CHAIN and would inherit the fixture chain", () => {
+    const planted = TOML_WITH_PRODUCTION_CHAIN.replace(
+      'JUDGE_CHAIN = "groq:openai/gpt-oss-20b"\n',
+      "",
+    );
+    expect(() => assertNoDevStubInToml(planted)).toThrow(/inherits/);
+  });
+
+  it("fails when a second dev-stub occurrence is planted in a scanned config file", () => {
+    // A second occurrence in another deploy-facing file.
+    expect(() =>
+      assertDevStubOnlyInDevScript({
+        "app/api/wrangler.toml": 'JUDGE_MODE = "dev-stub"\n',
+        "app/api/package.json": API_PKG_WITH_DEV_STUB,
+      }),
+    ).toThrow(/app\/api\/wrangler\.toml/);
+    // A second occurrence inside the dev script itself.
+    expect(() =>
+      assertDevStubOnlyInDevScript({
+        "app/api/package.json": JSON.stringify({
+          scripts: {
+            dev: "wrangler dev --var JUDGE_MODE:dev-stub --var JUDGE_MODE:dev-stub",
+          },
+        }),
+      }),
+    ).toThrow(/second dev-stub occurrence/);
+    // An occurrence outside the dev script in the same file.
+    expect(() =>
+      assertDevStubOnlyInDevScript({
+        "app/api/package.json": JSON.stringify({
+          scripts: {
+            preview: "wrangler dev --var JUDGE_MODE:dev-stub",
+            dev: "wrangler dev --var JUDGE_MODE:dev-stub",
+          },
+        }),
+      }),
+    ).toThrow(/outside the dev script/);
+    // An occurrence in the wrong form, even in the dev script.
+    expect(() =>
+      assertDevStubOnlyInDevScript({
+        "app/api/package.json": JSON.stringify({
+          scripts: { dev: "wrangler dev JUDGE_MODE=dev-stub" },
+        }),
+      }),
+    ).toThrow(/not the single/);
+  });
+});
+
 describe("loose typo match (D-060, dev stub only)", () => {
   const accepted = [
     { display: "Nvidia", tier: "slop" as const },
