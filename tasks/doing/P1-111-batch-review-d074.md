@@ -40,7 +40,7 @@ One pass that would have caught what the skipped per-task reviews might have mis
 
 ## Checks
 
-- None (this task is the review; the CI state of the range is recorded in the audit entries).
+- `test -f ops/reviews/P1-111.reviewer.md && test -f ops/reviews/P1-111.security.md` (the two review parts exist)
 
 ## Out of scope
 
