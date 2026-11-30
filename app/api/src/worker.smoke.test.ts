@@ -10,7 +10,26 @@ import { statements, useLocalTmp } from "./testkit";
 // Worker runtime is exercised end to end: bundling, D1 binding, config and routes.
 const apiDir = join(dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = join(apiDir, ".cache", "wrangler", "smoke-dist");
+// Two instances of the same bundled Worker: production shape (no JUDGE_MODE, so the bundled
+// fixture day must NOT be served, D-029) and local-play shape (D-047) for the endpoint tour.
 let mf: Miniflare;
+let mfLocal: Miniflare;
+
+const startMf = async (
+  bindings: Record<string, string>,
+): Promise<Miniflare> => {
+  const instance = new Miniflare({
+    modules: true,
+    scriptPath: join(outDir, "worker.js"),
+    compatibilityDate: "2026-08-01",
+    d1Databases: { DB: "smoke-db" },
+    bindings,
+  });
+  const db = (await instance.getD1Database("DB")) as unknown as D1Database;
+  const sql = readFileSync(join(apiDir, "migrations", "0001_init.sql"), "utf8");
+  await db.batch(statements(sql).map((s) => db.prepare(s)));
+  return instance;
+};
 
 beforeAll(async () => {
   useLocalTmp();
@@ -32,31 +51,42 @@ beforeAll(async () => {
     },
   );
   if (build.status !== 0) throw new Error("wrangler bundle failed");
-  mf = new Miniflare({
-    modules: true,
-    scriptPath: join(outDir, "worker.js"),
-    compatibilityDate: "2026-08-01",
-    d1Databases: { DB: "smoke-db" },
-    bindings: {
-      SESSION_SALT_SEED: "smoke-seed-not-a-secret",
-      JUDGE_CHAIN: "fixture",
-      DAILY_JUDGE_BUDGET: "100",
-    },
-  });
-  const db = (await mf.getD1Database("DB")) as unknown as D1Database;
-  const sql = readFileSync(join(apiDir, "migrations", "0001_init.sql"), "utf8");
-  await db.batch(statements(sql).map((s) => db.prepare(s)));
+  const base = {
+    SESSION_SALT_SEED: "smoke-seed-not-a-secret",
+    JUDGE_CHAIN: "fixture",
+    DAILY_JUDGE_BUDGET: "100",
+  };
+  mf = await startMf(base);
+  mfLocal = await startMf({ ...base, JUDGE_MODE: "dev-stub" });
 }, 120_000);
 
 afterAll(async () => {
   await mf?.dispose();
+  await mfLocal?.dispose();
 });
 
 const session = { "x-hebbel-session": "123e4567-e89b-42d3-a456-426614174000" };
 
 describe("Worker in workerd", () => {
-  it("serves every endpoint and the error codes", async () => {
+  it("production shape: the bundled fixture day is not served as today (D-029)", async () => {
     const get = async (path: string) => mf.dispatchFetch(`http://local${path}`);
+    const health = await get("/api/v1/health");
+    expect(health.status).toBe(200);
+    expect(await health.json()).toMatchObject({
+      ok: false,
+      contentVersion: "none",
+    });
+    const today = await get("/api/v1/day/today");
+    expect(today.status).toBe(404);
+    // No fixture day id and no fixture prompt leaves the empty-day responses.
+    const text = (await today.text()).toLowerCase();
+    expect(text).not.toContain("2026-12-01");
+    expect(text).not.toContain("python");
+  }, 60_000);
+
+  it("local play: serves every endpoint and the error codes", async () => {
+    const get = async (path: string) =>
+      mfLocal.dispatchFetch(`http://local${path}`);
     const health = await get("/api/v1/health");
     expect(health.status).toBe(200);
     expect(((await health.json()) as { ok: boolean }).ok).toBe(true);
@@ -70,7 +100,7 @@ describe("Worker in workerd", () => {
     expect((await get(`/api/v1/day/${day.dayId}`)).status).toBe(200);
 
     const send = (path: string, body: unknown) =>
-      mf.dispatchFetch(`http://local${path}`, {
+      mfLocal.dispatchFetch(`http://local${path}`, {
         method: "POST",
         headers: { "content-type": "application/json", ...session },
         body: typeof body === "string" ? body : JSON.stringify(body),

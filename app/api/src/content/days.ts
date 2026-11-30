@@ -61,11 +61,18 @@ export interface OpenDays {
 
 /**
  * Today's day is the published day for today's date. When there is none, the fixture day
- * stands in so the API still works before P1-09 has published anything.
+ * stands in only behind the local-play signal (D-047: the dev stub is on), so production
+ * never serves the fixture day as today when a day fails to publish (D-029): it gets the
+ * empty-day path instead. Defaults to false, so a caller that forgets the flag is safe.
  */
-export function openDays(content: ContentSet, clock: DayClock): OpenDays {
+export function openDays(
+  content: ContentSet,
+  clock: DayClock,
+  allowFixture = false,
+): OpenDays {
   const todayId = dayIdAt(clock.now, clock.resetUtcOffsetMinutes);
-  const today = content.days.get(todayId) ?? content.fixture;
+  const today =
+    content.days.get(todayId) ?? (allowFixture ? content.fixture : null);
   const open: Day[] = today ? [today] : [];
   const shifted = clock.now.getTime() + clock.resetUtcOffsetMinutes * 60_000;
   const msIntoDay = ((shifted % DAY_MS) + DAY_MS) % DAY_MS;
@@ -86,15 +93,20 @@ export type DayLookup =
   | { kind: "not_open" }
   | { kind: "not_found" };
 
+/** Same gate as openDays: outside local play the fixture day does not exist at all. */
 export function findDay(
   content: ContentSet,
   dayId: string,
   clock: DayClock,
+  allowFixture = false,
 ): DayLookup {
-  const { open } = openDays(content, clock);
+  const { open } = openDays(content, clock, allowFixture);
   const hit = open.find((d) => d.dayId === dayId);
   if (hit) return { kind: "open", day: hit };
-  if (content.days.has(dayId) || content.fixture?.dayId === dayId) {
+  if (
+    content.days.has(dayId) ||
+    (allowFixture && content.fixture?.dayId === dayId)
+  ) {
     return { kind: "not_open" };
   }
   return { kind: "not_found" };

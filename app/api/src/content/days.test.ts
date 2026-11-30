@@ -17,7 +17,7 @@ describe("bundled content", () => {
     expect(r.status).toBe(0);
   });
 
-  it("falls back to the fixture day when no published day exists", () => {
+  it("falls back to the fixture day only behind the local-play signal (D-029, D-047)", () => {
     const set = loadContent([], BUNDLED_FIXTURES_B64);
     expect(set.days.size).toBe(0);
     const clock = {
@@ -25,7 +25,40 @@ describe("bundled content", () => {
       resetUtcOffsetMinutes: 0,
       graceMinutes: 10,
     };
-    expect(openDays(set, clock).today?.dayId).toBe("2026-12-01");
+    // Local play (the dev-stub signal): the fixture day stands in.
+    expect(openDays(set, clock, true).today?.dayId).toBe("2026-12-01");
+    // Production shape: no published day means the empty-day path, never the fixture.
+    expect(openDays(set, clock).today).toBeNull();
+    expect(openDays(set, clock, false)).toEqual({ today: null, open: [] });
+  });
+
+  it("serves a published day for today in both modes, fixture or not", () => {
+    const day = DaySchema.parse(
+      JSON.parse(atob(BUNDLED_FIXTURES_B64[0] ?? "")),
+    );
+    const published = btoa(
+      JSON.stringify({
+        ...day,
+        status: "published",
+        dayId: "2027-03-04",
+        prompts: day.prompts.map((p) => ({
+          ...p,
+          dayId: "2027-03-04",
+          id: `2027-03-04-${p.position}`,
+        })),
+      }),
+    );
+    const set = loadContent([published], BUNDLED_FIXTURES_B64);
+    const clock = {
+      now: new Date("2027-03-04T10:00:00Z"),
+      resetUtcOffsetMinutes: 0,
+      graceMinutes: 10,
+    };
+    for (const allowFixture of [false, true]) {
+      expect(openDays(set, clock, allowFixture).today?.dayId).toBe(
+        "2027-03-04",
+      );
+    }
   });
 
   it("rejects a day that fails the contract schema", () => {

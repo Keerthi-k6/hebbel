@@ -40,7 +40,9 @@ beforeEach(async () => {
   await resetDb(kit.db);
 });
 
-// The real buildJudge runs here: no judge override.
+// The real buildJudge runs here: no judge override. The day under test is a published copy
+// of the fixture day (same ids), so it is served with the stub off too: since D-029 the
+// fixture fallback itself only stands in behind the local-play signal.
 const call = (
   env: Record<string, string>,
   n: number,
@@ -49,7 +51,23 @@ const call = (
 ) => {
   const app = createApp({
     now: () => NOON,
-    content: loadContent([], BUNDLED_FIXTURES_B64),
+    content: loadContent(
+      [
+        btoa(
+          JSON.stringify({
+            ...JSON.parse(
+              new TextDecoder().decode(
+                Uint8Array.from(atob(BUNDLED_FIXTURES_B64[0] ?? ""), (c) =>
+                  c.charCodeAt(0),
+                ),
+              ),
+            ),
+            status: "published",
+          }),
+        ),
+      ],
+      BUNDLED_FIXTURES_B64,
+    ),
   });
   return app.fetch(
     post(
