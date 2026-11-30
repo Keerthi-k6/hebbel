@@ -40,7 +40,9 @@ A short audit of what will actually be deployed: the production Worker config, t
 
 ## Checks
 
-- `cd app && npm run ci` still passes (no code changed).
+- `cd app && npm run ci`
+
+(Amendment note by the queue session: the original line carried trailing prose, which the finish script's parser rejects; the check itself is unchanged — no code changed, only markdown.)
 - Manual step for the owner: read the file and sign it off before the first deploy.
 
 ## Out of scope
