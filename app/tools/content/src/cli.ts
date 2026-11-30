@@ -2,13 +2,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { type Day, DaySchema } from "@hebbel/contracts";
 import { writeBank } from "./bank.ts";
 import { generate } from "./generate.ts";
-import {
-  ContentError,
-  defaultRoot,
-  dirs,
-  readJson,
-  writeJsonInside,
-} from "./paths.ts";
+import { ContentError, defaultRoot, dirs, readJson } from "./paths.ts";
 import {
   fixtureProvider,
   GENERATE_MODEL,
@@ -17,8 +11,13 @@ import {
   RECHECK_MODEL,
 } from "./provider.ts";
 import { publishDay } from "./publish.ts";
-import { runReader } from "./reader.ts";
-import { DUPLICATE_WINDOW_DAYS, verifyDay } from "./verify.ts";
+import { type Extract, runReader } from "./reader.ts";
+import {
+  DUPLICATE_WINDOW_DAYS,
+  pendingDays,
+  RecheckUnavailableError,
+  verifyBatch,
+} from "./verify.ts";
 
 const [command, ...args] = process.argv.slice(2);
 
@@ -79,31 +78,41 @@ async function main(): Promise<number> {
         return 1;
       }
       if (!useFixture) await preflightModels(process.env, [RECHECK_MODEL]);
-      const urls = batch.flatMap((day) =>
+      // Resumable run (D-103): a day whose report is current is skipped unless
+      // --force, and the reader only fetches sources for the days still to do.
+      const force = args.includes("--force");
+      const { pending, skipped } = pendingDays(batch, d.stagingReports, force);
+      for (const day of skipped)
+        console.log(
+          `${day.dayId}: report is current; skipping (use --force to reverify)`,
+        );
+      const urls = pending.flatMap((day) =>
         day.prompts.flatMap((p) =>
           p.answers.flatMap((a) => a.sources.map((s) => s.url)),
         ),
       );
-      const extracts = await runReader(root, urls, `verify-${Date.now()}`);
+      const extracts =
+        pending.length > 0
+          ? await runReader(root, urls, `verify-${Date.now()}`)
+          : new Map<string, Extract>();
       const history = [...loadDays(d.days), ...batch];
-      let failed = 0;
-      for (const day of batch) {
-        const report = await verifyDay(day, { extracts, recheck, history });
-        writeJsonInside(
-          d.staging,
-          `${d.stagingReports}/${day.dayId}.json`,
-          report,
+      try {
+        const result = await verifyBatch(
+          pending,
+          { extracts, recheck, history },
+          { stagingDir: d.staging, reportsDir: d.stagingReports },
         );
-        console.log(
-          `${day.dayId}: ${report.passed ? "pass" : `FAIL (${report.issues.length} issues)`}`,
-        );
-        console.log(`  dropped answers: ${report.dropped.length}`);
-        for (const i of report.issues.slice(0, 10))
-          console.log(`  [${i.code}] ${i.message}`);
-        if (!report.passed) failed++;
+        console.log(`window: ${DUPLICATE_WINDOW_DAYS} days`);
+        return result.failed === 0 ? 0 : 1;
+      } catch (e) {
+        // A rate limit or network failure that survived the provider's retries
+        // stops the run with the resume time; it is never a per-day failure.
+        if (e instanceof RecheckUnavailableError) {
+          console.error(e.message);
+          return 1;
+        }
+        throw e;
       }
-      console.log(`window: ${DUPLICATE_WINDOW_DAYS} days`);
-      return failed === 0 ? 0 : 1;
     }
     case "bank": {
       // banks only days the owner has approved and published

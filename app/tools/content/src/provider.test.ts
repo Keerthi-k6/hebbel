@@ -1,15 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   DailyLimitError,
-  GENERATE_BACKOFF_BASE_MS,
-  GENERATE_BACKOFF_RETRIES,
-  GENERATE_CALL_TOKENS_ESTIMATE,
-  GENERATE_MIN_GAP_MS,
   GENERATE_MODEL,
-  GENERATE_TOKEN_WINDOW_MS,
   HttpError,
   listModelIds,
   MAX_COMPLETION_TOKENS,
+  MODEL_BACKOFF_BASE_MS,
+  MODEL_BACKOFF_RETRIES,
+  MODEL_CALL_TOKENS_ESTIMATE,
+  MODEL_MIN_GAP_MS,
+  MODEL_TOKEN_BUDGET,
+  MODEL_TOKEN_WINDOW_MS,
   parseDurationMs,
   preflightModels,
   providerFromEnv,
@@ -128,10 +129,7 @@ describe("429 backoff", () => {
     });
     expect(out).toBe('{"prompts":[]}');
     expect(calls).toBe(3);
-    expect(sleeps).toEqual([
-      GENERATE_BACKOFF_BASE_MS,
-      GENERATE_BACKOFF_BASE_MS * 2,
-    ]);
+    expect(sleeps).toEqual([MODEL_BACKOFF_BASE_MS, MODEL_BACKOFF_BASE_MS * 2]);
   });
 
   it("gives up after the retry limit and rethrows the 429", async () => {
@@ -147,7 +145,7 @@ describe("429 backoff", () => {
     await expect(
       provider?.complete({ task: "generate", system: "s", user: "u" }),
     ).rejects.toThrow(HttpError);
-    expect(calls).toBe(GENERATE_BACKOFF_RETRIES + 1);
+    expect(calls).toBe(MODEL_BACKOFF_RETRIES + 1);
   });
 
   it("does not retry other statuses", async () => {
@@ -197,7 +195,7 @@ describe("token budget pacing", () => {
   it("never waits before the first generate call", async () => {
     const sleeps: number[] = [];
     const provider = pacedProvider(
-      GENERATE_CALL_TOKENS_ESTIMATE,
+      MODEL_CALL_TOKENS_ESTIMATE,
       { value: 0 },
       sleeps,
     );
@@ -211,27 +209,45 @@ describe("token budget pacing", () => {
     const provider = pacedProvider(1000, t, sleeps);
     await provider?.complete(gen);
     await provider?.complete(gen);
-    expect(sleeps).toEqual([GENERATE_MIN_GAP_MS]);
+    expect(sleeps).toEqual([MODEL_MIN_GAP_MS]);
   });
 
   it("waits for the one-minute window when the next call does not fit", async () => {
     const sleeps: number[] = [];
     const t = { value: 0 };
-    const provider = pacedProvider(GENERATE_CALL_TOKENS_ESTIMATE, t, sleeps);
+    const provider = pacedProvider(MODEL_CALL_TOKENS_ESTIMATE, t, sleeps);
     await provider?.complete(gen);
     await provider?.complete(gen);
-    expect(sleeps).toEqual([GENERATE_TOKEN_WINDOW_MS]);
+    expect(sleeps).toEqual([MODEL_TOKEN_WINDOW_MS]);
   });
 
   it("keeps spacing calls that each fill half the window", async () => {
     const sleeps: number[] = [];
     const t = { value: 0 };
-    const provider = pacedProvider(GENERATE_CALL_TOKENS_ESTIMATE, t, sleeps);
+    const provider = pacedProvider(MODEL_CALL_TOKENS_ESTIMATE, t, sleeps);
     for (let i = 0; i < 3; i++) await provider?.complete(gen);
-    expect(sleeps).toEqual([
-      GENERATE_TOKEN_WINDOW_MS,
-      GENERATE_TOKEN_WINDOW_MS,
-    ]);
+    expect(sleeps).toEqual([MODEL_TOKEN_WINDOW_MS, MODEL_TOKEN_WINDOW_MS]);
+  });
+
+  it("paces recheck calls with the same floor gap (D-103)", async () => {
+    const sleeps: number[] = [];
+    const t = { value: 0 };
+    const provider = pacedProvider(1000, t, sleeps);
+    const recheck = { task: "recheck", system: "s", user: "u" } as const;
+    await provider?.complete(recheck);
+    await provider?.complete(recheck);
+    expect(sleeps).toEqual([MODEL_MIN_GAP_MS]);
+  });
+
+  it("keeps the token budget per role, not shared (D-103)", async () => {
+    const sleeps: number[] = [];
+    const t = { value: 0 };
+    const provider = pacedProvider(MODEL_TOKEN_BUDGET, t, sleeps);
+    // the generate call fills its own window completely
+    await provider?.complete(gen);
+    // the recheck role's window is empty, so its first call never waits
+    await provider?.complete({ task: "recheck", system: "s", user: "u" });
+    expect(sleeps).toEqual([]);
   });
 });
 
@@ -296,6 +312,82 @@ describe("429 Retry-After", () => {
     await provider?.complete({ task: "generate", system: "s", user: "u" });
     expect(calls).toBe(2);
     expect(sleeps).toEqual([60000 + RETRY_AFTER_PADDING_MS]);
+  });
+
+  it("retries a 429 with Retry-After on the recheck role too (D-103)", async () => {
+    const spy = vi.spyOn(console, "log").mockImplementation(() => {});
+    const sleeps: number[] = [];
+    let calls = 0;
+    const fetchImpl: typeof fetch = async () => {
+      calls += 1;
+      return calls === 1
+        ? new Response("{}", {
+            status: 429,
+            headers: { "retry-after": "3" },
+          })
+        : jsonRes(chatBody('{"supported":["a"]}'));
+    };
+    const provider = providerFromEnv(
+      { GROQ_API_KEY: KEY },
+      {
+        fetch: fetchImpl,
+        sleep: async (ms) => {
+          sleeps.push(ms);
+        },
+      },
+    );
+    const out = await provider?.complete({
+      task: "recheck",
+      system: "s",
+      user: "u",
+    });
+    expect(out).toBe('{"supported":["a"]}');
+    expect(calls).toBe(2);
+    expect(sleeps).toEqual([3000 + RETRY_AFTER_PADDING_MS]);
+    expect(spy.mock.calls.map((c) => c.join(" ")).join("\n")).toContain(
+      "waiting 4s",
+    );
+  });
+
+  it("retries a network error with backoff (D-103)", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const sleeps: number[] = [];
+    let calls = 0;
+    const fetchImpl: typeof fetch = async () => {
+      calls += 1;
+      if (calls <= 2) throw new TypeError("fetch failed");
+      return jsonRes(chatBody("{}"));
+    };
+    const provider = providerFromEnv(
+      { GROQ_API_KEY: KEY },
+      {
+        fetch: fetchImpl,
+        sleep: async (ms) => {
+          sleeps.push(ms);
+        },
+      },
+    );
+    await expect(
+      provider?.complete({ task: "recheck", system: "s", user: "u" }),
+    ).resolves.toBe("{}");
+    expect(calls).toBe(3);
+    expect(sleeps).toEqual([MODEL_BACKOFF_BASE_MS, MODEL_BACKOFF_BASE_MS * 2]);
+  });
+
+  it("does not retry a plain error that is neither a 429 nor a network error", async () => {
+    let calls = 0;
+    const fetchImpl: typeof fetch = async () => {
+      calls += 1;
+      throw new Error("no fake reply left");
+    };
+    const provider = providerFromEnv(
+      { GROQ_API_KEY: KEY },
+      { fetch: fetchImpl, sleep: async () => {} },
+    );
+    await expect(
+      provider?.complete({ task: "recheck", system: "s", user: "u" }),
+    ).rejects.toThrow("no fake reply left");
+    expect(calls).toBe(1);
   });
 });
 

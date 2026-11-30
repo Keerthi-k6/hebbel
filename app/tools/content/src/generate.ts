@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { type Day, DaySchema } from "@hebbel/contracts";
 import { contentHash } from "./hash.ts";
 import { ContentError, dirs, readJson, writeJsonInside } from "./paths.ts";
@@ -11,6 +11,7 @@ import {
 } from "./provider.ts";
 import { TOPIC_SEEDS } from "./seeds.ts";
 import { wrapUntrusted } from "./untrusted.ts";
+import { jaccard, NEAR_DUPLICATE_THRESHOLD, pageKey } from "./verify.ts";
 
 export const PIPELINE_VERSION = "content-v0";
 
@@ -216,6 +217,10 @@ export function repairFeedback(r: AttemptRecord): string {
     parts.push(
       `You returned ${r.promptCount ?? "an unknown number of"} prompts; return exactly 7.`,
     );
+  if (r.error !== null && /earlier prompt/.test(r.error))
+    parts.push(
+      "Write seven prompts on different subjects, each clearly distinct from every prompt listed to avoid.",
+    );
   if (r.error) parts.push(`The check said: ${r.error}`);
   parts.push('Reply with JSON only: {"prompts":[7 items]}.');
   return parts.join(" ");
@@ -252,6 +257,50 @@ export function stagedDayIsValid(path: string): boolean {
   }
 }
 
+/**
+ * Prompt texts a new draft must not repeat (D-103): the staged days plus the
+ * published days the bank was built from — bank entries carry no prompt text,
+ * so the published days are the bank's avoid-list source. Files that fail the
+ * schema are skipped: a broken staged file must not block a run.
+ */
+export function avoidTexts(root: string, excludeDayId?: string): string[] {
+  const d = dirs(root);
+  const out: string[] = [];
+  for (const dir of [d.stagingDays, d.days]) {
+    if (!existsSync(dir)) continue;
+    for (const f of readdirSync(dir)
+      .filter((f) => f.endsWith(".json"))
+      .sort()) {
+      const parsed = DaySchema.safeParse(readJson(`${dir}/${f}`));
+      if (!parsed.success) continue;
+      if (parsed.data.dayId === excludeDayId) continue;
+      for (const p of parsed.data.prompts) out.push(p.text);
+    }
+  }
+  return out;
+}
+
+/**
+ * The first repeat in a draft, or null (D-103). Exact after page-keying, near
+ * at the verify threshold; the draft's own earlier prompts count too, so a day
+ * never repeats itself. Checked before staging: a repeating draft is redrafted,
+ * never written.
+ */
+export function duplicateRejection(day: Day, avoid: string[]): string | null {
+  const seen = [...avoid];
+  for (const p of day.prompts) {
+    for (const t of seen) {
+      if (pageKey(p.text) === pageKey(t))
+        return `prompt ${p.position} repeats an earlier prompt: ${t}`;
+      const sim = jaccard(p.text, t);
+      if (sim >= NEAR_DUPLICATE_THRESHOLD)
+        return `prompt ${p.position} is a near-duplicate of an earlier prompt (${sim.toFixed(2)}): ${t}`;
+    }
+    seen.push(p.text);
+  }
+  return null;
+}
+
 /** Drafts days into content/staging/days/. Returns the written file paths. */
 export async function generate(
   root: string,
@@ -271,9 +320,19 @@ export async function generate(
       );
       continue;
     }
+    // Avoid list (D-103): everything staged or published so far, minus the day
+    // being (re)drafted — its own old prompts are being replaced.
+    const avoid = avoidTexts(root, dayId);
     const baseUser = [
       `Day ${dayId}. Topic seeds for the seven prompts:`,
       ...seedsFor(i).map((s, n) => `${n + 1}. ${s}`),
+      ...(avoid.length > 0
+        ? [
+            "",
+            "Prompts already used on other days. Do not repeat or closely paraphrase any of them:",
+            ...avoid.map((t, n) => `${n + 1}. ${t}`),
+          ]
+        : []),
       ...(opts.articles ?? []).map((a) => wrapUntrusted(a)),
     ].join("\n");
     const meta = {
@@ -311,6 +370,17 @@ export async function generate(
         record.info = res;
         record.promptCount = countPrompts(res.text);
         const day = draftDay(res.text, meta);
+        // Duplicate gate (D-103): a draft that repeats an earlier prompt is
+        // redrafted with feedback, never staged.
+        const dup = duplicateRejection(day, avoid);
+        if (dup !== null) {
+          record.error = dup;
+          console.log(`draft ${dayId} ${describeRecord(record)}`);
+          failed.push(record);
+          if (best === null || closeness(record) > closeness(best))
+            best = record;
+          continue;
+        }
         console.log(`draft ${dayId} ${describeRecord(record)}`);
         written.push(
           writeJsonInside(d.staging, `${d.stagingDays}/${day.dayId}.json`, day),

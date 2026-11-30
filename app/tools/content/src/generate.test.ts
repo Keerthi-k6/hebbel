@@ -27,9 +27,18 @@ const chatBody = (content: string, finishReason = "stop") => ({
   usage: { prompt_tokens: 120, completion_tokens: 900, total_tokens: 1020 },
 });
 
-/** A schema-valid seven-prompt reply, straight from the fixture provider. */
-const goodReply = (): Promise<string> =>
-  fixtureProvider().complete({ task: "generate", system: "", user: "" });
+/**
+ * A schema-valid seven-prompt reply, straight from the fixture provider. The
+ * texts vary with the day id (D-103), so replies for different days never
+ * collide in the generator's duplicate check.
+ */
+const goodReply = (dayId = ""): Promise<string> =>
+  fixtureProvider().complete({
+    task: "generate",
+    system: "",
+    user:
+      dayId === "" ? "" : `Day ${dayId}. Topic seeds for the seven prompts:`,
+  });
 
 const replyWithPrompts = async (n: number): Promise<string> => {
   const obj = JSON.parse(await goodReply()) as { prompts: unknown[] };
@@ -233,8 +242,8 @@ describe("resume", () => {
     const spy = vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
     const first = fakeGroq([
-      chatBody(await goodReply()),
-      chatBody(await goodReply()),
+      chatBody(await goodReply("2026-12-01")),
+      chatBody(await goodReply("2026-12-02")),
     ]);
     const staged = await generate(root, {
       provider: first.provider,
@@ -313,7 +322,7 @@ describe("resume", () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
     const failed = fakeGroq([
-      chatBody(await goodReply()),
+      chatBody(await goodReply("2026-12-01")),
       chatBody(await replyWithPrompts(5)),
       chatBody(await replyWithPrompts(5)),
       chatBody(await replyWithPrompts(5)),
@@ -327,7 +336,7 @@ describe("resume", () => {
         firstNumber: 1,
       }),
     ).rejects.toThrow(/2026-12-02 failed/);
-    const rerun = fakeGroq([chatBody(await goodReply())]);
+    const rerun = fakeGroq([chatBody(await goodReply("2026-12-02"))]);
     const files = await generate(root, {
       provider: rerun.provider,
       from: "2026-12-01",
@@ -339,6 +348,94 @@ describe("resume", () => {
     const d = dirs(root);
     expect(existsSync(`${d.stagingDays}/2026-12-01.json`)).toBe(true);
     expect(existsSync(`${d.stagingDays}/2026-12-02.json`)).toBe(true);
+  });
+});
+
+describe("duplicate avoidance (D-103)", () => {
+  const stageOneDay = async (root: string) => {
+    await generate(root, {
+      provider: fakeGroq([chatBody(await goodReply("2026-12-01"))]).provider,
+      from: "2026-12-01",
+      days: 1,
+      firstNumber: 1,
+    });
+    const staged = JSON.parse(
+      readFileSync(`${dirs(root).stagingDays}/2026-12-01.json`, "utf8"),
+    ) as { prompts: { text: string }[] };
+    const first = staged.prompts[0];
+    if (!first) throw new Error("fixture");
+    return first.text;
+  };
+
+  it("carries the staged prompt texts into the request as a list to avoid", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    const stagedText = await stageOneDay(root);
+    const rerun = fakeGroq([chatBody(await goodReply("2026-12-02"))]);
+    await generate(root, {
+      provider: rerun.provider,
+      from: "2026-12-02",
+      days: 1,
+      firstNumber: 2,
+    });
+    const user = userText(rerun.requests[0]);
+    expect(user).toContain("Do not repeat or closely paraphrase");
+    expect(user).toContain(stagedText);
+  });
+
+  it("redrafts a draft that repeats an earlier day's prompt instead of staging it", async () => {
+    const spy = vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    const stagedText = await stageOneDay(root);
+    const dup = JSON.parse(await goodReply()) as {
+      prompts: { text: string }[];
+    };
+    const dupFirst = dup.prompts[0];
+    if (!dupFirst) throw new Error("fixture");
+    dupFirst.text = stagedText;
+    const rerun = fakeGroq([
+      chatBody(JSON.stringify(dup)),
+      chatBody(await goodReply("2026-12-02")),
+    ]);
+    const files = await generate(root, {
+      provider: rerun.provider,
+      from: "2026-12-02",
+      days: 1,
+      firstNumber: 2,
+    });
+    expect(rerun.requests).toHaveLength(2);
+    const feedback = userText(rerun.requests[1]);
+    expect(feedback).toContain("repeats an earlier prompt");
+    expect(feedback).toContain("listed to avoid");
+    const out = DaySchema.parse(
+      JSON.parse(readFileSync(files[0] as string, "utf8")),
+    );
+    expect(out.prompts[0]?.text).not.toBe(stagedText);
+    expect(printedLines(spy)).toContain("repeats an earlier prompt");
+  });
+
+  it("excludes the day being redrafted from its own avoid list", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    const stagedText = await stageOneDay(root);
+    // the redraft repeats the day's own old first prompt; the old day is being
+    // replaced, so it must not block the redraft
+    const obj = JSON.parse(await goodReply()) as {
+      prompts: { text: string }[];
+    };
+    const objFirst = obj.prompts[0];
+    if (!objFirst) throw new Error("fixture");
+    objFirst.text = stagedText;
+    const rerun = fakeGroq([chatBody(JSON.stringify(obj))]);
+    const files = await generate(root, {
+      provider: rerun.provider,
+      from: "2026-12-01",
+      days: 1,
+      firstNumber: 1,
+      force: true,
+    });
+    expect(rerun.requests).toHaveLength(1);
+    expect(files).toHaveLength(1);
   });
 });
 
