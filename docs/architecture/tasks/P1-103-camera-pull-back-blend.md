@@ -14,6 +14,8 @@ Agent: `builder-renderer`, after the owner picks an option. **This task needs a 
 
 ## The decision
 
+Answered: option 2, recorded by the owner in `ops/decisions.md` as D-088 (Q2) — pull back inside the tunnel scene, then cross-fade late; option 3 only if a jump is still visible at the hand-off.
+
 The reference pulls the camera back: `S.blend` 1 to 0 over 2100 ms (1500 reduced) with `easeIO`; the camera position lerps linearly in the blend, the target and up by `easeSine(blend)`, the field of view and `oy` linearly, and the fog near and far lerp (T:1220-1233, T:2329-2332). The real game has two canvases: the tunnel (chase scene) and the overview. At pull-out it cross-fades the tunnel canvas opacity from 1 to 0 over a static overview (`PULL_MS` 2100, `easeInOut`). There is no camera move.
 
 Options:

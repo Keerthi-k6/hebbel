@@ -145,6 +145,12 @@ export interface ChaseFrameState {
    * the view pulls out. The painter starts the arrival effects once per id (D-086 step 2).
    */
   arrive?: ChaseArrival;
+  /**
+   * The pull-out blend (P1-103): 1 sits on the arrival pose, 0 on the pull-back's rest
+   * framing. Absent means 1. The painter blends its camera along it only when motion is
+   * wanted: reduced motion and the low quality keep the plain opacity fade.
+   */
+  blend?: number;
 }
 
 export type TunnelFailureReason =

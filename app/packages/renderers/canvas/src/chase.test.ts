@@ -4,10 +4,15 @@ import {
   CHASE,
   chaseCamera,
   flightPose,
+  overviewFraming,
+  PULL_BACK,
   projectPoint,
+  pullBackFog,
+  pullBackPose,
   routeAt,
   type Vec3,
 } from "./chase";
+import { easeSine } from "./tunnel/easing";
 
 /**
  * The port's regression pins (D-068). The route maths is deterministic: no randomness enters
@@ -162,5 +167,111 @@ describe("flightPose and the camera", () => {
     // A point behind the camera is reported as such, never mirrored.
     const behind = projectPoint(cam, routeAt(route, 100));
     expect(behind.ok).toBe(false);
+  });
+});
+
+describe("the pull-back (P1-103, option 2 of D-088)", () => {
+  /** The page's easeIO (T:528 area): the cubic in-out the real timeline ports. */
+  const easeIO = (k: number): number =>
+    k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+
+  it("rests level, on the route axis, the page's distance behind the end, at its overview fov", () => {
+    const rest = overviewFraming(route);
+    const end = routeAt(route, route.length);
+    expect(rest.fov).toBe(50);
+    expect(rest.target[0]).toBeCloseTo(end[0], 6);
+    expect(rest.target[1]).toBeCloseTo(end[1], 6);
+    expect(rest.target[2]).toBeCloseTo(end[2], 6);
+    // Level: the rest camera sits at the end's height, however the route climbed.
+    expect(rest.pos[1]).toBeCloseTo(end[1], 6);
+    // Straight back along the levelled end tangent, PULL_BACK.distance long.
+    const dx = rest.pos[0] - end[0];
+    const dz = rest.pos[2] - end[2];
+    expect(Math.hypot(dx, dz)).toBeCloseTo(PULL_BACK.distance, 6);
+    // The tangent points down-route, so the retreat goes back up it.
+    expect(dx * route.t1[0] + dz * route.t1[2]).toBeLessThan(0);
+  });
+
+  it("never degenerates on a vertical end tangent (failure path)", () => {
+    const up = buildRoute(
+      [
+        [0, 0, 0],
+        [0, 135, 0],
+      ],
+      { toMascot: true, mascot: [0, 270, 0] },
+    );
+    const rest = overviewFraming(up);
+    const end = routeAt(up, up.length);
+    expect(Number.isFinite(rest.pos[0])).toBe(true);
+    expect(Number.isFinite(rest.pos[1])).toBe(true);
+    expect(Number.isFinite(rest.pos[2])).toBe(true);
+    // The fallback retreats along the growth axis, level with the end.
+    expect(rest.pos[1]).toBeCloseTo(end[1], 6);
+    expect(rest.pos[0]).toBeCloseTo(end[0] - PULL_BACK.distance, 6);
+  });
+
+  it("blends the camera along the page's updateCamera at 0, 25, 50, 75 and 100 percent (T:1220-1233)", () => {
+    const fp = flightPose(route, route.length, "chase");
+    const ov = overviewFraming(route);
+    for (const p of [0, 0.25, 0.5, 0.75, 1]) {
+      // The reference: S.blend tweens 1 to 0 with easeIO (T:2332); the position lerps
+      // linearly in the blend, the target by easeSine(blend), the fov linearly (T:1228-1229).
+      const b = 1 - easeIO(p);
+      const e = easeSine(b);
+      const want = {
+        pos: [0, 1, 2].map(
+          (i) => (ov.pos[i] ?? 0) + ((fp.pos[i] ?? 0) - (ov.pos[i] ?? 0)) * b,
+        ),
+        target: [0, 1, 2].map(
+          (i) =>
+            (ov.target[i] ?? 0) +
+            ((fp.target[i] ?? 0) - (ov.target[i] ?? 0)) * e,
+        ),
+        fov: ov.fov + (fp.fov - ov.fov) * b,
+      };
+      const got = pullBackPose(fp, ov, b);
+      expect(got.pos[0]).toBeCloseTo(want.pos[0] ?? 0, 3);
+      expect(got.pos[1]).toBeCloseTo(want.pos[1] ?? 0, 3);
+      expect(got.pos[2]).toBeCloseTo(want.pos[2] ?? 0, 3);
+      expect(got.target[0]).toBeCloseTo(want.target[0] ?? 0, 3);
+      expect(got.target[1]).toBeCloseTo(want.target[1] ?? 0, 3);
+      expect(got.target[2]).toBeCloseTo(want.target[2] ?? 0, 3);
+      expect(got.fov).toBeCloseTo(want.fov, 3);
+    }
+    // The endpoints are the poses themselves, to the port's exactness: the arrival pose at
+    // 1, the rest framing at 0, and out-of-range blends clamp so a frame never overshoots.
+    for (const [blend, want] of [
+      [1, fp.pos],
+      [0, ov.pos],
+      [-0.5, ov.pos],
+      [1.5, fp.pos],
+    ] as const) {
+      const got = pullBackPose(fp, ov, blend).pos;
+      expect(got[0]).toBeCloseTo(want[0] ?? 0, 6);
+      expect(got[1]).toBeCloseTo(want[1] ?? 0, 6);
+      expect(got[2]).toBeCloseTo(want[2] ?? 0, 6);
+    }
+  });
+
+  it("opens the fog along the blend with the page's pads (T:1232)", () => {
+    for (const p of [0, 0.25, 0.5, 0.75, 1]) {
+      const b = 1 - easeIO(p);
+      const want = {
+        near:
+          PULL_BACK.distance +
+          PULL_BACK.fogNearPad +
+          (110 - (PULL_BACK.distance + PULL_BACK.fogNearPad)) * b,
+        far:
+          PULL_BACK.distance +
+          PULL_BACK.fogFarPad +
+          (620 - (PULL_BACK.distance + PULL_BACK.fogFarPad)) * b,
+      };
+      const got = pullBackFog(b, false);
+      expect(got.near).toBeCloseTo(want.near, 3);
+      expect(got.far).toBeCloseTo(want.far, 3);
+    }
+    // The low quality keeps its shorter flight far plane at blend 1.
+    expect(pullBackFog(1, true).far).toBe(CHASE.fogFarLow);
+    expect(pullBackFog(1, false).far).toBe(CHASE.fogFar);
   });
 });
