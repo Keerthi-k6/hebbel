@@ -1060,3 +1060,12 @@ Entry format:
 - answer: (1) Per-role output caps: the recheck call gets its own max_completion_tokens, well under the 1000 OTPM limit (start at about 600, including the reasoning overhead; keep reasoning_effort low or none for this role). The generator keeps 8000. (2) Keep the recheck reply tiny: ask for ids only (the ids of supported answers, or a short JSON array), no explanations, and split a prompt with many answers into batches of about 4 to 6 answers per call so each reply stays small. (3) Pace the recheck by output tokens against the 1000 per minute limit (the same budget code as P2-15, with the role's own limits as constants), and treat a "request too large" 429 as a permanent failure for that request: do not retry it; stop with a clear message that names the limit and the cap that was sent. (4) Fake-provider tests: a too-large 429 stops without retries, batching splits a long answer list, the cap is applied per role. (5) If the recheck still fails after this on qwen/qwen3.8-27b, the fallback is to pick another model from the preflight list for the recheck role (a different family from gpt-oss-120b, with a higher limit); that is a one-line constant change and a new decision, not a rewrite. Do not publish any day until verify passes.
 - answered-by: assistant under D-066, 2026-12-01
 - applied:
+
+## D-105 No per-task reviews, including security-surface tasks; one batch security review before the deploy
+- task: all queued tasks, including P2-01 to P2-11 and any content-tool task
+- status: answered
+- asked: 2026-12-01
+- question: the owner asked to skip reviews because the queue is slow. D-074 already skipped reviews for low and medium risk tasks; security-surface tasks (content tools, the API, the deploy chain) still got both reviewers.
+- answer: Skip the per-task reviewers for every task, security-surface included. Builders still run the task's Checks and npm run ci (tests, types, Biome and the secret scan), and those still gate every merge. Safety floors are unchanged: no main, no secrets, no deploy, no billing, no deleting data, and high-risk and L0 tasks still stop for the owner. Instead, run ONE batch review before the first deploy: reviewer plus security-reviewer over everything merged without review since D-074, with the P2 chain, the Worker, headers, auth and Access, the content tools and the secret handling as the priority. The deploy is not started until that batch review passes or its blocking findings are fixed.
+- answered-by: owner (relayed by the assistant), 2026-12-01
+- applied:
