@@ -67,8 +67,13 @@ interface Harness {
   setJudgeDown: (down: boolean) => void;
 }
 
+/** The local-play env (D-047): the fixture day stands in only behind this signal (D-029). */
+const LOCAL_PLAY = { JUDGE_MODE: "dev-stub" };
+
 function harness(
-  env: Record<string, string> = {},
+  // Defaults to the local-play shape because most tests play the fixture day. Pass a full
+  // env object to override it; production shape is harness({}) with no JUDGE_MODE.
+  env: Record<string, string> = LOCAL_PLAY,
   content?: ContentSet,
   script: Record<string, unknown> = FIXTURE_JUDGE_SCRIPT,
 ): Harness {
@@ -218,6 +223,100 @@ describe("GET day", () => {
   });
 });
 
+describe("fixture day is local-play only (D-029)", () => {
+  /** The fixture answers that must never surface in a production response. */
+  const fixtureSecrets = (): Set<string> => {
+    const secrets = new Set<string>();
+    for (const p of fixtureDay().prompts) {
+      for (const a of p.answers) {
+        secrets.add(a.display.toLowerCase());
+        for (const al of a.aliases) secrets.add(al.toLowerCase());
+      }
+    }
+    return secrets;
+  };
+
+  /** No response string may be a fixture answer, and the fixture day id may not appear. */
+  const expectNoFixture = (body: unknown): void => {
+    const secrets = fixtureSecrets();
+    const strings: string[] = [];
+    const walk = (v: unknown): void => {
+      if (typeof v === "string") strings.push(v.toLowerCase());
+      else if (Array.isArray(v)) for (const x of v) walk(x);
+      else if (v && typeof v === "object") {
+        for (const [k, x] of Object.entries(v)) {
+          strings.push(k.toLowerCase());
+          walk(x);
+        }
+      }
+    };
+    walk(body);
+    for (const s of strings) expect(secrets.has(s), s).toBe(false);
+    expect(JSON.stringify(body)).not.toContain(FIXTURE_DAY);
+  };
+
+  it("production shape: a missing day yields the empty-day path, never the fixture day", async () => {
+    // No JUDGE_MODE: the Worker as deployed. No published day is bundled yet.
+    const h = harness({}, loadContent([], BUNDLED_FIXTURES_B64));
+    const today = await h.call(new Request("http://local/api/v1/day/today"));
+    expect(today.status).toBe(404);
+    const todayBody = await json(today);
+    expect((todayBody.error as { code: string }).code).toBe("not_found");
+    expectNoFixture(todayBody);
+    // The fixture day is not reachable by id either: not_found, not the fixture content.
+    const byId = await h.call(
+      new Request(`http://local/api/v1/day/${FIXTURE_DAY}`),
+    );
+    expect(byId.status).toBe(404);
+    expectNoFixture(await json(byId));
+    // And a fixture prompt cannot be answered: the day simply does not exist.
+    const ans = await h.call(
+      post(
+        "/api/v1/answer",
+        { dayId: FIXTURE_DAY, promptId: P(1), answer: "python", attempt: 1 },
+        { "x-hebbel-session": sessionId(1) },
+      ),
+    );
+    expect(ans.status).toBe(404);
+    expectNoFixture(await json(ans));
+    // Health reports the empty-day path, not the fixture content version.
+    const health = await json(
+      await h.call(new Request("http://local/api/v1/health")),
+    );
+    expect(health).toMatchObject({ ok: false, contentVersion: "none" });
+    expectNoFixture(health);
+  });
+
+  it("local play: with the dev stub on and no published days, the fixture day still stands in", async () => {
+    const h = harness(
+      { JUDGE_MODE: "dev-stub" },
+      loadContent([], BUNDLED_FIXTURES_B64),
+    );
+    const today = await h.call(new Request("http://local/api/v1/day/today"));
+    expect(today.status).toBe(200);
+    expect((await json(today)).dayId).toBe(FIXTURE_DAY);
+    expect(
+      (await h.call(new Request(`http://local/api/v1/day/${FIXTURE_DAY}`)))
+        .status,
+    ).toBe(200);
+  });
+
+  it("a published day for today is served in both modes", async () => {
+    const content = loadContent(
+      [asB64(publishedDay(FIXTURE_DAY, 1))],
+      BUNDLED_FIXTURES_B64,
+    );
+    for (const env of [{}, { JUDGE_MODE: "dev-stub" }]) {
+      const h = harness(env, content);
+      const today = await json(
+        await h.call(new Request("http://local/api/v1/day/today")),
+      );
+      expect(today.dayId).toBe(FIXTURE_DAY);
+      expect(today.contentVersion).toBe(`v-${FIXTURE_DAY}`);
+    }
+  });
+});
+
 describe("POST answer", () => {
   it("scores an exact and an alias match, and projects only the public fields", async () => {
     const h = harness();
@@ -337,7 +436,7 @@ describe("POST answer", () => {
   });
 
   it("D-011: says why a no_signal happened (budget_exhausted, judge_unavailable, low_confidence)", async () => {
-    const budget = harness({ DAILY_JUDGE_BUDGET: "0" });
+    const budget = harness({ ...LOCAL_PLAY, DAILY_JUDGE_BUDGET: "0" });
     expect(await json(await answer(budget, 1, "elixir"))).toEqual({
       kind: "no_signal",
       attemptsLeft: 3,
@@ -380,7 +479,7 @@ describe("POST answer", () => {
   });
 
   it("D-043: budget_exhausted does not count either, and scoring resumes with budget", async () => {
-    const dry = harness({ DAILY_JUDGE_BUDGET: "0" });
+    const dry = harness({ ...LOCAL_PLAY, DAILY_JUDGE_BUDGET: "0" });
     for (let i = 0; i < 5; i++) {
       expect(await json(await answer(dry, 1, "elixir"))).toEqual({
         kind: "no_signal",
@@ -458,7 +557,7 @@ describe("POST answer", () => {
   });
 
   it("spends the judge budget by chain run, atomically", async () => {
-    const h = harness({ DAILY_JUDGE_BUDGET: "2" });
+    const h = harness({ ...LOCAL_PLAY, DAILY_JUDGE_BUDGET: "2" });
     await answer(h, 1, "elixir");
     await answer(h, 2, "bananas");
     const third = await json(await answer(h, 3, "asdfgh"));
@@ -515,7 +614,7 @@ describe("POST answer", () => {
   });
 
   it("uses real percentages once RARITY_MIN_SAMPLES distinct sessions are in", async () => {
-    const h = harness({ RARITY_MIN_SAMPLES: "3" });
+    const h = harness({ ...LOCAL_PLAY, RARITY_MIN_SAMPLES: "3" });
     const a = await json(await answer(h, 1, "python"));
     expect((a.rarity as { estimated: boolean }).estimated).toBe(true);
     await answer(h, 2, "py");
@@ -623,7 +722,9 @@ describe("no_signal suggestion (contract change 6)", () => {
   });
 
   it("the suggestion is computed only under the dev-stub flag", async () => {
-    const h = harness({});
+    // Flag off, so the fixture day would not stand in (D-029): a published day for today
+    // keeps the prompt reachable while the suggestion stays suppressed.
+    const h = harness({}, loadContent([asB64(publishedDay(FIXTURE_DAY, 1))]));
     await bankNoSignal(P(4), "nevdia");
     // Same bank entry, flag off: the counted reply carries no suggestion.
     expect(await json(await answer(h, 1, "nevdia", 4))).toEqual({
@@ -803,6 +904,7 @@ describe("validation, errors and limits", () => {
 
   it("rate-limits per session and per IP, with retryAfterSec", async () => {
     const h = harness({
+      ...LOCAL_PLAY,
       RATE_LIMIT_SESSION_PER_MIN: "2",
       RATE_LIMIT_IP_PER_MIN: "3",
     });

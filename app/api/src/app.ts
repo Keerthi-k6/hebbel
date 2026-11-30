@@ -64,6 +64,11 @@ interface Runtime {
   judge: JudgeSetup;
   sessionLimiter: FixedWindowLimiter;
   ipLimiter: FixedWindowLimiter;
+  /**
+   * D-047 local-play signal: the dev stub is enabled (JUDGE_MODE=dev-stub, a fixture chain
+   * and no Groq key). Only then may the fixture day stand in for a missing day (D-029).
+   */
+  localPlay: boolean;
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: the route path type differs per handler; the helpers do not use it
@@ -90,6 +95,7 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
     const rt: Runtime = {
       cfg,
       judge: (opts.judge ?? buildJudge)(env, cfg),
+      localPlay: devStubEnabled(env, cfg.config.JUDGE_CHAIN),
       sessionLimiter: new FixedWindowLimiter(
         cfg.config.RATE_LIMIT_SESSION_PER_MIN,
         60_000,
@@ -143,7 +149,7 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
 
   api.get("/day/today", (c) => {
     const rt = c.get("rt");
-    const { today } = openDays(getContent(), clockOf(rt));
+    const { today } = openDays(getContent(), clockOf(rt), rt.localPlay);
     if (!today) return fail(c, 404, "not_found", "No day is open.");
     c.header(
       "cache-control",
@@ -156,7 +162,7 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
     const rt = c.get("rt");
     const id = DayIdSchema.safeParse(c.req.param("dayId"));
     if (!id.success) return fail(c, 400, "bad_request", "Invalid day id.");
-    const found = findDay(getContent(), id.data, clockOf(rt));
+    const found = findDay(getContent(), id.data, clockOf(rt), rt.localPlay);
     if (found.kind === "not_found")
       return fail(c, 404, "not_found", "No such day.");
     if (found.kind === "not_open") {
@@ -213,7 +219,7 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
     dayId: string,
     promptId: string,
   ): { day: Day; prompt: Prompt } | { res: Response } => {
-    const found = findDay(getContent(), dayId, clockOf(rt));
+    const found = findDay(getContent(), dayId, clockOf(rt), rt.localPlay);
     if (found.kind === "not_found")
       return { res: fail(c, 404, "not_found", "No such day.") };
     if (found.kind === "not_open") {
@@ -335,7 +341,7 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
       // reply with no attempts left does not either.
       const attemptsLeft = Math.max(0, cfg.NO_SIGNAL_ATTEMPTS - count);
       const suggestion =
-        devStubEnabled(c.env, rt.cfg.config.JUDGE_CHAIN) && attemptsLeft > 0
+        rt.localPlay && attemptsLeft > 0
           ? closestAnswerSuggestion(
               outcome.normalised,
               prompt.answers.map((a) => ({ display: a.display, tier: a.tier })),
@@ -453,7 +459,7 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
 
   api.get("/health", async (c) => {
     const rt = c.get("rt");
-    const { today } = openDays(getContent(), clockOf(rt));
+    const { today } = openDays(getContent(), clockOf(rt), rt.localPlay);
     let dbOk = true;
     try {
       await c.env.DB.prepare("SELECT 1").first();
