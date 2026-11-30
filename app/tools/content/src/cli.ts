@@ -1,6 +1,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { type Day, DaySchema } from "@hebbel/contracts";
 import { bankPublished } from "./bank.ts";
+import { writeBankSql } from "./bank-sql.ts";
 import { generate } from "./generate.ts";
 import { ContentError, defaultRoot, dirs, readJson } from "./paths.ts";
 import {
@@ -120,6 +121,11 @@ async function main(): Promise<number> {
         console.log(`bank written: ${path}`);
       return 0;
     }
+    case "bank-sql": {
+      // renders content/bank/*.json into one SQL file for wrangler d1 execute
+      console.log(`bank sql written: ${writeBankSql(root)}`);
+      return 0;
+    }
     case "publish": {
       const dayId = args.find((a) => !a.startsWith("--"));
       if (!dayId)
@@ -130,7 +136,7 @@ async function main(): Promise<number> {
       return 0;
     }
     default:
-      console.error("usage: cli.ts generate|verify|bank|publish");
+      console.error("usage: cli.ts generate|verify|bank|bank-sql|publish");
       return 2;
   }
 }

@@ -10,6 +10,7 @@
     "content:generate": "node --no-warnings --import ./src/register.mjs --experimental-strip-types src/cli.ts generate",
     "content:verify": "node --no-warnings --import ./src/register.mjs --experimental-strip-types src/cli.ts verify",
     "content:bank": "node --no-warnings --import ./src/register.mjs --experimental-strip-types src/cli.ts bank",
+    "content:bank-sql": "node --no-warnings --import ./src/register.mjs --experimental-strip-types src/cli.ts bank-sql",
     "content:publish": "node --no-warnings --import ./src/register.mjs --experimental-strip-types src/cli.ts publish"
   },
   "dependencies": {
