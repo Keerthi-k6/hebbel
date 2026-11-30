@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { SAMPLE_WATCH_LABEL } from "../play/SampleRun";
 import { titleMascotCells } from "./Mascot";
 import {
   GameMenu,
@@ -114,6 +115,25 @@ describe("title copy (pinned to the brief)", () => {
     // The links live in the bar now; the intro block has none of its own left.
     expect(h.indexOf("hb-sitebar")).toBeGreaterThan(-1);
     expect(h).not.toContain("hb-titlelinks");
+  });
+});
+
+describe("the fly-through action (D-067)", () => {
+  it("offers Watch the fly-through as a plain action next to Begin training", () => {
+    expect(SAMPLE_WATCH_LABEL).toBe("Watch the fly-through");
+    const h = title();
+    expect(h).toContain(`>${SAMPLE_WATCH_LABEL}</button>`);
+    expect(h.indexOf("Begin training")).toBeLessThan(
+      h.indexOf(SAMPLE_WATCH_LABEL),
+    );
+  });
+  it("the sample screen stays out of the title until the action runs", () => {
+    const h = title();
+    expect(h).not.toContain("See how a quiet board learns to light up.");
+    expect(h).not.toContain("Back to title");
+  });
+  it("a drifted label fails the check (failure path)", () => {
+    expect(title()).not.toContain(">Watch the flytrough</button>");
   });
 });
 

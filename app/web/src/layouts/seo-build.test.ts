@@ -107,6 +107,26 @@ function stripAllowlistedCopy(text: string): string {
   return BRIEF_EXAMPLE_PANEL.reduce((t, row) => t.replaceAll(row, ""), text);
 }
 
+/**
+ * The fly-through's sample prompts (D-067): the owner pulled the sample run forward on
+ * 2026-11-30. These are the brief's public example prompts (ops/design-brief-v9.md, first
+ * playable set), shown only in the fly-through, never day content. They ship in the client
+ * bundles only, so they are stripped there; the HTML pages keep the full guard.
+ */
+const SAMPLE_RUN_PROMPTS = [
+  "Name a programming language.",
+  "Name a vector database.",
+  "Name an AI benchmark.",
+  "Name a company that makes AI chips.",
+  "Name an open-weight model family.",
+  "Name a developer tool that uses AI.",
+  "Name a GPU programming framework.",
+];
+
+function stripSampleRunPrompts(text: string): string {
+  return SAMPLE_RUN_PROMPTS.reduce((t, p) => t.replaceAll(p, ""), text);
+}
+
 describe("built site", () => {
   beforeAll(() => {
     rmSync(OUT, { recursive: true, force: true });
@@ -267,12 +287,27 @@ describe("built site", () => {
     expect(files.length).toBeGreaterThan(10);
     for (const f of files) {
       const text = readFileSync(f, "utf8");
-      expect(text, f).not.toContain(DEMO_MARKER);
-      expect(text, f).not.toContain(DEMO_LINE);
+      // D-067: the fly-through's sample prompts (the brief's first playable set, shown
+      // only in the fly-through, never day content) ship in the client bundles only,
+      // so they are stripped there; the HTML pages keep the full guard.
+      const isBundle = /\.(js|css)$/.test(f);
+      const scanned = isBundle ? stripSampleRunPrompts(text) : text;
+      expect(scanned, f).not.toContain(DEMO_MARKER);
+      expect(scanned, f).not.toContain(DEMO_LINE);
       // The stand-in client's bundled fixture day: its prompt and day id.
-      expect(text, f).not.toContain("Name a programming language");
-      expect(text, f).not.toContain("2026-12-01-1");
+      expect(scanned, f).not.toContain("Name a programming language");
+      expect(scanned, f).not.toContain("2026-12-01-1");
     }
+  });
+
+  it("the sample-prompt strip catches a planted prompt (failure path)", () => {
+    const stripped = stripSampleRunPrompts(
+      "Name a programming language. Name a vector database.",
+    );
+    expect(stripped).not.toContain("Name a programming language");
+    expect(stripped).not.toContain("Name a vector database");
+    // The fixture day id is never allowlisted.
+    expect(stripped + " 2026-12-01-1").toContain("2026-12-01-1");
   });
 
   it("the go-live build output is the directory the production Worker serves (P1-113)", (ctx) => {

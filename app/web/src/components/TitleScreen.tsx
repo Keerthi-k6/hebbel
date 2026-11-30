@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { SAMPLE_WATCH_LABEL, SampleRun } from "../play/SampleRun";
 import { titleMascotCells } from "./Mascot";
 
 /**
@@ -98,6 +99,10 @@ export function TitleScreen({
   onBegin,
 }: TitleScreenProps) {
   const base = import.meta.env.BASE_URL;
+  // The fly-through (D-067): the brief's sample run, played from the title with no score
+  // entry. Its own mode, like the design page's mode === "watch": the intro swaps for the
+  // sample screen, and Back to title returns.
+  const [watch, setWatch] = useState(false);
   return (
     <div className="hb-title" data-starting={starting ? "true" : undefined}>
       <div className="hb-titleboard" aria-hidden="true" style={boardStyle()}>
@@ -122,33 +127,44 @@ export function TitleScreen({
           {menu}
         </nav>
       </header>
-      <div className="hb-titleintro">
-        <p className="hb-wordmark">{TITLE_WORDMARK}</p>
-        <h1 className="hb-titlehead">{TITLE_HEADLINE}</h1>
-        <p className="hb-titlebody">{TITLE_BODY}</p>
-        <div className="hb-titleactions">
-          <button type="button" className="hb-titleprimary" onClick={onBegin}>
-            {resumed ? "Resume" : "Begin training"}
-          </button>
-          <div className="hb-titleparty">
+      {watch ? (
+        <SampleRun onClose={() => setWatch(false)} />
+      ) : (
+        <div className="hb-titleintro">
+          <p className="hb-wordmark">{TITLE_WORDMARK}</p>
+          <h1 className="hb-titlehead">{TITLE_HEADLINE}</h1>
+          <p className="hb-titlebody">{TITLE_BODY}</p>
+          <div className="hb-titleactions">
+            <button type="button" className="hb-titleprimary" onClick={onBegin}>
+              {resumed ? "Resume" : "Begin training"}
+            </button>
             <button
               type="button"
               className="hb-titleplain"
-              aria-disabled="true"
+              onClick={() => setWatch(true)}
             >
-              Training Party
+              {SAMPLE_WATCH_LABEL}
             </button>
-            <p className="hb-titlenote">{TITLE_PARTY_NOTE}</p>
+            <div className="hb-titleparty">
+              <button
+                type="button"
+                className="hb-titleplain"
+                aria-disabled="true"
+              >
+                Training Party
+              </button>
+              <p className="hb-titlenote">{TITLE_PARTY_NOTE}</p>
+            </div>
           </div>
+          <p className="hb-titlefacts">{TITLE_FACTS}</p>
+          {notice ? (
+            <p className="hb-titlenote" role="status">
+              {notice}
+            </p>
+          ) : null}
+          {challenge}
         </div>
-        <p className="hb-titlefacts">{TITLE_FACTS}</p>
-        {notice ? (
-          <p className="hb-titlenote" role="status">
-            {notice}
-          </p>
-        ) : null}
-        {challenge}
-      </div>
+      )}
     </div>
   );
 }
