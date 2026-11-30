@@ -89,6 +89,16 @@ const DEVIATIONS: readonly Deviation[] = [
       "P1-77: the sound control shows the current state after the label (Off or On), not both at once.",
   },
   {
+    match: "Your private recap also shows your answers",
+    reason:
+      "P2-12 (S9): the recap shows matched answers and tiers; an unlisted answer shows its tier and points only, never the typed text.",
+  },
+  {
+    match: "Open Training Party to play live",
+    reason:
+      "P2-12 (S10, D-065 item 6): Training Party is an unavailable entry, so the FAQ no longer presents it as live.",
+  },
+  {
     match: "Hallucination",
     reason:
       "The tier names render from the frozen contracts package (@hebbel/contracts, src/content.ts), which sits outside app/web/src; the name is pinned there.",

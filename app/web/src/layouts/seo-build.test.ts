@@ -101,6 +101,10 @@ const BRIEF_EXAMPLE_PANEL = [
   "Pinecone — Slop — +5 pts",
   "Qdrant — Fine-tuned — +45 pts",
   "Both fit. Qdrant leaves a stronger trace. The mascot has already formed an opinion.",
+  // P2-12 (D-106): the privacy page names Groq as the judge processor. The same
+  // sentence is allowlisted in demo-build.test.ts; exact-string, so a bare "Groq"
+  // anywhere else still fails.
+  "Typed answers, up to 60 characters, go to Groq, a third-party AI service, for scoring.",
 ];
 
 function stripAllowlistedCopy(text: string): string {
