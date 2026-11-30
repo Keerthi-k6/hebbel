@@ -28,6 +28,7 @@ One origin: the production Worker serves `/api/v1/*` from code and everything el
 - `app/api/package.json`
 - `app/web/package.json`
 - `app/web/src/build/check-live-dist.ts` (new), `app/web/src/build/check-live-dist.test.ts` (new)
+- `app/api/src/config.test.ts` (one planted string only, granted by the queue session under the D-063/D-066 standing permission: the P2-01 failure-path test plants a verbatim copy of the old assets block, which this task's criterion-1 change made stale, so the plant had silently become a no-op and CI failed; the planted string was synced to the new block with a keep-in-sync comment, test intent unchanged)
 
 If another file is needed, stop and say so.
 
