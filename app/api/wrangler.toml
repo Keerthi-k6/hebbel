@@ -4,6 +4,10 @@
 name = "hebbel-api"
 main = "src/worker.ts"
 compatibility_date = "2026-08-01"
+# No workers.dev route and a placeholder database id on purpose: a plain `wrangler deploy`
+# without `--env production` publishes nothing and fails. Every deploy goes through
+# `[env.production]` with `--env production` (playbook/go-live.md step 5).
+workers_dev = false
 
 [[d1_databases]]
 binding = "DB"
@@ -14,7 +18,7 @@ migrations_dir = "migrations"
 
 [vars]
 # Local dev keeps the fixture chain so the stub judge works without a key (D-100).
-# Production takes groq:openai/gpt-oss-20b (D-098); P1-113 sets it in [env.production].
+# Production overrides the chain in [env.production] with a real Groq model (D-098).
 JUDGE_CHAIN = "fixture"
 JUDGE_PROMPT_VERSION = "judge-v1"
 JUDGE_TIMEOUT_MS = "2500"
@@ -33,19 +37,26 @@ RESET_UTC_OFFSET_MINUTES = "0"
 SUBMISSION_RETENTION_DAYS = "30"
 CONTENT_SOURCE = "bundled"
 
-# Production: deployed with `npx wrangler deploy --env production` (playbook/go-live.md step 9).
-# The production worker name is play (D-099), so the private URL is
-# https://play.hebbel.workers.dev. Secrets are never vars: GROQ_API_KEY and SESSION_SALT_SEED
-# are set with `wrangler secret put` (runbook step 5). The dev stub flag is local-only
+# Production: deployed only with `npx wrangler deploy --env production` from app/api/
+# (playbook/go-live.md step 5). The production worker name is play (D-099), so the private
+# URL is https://play.hebbel.workers.dev. Secrets are never vars here: the two secrets are
+# set with `wrangler secret put` (go-live step 7). The dev stub flag is local-only
 # (D-048 Q4, D-067b): it is set by the dev script alone and never in this file.
 [env.production]
 name = "play"
+# The private workers.dev route is on; preview URLs stay off so no second, ungated hostname
+# exists next to the Access gate (go-live step 6).
+workers_dev = true
+preview_urls = false
 
 [env.production.vars]
-# The model id is a placeholder the owner settles at the golden review (P1-116, runbook step 7);
-# it must match the eval run (`npm run eval -- --chain groq:<model id>`). No fixture chain here:
-# production always judges with the real Groq provider (ADR-006).
-JUDGE_CHAIN = "groq:PLACEHOLDER-MODEL-ID"
+# The chain is a real Groq model (D-098, settled in P2-00), never the offline stand-in judge
+# (ADR-006). It must match the eval run (`npm run eval -- --chain groq:<model id>`); change
+# the model on this one line only.
+JUDGE_CHAIN = "groq:openai/gpt-oss-20b"
+# Read by the runtime guard (src/prodguard.ts) straight from the raw env; it fails every
+# route closed while a production rule is broken.
+ENVIRONMENT = "production"
 JUDGE_PROMPT_VERSION = "judge-v1"
 JUDGE_TIMEOUT_MS = "2500"
 JUDGE_TOTAL_TIMEOUT_MS = "4000"
@@ -61,21 +72,22 @@ RARITY_MIN_SAMPLES = "200"
 DAY_GRACE_MINUTES = "10"
 RESET_UTC_OFFSET_MINUTES = "0"
 SUBMISSION_RETENTION_DAYS = "30"
-# Published days are bundled into the Worker at deploy time (runbook step 6, ADR-005). Loading
+# Published days are bundled into the Worker at deploy time (go-live step 6, ADR-005). Loading
 # days from D1 is a later follow-up.
 CONTENT_SOURCE = "bundled"
 
 # PLACEHOLDER: the owner copies the real database_id here after `npx wrangler d1 create hebbel`
-# (runbook step 3) and commits that line on dev. The id is not a secret.
+# (go-live step 4) and commits that line on dev. The id is not a secret. predeploy:check
+# refuses to deploy while this placeholder stands.
 [[env.production.d1_databases]]
 binding = "DB"
 database_name = "hebbel"
-database_id = "PLACEHOLDER"
+database_id = "REPLACE_WITH_D1_ID"
 migrations_dir = "migrations"
 
 # One origin: the Worker serves the built site and the API (playbook/go-live.md). Requests that
 # match a file in the web build output are served as static assets; /api/v1, /health and /og
-# match no asset and fall through to the Worker. Build the site first (runbook step 8):
+# match no asset and fall through to the Worker. Build the site first (go-live step 8):
 # `npm run build -w @hebbel/web` writes ../web/dist.
 [env.production.assets]
 directory = "../web/dist"
