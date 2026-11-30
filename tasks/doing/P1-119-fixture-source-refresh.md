@@ -38,7 +38,7 @@ The six drifted sources are replaced with live pages that mention the answer, an
 
 ## Checks
 
-- `cd app && npm run content:verify -w @hebbel/tool-content -- --fixture`
+- `cd app && node -e "const{copySync,rmSync}=require('node:fs');copySync('../../content/fixtures/day-fixture.json','../../content/staging/days/2026-12-01.json')" && npm run content:verify -w @hebbel/tool-content -- --fixture; rm -rf ../../content/staging`
 - `cd app && npm run ci`
 
 ## Out of scope
