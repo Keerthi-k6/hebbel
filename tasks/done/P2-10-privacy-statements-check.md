@@ -37,10 +37,14 @@ Before a live URL exists, write down exactly what the live system stores, sends 
 
 ## Checks
 
-- `cd app && npm run ci` still passes (no code changed).
+- `cd app && npm run ci`
+
+(Amendment note by the queue session: the original check line carried trailing prose, which the finish script's parser rejects; the check itself is unchanged — no code changed, only markdown.)
 - Manual step for the owner: read the file and fill in the sign-off.
 
 ## Out of scope
 
 - Writing the final privacy policy text (a later task once the owner decides the questions).
 - Legal review. Claude is not a source of legal advice; the owner takes the findings to their own advisers if they want them.
+
+- `playbook/go-live.md` (the four parked-task id lines only, granted by the queue session under the D-063/D-066 standing permission: the check's fix tasks take the ids P2-12 and P2-13, which go-live.md used for the parked cross-origin option and in-Worker gate; the parked tasks are renumbered P2-15/P2-16 with a note)

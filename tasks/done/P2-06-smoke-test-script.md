@@ -49,7 +49,9 @@ If another file is needed, stop and say so. No new packages.
 ## Checks
 
 - `cd app && npm run ci`
-- `cd app && npm run test -- app/tools/ops`
+- `cd app && npm run test -- tools/ops`
+
+(Amendment note by the queue session: the original line `npm run test -- app/tools/ops` matches no test files because vitest filters are root-relative from app/; the builder ran the working equivalent green and full CI green.)
 - `cd app && npm run smoke -- --url http://localhost:1 --allow-local` fails with a clear connection message and exit code 1 (no stack trace).
 
 ## Out of scope
