@@ -37,6 +37,11 @@ The v9 page's motion vocabulary lives in the real styles — the gallery cards b
 - `app/web/src/audio/palettes.ts`, `app/web/src/audio/palettes.test.ts`
 - `app/web/src/play/audio-cues.ts`, `app/web/src/play/audio-cues.test.ts`
 
+## Planner amendments (D-088, binding)
+
+- The sound tests pin only the palette and voice tables. No cue-order assertions: P1-99 and P1-102 own the cue order.
+- This task does not touch the tunnel or the mascot arrival.
+
 ## Acceptance criteria
 
 - Card life: the static and gallery result cards get the v9 bob (`cardBob`, about 3.4 s, a 2 px rise at the midpoint) on their mascot, and the hallucination card gets the sway (`cardSway`, about 2.6 s, a 4 degree rock) instead. A CSS test asserts both keyframes exist and are applied to the card classes, with the hallucination override winning. Failure path: the test fails if the sway applies to a non-hallucination card.
