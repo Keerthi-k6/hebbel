@@ -3,12 +3,22 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type Day, DaySchema, TIERS } from "@hebbel/contracts";
 import { createFixtureProvider, createJudgeChain } from "@hebbel/scoring";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { createApp } from "./app";
 import { BUNDLED_FIXTURES_B64 } from "./content/bundled.generated";
 import { type ContentSet, loadContent } from "./content/days";
+import type { ApiEnv } from "./env";
 import { FIXTURE_JUDGE_SCRIPT } from "./judge";
 import {
+  BASE_ENV,
   openDb,
   post,
   resetDb,
@@ -1217,5 +1227,224 @@ describe("share-image route mount (D-050)", () => {
     expect(r.status).toBe(404);
     const body = (await json(r)) as { error?: { code?: string } };
     expect(body.error?.code).toBe("not_found");
+  });
+});
+
+describe("observability events (P2-04)", () => {
+  const CANARY_ANSWER = "canary-zq81";
+  const CANARY_SESSION = "dec0de81-dec0-4ec0-8ec0-dec0de81dec0";
+  const CANARY_IP = "198.51.100.81";
+  const CANARY_AGENT = "canary-agent-zq81/1.0";
+  const CANARY_NOTE = "canary-note-zq81";
+  const CANARIES = [
+    CANARY_ANSWER,
+    CANARY_SESSION,
+    CANARY_IP,
+    CANARY_AGENT,
+    CANARY_NOTE,
+  ];
+
+  /** Captures every console.log and console.error call as one string per call. */
+  const capture = (): { lines: string[]; restore: () => void } => {
+    const lines: string[] = [];
+    const push = (...args: unknown[]) => {
+      lines.push(args.map((a) => String(a)).join(" "));
+    };
+    const log = vi.spyOn(console, "log").mockImplementation(push);
+    const err = vi.spyOn(console, "error").mockImplementation(push);
+    return {
+      lines,
+      restore: () => {
+        log.mockRestore();
+        err.mockRestore();
+      },
+    };
+  };
+
+  const canaryHeaders = {
+    "x-hebbel-session": CANARY_SESSION,
+    "cf-connecting-ip": CANARY_IP,
+    "user-agent": CANARY_AGENT,
+  };
+
+  it("never logs the answer, session id, IP, user agent or report note", async () => {
+    const h = harness();
+    const cap = capture();
+    try {
+      const answered = await h.call(
+        post(
+          "/api/v1/answer",
+          {
+            dayId: FIXTURE_DAY,
+            promptId: P(1),
+            answer: CANARY_ANSWER,
+            attempt: 1,
+          },
+          canaryHeaders,
+        ),
+      );
+      expect(answered.status).toBe(200);
+      const timedOut = await h.call(
+        post(
+          "/api/v1/timeout",
+          { dayId: FIXTURE_DAY, promptId: P(2) },
+          canaryHeaders,
+        ),
+      );
+      expect(timedOut.status).toBe(200);
+      const reported = await h.call(
+        post(
+          "/api/v1/report",
+          {
+            dayId: FIXTURE_DAY,
+            promptId: P(3),
+            answer: CANARY_ANSWER,
+            note: CANARY_NOTE,
+          },
+          canaryHeaders,
+        ),
+      );
+      expect(reported.status).toBe(202);
+      // A raw path with player input: the log must carry the pattern, not the path.
+      const badDay = await h.call(
+        new Request("http://local/api/v1/day/canary-zq81", {
+          headers: canaryHeaders,
+        }),
+      );
+      expect(badDay.status).toBe(400);
+    } finally {
+      cap.restore();
+    }
+    expect(cap.lines.length).toBeGreaterThan(0);
+    for (const line of cap.lines) {
+      for (const canary of CANARIES) {
+        expect(line).not.toContain(canary);
+      }
+    }
+  });
+
+  it("emits a request event per response and an answer event with a stage", async () => {
+    const h = harness();
+    const cap = capture();
+    try {
+      const res = await answer(h, 1, "elixir");
+      expect(res.status).toBe(200);
+    } finally {
+      cap.restore();
+    }
+    const events = cap.lines.map(
+      (l) => JSON.parse(l) as Record<string, unknown>,
+    );
+    const request = events.find((e) => e.event === "request");
+    expect(request).toBeDefined();
+    expect(request?.route).toBe("/api/v1/answer");
+    expect(request?.status).toBe(200);
+    expect(typeof request?.ms).toBe("number");
+    const scored = events.find((e) => e.event === "answer");
+    expect(scored).toBeDefined();
+    expect(scored?.stage).toBe("judge");
+    expect(scored?.dayId).toBe(FIXTURE_DAY);
+    expect(scored?.promptId).toBe(P(1));
+    expect(typeof scored?.judgeMs).toBe("number");
+  });
+
+  it("logs the no_signal stage with the public reason", async () => {
+    const h = harness();
+    const cap = capture();
+    try {
+      const res = await answer(h, 1, "asdfgh");
+      expect(res.status).toBe(200);
+    } finally {
+      cap.restore();
+    }
+    const events = cap.lines.map(
+      (l) => JSON.parse(l) as Record<string, unknown>,
+    );
+    const noSignal = events.find((e) => e.event === "answer");
+    expect(noSignal?.stage).toBe("no_signal");
+    expect(noSignal?.reason).toBe("low_confidence");
+  });
+
+  it("maps a repeat answer on a scored prompt to the locked stage", async () => {
+    const h = harness();
+    await answer(h, 1, "elixir");
+    const cap = capture();
+    try {
+      const res = await answer(h, 1, "another answer");
+      expect(res.status).toBe(200);
+    } finally {
+      cap.restore();
+    }
+    const events = cap.lines.map(
+      (l) => JSON.parse(l) as Record<string, unknown>,
+    );
+    const locked = events.find((e) => e.event === "answer");
+    expect(locked?.stage).toBe("locked");
+  });
+
+  it("logs no_day_open when no day is open", async () => {
+    // Production shape: no published day covers the date, so the empty-day path holds.
+    const h = harness({});
+    const cap = capture();
+    try {
+      const res = await h.call(new Request("http://local/api/v1/day/today"));
+      expect(res.status).toBe(404);
+    } finally {
+      cap.restore();
+    }
+    const events = cap.lines.map(
+      (l) => JSON.parse(l) as Record<string, unknown>,
+    );
+    const noDay = events.find((e) => e.event === "no_day_open");
+    expect(noDay).toBeDefined();
+    expect(noDay?.route).toBe("/api/v1/day/today");
+    expect(noDay?.status).toBe(404);
+  });
+
+  it("logs an error event with the error class, and the request line with status 500", async () => {
+    // A broken DB binding makes the lock read throw: the reply is the generic 500 and the
+    // log names the error class only, never the message.
+    const app = createApp({
+      now: () => NOON,
+      content: loadContent([], BUNDLED_FIXTURES_B64),
+    });
+    const brokenDb = {
+      prepare: () => {
+        throw new Error("canary-db-zq81");
+      },
+    };
+    const env = {
+      ...BASE_ENV,
+      ...LOCAL_PLAY,
+      DB: brokenDb,
+    } as unknown as ApiEnv;
+    const cap = capture();
+    try {
+      const res = await app.fetch(
+        post(
+          "/api/v1/answer",
+          { dayId: FIXTURE_DAY, promptId: P(1), answer: "elixir", attempt: 1 },
+          { "x-hebbel-session": sessionId(9) },
+        ),
+        env,
+      );
+      expect(res.status).toBe(500);
+    } finally {
+      cap.restore();
+    }
+    // The plain-text "api error <class>" line is not JSON; only the event lines parse.
+    const events = cap.lines
+      .filter((l) => l.startsWith("{"))
+      .map((l) => JSON.parse(l) as Record<string, unknown>);
+    const error = events.find((e) => e.event === "error");
+    expect(error).toBeDefined();
+    expect(error?.route).toBe("/api/v1/answer");
+    expect(error?.status).toBe(500);
+    expect(error?.reason).toBe("Error");
+    const request = events.find((e) => e.event === "request");
+    expect(request?.status).toBe(500);
+    for (const line of cap.lines) {
+      expect(line).not.toContain("canary-db-zq81");
+    }
   });
 });

@@ -18,6 +18,19 @@ Local only in Phase 1. Deploys are an owner gate.
 - `wrangler.toml` holds the non-secret settings. `SESSION_SALT_SEED` is passed to `wrangler dev` with `--var` and is a throwaway value for local use. Real secrets (the Groq key in Phase 2) go in Worker secrets, never in `wrangler.toml`. A gitignored `.dev.vars` also works locally; agents never read it.
 - The Worker serves the fixture day (`content/fixtures/`) until a published day exists in `content/days/`. After changing content, run `npm run content:build -w @hebbel/api`. `content:check` fails when the bundle is stale.
 
+## Observability
+
+- Every API response writes one structured JSON line to the logs (`src/obs.ts`). The fields are a closed set: `event` (`request`, `answer`, `no_day_open`, `error`), `route` (the route pattern, such as `/api/v1/answer` or `/api/v1/day/:dayId` — never the raw URL), `status` and `ms`. An `answer` line adds `dayId`, `promptId`, `stage` (`exact`, `fuzzy`, `cache`, `bank`, `judge`, `no_signal`, `locked`), and when the judge decided: `provider`, `model` and `judgeMs`. A `no_signal` answer line adds the public `reason`. An `error` line (status 500) adds the error class as `reason`.
+- The lines never carry answer text, session ids, IP addresses, user agents or report notes (ADR-012). Unknown paths are logged as route `unmatched`, so a mistyped URL never lands in the log.
+- Read the lines live with `npx wrangler tail --env production --format pretty` (from `app/api/`). Workers Logs stay off until task P2-10 decides what they would record.
+- Cache hit rate needs no query: count `stage` values in the `answer` lines (`cache` against the rest).
+- Owner queries for judge budget, volumes, cache mix and retention live in `ops/queries.sql` (read only, every statement is a `SELECT`). Run them remotely with:
+
+  ```
+  cd app/api
+  npx wrangler d1 execute hebbel --remote --env production --file ops/queries.sql
+  ```
+
 ## Weekly review
 
 1. Read the reports table: `SELECT prompt_id, norm, note, created_at FROM reports ORDER BY id DESC;`
