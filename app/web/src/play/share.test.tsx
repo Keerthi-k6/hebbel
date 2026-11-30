@@ -604,6 +604,21 @@ describe("the run recap", () => {
     expect(out).not.toContain("Personal best set.");
     expect(out).not.toContain("View answers");
   });
+
+  it("the recap is a fitted card on its own layer over the dimmed scene (D-093 bug 1)", async () => {
+    const { t } = await finishDay("fine");
+    const out = html(t, deps());
+    // The layer and the opaque card wrap the recap; the old scrolling centre panel is gone.
+    expect(out).toContain('class="hb-recaplayer"');
+    expect(out).toContain('class="hb-recap" aria-label="Run recap"');
+    expect(out).not.toContain("hb-panelscroll");
+    // Failure path: a phase that is not the recap mounts no layer.
+    const t2 = setup();
+    t2.director.attach();
+    await t2.controller.start();
+    t2.controller.continue();
+    expect(html(t2, deps())).not.toContain("hb-recaplayer");
+  });
 });
 
 describe("challenge link actions", () => {

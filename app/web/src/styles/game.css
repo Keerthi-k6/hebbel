@@ -420,18 +420,19 @@ body.hb-playing .hb-scene {
 /* Bottom sheet (P1-56, P1-67): compact, docked, the network stays visible behind it. The dock
    counts it into --hb-inset-bottom, so the renderer refits above it. Height: the whole card
    must fit, nothing clipped (D-089 item 6), so the flat term carries the card's full content
-   at 360 and 412 wide (the css test computes the fit). On screens wider than 640 px the sheet
-   is a centred 640 px column; on phones it is the dock width, which is already full width
-   minus the safe-area padding. */
+   at 360 and 412 wide, worst case included: the longest fixture rarity line wraps to three
+   lines on a phone (D-093 bug 2), which the css test computes from the fixture. On screens
+   wider than 640 px the sheet is a centred 640 px column; on phones it is the dock width,
+   which is already full width minus the safe-area padding. */
 .hb-reveal.hb-sheet {
   width: 100%;
   max-width: 640px;
   margin-inline: auto;
-  max-height: calc(6dvh + 240px);
+  max-height: calc(6dvh + 248px);
   overflow: hidden;
   gap: 6px;
   align-items: stretch;
-  padding: 8px 12px 10px;
+  padding: 8px 12px 8px;
   text-align: left;
 }
 /* The body and the Continue row are separate flex children of the sheet: the body shrinks and
@@ -471,7 +472,7 @@ body.hb-playing .hb-scene {
   line-height: 1.35;
 }
 .hb-sheet .hb-rrare {
-  line-height: 1.35;
+  line-height: 1.3;
 }
 .hb-sheet .hb-rline {
   white-space: nowrap;
@@ -483,6 +484,7 @@ body.hb-playing .hb-scene {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
+  line-height: 1.35;
 }
 .hb-sheet .hb-cta {
   width: 100%;

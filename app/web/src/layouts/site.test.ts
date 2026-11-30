@@ -11,6 +11,8 @@ import { buildRobots } from "../pages/robots.txt";
 import { buildSitemap, escapeXml } from "../pages/sitemap.xml";
 import {
   absoluteUrl,
+  BACK_TO_TITLE_LABEL,
+  backToTitleHref,
   faqLd,
   HOW_TO_PLAY_EXAMPLE,
   HOW_TO_PLAY_FAQ,
@@ -218,5 +220,38 @@ describe("archive selection", () => {
   it("renders only http and https sources", () => {
     expect(safeSourceUrl("javascript:alert(1)")).toBeNull();
     expect(safeSourceUrl("https://python.org")).toBe("https://python.org/");
+  });
+});
+
+describe("back to title link (D-094)", () => {
+  it("points at the home page, base-path aware", () => {
+    expect(backToTitleHref({})).toBe("/");
+    expect(backToTitleHref({ PUBLIC_BASE_PATH: "fly-through-demo" })).toBe(
+      "/fly-through-demo/",
+    );
+    expect(backToTitleHref({ PUBLIC_BASE_PATH: "/demo/" })).toBe("/demo/");
+  });
+  it("the label is pinned and the four subpages render the link at the top", () => {
+    expect(BACK_TO_TITLE_LABEL).toBe("Back to title");
+    for (const page of [
+      "how-to-play.astro",
+      "about.astro",
+      "privacy.astro",
+      "archive/index.astro",
+    ]) {
+      const src = readFileSync(
+        resolve(dirname(fileURLToPath(import.meta.url)), "../pages", page),
+        "utf8",
+      );
+      expect(src, page).toContain("BACK_TO_TITLE_LABEL");
+      expect(src, page).toContain('class="site-backlink"');
+    }
+  });
+  it("the check catches a page without the link (failure path)", () => {
+    const src = readFileSync(
+      resolve(dirname(fileURLToPath(import.meta.url)), "../pages/_pages.ts"),
+      "utf8",
+    );
+    expect(src).not.toContain("site-backlink");
   });
 });

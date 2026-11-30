@@ -7,6 +7,7 @@
  * - PUBLIC_SITE_INDEXABLE=true: lets search engines in. Without it every page says noindex
  *   and robots.txt disallows everything.
  */
+import { demoBasePath, withBasePath } from "./demo";
 
 /** A reserved TLD (RFC 2606): a placeholder that can never be a real site. */
 export const PLACEHOLDER_SITE_URL = "https://hebbel.invalid";
@@ -46,6 +47,17 @@ export function siteUrl(env: SiteEnv): string {
 
 export function isIndexable(env: SiteEnv): boolean {
   return env.PUBLIC_SITE_INDEXABLE === "true";
+}
+
+/**
+ * The visible back link at the top of the subpages (D-094): the browser back returns to
+ * the home page at its scroll position, and the link gives the same way back in the page.
+ */
+export const BACK_TO_TITLE_LABEL = "Back to title";
+
+/** The back link's href: the home page, base-path aware. */
+export function backToTitleHref(env: { PUBLIC_BASE_PATH?: unknown }): string {
+  return withBasePath(demoBasePath(env), "/");
 }
 
 /** Absolute URL for a site path. Paths must start with a slash. */
