@@ -82,6 +82,14 @@ export const INPUT_ERRORS = {
 } as const;
 
 /**
+ * The brief's first-run caption (D-085): one short line on the first arrival of a first
+ * run, never later. The director says when (view.arrivalCaption); this is the copy.
+ * It is plain text with no animation of its own, so Reduce effects has no motion to
+ * remove, and it never blocks interaction: a status line in the dock, like the notes.
+ */
+export const FIRST_RUN_CAPTION = "Connection saved.";
+
+/**
  * The leave round confirmation (P1-77, the planner's copy in D-082). It is asked only when
  * a prompt is in flight and its clock keeps running; between prompts the title shows Resume
  * and no confirmation is needed. The brief's "Your current run will be lost" line is not
@@ -615,6 +623,11 @@ export function PlayView({
             ) : null}
             {inRound ? (
               <PromptDock key={`${s.dayId}:${s.position}`} s={s} a={actions} />
+            ) : null}
+            {view.arrivalCaption ? (
+              <p className="hb-note hb-glass hb-panelnote" role="status">
+                {FIRST_RUN_CAPTION}
+              </p>
             ) : null}
             {notes.map((n) => (
               <p

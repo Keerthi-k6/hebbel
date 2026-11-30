@@ -26,6 +26,7 @@ import {
   applyPlaying,
   BOOT_FLAVOUR,
   BOOT_TEXT,
+  FIRST_RUN_CAPTION,
   hudData,
   isPlayingPhase,
   LEAVE_CONFIRM_TEXT,
@@ -335,6 +336,33 @@ describe("PlayView phases", () => {
     await t.controller.start();
     const h = html(t);
     expect(h.split("saved in this browser").length - 1).toBe(1);
+  });
+});
+
+describe("first-run caption (D-085)", () => {
+  it("renders on the first arrival and is gone when the card opens", async () => {
+    const { t, scene } = await ready();
+    t.controller.continue();
+    expect(html(t)).not.toContain(FIRST_RUN_CAPTION);
+    t.api.answer.mockResolvedValueOnce(scoredResp("fine"));
+    await t.controller.submit("hm");
+    await flush();
+    expect(html(t)).not.toContain(FIRST_RUN_CAPTION);
+    // The arrival: the caption shows as a status line while the pull-out runs.
+    scene.finish();
+    const h = html(t);
+    expect(h).toContain(FIRST_RUN_CAPTION);
+    expect(h).toContain('role="status"');
+    await flush();
+    // The card opens: the caption is gone again.
+    expect(html(t)).not.toContain(FIRST_RUN_CAPTION);
+  });
+
+  it("a view without the flag never renders it (failure path)", async () => {
+    const { t } = await ready();
+    t.controller.continue();
+    expect(t.director.getView().arrivalCaption).toBe(false);
+    expect(html(t)).not.toContain(FIRST_RUN_CAPTION);
   });
 });
 

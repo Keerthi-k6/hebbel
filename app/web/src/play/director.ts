@@ -47,6 +47,8 @@ type Stage = MascotVisual["stage"];
 export const FAST_SPEED = 2;
 /** Pause before a card moves on by itself when "wait for me" is off (estimate). */
 export const AUTO_CONTINUE_MS = 4000;
+/** How long the first-run caption stays when the card has not opened yet (estimate). */
+export const FIRST_RUN_CAPTION_MS = 2400;
 
 export const TIER_MOOD: Record<TierId, MascotMood> = {
   hall: "dizzy",
@@ -98,6 +100,11 @@ export interface DirectorView {
   lastAnswer: string;
   /** Reduce effects: the setting, or the system reduced-motion preference. */
   reduceEffects: boolean;
+  /**
+   * True while the first-run caption (D-085) should show: once, on the first arrival of
+   * a first run. The copy lives in the interface; the director only says when.
+   */
+  arrivalCaption: boolean;
 }
 
 export interface DirectorDeps {
@@ -180,6 +187,10 @@ export class PlayDirector {
   private lastBatch: { snap: ScoredSnapshot } | null = null;
   private baseKnown = false;
   private wanted: { key: string; state: NetworkVisualState } | null = null;
+  /** Captured at the intro: the stored state showed a first run (no results yet). */
+  private firstRun = false;
+  private captionShown = false;
+  private cancelCaption: (() => void) | null = null;
 
   constructor(private readonly deps: DirectorDeps) {
     this.c = deps.controller;
@@ -198,6 +209,7 @@ export class PlayDirector {
       replaying: false,
       lastAnswer: "",
       reduceEffects: deps.reducedMotion === true,
+      arrivalCaption: false,
     };
   }
 
@@ -258,6 +270,8 @@ export class PlayDirector {
     this.runToken++;
     this.cancelAuto?.();
     this.cancelAuto = null;
+    this.cancelCaption?.();
+    this.cancelCaption = null;
     this.unsubscribe?.();
     this.unsubscribe = null;
     this.listeners.clear();
@@ -310,7 +324,7 @@ export class PlayDirector {
     const flow = async () => {
       try {
         r.setNetwork(snap.before);
-        await r.playBatch(snap.plan, this.batchAudio(snap));
+        await r.playBatch(snap.plan, this.batchAudio(snap, false));
       } catch {
         // The picture failed; the card comes back all the same.
       }
@@ -371,6 +385,28 @@ export class PlayDirector {
     return this.view.notes.includes(note)
       ? this.view.notes
       : [...this.view.notes, note];
+  }
+
+  /**
+   * The brief's first-run caption (D-085): one short line on the first arrival of a first
+   * run, never later. It clears by itself after a fixed time (estimate) and when the card
+   * opens. It is a flag for the interface: it blocks nothing and carries no state.
+   */
+  private showFirstRunCaption(): void {
+    if (this.captionShown || !this.firstRun || this.disposed) return;
+    this.captionShown = true;
+    this.publish({ arrivalCaption: true });
+    this.cancelCaption?.();
+    this.cancelCaption = this.timer(() => {
+      this.cancelCaption = null;
+      if (!this.disposed) this.closeCaption();
+    }, FIRST_RUN_CAPTION_MS);
+  }
+
+  private closeCaption(): void {
+    this.cancelCaption?.();
+    this.cancelCaption = null;
+    if (this.view.arrivalCaption) this.publish({ arrivalCaption: false });
   }
 
   private applySettings(s: SessionSnapshot): void {
@@ -435,6 +471,9 @@ export class PlayDirector {
         const totals = this.deps.readTotals();
         this.sawRound = false;
         this.baseKnown = true;
+        // The first-run caption (D-085) is decided here, before any answer is saved: by
+        // the first arrival the state may already hold the round's result.
+        this.firstRun = totals.firstRun;
         // A reload mid-day: the saved total does not hold today's answers yet, the strip does.
         const stage = this.stageSoFar(
           totals.stage,
@@ -474,6 +513,8 @@ export class PlayDirector {
         } else if (s.after) {
           const key = `${day}:${s.position}`;
           this.lastBatch = { snap: s };
+          // The card opens: the first-run caption goes at once, timer or not (D-085).
+          this.closeCaption();
           // The pull-out is over (or skipped). Only now does the renderer get `after`.
           this.setNetwork(`after:${key}`, s.after);
           if (s.skipped && this.cutKey !== key) {
@@ -614,8 +655,10 @@ export class PlayDirector {
    * The sound for one batch, from the renderer's hooks (P1-58): the whoosh as the tunnel
    * rushes, one neuron note per lit layer on the way (P1-59), then at arrival the boing,
    * the tier chord or the dead-end cue, and the mood voice a beat later, as v8 does.
+   * `live` is true only for the play the game waits for: a replay never fires the
+   * first-run caption (D-085), which belongs to the first arrival alone.
    */
-  private batchAudio(s: ScoredSnapshot): BatchHooks {
+  private batchAudio(s: ScoredSnapshot, live: boolean): BatchHooks {
     return {
       onBackwardDone: () => {},
       onLayerLit: (step, steps) =>
@@ -640,7 +683,8 @@ export class PlayDirector {
             ),
           });
         }),
-      onSignalArrived: () =>
+      onSignalArrived: () => {
+        if (live) this.showFirstRunCaption();
         this.withAudio((a) => {
           a.setWhooshActive(false);
           a.cue("boing");
@@ -651,7 +695,8 @@ export class PlayDirector {
             paired: true,
             strong: isStrongTier(s.plan.tier),
           });
-        }),
+        });
+      },
     };
   }
 
@@ -672,7 +717,7 @@ export class PlayDirector {
       try {
         r.setNetwork(s.before);
         this.netKey = `before:${key}`;
-        await r.playBatch(s.plan, this.batchAudio(s));
+        await r.playBatch(s.plan, this.batchAudio(s, true));
       } catch {
         // A failed play is the same as a finished one for the game.
       }

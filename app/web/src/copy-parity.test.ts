@@ -192,6 +192,18 @@ function parseSeparated(
   return true;
 }
 
+/**
+ * The first-run caption (D-085): prose after the result table, not a row, but it is
+ * player-facing copy. The line reads "For a first run, … is enough: Connection saved."
+ */
+function parseFirstRunCaption(body: string, out: BriefString[]): void {
+  const line = body.split("\n").find((l) => l.startsWith("For a first run"));
+  if (!line) return;
+  const m = /:\s*([^.]+\.)/.exec(line);
+  const t = (m?.[1] ?? "").trim();
+  if (t) out.push({ text: t, where: "Result cards: first-run caption" });
+}
+
 function parseTitleScreen(body: string, out: BriefString[]): void {
   for (const line of body.split("\n")) {
     const m = /^- ([A-Za-z ]+): (.*)$/.exec(line.trim());
@@ -287,6 +299,7 @@ function parseBrief(src: string): BriefString[] {
       title.startsWith("Settings and help")
     ) {
       parseTable(body, title, out);
+      if (title.startsWith("Result cards")) parseFirstRunCaption(body, out);
     } else if (title.startsWith("Run recap")) {
       // The summary line and the table are copy; the prose around them is design
       // notes, and the share block is an example with sample numbers (share-text.ts
@@ -361,6 +374,8 @@ describe("copy parity with the design brief (D-082)", () => {
     expect(texts).toContain(
       norm("See the result with less movement. Your score stays the same."),
     );
+    // The first-run caption (D-085): prose, not a table row, so it is pinned here too.
+    expect(texts).toContain(norm("Connection saved."));
   });
 
   it("notices a planted brief string that is not in the app (failure path)", () => {
