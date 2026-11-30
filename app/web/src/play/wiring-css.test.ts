@@ -68,17 +68,24 @@ function pxFloor(value: string | undefined, source: string): number {
 }
 
 describe("keyboard-open compact rules", () => {
-  it("exist at the short-viewport media query (max-width 760 px)", () => {
-    // The shipped short-screen thresholds: the hint goes first, then the drawer and
-    // the prompt card while the field has focus. (The design page's query is
-    // max-height 660 px; the game ships 680 px and 560 px — recorded as a deviation.)
-    const hint = mediaBlock(game, "(max-height: 680px) and (max-width: 760px)");
-    expect(hint).toContain(".hb-hint");
-    expect(hint).toContain("display: none");
-    const dock = mediaBlock(game, "(max-height: 560px) and (max-width: 760px)");
-    expect(dock).toContain(".hb-dock:has(.hb-field:focus) .hb-drawer");
-    expect(dock).toContain(".hb-dock:has(.hb-field:focus) .hb-prompt");
-    expect(dock.match(/display:\s*none/g)?.length).toBeGreaterThanOrEqual(2);
+  it("exist at the spec's short-viewport media query (max-height 660 px)", () => {
+    // The design page's max-height (D-092 step 2): the hint goes, then the drawer and
+    // the prompt card while the field has focus. The shipped 680 px and 560 px are gone.
+    const block = mediaBlock(
+      game,
+      "(max-height: 660px) and (max-width: 760px)",
+    );
+    expect(block).toContain(".hb-hint");
+    expect(block).toContain(".hb-dock:has(.hb-field:focus) .hb-drawer");
+    expect(block).toContain(".hb-dock:has(.hb-field:focus) .hb-prompt");
+    expect(block.match(/display:\s*none/g)?.length).toBeGreaterThanOrEqual(3);
+    // Failure paths: the old thresholds must not come back.
+    expect(mediaBlock(game, "(max-height: 680px) and (max-width: 760px)")).toBe(
+      "",
+    );
+    expect(mediaBlock(game, "(max-height: 560px) and (max-width: 760px)")).toBe(
+      "",
+    );
   });
 
   it("are mirrored by the data-compact attribute the page sets from the visual viewport", () => {

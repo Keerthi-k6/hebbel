@@ -106,7 +106,7 @@ export function ShareCardView({
       {state === "failed" ? (
         <div className="hb-manual">
           <textarea
-            className="hb-field"
+            className="hb-copyfield"
             readOnly
             rows={3}
             value={text}
