@@ -1,5 +1,5 @@
 ---
-id: P2-01a
+id: P2-14
 title: content:generate produces a schema-valid seven-prompt day with a reasoning model
 phase: 2
 workstream: content
