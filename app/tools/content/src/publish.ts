@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { type Day, DayIdSchema, DaySchema } from "@hebbel/contracts";
+import { findGuideExampleClash } from "./guide-examples.ts";
 import { contentHash } from "./hash.ts";
 import { ContentError, dirs, readJson, writeJsonInside } from "./paths.ts";
 import { parseReport } from "./report.ts";
@@ -78,6 +79,14 @@ export function publishDay(root: string, opts: PublishOptions): string {
     );
   }
   const day = loadVerifiedDay(root, opts.dayId);
+  // D-071: the guide example panel names Pinecone and Qdrant, so a live day that
+  // accepts either would leak the answer on the guide page. No bypass flag.
+  const clash = findGuideExampleClash(day)[0];
+  if (clash) {
+    throw new ContentError(
+      `day ${day.dayId} prompt ${clash.promptId} (${clash.form}): the guide example panel names Pinecone and Qdrant (D-071): change the day, or change the guide words first`,
+    );
+  }
   const target = `${d.days}/${opts.dayId}.json`;
   if (existsSync(target))
     throw new ContentError(`${opts.dayId} is already published`);
