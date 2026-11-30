@@ -980,7 +980,7 @@ Entry format:
 - answered-by: owner, 2026-12-01 ("publish the entire working v1")
 - applied:
 
-## D-097 P1-118: local play with a Groq key in the gitignored dev vars file and no published days yet
+## D-099 P1-118: local play with a Groq key in the gitignored dev vars file and no published days yet
 - task: P1-118
 - status: open
 - asked: 2026-11-30
