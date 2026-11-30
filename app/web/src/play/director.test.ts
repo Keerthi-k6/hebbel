@@ -40,25 +40,36 @@ async function answer(t: Harness, tier: TierId) {
 /** The timers still scheduled: cancelled ones stay in the harness list. */
 const liveTimers = (t: Harness) => t.timers.filter((x) => !x.cancelled);
 
-/** A fake audio that records the calls the director makes, in order. */
-function fakeAudio(): { audio: DirectorAudio; calls: string[] } {
+/** A fake audio that records the calls the director makes, in order, with a logical clock. */
+function fakeAudio(): {
+  audio: DirectorAudio;
+  calls: string[];
+  times: number[];
+  tick: (ms: number) => void;
+} {
   const calls: string[] = [];
+  const times: number[] = [];
+  let now = 0;
   const audio: DirectorAudio = {
-    cue: (name, o) =>
+    cue: (name, o) => {
       calls.push(
         `cue:${name}${o?.tier ? `:${o.tier}` : ""}${o?.duration ? `:${o.duration}` : ""}${name === "neuron" ? `:${o?.index}:${o?.pan}` : ""}`,
-      ),
-    voice: (mood, o) =>
+      );
+      times.push(now);
+    },
+    voice: (mood, o) => {
       calls.push(
         `voice:${mood}${o?.delay !== undefined ? `:d${o.delay}` : ""}${o?.paired ? ":paired" : ""}${o?.strong ? ":strong" : ""}`,
-      ),
+      );
+      times.push(now);
+    },
     unlock: () => Promise.resolve(true),
     setEnabled: (on) => calls.push(`enabled:${on}`),
     setStyle: () => {},
     setWhooshActive: (on) => calls.push(`whoosh:${on}`),
     cut: () => calls.push("cut"),
   };
-  return { audio, calls };
+  return { audio, calls, times, tick: (ms) => (now += ms) };
 }
 
 /** A fake audio whose every call throws: the game must play on in silence. */
@@ -686,9 +697,9 @@ describe("audio cues (P1-58)", () => {
     scene.finish();
   });
 
-  it("onRouteLaid starts the whoosh for the tier's flight time; onSignalArrived ends it", async () => {
+  it("onRouteLaid starts the whoosh; arrival ends it with boing and voice; the chord waits for the reveal", async () => {
     const t = setup();
-    const { audio, calls } = fakeAudio();
+    const { audio, calls, times, tick } = fakeAudio();
     const { scene } = await toPromptWithAudio(t, audio);
     t.api.answer.mockResolvedValueOnce(scoredResp("fine"));
     await t.controller.submit("my guess");
@@ -697,41 +708,71 @@ describe("audio cues (P1-58)", () => {
     hooksOf(scene).onRouteLaid?.();
     expect(calls).toEqual(["whoosh:true", "cue:whoosh:4000"]);
     calls.length = 0;
+    times.length = 0;
     hooksOf(scene).onSignalArrived?.();
     expect(calls).toEqual([
       "whoosh:false",
       "cue:boing",
-      "cue:chord:fine",
       "voice:happy:d0.3:paired",
     ]);
+    // No chord before the voice, so the voice is never inside the 1500 ms duck window
+    // and the controller would play it at gain 1.
+    expect(calls.some((c) => c.startsWith("cue:chord"))).toBe(false);
+    // Offsets in logical ms from the arrival: boing 0, the voice call 0 (its .3 s delay
+    // lands the sound at 300 ms), the chord at the reveal offset. 3920 is the estimated
+    // onBackwardDone offset from the arrival report; the assertion is the equality with
+    // the offset the fake renderer sets, not the number. Only cue and voice record a
+    // time, so boing is times[0] and the voice times[1].
+    const [boingAt, atArrival] = times;
+    if (boingAt === undefined || atArrival === undefined)
+      throw new Error("the arrival cues were not timed");
+    expect(boingAt - atArrival).toBe(0);
+    const revealOffset = 3920;
+    tick(revealOffset);
+    hooksOf(scene).onBackwardDone?.();
+    expect(calls[3]).toBe("cue:chord:fine");
+    const chordAt = times[2];
+    if (chordAt === undefined) throw new Error("the chord was not timed");
+    expect(chordAt - atArrival).toBe(revealOffset);
     scene.finish();
+    await flush();
+    // The published result is untouched by the sound change: same fixture, same points
+    // and stage as before this task.
+    expect(t.controller.getSnapshot()).toMatchObject({
+      phase: "scored",
+      step: "card",
+      card: { tier: "fine", points: 45 },
+    });
+    expect(t.director.getView().stage).toBe(0);
   });
 
-  it("a hallucination plays the dead-end cue and the dizzy voice", async () => {
+  it("a hallucination plays the dizzy voice at once and the dead-end cue at the reveal", async () => {
     const t = setup();
     const { audio, calls } = fakeAudio();
     const { scene } = await toPromptWithAudio(t, audio);
     await answer(t, "hall");
     calls.length = 0;
     hooksOf(scene).onSignalArrived?.();
-    expect(calls).toEqual([
-      "whoosh:false",
-      "cue:boing",
-      "cue:deadend",
-      "voice:dizzy:d0.3:paired",
-    ]);
+    // No boing on a dead end, the dizzy voice unpaired with no delay (T:2548), and no
+    // dead-end cue at arrival.
+    expect(calls).toEqual(["whoosh:false", "voice:dizzy:d0"]);
+    calls.length = 0;
+    hooksOf(scene).onBackwardDone?.();
+    expect(calls).toEqual(["cue:deadend"]);
     scene.finish();
   });
 
-  it("a strong tier uses the strong voice", async () => {
+  it("a strong tier uses the strong voice and plays its chord at the reveal", async () => {
     const t = setup();
     const { audio, calls } = fakeAudio();
     const { scene } = await toPromptWithAudio(t, audio);
     await answer(t, "frontier");
     calls.length = 0;
     hooksOf(scene).onSignalArrived?.();
-    expect(calls).toContain("cue:chord:frontier");
     expect(calls).toContain("voice:smug:d0.3:paired:strong");
+    expect(calls.some((c) => c.startsWith("cue:chord"))).toBe(false);
+    hooksOf(scene).onBackwardDone?.();
+    expect(calls).toContain("cue:chord:frontier");
     scene.finish();
   });
 
@@ -742,10 +783,53 @@ describe("audio cues (P1-58)", () => {
     await answer(t, "emergent");
     calls.length = 0;
     hooksOf(scene).onSignalArrived?.();
-    expect(calls).toContain("cue:chord:emergent");
     // The mood is the contract's happy; the strength is what makes it the excited voice.
     expect(calls).toContain("voice:happy:d0.3:paired:strong");
+    expect(calls.some((c) => c.startsWith("cue:chord"))).toBe(false);
+    hooksOf(scene).onBackwardDone?.();
+    expect(calls).toContain("cue:chord:emergent");
     scene.finish();
+  });
+
+  it("weak tiers keep the voice unstrong (slop, baseline)", async () => {
+    for (const tier of ["slop", "baseline"] as const) {
+      const t = setup();
+      const { audio, calls } = fakeAudio();
+      const { scene } = await toPromptWithAudio(t, audio);
+      await answer(t, tier);
+      calls.length = 0;
+      hooksOf(scene).onSignalArrived?.();
+      expect(calls).toContain("voice:meh:d0.3:paired");
+      expect(calls.some((c) => c.includes(":strong"))).toBe(false);
+      scene.finish();
+    }
+  });
+
+  it("the reveal chord plays once even when onBackwardDone fires twice (failure path)", async () => {
+    const t = setup();
+    const { audio, calls } = fakeAudio();
+    const { scene } = await toPromptWithAudio(t, audio);
+    await answer(t, "fine");
+    const hooks = hooksOf(scene);
+    hooks.onBackwardDone?.();
+    hooks.onBackwardDone?.();
+    expect(calls.filter((c) => c.startsWith("cue:chord"))).toEqual([
+      "cue:chord:fine",
+    ]);
+    scene.finish();
+  });
+
+  it("a batch cancelled before the reveal plays no chord (failure path)", async () => {
+    const t = setup();
+    const { audio, calls } = fakeAudio();
+    const { scene } = await toPromptWithAudio(t, audio);
+    await answer(t, "fine");
+    hooksOf(scene).onSignalArrived?.();
+    expect(calls.some((c) => c.startsWith("cue:chord"))).toBe(false);
+    t.controller.skipAnimation();
+    await flush();
+    expect(calls.some((c) => c.startsWith("cue:chord"))).toBe(false);
+    expect(t.controller.getSnapshot()).toMatchObject({ step: "card" });
   });
 
   it("fast mode and reduce effects speed the whoosh up, and neither mutes", async () => {
@@ -847,19 +931,33 @@ describe("audio cues (P1-58)", () => {
       t.controller.continue();
     }
     await answer(t, "baseline");
+    calls.length = 0;
     scene.finish();
     await flush();
+    // The batch's own reveal chord plays at onBackwardDone, after the boing and the voice.
+    expect(calls).toEqual([
+      "whoosh:true",
+      "cue:whoosh:4700",
+      "whoosh:false",
+      "cue:boing",
+      "voice:meh:d0.3:paired",
+      "cue:chord:baseline",
+    ]);
     t.controller.continue();
     await flush();
     expect(scene.fake.playEpochEnd).toHaveBeenCalledOnce();
     calls.length = 0;
     scene.finish();
     await flush();
-    // The finish also replays the stale batch hooks; the growth cues come last.
+    // The finish also replays the stale batch hooks; the reveal chord stays guarded to
+    // once per batch, and the growth cues come last, each once.
     expect(calls.slice(-2)).toEqual([
       "cue:chord:frontier",
       "voice:happy:strong",
     ]);
+    expect(calls.filter((c) => c === "cue:chord:frontier")).toHaveLength(1);
+    expect(calls.filter((c) => c === "voice:happy:strong")).toHaveLength(1);
+    expect(calls.filter((c) => c === "cue:chord:baseline")).toHaveLength(0);
   });
 
   it("a failing audio never takes the game down (failure path)", async () => {
@@ -892,7 +990,7 @@ describe("audio cues (P1-58)", () => {
 });
 
 describe("per-neuron notes (P1-59)", () => {
-  it("plays whoosh, then one note per lit layer, then boing and chord, in that order", async () => {
+  it("plays whoosh, then one note per lit layer, then boing and voice, with the chord at the reveal", async () => {
     const t = setup();
     const { audio, calls } = fakeAudio();
     const { scene } = await toPromptWithAudio(t, audio);
@@ -911,9 +1009,10 @@ describe("per-neuron notes (P1-59)", () => {
       "cue:neuron:fine:3:0.5",
       "whoosh:false",
       "cue:boing",
-      "cue:chord:fine",
       "voice:happy:d0.3:paired",
     ]);
+    hooks.onBackwardDone?.();
+    expect(calls.at(-1)).toBe("cue:chord:fine");
     scene.finish();
   });
 
