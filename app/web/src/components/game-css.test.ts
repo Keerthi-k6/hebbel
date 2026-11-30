@@ -887,3 +887,40 @@ describe("recap card css (D-093 bug 1)", () => {
     expect(planted).toBeGreaterThan(640 - 16);
   });
 });
+
+describe("the recap's Hall of Fame target (P1-112)", () => {
+  // The link's target is the HallOfFame section inside the page's .site-copy panels.
+  it("the panels hide only under the playing class, so a dropped class leaves the anchor visible", () => {
+    const hiders = rules(css).filter((r) =>
+      r.selectors.includes("body.hb-playing .site-copy"),
+    );
+    expect(hiders, "the one hider of the panels").toHaveLength(1);
+    expect(decl(hiders[0]?.body ?? "", "display")).toBe("none");
+    // No other rule hides .site-copy: once the playing class drops, the section is back.
+    const others = rules(css).filter(
+      (r) =>
+        !r.selectors.includes("body.hb-playing .site-copy") &&
+        r.selectors.some((s) => s.includes(".site-copy")) &&
+        decl(r.body, "display") === "none",
+    );
+    expect(others, "a second hider of the panels").toEqual([]);
+  });
+  it("the scroll lock lives on the playing class too, so the anchor is reachable without it", () => {
+    expect(blocks("body.hb-playing").join(";")).toContain("overflow: hidden");
+    expect(blocks("html:has(body.hb-playing)").join(";")).toContain(
+      "overflow: hidden",
+    );
+    // Failure path: a page-level lock outside the class would keep the page unscrollable
+    // after the dismissal, and the link would land on a section it cannot reach. The
+    // components' own overflow rules scroll inside themselves and are not the page lock.
+    const pageLocks = rules(css)
+      .filter(
+        (r) =>
+          decl(r.body, "overflow") === "hidden" &&
+          r.selectors.every((s) => /^(html|body)\b/.test(s)),
+      )
+      .map((r) => r.selectors.join(","));
+    for (const sel of pageLocks) expect(sel, sel).toContain("hb-playing");
+    expect(pageLocks.length).toBeGreaterThanOrEqual(2);
+  });
+});

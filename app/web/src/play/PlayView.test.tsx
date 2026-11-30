@@ -30,11 +30,13 @@ import {
   hudData,
   isPlayingPhase,
   isPlayState,
+  isRecapVisible,
   keepEditing,
   LEAVE_CONFIRM_TEXT,
   LEAVE_KEEP_LABEL,
   LEAVE_LEAVE_LABEL,
   LeaveConfirmDialog,
+  landOnHallOfFame,
   leaveAnswer,
   NETWORK_HOLD_TEXT,
   onLeaveRequest,
@@ -740,23 +742,70 @@ describe("leave round confirmation (P1-77)", () => {
     expect(asks).toBe(1);
     expect(leaves).toBe(1);
   });
-  it("Keep playing closes and touches nothing; only Leave round leaves (failure path)", () => {
-    let closes = 0;
-    let leaves = 0;
+  it("Keep playing runs the keep answer; Leave round never does (failure path)", () => {
+    let kept = 0;
+    let left = 0;
     leaveAnswer(
       true,
-      () => closes++,
-      () => leaves++,
+      () => kept++,
+      () => left++,
     );
-    expect(closes).toBe(1);
-    expect(leaves).toBe(0);
+    expect(kept).toBe(1);
+    expect(left).toBe(0);
     leaveAnswer(
       false,
-      () => closes++,
-      () => leaves++,
+      () => kept++,
+      () => left++,
     );
-    expect(closes).toBe(2);
-    expect(leaves).toBe(1);
+    // The old wiring handed the keep answer to both buttons, so Leave round ran the keep
+    // path here and pushed a stray marked entry (P1-112).
+    expect(kept).toBe(1);
+    expect(left).toBe(1);
+  });
+  it("Leave round pushes no entry, and the marker guard survives leave-then-begin", () => {
+    const pushes: { state: unknown; url: string }[] = [];
+    const history = {
+      state: null as unknown,
+      pushState: (data: unknown, _u: string, url?: string) =>
+        pushes.push({ state: data, url: url ?? "" }),
+    };
+    let closed = 0;
+    // The parent's two answers, as PlayView wires them (D-094, P1-112).
+    const keepPlaying = () => {
+      closed++;
+      pushPlayEntry(history);
+    };
+    const leaveRound = () => {
+      closed++;
+      // actions.start() returns to the hero; it pushes nothing.
+    };
+    leaveAnswer(false, keepPlaying, leaveRound);
+    expect(closed).toBe(1);
+    expect(pushes).toHaveLength(0);
+    // Begin training after a leave pushes exactly one entry: no stray marker sits on the
+    // stack to defeat the guard.
+    pushPlayEntry(history);
+    expect(pushes).toHaveLength(1);
+    expect(isPlayState(pushes[0]?.state)).toBe(true);
+    // Keep playing restores the consumed entry, and the guard never stacks a second.
+    history.state = pushes[0]?.state;
+    pushPlayEntry(history);
+    expect(pushes).toHaveLength(1);
+  });
+  it("the dialog wires Leave round to the leave answer and keeps the re-push for Keep playing and Escape", () => {
+    const dir = fileURLToPath(new URL(".", import.meta.url));
+    const src = readFileSync(`${dir}PlayView.tsx`, "utf8");
+    expect(src).toContain("onKeep={keepPlaying}");
+    expect(src).toContain("onLeave={leaveRound}");
+    const leave = src.slice(
+      src.indexOf("const leaveRound"),
+      src.indexOf("const backToTitle"),
+    );
+    expect(leave).toContain("closeLeaveAsk()");
+    expect(leave).toContain("actions.start()");
+    expect(leave, "the leave answer never pushes").not.toContain(
+      "pushPlayEntry",
+    );
   });
   it("no confirmation is mounted during a live prompt until it is asked", async () => {
     const { t } = await ready();
@@ -838,6 +887,55 @@ describe("browser back during play (D-094)", () => {
   it("the wiring check catches a missing listener (failure path)", () => {
     const src = readFileSync(`${dir}PlayView.tsx`, "utf8");
     expect(src).not.toContain('addEventListener("popstate2"');
+  });
+});
+
+describe("the recap's Hall of Fame link (P1-112)", () => {
+  const dir = fileURLToPath(new URL(".", import.meta.url));
+
+  it("the recap keeps the playing class, and the dismissal is what ends it", () => {
+    // The recap counts as playing (isPlayingPhase), which is what hid the target.
+    expect(isPlayingPhase("epoch_end")).toBe(true);
+    // The dismissal ends the playing state while the session stays at the recap: the
+    // hero and the panels return and the scroll unlocks.
+    expect(isRecapVisible("epoch_end", false)).toBe(true);
+    expect(isRecapVisible("epoch_end", true)).toBe(false);
+    // No other phase is touched, and a fresh recap shows the layer again.
+    expect(isRecapVisible("prompt", false)).toBe(false);
+    expect(isRecapVisible("intro", true)).toBe(false);
+  });
+
+  it("the click leaves the recap state: the link hands the exit to the view (failure path)", () => {
+    const share = readFileSync(`${dir}ShareSection.tsx`, "utf8");
+    // The old link was a plain anchor: the fragment navigation scrolled to a target the
+    // playing class hid and stranded the hash. The handler must sit on the link itself.
+    const anchor =
+      /<a className="hb-btn" href=\{HALL_OF_FAME_HREF\}[^>]*>/.exec(
+        share,
+      )?.[0] ?? "";
+    expect(anchor, "the Hall of Fame link carries the exit").toContain(
+      "{...hallOfFame}",
+    );
+    expect(share).toContain("preventDefault()");
+    const src = readFileSync(`${dir}PlayView.tsx`, "utf8");
+    // The view dismisses the recap and mounts the layer only while it is visible.
+    expect(src).toContain("onHallOfFame={goHallOfFame}");
+    expect(src).toContain("isRecapVisible(s.phase, recapDismissed)");
+    expect(src).toContain("landOnHallOfFame(document)");
+  });
+
+  it("the page lands on the Hall of Fame anchor once the panels are back", () => {
+    const scrolled: string[] = [];
+    const section = { scrollIntoView: () => scrolled.push("hall-of-fame") };
+    const doc = {
+      getElementById: (id: string) => (id === "hall-of-fame" ? section : null),
+    };
+    landOnHallOfFame(doc as unknown as Document);
+    expect(scrolled).toEqual(["hall-of-fame"]);
+    // A page without the section scrolls nothing and does not throw (failure path).
+    const bare = { getElementById: () => null };
+    expect(() => landOnHallOfFame(bare as unknown as Document)).not.toThrow();
+    expect(scrolled).toEqual(["hall-of-fame"]);
   });
 });
 
