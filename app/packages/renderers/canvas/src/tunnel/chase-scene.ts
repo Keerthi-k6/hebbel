@@ -67,12 +67,64 @@ export interface ChasePainter {
 
 const TAU = Math.PI * 2;
 const NEAR = CHASE.near;
-const UNLIT_RGB = "120,170,190";
+/** The page's unlit tunnel structure (T:1492): pale blue-grey, lit rings take the tier colour. */
+export const UNLIT_RGB = "120,170,190";
 const MAX_STREAKS = 96;
+
+/**
+ * The page's two glow strengths (D-089 item 2), the makeGlow calls of T:769-770: the tight
+ * GLOW at core stop .35 and the wide GLOW_SOFT at .12. The painter builds one gradient per
+ * colour and strength, and draws each sprite with the strength the page draws it with.
+ */
+export const GLOW_CORE = { tight: 0.35, soft: 0.12 } as const;
 /** The ring lives 800 ms (T:1248, T:1878). */
 const RING_LIFE_MS = 800;
 /** The feed glow decays over 900 ms from the arrival (T:1683). */
 const FEED_MS = 900;
+
+/**
+ * The page's scanline layer over the tunnel screen (D-089 item 2), the `.hero::after` CSS
+ * (docs/demo/hebbel-terminal.html T:280): a repeating gradient, 3 clear pixels then 1 dark,
+ * the dark fill rgba(0,0,0,.25), the whole layer drawn at opacity .55. Static, so reduced
+ * motion keeps it, and the page draws it in every state.
+ */
+export const SCANLINE = {
+  /** Pixels from one dark row to the next (the gradient's 4px period). */
+  period: 4,
+  /** The dark row's offset inside the period (the gradient's 3px clear band). */
+  darkAt: 3,
+  /** The dark row's alpha (the gradient's rgba(0,0,0,.25)). */
+  alpha: 0.25,
+  /** The layer opacity the page draws the gradient with. */
+  opacity: 0.55,
+} as const;
+
+/**
+ * The page's tag element (D-089 item 3): the `.tag` CSS (T:80), the body font it inherits
+ * (T:13) and the placeTag chase branch (T:1933) that pins it over the signal head. The
+ * painter draws the plate with these values and the tests pin them to the page's code.
+ */
+export const TAG = {
+  /** Plate fill (the page's background). */
+  bg: "rgba(10,16,30,.94)",
+  /** Border colour (the page's 1px solid border). */
+  border: "#3a4a6a",
+  /** Text colour; the page's tag inherits the body's --fg. */
+  fg: "#d8ffe6",
+  /** Font size in px (the page's font-size). */
+  fontPx: 13,
+  /** Letter spacing as a fraction of the font (the page's .12em). */
+  tracking: 0.12,
+  /** Padding each side, horizontal then vertical (the page's 3px 10px). */
+  padX: 10,
+  padY: 3,
+  /** Tilt in radians (the page's rotate(-3deg)). */
+  tilt: (-3 * Math.PI) / 180,
+  /** How many plate heights the plate's top sits above the head (the page's -190%). */
+  lift: 1.9,
+  /** The monospace stack the page's body sets and the tag inherits. */
+  font: 'ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace',
+} as const;
 
 interface Streak {
   d: number;
@@ -295,6 +347,56 @@ export function passSparksOf(setup: ChaseSetup): number {
   return 0;
 }
 
+/**
+ * The page's tag plate (D-089 item 3): the `.tag` CSS (T:80) drawn on the canvas at the
+ * signal head's screen position, as the page's placeTag chase branch pins it (T:1933). The
+ * text is the player's own input, uppercased as the page's text-transform does. The text
+ * calls are feature-detected with a narrowed type: the tunnel's Ctx2D carries the warp's
+ * minimum, every real 2D context has the text calls, and a context without them draws the
+ * plate only instead of throwing.
+ */
+export function drawTag(ctx: Ctx2D, x: number, y: number, raw: string): void {
+  const g = ctx as Ctx2D & {
+    font: string;
+    textAlign: string;
+    textBaseline: string;
+    fillText?: (text: string, x: number, y: number) => void;
+    measureText?: (text: string) => { width?: number } | undefined;
+  };
+  if (typeof g.fillText !== "function") return;
+  const text = String(raw).toUpperCase();
+  if (!text) return;
+  const track = TAG.fontPx * TAG.tracking;
+  const adv = (ch: string): number =>
+    typeof g.measureText === "function"
+      ? (g.measureText(ch)?.width ?? TAG.fontPx * 0.6)
+      : TAG.fontPx * 0.6;
+  let textW = 0;
+  for (const ch of text) textW += adv(ch) + track;
+  textW -= track;
+  const w = textW + TAG.padX * 2 + 2;
+  const hgt = TAG.fontPx + TAG.padY * 2 + 2;
+  ctx.save();
+  // The page's transform: translate(-50%,-190%) rotate(-3deg) — the plate centred on the
+  // head's x, its top lifted 1.9 plate heights above the head, tilted about its centre.
+  ctx.translate(x, y - hgt * (TAG.lift - 0.5));
+  ctx.rotate(TAG.tilt);
+  ctx.fillStyle = TAG.border;
+  ctx.fillRect(-w / 2, -hgt / 2, w, hgt);
+  ctx.fillStyle = TAG.bg;
+  ctx.fillRect(-w / 2 + 1, -hgt / 2 + 1, w - 2, hgt - 2);
+  g.font = `${TAG.fontPx}px ${TAG.font}`;
+  g.textAlign = "left";
+  g.textBaseline = "middle";
+  ctx.fillStyle = TAG.fg;
+  let cx = -textW / 2;
+  for (const ch of text) {
+    g.fillText(ch, cx, 0);
+    cx += adv(ch) + track;
+  }
+  ctx.restore();
+}
+
 export function createChasePainter(
   canvas: TunnelCanvas,
   ctx: Ctx2D,
@@ -307,6 +409,7 @@ export function createChasePainter(
   let glow: ReturnType<Ctx2D["createRadialGradient"]> | null = null;
   let glowRgb = "";
   let glowR = 0;
+  let glowCore: number = GLOW_CORE.tight;
   // The billboard mascot (D-073): the grid it wears, the strong happy flag, and the pose times.
   let bbStage: 0 | 1 | 2 | 3 | 4 = 2;
   let bbStrong = false;
@@ -348,17 +451,29 @@ export function createChasePainter(
     return `${f(look.color[0])},${f(look.color[1])},${f(look.color[2])}`;
   };
 
-  /** The page's sprite(): a soft glow, from one cached gradient per colour. */
-  const sprite = (rgb: string, x: number, y: number, s: number, a: number) => {
+  /**
+   * The page's sprite(): a soft glow, from one cached gradient per colour and strength.
+   * The core stop is the page's glow strength: the tight GLOW (.35) or the wide GLOW_SOFT
+   * (.12), as the page's makeGlow calls set them (T:769-770).
+   */
+  const sprite = (
+    rgb: string,
+    x: number,
+    y: number,
+    s: number,
+    a: number,
+    core: number = GLOW_CORE.tight,
+  ) => {
     if (a <= 0.004 || s < 0.5) return;
     const R = Math.max(2, Math.min(w, h) / 2);
-    if (!glow || glowRgb !== rgb || glowR !== R) {
+    if (!glow || glowRgb !== rgb || glowR !== R || glowCore !== core) {
       glow = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
       glow.addColorStop(0, `rgba(${rgb},1)`);
-      glow.addColorStop(0.35, `rgba(${rgb},.35)`);
+      glow.addColorStop(core, `rgba(${rgb},.35)`);
       glow.addColorStop(1, `rgba(${rgb},0)`);
       glowRgb = rgb;
       glowR = R;
+      glowCore = core;
     }
     ctx.save();
     ctx.globalAlpha = Math.min(1, a);
@@ -657,6 +772,8 @@ export function createChasePainter(
               P.y,
               Math.min((Math.min(w, h) / 2) * 0.5, rr * 3 * k),
               0.8 * a,
+              // The page's drawFront lights the build front with GLOW_SOFT (T:1537).
+              GLOW_CORE.soft,
             );
           }
         }
@@ -805,6 +922,9 @@ export function createChasePainter(
             P.y,
             Math.min(minD * 0.4, 16 * px * (0.7 + 0.5 * bright)),
             0.9 + look.flare * 0.1,
+            // The page's drawHead chase branch: the big halo is GLOW_SOFT, the hot core
+            // the tight GLOW (T:1594-1595).
+            GLOW_CORE.soft,
           );
           sprite(tierRgb, P.x, P.y, Math.min(minD * 0.2, 7 * px), 1);
           ctx.globalAlpha = 1;
@@ -854,6 +974,17 @@ export function createChasePainter(
         }
       }
 
+      // The scanline layer (D-089 item 2), the page's .hero::after over the tunnel screen
+      // (T:280): 3 clear pixels, then 1 dark at .25, the layer at .55. The page's CSS
+      // overlay sits above the whole picture; the painter draws it under the billboard,
+      // the arrival flash and the tag, so those keep painting last (the D-086 step-2
+      // tests pin the frame's final fill) — the differences are imperceptible.
+      ctx.globalAlpha = SCANLINE.opacity;
+      ctx.fillStyle = `rgba(0,0,0,${SCANLINE.alpha})`;
+      for (let y = SCANLINE.darkAt; y < h; y += SCANLINE.period)
+        ctx.fillRect(0, y, w, 1);
+      ctx.globalAlpha = 1;
+
       // The mascot at the route end: the live mascot, posed and blinking, never a dark disc
       // behind it. The page's drawMascotGlow and paintMascot (T:1669-1692).
       if (!s.fail) {
@@ -874,6 +1005,8 @@ export function createChasePainter(
               P.y,
               Math.min(minD * 1.2, base * 9),
               feedGlowAlpha(lvl, feed, fg),
+              // The page's drawMascotGlow lights the mascot with GLOW_SOFT (T:1683).
+              GLOW_CORE.soft,
             );
             // The posed mascot (T:1669-1678): the arrival hop, the mood accent and the blink.
             const hop = mascotPose({
@@ -930,6 +1063,17 @@ export function createChasePainter(
         ctx.fillStyle = `rgba(${rgb},${flashAlpha(flash)})`;
         ctx.fillRect(0, 0, w, h);
         ctx.globalCompositeOperation = "source-over";
+      }
+      // The answer tag (D-089 item 3), the page's tag element on its chase flight: shown
+      // from the flight's start (T:2495) to the arrival, where the page hides it again
+      // (T:2525), so it rides state.headOn. It sits over the signal head, where the page's
+      // placeTag chase branch pins it (T:1933), and above the scanlines (the page's
+      // z-index 2 over the ::after layer's 1).
+      const tag = typeof s.tagText === "string" ? s.tagText : "";
+      if (state.headOn && tag) {
+        routeAt(R, state.s, tmp);
+        projectPoint(cam, tmp, P);
+        if (P.ok && P.z > NEAR) drawTag(ctx, P.x, P.y, tag);
       }
       ctx.restore();
     },

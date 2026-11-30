@@ -100,6 +100,12 @@ export interface ChaseSetup {
   stage: number;
   /** True when the arrival mood is the strong happy one (the page's excited face). */
   strong: boolean;
+  /**
+   * The player's own answer text for the tag plate that follows the signal (the page's tag
+   * element, D-089 item 3). The text is already on the device; the painter uppercases it and
+   * draws it on the plate while the head flies. Absent, empty or not a string draws no tag.
+   */
+  tagText?: string;
 }
 
 /**

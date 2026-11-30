@@ -332,6 +332,12 @@ export class CanvasRenderer implements SceneRenderer {
   private busy = false;
   // The mascot's reaction to a scored answer. It never changes the held MascotVisual and ends on the next setMascot.
   private reaction: MascotMood | null = null;
+  /**
+   * The player's own answer text for the batch's tag plate (D-089 item 3), set by the game
+   * layer through setBatchTag. It rides until replaced, so a replay of the same batch shows
+   * the same tag; a batch whose caller set no text draws none.
+   */
+  private batchTag: string | null = null;
 
   private host: HTMLElement | null = null;
   private canvas: HTMLCanvasElement | null = null;
@@ -477,6 +483,18 @@ export class CanvasRenderer implements SceneRenderer {
       throw new RangeError('camera must be "first-person" or "chase"');
     }
     this.camera = camera;
+  }
+
+  /**
+   * The player's own answer text for the tunnel's tag plate (D-089 item 3). Not part of
+   * SceneRenderer: like setCamera, it is a knob on the concrete renderer. The game layer
+   * calls it with the text it already holds on the device before each playBatch (replays
+   * included); null clears it. Nothing new flows in: the painter only draws what it is
+   * given, and no accepted answer is involved.
+   */
+  setBatchTag(text: string | null): void {
+    this.batchTag =
+      typeof text === "string" && text.trim() ? text.trim() : null;
   }
 
   /** Dev only: the tunnel frame-time percentiles, when `debug` was set. */
@@ -1082,6 +1100,9 @@ export class CanvasRenderer implements SceneRenderer {
         // The billboard wears the held mascot's grid until the next setMascot (D-073).
         stage: this.mascot.stage,
         strong: this.strongHappy,
+        // The answer tag follows the signal (D-089 item 3): the text the game layer set
+        // for this batch, or no tag when it set none.
+        tagText: this.batchTag ?? undefined,
       });
     } else {
       this.tunnel?.setChase?.(null);

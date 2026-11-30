@@ -28,6 +28,7 @@ import { mascotCells, mascotDrawCells } from "./mascot";
 import { CanvasRenderer } from "./renderer";
 import { SHINE, SHINE_CAPS, TIER_STYLE } from "./tiers";
 import { clamp } from "./timeline";
+import type { ChaseSetup, Tunnel } from "./tunnel";
 
 async function setup(options = defaultOptions, hostOpts = {}) {
   const clock = new ManualClock();
@@ -1774,5 +1775,154 @@ describe("shine pass: the demo look constants (D-061 item 3)", () => {
     }
     await run;
     expect(done).toBe(true);
+  });
+});
+
+describe("the result mood on the overview (D-089 item 5, overview half)", () => {
+  // The page's TIERS.mood (docs/demo/hebbel-terminal.html T:608-614). The contract folds
+  // the page's joy and excited into happy and reads the strength from the plan tier, so
+  // emergent (weight .7) arrives as the strong happy face: the page's excited one.
+  const WANT: Record<string, string> = {
+    hall: "dizzy",
+    slop: "meh",
+    baseline: "meh",
+    fine: "happy",
+    emergent: "happy",
+    frontier: "smug",
+  };
+
+  for (const [tier, mood] of Object.entries(WANT)) {
+    it(`holds the ${tier} mood at the card phase, not the idle face`, async () => {
+      const { r, clock } = await setup();
+      r.setNetwork(makeState());
+      let done = false;
+      const run = r
+        .playBatch(makePlan(tier as TierId, tier === "hall"))
+        .then(() => {
+          done = true;
+        });
+      await clock.until(() => done, 6000);
+      await run;
+      expect(r.getPhase()).toBe("idle");
+      expect(r.getShownMood(), `${tier} at the card`).toBe(mood);
+      r.dispose();
+    });
+  }
+
+  it("draws the excited sparkles for emergent at the card, and none for fine", async () => {
+    for (const [tier, excited] of [
+      ["emergent", true],
+      ["fine", false],
+    ] as const) {
+      const clock = new ManualClock();
+      const host = new FakeHost({ width: 412, height: 915 });
+      const doc = host.ownerDocument as {
+        createElement: (tag: string) => FakeCanvas;
+      };
+      doc.createElement = (tag: string) => {
+        if (tag !== "canvas") throw new Error(`cannot create <${tag}>`);
+        return new StyleRecordingCanvas();
+      };
+      const r = new CanvasRenderer({ raf: clock.raf, caf: clock.caf });
+      await r.mount(host.asElement(), {
+        ...defaultOptions,
+        reducedMotion: true,
+      });
+      r.setNetwork(makeState());
+      r.setMascot({ stage: 2, mood: "awake" });
+      r.resize(412, 915, 1);
+      let done = false;
+      const run = r.playBatch(makePlan(tier)).then(() => {
+        done = true;
+      });
+      await clock.until(() => done, 6000);
+      await run;
+      await clock.frames(10);
+      const overview = host.children[0];
+      const fills =
+        overview instanceof StyleRecordingCanvas ? overview.fills : [];
+      // The strong happy face carries the page's excited sparkles: the white and gold
+      // four-point stars (mascot.ts, the page's mascotCells strong branch). No other
+      // overview draw paints those two hex fills at stage 2.
+      const sparkles = fills.filter(
+        (f) => f.fill === "#eafff2" || f.fill === "#ffe9a0",
+      );
+      expect(sparkles.length > 0, `${tier} sparkles at the card`).toBe(excited);
+      r.dispose();
+    }
+  });
+});
+
+describe("the answer tag plumbing (D-089 item 3)", () => {
+  /** Mounts a renderer whose tunnel records every chase setup it is given. */
+  async function tagSetup() {
+    const clock = new ManualClock();
+    const host = new FakeHost();
+    const chaseSetups: (ChaseSetup | null)[] = [];
+    const tunnel = {
+      kind: "2d" as const,
+      canvas: new FakeCanvas(),
+      setLook() {},
+      setFace() {},
+      setChase(setup: ChaseSetup | null) {
+        chaseSetups.push(setup);
+      },
+      draw() {},
+      resize() {},
+      setQuality() {},
+      dispose() {},
+    };
+    const r = new CanvasRenderer({
+      raf: clock.raf,
+      caf: clock.caf,
+      createTunnel: () => tunnel as unknown as Tunnel,
+    });
+    await r.mount(host.asElement(), { ...defaultOptions });
+    r.setNetwork(makeState());
+    return { clock, r, chaseSetups };
+  }
+
+  /** The batch's own setup: the last non-null entry (cancel and clear push nulls). */
+  const batchSetup = (
+    chaseSetups: (ChaseSetup | null)[],
+  ): ChaseSetup | null => {
+    for (let i = chaseSetups.length - 1; i >= 0; i--) {
+      const s = chaseSetups[i];
+      if (s) return s;
+    }
+    return null;
+  };
+
+  it("carries the game layer's tag text into the batch's chase setup", async () => {
+    const { clock, r, chaseSetups } = await tagSetup();
+    r.setBatchTag(" haskell ");
+    let done = false;
+    const run = r.playBatch(makePlan("fine")).then(() => {
+      done = true;
+    });
+    await clock.until(() => done, 6000);
+    await run;
+    expect(batchSetup(chaseSetups)?.tagText).toBe("haskell");
+    r.dispose();
+  });
+
+  it("carries no tag when the game layer set none or cleared it (failure path)", async () => {
+    const { clock, r, chaseSetups } = await tagSetup();
+    let done = false;
+    const run = r.playBatch(makePlan("fine")).then(() => {
+      done = true;
+    });
+    await clock.until(() => done, 6000);
+    await run;
+    expect(batchSetup(chaseSetups)?.tagText).toBeUndefined();
+    r.setBatchTag(null);
+    done = false;
+    const second = r.playBatch(makePlan("slop")).then(() => {
+      done = true;
+    });
+    await clock.until(() => done, 6000);
+    await second;
+    expect(batchSetup(chaseSetups)?.tagText).toBeUndefined();
+    r.dispose();
   });
 });
