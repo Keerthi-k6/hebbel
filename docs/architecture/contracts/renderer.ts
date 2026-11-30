@@ -78,6 +78,25 @@ export interface BatchHooks {
   onLayerLit?(step: number, steps: number): void;
   onRouteLaid?(): void; // forward pass step 1 finished
   onSignalArrived?(): void; // signal reached the mascot, or died at the dead neuron
+  // Contract change 5. The connect-back pulse reaches one point of its reverse path: from the
+  // mascot (a batch that reaches the output) or the dead neuron (a dead end) back to the input.
+  // count is the number of points on the reverse path, at least 2. index is an integer from 0 to
+  // count - 1, strictly increasing, at most once each; for a batch that reaches the output every
+  // index is called, for a dead end the calls stop at the fizzle, so the last index is never
+  // called. pan is a number from -1 to 1: the horizontal position of that point on screen, left
+  // to right. A presentation hint for stereo placement, no game data; a renderer with no position
+  // (no scene) passes 0. All calls come after onSignalArrived and before onBackwardDone. No
+  // spacing guarantee (reduced motion calls them together). No calls after a cancel. No answer,
+  // tier or neuron data. A throwing hook must not stop the batch.
+  onTraceNode?(index: number, count: number, pan: number): void;
+  // A dead end only: the pulse gives out. At most once, after the last onTraceNode and before
+  // onTraceDone; never called when the batch reaches the output. The other rules of onTraceNode
+  // apply (spacing, cancel, no data, throwing hook).
+  onTraceFizzle?(): void;
+  // The pulse has finished its run. Exactly once per batch that plays a trace, after every
+  // onTraceNode and after any onTraceFizzle, and before onBackwardDone. The other rules of
+  // onTraceNode apply (spacing, cancel, no data, throwing hook).
+  onTraceDone?(): void;
   onBackwardDone?(): void; // weights updated on screen
 }
 
@@ -99,7 +118,9 @@ export interface SceneRenderer {
   setSpeed(multiplier: number): void; // 1 normal, about 3 fast, very large to skip
   setQuality(quality: "high" | "low"): void;
   snapshot(): Promise<Blob>; // PNG for the share card
-  onFrameStats?(callback: (stats: { fps: number; frameMs: number }) => void): void; // for the slow-frame fallback
+  onFrameStats?(
+    callback: (stats: { fps: number; frameMs: number }) => void,
+  ): void; // for the slow-frame fallback
   dispose(): void;
 }
 
