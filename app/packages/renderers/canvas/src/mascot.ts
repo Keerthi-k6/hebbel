@@ -20,17 +20,23 @@ export const STAGE_NAMES = [
 
 export type Blink = false | true | "half";
 
-/** The dark ink the faces are drawn with, the page's own. */
-const INK = "#07100b";
-
 /** Extras that change over time or with the plan tier, all optional. */
 export interface MascotLook {
   /** true is eyes shut, "half" is mid-blink. */
   blink?: Blink;
   /** A rare answer: the happy face gets its sparkles. */
   strong?: boolean;
-  /** 0 to 1, how big the sparkles are right now. */
-  twinkle?: number;
+}
+
+/**
+ * The stage whose head is drawn (D-090): always at least 3, so the face is the page's stage 3
+ * head with its full expressions whatever the player's model size. Growth shows as the stage 4
+ * crown, brightness and glow, never as a lost face. The stage 0, 1 and 2 grids stay in the
+ * `mascotCells` table but are never drawn.
+ */
+export function drawStage(stage: MascotVisual["stage"]): 3 | 4 {
+  // The cast is the narrowing itself: stage is 0 to 4, so >= 3 leaves 3 and 4.
+  return stage >= 3 ? (stage as 3 | 4) : 3;
 }
 
 /**
@@ -42,11 +48,13 @@ export interface MascotLook {
 export const TRAVELLER_SPAN: readonly number[] = [9, 3, 1.8, 9 / 7, 9 / 7];
 
 /**
- * The pixel mascot as rectangles on a 9 by 9 grid, exactly as the v9 design page draws it
- * (docs/demo/hebbel-v9-design.html, D-073): the page's own grids for every stage, cut corners and
- * the antenna where the page has them, and the page's faces cell by cell. A parity test parses the
- * page's constants and compares them with this output, so any drift fails CI. Two arguments still
- * work; `strong` lifts the happy face to the page's excited one.
+ * The pixel mascot as rectangles on a 9 by 9 grid, exactly as the reference page draws it
+ * (docs/demo/hebbel-terminal.html, mascotCells, D-073 and D-090): the page's own grids for every
+ * stage, cut corners and the antenna where the page has them, and the page's faces cell by cell,
+ * every mood with its open, half and shut blink frames. A parity test extracts the page's
+ * function and compares it with this output, so any drift fails CI. Two arguments still work;
+ * `strong` lifts the happy face to the page's excited one. Drawing goes through
+ * `mascotDrawCells`, which never draws the stage 0, 1 and 2 grids (D-090).
  */
 export function mascotCells(
   stage: MascotVisual["stage"],
@@ -128,7 +136,6 @@ export function mascotCells(
   const tx = big ? 7.4 : 6.5;
   const half = look.blink === "half";
   const open = !look.blink || half;
-  const tw = Math.max(0.2, Math.min(1, look.twinkle ?? 1));
   const eyesHalf = () => {
     R(lx, ey + eh * 0.45, 1, eh * 0.55, K);
     R(rx, ey + eh * 0.45, 1, eh * 0.55, K);
@@ -159,13 +166,10 @@ export function mascotCells(
       R(x + 0.3, ey + 0.3, 0.4, 0.4, K);
     }
   };
-  /**
-   * The page's four-point sparkle, scaled as a whole around its middle so it never drifts as it
-   * twinkles. At twinkle 1 the rects land exactly on the page's, so parity holds.
-   */
+  /** The page's four-point sparkle, exactly as the page draws it. */
   const sparkle = (x: number, y: number, c: string) => {
-    R(x + 0.3 + 0.15 * (1 - tw), y + 0.5 * (1 - tw), 0.3 * tw, tw, c);
-    R(x + 0.5 * (1 - tw), y + 0.35 + 0.15 * (1 - tw), tw, 0.3 * tw, c);
+    R(x + 0.3, y, 0.3, 1, c);
+    R(x, y + 0.35, 1, 0.3, c);
   };
   switch (mood) {
     case "listen":
@@ -242,52 +246,17 @@ export function mascotCells(
 }
 
 /**
- * The face marks the play scene paints over the page's tiny grids (D-084). The page's stage 0
- * grid is a single cell and its stage 1 grid has eye bars but no mouth, and the page gets away
- * with it because it draws them small. The play scene draws every stage at the D-064 56 CSS px
- * floor, where a blank square reads as broken, so the draw adds the missing face: two separate
- * dark eyes and a mouth, scaled into the small head. The grids themselves stay the page's,
- * pinned cell by cell by the parity test.
- */
-export function tinyFaceCells(
-  stage: 0 | 1,
-  mood: MascotMood,
-  look: MascotLook = {},
-): Cell[] {
-  const out: Cell[] = [];
-  const R = (x: number, y: number, w: number, h: number) =>
-    out.push({ x, y, w, h, fill: INK });
-  // Eyes shut while blinking, asleep or dim; half-open mid-blink, as the big faces do.
-  const shut = look.blink === true || mood === "sleep" || mood === "dim";
-  const half = !shut && look.blink === "half";
-  if (stage === 0) {
-    // Inside the single body cell at (4, 4): two eyes with a clear gap, a mouth below.
-    const eh = shut ? 0.08 : half ? 0.14 : 0.26;
-    const ey = shut ? 4.36 : half ? 4.3 : 4.22;
-    R(4.16, ey, 0.2, eh);
-    R(4.64, ey, 0.2, eh);
-    R(4.28, 4.66, 0.44, 0.12);
-    return out;
-  }
-  // Stage 1: the page's eye bars already sit at 4.4; add the mouth its grid leaves out.
-  R(3.8, 4.82, 1.4, 0.16);
-  return out;
-}
-
-/**
- * The cells the play scene paints: the page's grid, plus the face the tiny stages need to read
- * at the draw floor (D-084). The page's grids carry a full face from stage 2 on, so there the
- * draw is the grid, and the parity test pins it cell by cell.
+ * The cells the play scene paints (D-090): always the stage 3 head or the stage 4 crown head,
+ * whatever the player's model size. The stage 0, 1 and 2 grids stay in the `mascotCells` table
+ * but are never drawn, so no player ever sees a faceless square; growth shows as the crown,
+ * brightness and glow. The parity test pins every drawn cell to the page's own.
  */
 export function mascotDrawCells(
   stage: MascotVisual["stage"],
   mood: MascotMood,
   look: MascotLook = {},
 ): Cell[] {
-  const cells = mascotCells(stage, mood, look);
-  if (stage === 0 || stage === 1)
-    return [...cells, ...tinyFaceCells(stage, mood, look)];
-  return cells;
+  return mascotCells(drawStage(stage), mood, look);
 }
 
 /** A damped spring: starts at amp, overshoots and settles. `m` is in seconds. */
@@ -379,9 +348,8 @@ export function mascotPose(input: PoseInput): Pose {
     oy += settle(m, -0.25, 10, 3) + Math.sin(t * 0.003) * 0.08;
   } else if (mood === "dim" || mood === "sad") {
     oy += 0.15 + Math.sin(t * 0.0014) * 0.05;
-  } else if (mood === "sleep") {
-    oy += Math.sin(t * 0.0012) * 0.08;
   } else {
+    // The page's default breathing, sleep included: the page gives sleep no branch of its own.
     oy += Math.sin(t * 0.0024) * 0.06;
   }
   return { ox, oy, rot, sx, sy };
@@ -418,9 +386,4 @@ export class Blinker {
       return ph < 300 || ph >= 380 ? "half" : true;
     return false;
   }
-}
-
-/** Sparkle size over time: a slow twinkle between 0.4 and 1. Still at 1 for reduced motion. */
-export function twinkle(t: number, reducedMotion: boolean): number {
-  return reducedMotion ? 1 : 0.7 + 0.3 * Math.sin(t / 260);
 }

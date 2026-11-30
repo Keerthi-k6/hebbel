@@ -28,15 +28,15 @@ export const MENU_CLOCK_NOTE =
 /**
  * The mascot box on the pad: 108 CSS px, the design page's own clamp maximum
  * (#titleMascot, width clamp(65px, 7.1vw, 108px)) and above the 100 CSS px floor of
- * D-076 item a. The sprite inside is the page's fixed title sprite (D-079), so the size
- * no longer depends on the player's growth stage.
+ * D-076 item a. The sprite inside is the stage 3 awake head at every blink frame (D-090),
+ * so the size never depends on the player's growth stage.
  */
 export const TITLE_MASCOT_SIZE = 108;
 
 /**
- * The hero mascot: the page's fixed title sprite, both frames from the shared
- * titleMascotCells and framed by the page's own 9 by 9 viewBox (its mascotSVG), so the
- * awake face and the blink never change scale against each other.
+ * The hero mascot: the shared title sprite grids (the stage 3 head, D-090), both frames from
+ * titleMascotCells and framed by the page's own 9 by 9 viewBox (its mascotSVG), so the awake
+ * face and the blink never change scale against each other.
  */
 function TitleSprite({ blink = false }: { blink?: boolean }) {
   return (
