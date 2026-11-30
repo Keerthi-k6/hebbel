@@ -37,6 +37,7 @@ import {
 import { type ApiConfig, type ApiEnv, readConfig } from "./env";
 import { fail, readJsonBody } from "./http";
 import { buildJudge, type JudgeSetup } from "./judge";
+import { logEvent, type ObsStage, routePattern, stageOf } from "./obs";
 import { createOgApp } from "./og/handler";
 import { productionConfigProblems } from "./prodguard";
 import { projectScored, publicReason, type StoredResult } from "./project";
@@ -91,7 +92,7 @@ interface Runtime {
 // biome-ignore lint/suspicious/noExplicitAny: the route path type differs per handler; the helpers do not use it
 type Ctx = Context<AppEnv, any, any>;
 
-type AppEnv = { Bindings: ApiEnv; Variables: { rt: Runtime } };
+type AppEnv = { Bindings: ApiEnv; Variables: { rt: Runtime; t0: number } };
 
 const clientIp = (req: Request): string =>
   req.headers.get("cf-connecting-ip") ?? "unknown";
@@ -137,23 +138,38 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
   const app = new Hono<AppEnv>();
 
   app.use("*", async (c, next) => {
-    // P2-01: in production the guard fails every route closed, health included, while a
-    // production rule is broken. The problem texts name fields, never values, so the log
-    // carries no secret and no accepted answer.
-    const problems = productionConfigProblems(c.env);
-    if (problems.length > 0) {
-      console.error("production config problems:", problems.join("; "));
-      return fail(c, 500, "internal", "The service is not configured.");
-    }
+    // P2-04: one request line per response, logged in `finally` so the early guard returns
+    // are covered too. On an error the 500 status is already on c.res when this runs
+    // (Hono's onError resolves `next` with the error response), and onError adds an `error`
+    // line with the error class.
+    const started = performance.now();
+    c.set("t0", started);
     try {
-      c.set("rt", runtimeFor(c.env));
-    } catch {
-      return fail(c, 500, "internal", "The service is not configured.");
-    }
-    await next();
-    c.header("x-content-type-options", "nosniff");
-    if (!c.res.headers.has("cache-control")) {
-      c.header("cache-control", "no-store");
+      // P2-01: in production the guard fails every route closed, health included, while a
+      // production rule is broken. The problem texts name fields, never values, so the log
+      // carries no secret and no accepted answer.
+      const problems = productionConfigProblems(c.env);
+      if (problems.length > 0) {
+        console.error("production config problems:", problems.join("; "));
+        return fail(c, 500, "internal", "The service is not configured.");
+      }
+      try {
+        c.set("rt", runtimeFor(c.env));
+      } catch {
+        return fail(c, 500, "internal", "The service is not configured.");
+      }
+      await next();
+      c.header("x-content-type-options", "nosniff");
+      if (!c.res.headers.has("cache-control")) {
+        c.header("cache-control", "no-store");
+      }
+    } finally {
+      logEvent({
+        event: "request",
+        route: routePattern(c.req.path),
+        status: c.res.status,
+        ms: Math.round(performance.now() - started),
+      });
     }
   });
 
@@ -175,8 +191,17 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
 
   api.get("/day/today", (c) => {
     const rt = c.get("rt");
+    const started = performance.now();
     const { today } = openDays(getContent(), clockOf(rt), rt.localPlay);
-    if (!today) return fail(c, 404, "not_found", "No day is open.");
+    if (!today) {
+      logEvent({
+        event: "no_day_open",
+        route: routePattern(c.req.path),
+        status: 404,
+        ms: Math.round(performance.now() - started),
+      });
+      return fail(c, 404, "not_found", "No day is open.");
+    }
     c.header(
       "cache-control",
       `public, max-age=${Math.min(300, secondsToReset(clockOf(rt)))}`,
@@ -186,12 +211,19 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
 
   api.get("/day/:dayId", (c) => {
     const rt = c.get("rt");
+    const started = performance.now();
     const id = DayIdSchema.safeParse(c.req.param("dayId"));
     if (!id.success) return fail(c, 400, "bad_request", "Invalid day id.");
     const found = findDay(getContent(), id.data, clockOf(rt), rt.localPlay);
     if (found.kind === "not_found")
       return fail(c, 404, "not_found", "No such day.");
     if (found.kind === "not_open") {
+      logEvent({
+        event: "no_day_open",
+        route: routePattern(c.req.path),
+        status: 404,
+        ms: Math.round(performance.now() - started),
+      });
       return fail(c, 404, "day_not_open", "That day is not open.");
     }
     c.header(
@@ -257,6 +289,7 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
   };
 
   api.post("/answer", async (c) => {
+    const started = performance.now();
     const g = gate(c);
     if ("res" in g) return g.res;
     const { rt, sessionId } = g;
@@ -269,6 +302,32 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
     const db = c.env.DB;
     const cfg = rt.cfg.config;
     const at = now().toISOString();
+
+    // P2-04: one answer line per /answer outcome that has a prompt and a stage. Early
+    // failures (gate, body, unknown prompt) only get the request line: they have no
+    // prompt and no stage the closed enum could hold.
+    const answerEvent = (
+      stage: ObsStage,
+      status: number,
+      extra: {
+        reason?: string;
+        provider?: string;
+        model?: string;
+        judgeMs?: number;
+      } = {},
+    ): void => {
+      logEvent({
+        event: "answer",
+        route: routePattern(c.req.path),
+        status,
+        ms: Math.round(performance.now() - started),
+        dayId: day.dayId,
+        promptId: prompt.id,
+        stage,
+        ...extra,
+      });
+    };
+
     const sessionHash = await hashSession(
       cfg.SESSION_SALT_SEED,
       day.dayId,
@@ -301,27 +360,43 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
     // One scored attempt per prompt per session: check the lock before any scoring or budget.
     const lock = await getLock(db, prompt.id, sessionHash);
     if (lock?.status === "scored" && lock.result) {
+      answerEvent("locked", 200);
       return send({
         kind: "locked",
         previous: await scoredResponse(lock.result as StoredResult),
       });
     }
     if (lock?.status === "timeout") {
+      answerEvent("locked", 400);
       return fail(c, 400, "bad_request", "That prompt has timed out.");
     }
     if (lock && lock.noSignalCount >= cfg.NO_SIGNAL_ATTEMPTS) {
+      const reason = publicReason(lock.lastReason ?? "unrecognised");
+      answerEvent("no_signal", 200, { reason });
       return send({
         kind: "no_signal",
         attemptsLeft: 0,
-        reason: publicReason(lock.lastReason ?? "unrecognised"),
+        reason,
       });
     }
 
+    // P2-04: time the judge chain so the answer line can carry judgeMs. The wrapper only
+    // measures; it never changes the verdict.
+    let judgeMs: number | undefined;
     const deps: ScoringDeps = {
       normalise,
       cache: createScoreCache(db),
       bank: createBank(db, prompt, rt.cfg.policy.unlistedMaxTier),
-      judge: rt.judge.chain,
+      judge: {
+        judge: async (request) => {
+          const t0 = performance.now();
+          try {
+            return await rt.judge.chain.judge(request);
+          } finally {
+            judgeMs = Math.round(performance.now() - t0);
+          }
+        },
+      },
       budget: createBudget(db, dayIdAt(now(), 0), cfg.DAILY_JUDGE_BUDGET),
       policy: rt.cfg.policy,
       now,
@@ -333,6 +408,7 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
       if (reason === "judge_unavailable" || reason === "budget_exhausted") {
         // D-043: an outage is not the player's attempt. Report the reason and the current
         // remaining count, and write nothing to the lock row.
+        answerEvent("no_signal", 200, { reason });
         return send({
           kind: "no_signal",
           attemptsLeft: Math.max(
@@ -353,11 +429,13 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
         // Lost a race with a scoring request: the prompt is closed now.
         const again = await getLock(db, prompt.id, sessionHash);
         if (again?.status === "scored" && again.result) {
+          answerEvent("locked", 200);
           return send({
             kind: "locked",
             previous: await scoredResponse(again.result as StoredResult),
           });
         }
+        answerEvent("locked", 400);
         return fail(c, 400, "bad_request", "That prompt is closed.");
       }
       // Contract change 6: the counted reply may name the closest listed answer as a
@@ -373,6 +451,7 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
               prompt.answers.map((a) => ({ display: a.display, tier: a.tier })),
             )
           : null;
+      answerEvent("no_signal", 200, { reason });
       return send({
         kind: "no_signal",
         attemptsLeft,
@@ -404,11 +483,13 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
     if (!won) {
       const again = await getLock(db, prompt.id, sessionHash);
       if (again?.status === "scored" && again.result) {
+        answerEvent("locked", 200);
         return send({
           kind: "locked",
           previous: await scoredResponse(again.result as StoredResult),
         });
       }
+      answerEvent("locked", 400);
       return fail(c, 400, "bad_request", "That prompt is closed.");
     }
     await recordScored(db, {
@@ -421,6 +502,12 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
       result: outcome.tier,
       sessionHash,
       at,
+    });
+    const { provider, model } = outcome.provenance;
+    answerEvent(stageOf(outcome.provenance.scoredBy), 200, {
+      ...(provider === undefined ? {} : { provider }),
+      ...(model === undefined ? {} : { model }),
+      ...(judgeMs === undefined ? {} : { judgeMs }),
     });
     return send(await scoredResponse(stored));
   });
@@ -510,7 +597,15 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
   app.notFound((c) => fail(c, 404, "not_found", "Not found."));
   app.onError((err, c) => {
     // Log the error class only: messages can carry request data.
-    console.error("api error", err instanceof Error ? err.name : "unknown");
+    const name = err instanceof Error ? err.name : "unknown";
+    console.error("api error", name);
+    logEvent({
+      event: "error",
+      route: routePattern(c.req.path),
+      status: 500,
+      ms: Math.round(performance.now() - c.get("t0")),
+      reason: name,
+    });
     return fail(c, 500, "internal", "Something went wrong.");
   });
 
