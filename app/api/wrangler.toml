@@ -13,6 +13,8 @@ database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
 
 [vars]
+# Local dev keeps the fixture chain so the stub judge works without a key (D-100).
+# Production takes groq:openai/gpt-oss-20b (D-098); P1-113 sets it in [env.production].
 JUDGE_CHAIN = "fixture"
 JUDGE_PROMPT_VERSION = "judge-v1"
 JUDGE_TIMEOUT_MS = "2500"

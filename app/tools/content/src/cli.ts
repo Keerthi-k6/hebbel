@@ -9,7 +9,13 @@ import {
   readJson,
   writeJsonInside,
 } from "./paths.ts";
-import { fixtureProvider, providerFromEnv } from "./provider.ts";
+import {
+  fixtureProvider,
+  GENERATE_MODEL,
+  preflightModels,
+  providerFromEnv,
+  RECHECK_MODEL,
+} from "./provider.ts";
 import { publishDay } from "./publish.ts";
 import { runReader } from "./reader.ts";
 import { DUPLICATE_WINDOW_DAYS, verifyDay } from "./verify.ts";
@@ -41,6 +47,8 @@ async function main(): Promise<number> {
         );
         return 1;
       }
+      // Preflight (D-098): catch a retired model in one second, not as a 404 halfway through.
+      await preflightModels(process.env, [GENERATE_MODEL]);
       const files = await generate(root, {
         provider,
         from: flag("from") ?? new Date().toISOString().slice(0, 10),
@@ -61,13 +69,14 @@ async function main(): Promise<number> {
       const useFixture = args.includes("--fixture");
       const recheck = useFixture
         ? fixtureProvider()
-        : providerFromEnv(process.env);
+        : providerFromEnv(process.env, { task: "recheck" });
       if (!recheck) {
         console.error(
           "No model key for the second-model check. Failing closed; use --fixture for a dry run.",
         );
         return 1;
       }
+      if (!useFixture) await preflightModels(process.env, [RECHECK_MODEL]);
       const urls = batch.flatMap((day) =>
         day.prompts.flatMap((p) =>
           p.answers.flatMap((a) => a.sources.map((s) => s.url)),
