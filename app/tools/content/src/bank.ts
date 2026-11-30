@@ -1,6 +1,12 @@
-import { type BankEntry, BankEntrySchema, type Day } from "@hebbel/contracts";
+import { existsSync, readdirSync } from "node:fs";
+import {
+  type BankEntry,
+  BankEntrySchema,
+  type Day,
+  DaySchema,
+} from "@hebbel/contracts";
 import { normalise } from "@hebbel/scoring";
-import { ContentError, dirs, writeJsonInside } from "./paths.ts";
+import { ContentError, dirs, readJson, writeJsonInside } from "./paths.ts";
 
 /** Typo variants per answer form, working value. */
 export const MAX_TYPOS_PER_FORM = 4;
@@ -65,4 +71,25 @@ export function buildBank(day: Day): BankEntry[] {
 export function writeBank(root: string, day: Day): string {
   const d = dirs(root);
   return writeJsonInside(d.bank, `${d.bank}/${day.dayId}.json`, buildBank(day));
+}
+
+/**
+ * Banks every published day (content/days/). Refuses when nothing is published,
+ * so a bank is never built from an empty or staging-only run (fail closed).
+ */
+export function bankPublished(root: string): string[] {
+  const d = dirs(root);
+  const files = existsSync(d.days)
+    ? readdirSync(d.days)
+        .filter((f) => f.endsWith(".json"))
+        .sort()
+    : [];
+  if (files.length === 0) {
+    throw new ContentError(
+      "No published days to bank. Publish first (content:publish), then bank.",
+    );
+  }
+  return files.map((f) =>
+    writeBank(root, DaySchema.parse(readJson(`${d.days}/${f}`))),
+  );
 }

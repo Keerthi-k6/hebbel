@@ -55,24 +55,24 @@ Steps. Use the workspace folder, because the root scripts do not forward flags s
    ```
    cd app/tools/content
    read -s "GROQ_API_KEY?Groq key (hidden): "; echo; export GROQ_API_KEY
-   npm run content:generate -- --from <first-live-date> --days 14 --number 1
+   npm run content:generate -w @hebbel/tool-content -- --from <first-live-date> --days 14 --number 1
    ```
    Check: the command prints `drafted 14 days`. Roll back: delete the files in `content/staging/days/` (staging only, nothing live).
 2. Verify (second model check and source check). Same shell, key still set.
    ```
-   npm run content:verify
+   npm run content:verify -w @hebbel/tool-content --
    unset GROQ_API_KEY
    ```
    Check: each day prints `pass`. A `FAIL` day stays in staging. Do not use `--fixture`: publish refuses a fixture report.
 3. Spot check, by you (gate: content approval). For every staged day open `content/staging/days/<day>.json` and read it. Look for: a prompt that is wrong, dated or sensitive; an answer that is not real; a source URL that does not load or does not mention the answer; tiers that look absurd (they are estimates); `Pinecone` or `Qdrant` as an accepted answer (the guide example panel names them, D-071; task P2-09 makes publish refuse it). Fix by regenerating that day, not by hand-editing, because verify checks a content hash.
 4. Publish, one day at a time (gate: content approval).
    ```
-   npm run content:publish -- <day> --approved-by "<your name>"
+   npm run content:publish -w @hebbel/tool-content -- <day> --approved-by "<your name>"
    ```
    Check: prints an `approved:` line and the file appears in `content/days/`. Roll back: delete `content/days/<day>.json` before the next build. It is not live until you deploy.
 5. Bank. What it does: pre-scores every listed answer and alias, plus typo variants, for each published day.
    ```
-   npm run content:bank
+   npm run content:bank -w @hebbel/tool-content --
    npm run content:bank-sql
    ```
    Check: `content/bank/<day>.json` per day and one `content/bank/bank.sql` (task P2-05 adds the second command). Skim the SQL once: it should only `DELETE FROM bank` and `INSERT` into `bank`.
@@ -82,6 +82,8 @@ Steps. Use the workspace folder, because the root scripts do not forward flags s
    npm run content:check -w @hebbel/api
    ```
    Check: `content:check` passes. Commit the new files on a branch and merge to `main` (gate: merge to `main`).
+
+The `-w @hebbel/tool-content --` form matters for generate and publish: the root `content:*` aliases call the workspace script through a second `npm run`, which swallows flags unless they follow a `--` (found in the P1-115 dry run; see `ops/content-readiness.md`). The aliases now end with `--` themselves, so the short forms work too; this form is kept because it never depended on that fix.
 7. Owner golden-label review (before the gate is trusted, P1-18 item D-032). Open `content/golden/v0.jsonl` and confirm: the TPU case is labelled hall, `asdfgh` is no_signal, cases g-0036 and g-0043 are the mixed ones you intended, attacks are labelled hall. Decide the other D-032 questions listed in `tasks/todo/P1-18-phase-1-exit.md` and write the answers in `ops/phase-1-exit.md` (or ask the planner to record them).
 8. Live eval. What it does: runs the golden set through the real Groq judge. 50 cases at about 2.2 seconds each is about two minutes (estimate).
    ```
