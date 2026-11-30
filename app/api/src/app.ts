@@ -38,6 +38,7 @@ import { type ApiConfig, type ApiEnv, readConfig } from "./env";
 import { fail, readJsonBody } from "./http";
 import { buildJudge, type JudgeSetup } from "./judge";
 import { createOgApp } from "./og/handler";
+import { productionConfigProblems } from "./prodguard";
 import { projectScored, publicReason, type StoredResult } from "./project";
 import { buildRarity, listedKey, unlistedKey } from "./rarity";
 import { FixedWindowLimiter } from "./ratelimit";
@@ -136,6 +137,14 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
   const app = new Hono<AppEnv>();
 
   app.use("*", async (c, next) => {
+    // P2-01: in production the guard fails every route closed, health included, while a
+    // production rule is broken. The problem texts name fields, never values, so the log
+    // carries no secret and no accepted answer.
+    const problems = productionConfigProblems(c.env);
+    if (problems.length > 0) {
+      console.error("production config problems:", problems.join("; "));
+      return fail(c, 500, "internal", "The service is not configured.");
+    }
     try {
       c.set("rt", runtimeFor(c.env));
     } catch {

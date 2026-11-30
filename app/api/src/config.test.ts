@@ -208,7 +208,7 @@ describe("config check failure paths", () => {
   /** Plants one violation into the real file text and reloads it. */
   const plant = (from: string, to: string): RawConfig =>
     loadConfig(real.text.replace(from, to));
-  const CHAIN = 'JUDGE_CHAIN = "groq:PLACEHOLDER-MODEL-ID"';
+  const CHAIN = 'JUDGE_CHAIN = "groq:openai/gpt-oss-20b"';
 
   it("fails when the production block contains JUDGE_MODE", () => {
     const cfg = plant(CHAIN, `${CHAIN}\nJUDGE_MODE = "dev-stub"`);
@@ -263,7 +263,7 @@ describe("config check failure paths", () => {
 
   it("fails when the production D1 binding is missing", () => {
     const cfg = plant(
-      '[[env.production.d1_databases]]\nbinding = "DB"\ndatabase_name = "hebbel"\ndatabase_id = "PLACEHOLDER"\nmigrations_dir = "migrations"\n',
+      '[[env.production.d1_databases]]\nbinding = "DB"\ndatabase_name = "hebbel"\ndatabase_id = "REPLACE_WITH_D1_ID"\nmigrations_dir = "migrations"\n',
       "",
     );
     expect(productionD1(cfg)).not.toBeNull();
@@ -279,7 +279,7 @@ describe("config check failure paths", () => {
 
   it("fails when the production database_id is still the local placeholder", () => {
     const cfg = plant(
-      'database_id = "PLACEHOLDER"',
+      'database_id = "REPLACE_WITH_D1_ID"',
       `database_id = "${LOCAL_D1_PLACEHOLDER}"`,
     );
     expect(productionD1(cfg)).not.toBeNull();

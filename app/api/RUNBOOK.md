@@ -2,6 +2,14 @@
 
 Local only in Phase 1. Deploys are an owner gate.
 
+## Production
+
+- Production is the `[env.production]` block in `wrangler.toml`: worker name `play` (D-099), its own D1 binding and vars, `ENVIRONMENT = "production"`. Deploy it only with `npx wrangler deploy --env production` from `app/api/`; a plain `wrangler deploy` uses the top-level placeholder id and is not a deploy path.
+- Every cloud command (`d1 migrations apply`, `secret put`, rollback) takes `--env production`.
+- `npm run predeploy:check` (from `app/api/`) must pass before any deploy. It refuses a placeholder database id, a stale content bundle, zero published days dated today or later, and any dev flag, dev seed or offline judge chain in the config. It never runs wrangler, so it cannot touch login state.
+- At runtime the Worker answers 500 `The service is not configured.` on every route while a production rule is broken (`src/prodguard.ts`): a dev stub mode, an offline judge chain, a missing or short session salt, a missing Groq key, or a content source other than bundled.
+- The full sequence, the secrets and the human gates live in `playbook/go-live.md` (steps 4, 5 and 7). Deploys and secrets are owner steps; agents never run them.
+
 ## Run it
 
 - `npm run dev` from `app/` starts the API on 8787 and the web app on 4321.

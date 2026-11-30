@@ -421,6 +421,50 @@ describe("the ALLOW_FIXTURE_DAY dev-only flag (D-100 item 3, D-099b)", () => {
   });
 });
 
+describe("production config guard (P2-01)", () => {
+  // A production env that passes every rule of src/prodguard.ts. Tests break one at a time.
+  const CLEAN_PRODUCTION = {
+    ENVIRONMENT: "production",
+    JUDGE_CHAIN: "groq:openai/gpt-oss-20b",
+    SESSION_SALT_SEED: "f".repeat(64),
+    GROQ_API_KEY: "test-key-not-real",
+    CONTENT_SOURCE: "bundled",
+  };
+
+  it("a clean production env serves health", async () => {
+    const h = harness(CLEAN_PRODUCTION);
+    const res = await h.call(new Request("http://local/api/v1/health"));
+    expect(res.status).toBe(200);
+  });
+
+  it("each broken rule fails health closed with the not-configured reply", async () => {
+    const overrides: Record<string, string>[] = [
+      { JUDGE_MODE: "dev-stub" },
+      { JUDGE_CHAIN: "fixture" },
+      { SESSION_SALT_SEED: "short" },
+      { GROQ_API_KEY: "" },
+      { CONTENT_SOURCE: "d1" },
+    ];
+    for (const over of overrides) {
+      const h = harness({ ...CLEAN_PRODUCTION, ...over });
+      const res = await h.call(new Request("http://local/api/v1/health"));
+      expect(res.status, Object.keys(over).join(",")).toBe(500);
+      const body = (await res.json()) as {
+        error?: { message?: string };
+      };
+      expect(body.error?.message).toBe("The service is not configured.");
+    }
+  });
+
+  it("a production request carrying JUDGE_MODE gets 500 on health and answer", async () => {
+    const h = harness({ ...CLEAN_PRODUCTION, JUDGE_MODE: "dev-stub" });
+    const health = await h.call(new Request("http://local/api/v1/health"));
+    expect(health.status).toBe(500);
+    const answered = await answer(h, 1, "groq");
+    expect(answered.status).toBe(500);
+  });
+});
+
 describe("POST answer", () => {
   it("scores an exact and an alias match, and projects only the public fields", async () => {
     const h = harness();
