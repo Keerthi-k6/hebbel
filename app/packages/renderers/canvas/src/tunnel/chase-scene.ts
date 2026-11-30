@@ -11,10 +11,23 @@ import {
   routeAt,
   routeFrame,
   type Vec3,
+  vnorm,
+  vsub,
 } from "../chase";
+import { Blinker, mascotDrawCells, mascotPose } from "../mascot";
+import { ease } from "../timeline";
+import {
+  createArrivalFx,
+  feedGlowAlpha,
+  feedLevel,
+  flashAlpha,
+  glowLevel,
+  RING_K0,
+} from "./arrival-fx";
 import type { Ctx2D } from "./canvas-tunnel";
 import { FACE_GRID } from "./face-texture";
 import type {
+  ArrivalMood,
   ChaseFrameState,
   ChaseSetup,
   FaceCell,
@@ -27,12 +40,12 @@ import type {
  * drawTube, drawFront, drawStreaks, drawHead and the mascot billboard at the route end.
  * Plain 2D, like the page: this camera never needs WebGL. The controller hands it the route
  * once per batch and the per-frame state each frame; the maths lives in ../chase.ts.
+ * The arrival effects at the billboard are the page's arrival block (D-086 step 2).
  */
 export interface ChasePainter {
   readonly canvas: TunnelCanvas;
   setBackingSize(width: number, height: number): void;
   setSetup(setup: ChaseSetup | null): void;
-  setFace(cells: readonly FaceCell[]): void;
   draw(
     state: ChaseFrameState,
     look: TunnelLook,
@@ -47,6 +60,10 @@ const TAU = Math.PI * 2;
 const NEAR = CHASE.near;
 const UNLIT_RGB = "120,170,190";
 const MAX_STREAKS = 96;
+/** The ring lives 800 ms (T:1248, T:1878). */
+const RING_LIFE_MS = 800;
+/** The feed glow decays over 900 ms from the arrival (T:1683). */
+const FEED_MS = 900;
 
 interface Streak {
   d: number;
@@ -72,12 +89,21 @@ export function createChasePainter(
   let w = canvas.width;
   let h = canvas.height;
   let setup: ChaseSetup | null = null;
-  let face: readonly FaceCell[] = [];
   let clock = 0;
   let tierRgb = "61,255,122";
   let glow: ReturnType<Ctx2D["createRadialGradient"]> | null = null;
   let glowRgb = "";
   let glowR = 0;
+  // The billboard mascot (D-073): the grid it wears, the strong happy flag, and the pose times.
+  let bbStage: 0 | 1 | 2 | 3 | 4 = 2;
+  let bbStrong = false;
+  let bbMood: ArrivalMood | "think" = "think";
+  let bbMoodT = 0;
+  let bbPopT = -1e9;
+  /** The id of the arrival kick already started, so each arrival starts once. */
+  let arrivalSeen = -1;
+  const blinker = new Blinker();
+  const fx = createArrivalFx();
   const streaks: Streak[] = [];
   const lines: Line[] = [];
   const pose: ChasePose = { pos: [0, 0, 0], target: [0, 0, 0], fov: 0 };
@@ -165,9 +191,21 @@ export function createChasePainter(
     setSetup(next) {
       setup = next;
       streaks.length = 0;
-    },
-    setFace(cells) {
-      face = cells;
+      if (!next) return;
+      // A new batch: the billboard goes back to its thinking face and the arrival state clears.
+      // The clamp bounds the stage before the cast keeps the grid index honest.
+      bbStage = Math.max(0, Math.min(4, Math.round(next.stage))) as
+        | 0
+        | 1
+        | 2
+        | 3
+        | 4;
+      bbStrong = next.strong === true;
+      bbMood = "think";
+      bbMoodT = 0;
+      bbPopT = -1e9;
+      arrivalSeen = -1;
+      fx.reset();
     },
     draw(state, look, dtMs, reduced, low) {
       const s = setup;
@@ -185,13 +223,17 @@ export function createChasePainter(
       const R = s.route;
       const fogFar = low ? CHASE.fogFarLow : CHASE.fogFar;
       const fog = (z: number) => fogOf(z, CHASE.fogNear, fogFar);
+      // The arrival effects advance even before they start, so the state is always fresh.
+      fx.update(dtMs, reduced);
 
       // The pose, the page's flightPose chase branch, with the shake and roll on top.
       flightPose(R, state.s, "chase", pose);
       let fov = pose.fov;
       let roll = 0;
       if (!reduced) {
-        const A = look.shake * 0.35 * state.vNorm * 2.2;
+        // The page's camera kick (T:1208-1215): the arrival impulse rides with the speed.
+        const kick = fx.kick;
+        const A = look.shake * (0.35 * state.vNorm + 1.2 * kick) * 2.2;
         const sx =
           (Math.sin(clock * 0.037) * 0.6 +
             Math.sin(clock * 0.019 + 1.3) * 0.4) *
@@ -207,11 +249,38 @@ export function createChasePainter(
           pose.target[1] + sy * 0.4,
           pose.target[2] + sx * 0.6,
         ];
-        roll = s.roll * Math.sin(clock / 1300);
-        fov += s.fovPulse * 0.55 * state.vNorm;
+        roll =
+          s.roll * Math.sin(clock / 1300) +
+          s.roll * 1.5 * kick * Math.sin(clock * 0.02);
+        fov += s.fovPulse * (0.55 * state.vNorm + 0.7 * kick);
       }
       pose.fov = fov;
       chaseCamera(pose, w, h, roll, cam);
+
+      // The arrival kick (D-086 step 2): started once, on the frame that lands the signal,
+      // in the same step as the renderer's mood change and onSignalArrived.
+      const kickState = state.arrive;
+      if (kickState && kickState.id !== arrivalSeen) {
+        arrivalSeen = kickState.id;
+        const at: Vec3 = kickState.fail
+          ? routeAt(R, state.s)
+          : routeAt(R, R.length);
+        fx.start({
+          fail: kickState.fail,
+          rgb: kickState.rgb,
+          bright: kickState.bright,
+          tierIdx: kickState.tierIdx,
+          low,
+          reduced,
+          at,
+          toCam: vnorm(vsub(cam.p, at)),
+          t1: R.t1,
+        });
+        bbMood = kickState.mood;
+        bbMoodT = clock - Math.max(0, kickState.moodAgeMs);
+        // A dead end never hops: no popT, so the pose stays at rest (T:2548).
+        if (!kickState.fail) bbPopT = clock;
+      }
 
       // The tube: rings and spiral rails around the route, lit up to the build front.
       const camS = state.s - CHASE.camLag;
@@ -491,36 +560,96 @@ export function createChasePainter(
         }
       }
 
-      // The mascot at the route end: a billboard wearing the face, never a dark disc behind it.
+      // The arrival sparks, the page's drawWorldParts (T:1602-1610): world-space dashes.
+      for (const q of fx.sparks) {
+        projectPoint(cam, q.p, P);
+        if (!P.ok || P.z <= NEAR + 1) continue;
+        const sz = Math.max(1, Math.min(46, q.size * (cam.F / P.z)));
+        const a =
+          Math.max(0, Math.min(1, q.life)) *
+          Math.max(0, Math.min(1, (P.z - NEAR) / 20)) *
+          Math.max(0.4, fog(P.z));
+        add(q.rgb, a, sz, P.x - sz / 2, P.y, P.x + sz / 2, P.y);
+      }
+      flush();
+      // The tier ring, the page's drawRings (T:1611-1619).
+      const ring = fx.ring;
+      if (ring) {
+        const k = ring.ageMs / RING_LIFE_MS;
+        if (k >= 0 && k <= 1) {
+          projectPoint(cam, ring.p, P);
+          if (P.ok && P.z > NEAR) {
+            const sc = Math.max(0.3, Math.min(4, cam.F / P.z / RING_K0));
+            ctx.strokeStyle = `rgba(${ring.rgb},${(1 - k) * 0.8})`;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(P.x, P.y, ring.max * sc * ease(k), 0, TAU);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // The mascot at the route end: the live mascot, posed and blinking, never a dark disc
+      // behind it. The page's drawMascotGlow and paintMascot (T:1669-1692).
       if (!s.fail) {
         routeAt(R, R.length, tmp);
         projectPoint(cam, tmp, P);
         if (P.ok && P.z > NEAR + 2) {
           const minD = Math.min(w, h);
-          const cell = (CHASE.mascotCell * cam.F) / P.z;
-          if (cell * FACE_GRID <= minD * 1.6) {
+          const base = (CHASE.mascotCell * cam.F) / P.z;
+          if (base * FACE_GRID <= minD * 1.6) {
             const fg = Math.max(0.55, fog(P.z));
+            // The feed glow (T:1680-1686): the tier colour while the feed decays over 900 ms.
+            // It replaces the old 320 ms flare lift.
+            const feed = feedLevel(clock, bbPopT, FEED_MS);
+            const lvl = glowLevel(bbStage, bbMood);
             sprite(
               tierRgb,
               P.x,
               P.y,
-              Math.min(minD * 1.2, cell * 9),
-              (0.2 + 0.8 * look.flare) * fg,
+              Math.min(minD * 1.2, base * 9),
+              feedGlowAlpha(lvl, feed, fg),
             );
-            const o = (-FACE_GRID / 2) * cell;
+            // The posed mascot (T:1669-1678): the arrival hop, the mood accent and the blink.
+            const hop = mascotPose({
+              mood: bbMood,
+              t: clock,
+              moodT: bbMoodT,
+              popT: bbPopT,
+              reducedMotion: reduced,
+            });
+            const blink = blinker.look(clock, bbMood, reduced);
+            const cells = mascotDrawCells(bbStage, bbMood, {
+              blink,
+              strong: bbStrong,
+            });
+            const cell = billboardCell(base, cells);
+            const x0 = -4.5 * cell;
+            const y0 = -8 * cell;
+            ctx.save();
             ctx.globalAlpha = fg;
-            for (const c of face) {
+            ctx.translate(P.x + hop.ox * cell, P.y + (hop.oy + 3.5) * cell);
+            if (hop.rot) ctx.rotate(hop.rot);
+            if (hop.sx !== 1 || hop.sy !== 1) ctx.scale(hop.sx, hop.sy);
+            for (const c of cells) {
               ctx.fillStyle = c.fill;
               ctx.fillRect(
-                o + c.x * cell,
-                o + c.y * cell,
+                x0 + c.x * cell,
+                y0 + c.y * cell,
                 Math.max(1, c.w * cell),
                 Math.max(1, c.h * cell),
               );
             }
-            ctx.globalAlpha = 1;
+            ctx.restore();
           }
         }
+      }
+      // The arrival flash, the page's drawPost (T:1799, T:1886): a full-screen additive fill.
+      if (fx.flash > 0.01) {
+        ctx.globalCompositeOperation = "lighter";
+        ctx.fillStyle = `rgba(${fx.flashRgb},${flashAlpha(fx.flash)})`;
+        ctx.fillRect(0, 0, w, h);
+        ctx.globalCompositeOperation = "source-over";
       }
       ctx.restore();
     },
@@ -529,6 +658,11 @@ export function createChasePainter(
       setup = null;
       streaks.length = 0;
       lines.length = 0;
+      fx.reset();
+      bbPopT = -1e9;
+      bbMood = "think";
+      bbMoodT = 0;
+      arrivalSeen = -1;
     },
   };
   return painter;
@@ -546,4 +680,30 @@ function pointOn(
   out[0] = frame.p[0] + (frame.n[0] * c + frame.b[0] * s) * radius;
   out[1] = frame.p[1] + (frame.n[1] * c + frame.b[1] * s) * radius;
   out[2] = frame.p[2] + (frame.n[2] * c + frame.b[2] * s) * radius;
+}
+
+/**
+ * The D-064 floor for the billboard, extended to the hop: the painted bounding box of the
+ * lit cells stays at least 56 CSS px wide and tall through the whole hop — at the deepest
+ * squash (sy .8 at 140 ms, T:1644) and at the narrowest stretch (sx .9, T:1645). `base` is
+ * the projected cell size in CSS px; the cell is scaled, never the grid, as the overview's
+ * draw does.
+ */
+export function billboardCell(
+  base: number,
+  cells: readonly FaceCell[],
+): number {
+  let x0 = Number.POSITIVE_INFINITY;
+  let x1 = Number.NEGATIVE_INFINITY;
+  let y0 = Number.POSITIVE_INFINITY;
+  let y1 = Number.NEGATIVE_INFINITY;
+  for (const c of cells) {
+    x0 = Math.min(x0, c.x);
+    x1 = Math.max(x1, c.x + c.w);
+    y0 = Math.min(y0, c.y);
+    y1 = Math.max(y1, c.y + c.h);
+  }
+  const wide = Math.max(1, x1 - x0);
+  const high = Math.max(1, y1 - y0);
+  return Math.max(base, 56 / (0.8 * high), 56 / (0.9 * wide));
 }

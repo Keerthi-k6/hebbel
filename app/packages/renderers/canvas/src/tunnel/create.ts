@@ -172,7 +172,6 @@ class TunnelController implements Tunnel {
     this.face = Array.isArray(cells) ? cells : [];
     this.faceSpan = boundSpan(span);
     this.backend.faceChanged(this.face, this.faceSpan);
-    this.chasePainter?.setFace(this.face);
     this.redraw();
   }
 
@@ -290,7 +289,6 @@ class TunnelController implements Tunnel {
     }
     if (!canvas || !ctx) return null;
     const painter = createChasePainter(canvas, ctx);
-    painter.setFace(this.face);
     const s = this.currentScale() * this.dpr;
     painter.setBackingSize(
       Math.round(bound(this.cssW * s, 1, MAX_BACKING_SIZE, 1)),

@@ -1237,6 +1237,120 @@ describe("playEpochEnd", () => {
   });
 });
 
+describe("playBatch: the arrival at time zero (D-086 step 2)", () => {
+  /** The arrival kick the tunnel drew, per frame, with the phase the renderer was in. */
+  const kickFrames = async (s: Setup, plan: BatchPlan) => {
+    const frames: { phase: string; id: number | null; kick: unknown }[] = [];
+    let done = false;
+    let signalAt = -1;
+    const run = s.r
+      .playBatch(plan, {
+        onSignalArrived: () => {
+          signalAt = frames.length;
+        },
+        onBackwardDone: () => {
+          done = true;
+        },
+      })
+      .then(() => {
+        done = true;
+      });
+    // One frame is the clock's 16 ms step; each sample reads the frame the tunnel last drew.
+    await s.clock.until(() => {
+      const last = s.tunnel.draws.at(-1);
+      frames.push({
+        phase: s.r.getPhase(),
+        id: last?.chase?.arrive?.id ?? null,
+        kick: last?.chase?.arrive,
+      });
+      return done;
+    }, 8000);
+    await run;
+    return { frames, signalAt };
+  };
+
+  it("hands the tunnel the arrival kick in the arrival frame, and nothing new at the pull-out", async () => {
+    const s = await setup();
+    const { frames, signalAt } = await kickFrames(s, makePlan("fine"));
+    const withKick = frames
+      .map((f, i) => ({ i, ...f }))
+      .filter((f) => f.id !== null);
+    expect(withKick.length).toBeGreaterThan(0);
+    // Exactly one arrival: one id from the signal phase to the pull-out, never a second one.
+    expect(new Set(withKick.map((f) => f.id)).size).toBe(1);
+    const first = withKick[0] as (typeof withKick)[number];
+    // The kick lands within a frame of onSignalArrived, while the phase is still the signal's.
+    expect(first.i - signalAt).toBeLessThanOrEqual(2);
+    expect(first.phase).toBe("signal");
+    const kick = first.kick as {
+      mood: string;
+      fail: boolean;
+      tierIdx: number;
+      rgb: string;
+    };
+    expect(kick.mood).toBe("happy");
+    expect(kick.fail).toBe(false);
+    expect(kick.tierIdx).toBe(3);
+    expect(kick.rgb).toBe("61,255,122");
+    // No pull-out or backward frame starts a new arrival.
+    const late = frames.filter(
+      (f) => (f.phase === "pullout" || f.phase === "backward") && f.id !== null,
+    );
+    expect(new Set(late.map((f) => f.id))).toEqual(new Set([first.id]));
+    s.r.dispose();
+  });
+
+  it("the dead end kicks too, with the dizzy mood and the fail flag", async () => {
+    const s = await setup();
+    const { frames } = await kickFrames(s, makePlan("hall", true));
+    const kick = frames.find((f) => f.id !== null)?.kick as {
+      mood: string;
+      fail: boolean;
+    };
+    expect(kick).toBeTruthy();
+    expect(kick.mood).toBe("dizzy");
+    expect(kick.fail).toBe(true);
+    s.r.dispose();
+  });
+
+  it("the overview starts no burst and no ring at the pull-out any more", async () => {
+    for (const tier of ["frontier", "hall"] as TierId[]) {
+      const s = await setup();
+      let peak = 0;
+      await play(s, makePlan(tier, tier === "hall"), () => {
+        const phase = s.r.getPhase();
+        if (phase === "pullout" || phase === "backward") {
+          const c = s.r.getEffectCounts();
+          peak = Math.max(peak, c.particles + c.rings);
+        }
+      });
+      // The arrival owns the effects; the pull-out only shows the feed on the overview.
+      expect(peak, tier).toBe(0);
+      s.r.dispose();
+    }
+  });
+
+  it("hands the tunnel the arrival face for every tier and the dead end", async () => {
+    const cases: [TierId, boolean, string][] = [
+      ["slop", false, "meh"],
+      ["baseline", false, "meh"],
+      ["fine", false, "happy"],
+      ["emergent", false, "happy"],
+      ["frontier", false, "smug"],
+      ["hall", true, "dizzy"],
+    ];
+    for (const [tier, hall, mood] of cases) {
+      const s = await setup();
+      await play(s, makePlan(tier, hall));
+      const strong = tier === "emergent" || tier === "frontier";
+      expect(s.tunnel.faces.at(-1), tier).toEqual(
+        mascotCells(2, mood as never, { strong }),
+      );
+      s.r.dispose();
+    }
+  });
+});
+
 describe("createCanvasRenderer", () => {
   it("builds the concrete renderer with the dev options", async () => {
     const { createCanvasRenderer } = await import("./index");

@@ -480,6 +480,9 @@ describe("the chase scene (D-068)", () => {
     rails: 6,
     roll: 0.06,
     fovPulse: 8,
+    // The billboard wears the small grid, not the strong happy face, until the arrival says so.
+    stage: 2,
+    strong: false,
   };
   const CHASE_STATE: TunnelState = {
     progress: 0.5,
@@ -545,5 +548,40 @@ describe("the chase scene (D-068)", () => {
     tunnel.dispose();
     // The spare canvas is taken out of the page on dispose.
     expect(spare.parentNode?.children).not.toContain(spare);
+  });
+
+  it("draws the arrival effects on the spare canvas too, when the warp is on WebGL", () => {
+    const { tunnel, spares } = make();
+    tunnel.resize(390, 844, 2);
+    tunnel.setChase?.(SETUP);
+    // A frontier arrival: flash .75, drawn at half of it (T:2527, T:1799).
+    tunnel.draw({
+      progress: 1,
+      litDepth: 1,
+      deadEnd: false,
+      chase: {
+        s: ROUTE.length,
+        built: ROUTE.endD + 10,
+        headOn: false,
+        vNorm: 0,
+        arrive: {
+          id: 1,
+          mood: "smug",
+          moodAgeMs: 0,
+          fail: false,
+          bright: 1.25,
+          rgb: "255,233,160",
+          tierIdx: 5,
+        },
+      },
+    });
+    const spare = spares[0];
+    if (!spare) throw new Error("no spare canvas");
+    expect(String(spare.ctx2d.rectStyles.at(-1))).toBe(
+      "rgba(255,233,160,0.375)",
+    );
+    // The billboard drew the smug face in the page's ink.
+    expect(spare.ctx2d.rectStyles.some((s) => s === "#07100b")).toBe(true);
+    tunnel.dispose();
   });
 });
