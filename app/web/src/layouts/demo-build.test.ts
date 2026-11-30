@@ -108,6 +108,31 @@ function stripAllowlistedCopy(text: string): string {
 }
 
 /**
+ * The fly-through's sample answers (D-067): the owner pulled the sample run forward on
+ * 2026-11-30. These are the brief's public example answers (ops/design-brief-v9.md, first
+ * playable set), shown only in the fly-through, never day content. They ship in the client
+ * bundles only, so they are stripped from the bundle scan; the HTML scan keeps the full
+ * answer list. Word-bounded and case-insensitive, so the guard still fails on any other
+ * fixture answer and on any other appearance of these words.
+ */
+const SAMPLE_RUN_ANSWERS = [
+  "Elm",
+  "Qdrant",
+  "GPQA",
+  "Cerebras",
+  "Qwen",
+  "Zed",
+  "Triton",
+];
+
+function stripSampleRunAnswers(text: string): string {
+  return SAMPLE_RUN_ANSWERS.reduce(
+    (t, a) => t.replace(new RegExp(`(?<!\\w)${a}(?!\\w)`, "gi"), ""),
+    text,
+  );
+}
+
+/**
  * Words that are also runtime or CSS vocabulary and appear in the shared bundles of
  * every build (Math.round, the JS keyword continue, CSS cursor and -apple-system,
  * SVG arc, the string JavaScript in the Astro client, C++ in a dependency). They are
@@ -272,10 +297,21 @@ describe("built demo and normal site", () => {
       const text = readFileSync(f, "utf8");
       const isBundle = /\.(js|css)$/.test(f);
       const answers = fixtureAnswers();
-      const stripped = stripAllowlistedCopy(text);
+      // D-067: the fly-through's sample answers ship in the bundles only.
+      const stripped = isBundle
+        ? stripSampleRunAnswers(stripAllowlistedCopy(text))
+        : stripAllowlistedCopy(text);
       const hits = findLeaks(stripped, isBundle ? bundleAnswers() : answers);
       expect(hits, f).toEqual([]);
     }
+  });
+
+  it("the sample-answer strip catches a planted answer (failure path)", () => {
+    const stripped = stripSampleRunAnswers("<p>Qdrant</p><p>qdrant</p>");
+    expect(stripped).not.toContain("Qdrant");
+    expect(stripped).not.toContain("qdrant");
+    // Word-bounded: a longer word that contains one is left alone.
+    expect(stripSampleRunAnswers("<p>Qdrantly</p>")).toContain("Qdrantly");
   });
 
   it("the leak check catches a planted answer (failure path)", () => {
