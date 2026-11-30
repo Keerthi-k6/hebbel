@@ -85,6 +85,7 @@ import {
   TRACE_FLICKER,
   TRACE_FLICKER_SEED,
   TRACE_FX,
+  TRACE_START_FRACTION,
   TRACE_TAIL,
   TRACE_TAIL_STEP,
   type TracePoint,
@@ -144,12 +145,6 @@ const PULL_MS = 2100;
 const PULL_REDUCED_MS = 1500;
 const BACK_SETTLE_MS = 450;
 const SETTLE_MS = 500;
-/**
- * The connect-back starts once the pull-out is about halfway out (D-086 step 3). A named
- * fraction, so a later timing task can align it with the reference's blend threshold
- * (arrival-compare item 15) without touching the pulse itself.
- */
-const TRACE_START_FRACTION = 0.5;
 
 interface Neuron {
   layer: number;
@@ -1164,8 +1159,11 @@ export class CanvasRenderer implements SceneRenderer {
     // The whole route is lit now, past the end for a success, as the page does after its loop.
     if (this.chase)
       this.chase.built = this.chase.route.endD + (fail ? 1 : 4000);
-    this.hook(hooks.onRouteLaid);
+    // The 260 ms hold sits between the lit route and the signal (T:2511); the whoosh hook
+    // fires after it, as the signal starts, where the reference plays its whoosh
+    // (T:2514-2516) — not at the moment the route finished lighting (item 19).
     await this.step(this.timeline.wait(ROUTE_HOLD_MS), run);
+    this.hook(hooks.onRouteLaid);
 
     // Step 3: only now do the signal and the camera rush down the route.
     this.phase = "signal";
@@ -1216,21 +1214,23 @@ export class CanvasRenderer implements SceneRenderer {
       };
     }
     this.hook(hooks.onSignalArrived);
-    if (!reduced) {
-      const base = lookFor(plan.tier, { reducedMotion: false }).flare;
-      await this.step(
-        this.timeline.tween(0, 1, ARRIVE_FLARE_MS, linear, (v) => {
+    // The flash rides the hold (arrival-compare item 14): the reference waits 900 ms from
+    // arrival with the flash decaying on top of it (T:2527, T:2533), so the pull starts
+    // 900 ms after arrival (1000 for a dead end), not 320 later. The flare tween runs
+    // alongside the hold; the hold always outlasts it.
+    const flareBase = lookFor(plan.tier, { reducedMotion: false }).flare;
+    const flare = reduced
+      ? null
+      : this.timeline.tween(0, 1, ARRIVE_FLARE_MS, linear, (v) => {
           this.tunnel?.setLook({
-            flare: lerp(base, 1, Math.sin(v * Math.PI)),
+            flare: lerp(flareBase, 1, Math.sin(v * Math.PI)),
           });
-        }),
-        run,
-      );
-    }
+        });
     await this.step(
       this.timeline.wait(fail ? ARRIVE_HOLD_FAIL_MS : ARRIVE_HOLD_MS),
       run,
     );
+    if (flare) await this.step(flare, run);
 
     // Step 4a: the view pulls out to the whole network. The overview still shows the old connection.
     this.phase = "pullout";
@@ -1241,7 +1241,8 @@ export class CanvasRenderer implements SceneRenderer {
     const pull = this.timeline.tween(1, 0, pullMs, easeInOut, (v) => {
       this.tunnelOpacity = v;
     });
-    // As in the prototype, the new connection starts to draw in once the view is about halfway out.
+    // The trace starts at the reference's blend threshold (T:2335): the pull's eased
+    // opacity reaches .45 about 1086 ms in (item 15), not at the halfway mark.
     await this.step(this.timeline.wait(pullMs * TRACE_START_FRACTION), run);
 
     // Step 4b: the new connection draws itself in behind one reverse pulse (D-086 step 3).

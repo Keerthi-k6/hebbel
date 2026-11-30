@@ -119,6 +119,79 @@ describe("CanvasRenderer", () => {
     expect(hooks).toEqual(["signal", "back"]);
   });
 
+  it("starts the pull 900 ms after arrival, 1000 for a dead end, with the flash riding the hold (item 14)", async () => {
+    for (const [tier, fail, want] of [
+      ["fine", false, 900],
+      ["hall", true, 1000],
+    ] as const) {
+      const { r, clock } = await setup();
+      r.setNetwork(makeState());
+      let arrivalAt = -1;
+      let pullAt = -1;
+      let done = false;
+      const run = r
+        .playBatch(makePlan(tier, fail), {
+          onSignalArrived: () => {
+            arrivalAt = clock.now;
+          },
+          onBackwardDone: () => {
+            done = true;
+          },
+        })
+        .then(() => {
+          done = true;
+        });
+      await clock.until(() => {
+        if (r.getPhase() === "pullout" && pullAt < 0) pullAt = clock.now;
+        return done;
+      }, 8000);
+      await run;
+      const gap = pullAt - arrivalAt;
+      // One frame of slack: the 16 ms frames land the wait within one step.
+      expect(gap, `${tier} pull start`).toBeGreaterThanOrEqual(want);
+      expect(gap, `${tier} pull start`).toBeLessThanOrEqual(want + 16);
+      r.dispose();
+    }
+  });
+
+  it("starts the trace at the reference's blend threshold, about 1086 ms into the pull (item 15)", async () => {
+    for (const [reduced, want] of [
+      // Reduced motion runs the timeline four times faster (REDUCED_SPEEDUP), so the
+      // 776 ms fraction of the 1500 ms pull takes about 194 ms of clock.
+      [false, 1086],
+      [true, 194],
+    ] as const) {
+      const { r, clock } = await setup({
+        ...defaultOptions,
+        reducedMotion: reduced,
+      });
+      r.setNetwork(makeState());
+      let pullAt = -1;
+      let backwardAt = -1;
+      let done = false;
+      const run = r
+        .playBatch(makePlan("fine"), {
+          onBackwardDone: () => {
+            done = true;
+          },
+        })
+        .then(() => {
+          done = true;
+        });
+      await clock.until(() => {
+        const phase = r.getPhase();
+        if (phase === "pullout" && pullAt < 0) pullAt = clock.now;
+        if (phase === "backward" && backwardAt < 0) backwardAt = clock.now;
+        return done;
+      }, 8000);
+      await run;
+      const gap = backwardAt - pullAt;
+      expect(gap, `reduced ${reduced}`).toBeGreaterThanOrEqual(want);
+      expect(gap, `reduced ${reduced}`).toBeLessThanOrEqual(want + 16);
+      r.dispose();
+    }
+  });
+
   it("applies the weight deltas by the end of the backward pass", async () => {
     for (const hallucination of [false, true]) {
       const { r, clock } = await setup();

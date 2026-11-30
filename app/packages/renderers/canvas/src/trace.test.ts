@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { easeInOut } from "./timeline";
 import {
   fizzleTime,
   flickAt,
   makeTracePath,
   nodeTime,
+  TRACE_BLEND_AT,
   TRACE_FX,
+  TRACE_START_FRACTION,
   type TraceFx,
   tracePan,
   tracePos,
@@ -72,6 +75,29 @@ describe("trace: the node schedule (D-086 step 3)", () => {
     // The fizzle sits between the last announced node and the one that never plays.
     expect(fizzleTime(2, hall.seg)).toBeGreaterThan(nodeTime(1, 2, hall.seg));
     expect(fizzleTime(2, hall.seg)).toBeLessThan(nodeTime(2, 2, hall.seg));
+  });
+});
+
+describe("trace: the start offset (arrival-compare item 15)", () => {
+  /** The pull's blend at progress p: the pull eases 1 to 0 with the cubic in-out. */
+  const blendAt = (p: number) => 1 - easeInOut(p);
+
+  it("starts where the reference's blend poll releases, about 1086 ms into the pull", () => {
+    // The fraction solves blend(p) = .45 for the cubic in-out.
+    expect(TRACE_START_FRACTION).toBeCloseTo(0.51726, 4);
+    expect(blendAt(TRACE_START_FRACTION)).toBeCloseTo(TRACE_BLEND_AT, 12);
+    // About 1086 ms of the reference's 2100 ms pull (est.).
+    expect(Math.round(TRACE_START_FRACTION * 2100)).toBe(1086);
+    // The reduced pull of 1500 ms scales with the same fraction.
+    expect(Math.round(TRACE_START_FRACTION * 1500)).toBe(776);
+  });
+
+  it("is later than the old halfway wait, so the about-285 ms lateness is gone (failure path)", () => {
+    // The old fraction of 0.5 waited 1050 ms; the threshold sits past it.
+    expect(TRACE_START_FRACTION).toBeGreaterThan(0.5);
+    expect(Math.round(0.5 * 2100)).not.toBe(1086);
+    // And the blend there is still above the threshold, so the old wait started early.
+    expect(blendAt(0.5)).toBeGreaterThan(TRACE_BLEND_AT);
   });
 });
 

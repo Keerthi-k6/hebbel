@@ -98,12 +98,17 @@ function throwingAudio(): DirectorAudio {
 }
 
 /** A director with the audio dependency, on the harness controller. */
-async function toPromptWithAudio(t: Harness, audio: DirectorAudio) {
+async function toPromptWithAudio(
+  t: Harness,
+  audio: DirectorAudio,
+  timer?: (fn: () => void, ms: number) => () => void,
+) {
   const scene = fakeRenderer();
   const director = new PlayDirector({
     controller: t.controller,
     readTotals: () => readTotals(t.storage),
     audio,
+    ...(timer ? { timer } : {}),
   });
   director.attach();
   director.setRenderer(scene.r);
@@ -460,12 +465,16 @@ describe("replay", () => {
     await answer(t, "fine");
     scene.finish();
     await flush();
-    expect(liveTimers(t)).toHaveLength(1);
+    // The replay's own think bloops (item 20) run on their own timers; the auto-continue
+    // is what pauses here.
+    const autoTimers = () =>
+      liveTimers(t).filter((x) => x.ms === AUTO_CONTINUE_MS);
+    expect(autoTimers()).toHaveLength(1);
     t.director.replay();
-    expect(liveTimers(t)).toHaveLength(0);
+    expect(autoTimers()).toHaveLength(0);
     scene.finish();
     await flush();
-    expect(liveTimers(t)).toHaveLength(1);
+    expect(autoTimers()).toHaveLength(1);
   });
 });
 
@@ -706,7 +715,9 @@ describe("audio cues (P1-58)", () => {
     await flush();
     calls.length = 0;
     hooksOf(scene).onRouteLaid?.();
-    expect(calls).toEqual(["whoosh:true", "cue:whoosh:4000"]);
+    // The whoosh lasts the flight time scaled by the route-length clamp: 5 gaps of 135
+    // units against the reference's 700 (item 19).
+    expect(calls).toEqual(["whoosh:true", "cue:whoosh:3857"]);
     calls.length = 0;
     times.length = 0;
     hooksOf(scene).onSignalArrived?.();
@@ -915,6 +926,87 @@ describe("audio cues (P1-58)", () => {
     scene.finish();
   });
 
+  it("the forward notes run 0 to 5 on a success and 0 to 2 on a dead end, panned 0 then +.3/-.3 (item 11)", async () => {
+    for (const [tier, fail, steps] of [
+      ["fine", false, 4],
+      ["hall", true, 2],
+    ] as const) {
+      const t = setup();
+      const { audio, calls } = fakeAudio();
+      const { scene } = await toPromptWithAudio(t, audio);
+      await answer(t, tier);
+      calls.length = 0;
+      const hooks = hooksOf(scene);
+      // One note per layer with edges, at the reference's pan rule: 0, then +.3/-.3.
+      for (let i = 0; i < steps; i++) hooks.onLayerLit?.(i, steps);
+      expect(calls, tier).toEqual(
+        Array.from(
+          { length: steps },
+          (_, i) =>
+            `cue:neuron:${tier}:${i}:${i === 0 ? 0 : i % 2 === 1 ? 0.3 : -0.3}`,
+        ),
+      );
+      // The route is laid: the top of the ladder plays here — the two notes a success is
+      // short (880 and 1046.5 Hz), the one a dead end is short.
+      calls.length = 0;
+      hooks.onRouteLaid?.();
+      const tops = fail ? [2] : [4, 5];
+      expect(calls.slice(0, tops.length), `${tier} top notes`).toEqual(
+        tops.map((i) => `cue:neuron:${tier}:${i}:${i % 2 === 1 ? 0.3 : -0.3}`),
+      );
+      scene.finish();
+    }
+  });
+
+  it("a renderer that never lights layers gets no top notes at the route (failure path)", async () => {
+    const t = setup();
+    const { audio, calls } = fakeAudio();
+    const { scene } = await toPromptWithAudio(t, audio);
+    await answer(t, "fine");
+    calls.length = 0;
+    hooksOf(scene).onRouteLaid?.();
+    expect(calls.some((c) => c.startsWith("cue:neuron"))).toBe(false);
+    scene.finish();
+  });
+
+  it("think bloops blip every 420 ms while the tunnel plays, and stop at the route (item 20)", async () => {
+    const t = setup();
+    const { audio, calls } = fakeAudio();
+    // A recorded timer, so the blips can be fired and counted like the harness's own.
+    const timers: { fn: () => void; ms: number; cancelled: boolean }[] = [];
+    const timer = (fn: () => void, ms: number) => {
+      const x = { fn, ms, cancelled: false };
+      timers.push(x);
+      return () => {
+        x.cancelled = true;
+      };
+    };
+    const { scene } = await toPromptWithAudio(t, audio, timer);
+    // No bloops before a batch plays: the judging think stays a single voice.
+    expect(timers).toHaveLength(0);
+    await answer(t, "fine");
+    const blips = () => timers.filter((x) => x.ms === 420 && !x.cancelled);
+    const thinks = () => calls.filter((c) => c === "voice:think").length;
+    expect(thinks()).toBe(1); // the judging voice alone
+    expect(blips()).toHaveLength(1);
+    // Firing a blip takes it off the clock, like a real setTimeout, and plays the voice.
+    const fire = (x: { fn: () => void; cancelled: boolean }) => {
+      x.cancelled = true;
+      x.fn();
+    };
+    const first = blips()[0];
+    if (!first) throw new Error("no blip scheduled");
+    fire(first);
+    await flush();
+    expect(thinks()).toBe(2); // the blip
+    // Each blip schedules the next, 420 ms on.
+    expect(blips()).toHaveLength(1);
+    // The route is laid: the pending blip is cancelled, the whoosh takes over.
+    scene.finish();
+    await flush();
+    expect(blips()).toHaveLength(0);
+  });
+
   it("a batch cancelled before the reveal plays no chord (failure path)", async () => {
     const t = setup();
     const { audio, calls } = fakeAudio();
@@ -936,8 +1028,8 @@ describe("audio cues (P1-58)", () => {
     await answer(t, "emergent");
     calls.length = 0;
     hooksOf(scene).onRouteLaid?.();
-    // 3300 ms flight, run at twice the speed twice over.
-    expect(calls).toEqual(["whoosh:true", "cue:whoosh:825"]);
+    // 3300 ms flight, clamped by the route, then the .35 fast factor and the calm half.
+    expect(calls).toEqual(["whoosh:true", "cue:whoosh:557"]);
     expect(calls).not.toContain("enabled:false");
     scene.finish();
   });
@@ -948,7 +1040,7 @@ describe("audio cues (P1-58)", () => {
     const { scene } = await toPromptWithAudio(t, audio);
     await answer(t, "fine");
     hooksOf(scene).onRouteLaid?.();
-    expect(calls).toContain("cue:whoosh:4000");
+    expect(calls).toContain("cue:whoosh:3857");
     t.controller.skipAnimation();
     await flush();
     expect(calls).toContain("cut");
@@ -1011,7 +1103,7 @@ describe("audio cues (P1-58)", () => {
     director.replay();
     expect(scene.fake.playBatch).toHaveBeenCalledTimes(2);
     hooksOf(scene).onRouteLaid?.();
-    expect(calls).toEqual(["whoosh:true", "cue:whoosh:4000"]);
+    expect(calls).toEqual(["whoosh:true", "cue:whoosh:3857"]);
     scene.finish();
     await flush();
   });
@@ -1033,7 +1125,7 @@ describe("audio cues (P1-58)", () => {
     // The batch's own reveal chord plays at onBackwardDone, after the boing and the voice.
     expect(calls).toEqual([
       "whoosh:true",
-      "cue:whoosh:4700",
+      "cue:whoosh:4532",
       "whoosh:false",
       "cue:boing",
       "voice:meh:d0.3:paired",
@@ -1093,16 +1185,20 @@ describe("per-neuron notes (P1-59)", () => {
     await answer(t, "fine");
     calls.length = 0;
     const hooks = hooksOf(scene);
-    hooks.onRouteLaid?.();
     for (const step of [0, 1, 2, 3]) hooks.onLayerLit?.(step, 4);
+    hooks.onRouteLaid?.();
     hooks.onSignalArrived?.();
     expect(calls).toEqual([
+      // One note per lit layer, at the reference's pan rule (item 11)...
+      "cue:neuron:fine:0:0",
+      "cue:neuron:fine:1:0.3",
+      "cue:neuron:fine:2:-0.3",
+      "cue:neuron:fine:3:0.3",
+      // ...then the route is laid: the top of the ladder, then the whoosh (item 19).
+      "cue:neuron:fine:4:-0.3",
+      "cue:neuron:fine:5:0.3",
       "whoosh:true",
-      "cue:whoosh:4000",
-      "cue:neuron:fine:0:-1",
-      "cue:neuron:fine:1:-0.5",
-      "cue:neuron:fine:2:0",
-      "cue:neuron:fine:3:0.5",
+      "cue:whoosh:3857",
       "whoosh:false",
       "cue:boing",
       "voice:happy:d0.3:paired",
@@ -1122,7 +1218,15 @@ describe("per-neuron notes (P1-59)", () => {
     // The dead end lights two segments, so only two notes, on the dead-end ladder (tier hall).
     hooks.onLayerLit?.(0, 2);
     hooks.onLayerLit?.(1, 2);
-    expect(calls).toEqual(["cue:neuron:hall:0:-1", "cue:neuron:hall:1:0"]);
+    expect(calls).toEqual(["cue:neuron:hall:0:0", "cue:neuron:hall:1:0.3"]);
+    // The route is laid: the dead end's third note, then the whoosh.
+    calls.length = 0;
+    hooks.onRouteLaid?.();
+    expect(calls.slice(0, 3)).toEqual([
+      "cue:neuron:hall:2:-0.3",
+      "whoosh:true",
+      "cue:whoosh:2365",
+    ]);
     scene.finish();
   });
 

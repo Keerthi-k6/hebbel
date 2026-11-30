@@ -4,24 +4,59 @@ import { createAudio } from "../audio";
 import {
   DEFAULT_WHOOSH_MS,
   type DirectorAudio,
+  FAST_FACTOR,
   isStrongTier,
   neuronPan,
+  ROUTE_CLAMP_MAX,
+  ROUTE_CLAMP_MIN,
+  routeGaps,
+  THINK_BLOOP_MS,
   whooshMs,
 } from "./audio-cues";
 
-describe("whoosh length", () => {
-  it("follows the tier's flight time", () => {
-    expect(whooshMs("frontier", false, false)).toBe(2700);
-    expect(whooshMs("slop", false, false)).toBe(5600);
-    expect(whooshMs("hall", false, false)).toBe(4300);
+describe("whoosh length (item 19)", () => {
+  it("scales the flight time by the route-length clamp (T:2483)", () => {
+    // A success on the default topology: 5 layer gaps of 135 units, clamp 675/700.
+    const success = whooshMs("fine", false, false, routeGaps(true, 5, null));
+    expect(success).toBe(Math.round(4000 * (675 / 700)));
+    // A dead end at layer 2: 270 units, under the .55 floor.
+    const dead = whooshMs("hall", false, false, routeGaps(false, 5, 2));
+    expect(dead).toBe(Math.round(4300 * ROUTE_CLAMP_MIN));
+    // A long route clamps at the top: 12 gaps of 135 = 1620 units, 1620/700 > 1.4.
+    const long = whooshMs("slop", false, false, 12);
+    expect(long).toBe(Math.round(5600 * ROUTE_CLAMP_MAX));
   });
-  it("fast mode and reduced effects halve it", () => {
-    expect(whooshMs("fine", true, false)).toBe(2000);
-    expect(whooshMs("fine", false, true)).toBe(2000);
-    expect(whooshMs("fine", true, true)).toBe(1000);
+
+  it("runs fast mode at the reference's .35 factor, not half", () => {
+    expect(FAST_FACTOR).toBe(0.35);
+    const base = whooshMs("fine", false, false, 5);
+    expect(whooshMs("fine", true, false, 5)).toBe(Math.round(base * 0.35));
+    expect(whooshMs("fine", true, false, 5)).not.toBe(Math.round(base / 2));
   });
+
+  it("keeps the calm half under reduced effects", () => {
+    const base = whooshMs("fine", false, false, 5);
+    expect(whooshMs("fine", false, true, 5)).toBe(Math.round(base / 2));
+    expect(whooshMs("fine", true, true, 5)).toBe(Math.round(base * 0.35 * 0.5));
+  });
+
   it("falls back to the default for a tier without a flight time (failure path)", () => {
-    expect(whooshMs("mystery" as TierId, false, false)).toBe(DEFAULT_WHOOSH_MS);
+    expect(whooshMs("mystery" as TierId, false, false, 5)).toBe(
+      Math.round(DEFAULT_WHOOSH_MS * (675 / 700)),
+    );
+  });
+
+  it("estimates the route's gaps from the plan's shape", () => {
+    expect(routeGaps(true, 5, null)).toBe(5);
+    expect(routeGaps(false, 5, 2)).toBe(2);
+    expect(routeGaps(false, 5, null)).toBe(1);
+    expect(routeGaps(true, 0, null)).toBe(1);
+  });
+});
+
+describe("think bloops (item 20)", () => {
+  it("blips every 420 ms, the reference's cadence (T:1873)", () => {
+    expect(THINK_BLOOP_MS).toBe(420);
   });
 });
 
@@ -34,19 +69,23 @@ describe("strong tiers", () => {
   });
 });
 
-describe("neuron pan", () => {
-  it("sweeps from the left to the right with the steps", () => {
-    expect(neuronPan(0, 4)).toBe(-1);
-    expect(neuronPan(1, 4)).toBe(-0.5);
-    expect(neuronPan(2, 4)).toBe(0);
-    expect(neuronPan(3, 4)).toBe(0.5);
+describe("neuron pan (item 11)", () => {
+  it("is 0 for the first note, then alternates right and left at .3 (T:2503, T:2508)", () => {
+    expect(neuronPan(0)).toBe(0);
+    expect(neuronPan(1)).toBe(0.3);
+    expect(neuronPan(2)).toBe(-0.3);
+    expect(neuronPan(3)).toBe(0.3);
+    expect(neuronPan(4)).toBe(-0.3);
+    expect(neuronPan(5)).toBe(0.3);
   });
-  it("stays inside the speakers and survives a bad count (failure path)", () => {
-    expect(neuronPan(9, 4)).toBe(1);
-    expect(neuronPan(-1, 4)).toBe(-1);
-    expect(neuronPan(0, 0)).toBe(0);
-    expect(neuronPan(2, -3)).toBe(0);
-    expect(neuronPan(1, Number.NaN)).toBe(0);
+
+  it("never sweeps, and survives a bad step (failure path)", () => {
+    // The old sweep would give -1 at the first note and +1 at the last.
+    expect(neuronPan(0)).not.toBe(-1);
+    expect(neuronPan(5)).not.toBe(1);
+    expect(Math.abs(neuronPan(99))).toBe(0.3);
+    expect(neuronPan(-1)).toBe(0);
+    expect(neuronPan(Number.NaN)).toBe(0);
   });
 });
 
