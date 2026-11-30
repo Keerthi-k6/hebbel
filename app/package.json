@@ -36,6 +36,7 @@
     "content:generate": "npm run content:generate -w @hebbel/tool-content --",
     "content:verify": "npm run content:verify -w @hebbel/tool-content --",
     "content:bank": "npm run content:bank -w @hebbel/tool-content --",
+    "content:bank-sql": "npm run content:bank-sql -w @hebbel/tool-content --",
     "content:publish": "npm run content:publish -w @hebbel/tool-content --"
   },
   "devDependencies": {
