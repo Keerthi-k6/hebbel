@@ -290,3 +290,4 @@ One line per task, added by the session that runs the queue (`playbook/orchestra
 - 2026-11-30 23:38: dev-head CI green at 918fd9e (covers the P1-86 merge). In flight: P2-02, P2-04, P1-49.
 - 2026-11-30 23:45: P2-04 merged into dev at 9ceff99 (dev-head CI green). P2-07 starts now. In flight: P2-02, P1-49.
 - 2026-11-30 23:48: P2-02 merged into dev at 0d7e674 (dev-head CI green). P2-03 and P2-08 start now in parallel. In flight: P2-07, P1-49.
+- 2026-11-30 23:56: P2-07 merged into dev at 0d187dc (dev-head CI green). P2-08 starts now. In flight: P2-03, P1-49.
