@@ -6,11 +6,13 @@ import {
   GENERATE_PACE_MS,
   HttpError,
   listModelIds,
+  MAX_COMPLETION_TOKENS,
   preflightModels,
   providerFromEnv,
   REASONING_EFFORT,
   RECHECK_MODEL,
   stripReasoning,
+  TruncatedError,
 } from "./provider.ts";
 
 // A fake key shape, only used to prove that it never reaches the output.
@@ -175,6 +177,98 @@ describe("pacing", () => {
     await provider?.complete({ task: "generate", system: "s", user: "u" });
     await provider?.complete({ task: "generate", system: "s", user: "u" });
     expect(sleeps).toEqual([GENERATE_PACE_MS]);
+  });
+});
+
+describe("attempt diagnostics", () => {
+  it("returns model, finish reason and usage from completeWithInfo", async () => {
+    const fetchImpl: typeof fetch = async () =>
+      jsonRes({
+        choices: [
+          { message: { content: '{"prompts":[]}' }, finish_reason: "stop" },
+        ],
+        usage: { prompt_tokens: 10, completion_tokens: 20, total_tokens: 30 },
+      });
+    const provider = providerFromEnv(
+      { GROQ_API_KEY: KEY },
+      { fetch: fetchImpl },
+    );
+    const res = await provider?.completeWithInfo?.({
+      task: "generate",
+      system: "s",
+      user: "u",
+    });
+    expect(res?.text).toBe('{"prompts":[]}');
+    expect(res?.model).toBe(GENERATE_MODEL);
+    expect(res?.finishReason).toBe("stop");
+    expect(res?.usage).toEqual({
+      promptTokens: 10,
+      completionTokens: 20,
+      totalTokens: 30,
+    });
+  });
+
+  it("sends the raised completion ceiling for both roles", async () => {
+    const bodies: Record<string, unknown>[] = [];
+    const fetchImpl: typeof fetch = async (_url, init) => {
+      bodies.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
+      return jsonRes(chatBody("{}"));
+    };
+    const provider = providerFromEnv(
+      { GROQ_API_KEY: KEY },
+      { fetch: fetchImpl },
+    );
+    await provider?.complete({ task: "generate", system: "s", user: "u" });
+    await provider?.complete({ task: "recheck", system: "s", user: "u" });
+    for (const b of bodies)
+      expect(b.max_completion_tokens).toBe(MAX_COMPLETION_TOKENS);
+  });
+
+  it("fails a truncated reply instead of parsing a partial day", async () => {
+    const fetchImpl: typeof fetch = async () =>
+      jsonRes({
+        choices: [
+          {
+            message: { content: '{"prompts":[{"text":' },
+            finish_reason: "length",
+          },
+        ],
+        usage: {
+          prompt_tokens: 10,
+          completion_tokens: 8000,
+          total_tokens: 8010,
+        },
+      });
+    const provider = providerFromEnv(
+      { GROQ_API_KEY: KEY },
+      { fetch: fetchImpl },
+    );
+    const err = await provider
+      ?.complete({ task: "generate", system: "s", user: "u" })
+      .catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(TruncatedError);
+    expect((err as Error).message).toContain("finish_reason length");
+    expect((err as Error).message).toContain(GENERATE_MODEL);
+    expect((err as Error).message).toContain("8000");
+    expect((err as Error).message).not.toContain(KEY);
+  });
+
+  it("does not retry a truncation as if it were a 429", async () => {
+    let calls = 0;
+    const fetchImpl: typeof fetch = async () => {
+      calls += 1;
+      return jsonRes({
+        choices: [{ message: { content: "x" }, finish_reason: "length" }],
+      });
+    };
+    const provider = providerFromEnv(
+      { GROQ_API_KEY: KEY },
+      { fetch: fetchImpl, sleep: async () => {} },
+    );
+    await expect(
+      provider?.complete({ task: "generate", system: "s", user: "u" }),
+    ).rejects.toThrow(TruncatedError);
+    expect(calls).toBe(1);
   });
 });
 
