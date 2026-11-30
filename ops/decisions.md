@@ -930,7 +930,16 @@ Entry format:
 
 ## D-091 The "cyan" tunnel is the emergent tier's own page colour, not a palette bug
 - task: P1-106 (built, head 2b9e746), the corp side-by-side re-check
-- status: open
+- status: answered
 - asked: 2026-12-01
 - question: D-089 item 1 asked for the lit route, rails and nodes to be forced from cyan to the page's green phosphor. The builder found the renderer's constants ARE the page's own values: the unlit tunnel is the page's 120,170,190, the neutral network its 157,230,255, and the cyan in the corp screenshots is the emergent tier's colour (77,226,255) — the real game scored Haskell emergent while the reference demo scored it fine-tuned (green 61,255,122). The page's tunnel, result card and dead-end magenta all run on tier colours, so forcing green regardless of tier would contradict the page's own TIERS colouring. The builder pinned the page values instead of replacing them.
 - recommendation: keep the tier colours as the page defines them (the parity is now pinned value-for-value; the corp re-check will still see cyan for an emergent answer, which is correct per the page). If the owner wants the lit route forced to green phosphor regardless of tier, that is a new decision contradicting the page's TIERS table — say "force green" and a small follow-up overrides the tier colouring for the lit route only. Also note: the reference demo's tier assignment differs because its fixture day scores differently, not because of a renderer bug.
+
+## D-092 Order to a working end-to-end game locally, and what waits
+- task: the queue after P1-85, P1-105 and P1-106
+- status: answered
+- asked: 2026-12-01
+- question: the queue session asked for the order after the wiring audit (P1-85) found follow-ups: start Playwright first, or fix the follow-ups first
+- answer: The owner direction is a working end-to-end game on the laptop first (Pages and deploy later). Order: (1) the mascot exactness fix of D-090 (the stage 3 face at every size, the exact page motion, the parity test through node:vm), alone on the mascot and renderer files, if it is not already merged; (2) the follow-up fixes from the audit, in one task if the files allow: the answer-field CSS leak (the .hb-field rules in play.css must not reach the answer input; the answer input stays at 16 px or more so iOS does not zoom; extend the 16 px check to every stylesheet that can match the answer input), the compact media threshold at the spec value 660, the menu close key at 44 px; (3) the corp session plays all seven rounds and the recap in a real browser at phone and laptop size (the first full manual run) and writes what it finds; fixes from that run come before anything else; (4) then Playwright (P1-48, P1-60, install approved in D-067b); (5) then the batch review of the D-074 range; (6) the demo publish to the Pages repo and the Worker deploy decision stay for later, nothing is published until the owner says so. Not built, on purpose for now: the guide page Watch the fly-through action (D-067), the full-charge line on the fixture day (not a bug), D-091 stays as answered above. The result card clipping and the arrival checks (D-089) stay in the queue right after (2) if they are not done.
+- answered-by: assistant under D-066, for the owner, 2026-12-01
+- applied:
