@@ -13,10 +13,12 @@ if (!page) throw new Error("page missing from _pages.ts: /privacy/");
     <h1>Privacy</h1>
     <p>This is a placeholder. The full policy lands before the site goes public.</p>
     <ul>
-      <li>There are no accounts and no login.</li>
+      <li>There are no accounts. While the site is private, Cloudflare Access asks for an email sign-in to reach it. That sign-in goes away when the site opens.</li>
       <li>Your network, loss and progress are saved on your device.</li>
       <li>This site loads no third-party scripts, fonts or analytics.</li>
-      <li>Text that players type appears on public pages only after a human review approves it.</li>
+      <li>Typed answers, up to 60 characters, go to Groq, a third-party AI service, for scoring. The browser talks only to this site.</li>
+      <li>Typed answers are not reviewed before they show. When three different players send the same answer, other players see it in the reveal for that prompt.</li>
+      <li>A report can carry a short note. Typed answers and report notes are deleted after 30 days.</li>
     </ul>
   </SiteCopy>
 </Base>

@@ -110,7 +110,7 @@ export const HOW_TO_PLAY_FAQ: readonly Faq[] = [
   {
     question: "How does rarity work?",
     answer:
-      "The answer list gives each recognized answer a tier. Slop earns 5, Baseline 20, Fine-tuned 45, Emergent 70, and Frontier 100. Common answers still count. If your answer is missing from the list, you can try another before the clock runs out. A timeout or a dead end earns zero.",
+      "The answer list gives each recognized answer a tier. Slop earns 5, Baseline 20, Fine-tuned 45, Emergent 70, and Frontier 100. Common answers still count. If your answer is missing from the list, you can try another before the clock runs out. A timeout or a dead end earns zero. If three players send the same answer that is not on the list, it can appear in the reveal for that prompt.",
   },
   {
     question: "What am I seeing in the tunnel?",
@@ -125,12 +125,12 @@ export const HOW_TO_PLAY_FAQ: readonly Faq[] = [
   {
     question: "What can I share after a run?",
     answer:
-      "Copy result gives you the total, pixel charge, and seven round symbols. Your typed answers stay out of it, so someone else can try the prompts without spoilers. Your private recap also shows your answers and the network you built.",
+      "Copy result gives you the total, pixel charge, and seven round symbols. Your typed answers stay out of it, so someone else can try the prompts without spoilers. Your private recap shows your matched answers and tiers, plus the network you built.",
   },
   {
     question: "How can I play with friends?",
     answer:
-      "Open Training Party to play live. Everyone gets the same prompts on the same clock. If you’ve already finished a solo run, use Challenge a friend to send a score-to-beat link. They can play the same set whenever they’re ready.",
+      "Training Party is not available yet. When it lands, everyone gets the same prompts on the same clock. If you’ve already finished a solo run, use Challenge a friend to send a score-to-beat link. They can play the same set whenever they’re ready.",
   },
   {
     question: "How do I get into the Hall of Fame?",
