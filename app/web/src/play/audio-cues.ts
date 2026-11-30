@@ -25,6 +25,9 @@ export const VOICE_DELAY_S = 0.3;
 /** Whoosh length for a tier with no known flight time (estimate). */
 export const DEFAULT_WHOOSH_MS = 1800;
 
+/** A think blip every 420 ms while the route lights (T:1873; estimate for the drift). */
+export const THINK_BLOOP_MS = 420;
+
 /**
  * Flight times per tier, copied as estimates from the renderer's TIER_FX table. The director
  * cannot import the renderer (ADR-003), so these are estimates: a drift only changes how long
@@ -39,14 +42,50 @@ const FLIGHT_MS: Partial<Record<TierId, number>> = {
   frontier: 2700,
 };
 
-/** The whoosh lasts as long as the flight: fast mode and reduced effects run twice as fast. */
+/** One layer gap of the chase route, in the renderer's world units (estimate; layout.ts). */
+const ROUTE_GAP_UNITS = 135;
+/** The route length the reference divides by for its clamp (T:2483). */
+const ROUTE_REF_UNITS = 700;
+/** The reference's clamp bounds (T:2483: `clamp((sEnd - sStart) / 700, .55, 1.4)`). */
+export const ROUTE_CLAMP_MIN = 0.55;
+export const ROUTE_CLAMP_MAX = 1.4;
+/** The reference's speed factor in fast mode (T:1957): .35, not the half the old table used. */
+export const FAST_FACTOR = 0.35;
+
+/**
+ * The route's length in layer gaps: to the mascot on a success (every layer gap plus the
+ * mascot's own link), to the dead neuron otherwise. An estimate the whoosh clamp runs on.
+ */
+export function routeGaps(
+  reachesOutput: boolean,
+  layerCount: number,
+  deadLayer: number | null,
+): number {
+  if (reachesOutput) return Math.max(1, layerCount);
+  return Math.max(1, deadLayer ?? 1);
+}
+
+/**
+ * How long the whoosh lasts: the tier's flight time scaled by the reference's route-length
+ * clamp (T:2483) and its speed factor (T:1957) — fast mode runs at .35, not half. Reduced
+ * effects keep the calm half. The route length is an estimate (see routeGaps): a drift only
+ * changes how long the whoosh lasts, never the game.
+ */
 export function whooshMs(
   tier: TierId,
   fast: boolean,
   reduced: boolean,
+  gaps: number,
 ): number {
   const base = FLIGHT_MS[tier] ?? DEFAULT_WHOOSH_MS;
-  return Math.round(base / ((fast ? 2 : 1) * (reduced ? 2 : 1)));
+  const len = Math.max(0, gaps) * ROUTE_GAP_UNITS;
+  const clamp = Math.max(
+    ROUTE_CLAMP_MIN,
+    Math.min(ROUTE_CLAMP_MAX, len / ROUTE_REF_UNITS),
+  );
+  return Math.round(
+    base * clamp * (fast ? FAST_FACTOR : 1) * (reduced ? 0.5 : 1),
+  );
 }
 
 /** A strong tier (emergent, frontier) turns the happy voice into the excited one, as v8 does. */
@@ -55,10 +94,10 @@ export function isStrongTier(tier: TierId): boolean {
 }
 
 /**
- * Stereo pan for one neuron note: the run sweeps from the left speaker to the right as the
- * route lights, from the ratio step / steps (estimate; v8 alternated the channels instead).
+ * Stereo pan for one neuron note: 0 for the first note, then alternating right and left at
+ * .3, the reference's rule (T:2503, T:2508) — not the left-to-right sweep the old run used.
  */
-export function neuronPan(step: number, steps: number): number {
-  if (!Number.isFinite(steps) || steps <= 0) return 0;
-  return Math.max(-1, Math.min(1, (step / steps) * 2 - 1));
+export function neuronPan(step: number): number {
+  if (!Number.isFinite(step) || step <= 0) return 0;
+  return step % 2 === 1 ? 0.3 : -0.3;
 }

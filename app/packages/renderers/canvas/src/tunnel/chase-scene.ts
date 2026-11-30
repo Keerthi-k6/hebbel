@@ -11,11 +11,15 @@ import {
   routeAt,
   routeFrame,
   type Vec3,
+  vadd,
   vnorm,
+  vsc,
   vsub,
 } from "../chase";
 import { Blinker, mascotDrawCells, mascotPose } from "../mascot";
+import { seeded } from "../rng";
 import { ease } from "../timeline";
+import { CHASE_FX } from "../tunnel-look";
 import {
   createArrivalFx,
   feedGlowAlpha,
@@ -23,6 +27,7 @@ import {
   flashAlpha,
   glowLevel,
   RING_K0,
+  type Spark,
 } from "./arrival-fx";
 import type { Ctx2D } from "./canvas-tunnel";
 import { FACE_GRID } from "./face-texture";
@@ -40,7 +45,8 @@ import type {
  * drawTube, drawFront, drawStreaks, drawHead and the mascot billboard at the route end.
  * Plain 2D, like the page: this camera never needs WebGL. The controller hands it the route
  * once per batch and the per-frame state each frame; the maths lives in ../chase.ts.
- * The arrival effects at the billboard are the page's arrival block (D-086 step 2).
+ * The arrival effects at the billboard are the page's arrival block (D-086 step 2), and the
+ * per-neuron flight effects are its onPass (item 12).
  */
 export interface ChasePainter {
   readonly canvas: TunnelCanvas;
@@ -82,6 +88,210 @@ interface Line {
   y2: number;
 }
 
+/** A pass spark plus its decay rate: the page's wparts entry (T:1241-1247). */
+export interface PassSpark extends Spark {
+  decay: number;
+}
+
+/**
+ * The page's wburst (T:1241-1247): random unit velocities, biased. Like the arrival's port,
+ * every spark keeps the nominal decay, so the lifetime tests can pin the burst exactly.
+ */
+function wburst(
+  out: PassSpark[],
+  rnd: () => number,
+  at: Vec3,
+  rgb: string,
+  n: number,
+  speed: number,
+  size: number,
+  lifeMs: number,
+  bias: Vec3 | null,
+): void {
+  for (let k = 0; k < n; k++) {
+    const v = vnorm([rnd() - 0.5, rnd() - 0.5, rnd() - 0.5]) as Vec3;
+    const sp = speed * (0.35 + rnd() * 0.9);
+    const dir = bias ? vnorm(vadd(v, bias)) : v;
+    out.push({
+      p: [at[0], at[1], at[2]],
+      v: vsc(dir, sp),
+      life: 1,
+      decay: 1 / lifeMs,
+      rgb,
+      size: size * (0.6 + rnd() * 0.8),
+    });
+  }
+}
+
+/** What one neuron pass carries into the effects (the page's onPass arguments, T:1824-1836). */
+export interface PassStart {
+  /** The neuron's world point. */
+  at: Vec3;
+  /** The tier colour as "r,g,b". */
+  rgb: string;
+  /** The tier's spark count (the page's FX.sparks). */
+  sparks: number;
+  /** The tier's look brightness, for the burst speed. */
+  bright: number;
+  /** The tier's look flare; tiers without one only spark and kick. */
+  flare: number;
+  low: boolean;
+  reduced: boolean;
+}
+
+/**
+ * The per-neuron flight effects (arrival-compare item 12, the page's onPass, T:1824-1836):
+ * a spark burst at each neuron passed, a camera kick, and for tiers with flare a flare and
+ * a flash of .1 * flare, at most one flare per 340 ms. Pure of the canvas, so the tests run
+ * headless; the painter projects and draws it.
+ */
+export interface PassFx {
+  /** Fires one neuron pass. Anything running keeps running. */
+  pass(cfg: PassStart): void;
+  /** Advances the state by one frame. */
+  update(dtMs: number): void;
+  /** Forgets everything: a new batch starts clean. */
+  reset(): void;
+  /** The live pass sparks. */
+  readonly sparks: readonly PassSpark[];
+  /** The smoothed camera kick, 0 to 1 (the page's fly.kickS). */
+  readonly kick: number;
+  /** The full-screen flash value from the passes, 0 when off. */
+  readonly flash: number;
+  /** The flash colour as "r,g,b". */
+  readonly flashRgb: string;
+  /** The vanishing-point flare from the passes, 0 when off. */
+  readonly flare: number;
+}
+
+/** The pass kick decays over 520 ms and smooths over 90 ms, the page's fly.kick (T:1869). */
+const PASS_KICK_MS = 520;
+const PASS_KICK_SMOOTH_MS = 90;
+/** The pass flash decays like the arrival flash (T:1886); the flare over 380 ms (T:1887). */
+const PASS_FLASH_MS = 300;
+const PASS_FLARE_MS = 380;
+/** At most one flare per 340 ms (T:1832). */
+const PASS_FLARE_GAP_MS = 340;
+/** The pass burst: speed 1.2 + bright * 1.6, size 1.3, life 700 ms (T:1829). */
+const PASS_BURST_SPEED_BASE = 1.2;
+const PASS_BURST_SIZE = 1.3;
+const PASS_BURST_LIFE_MS = 700;
+
+export function createPassFx(seed = 97): PassFx {
+  const rnd = seeded(seed);
+  let sparks: PassSpark[] = [];
+  let kick = 0;
+  let kickS = 0;
+  let flash = 0;
+  let flashRgb = "255,255,255";
+  let flare = 0;
+  let clock = 0;
+  let lastFlareT = Number.NEGATIVE_INFINITY;
+  return {
+    pass(cfg) {
+      const n = cfg.low ? Math.ceil(cfg.sparks / 3) : cfg.sparks;
+      if (n > 0)
+        wburst(
+          sparks,
+          rnd,
+          cfg.at,
+          cfg.rgb,
+          n,
+          PASS_BURST_SPEED_BASE + cfg.bright * 1.6,
+          PASS_BURST_SIZE,
+          PASS_BURST_LIFE_MS,
+          null,
+        );
+      if (cfg.reduced) return;
+      kick = 1;
+      if (cfg.flare > 0 && !cfg.low && clock - lastFlareT > PASS_FLARE_GAP_MS) {
+        lastFlareT = clock;
+        flare = Math.max(flare, cfg.flare);
+        flash = Math.max(flash, 0.1 * cfg.flare);
+        flashRgb = cfg.rgb;
+      }
+    },
+    update(dtMs) {
+      const dt = Math.max(0, Math.min(100, dtMs));
+      clock += dt;
+      const k = dt / 16;
+      const drag = 0.965 ** k;
+      for (const q of sparks) {
+        q.p = [q.p[0] + q.v[0] * k, q.p[1] + q.v[1] * k, q.p[2] + q.v[2] * k];
+        q.v = vsc(q.v, drag);
+        q.life -= dt * q.decay;
+      }
+      sparks = sparks.filter((q) => q.life > 0);
+      kick = Math.max(0, kick - dt / PASS_KICK_MS);
+      kickS += (kick - kickS) * (1 - Math.exp(-dt / PASS_KICK_SMOOTH_MS));
+      flash = Math.max(0, flash - dt / PASS_FLASH_MS);
+      flare = Math.max(0, flare - dt / PASS_FLARE_MS);
+    },
+    reset() {
+      sparks = [];
+      kick = 0;
+      kickS = 0;
+      flash = 0;
+      flare = 0;
+      clock = 0;
+      lastFlareT = Number.NEGATIVE_INFINITY;
+    },
+    get sparks() {
+      return sparks;
+    },
+    get kick() {
+      return kickS;
+    },
+    get flash() {
+      return flash;
+    },
+    get flashRgb() {
+      return flashRgb;
+    },
+    get flare() {
+      return flare;
+    },
+  };
+}
+
+/**
+ * The route nodes the head has newly passed at distance `s`: the page's pass loop
+ * (T:1868-1869), which counts a node once the head is within 1 unit of it. `from` is the
+ * first node still to check; the result is contiguous, so the caller jumps `from` past it.
+ */
+export function newlyPassed(
+  nodeD: readonly number[],
+  s: number,
+  from: number,
+): number[] {
+  const out: number[] = [];
+  const passS = s + 1;
+  for (
+    let i = Math.max(0, from);
+    i < nodeD.length && (nodeD[i] ?? Number.POSITIVE_INFINITY) <= passS;
+    i++
+  )
+    out.push(i);
+  return out;
+}
+
+/**
+ * The per-tier spark count of the pass burst: the page's FX.sparks (T:619-626, T:1829),
+ * the same table the setup's tube, gap and rails come from. The setup does not carry the
+ * spark count, so the painter reads it off those numbers; an unknown setup sparks nothing.
+ */
+export function passSparksOf(setup: ChaseSetup): number {
+  for (const fx of Object.values(CHASE_FX)) {
+    if (
+      fx.tube === setup.tube &&
+      fx.gap === setup.gap &&
+      fx.rails === setup.rails
+    )
+      return fx.sparks;
+  }
+  return 0;
+}
+
 export function createChasePainter(
   canvas: TunnelCanvas,
   ctx: Ctx2D,
@@ -102,6 +312,10 @@ export function createChasePainter(
   let bbPopT = -1e9;
   /** The id of the arrival kick already started, so each arrival starts once. */
   let arrivalSeen = -1;
+  /** The per-neuron flight effects (the page's onPass, item 12). */
+  const pass = createPassFx();
+  /** The first route node still to check for a pass; the input (0) is pre-passed (T:2479). */
+  let passed = 1;
   const blinker = new Blinker();
   const fx = createArrivalFx();
   const streaks: Streak[] = [];
@@ -205,6 +419,8 @@ export function createChasePainter(
       bbMoodT = 0;
       bbPopT = -1e9;
       arrivalSeen = -1;
+      pass.reset();
+      passed = 1;
       fx.reset();
     },
     draw(state, look, dtMs, reduced, low) {
@@ -218,21 +434,45 @@ export function createChasePainter(
         ctx.restore();
         return;
       }
-      clock += Math.max(0, Math.min(100, dtMs));
+      const dt = Math.max(0, Math.min(100, dtMs));
+      clock += dt;
       tierRgb = rgbOf(look);
       const R = s.route;
       const fogFar = low ? CHASE.fogFarLow : CHASE.fogFar;
       const fog = (z: number) => fogOf(z, CHASE.fogNear, fogFar);
       // The arrival effects advance even before they start, so the state is always fresh.
       fx.update(dtMs, reduced);
+      pass.update(dt);
+
+      // The per-neuron flight effects (item 12): as the head passes each route node, sparks
+      // burst there, the camera takes a kick, and a tier with flare lights the vanishing
+      // point and flashes. The dead end's last node only marks the neuron (T:1828).
+      const hits = newlyPassed(R.nodeD, state.s, passed);
+      if (hits.length > 0) {
+        passed = (hits.at(-1) ?? passed) + 1;
+        for (const i of hits) {
+          if (s.fail && i === R.nodes.length - 1) continue;
+          const at = R.nodes[i] as Vec3;
+          pass.pass({
+            at,
+            rgb: tierRgb,
+            sparks: passSparksOf(s),
+            bright: look.brightness,
+            flare: look.flare,
+            low,
+            reduced,
+          });
+        }
+      }
 
       // The pose, the page's flightPose chase branch, with the shake and roll on top.
       flightPose(R, state.s, "chase", pose);
       let fov = pose.fov;
       let roll = 0;
       if (!reduced) {
-        // The page's camera kick (T:1208-1215): the arrival impulse rides with the speed.
-        const kick = fx.kick;
+        // The page's camera kick (T:1208-1215): the arrival impulse and the per-neuron
+        // pass kicks ride with the speed.
+        const kick = Math.min(1, fx.kick + pass.kick);
         const A = look.shake * (0.35 * state.vNorm + 1.2 * kick) * 2.2;
         const sx =
           (Math.sin(clock * 0.037) * 0.6 +
@@ -560,8 +800,19 @@ export function createChasePainter(
         }
       }
 
-      // The arrival sparks, the page's drawWorldParts (T:1602-1610): world-space dashes.
+      // The arrival and pass sparks, the page's drawWorldParts (T:1602-1610): world-space
+      // dashes. The pass sparks come from the per-neuron bursts (item 12).
       for (const q of fx.sparks) {
+        projectPoint(cam, q.p, P);
+        if (!P.ok || P.z <= NEAR + 1) continue;
+        const sz = Math.max(1, Math.min(46, q.size * (cam.F / P.z)));
+        const a =
+          Math.max(0, Math.min(1, q.life)) *
+          Math.max(0, Math.min(1, (P.z - NEAR) / 20)) *
+          Math.max(0.4, fog(P.z));
+        add(q.rgb, a, sz, P.x - sz / 2, P.y, P.x + sz / 2, P.y);
+      }
+      for (const q of pass.sparks) {
         projectPoint(cam, q.p, P);
         if (!P.ok || P.z <= NEAR + 1) continue;
         const sz = Math.max(1, Math.min(46, q.size * (cam.F / P.z)));
@@ -644,10 +895,23 @@ export function createChasePainter(
           }
         }
       }
-      // The arrival flash, the page's drawPost (T:1799, T:1886): a full-screen additive fill.
-      if (fx.flash > 0.01) {
+      // The pass flare (item 12), the page's drawPost flare block (T:1792-1797): a glow of
+      // the tier colour across the horizon and a white core at the vanishing point. The
+      // page draws flat image sprites; the painter has only its radial glow, so the beam
+      // becomes two soft glows.
+      if (pass.flare > 0.01) {
+        const fa = pass.flare;
+        const minD = Math.min(w, h);
+        sprite(tierRgb, w / 2, cam.oy, minD * 0.7, 0.35 * fa);
+        sprite("255,255,255", w / 2, cam.oy, minD * 0.36, 0.5 * fa);
+      }
+      // The arrival and pass flashes, the page's drawPost (T:1799, T:1886): a full-screen
+      // additive fill at half the flash value.
+      const flash = Math.max(fx.flash, pass.flash);
+      if (flash > 0.01) {
+        const rgb = pass.flash > fx.flash ? pass.flashRgb : fx.flashRgb;
         ctx.globalCompositeOperation = "lighter";
-        ctx.fillStyle = `rgba(${fx.flashRgb},${flashAlpha(fx.flash)})`;
+        ctx.fillStyle = `rgba(${rgb},${flashAlpha(flash)})`;
         ctx.fillRect(0, 0, w, h);
         ctx.globalCompositeOperation = "source-over";
       }
@@ -659,6 +923,8 @@ export function createChasePainter(
       streaks.length = 0;
       lines.length = 0;
       fx.reset();
+      pass.reset();
+      passed = 1;
       bbPopT = -1e9;
       bbMood = "think";
       bbMoodT = 0;

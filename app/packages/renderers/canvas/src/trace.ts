@@ -33,6 +33,17 @@ export const TRACE_FX: Readonly<Record<TierId, TraceFx>> = {
 /** Reduced motion runs the pulse at one calm speed (T:2336). */
 export const TRACE_CALM_SEG_MS = 220;
 
+/** The pull's blend threshold the reference waits for (T:2335: `while(S.blend > .45)`). */
+export const TRACE_BLEND_AT = 0.45;
+
+/**
+ * The fraction of the pull at which the blend has eased down to TRACE_BLEND_AT, so the trace
+ * may start. The pull eases 1 to 0 with the cubic in-out, so blend = 1 - easeInOut(p), which
+ * passes .45 at p = 1 - cbrt(2 * .45) / 2 — about .5173, or about 1086 ms into the 2100 ms
+ * pull (arrival-compare item 15).
+ */
+export const TRACE_START_FRACTION = 1 - Math.cbrt(2 * TRACE_BLEND_AT) / 2;
+
 /** Tail steps that trail the head, and how far behind each sits, in segment units (T:2306-2308). */
 export const TRACE_TAIL = 6;
 export const TRACE_TAIL_STEP = 0.07;

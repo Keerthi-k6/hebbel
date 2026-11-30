@@ -19,6 +19,8 @@ import {
   type DirectorAudio,
   isStrongTier,
   neuronPan,
+  routeGaps,
+  THINK_BLOOP_MS,
   VOICE_DELAY_S,
   whooshMs,
 } from "./audio-cues";
@@ -183,6 +185,8 @@ export class PlayDirector {
   private cancelAuto: (() => void) | null = null;
   private runToken = 0;
   private playing: Promise<void> | null = null;
+  /** The thinking bloops' next blip, or null while they are quiet (item 20). */
+  private cancelBloop: (() => void) | null = null;
   private sawRound = false;
   private lastBatch: { snap: ScoredSnapshot } | null = null;
   private baseKnown = false;
@@ -272,6 +276,7 @@ export class PlayDirector {
     this.cancelAuto = null;
     this.cancelCaption?.();
     this.cancelCaption = null;
+    this.stopBloops();
     this.unsubscribe?.();
     this.unsubscribe = null;
     this.listeners.clear();
@@ -328,6 +333,7 @@ export class PlayDirector {
       } catch {
         // The picture failed; the card comes back all the same.
       }
+      this.stopBloops();
       if (run !== this.runToken) return;
       this.safe(() => r.setNetwork(after));
       this.setMascot({
@@ -361,6 +367,31 @@ export class PlayDirector {
     } catch {
       // The game plays on in silence.
     }
+  }
+
+  /**
+   * The thinking bloops (item 20): a soft think blip every 420 ms while the tunnel plays,
+   * the reference's cadence (T:1873). They start with the batch and stop when the route is
+   * laid (the whoosh takes over), when the play ends, or when the director is disposed.
+   */
+  private startBloops(): void {
+    this.stopBloops();
+    this.bloopLoop();
+  }
+
+  private bloopLoop(): void {
+    if (this.disposed) return;
+    this.cancelBloop = this.timer(() => {
+      this.cancelBloop = null;
+      if (this.disposed) return;
+      this.withAudio((a) => a.voice("think"));
+      this.bloopLoop();
+    }, THINK_BLOOP_MS);
+  }
+
+  private stopBloops(): void {
+    this.cancelBloop?.();
+    this.cancelBloop = null;
   }
 
   private setMascot(m: MascotVisual): void {
@@ -518,8 +549,9 @@ export class PlayDirector {
           // The pull-out is over (or skipped). Only now does the renderer get `after`.
           this.setNetwork(`after:${key}`, s.after);
           if (s.skipped && this.cutKey !== key) {
-            // A skip cuts the whoosh and any queued cue (P1-58).
+            // A skip cuts the whoosh and any queued cue (P1-58), and stops the bloops.
             this.cutKey = key;
+            this.stopBloops();
             this.withAudio((a) => a.cut());
           }
           // D-048: a threshold crossed on this answer grows the mascot now, once, after the pull-out.
@@ -653,16 +685,16 @@ export class PlayDirector {
 
   /**
    * The sound for one batch, from the renderer's hooks (P1-58): the whoosh as the tunnel
-   * rushes, one neuron note per lit layer on the way (P1-59), then at arrival the boing
-   * and the mood voice a beat later. The connect-back plays from the trace hooks (contract
-   * change 5): one note per point the reverse pulse reaches, the dead-end cue at the fizzle,
-   * and the tier chord when the pulse finishes (the reference's placement, T:2368). The
-   * chord and the dead-end cue stay away from the arrival so they never duck the mascot's
-   * own voice (D-086, arrival-compare items 6, 7, 16, 21). A renderer that never calls the
-   * trace hooks still plays its chord or dead-end cue at onBackwardDone, once per batch —
-   * the fallback placement P1-99 put in. `live` is true only for the play the game waits
-   * for: a replay never fires the first-run caption (D-085), which belongs to the first
-   * arrival alone.
+   * rushes, one neuron note per lit layer on the way (P1-59) with the top of the ladder
+   * when the route is laid (item 11), then at arrival the boing and the mood voice a beat
+   * later. The connect-back plays from the trace hooks (contract change 5): one note per
+   * point the reverse pulse reaches, the dead-end cue at the fizzle, and the tier chord when
+   * the pulse finishes (the reference's placement, T:2368). The chord and the dead-end cue
+   * stay away from the arrival so they never duck the mascot's own voice (D-086,
+   * arrival-compare items 6, 7, 16, 21). A renderer that never calls the trace hooks still
+   * plays its chord or dead-end cue at onBackwardDone, once per batch — the fallback
+   * placement P1-99 put in. `live` is true only for the play the game waits for: a replay
+   * never fires the first-run caption (D-085), which belongs to the first arrival alone.
    */
   private batchAudio(s: ScoredSnapshot, live: boolean): BatchHooks {
     // Once per batch: the reveal cue (chord or dead-end) plays exactly once, from the trace
@@ -676,6 +708,22 @@ export class PlayDirector {
         revealCued = true;
         fn(a);
       });
+    // The forward notes (item 11): the reference plays i=0 before layer 1 and i=L per layer
+    // up to its mascot link (T:2503-2509), so a success carries six notes and a dead end
+    // three. The hook carries one note per layer with edges, so the director remembers how
+    // many lit and plays the missing top of the ladder when the route is laid.
+    let litSteps = 0;
+    let sawLayer = false;
+    const note = (index: number, pan: number): void =>
+      this.withAudio((a) => {
+        // The audio queue keeps at least 70 ms between notes, so the calls may arrive
+        // together without merging. A hallucination passes tier hall, and the engine steps
+        // down its muffled falling ladder.
+        a.cue("neuron", { index, tier: s.plan.tier, pan });
+      });
+    // The thinking bloops (item 20) run from here — the tunnel's first frame — until the
+    // route is laid or the play ends.
+    this.startBloops();
     return {
       onBackwardDone: () =>
         reveal((a) => {
@@ -700,18 +748,22 @@ export class PlayDirector {
         if (!s.plan.reachesOutput) return;
         reveal((a) => a.cue("chord", { tier: s.plan.tier }));
       },
-      onLayerLit: (step, steps) =>
-        this.withAudio((a) => {
-          // One note per lit segment (contract change 4). The audio queue keeps at least
-          // 70 ms between notes, so the calls may arrive together without merging. A
-          // hallucination passes tier hall, and the engine steps down its dead-end ladder.
-          a.cue("neuron", {
-            index: step,
-            tier: s.plan.tier,
-            pan: neuronPan(step, steps),
-          });
-        }),
-      onRouteLaid: () =>
+      onLayerLit: (step) => {
+        sawLayer = true;
+        litSteps = Math.max(litSteps, step + 1);
+        note(step, neuronPan(step));
+      },
+      onRouteLaid: () => {
+        // The bloops stop here: the whoosh takes over, as the reference's tunnel phase
+        // ends at the signal (T:1873, T:2514).
+        this.stopBloops();
+        // The top of the ladder (item 11): the layers with edges stop short of the
+        // reference's mascot link, so the missing notes play here, where the route reaches
+        // the mascot — two more on a success, one on a dead end.
+        if (sawLayer) {
+          const top = s.plan.reachesOutput ? litSteps + 1 : litSteps;
+          for (let i = litSteps; i <= top; i++) note(i, neuronPan(i));
+        }
         this.withAudio((a) => {
           a.setWhooshActive(true);
           a.cue("whoosh", {
@@ -719,9 +771,15 @@ export class PlayDirector {
               s.plan.tier,
               s.settings.fastMode,
               s.settings.reduceEffects || this.deps.reducedMotion === true,
+              routeGaps(
+                s.plan.reachesOutput,
+                s.before.topology.layers.length,
+                s.plan.deadNeuron?.layer ?? null,
+              ),
             ),
           });
-        }),
+        });
+      },
       onSignalArrived: () => {
         if (live) this.showFirstRunCaption();
         this.withAudio((a) => {
@@ -760,6 +818,7 @@ export class PlayDirector {
       } catch {
         // A failed play is the same as a finished one for the game.
       }
+      this.stopBloops();
       if (run !== this.runToken) return;
       // The pull-out has ended (or the play was cut short): now the card may come.
       this.c.animationDone();
