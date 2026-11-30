@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:demo": "PUBLIC_STATIC_DEMO=1 PUBLIC_BASE_PATH=/fly-through-demo/ astro build",
     "preview": "astro preview"
   },
   "dependencies": {

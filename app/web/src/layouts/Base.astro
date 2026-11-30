@@ -9,6 +9,7 @@ import {
   serializeLd,
   websiteLd,
 } from "./site";
+import { DEMO_LINE, demoBasePath, isStaticDemo, withBasePath } from "./demo";
 import "../styles/global.css";
 
 interface Props {
@@ -30,6 +31,9 @@ const canonical = absoluteUrl(env, path);
 const image = absoluteUrl(env, DEFAULT_OG_IMAGE_PATH);
 const robots = isIndexable(env) && !noindex ? "index, follow" : "noindex, nofollow";
 const ld = [websiteLd(env), ...jsonLd];
+// The static demo (P1-84): a visible line on every page and a base-aware icon link.
+const demo = isStaticDemo(import.meta.env);
+const base = demoBasePath(import.meta.env);
 ---
 <html lang="en">
   <head>
@@ -40,7 +44,13 @@ const ld = [websiteLd(env), ...jsonLd];
     <meta name="robots" content={robots} />
     <meta name="theme-color" content="#05080a" />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- The normal build keeps the literal root-absolute icon (page-head.test.ts greps
+         it); the demo build prefixes the base path (P1-84). -->
+    {demo ? (
+      <link rel="icon" href={withBasePath(base, "/favicon.svg")} type="image/svg+xml" />
+    ) : (
+      <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    )}
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
@@ -55,6 +65,20 @@ const ld = [websiteLd(env), ...jsonLd];
     {ld.map((d) => <script type="application/ld+json" set:html={serializeLd(d)} />)}
   </head>
   <body>
+    {demo && <p class="demo-line">{DEMO_LINE}</p>}
     <slot />
   </body>
 </html>
+<style>
+  /* The static demo's visible line (P1-84): small, but on every page. */
+  .demo-line {
+    position: relative;
+    z-index: 3;
+    margin: 0;
+    padding: 0.5rem 1.25rem;
+    font-size: 0.85rem;
+    color: #d7e3ff;
+    background: rgb(6 12 13 / 0.92);
+    border-bottom: 1px solid rgb(157 230 255 / 0.14);
+  }
+</style>
