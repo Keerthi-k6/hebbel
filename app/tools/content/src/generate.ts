@@ -1,6 +1,7 @@
+import { existsSync } from "node:fs";
 import { type Day, DaySchema } from "@hebbel/contracts";
 import { contentHash } from "./hash.ts";
-import { ContentError, dirs, writeJsonInside } from "./paths.ts";
+import { ContentError, dirs, readJson, writeJsonInside } from "./paths.ts";
 import {
   type AttemptInfo,
   type CompleteResult,
@@ -37,6 +38,8 @@ export interface GenerateOptions {
   firstNumber: number;
   /** Extra recent text (articles, release notes). Treated as untrusted data. */
   articles?: string[];
+  /** Redraft days whose staged file already exists (default: skip them, D-102). */
+  force?: boolean;
 }
 
 function addDays(dayId: string, n: number): string {
@@ -236,6 +239,19 @@ const callProvider = async (
   };
 };
 
+/**
+ * A staged day a rerun can keep: the file exists and passes the content schema
+ * (D-102). Anything else is redrafted, so a broken partial file never blocks a run.
+ */
+export function stagedDayIsValid(path: string): boolean {
+  if (!existsSync(path)) return false;
+  try {
+    return DaySchema.safeParse(readJson(path)).success;
+  } catch {
+    return false;
+  }
+}
+
 /** Drafts days into content/staging/days/. Returns the written file paths. */
 export async function generate(
   root: string,
@@ -245,6 +261,16 @@ export async function generate(
   const written: string[] = [];
   for (let i = 0; i < opts.days; i++) {
     const dayId = addDays(opts.from, i);
+    // Resumable run (D-102): a day already staged and valid is kept, so a rerun
+    // with the same arguments continues where it stopped and never re-burns
+    // tokens on it. --force redrafts.
+    const stagedPath = `${d.stagingDays}/${dayId}.json`;
+    if (!opts.force && stagedDayIsValid(stagedPath)) {
+      console.log(
+        `draft ${dayId}: already staged and valid; skipping (use --force to redraft)`,
+      );
+      continue;
+    }
     const baseUser = [
       `Day ${dayId}. Topic seeds for the seven prompts:`,
       ...seedsFor(i).map((s, n) => `${n + 1}. ${s}`),

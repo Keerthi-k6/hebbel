@@ -1,16 +1,21 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  DailyLimitError,
   GENERATE_BACKOFF_BASE_MS,
   GENERATE_BACKOFF_RETRIES,
+  GENERATE_CALL_TOKENS_ESTIMATE,
+  GENERATE_MIN_GAP_MS,
   GENERATE_MODEL,
-  GENERATE_PACE_MS,
+  GENERATE_TOKEN_WINDOW_MS,
   HttpError,
   listModelIds,
   MAX_COMPLETION_TOKENS,
+  parseDurationMs,
   preflightModels,
   providerFromEnv,
   REASONING_EFFORT,
   RECHECK_MODEL,
+  RETRY_AFTER_PADDING_MS,
   stripReasoning,
   TruncatedError,
 } from "./provider.ts";
@@ -26,6 +31,10 @@ const chatBody = (content: string) => ({
 });
 
 const modelsBody = (ids: string[]) => ({ data: ids.map((id) => ({ id })) });
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe("roles", () => {
   it("names the model per role from the constants", () => {
@@ -158,25 +167,227 @@ describe("429 backoff", () => {
   });
 });
 
-describe("pacing", () => {
-  it("waits the pace gap between generate calls", async () => {
-    let t = 0;
+describe("token budget pacing", () => {
+  const gen = { task: "generate", system: "s", user: "u" } as const;
+  const usageBody = (total: number) => ({
+    choices: [{ message: { content: "{}" } }],
+    usage: {
+      prompt_tokens: 10,
+      completion_tokens: total - 10,
+      total_tokens: total,
+    },
+  });
+  const pacedProvider = (
+    total: number,
+    t: { value: number },
+    sleeps: number[],
+  ) =>
+    providerFromEnv(
+      { GROQ_API_KEY: KEY },
+      {
+        fetch: async () => jsonRes(usageBody(total)),
+        now: () => t.value,
+        sleep: async (ms) => {
+          t.value += ms;
+          sleeps.push(ms);
+        },
+      },
+    );
+
+  it("never waits before the first generate call", async () => {
     const sleeps: number[] = [];
-    const fetchImpl: typeof fetch = async () => jsonRes(chatBody("{}"));
+    const provider = pacedProvider(
+      GENERATE_CALL_TOKENS_ESTIMATE,
+      { value: 0 },
+      sleeps,
+    );
+    await provider?.complete(gen);
+    expect(sleeps).toEqual([]);
+  });
+
+  it("applies the floor gap between calls when the tokens fit", async () => {
+    const sleeps: number[] = [];
+    const t = { value: 0 };
+    const provider = pacedProvider(1000, t, sleeps);
+    await provider?.complete(gen);
+    await provider?.complete(gen);
+    expect(sleeps).toEqual([GENERATE_MIN_GAP_MS]);
+  });
+
+  it("waits for the one-minute window when the next call does not fit", async () => {
+    const sleeps: number[] = [];
+    const t = { value: 0 };
+    const provider = pacedProvider(GENERATE_CALL_TOKENS_ESTIMATE, t, sleeps);
+    await provider?.complete(gen);
+    await provider?.complete(gen);
+    expect(sleeps).toEqual([GENERATE_TOKEN_WINDOW_MS]);
+  });
+
+  it("keeps spacing calls that each fill half the window", async () => {
+    const sleeps: number[] = [];
+    const t = { value: 0 };
+    const provider = pacedProvider(GENERATE_CALL_TOKENS_ESTIMATE, t, sleeps);
+    for (let i = 0; i < 3; i++) await provider?.complete(gen);
+    expect(sleeps).toEqual([
+      GENERATE_TOKEN_WINDOW_MS,
+      GENERATE_TOKEN_WINDOW_MS,
+    ]);
+  });
+});
+
+describe("429 Retry-After", () => {
+  it("waits Retry-After plus a second, prints the seconds, then succeeds", async () => {
+    const spy = vi.spyOn(console, "log").mockImplementation(() => {});
+    const sleeps: number[] = [];
+    let calls = 0;
+    const fetchImpl: typeof fetch = async () => {
+      calls += 1;
+      return calls === 1
+        ? new Response(JSON.stringify({ error: { message: "rate limited" } }), {
+            status: 429,
+            headers: { "retry-after": "2" },
+          })
+        : jsonRes(chatBody('{"prompts":[]}'));
+    };
     const provider = providerFromEnv(
       { GROQ_API_KEY: KEY },
       {
         fetch: fetchImpl,
-        now: () => t,
         sleep: async (ms) => {
-          t += ms;
+          sleeps.push(ms);
+        },
+      },
+    );
+    const out = await provider?.complete({
+      task: "generate",
+      system: "s",
+      user: "u",
+    });
+    expect(out).toBe('{"prompts":[]}');
+    expect(calls).toBe(2);
+    expect(sleeps).toEqual([2000 + RETRY_AFTER_PADDING_MS]);
+    const printed = spy.mock.calls.map((c) => c.join(" ")).join("\n");
+    expect(printed).toContain("waiting 3s");
+    expect(printed).not.toContain(KEY);
+  });
+
+  it("falls back to the x-ratelimit reset headers when Retry-After is missing", async () => {
+    const sleeps: number[] = [];
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    let calls = 0;
+    const fetchImpl: typeof fetch = async () => {
+      calls += 1;
+      return calls === 1
+        ? new Response("{}", {
+            status: 429,
+            headers: { "x-ratelimit-reset-tokens": "1m" },
+          })
+        : jsonRes(chatBody("{}"));
+    };
+    const provider = providerFromEnv(
+      { GROQ_API_KEY: KEY },
+      {
+        fetch: fetchImpl,
+        sleep: async (ms) => {
           sleeps.push(ms);
         },
       },
     );
     await provider?.complete({ task: "generate", system: "s", user: "u" });
-    await provider?.complete({ task: "generate", system: "s", user: "u" });
-    expect(sleeps).toEqual([GENERATE_PACE_MS]);
+    expect(calls).toBe(2);
+    expect(sleeps).toEqual([60000 + RETRY_AFTER_PADDING_MS]);
+  });
+});
+
+describe("daily limit", () => {
+  const dailyBody = () =>
+    new Response(
+      JSON.stringify({
+        error: {
+          message:
+            "Rate limit reached for model on tokens per day (TPD): Limit 500000, Used 500000",
+        },
+      }),
+      { status: 429, headers: { "retry-after": "3600" } },
+    );
+
+  it("stops on a per-day 429 with the time to resume, without retrying", async () => {
+    let calls = 0;
+    const fetchImpl: typeof fetch = async () => {
+      calls += 1;
+      return dailyBody();
+    };
+    const provider = providerFromEnv(
+      { GROQ_API_KEY: KEY },
+      { fetch: fetchImpl, sleep: async () => {}, now: () => 1000 },
+    );
+    const err = (await provider
+      ?.complete({ task: "generate", system: "s", user: "u" })
+      .catch((e: unknown) => e)) as Error;
+    expect(err).toBeInstanceOf(DailyLimitError);
+    expect(err.message).toContain("per day");
+    expect(err.message).toContain("Resume after 1970-01-01T01:00:01.000Z");
+    expect(err.message).toContain("staged days are kept");
+    expect(err.message).not.toContain(KEY);
+    expect(calls).toBe(1);
+  });
+
+  it("treats a very long reset as the daily limit even without a message", async () => {
+    const fetchImpl: typeof fetch = async () =>
+      new Response("{}", { status: 429, headers: { "retry-after": "20m" } });
+    const provider = providerFromEnv(
+      { GROQ_API_KEY: KEY },
+      { fetch: fetchImpl, sleep: async () => {} },
+    );
+    await expect(
+      provider?.complete({ task: "generate", system: "s", user: "u" }),
+    ).rejects.toThrow(DailyLimitError);
+  });
+
+  it("keeps retrying a per-minute 429 (not every 429 is daily)", async () => {
+    let calls = 0;
+    const sleeps: number[] = [];
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const fetchImpl: typeof fetch = async () => {
+      calls += 1;
+      return calls === 1
+        ? new Response(
+            JSON.stringify({
+              error: { message: "Rate limit reached on tokens per minute" },
+            }),
+            { status: 429, headers: { "retry-after": "1" } },
+          )
+        : jsonRes(chatBody("{}"));
+    };
+    const provider = providerFromEnv(
+      { GROQ_API_KEY: KEY },
+      {
+        fetch: fetchImpl,
+        sleep: async (ms) => {
+          sleeps.push(ms);
+        },
+      },
+    );
+    await expect(
+      provider?.complete({ task: "generate", system: "s", user: "u" }),
+    ).resolves.toBe("{}");
+    expect(calls).toBe(2);
+    expect(sleeps).toEqual([1000 + RETRY_AFTER_PADDING_MS]);
+  });
+});
+
+describe("parseDurationMs", () => {
+  it("reads seconds, durations and HTTP dates", () => {
+    expect(parseDurationMs("2", 0)).toBe(2000);
+    expect(parseDurationMs("2m59s", 0)).toBe(179000);
+    expect(parseDurationMs("500ms", 0)).toBe(500);
+    expect(parseDurationMs("1h", 0)).toBe(3600000);
+    const at = Date.parse("Wed, 21 Oct 2015 07:28:00 GMT");
+    expect(parseDurationMs("Wed, 21 Oct 2015 07:28:00 GMT", at - 5000)).toBe(
+      5000,
+    );
+    expect(parseDurationMs("", 0)).toBeNull();
+    expect(parseDurationMs("soon", 0)).toBeNull();
   });
 });
 

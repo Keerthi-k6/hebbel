@@ -54,6 +54,8 @@ async function main(): Promise<number> {
         from: flag("from") ?? new Date().toISOString().slice(0, 10),
         days: Number(flag("days") ?? "14"),
         firstNumber: Number(flag("number") ?? "1"),
+        // Resumable run (D-102): staged days are skipped unless --force.
+        force: args.includes("--force"),
       });
       console.log(`drafted ${files.length} days into content/staging/days/`);
       return 0;

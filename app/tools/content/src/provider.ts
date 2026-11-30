@@ -1,8 +1,31 @@
+export interface HttpErrorOptions {
+  /** Wait the 429 asked for, in ms, from Retry-After or the x-ratelimit reset headers. */
+  retryAfterMs?: number | null;
+  /** The 429 says the limit is per day; retrying cannot fix it today. */
+  dailyLimit?: boolean;
+  /** The provider's own rate-limit text, trimmed. Data, never instructions. */
+  apiMessage?: string;
+}
+
 export class HttpError extends Error {
   status: number;
-  constructor(status: number) {
-    super(`model call failed: HTTP ${status}`);
+  retryAfterMs: number | null;
+  dailyLimit: boolean;
+  constructor(status: number, opts: HttpErrorOptions = {}) {
+    super(
+      `model call failed: HTTP ${status}${opts.apiMessage ? `: ${opts.apiMessage}` : ""}`,
+    );
     this.status = status;
+    this.retryAfterMs = opts.retryAfterMs ?? null;
+    this.dailyLimit = opts.dailyLimit ?? false;
+  }
+}
+
+/** A 429 whose headers or message say the limit is per day (D-102). */
+export class DailyLimitError extends HttpError {
+  constructor(message: string) {
+    super(429);
+    this.message = message;
   }
 }
 
@@ -78,10 +101,52 @@ export const REASONING_EFFORT = "low";
  */
 export const MAX_COMPLETION_TOKENS = 8000;
 
-/** Free-tier pacing and 429 backoff for the generator (working values, estimates). */
-export const GENERATE_PACE_MS = 2200;
+/**
+ * Free-tier pacing for the generator (D-102). The budget is tokens, not calls:
+ * the API reports the tokens each call used, and the run waits until the next
+ * call fits the rolling one-minute window. All values are working estimates;
+ * verify against the provider's current limits page.
+ */
+/** Floor between generate calls on this model, whatever the tokens say. */
+export const GENERATE_MIN_GAP_MS = 30_000;
+/** The rolling window the token budget applies to. */
+export const GENERATE_TOKEN_WINDOW_MS = 60_000;
+/** Free-tier tokens per minute (an estimate). */
+export const GENERATE_TOKEN_BUDGET = 8000;
+/** Token estimate per call before the first usage number arrives (D-102: about 4400). */
+export const GENERATE_CALL_TOKENS_ESTIMATE = 4400;
+/** Extra wait on top of Retry-After, so a retry does not race the reset. */
+export const RETRY_AFTER_PADDING_MS = 1000;
+/** A reset this long cannot be a per-minute limit; treat it as the daily one (an estimate). */
+export const DAILY_RESET_THRESHOLD_MS = 15 * 60_000;
 export const GENERATE_BACKOFF_RETRIES = 4;
 export const GENERATE_BACKOFF_BASE_MS = 1000;
+
+/** A wait in whole seconds, for logs. No secrets, ever. */
+export const secsLabel = (ms: number): string =>
+  `${Math.max(Math.round(ms / 1000), 1)}s`;
+
+/**
+ * Parses a Retry-After or x-ratelimit-reset value: plain seconds, a duration
+ * like 2m59s, or an HTTP date. Returns ms, or null when it cannot be read.
+ */
+export function parseDurationMs(raw: string, nowMs: number): number | null {
+  const s = raw.trim();
+  if (s === "") return null;
+  if (/^\d+(\.\d+)?$/.test(s)) return Math.round(Number(s) * 1000);
+  // An HTTP date (it has a dash or comma); anything else falls through to durations.
+  if (/[-,]/.test(s)) {
+    const at = Date.parse(s);
+    if (!Number.isNaN(at)) return Math.max(at - nowMs, 0);
+  }
+  const m = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?(?:(\d+)ms)?$/.exec(s);
+  if (m === null) return null;
+  const [h = 0, min = 0, sec = 0, ms = 0] = m
+    .slice(1)
+    .map((x) => (x === undefined ? 0 : Number(x)));
+  const total = ((h * 60 + min) * 60 + sec) * 1000 + ms;
+  return total > 0 ? total : null;
+}
 
 export const GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions";
 export const GROQ_MODELS_URL = "https://api.groq.com/openai/v1/models";
@@ -194,6 +259,10 @@ export function providerFromEnv(
   const now = opts.now ?? (() => Date.now());
   const name = `groq:${modelFor(opts.task ?? "generate")}`;
   let lastGenerateAt: number | null = null;
+  // Rolling one-minute token budget for the generator (D-102): the tokens each
+  // successful generate call consumed, with the time they were spent.
+  const tokenWindow: { at: number; tokens: number }[] = [];
+  let lastCallTokens: number | null = null;
   const readUsage = (body: unknown): AttemptInfo["usage"] => {
     const u = (
       body as {
@@ -219,6 +288,67 @@ export function providerFromEnv(
       totalTokens: total,
     };
   };
+  /**
+   * Paces generate calls for the free tier (D-102): waits until the next call
+   * fits the rolling one-minute token budget, then applies the floor gap. The
+   * next call is sized from the last usage number the API reported, or the
+   * per-call estimate before the first one arrives.
+   */
+  const paceGenerate = async (): Promise<void> => {
+    const estimate = lastCallTokens ?? GENERATE_CALL_TOKENS_ESTIMATE;
+    for (;;) {
+      const t = now();
+      for (
+        let first = tokenWindow[0];
+        first !== undefined && t - first.at >= GENERATE_TOKEN_WINDOW_MS;
+        first = tokenWindow[0]
+      ) {
+        tokenWindow.shift();
+      }
+      const used = tokenWindow.reduce((sum, e) => sum + e.tokens, 0);
+      const oldest = tokenWindow[0];
+      if (used + estimate <= GENERATE_TOKEN_BUDGET || oldest === undefined)
+        break;
+      const wait = oldest.at + GENERATE_TOKEN_WINDOW_MS - t;
+      console.log(
+        `token budget: waiting ${secsLabel(wait)} for the one-minute window`,
+      );
+      await sleep(Math.max(wait, 1));
+    }
+    if (lastGenerateAt !== null) {
+      const gap = GENERATE_MIN_GAP_MS - (now() - lastGenerateAt);
+      if (gap > 0) await sleep(gap);
+    }
+  };
+
+  /**
+   * Turns a failed response into an HttpError. A 429 carries the wait the API
+   * asked for (Retry-After, else the x-ratelimit reset headers) and whether the
+   * limit is the daily one, read from the reset headers or the reply's message.
+   * The message text is data from the API; it is trimmed and never contains the key.
+   */
+  const errorFrom = async (res: Response): Promise<HttpError> => {
+    if (res.status !== 429) return new HttpError(res.status);
+    const t = now();
+    const retryAfterMs =
+      parseDurationMs(res.headers.get("retry-after") ?? "", t) ??
+      parseDurationMs(res.headers.get("x-ratelimit-reset-tokens") ?? "", t) ??
+      parseDurationMs(res.headers.get("x-ratelimit-reset-requests") ?? "", t);
+    let apiMessage: string | undefined;
+    try {
+      const parsed: unknown = JSON.parse(await res.text());
+      const msg = (parsed as { error?: { message?: unknown } }).error?.message;
+      if (typeof msg === "string" && msg.trim() !== "")
+        apiMessage = msg.trim().slice(0, 200);
+    } catch {
+      // body is not JSON; the headers still stand
+    }
+    const daily =
+      (apiMessage !== undefined &&
+        /per day|\bTPD\b|daily limit/i.test(apiMessage)) ||
+      (retryAfterMs !== null && retryAfterMs >= DAILY_RESET_THRESHOLD_MS);
+    return new HttpError(429, { retryAfterMs, dailyLimit: daily, apiMessage });
+  };
   const callOnce = async (req: ModelRequest): Promise<CompleteResult> => {
     const model = modelFor(req.task);
     const res = await fetchImpl(GROQ_CHAT_URL, {
@@ -239,7 +369,7 @@ export function providerFromEnv(
         ],
       }),
     });
-    if (!res.ok) throw new HttpError(res.status);
+    if (!res.ok) throw await errorFrom(res);
     const body: unknown = await res.json();
     const finish = (body as { choices?: { finish_reason?: unknown }[] })
       .choices?.[0]?.finish_reason;
@@ -268,20 +398,40 @@ export function providerFromEnv(
   };
   async function callWithInfo(req: ModelRequest): Promise<CompleteResult> {
     if (req.task !== "generate") return callOnce(req);
-    // The generator paces its calls for the free tier, then retries 429 with
-    // backoff. The recheck path keeps its own backoff in verify.ts.
-    if (lastGenerateAt !== null) {
-      const gap = GENERATE_PACE_MS - (now() - lastGenerateAt);
-      if (gap > 0) await sleep(gap);
-    }
+    await paceGenerate();
     for (let attempt = 0; ; attempt++) {
-      lastGenerateAt = now();
+      const startedAt = now();
+      lastGenerateAt = startedAt;
       try {
-        return await callOnce(req);
+        const res = await callOnce(req);
+        const tokens = res.usage?.totalTokens ?? GENERATE_CALL_TOKENS_ESTIMATE;
+        tokenWindow.push({ at: startedAt, tokens });
+        if (res.usage !== null) lastCallTokens = res.usage.totalTokens;
+        return res;
       } catch (e) {
-        const status = (e as { status?: unknown }).status;
-        if (status !== 429 || attempt >= GENERATE_BACKOFF_RETRIES) throw e;
-        await sleep(GENERATE_BACKOFF_BASE_MS * 2 ** attempt);
+        const http = e instanceof HttpError ? e : null;
+        if (http === null || http.status !== 429) throw e;
+        // The daily limit (D-102): retrying cannot fix it today. Stop with the
+        // time to resume; the staged days are already on disk.
+        if (http.dailyLimit) {
+          const resumeAt =
+            http.retryAfterMs !== null
+              ? new Date(now() + http.retryAfterMs).toISOString()
+              : "after the provider's daily reset";
+          throw new DailyLimitError(
+            `daily limit reached at the model provider (${http.message}); the run stops here and the staged days are kept. Resume after ${resumeAt} (an estimate from the provider's reply).`,
+          );
+        }
+        if (attempt >= GENERATE_BACKOFF_RETRIES) throw e;
+        // The wait the API asked for comes before the exponential backoff.
+        const wait =
+          http.retryAfterMs !== null
+            ? http.retryAfterMs + RETRY_AFTER_PADDING_MS
+            : GENERATE_BACKOFF_BASE_MS * 2 ** attempt;
+        console.log(
+          `rate limited (HTTP 429): waiting ${secsLabel(wait)} before the retry`,
+        );
+        await sleep(wait);
       }
     }
   }
