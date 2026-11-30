@@ -19,12 +19,14 @@ The six drifted sources are replaced with live pages that mention the answer, an
 ## Read first
 
 - `ops/decisions.md` (D-100), `ops/content-readiness.md` (the dry-run record and the six failures)
-- `content/fixtures/day-fixture.json` (the six drifted sources: C — iso.org 403 bot block; MMLU — the arxiv abstract never says "MMLU"; DeepSeek and Tabnine — fetch failed; Command R and Codeium — the mention is gone, Codeium rebranded to Windsurf)
+- `content/fixtures/day-fixture.json`
+- `app/api/src/content/bundled.generated.ts` (the generated bundle only, under the D-063/D-066 standing permission: regenerated with the project's own content:build command after the fixture edit, never by hand — the CI test compares it against the fixture) (the six drifted sources: C — iso.org 403 bot block; MMLU — the arxiv abstract never says "MMLU"; DeepSeek and Tabnine — fetch failed; Command R and Codeium — the mention is gone, Codeium rebranded to Windsurf)
 - `app/tools/content/src/` (the verify tooling, read only)
 
 ## Allowed files
 
 - `content/fixtures/day-fixture.json`
+- `app/api/src/content/bundled.generated.ts` (the generated bundle only, under the D-063/D-066 standing permission: regenerated with the project's own content:build command after the fixture edit, never by hand — the CI test compares it against the fixture)
 
 ## Acceptance criteria
 
