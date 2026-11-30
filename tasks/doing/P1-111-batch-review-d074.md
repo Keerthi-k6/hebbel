@@ -40,7 +40,7 @@ One pass that would have caught what the skipped per-task reviews might have mis
 
 ## Checks
 
-- `test -f ops/reviews/P1-111.reviewer.md && test -f ops/reviews/P1-111.security.md`
+- `test -f /Users/konkimk/oss/hebbel/game/hebbel/ops/reviews/P1-111.reviewer.md && test -f /Users/konkimk/oss/hebbel/game/hebbel/ops/reviews/P1-111.security.md`
 
 ## Out of scope
 
