@@ -85,10 +85,14 @@ database_name = "hebbel"
 database_id = "REPLACE_WITH_D1_ID"
 migrations_dir = "migrations"
 
-# One origin: the Worker serves the built site and the API (playbook/go-live.md). Requests that
-# match a file in the web build output are served as static assets; /api/v1, /health and /og
-# match no asset and fall through to the Worker. Build the site first (go-live step 8):
-# `npm run build -w @hebbel/web` writes ../web/dist.
+# One origin (ADR-004, playbook/go-live.md step 5): the Worker serves /api/v1 from code and
+# everything else from the built site. Requests that match a file in the web build output are
+# served as static assets; anything else gets the built 404 handling instead of the Worker, so
+# unknown paths fail closed. The paths in run_worker_first reach Worker code first: the API,
+# and the share-image route (D-050), which is Worker code on the same origin. Build the site
+# first, with the leak check: `npm run build:live -w @hebbel/web` writes ../web/dist;
+# deploy:dry and deploy run that build themselves.
 [env.production.assets]
 directory = "../web/dist"
-not_found_handling = "none"
+not_found_handling = "404-page"
+run_worker_first = ["/api/*", "/og/*"]
