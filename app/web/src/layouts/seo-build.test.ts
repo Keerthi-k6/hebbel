@@ -9,10 +9,16 @@ import {
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { DEMO_LINE, DEMO_MARKER } from "./demo";
+import { productionAssetsDirectory } from "./wrangler-assets";
 
 const WEB = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const ROOT = resolve(WEB, "../..");
 const OUT = join(WEB, ".cache", "seo-build");
 const SITE = "https://example.test";
+// The go-live build (runbook step 8): the private Worker URL, PUBLIC_SITE_INDEXABLE
+// and PUBLIC_STATIC_DEMO unset. A reserved example host, never a real site.
+const PROD_SITE = "https://hebbel-api.example.workers.dev";
 
 function build(outDir: string, env: Record<string, string>) {
   const res = spawnSync("npx", ["astro", "build", "--outDir", outDir], {
@@ -40,7 +46,22 @@ function textFiles(dir: string): string[] {
   });
 }
 
+/** Every file below dir, bundles included (the demo-absence scan needs the js). */
+function allFiles(dir: string): string[] {
+  return readdirSync(dir).flatMap((n) => {
+    const p = join(dir, n);
+    if (statSync(p).isDirectory()) return allFiles(p);
+    return [p];
+  });
+}
+
 const read = (p: string) => readFileSync(join(OUT, "indexable", p), "utf8");
+const readIn = (dir: string, p: string) =>
+  readFileSync(join(OUT, dir, p), "utf8");
+
+/** The private-build guard every page must pass: the robots meta. */
+const hasNoindex = (html: string): boolean =>
+  html.includes('content="noindex, nofollow"');
 
 /** Every answer string of the open fixture day: display names, ids and aliases. */
 function openAnswers(): string[] {
@@ -97,7 +118,13 @@ describe("built site", () => {
       PUBLIC_SITE_URL: "",
       PUBLIC_SITE_INDEXABLE: "",
     });
-  }, 300_000);
+    // The go-live build (runbook step 8): the private URL set, nothing else.
+    build(join(OUT, "production"), {
+      PUBLIC_SITE_URL: PROD_SITE,
+      PUBLIC_SITE_INDEXABLE: "",
+      PUBLIC_STATIC_DEMO: "",
+    });
+  }, 600_000);
   afterAll(() => rmSync(OUT, { recursive: true, force: true }));
 
   const pages: [string, string][] = [
@@ -175,6 +202,94 @@ describe("built site", () => {
     expect(html).toContain("https://hebbel.invalid/");
     expect(readFileSync(join(OUT, "private", "robots.txt"), "utf8")).toContain(
       "Disallow: /",
+    );
+  });
+
+  it("keeps the placeholder origin and noindex on every page without PUBLIC_SITE_URL", () => {
+    for (const [file, path] of pages) {
+      const html = readIn("private", file);
+      expect(hasNoindex(html), file).toBe(true);
+      expect(html, file).toContain(
+        `<link rel="canonical" href="https://hebbel.invalid${path}"`,
+      );
+    }
+    const robots = readIn("private", "robots.txt");
+    expect(robots).toContain("Disallow: /");
+    expect(robots).toContain("Sitemap: https://hebbel.invalid/sitemap.xml");
+    expect(readIn("private", "sitemap.xml")).toContain(
+      "<loc>https://hebbel.invalid/</loc>",
+    );
+  });
+
+  it("a page missing the noindex meta fails the guard (failure path)", () => {
+    const html = readIn("private", "index.html");
+    expect(hasNoindex(html)).toBe(true);
+    const planted = html.replace(
+      'content="noindex, nofollow"',
+      'content="index, follow"',
+    );
+    expect(hasNoindex(planted)).toBe(false);
+    expect(hasNoindex(planted.replace(/<meta name="robots"[^>]*>/, ""))).toBe(
+      false,
+    );
+  });
+
+  it("the go-live build is noindex, nofollow on every page and uses the set origin", () => {
+    for (const [file, path] of pages) {
+      const html = readIn("production", file);
+      expect(hasNoindex(html), file).toBe(true);
+      expect(html, file).toContain(
+        `<link rel="canonical" href="${PROD_SITE}${path}"`,
+      );
+      expect(html, file).toContain(
+        `<meta property="og:url" content="${PROD_SITE}${path}"`,
+      );
+    }
+  });
+
+  it("the go-live build disallows robots and points the sitemap at the set origin", () => {
+    const robots = readIn("production", "robots.txt");
+    expect(robots).toContain("User-agent: *");
+    expect(robots).toContain("Disallow: /");
+    expect(robots).not.toContain("Allow: /");
+    expect(robots).toContain(`Sitemap: ${PROD_SITE}/sitemap.xml`);
+    const sitemap = readIn("production", "sitemap.xml");
+    expect(sitemap).toContain(`<loc>${PROD_SITE}/</loc>`);
+    expect(sitemap).toContain(`<loc>${PROD_SITE}/how-to-play/</loc>`);
+    expect(sitemap).not.toContain("hebbel.invalid");
+    for (const loc of [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)]) {
+      expect(loc[1]?.startsWith(`${PROD_SITE}/`), loc[1]).toBe(true);
+    }
+  });
+
+  it("the go-live build ships no demo module and no fixture day", () => {
+    const files = allFiles(join(OUT, "production"));
+    expect(files.length).toBeGreaterThan(10);
+    for (const f of files) {
+      const text = readFileSync(f, "utf8");
+      expect(text, f).not.toContain(DEMO_MARKER);
+      expect(text, f).not.toContain(DEMO_LINE);
+      // The stand-in client's bundled fixture day: its prompt and day id.
+      expect(text, f).not.toContain("Name a programming language");
+      expect(text, f).not.toContain("2026-12-01-1");
+    }
+  });
+
+  it("the go-live build output is the directory the production Worker serves (P1-113)", (ctx) => {
+    const toml = readFileSync(join(ROOT, "app/api/wrangler.toml"), "utf8");
+    const assetsDir = productionAssetsDirectory(toml);
+    if (assetsDir === undefined) {
+      // P1-113 adds the production block in a parallel task; until it is merged
+      // there is nothing to compare. The skip is visible in the test output.
+      ctx.skip();
+    }
+    // astro.config.mjs pins no outDir, so the runbook's step 8 command
+    // (`npm run build -w @hebbel/web`) writes to <web>/dist, Astro's default.
+    expect(readFileSync(join(WEB, "astro.config.mjs"), "utf8")).not.toMatch(
+      /outDir/,
+    );
+    expect(resolve(join(ROOT, "app/api"), assetsDir ?? "")).toBe(
+      join(WEB, "dist"),
     );
   });
 
