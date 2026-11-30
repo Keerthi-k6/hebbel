@@ -96,3 +96,9 @@ migrations_dir = "migrations"
 directory = "../web/dist"
 not_found_handling = "404-page"
 run_worker_first = ["/api/*", "/og/*"]
+
+# The only schedule in v1 (P2-08, go-live step 12): the retention job, daily at an off-peak
+# minute in UTC. It deletes rows older than SUBMISSION_RETENTION_DAYS from submissions, locks
+# and reports and logs counts only. No cron at the top level: local dev never runs it.
+[env.production.triggers]
+crons = ["17 3 * * *"]
