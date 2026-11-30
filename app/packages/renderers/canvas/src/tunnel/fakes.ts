@@ -176,13 +176,22 @@ export class Fake2D {
   rotate() {
     this.hit("rotate");
   }
-  scale() {
+  scale(x = 1, y = 1) {
+    this.scales.push([x, y]);
     this.hit("scale");
   }
   /** Every fillRect as [x, y, w, h]. */
   rects: number[][] = [];
+  /** The fill style of every fillRect, parallel to rects. */
+  rectStyles: unknown[] = [];
+  /** The global alpha of every fillRect, parallel to rects. */
+  rectAlphas: number[] = [];
+  /** Every scale call as [x, y]. */
+  scales: number[][] = [];
   fillRect(x = 0, y = 0, w = 0, h = 0) {
     this.rects.push([x, y, w, h]);
+    this.rectStyles.push(this.fillStyle);
+    this.rectAlphas.push(this.globalAlpha);
     this.hit("fillRect");
   }
   beginPath() {

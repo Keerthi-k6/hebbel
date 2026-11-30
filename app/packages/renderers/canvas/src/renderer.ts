@@ -70,6 +70,7 @@ import {
   V7_LOOK,
 } from "./tiers";
 import { clamp, ease, easeInOut, lerp, linear, Timeline } from "./timeline";
+import type { ArrivalMood, ChaseArrival } from "./tunnel";
 import {
   createTunnel,
   routePosition,
@@ -215,6 +216,11 @@ interface ChaseBatch {
   /** Speed as a fraction of cruise, 0 to 1. */
   vNorm: number;
   fail: boolean;
+  /**
+   * The arrival kick (D-086 step 2): set in the arrival block at t = 0, cleared at the
+   * pull-out. The chase painter starts the arrival effects once per id.
+   */
+  arrive?: ChaseArrival;
 }
 
 /** The host publishes these (pixels) so the picture stays clear of a status bar and a dock. */
@@ -372,6 +378,8 @@ export class CanvasRenderer implements SceneRenderer {
   private rnd = seeded(2024);
   /** The Follow the signal flight for the batch that is playing, null in First person. */
   private chase: ChaseBatch | null = null;
+  /** Rises once per arrival, so the chase painter starts each arrival exactly once. */
+  private arrivalSeq = 0;
 
   private runId = 0;
   private phase: BatchPhase = "idle";
@@ -1013,6 +1021,9 @@ export class CanvasRenderer implements SceneRenderer {
         rails: c.rails,
         roll: c.roll,
         fovPulse: c.fovPulse,
+        // The billboard wears the held mascot's grid until the next setMascot (D-073).
+        stage: this.mascot.stage,
+        strong: this.strongHappy,
       });
     } else {
       this.tunnel?.setChase?.(null);
@@ -1127,7 +1138,31 @@ export class CanvasRenderer implements SceneRenderer {
     );
     tun.progress = 1;
     if (this.chase) this.chase.headOn = false;
-    this.setArrivalMood(arrivalMood(plan.tier, plan.reachesOutput));
+    const mood = arrivalMood(plan.tier, plan.reachesOutput);
+    this.setArrivalMood(mood);
+    // The arrival effects start here, at t = 0, on the tunnel canvas (D-086 step 2): the
+    // chase painter reads the kick on this or the next frame and starts the flash, the two
+    // bursts, the ring, the feed glow and the billboard's hop, once per id. Nothing of this
+    // arrival is started later on the overview.
+    if (this.chase) {
+      // The kick's mood is the arrival mood; the tunnel's own union mirrors it.
+      const kickMood: ArrivalMood =
+        mood === "happy" ||
+        mood === "smug" ||
+        mood === "dizzy" ||
+        mood === "meh"
+          ? mood
+          : "meh";
+      this.chase.arrive = {
+        id: ++this.arrivalSeq,
+        mood: kickMood,
+        moodAgeMs: Math.max(0, this.t - this.moodT),
+        fail,
+        bright: look.brightness,
+        rgb: style.rgb,
+        tierIdx: Math.max(0, TIER_IDS_LOCAL.indexOf(plan.tier)),
+      };
+    }
     this.hook(hooks.onSignalArrived);
     if (!reduced) {
       const base = lookFor(plan.tier, { reducedMotion: false }).flare;
@@ -1147,6 +1182,8 @@ export class CanvasRenderer implements SceneRenderer {
 
     // Step 4a: the view pulls out to the whole network. The overview still shows the old connection.
     this.phase = "pullout";
+    // The arrival owned the effects; the pull-out only fades the tunnel over the overview.
+    if (this.chase) this.chase.arrive = undefined;
     this.reactAtMascot(plan, r.dead, fail);
     const pullMs = reduced ? PULL_REDUCED_MS : PULL_MS;
     const pull = this.timeline.tween(1, 0, pullMs, easeInOut, (v) => {
@@ -1295,38 +1332,25 @@ export class CanvasRenderer implements SceneRenderer {
     return this.shownMood();
   }
 
-  /** The feed, or the dead end, shows on the overview as the view pulls out. */
+  /**
+   * What the overview still shows at the pull-out (D-086 step 2): the link flash, the feed
+   * glow state and the mascot's hop. The bursts, the ring and the shake belong to the
+   * arrival now, which started them on the tunnel canvas at t = 0.
+   */
   private reactAtMascot(
     plan: BatchPlan,
     dead: Neuron | null,
     fail: boolean,
   ): void {
-    const style = TIER_STYLE[plan.tier];
     if (fail) {
-      const spot = dead ?? this.layers[plan.path[0]?.layer ?? 0]?.[0] ?? null;
+      // The dead neuron shows as dead only once the view is back on the overview.
       if (dead) dead.dead = true;
-      if (spot) {
-        this.burst(spot.sx, spot.sy, TIER_STYLE.hall.rgb, 34, 2.4, 0.08);
-        this.ringAt(spot.sx, spot.sy, TIER_STYLE.hall.rgb, 46 * this.unit);
-      }
-      if (!this.options.reducedMotion) this.shakeUntil = this.t + 400;
       return;
     }
     this.linkFlash = 1;
-    const strong = style.weight >= 0.7;
-    this.burst(
-      this.mascotX,
-      this.mascotY,
-      style.rgb,
-      strong ? 28 : 14,
-      strong ? 2.6 : 1.6,
-      0,
-    );
     this.mascotPopT = this.t;
     this.feedKey = plan.tier;
     this.feedT = this.t;
-    if (strong)
-      this.ringAt(this.mascotX, this.mascotY, style.rgb, 70 * this.unit);
   }
 
   private beginRun(): number {

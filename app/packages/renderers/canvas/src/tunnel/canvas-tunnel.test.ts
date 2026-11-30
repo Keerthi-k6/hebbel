@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { buildRoute } from "../chase";
 import { mascotCells, TRAVELLER_SPAN } from "../mascot";
 import { FakeCanvas, FakeClock } from "./fakes";
 import { createTunnel } from "./index";
+import type { ChaseSetup } from "./types";
 
 /**
  * The arrival frame in the 2D fallback (D-059b finding 5). The finding was made on the WebGL
@@ -18,7 +20,7 @@ function make2D(w = 390, h = 844, dpr = 2) {
   });
   expect(tunnel.kind).toBe("2d");
   tunnel.resize(w, h, dpr);
-  return { tunnel, canvas };
+  return { tunnel, canvas, clock };
 }
 
 /** The dead-end plug is the one dark disc the tunnel draws, at the centre. */
@@ -101,5 +103,99 @@ describe("2D arrival traveller size (D-064)", () => {
     const box = drawnBox(canvas, cells.length, 2);
     expect(box.w).toBeLessThan(56);
     expect(box.h).toBeLessThan(56);
+  });
+});
+
+describe("2D arrival effects (D-086 step 2)", () => {
+  const NODES = [
+    [-300, 0, 0],
+    [-165, 80, 40],
+    [-30, -60, -30],
+    [105, 50, 20],
+    [240, -30, 10],
+  ] as const;
+  const ROUTE = buildRoute(NODES, { toMascot: true, mascot: [375, 0, 0] });
+  const SETUP: ChaseSetup = {
+    route: ROUTE,
+    fail: false,
+    tube: 12,
+    gap: 21,
+    rails: 6,
+    roll: 0.06,
+    fovPulse: 8,
+    stage: 2,
+    strong: true,
+  };
+  const arrived = (id: number) => ({
+    progress: 1,
+    litDepth: 1,
+    deadEnd: false,
+    chase: {
+      s: ROUTE.length,
+      built: ROUTE.endD + 10,
+      headOn: false,
+      vNorm: 0,
+      arrive: {
+        id,
+        mood: "happy" as const,
+        moodAgeMs: 0,
+        fail: false,
+        bright: 0.82,
+        rgb: "61,255,122",
+        tierIdx: 3,
+      },
+    },
+  });
+
+  it("draws the same effects as the GL path: flash, sparks and the posed billboard", () => {
+    const { tunnel, canvas, clock } = make2D(390, 844, 2);
+    tunnel.setChase?.(SETUP);
+    tunnel.draw(arrived(1));
+    // The flash fill is the frame's last rect, at half the flash value (T:1799).
+    expect(String(canvas.ctx2d.rectStyles.at(-1))).toBe(
+      "rgba(61,255,122,0.348)",
+    );
+    // The billboard drew the strong happy face in the page's ink.
+    expect(canvas.ctx2d.rectStyles.some((s) => s === "#07100b")).toBe(true);
+    // The sparks drew as world-space dashes in the tier colour and the green.
+    expect(canvas.ctx2d.count("stroke")).toBeGreaterThan(30);
+    // One frame later the hop squashes the billboard: popT was set at the arrival.
+    clock.tick(16);
+    canvas.ctx2d.scales.length = 0;
+    tunnel.draw({
+      progress: 1,
+      litDepth: 1,
+      deadEnd: false,
+      chase: {
+        s: ROUTE.length,
+        built: ROUTE.endD + 10,
+        headOn: false,
+        vNorm: 0,
+      },
+    });
+    expect(
+      canvas.ctx2d.scales.some(([x, y]) => (x ?? 0) > 1 && (y ?? 0) < 1),
+    ).toBe(true);
+  });
+
+  it("does not draw the billboard or the flash without an arrival", () => {
+    const { tunnel, canvas } = make2D(390, 844, 2);
+    tunnel.setChase?.(SETUP);
+    tunnel.draw({
+      progress: 1,
+      litDepth: 1,
+      deadEnd: false,
+      chase: {
+        s: ROUTE.length,
+        built: ROUTE.endD + 10,
+        headOn: false,
+        vNorm: 0,
+      },
+    });
+    expect(String(canvas.ctx2d.rectStyles.at(-1))).not.toContain("rgba");
+    // No hop: the only scales are the glow sprites', which shrink both axes alike.
+    expect(
+      canvas.ctx2d.scales.some(([x, y]) => (x ?? 0) > 1 && (y ?? 0) < 1),
+    ).toBe(false);
   });
 });

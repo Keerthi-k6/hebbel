@@ -96,6 +96,38 @@ export interface ChaseSetup {
   roll: number;
   /** How much the tier adds to the field of view at speed (the page's `FX.fov`). */
   fovPulse: number;
+  /** The billboard mascot's grid stage, 0 to 4 (D-073). */
+  stage: number;
+  /** True when the arrival mood is the strong happy one (the page's excited face). */
+  strong: boolean;
+}
+
+/**
+ * The moods the arrival billboard can wear (the mascot's reaction moods, D-073). A local
+ * union on purpose: the tunnel module stays free of the game's type imports.
+ */
+export type ArrivalMood = "meh" | "happy" | "smug" | "dizzy";
+
+/**
+ * The arrival kick (D-086 step 2): present on the chase frame whose step lands the signal
+ * (t = 0). The painter starts the flash, the two bursts, the ring, the feed glow and the
+ * billboard's hop from it, once per id.
+ */
+export interface ChaseArrival {
+  /** Rises once per arrival, so the painter starts each arrival exactly once. */
+  id: number;
+  /** The arrival mood. */
+  mood: ArrivalMood;
+  /** How long the mood has been held when the signal lands, in ms. */
+  moodAgeMs: number;
+  /** True for a dead end: the glitch variant, no hop, no ring. */
+  fail: boolean;
+  /** The tier's look brightness, 0 to 1.5, for the flash and the burst speed. */
+  bright: number;
+  /** The tier colour as "r,g,b". */
+  rgb: string;
+  /** The reference's tier index (slop 1 to frontier 5); the ring needs 3 or more. */
+  tierIdx: number;
 }
 
 /** The chase scene's per-frame state. Plain numbers, bounded by the caller. */
@@ -108,6 +140,11 @@ export interface ChaseFrameState {
   headOn: boolean;
   /** Speed as a fraction of the cruise speed, 0 to 1, for the streak length. */
   vNorm: number;
+  /**
+   * The arrival kick, set on the frame whose step lands the signal (t = 0) and cleared when
+   * the view pulls out. The painter starts the arrival effects once per id (D-086 step 2).
+   */
+  arrive?: ChaseArrival;
 }
 
 export type TunnelFailureReason =
