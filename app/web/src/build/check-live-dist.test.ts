@@ -157,6 +157,37 @@ describe("check-live-dist", () => {
     }
   });
 
+  it("strips the D-067 sample-run prompts from client bundles, not from HTML pages", () => {
+    // The normal build's bundles carry the fly-through's sample prompts (P1-86);
+    // the first one equals the fixture day's first prompt, so the raw marker
+    // scan would fail every live build.
+    const bundle =
+      'const p="Name a programming language.";const q="Name a vector database.";const r="Name a GPU programming framework.";';
+    const pass = dist("sample-bundle", { "_astro/PlayIsland.js": bundle });
+    expect(checkLiveDist(pass)).toEqual([]);
+    // Failure path: a real demo marker in the same bundle still fails.
+    const marked = dist("sample-bundle-marker", {
+      "_astro/PlayIsland.js": `${bundle}const k="__HEBBEL_STATIC_DEMO__";`,
+    });
+    expect(checkLiveDist(marked)).toEqual([
+      { file: "_astro/PlayIsland.js", rule: "static-demo-client" },
+    ]);
+    // A near miss that is not one of the exact prompts still fails.
+    const near = dist("sample-bundle-near", {
+      "_astro/app.js": 'const p="Name a programming language";',
+    });
+    expect(checkLiveDist(near)).toEqual([
+      { file: "_astro/app.js", rule: "static-demo-client" },
+    ]);
+    // HTML pages keep the full guard: the marker fails there unstripped.
+    const html = dist("sample-html", {
+      "index.html": "<p>Name a programming language</p>",
+    });
+    expect(checkLiveDist(html)).toEqual([
+      { file: "index.html", rule: "static-demo-client" },
+    ]);
+  });
+
   it("fails on the lab page when it is more than the production stub", () => {
     const edge = dist("lab-edge", {
       "dev/lab/index.html": "a".repeat(12 * 1024),
