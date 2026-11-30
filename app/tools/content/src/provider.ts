@@ -3,6 +3,8 @@ export interface HttpErrorOptions {
   retryAfterMs?: number | null;
   /** The 429 says the limit is per day; retrying cannot fix it today. */
   dailyLimit?: boolean;
+  /** The 429 says the request itself is too large; retrying cannot ever fix it (D-104). */
+  tooLarge?: boolean;
   /** The provider's own rate-limit text, trimmed. Data, never instructions. */
   apiMessage?: string;
 }
@@ -11,6 +13,7 @@ export class HttpError extends Error {
   status: number;
   retryAfterMs: number | null;
   dailyLimit: boolean;
+  tooLarge: boolean;
   constructor(status: number, opts: HttpErrorOptions = {}) {
     super(
       `model call failed: HTTP ${status}${opts.apiMessage ? `: ${opts.apiMessage}` : ""}`,
@@ -18,11 +21,24 @@ export class HttpError extends Error {
     this.status = status;
     this.retryAfterMs = opts.retryAfterMs ?? null;
     this.dailyLimit = opts.dailyLimit ?? false;
+    this.tooLarge = opts.tooLarge ?? false;
   }
 }
 
 /** A 429 whose headers or message say the limit is per day (D-102). */
 export class DailyLimitError extends HttpError {
+  constructor(message: string) {
+    super(429);
+    this.message = message;
+  }
+}
+
+/**
+ * A 429 whose message says the request itself is too large for the model's
+ * per-minute output limit (D-104): one request asks for more than the whole
+ * window allows, so no wait or retry can help. The request must get smaller.
+ */
+export class RequestTooLargeError extends HttpError {
   constructor(message: string) {
     super(429);
     this.message = message;
@@ -93,29 +109,67 @@ export const RECHECK_MODEL = "qwen/qwen3.8-27b";
 export const REASONING_EFFORT = "low";
 
 /**
- * Completion token ceiling for both roles (D-101). Reasoning tokens count against
- * it, and a full day is seven prompts with twelve sourced answers each, so the
- * old small limit cut the JSON off mid-array. 8000 is an estimate with headroom
- * for the reasoning overhead; a reply that still hits it fails as truncated
- * instead of being parsed into a partial day.
+ * Completion token ceiling for the generator (D-101). Reasoning tokens count
+ * against it, and a full day is seven prompts with twelve sourced answers
+ * each, so the old small limit cut the JSON off mid-array. 8000 is an estimate
+ * with headroom for the reasoning overhead; a reply that still hits it fails
+ * as truncated instead of being parsed into a partial day.
  */
 export const MAX_COMPLETION_TOKENS = 8000;
 
 /**
- * Free-tier pacing for both model roles (D-102, extended to the recheck by
- * D-103). The budget is tokens, not calls: the API reports the tokens each call
- * used, and the run waits until the next call fits the rolling one-minute
- * window. All values are working estimates; verify against the provider's
- * current limits page.
+ * Completion token ceiling for the recheck role (D-104). Its reply is a tiny
+ * id list, and its model allows only 1000 output tokens per minute, so the old
+ * shared 8000 cap made one request alone larger than the whole window (the
+ * owner's 429 asked for 1325). 600 is an estimate, cap and reasoning overhead
+ * together, well under the limit; a reply that hits it fails as truncated.
+ */
+export const RECHECK_MAX_COMPLETION_TOKENS = 600;
+
+/** The completion cap a role's call sends (D-104): per role, not shared. */
+export const maxCompletionTokensFor = (task: ModelTask): number =>
+  task === "recheck" ? RECHECK_MAX_COMPLETION_TOKENS : MAX_COMPLETION_TOKENS;
+
+/**
+ * Free-tier pacing for the model roles (D-102, both roles since D-103, own
+ * limits since D-104). The budget is tokens, not calls: the API reports the
+ * tokens each call used, and the run waits until the next call fits the
+ * rolling one-minute window. All values are working estimates; verify against
+ * the provider's current limits page.
  */
 /** Floor between calls on a role's model, whatever the tokens say. */
 export const MODEL_MIN_GAP_MS = 30_000;
 /** The rolling window the token budget applies to. */
 export const MODEL_TOKEN_WINDOW_MS = 60_000;
-/** Free-tier tokens per minute (an estimate). */
+/** Free-tier tokens per minute for the generator's model (an estimate). */
 export const MODEL_TOKEN_BUDGET = 8000;
-/** Token estimate per call before the first usage number arrives (D-102: about 4400). */
+/**
+ * The recheck model's output tokens per minute (OTPM) limit (D-104), read off
+ * the owner's 429 ("Limit 1000"). Only the reply's output tokens count here.
+ */
+export const RECHECK_TOKEN_BUDGET = 1000;
+/** Token estimate per generate call before the first usage number arrives (D-102: about 4400). */
 export const MODEL_CALL_TOKENS_ESTIMATE = 4400;
+
+/** The tokens a call counts against its role's budget (D-104): the generator's limit is on total tokens, the recheck's on output tokens, so only its completion tokens count. */
+const countedTokens = (
+  task: ModelTask,
+  usage: AttemptInfo["usage"],
+): number => {
+  if (usage === null) return callEstimateFor(task);
+  return task === "recheck" ? usage.completionTokens : usage.totalTokens;
+};
+
+/** The budget a role paces against (D-104). */
+const tokenBudgetFor = (task: ModelTask): number =>
+  task === "recheck" ? RECHECK_TOKEN_BUDGET : MODEL_TOKEN_BUDGET;
+
+/** The token estimate for a role's call before the first usage number arrives: the recheck can never produce more than its cap. */
+const callEstimateFor = (task: ModelTask): number =>
+  task === "recheck"
+    ? RECHECK_MAX_COMPLETION_TOKENS
+    : MODEL_CALL_TOKENS_ESTIMATE;
+
 /** Extra wait on top of Retry-After, so a retry does not race the reset. */
 export const RETRY_AFTER_PADDING_MS = 1000;
 /** A reset this long cannot be a per-minute limit; treat it as the daily one (an estimate). */
@@ -157,6 +211,23 @@ const modelFor = (task: ModelTask): string =>
 
 const REASONING_KEYS = ["reasoning", "reasoning_content"] as const;
 const THINK_RE = /<think\b[^>]*>[\s\S]*?<\/think\s*>/gi;
+
+/** The provider's phrase for a request that cannot fit the model's window (D-104). */
+const TOO_LARGE_RE = /request too large/i;
+/** Groq names the numbers: "... on output tokens per minute (OTPM): Limit 1000, Requested 1325". */
+const LIMIT_REQUESTED_RE = /Limit (\d+), Requested (\d+)/;
+
+/**
+ * True when the provider's 429 message says the request itself is too large
+ * (D-104): either by its own phrase, or because the requested output tokens
+ * exceed the limit it names. A plain per-minute 429 says "Used", not
+ * "Requested", so the number check does not catch it.
+ */
+export function isTooLargeMessage(apiMessage: string): boolean {
+  if (TOO_LARGE_RE.test(apiMessage)) return true;
+  const m = LIMIT_REQUESTED_RE.exec(apiMessage);
+  return m !== null && Number(m[2]) > Number(m[1]);
+}
 
 /**
  * Strips reasoning text from a model reply before anything uses it (D-098): removes
@@ -263,7 +334,7 @@ export function providerFromEnv(
    * Per-role pacing state (the D-103 choice): the generator and the recheck run
    * on different model families with separate per-model free-tier limits, so
    * each role keeps its own rolling token window, floor gap and last usage
-   * number. Both roles share the D-102 budget values.
+   * number. Since D-104 the roles also pace against their own budget values.
    */
   interface RolePace {
     lastCallAt: number | null;
@@ -300,14 +371,16 @@ export function providerFromEnv(
     };
   };
   /**
-   * Paces calls for the free tier (D-102, both roles since D-103): waits until
-   * the next call fits the role's rolling one-minute token budget, then applies
-   * the floor gap. The next call is sized from the last usage number the API
-   * reported for the role, or the per-call estimate before the first one.
+   * Paces calls for the free tier (D-102, both roles since D-103, own limits
+   * since D-104): waits until the next call fits the role's rolling one-minute
+   * token budget, then applies the floor gap. The next call is sized from the
+   * last usage number the API reported for the role, or the role's per-call
+   * estimate before the first one.
    */
   const paceCall = async (task: ModelTask): Promise<void> => {
     const role = pace[task];
-    const estimate = role.lastTokens ?? MODEL_CALL_TOKENS_ESTIMATE;
+    const budget = tokenBudgetFor(task);
+    const estimate = role.lastTokens ?? callEstimateFor(task);
     for (;;) {
       const t = now();
       for (
@@ -319,7 +392,7 @@ export function providerFromEnv(
       }
       const used = role.window.reduce((sum, e) => sum + e.tokens, 0);
       const oldest = role.window[0];
-      if (used + estimate <= MODEL_TOKEN_BUDGET || oldest === undefined) break;
+      if (used + estimate <= budget || oldest === undefined) break;
       const wait = oldest.at + MODEL_TOKEN_WINDOW_MS - t;
       console.log(
         `token budget: waiting ${secsLabel(wait)} for the one-minute window`,
@@ -358,7 +431,13 @@ export function providerFromEnv(
       (apiMessage !== undefined &&
         /per day|\bTPD\b|daily limit/i.test(apiMessage)) ||
       (retryAfterMs !== null && retryAfterMs >= DAILY_RESET_THRESHOLD_MS);
-    return new HttpError(429, { retryAfterMs, dailyLimit: daily, apiMessage });
+    const tooLarge = apiMessage !== undefined && isTooLargeMessage(apiMessage);
+    return new HttpError(429, {
+      retryAfterMs,
+      dailyLimit: daily,
+      tooLarge,
+      apiMessage,
+    });
   };
   const callOnce = async (req: ModelRequest): Promise<CompleteResult> => {
     const model = modelFor(req.task);
@@ -373,7 +452,7 @@ export function providerFromEnv(
         temperature: req.task === "generate" ? 0.7 : 0,
         reasoning_effort: REASONING_EFFORT,
         response_format: { type: "json_object" },
-        max_completion_tokens: MAX_COMPLETION_TOKENS,
+        max_completion_tokens: maxCompletionTokensFor(req.task),
         messages: [
           { role: "system", content: req.system },
           { role: "user", content: req.user },
@@ -416,10 +495,9 @@ export function providerFromEnv(
       pace[req.task].lastCallAt = startedAt;
       try {
         const res = await callOnce(req);
-        const tokens = res.usage?.totalTokens ?? MODEL_CALL_TOKENS_ESTIMATE;
-        pace[req.task].window.push({ at: startedAt, tokens });
-        if (res.usage !== null)
-          pace[req.task].lastTokens = res.usage.totalTokens;
+        const counted = countedTokens(req.task, res.usage);
+        pace[req.task].window.push({ at: startedAt, tokens: counted });
+        if (res.usage !== null) pace[req.task].lastTokens = counted;
         return res;
       } catch (e) {
         const http = e instanceof HttpError ? e : null;
@@ -429,6 +507,14 @@ export function providerFromEnv(
         const network = http === null && e instanceof TypeError;
         if (http === null && !network) throw e;
         if (http !== null && http.status !== 429) throw e;
+        // A request too large for the model's whole per-minute output limit
+        // (D-104): no wait makes one request smaller, so a retry can never
+        // help. Stop at once, naming the limit and the cap that was sent.
+        if (http !== null && http.tooLarge) {
+          throw new RequestTooLargeError(
+            `${http.message}. One request alone asked for more output tokens than the model's whole per-minute limit, so a retry cannot help. The cap sent was max_completion_tokens ${maxCompletionTokensFor(req.task)}; the request must get smaller (a lower cap or smaller batches) or the model must change (D-104).`,
+          );
+        }
         // The daily limit (D-102): retrying cannot fix it today. Stop with the
         // time to resume; everything already written is kept.
         if (http !== null && http.dailyLimit) {

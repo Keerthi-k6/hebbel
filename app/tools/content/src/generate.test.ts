@@ -12,8 +12,8 @@ import { dirs, writeJsonInside } from "./paths.ts";
 import {
   fixtureProvider,
   GENERATE_MODEL,
-  MAX_COMPLETION_TOKENS,
   providerFromEnv,
+  RECHECK_MAX_COMPLETION_TOKENS,
   RECHECK_MODEL,
   TruncatedError,
 } from "./provider.ts";
@@ -453,7 +453,10 @@ describe("token limit", () => {
       { fetch: fetchImpl, task: "recheck" },
     );
     await provider?.complete({ task: "recheck", system: "s", user: "u" });
-    expect(bodies[0]?.max_completion_tokens).toBe(MAX_COMPLETION_TOKENS);
+    // the recheck role has its own, much smaller cap since D-104
+    expect(bodies[0]?.max_completion_tokens).toBe(
+      RECHECK_MAX_COMPLETION_TOKENS,
+    );
   });
 
   it("fails a truncated recheck reply instead of parsing it", async () => {
