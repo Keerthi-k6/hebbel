@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   AnswerRequestSchema,
+  type AnswerResponse,
   AnswerResponseSchema,
   ErrorResponseSchema,
   HealthResponseSchema,
@@ -98,6 +99,59 @@ describe("AnswerResponseSchema", () => {
       AnswerResponseSchema.safeParse({ ...scored, accepted: ["a"] }).success,
     ).toBe(false);
   });
+
+  it("accepts a counted no_signal reply with and without a suggestion (contract change 6)", () => {
+    expect(
+      AnswerResponseSchema.safeParse({
+        kind: "no_signal",
+        attemptsLeft: 2,
+        reason: "unrecognised",
+      }).success,
+    ).toBe(true);
+    const r = AnswerResponseSchema.safeParse({
+      kind: "no_signal",
+      attemptsLeft: 2,
+      reason: "low_confidence",
+      suggestion: "Nvidia",
+    });
+    expect(r.success && r.data.kind === "no_signal" && r.data.suggestion).toBe(
+      "Nvidia",
+    );
+  });
+
+  it.each([
+    ["empty suggestion", ""],
+    ["a suggestion over 60 characters", "x".repeat(61)],
+  ])("rejects a no_signal reply with %s", (_n, suggestion) =>
+    expect(
+      AnswerResponseSchema.safeParse({
+        kind: "no_signal",
+        attemptsLeft: 2,
+        reason: "unrecognised",
+        suggestion,
+      }).success,
+    ).toBe(false),
+  );
+
+  it("rejects a non-string suggestion", () => {
+    expect(
+      AnswerResponseSchema.safeParse({
+        kind: "no_signal",
+        attemptsLeft: 2,
+        reason: "unrecognised",
+        suggestion: 7,
+      }).success,
+    ).toBe(false);
+  });
+
+  it("rejects a suggestion on a scored reply (the strict-object leak guard)", () => {
+    expect(
+      AnswerResponseSchema.safeParse({
+        ...scored,
+        suggestion: "Nvidia",
+      }).success,
+    ).toBe(false);
+  });
 });
 
 describe("other endpoints", () => {
@@ -179,5 +233,50 @@ describe("answer source url and rarity display", () => {
       AnswerResponseSchema.safeParse({ ...scored, rarity: { ...rarity, top } })
         .success,
     ).toBe(false);
+  });
+});
+
+describe("AnswerResponse type: the optional suggestion (contract change 6)", () => {
+  it("a no_signal value with and without the field satisfies AnswerResponse", () => {
+    const without: AnswerResponse = {
+      kind: "no_signal",
+      attemptsLeft: 2,
+      reason: "unrecognised",
+    };
+    const withSuggestion: AnswerResponse = {
+      kind: "no_signal",
+      attemptsLeft: 1,
+      reason: "low_confidence",
+      suggestion: "Nvidia",
+    };
+    expect(without.kind === "no_signal" && without.suggestion).toBeUndefined();
+    expect(
+      withSuggestion.kind === "no_signal" && withSuggestion.suggestion,
+    ).toBe("Nvidia");
+  });
+
+  it("a non-string suggestion and a suggestion on a scored reply do not compile", () => {
+    const notString: AnswerResponse = {
+      kind: "no_signal",
+      attemptsLeft: 1,
+      reason: "unrecognised",
+      // @ts-expect-error a suggestion is a string, never a number
+      suggestion: 7,
+    };
+    expect(notString.kind).toBe("no_signal");
+    const leak: AnswerResponse = {
+      kind: "scored",
+      tier: "fine",
+      points: 45,
+      weight: 0.45,
+      lossFactor: 0.82,
+      display: "Qdrant",
+      rarity,
+      scoredBy: "alias",
+      contentVersion: "v1",
+      // @ts-expect-error a scored reply never carries a suggestion
+      suggestion: "Nvidia",
+    };
+    expect(leak.kind).toBe("scored");
   });
 });

@@ -60,6 +60,16 @@ export interface InputBarProps {
   busy?: boolean;
   /** True while the answer is being scored: the status line says Checking answer…. */
   checking?: boolean;
+  /**
+   * The server's suggested spelling (contract change 6), shown beside the no-signal
+   * line as "Did you mean {suggestion}?". Plain text: it renders as text, never as
+   * HTML. Left out, no suggestion line shows and the miss line stands alone.
+   */
+  suggestion?: string;
+  /** Sends the suggestion as a normal answer (the brief's "Send {suggestion}"). */
+  onSendSuggestion?: (suggestion: string) => void;
+  /** Dismisses the line ("Keep editing"); the field keeps the player's text. */
+  onKeepEditing?: () => void;
 }
 
 export function InputBar({
@@ -73,6 +83,9 @@ export function InputBar({
   shakeKey = 0,
   busy = false,
   checking = false,
+  suggestion,
+  onSendSuggestion,
+  onKeepEditing,
 }: InputBarProps) {
   const inputId = useId();
   const msgId = useId();
@@ -148,6 +161,27 @@ export function InputBar({
           Send
         </button>
       </div>
+      {noSignal &&
+      suggestion !== undefined &&
+      onSendSuggestion &&
+      onKeepEditing ? (
+        <div className="hb-suggest">
+          {/* The suggestion is server text: React renders it as text, never as HTML. */}
+          <p className="hb-suggestline" role="status">
+            Did you mean {suggestion}?
+          </p>
+          <button
+            type="button"
+            className="hb-btn"
+            onClick={() => onSendSuggestion(suggestion)}
+          >
+            Send {suggestion}
+          </button>
+          <button type="button" className="hb-btn" onClick={onKeepEditing}>
+            Keep editing
+          </button>
+        </div>
+      ) : null}
     </form>
   );
 }

@@ -141,6 +141,12 @@ export function createSessionController(
   /** The counted reason of the live no-signal reply; it picks the rendered line (D-082 point 3). */
   let noSignalReason: NoSignalReason | undefined;
   /**
+   * The suggested spelling of the live no-signal reply (contract change 6), or undefined.
+   * Dropped on every new send, on dismissSuggestion and on any phase change, so a stale
+   * suggestion never renders.
+   */
+  let noSignalSuggestion: string | undefined;
+  /**
    * The replies the prompt on screen has produced, in order (P1-54). `outageVoid`
    * reads it when the timer runs out: only a prompt whose last reply was a judge
    * outage is voided; anything counted after the outage makes it a normal timeout.
@@ -252,6 +258,9 @@ export function createSessionController(
             ...view,
             reason: noSignalReason,
             message: NO_SIGNAL_MESSAGE,
+            ...(noSignalSuggestion === undefined
+              ? {}
+              : { suggestion: noSignalSuggestion }),
             canType: canType(),
             inputError,
             hold: holdView(),
@@ -438,6 +447,7 @@ export function createSessionController(
     hold = null;
     pendingText = "";
     inputError = null;
+    noSignalSuggestion = undefined;
   }
 
   // ---- round ----
@@ -447,6 +457,7 @@ export function createSessionController(
     pendingText = "";
     inputError = null;
     hold = null;
+    noSignalSuggestion = undefined;
     promptReplies = [];
     machine = transition(machine, { type: "START" }, MACHINE);
     timer = new PromptTimer(clock, day.timerSeconds * 1000);
@@ -507,6 +518,8 @@ export function createSessionController(
     pendingText = text;
     inputError = null;
     hold = null;
+    // A new send drops the previous reply's suggestion (contract change 6).
+    noSignalSuggestion = undefined;
     let next = machine;
     if (next.state === "no-signal") {
       next = transition(next, { type: "RETRY" }, MACHINE);
@@ -565,6 +578,8 @@ export function createSessionController(
       // Past the judge's own troubles the reason is counted: it picks the rendered
       // line, the brief's miss line or the locked judge one (D-082 point 3).
       noSignalReason = res.reason;
+      // The reply's suggested spelling, when the server named one (contract change 6).
+      noSignalSuggestion = res.suggestion;
       machine = transition(
         machine,
         { type: "NO_SIGNAL", attemptsLeft: res.attemptsLeft },
@@ -599,6 +614,7 @@ export function createSessionController(
     });
     save();
     pendingText = "";
+    noSignalSuggestion = undefined;
     ui = {
       k: "scored",
       step: "animating",
@@ -634,6 +650,7 @@ export function createSessionController(
     pendingText = "";
     inputError = null;
     hold = null;
+    noSignalSuggestion = undefined;
     const shown: Ui = {
       k: "timeout",
       network: toVisualState(networkFor(state)),
@@ -680,6 +697,7 @@ export function createSessionController(
     pendingText = "";
     inputError = null;
     hold = null;
+    noSignalSuggestion = undefined;
     ui = { k: "voided" };
     emit();
   }
@@ -692,6 +710,7 @@ export function createSessionController(
     pendingText = "";
     inputError = null;
     hold = null;
+    noSignalSuggestion = undefined;
     timer = new PromptTimer(clock, day.timerSeconds * 1000);
     timer.start();
     ui = { k: "round" };
@@ -727,6 +746,7 @@ export function createSessionController(
       pendingText = "";
       inputError = null;
       hold = null;
+      noSignalSuggestion = undefined;
       ui = { k: "round" };
       emit();
       return;
@@ -734,6 +754,16 @@ export function createSessionController(
     const rec = state.history.find((h) => h.dayId === day?.dayId);
     if (!rec) return;
     ui = epochEnd(rec);
+    emit();
+  }
+
+  /**
+   * The brief's "Keep editing" (contract change 6): the suggestion line goes and the
+   * field keeps the player's text. A new reply may name a suggestion again.
+   */
+  function dismissSuggestion(): void {
+    if (noSignalSuggestion === undefined) return;
+    noSignalSuggestion = undefined;
     emit();
   }
 
@@ -774,6 +804,7 @@ export function createSessionController(
     start,
     submit,
     retry,
+    dismissSuggestion,
     replay,
     continue: advance,
     animationDone: () => animationDone(false),

@@ -348,6 +348,45 @@ describe("InputBar timer", () => {
       "Checking",
     );
   });
+
+  it("shows the suggestion line with its two actions (contract change 6)", () => {
+    const text = render(
+      <InputBar
+        {...props}
+        secondsLeft={10}
+        noSignal
+        suggestion="Nvidia"
+        onSendSuggestion={noop}
+        onKeepEditing={noop}
+      />,
+    ).replace(/<!-- -->/g, "");
+    expect(text).toContain("Did you mean Nvidia?");
+    expect(text).toContain("Send Nvidia");
+    expect(text).toContain("Keep editing");
+  });
+
+  it("never renders the suggestion line without the field (failure path)", () => {
+    const html = render(
+      <InputBar {...props} secondsLeft={10} noSignal shakeKey={1} />,
+    );
+    expect(html).not.toContain("Did you mean");
+    expect(html).not.toContain("Keep editing");
+  });
+
+  it("renders a markup-bearing suggestion as inert text, never as HTML", () => {
+    const text = render(
+      <InputBar
+        {...props}
+        secondsLeft={10}
+        noSignal
+        suggestion="<img src=x>"
+        onSendSuggestion={noop}
+        onKeepEditing={noop}
+      />,
+    ).replace(/<!-- -->/g, "");
+    expect(text).toContain("Did you mean &lt;img src=x&gt;?");
+    expect(text).not.toContain("<img");
+  });
 });
 
 describe("HUD, prompt and controls", () => {

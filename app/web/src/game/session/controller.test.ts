@@ -63,8 +63,14 @@ function noSignal(
     | "low_confidence"
     | "judge_unavailable"
     | "budget_exhausted" = "unrecognised",
+  suggestion?: string,
 ): AnswerResponse {
-  return { kind: "no_signal", attemptsLeft, reason };
+  return {
+    kind: "no_signal",
+    attemptsLeft,
+    reason,
+    ...(suggestion === undefined ? {} : { suggestion }),
+  };
 }
 
 function setup(
@@ -352,6 +358,61 @@ describe("no signal", () => {
     t.advance(5_000);
     t.c.tick();
     expect(phase(t.snap(), "no_signal").remainingMs).toBe(15_000);
+  });
+
+  it("carries the reply's suggestion onto the snapshot and drops it on the next send", async () => {
+    const t = setup();
+    await toPrompt(t);
+    t.api.answer.mockResolvedValueOnce(noSignal(2, "unrecognised", "Nvidia"));
+    await t.c.submit("a");
+    expect(phase(t.snap(), "no_signal").suggestion).toBe("Nvidia");
+    // A reply without the field (the pre-task behaviour) leaves no suggestion behind.
+    t.api.answer.mockResolvedValueOnce(noSignal(1));
+    await t.c.submit("b");
+    expect(phase(t.snap(), "no_signal").suggestion).toBeUndefined();
+  });
+
+  it("dismissSuggestion drops the suggestion and keeps the phase", async () => {
+    const t = setup();
+    await toPrompt(t);
+    t.api.answer.mockResolvedValueOnce(noSignal(2, "unrecognised", "Nvidia"));
+    await t.c.submit("a");
+    t.c.dismissSuggestion();
+    const n = phase(t.snap(), "no_signal");
+    expect(n.suggestion).toBeUndefined();
+    expect(n.message).toBe(NO_SIGNAL_MESSAGE);
+    expect(n.canType).toBe(true);
+    // Dismissing again with nothing live changes nothing (failure path).
+    expect(() => t.c.dismissSuggestion()).not.toThrow();
+  });
+
+  it("any phase change drops the suggestion, so a stale one never renders", async () => {
+    const t = setup();
+    await toPrompt(t);
+    t.api.answer.mockResolvedValueOnce(noSignal(2, "unrecognised", "Nvidia"));
+    await t.c.submit("a");
+    t.api.answer.mockResolvedValueOnce(scoredResp("fine"));
+    await t.c.submit("Nvidia");
+    t.c.animationDone();
+    expect(t.snap().phase).toBe("scored");
+    t.c.continue();
+    // The next prompt's counted reply starts without the previous prompt's suggestion.
+    t.api.answer.mockResolvedValueOnce(noSignal(1));
+    await t.c.submit("x");
+    expect(phase(t.snap(), "no_signal").suggestion).toBeUndefined();
+  });
+
+  it("an outage reply never puts a suggestion on a snapshot", async () => {
+    const t = setup();
+    await toPrompt(t);
+    t.api.answer.mockResolvedValueOnce(
+      noSignal(3, "judge_unavailable", "Nvidia"),
+    );
+    await t.c.submit("guess");
+    const s = t.snap();
+    // The judge resting is a hold on the prompt phase, not a no_signal snapshot.
+    expect(s.phase).toBe("prompt");
+    expect("suggestion" in s).toBe(false);
   });
 });
 

@@ -72,6 +72,22 @@ export function matchTypoLoose(
   return best;
 }
 
+/**
+ * The display form of the closest listed answer for a counted no_signal reply (contract
+ * change 6). Reuses matchTypoLoose and its constants exactly: the D-060 loose match (up to
+ * DEV_STUB_TYPO_MAX_DISTANCE edits for normalised answers of DEV_STUB_TYPO_MIN_LENGTH or
+ * more, the D-007 digit guard, the closest answer wins, a tie between two different answers
+ * suggests nothing, and distance 0 never appears, that would have been an exact match).
+ * Takes the normalised answer and the prompt's accepted answers; returns one display string
+ * or null. Reads no judge output and no player text beyond the normalised answer.
+ */
+export function closestAnswerSuggestion(
+  norm: string,
+  accepted: readonly TypoCandidate[],
+): string | null {
+  return matchTypoLoose(norm, accepted)?.display ?? null;
+}
+
 type Env = Record<string, unknown>;
 
 /**

@@ -254,6 +254,20 @@ body.hb-playing .hb-scene {
 .hb-panelnote {
   animation: hb-toastin 0.5s ease-out both;
 }
+/* The suggestion line and its two actions (contract change 6): "Did you mean …?" with
+   Send and Keep editing, under the input row. */
+.hb-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.hb-suggestline {
+  font-size: 15px;
+  color: var(--color-hb-warn);
+  text-shadow: 0 1px 3px #000;
+}
 .hb-inputrow {
   display: flex;
   gap: 8px;
