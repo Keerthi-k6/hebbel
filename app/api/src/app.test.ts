@@ -150,6 +150,26 @@ const answer = (
 
 const json = async (r: Response) => (await r.json()) as Record<string, unknown>;
 
+/** Builds a string from code points: escapes of invisible characters do not survive formatting. */
+const cp = (...codes: number[]): string => String.fromCodePoint(...codes);
+
+/** Captures every console.log and console.error call as one string per call. */
+const capture = (): { lines: string[]; restore: () => void } => {
+  const lines: string[] = [];
+  const push = (...args: unknown[]) => {
+    lines.push(args.map((a) => String(a)).join(" "));
+  };
+  const log = vi.spyOn(console, "log").mockImplementation(push);
+  const err = vi.spyOn(console, "error").mockImplementation(push);
+  return {
+    lines,
+    restore: () => {
+      log.mockRestore();
+      err.mockRestore();
+    },
+  };
+};
+
 const count = async (table: string): Promise<number> =>
   Number(
     (
@@ -472,6 +492,133 @@ describe("production config guard (P2-01)", () => {
     expect(health.status).toBe(500);
     const answered = await answer(h, 1, "groq");
     expect(answered.status).toBe(500);
+  });
+});
+
+describe("production day rules (P2-07)", () => {
+  // The production env from the P2-01 tests, repeated here because that describe owns its
+  // copy. Every rule of src/prodguard.ts passes.
+  const PRODUCTION = {
+    ENVIRONMENT: "production",
+    JUDGE_CHAIN: "groq:openai/gpt-oss-20b",
+    SESSION_SALT_SEED: "f".repeat(64),
+    GROQ_API_KEY: "test-key-not-real",
+    CONTENT_SOURCE: "bundled",
+  };
+
+  it("in production no route returns the bundled fixture day, even with the dev flag planted", async () => {
+    // ALLOW_FIXTURE_DAY=1 is the strongest local-play signal; production must close anyway.
+    const h = harness(
+      { ...PRODUCTION, ALLOW_FIXTURE_DAY: "1" },
+      loadContent([], BUNDLED_FIXTURES_B64),
+    );
+    const noFixture = (body: unknown): void => {
+      expect(JSON.stringify(body)).not.toContain(FIXTURE_DAY);
+    };
+    const today = await h.call(new Request("http://local/api/v1/day/today"));
+    expect(today.status).toBe(404);
+    const todayBody = await json(today);
+    expect((todayBody.error as { code: string }).code).toBe("not_found");
+    expect((todayBody.error as { message: string }).message).toBe(
+      "No day is open.",
+    );
+    noFixture(todayBody);
+    const byId = await h.call(
+      new Request(`http://local/api/v1/day/${FIXTURE_DAY}`),
+    );
+    expect(byId.status).toBe(404);
+    noFixture(await json(byId));
+    const sess = { "x-hebbel-session": sessionId(1) };
+    const ans = await h.call(
+      post(
+        "/api/v1/answer",
+        { dayId: FIXTURE_DAY, promptId: P(1), answer: "python", attempt: 1 },
+        sess,
+      ),
+    );
+    expect(ans.status).toBe(404);
+    noFixture(await json(ans));
+    const timedOut = await h.call(
+      post("/api/v1/timeout", { dayId: FIXTURE_DAY, promptId: P(1) }, sess),
+    );
+    expect(timedOut.status).toBe(404);
+    noFixture(await json(timedOut));
+    const health = await json(
+      await h.call(new Request("http://local/api/v1/health")),
+    );
+    expect(health).toMatchObject({ ok: false, contentVersion: "none" });
+    noFixture(health);
+  });
+
+  it("a published day is served normally in production, and the grace window still opens yesterday just after 00:00 UTC", async () => {
+    const content = loadContent([
+      asB64(publishedDay("2026-12-01", 1)),
+      asB64(publishedDay("2026-12-02", 2)),
+    ]);
+    const h = harness(PRODUCTION, content);
+    h.setNow(new Date("2026-12-02T00:05:00Z"));
+    const today = await json(
+      await h.call(new Request("http://local/api/v1/day/today")),
+    );
+    expect(today.dayId).toBe("2026-12-02");
+    // Yesterday is still open inside the grace window, and the day is playable.
+    expect(
+      (await h.call(new Request("http://local/api/v1/day/2026-12-01"))).status,
+    ).toBe(200);
+    const scored = await json(
+      await h.call(
+        post(
+          "/api/v1/answer",
+          {
+            dayId: "2026-12-02",
+            promptId: "2026-12-02-1",
+            answer: "python",
+            attempt: 1,
+          },
+          { "x-hebbel-session": sessionId(3) },
+        ),
+      ),
+    );
+    expect(scored).toMatchObject({ kind: "scored", display: "Python" });
+    // After the grace window yesterday closes, today stays open.
+    h.setNow(new Date("2026-12-02T00:11:00Z"));
+    const closed = await h.call(
+      new Request("http://local/api/v1/day/2026-12-01"),
+    );
+    expect(closed.status).toBe(404);
+    expect(((await json(closed)).error as { code: string }).code).toBe(
+      "day_not_open",
+    );
+    expect(
+      (await h.call(new Request("http://local/api/v1/day/today"))).status,
+    ).toBe(200);
+  });
+
+  it("logs one no_day_open event per isolate start and one per empty /day/today request, no more", async () => {
+    const h = harness(PRODUCTION, loadContent([], BUNDLED_FIXTURES_B64));
+    const cap = capture();
+    try {
+      expect(
+        (await h.call(new Request("http://local/api/v1/day/today"))).status,
+      ).toBe(404);
+      expect(
+        (await h.call(new Request("http://local/api/v1/day/today"))).status,
+      ).toBe(404);
+      // Another route in the same isolate adds no further no_day_open line.
+      expect(
+        (await h.call(new Request("http://local/api/v1/health"))).status,
+      ).toBe(200);
+    } finally {
+      cap.restore();
+    }
+    const events = cap.lines
+      .filter((l) => l.startsWith("{"))
+      .map((l) => JSON.parse(l) as Record<string, unknown>)
+      .filter((e) => e.event === "no_day_open");
+    expect(events).toHaveLength(3);
+    expect(events[0]?.route).toBe("startup");
+    expect(events[1]?.route).toBe("/api/v1/day/today");
+    expect(events[2]?.route).toBe("/api/v1/day/today");
   });
 });
 
@@ -1181,6 +1328,66 @@ describe("timeout, report and health", () => {
     expect(row).toEqual({ norm: "elixir", note: "should be baseline" });
   });
 
+  it("stores a cleaned note: bidi overrides and zero-width characters are stripped (P2-07)", async () => {
+    const h = harness();
+    const r = await h.call(
+      post(
+        "/api/v1/report",
+        {
+          dayId: FIXTURE_DAY,
+          promptId: P(1),
+          answer: "python",
+          note: `${cp(0x202e)}should${cp(0x200b)} be${cp(0x200e)} baseline${cp(0xfeff)}`,
+        },
+        { "x-hebbel-session": sessionId(2) },
+      ),
+    );
+    expect(r.status).toBe(202);
+    const row = await kit.db
+      .prepare("SELECT note FROM reports")
+      .first<{ note: string | null }>();
+    expect(row?.note).toBe("should be baseline");
+  });
+
+  it("a note made only of hostile characters stores null, and the length limit is enforced before cleaning", async () => {
+    const h = harness();
+    const sess = { "x-hebbel-session": sessionId(3) };
+    const send = (note: string) =>
+      h.call(
+        post(
+          "/api/v1/report",
+          { dayId: FIXTURE_DAY, promptId: P(1), answer: "python", note },
+          sess,
+        ),
+      );
+    const hostile = cp(
+      0x200e,
+      0x200f,
+      0x202a,
+      0x202e,
+      0x2066,
+      0x2069,
+      0x200b,
+      0x200c,
+      0x200d,
+      0xfeff,
+      0,
+      0x7f,
+    );
+    expect((await send(hostile)).status).toBe(202);
+    // 281 raw characters: refused by the schema even though cleaning would shrink
+    // the note far below the limit.
+    expect((await send(cp(0x200b).repeat(281))).status).toBe(400);
+    // 280 raw characters: passes the schema and cleans shorter.
+    expect(
+      (await send(`${"a".repeat(270)}${cp(0x200b).repeat(10)}`)).status,
+    ).toBe(202);
+    const rows = await kit.db
+      .prepare("SELECT note FROM reports ORDER BY rowid")
+      .all<{ note: string | null }>();
+    expect(rows.results.map((r) => r.note)).toEqual([null, "a".repeat(270)]);
+  });
+
   it("reports health with the judge chain and the content version", async () => {
     const h = harness();
     const r = await h.call(new Request("http://local/api/v1/health"));
@@ -1243,23 +1450,6 @@ describe("observability events (P2-04)", () => {
     CANARY_AGENT,
     CANARY_NOTE,
   ];
-
-  /** Captures every console.log and console.error call as one string per call. */
-  const capture = (): { lines: string[]; restore: () => void } => {
-    const lines: string[] = [];
-    const push = (...args: unknown[]) => {
-      lines.push(args.map((a) => String(a)).join(" "));
-    };
-    const log = vi.spyOn(console, "log").mockImplementation(push);
-    const err = vi.spyOn(console, "error").mockImplementation(push);
-    return {
-      lines,
-      restore: () => {
-        log.mockRestore();
-        err.mockRestore();
-      },
-    };
-  };
 
   const canaryHeaders = {
     "x-hebbel-session": CANARY_SESSION,
@@ -1395,7 +1585,11 @@ describe("observability events (P2-04)", () => {
     const events = cap.lines.map(
       (l) => JSON.parse(l) as Record<string, unknown>,
     );
-    const noDay = events.find((e) => e.event === "no_day_open");
+    // P2-07 added a per-isolate-start no_day_open line (route "startup"); this test is
+    // about the per-request one, so select by route.
+    const noDay = events.find(
+      (e) => e.event === "no_day_open" && e.route === "/api/v1/day/today",
+    );
     expect(noDay).toBeDefined();
     expect(noDay?.route).toBe("/api/v1/day/today");
     expect(noDay?.status).toBe(404);

@@ -43,6 +43,7 @@ import { productionConfigProblems } from "./prodguard";
 import { projectScored, publicReason, type StoredResult } from "./project";
 import { buildRarity, listedKey, unlistedKey } from "./rarity";
 import { FixedWindowLimiter } from "./ratelimit";
+import { cleanNote } from "./sanitise";
 import { hashSession } from "./session";
 import { createBank, createBudget, createScoreCache } from "./storage/d1";
 import {
@@ -64,6 +65,14 @@ export const TIMER_SECONDS = 25;
 const fixtureFlagOn = (env: object): boolean =>
   (env as Record<string, unknown>).ALLOW_FIXTURE_DAY === "1";
 
+/**
+ * P2-07: read from the raw env like fixtureFlagOn, because the config schema strips unknown
+ * keys. When this is true the fixture day never stands in, whatever the local-play signals
+ * say (D-029): even a planted dev flag in a production deploy cannot reopen it.
+ */
+const isProductionEnv = (env: object): boolean =>
+  (env as Record<string, unknown>).ENVIRONMENT === "production";
+
 export interface AppOptions {
   content?: ContentSet;
   now?: () => Date;
@@ -84,7 +93,9 @@ interface Runtime {
    * with a Groq key in the dev vars the stub signal is off by design, but the dev script
    * still sets the flag, so there is a day to play. Production never sees the flag (a test
    * fails if it leaks into wrangler.toml or a deploy script), so the guard stays closed
-   * there and the empty-day path holds (D-029).
+   * there and the empty-day path holds (D-029). P2-07 closes the gate unconditionally when
+   * the raw env has ENVIRONMENT === "production", so the empty-day path no longer depends
+   * on the flag staying out of a deploy config.
    */
   localPlay: boolean;
 }
@@ -114,7 +125,8 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
       cfg,
       judge: (opts.judge ?? buildJudge)(env, cfg),
       localPlay:
-        devStubEnabled(env, cfg.config.JUDGE_CHAIN) || fixtureFlagOn(env),
+        (devStubEnabled(env, cfg.config.JUDGE_CHAIN) || fixtureFlagOn(env)) &&
+        !isProductionEnv(env),
       sessionLimiter: new FixedWindowLimiter(
         cfg.config.RATE_LIMIT_SESSION_PER_MIN,
         60_000,
@@ -127,6 +139,12 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
       ),
     };
     runtimes.set(env, rt);
+    // P2-07: one no_day_open line per isolate start when nothing is open, so an empty
+    // production deploy is visible in the log even with no request to /day/today. No
+    // request produced this line, so the route field marks the source instead.
+    if (openDays(getContent(), clockOf(rt), rt.localPlay).today === null) {
+      logEvent({ event: "no_day_open", route: "startup", status: 404, ms: 0 });
+    }
     return rt;
   };
   const clockOf = (rt: Runtime): DayClock => ({
@@ -558,7 +576,9 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
     await insertReport(c.env.DB, {
       promptId: r.prompt.id,
       norm: n.norm,
-      note: b.data.note ?? null,
+      // P2-07: the note is cleaned before storage; the schema enforced the length limit
+      // on the raw note before this. A note made only of hostile characters stores null.
+      note: b.data.note === undefined ? null : cleanNote(b.data.note),
       sessionHash: await hashSession(
         cfg.SESSION_SALT_SEED,
         r.day.dayId,
