@@ -27,6 +27,7 @@ The built site ships a `_headers` file generated at build time: a content securi
 - `app/web/src/build/headers.ts` (new), `app/web/src/build/headers.test.ts` (new)
 - `app/web/src/layouts/site.ts`, `app/web/src/layouts/site.test.ts`
 - `app/web/package.json`
+- `app/web/src/build/check-live-dist.ts` and `app/web/src/build/check-live-dist.test.ts` (allowlist entries only, granted by the queue session under the D-063/D-066 standing permission: P1-86's sample run ships the brief's seven public example prompts in the normal client bundle, and the P2-02 leak check lists one of them ("Name a programming language.") as a fixture-day demo marker, so build:live fails on the merged dev head — strip the D-067 sample-run prompts from the .js bundle scan exactly as seo-build.test.ts already does, with the D-067 reason and a failure-path test; the HTML scan keeps the full guard)
 
 If another file is needed, stop and say so.
 
