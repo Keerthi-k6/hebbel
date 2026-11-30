@@ -1,6 +1,11 @@
 export { AnswerTag, type AnswerTagProps } from "./AnswerTag";
 export { CardGallery } from "./CardGallery";
 export { Controls, type ControlsProps } from "./Controls";
+export {
+  default as FaqPanel,
+  FAQ_PANEL_HEADING,
+  FAQ_PANEL_HREF,
+} from "./FaqPanel";
 export { FloatingLayout, type FloatingLayoutProps } from "./FloatingLayout";
 export { HebbelRoot, type HebbelRootProps } from "./HebbelRoot";
 export { Hud, type HudProps } from "./Hud";

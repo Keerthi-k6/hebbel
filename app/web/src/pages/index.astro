@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import { VIEWPORT_META } from "../components/layout";
+import FaqPanel from "../components/FaqPanel";
 import HallOfFame from "../components/HallOfFame";
 import Landing, { LandingShare } from "../components/Landing";
 import SiteCopy from "../layouts/SiteCopy.astro";
@@ -22,6 +23,7 @@ const env = readSiteEnv(import.meta.env);
     <Landing />
     <LandingShare client:visible />
     <HallOfFame client:visible />
+    <FaqPanel />
     <noscript><p>The game needs scripts turned on. The rest of this site works without it.</p></noscript>
   </SiteCopy>
 </Base>
