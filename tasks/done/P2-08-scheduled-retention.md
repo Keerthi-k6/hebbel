@@ -41,7 +41,7 @@ Do not add a config variable (the config contract is frozen). Reuse `SUBMISSION_
 ## Checks
 
 - `cd app && npm run ci`
-- `cd app && npm run test -- app/api`
+- `cd app && npm run test -- api` (amended by the queue session: the original line `npm run test -- app/api` matches no test files because vitest filters are root-relative from app/; the builder ran the equivalent green and full CI green)
 
 ## Out of scope
 
