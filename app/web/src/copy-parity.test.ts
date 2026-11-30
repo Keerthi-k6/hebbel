@@ -38,8 +38,6 @@ const LEAVE_REASON =
   "D-082 point 2: the brief's lose-the-run line is false here (progress saves per prompt); the planner's copy 'Leave this round? The clock keeps running.' is in the app (P1-77).";
 const RESTART_REASON =
   "D-082 point 5: dropped on purpose, one run per day with progress saved per prompt.";
-const SUGGESTION_REASON =
-  "D-082 point 4: the suggestion needs the server to return a suggested answer, an API and contract change; follow-up tomorrow.";
 const SAMPLE_REASON =
   "D-067 (D-082 point 6): the sample run stays later; its entry ships with it.";
 const HOF_REASON =
@@ -62,8 +60,6 @@ const DEVIATIONS: readonly Deviation[] = [
   },
   { match: "Restart this run", reason: RESTART_REASON },
   { match: "Restart run", reason: RESTART_REASON },
-  { match: "Did you mean", reason: SUGGESTION_REASON },
-  { match: "Keep editing", reason: SUGGESTION_REASON },
   { match: "Watch the fly-through", reason: SAMPLE_REASON },
   { match: "See how a quiet board learns to light up", reason: SAMPLE_REASON },
   {

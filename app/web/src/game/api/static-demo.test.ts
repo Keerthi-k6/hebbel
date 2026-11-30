@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import {
   devStubShare,
   devStubTier,
+  closestAnswerSuggestion as workerClosestAnswerSuggestion,
   matchTypoLoose as workerMatchTypoLoose,
 } from "@hebbel/api/src/devstub";
 import { uuid } from "@hebbel/contracts/src/fixtures";
@@ -16,6 +17,7 @@ import { normalise as workerNormalise } from "@hebbel/scoring";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "./errors";
 import {
+  closestAnswer,
   createStaticDemoClient,
   DEV_STUB_NOTE,
   digitsOf,
@@ -394,5 +396,155 @@ describe("parity with the Worker's dev stub", () => {
       DaySchema.parse({ ...(day as object), prompts: [] }),
     ).toThrow();
     expect(() => DaySchema.parse(day)).not.toThrow();
+  });
+});
+
+/**
+ * The suggestion parity list (contract change 6): the stand-in's closest-answer helper must
+ * equal the Worker's for every case here — a close typo that scores, a no-signal answer
+ * with no close answer, a tie, a digit-guard case, a short answer, a bank no_signal entry
+ * with a close answer, an exact match and an outage-shaped reply (nothing computed).
+ */
+type SuggestionTier = "slop" | "baseline" | "fine" | "emergent" | "frontier";
+interface SuggestionCase {
+  name: string;
+  answer: string;
+  accepted: readonly { display: string; tier: SuggestionTier }[];
+}
+
+describe("suggestion parity with the Worker's dev stub (contract change 6)", () => {
+  const chips = JSON.parse(
+    readFileSync(
+      join(
+        dirname(fileURLToPath(import.meta.url)),
+        "../../../../../content/fixtures/day-fixture.json",
+      ),
+      "utf8",
+    ),
+  ) as { prompts: { answers: { display: string; tier: string }[] }[] };
+  const accepted =
+    chips.prompts[3]?.answers.map((a) => ({
+      display: a.display,
+      tier: a.tier as SuggestionTier,
+    })) ?? [];
+  expect(accepted.length).toBeGreaterThan(5);
+
+  const CASES: readonly SuggestionCase[] = [
+    { name: "a close typo that scores", answer: "nevdia", accepted },
+    {
+      name: "a no-signal answer with no close listed answer (the scripted asdfgh)",
+      answer: "asdfgh",
+      accepted,
+    },
+    {
+      name: "a tie between two different answers",
+      answer: "zetay",
+      accepted: [
+        { display: "Zeta", tier: "baseline" },
+        { display: "Zetax", tier: "fine" },
+      ],
+    },
+    {
+      name: "a digit-guard case",
+      answer: "gpt-4o",
+      accepted: [{ display: "gpt-5", tier: "fine" }],
+    },
+    {
+      name: "a short answer, which keeps the production rule",
+      answer: "grxy",
+      accepted,
+    },
+    {
+      name: "a bank no_signal entry with a close listed answer",
+      answer: "groqxy",
+      accepted,
+    },
+    {
+      name: "an exact match, which never suggests at distance 0",
+      answer: "nvidia",
+      accepted,
+    },
+    {
+      name: "an outage-shaped reply, where nothing is computed",
+      answer: "elixir",
+      accepted: [],
+    },
+  ];
+
+  it("covers at least eight named cases across the suggestion rules", () => {
+    expect(CASES.length).toBeGreaterThanOrEqual(8);
+    const answers = CASES.map((c) => c.answer);
+    for (const a of [
+      "nevdia",
+      "asdfgh",
+      "zetay",
+      "gpt-4o",
+      "grxy",
+      "groqxy",
+      "nvidia",
+      "elixir",
+    ]) {
+      expect(answers).toContain(a);
+    }
+  });
+
+  it.each(CASES)("suggests like the Worker for $name", (c) => {
+    const w = workerNormalise(c.answer);
+    const d = normalise(c.answer);
+    expect(d).toEqual(w);
+    if (!w.ok || !d.ok) return;
+    expect(closestAnswer(w.norm, c.accepted)).toBe(
+      workerClosestAnswerSuggestion(w.norm, c.accepted),
+    );
+  });
+
+  it("the tie, the digit guard and the exact match suggest nothing in both copies", () => {
+    expect(closestAnswer("zetay", CASES[2]?.accepted ?? [])).toBeNull();
+    expect(
+      workerClosestAnswerSuggestion("zetay", CASES[2]?.accepted ?? []),
+    ).toBeNull();
+    expect(closestAnswer("gpt-4o", CASES[3]?.accepted ?? [])).toBeNull();
+    expect(closestAnswer("nvidia", accepted)).toBeNull();
+  });
+
+  it("the demo's counted no_signal replies carry no suggestion for the fixture's no-close answers", async () => {
+    // On the dev-stub path the loose match scores close answers, so the fixture's
+    // no_signal replies (scripted asdfgh, no-letter input) have no close answer to name.
+    const c = client();
+    const call = (text: string, n: 1 | 2 | 3) =>
+      c.answer({
+        dayId: DAY,
+        promptId: `${DAY}-1`,
+        answer: text,
+        attempt: n,
+      });
+    expect(await call("asdfgh", 1)).toEqual({
+      kind: "no_signal",
+      attemptsLeft: 2,
+      reason: "low_confidence",
+    });
+    expect(await call("?!", 2)).toEqual({
+      kind: "no_signal",
+      attemptsLeft: 1,
+      reason: "unrecognised",
+    });
+  });
+
+  it("the demo's reply with no attempts left carries no suggestion", async () => {
+    const c = client();
+    const call = (n: 1 | 2 | 3) =>
+      c.answer({
+        dayId: DAY,
+        promptId: `${DAY}-1`,
+        answer: "asdfgh",
+        attempt: n,
+      });
+    await call(1);
+    await call(2);
+    expect(await call(3)).toEqual({
+      kind: "no_signal",
+      attemptsLeft: 0,
+      reason: "low_confidence",
+    });
   });
 });

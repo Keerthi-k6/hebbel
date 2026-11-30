@@ -28,7 +28,12 @@ import {
   openDays,
   secondsToReset,
 } from "./content/days";
-import { DEV_STUB_MODEL, devStubShare } from "./devstub";
+import {
+  closestAnswerSuggestion,
+  DEV_STUB_MODEL,
+  devStubEnabled,
+  devStubShare,
+} from "./devstub";
 import { type ApiConfig, type ApiEnv, readConfig } from "./env";
 import { fail, readJsonBody } from "./http";
 import { buildJudge, type JudgeSetup } from "./judge";
@@ -323,10 +328,24 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
         }
         return fail(c, 400, "bad_request", "That prompt is closed.");
       }
+      // Contract change 6: the counted reply may name the closest listed answer as a
+      // spelling suggestion. Only the dev-stub-enabled path (local play) computes it; the
+      // production judge path stays untouched (the real judge is meant to resolve
+      // misspellings, D-060 item 3b). The outage replies above never carry it, and a
+      // reply with no attempts left does not either.
+      const attemptsLeft = Math.max(0, cfg.NO_SIGNAL_ATTEMPTS - count);
+      const suggestion =
+        devStubEnabled(c.env, rt.cfg.config.JUDGE_CHAIN) && attemptsLeft > 0
+          ? closestAnswerSuggestion(
+              outcome.normalised,
+              prompt.answers.map((a) => ({ display: a.display, tier: a.tier })),
+            )
+          : null;
       return send({
         kind: "no_signal",
-        attemptsLeft: Math.max(0, cfg.NO_SIGNAL_ATTEMPTS - count),
+        attemptsLeft,
         reason,
+        ...(suggestion === null ? {} : { suggestion }),
       });
     }
 

@@ -533,6 +533,175 @@ describe("POST answer", () => {
   });
 });
 
+describe("no_signal suggestion (contract change 6)", () => {
+  const ON = { JUDGE_MODE: "dev-stub" };
+
+  type DayAnswer = Day["prompts"][number]["answers"][number];
+
+  const extra = (
+    id: string,
+    display: string,
+    tier: DayAnswer["tier"],
+  ): DayAnswer => ({
+    id,
+    display,
+    aliases: [],
+    tier,
+    estShare: 0.01,
+    sources: [{ url: "https://example.com/" }],
+    origin: "curated",
+  });
+
+  /**
+   * The fixture day with the first prompt's answers replaced: Zeta and Zetax (a tie pair),
+   * gpt-5 (a digit-guard pair with the typed gpt-4o) and nine far-away fillers, so the
+   * closest-answer helper has a tie and a digit-guard case to refuse.
+   */
+  function dayWithTieAnswers(): Day {
+    const d = fixtureDay();
+    const fillers = (d.prompts[1]?.answers ?? []).slice(0, 9).map((a) => ({
+      ...a,
+      aliases: [],
+    }));
+    const answers = [
+      extra("zeta", "Zeta", "baseline"),
+      extra("zetax", "Zetax", "fine"),
+      extra("gpt-5", "gpt-5", "fine"),
+      ...fillers,
+    ];
+    return {
+      ...d,
+      prompts: d.prompts.map((p) => (p.position === 1 ? { ...p, answers } : p)),
+    };
+  }
+
+  const scriptedRefusals = {
+    ...FIXTURE_JUDGE_SCRIPT,
+    zetay: {
+      valid: false,
+      matchedDisplay: null,
+      tier: null,
+      confidence: 0.4,
+      reason: "unclear",
+    },
+    "gpt-4o": {
+      valid: false,
+      matchedDisplay: null,
+      tier: null,
+      confidence: 0.4,
+      reason: "unclear",
+    },
+  };
+
+  const bankNoSignal = async (promptId: string, norm: string) =>
+    kit.db
+      .prepare(
+        "INSERT INTO bank (prompt_id, norm, kind, tier, matched_answer_id) VALUES (?, ?, 'no_signal', NULL, NULL)",
+      )
+      .bind(promptId, norm)
+      .run();
+
+  it("a scripted no-signal answer with no close listed answer gets no suggestion", async () => {
+    const h = harness(ON);
+    // asdfgh is scripted low_confidence and no chip is within the loose distance.
+    expect(await json(await answer(h, 1, "asdfgh"))).toEqual({
+      kind: "no_signal",
+      attemptsLeft: 2,
+      reason: "low_confidence",
+    });
+  });
+
+  it("a no_signal bank entry with a close listed answer gets the suggestion", async () => {
+    const h = harness(ON);
+    await bankNoSignal(P(4), "nevdia");
+    expect(await json(await answer(h, 1, "nevdia", 4))).toEqual({
+      kind: "no_signal",
+      attemptsLeft: 2,
+      reason: "unrecognised",
+      suggestion: "Nvidia",
+    });
+  });
+
+  it("the suggestion is computed only under the dev-stub flag", async () => {
+    const h = harness({});
+    await bankNoSignal(P(4), "nevdia");
+    // Same bank entry, flag off: the counted reply carries no suggestion.
+    expect(await json(await answer(h, 1, "nevdia", 4))).toEqual({
+      kind: "no_signal",
+      attemptsLeft: 2,
+      reason: "unrecognised",
+    });
+  });
+
+  it("a tie between two listed answers suggests nothing", async () => {
+    const h = harness(
+      ON,
+      loadContent([asB64(dayWithTieAnswers())]),
+      scriptedRefusals,
+    );
+    // "zetay" is 1 edit from Zeta and Zetax alike: no safe pick, so no suggestion.
+    expect(await json(await answer(h, 1, "zetay"))).toEqual({
+      kind: "no_signal",
+      attemptsLeft: 2,
+      reason: "low_confidence",
+    });
+  });
+
+  it("the D-007 digit guard refuses the suggestion", async () => {
+    const h = harness(
+      ON,
+      loadContent([asB64(dayWithTieAnswers())]),
+      scriptedRefusals,
+    );
+    expect(await json(await answer(h, 1, "gpt-4o"))).toEqual({
+      kind: "no_signal",
+      attemptsLeft: 2,
+      reason: "low_confidence",
+    });
+  });
+
+  it("the outage replies never carry a suggestion", async () => {
+    const down = harness(ON);
+    down.setJudgeDown(true);
+    expect(await json(await answer(down, 1, "elixir"))).toEqual({
+      kind: "no_signal",
+      attemptsLeft: 3,
+      reason: "judge_unavailable",
+    });
+    const dry = harness({ ...ON, DAILY_JUDGE_BUDGET: "0" });
+    expect(await json(await answer(dry, 1, "elixir"))).toEqual({
+      kind: "no_signal",
+      attemptsLeft: 3,
+      reason: "budget_exhausted",
+    });
+  });
+
+  it("the replies with no attempts left never carry a suggestion", async () => {
+    const h = harness(ON);
+    await bankNoSignal(P(4), "nevdia");
+    // The first two counted replies suggest; the last one, with no attempt left, does not.
+    expect(await json(await answer(h, 1, "nevdia", 4))).toMatchObject({
+      attemptsLeft: 2,
+      suggestion: "Nvidia",
+    });
+    expect(await json(await answer(h, 1, "nevdia", 4))).toMatchObject({
+      attemptsLeft: 1,
+      suggestion: "Nvidia",
+    });
+    expect(await json(await answer(h, 1, "nevdia", 4))).toEqual({
+      kind: "no_signal",
+      attemptsLeft: 0,
+      reason: "unrecognised",
+    });
+    // The lock-exhausted reply, built before any scoring, stays suggestion-free too.
+    expect(await json(await answer(h, 1, "nevdia", 4))).toEqual({
+      kind: "no_signal",
+      attemptsLeft: 0,
+      reason: "unrecognised",
+    });
+  });
+});
+
 describe("validation, errors and limits", () => {
   it("rejects unknown fields, bad JSON, a missing session header and an unknown prompt", async () => {
     const h = harness();

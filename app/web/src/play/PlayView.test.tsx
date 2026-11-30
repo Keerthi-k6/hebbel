@@ -29,6 +29,7 @@ import {
   FIRST_RUN_CAPTION,
   hudData,
   isPlayingPhase,
+  keepEditing,
   LEAVE_CONFIRM_TEXT,
   LEAVE_KEEP_LABEL,
   LEAVE_LEAVE_LABEL,
@@ -42,6 +43,7 @@ import {
   READYING_SECONDS,
   readyingText,
   readyingTick,
+  sendSuggestion,
 } from "./PlayView";
 
 const noop = () => {};
@@ -177,6 +179,87 @@ describe("PlayView phases", () => {
     const h = html(t);
     expect(h).toContain("no signal. try again");
     expect(h).not.toContain("on this round&#x27;s list");
+  });
+
+  it("no signal with a suggestion: the line and its two actions (contract change 6)", async () => {
+    const { t } = await ready();
+    t.controller.continue();
+    t.api.answer.mockResolvedValueOnce({
+      kind: "no_signal",
+      attemptsLeft: 2,
+      reason: "unrecognised",
+      suggestion: "Nvidia",
+    });
+    await t.controller.submit("nevdia");
+    const h = html(t).replace(/<!-- -->/g, "");
+    expect(h).toContain("Did you mean Nvidia?");
+    expect(h).toContain("Send Nvidia");
+    expect(h).toContain("Keep editing");
+    // The miss line stands beside the suggestion line.
+    expect(h).toContain(
+      "That answer isn&#x27;t on this round&#x27;s list. Try another.",
+    );
+  });
+
+  it("no signal without a suggestion: the miss line stands alone (failure path)", async () => {
+    const { t } = await ready();
+    t.controller.continue();
+    t.api.answer.mockResolvedValueOnce({
+      kind: "no_signal",
+      attemptsLeft: 2,
+      reason: "unrecognised",
+    });
+    await t.controller.submit("zzz");
+    const h = html(t);
+    expect(h).not.toContain("Did you mean");
+    expect(h).not.toContain("Keep editing");
+  });
+
+  it("a markup-bearing suggestion renders as inert text, never as HTML", async () => {
+    const { t } = await ready();
+    t.controller.continue();
+    t.api.answer.mockResolvedValueOnce({
+      kind: "no_signal",
+      attemptsLeft: 2,
+      reason: "unrecognised",
+      suggestion: "<img src=x>",
+    });
+    await t.controller.submit("<img src=x>");
+    const h = html(t).replace(/<!-- -->/g, "");
+    expect(h).toContain("Did you mean &lt;img src=x&gt;?");
+    expect(h).not.toContain("<img");
+  });
+
+  it("sendSuggestion fills the field and submits through the normal path", () => {
+    const sent: string[] = [];
+    const drafts: string[] = [];
+    sendSuggestion(
+      (text) => sent.push(text),
+      (d) => drafts.push(d),
+      "Nvidia",
+    );
+    expect(drafts).toEqual(["Nvidia"]);
+    expect(sent).toEqual(["Nvidia"]);
+  });
+
+  it("keepEditing dismisses through the controller when wired, hides locally otherwise, and focuses", () => {
+    let dismissed = 0;
+    let hidden = 0;
+    let focused = 0;
+    keepEditing(
+      () => dismissed++,
+      () => hidden++,
+      () => focused++,
+    );
+    expect([dismissed, hidden, focused]).toEqual([1, 1, 1]);
+    // Without the wired dismiss (an actions object from before the wiring) the view
+    // still hides the line and focuses the field.
+    keepEditing(
+      undefined,
+      () => hidden++,
+      () => focused++,
+    );
+    expect([dismissed, hidden, focused]).toEqual([1, 2, 2]);
   });
 
   it.each(["judge_unavailable", "budget_exhausted"] as const)(

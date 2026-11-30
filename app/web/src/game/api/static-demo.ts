@@ -269,6 +269,19 @@ export function matchTypoLoose(
   return best;
 }
 
+/**
+ * The display form of the closest listed answer for a counted no_signal reply (contract
+ * change 6), by the same rules and constants as matchTypoLoose: the closest answer wins,
+ * a tie between two different answers suggests nothing, distance 0 never appears, and the
+ * D-007 digit guard holds. From app/api/src/devstub.ts closestAnswerSuggestion.
+ */
+export function closestAnswer(
+  norm: string,
+  accepted: readonly TypoCandidate[],
+): string | null {
+  return matchTypoLoose(norm, accepted)?.display ?? null;
+}
+
 // --- Fixture day and scoring
 
 let cachedDay: Day | null = null;
@@ -467,9 +480,9 @@ function score(
   rawAnswer: string,
 ):
   | { kind: "scored"; stored: StoredResult }
-  | { kind: "no_signal"; reason: string } {
+  | { kind: "no_signal"; reason: string; norm: string } {
   const n = normalise(rawAnswer);
-  if (!n.ok) return { kind: "no_signal", reason: n.reason };
+  if (!n.ok) return { kind: "no_signal", reason: n.reason, norm: "" };
   const norm = n.norm;
 
   const listed = matchListed(norm, prompt);
@@ -505,7 +518,7 @@ function score(
         },
       };
     }
-    return { kind: "no_signal", reason: "low_confidence" };
+    return { kind: "no_signal", reason: "low_confidence", norm };
   }
   if (verdict.matchedDisplay !== null) {
     const matched = prompt.answers.find(
@@ -525,7 +538,7 @@ function score(
     }
   }
   if (verdict.tier === null || verdict.tier === "hall") {
-    return { kind: "no_signal", reason: "low_confidence" };
+    return { kind: "no_signal", reason: "low_confidence", norm };
   }
   return {
     kind: "scored",
@@ -601,10 +614,24 @@ export function createStaticDemoClient(_opts: ApiClientOptions): ApiClient {
           lastReason: reason,
         });
         save();
+        // Contract change 6: the counted reply may name the closest listed answer, by the
+        // same rules as the Worker's dev stub. A reply with no attempts left does not.
+        const attemptsLeft = Math.max(0, NO_SIGNAL_ATTEMPTS - count);
+        const suggestion =
+          attemptsLeft > 0
+            ? closestAnswer(
+                outcome.norm,
+                prompt.answers.map((a) => ({
+                  display: a.display,
+                  tier: a.tier,
+                })),
+              )
+            : null;
         return AnswerResponseSchema.parse({
           kind: "no_signal",
-          attemptsLeft: Math.max(0, NO_SIGNAL_ATTEMPTS - count),
+          attemptsLeft,
           reason,
+          ...(suggestion === null ? {} : { suggestion }),
         });
       }
       locks.set(promptId, {

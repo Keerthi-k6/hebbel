@@ -7,6 +7,7 @@ import { createApp } from "./app";
 import { BUNDLED_FIXTURES_B64 } from "./content/bundled.generated";
 import { loadContent } from "./content/days";
 import {
+  closestAnswerSuggestion,
   createDevStubProvider,
   DEV_STUB_NOTE,
   devStubEnabled,
@@ -188,6 +189,60 @@ describe("loose typo match (D-060, dev stub only)", () => {
   it("keeps the D-007 digit guard", () => {
     const models = [{ display: "gpt-5", tier: "fine" as const }];
     expect(matchTypoLoose("gpt-4o", models)).toBeNull();
+  });
+});
+
+describe("closestAnswerSuggestion (contract change 6)", () => {
+  const accepted = [
+    { display: "Nvidia", tier: "slop" as const },
+    { display: "AMD", tier: "baseline" as const },
+    { display: "Intel", tier: "baseline" as const },
+    { display: "Groq", tier: "emergent" as const },
+    { display: "Cerebras", tier: "emergent" as const },
+  ];
+
+  it("names the closest listed answer for a near miss", () => {
+    expect(closestAnswerSuggestion("nevdia", accepted)).toBe("Nvidia");
+    expect(closestAnswerSuggestion("inxek", accepted)).toBe("Intel");
+  });
+
+  it("suggests nothing on a tie between two different answers", () => {
+    const two = [
+      { display: "Zeta", tier: "baseline" as const },
+      { display: "Zetax", tier: "fine" as const },
+    ];
+    // "zetay" is 1 edit from both, so there is no safe pick.
+    expect(closestAnswerSuggestion("zetay", two)).toBeNull();
+  });
+
+  it("keeps the D-007 digit guard", () => {
+    expect(
+      closestAnswerSuggestion("gpt-4o", [{ display: "gpt-5", tier: "fine" }]),
+    ).toBeNull();
+  });
+
+  it("suggests nothing for a short answer, which keeps the production rule", () => {
+    // 4 characters: the loose match never fires, so the suggestion never appears.
+    expect(closestAnswerSuggestion("grxy", accepted)).toBeNull();
+    expect(closestAnswerSuggestion("amc", accepted)).toBeNull();
+  });
+
+  it("suggests nothing for the scripted asdfgh reply: no listed answer is close", () => {
+    expect(closestAnswerSuggestion("asdfgh", accepted)).toBeNull();
+  });
+
+  it("suggests nothing at distance 0: that would have been an exact match", () => {
+    expect(closestAnswerSuggestion("nvidia", accepted)).toBeNull();
+  });
+
+  it("names the close listed answer for a bank no_signal entry", () => {
+    // A bank entry that says no signal for "nvidias" still counts the reply, and the
+    // closest listed answer is a safe suggestion for it.
+    expect(closestAnswerSuggestion("nvidias", accepted)).toBe("Nvidia");
+  });
+
+  it("suggests nothing beyond the loose distance", () => {
+    expect(closestAnswerSuggestion("totally different", accepted)).toBeNull();
   });
 });
 

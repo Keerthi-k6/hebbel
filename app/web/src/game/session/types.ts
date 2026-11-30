@@ -119,6 +119,12 @@ export interface NoSignalSnapshot extends Common, PromptView {
    */
   reason?: NoSignalReason;
   message: typeof NO_SIGNAL_MESSAGE;
+  /**
+   * The server's suggested spelling (contract change 6), when the counted reply names
+   * one. Plain text, rendered as text only. The controller drops it on every new send,
+   * on dismissSuggestion and on any phase change, so a stale one never renders.
+   */
+  suggestion?: string;
   /** At zero only the timer can end the prompt. */
   canType: boolean;
   inputError: InputError | null;
@@ -201,6 +207,11 @@ export interface SessionController {
   submit(text: string): Promise<void>;
   /** Sends the held text again after a network error or the judge resting. */
   retry(): Promise<void>;
+  /**
+   * Dismisses the suggested answer (the brief's "Keep editing", contract change 6):
+   * the line goes and the field keeps the player's text.
+   */
+  dismissSuggestion(): void;
   /** From the voided panel: the same prompt again, with a fresh timer and full attempts. */
   replay(): void;
   /** From the intro and from a card: on to the next prompt or the epoch end. */

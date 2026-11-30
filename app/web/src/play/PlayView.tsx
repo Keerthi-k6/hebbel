@@ -51,6 +51,12 @@ export interface PlayActions {
   next(): void;
   submit(text: string): void;
   retry(): void;
+  /**
+   * Dismisses the suggested answer (the brief's "Keep editing", contract change 6),
+   * wired to controller.dismissSuggestion. Left out, the view hides the line for the
+   * current suggestion only; the controller still drops it on the next send.
+   */
+  dismissSuggestion?(): void;
   skip(): void;
   replay(): void;
   settings(patch: Partial<Settings>): void;
@@ -124,6 +130,37 @@ export function leaveAnswer(
 ): void {
   close();
   if (!keep) leave();
+}
+
+/**
+ * What a tap on "Send {suggestion}" runs (contract change 6; exported for the component
+ * test, whose static markup cannot click). The suggestion goes into the field and is
+ * submitted through the normal submit path: it consumes an attempt and the server scores
+ * it as usual, so it may even come back no_signal.
+ */
+export function sendSuggestion(
+  submit: (text: string) => void,
+  setDraft: (text: string) => void,
+  suggestion: string,
+): void {
+  setDraft(suggestion);
+  submit(suggestion);
+}
+
+/**
+ * What a tap on "Keep editing" runs (contract change 6; exported for the component test).
+ * The controller drops the suggestion when the actions carry dismissSuggestion; otherwise
+ * the line hides for this suggestion only. Either way the field keeps the player's text
+ * and the focus goes back into it.
+ */
+export function keepEditing(
+  dismiss: (() => void) | undefined,
+  hide: () => void,
+  focus: () => void,
+): void {
+  dismiss?.();
+  hide();
+  focus();
 }
 
 /**
@@ -410,6 +447,17 @@ function PromptDock({ s, a }: { s: RoundSnapshot; a: PlayActions }) {
     el.focus();
     el.select();
   };
+  // The suggestion line (contract change 6). The controller drops the suggestion on the
+  // next send and on any phase change; "Keep editing" drops it through the actions when
+  // they carry dismissSuggestion, and otherwise hides this suggestion in the view.
+  const suggestion = s.phase === "no_signal" ? s.suggestion : undefined;
+  const [keptEditing, setKeptEditing] = useState(false);
+  useEffect(() => {
+    if (suggestion === undefined) setKeptEditing(false);
+  }, [suggestion]);
+  const focusField = () => {
+    fieldHost.current?.querySelector<HTMLInputElement>(".hb-field")?.focus();
+  };
   return (
     <>
       <PromptCard position={s.position} text={s.prompt.text} />
@@ -427,6 +475,17 @@ function PromptDock({ s, a }: { s: RoundSnapshot; a: PlayActions }) {
           shakeKey={s.phase === "no_signal" ? 3 - s.attemptsLeft : 0}
           busy={busy}
           checking={s.phase === "judging"}
+          suggestion={
+            suggestion !== undefined && !keptEditing ? suggestion : undefined
+          }
+          onSendSuggestion={(text) => sendSuggestion(a.submit, setDraft, text)}
+          onKeepEditing={() =>
+            keepEditing(
+              a.dismissSuggestion,
+              () => setKeptEditing(true),
+              focusField,
+            )
+          }
         />
       </div>
       {holdText || inputError ? (

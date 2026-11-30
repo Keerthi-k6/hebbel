@@ -75,6 +75,15 @@ export const AnswerResponseSchema = z.discriminatedUnion("kind", [
       "judge_unavailable",
       "budget_exhausted",
     ]),
+    /**
+     * The display form of the closest listed answer for this prompt, offered as a
+     * spelling correction. Plain text with no markup; the UI renders it as text only.
+     * Set only on a counted no_signal (unrecognised or low_confidence) with attemptsLeft
+     * above 0, and only when exactly one listed answer is closest under the typo rules in
+     * force on the path that produced the reply. Never judge text, never player text, never
+     * an answer from another prompt. Optional: a reply without it is conformant.
+     */
+    suggestion: z.string().min(1).max(MAX_ANSWER_LENGTH).optional(),
   }),
   z.strictObject({ kind: z.literal("locked"), previous: ScoredAnswerSchema }),
 ]);
