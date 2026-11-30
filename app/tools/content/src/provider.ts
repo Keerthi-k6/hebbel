@@ -102,25 +102,26 @@ export const REASONING_EFFORT = "low";
 export const MAX_COMPLETION_TOKENS = 8000;
 
 /**
- * Free-tier pacing for the generator (D-102). The budget is tokens, not calls:
- * the API reports the tokens each call used, and the run waits until the next
- * call fits the rolling one-minute window. All values are working estimates;
- * verify against the provider's current limits page.
+ * Free-tier pacing for both model roles (D-102, extended to the recheck by
+ * D-103). The budget is tokens, not calls: the API reports the tokens each call
+ * used, and the run waits until the next call fits the rolling one-minute
+ * window. All values are working estimates; verify against the provider's
+ * current limits page.
  */
-/** Floor between generate calls on this model, whatever the tokens say. */
-export const GENERATE_MIN_GAP_MS = 30_000;
+/** Floor between calls on a role's model, whatever the tokens say. */
+export const MODEL_MIN_GAP_MS = 30_000;
 /** The rolling window the token budget applies to. */
-export const GENERATE_TOKEN_WINDOW_MS = 60_000;
+export const MODEL_TOKEN_WINDOW_MS = 60_000;
 /** Free-tier tokens per minute (an estimate). */
-export const GENERATE_TOKEN_BUDGET = 8000;
+export const MODEL_TOKEN_BUDGET = 8000;
 /** Token estimate per call before the first usage number arrives (D-102: about 4400). */
-export const GENERATE_CALL_TOKENS_ESTIMATE = 4400;
+export const MODEL_CALL_TOKENS_ESTIMATE = 4400;
 /** Extra wait on top of Retry-After, so a retry does not race the reset. */
 export const RETRY_AFTER_PADDING_MS = 1000;
 /** A reset this long cannot be a per-minute limit; treat it as the daily one (an estimate). */
 export const DAILY_RESET_THRESHOLD_MS = 15 * 60_000;
-export const GENERATE_BACKOFF_RETRIES = 4;
-export const GENERATE_BACKOFF_BASE_MS = 1000;
+export const MODEL_BACKOFF_RETRIES = 4;
+export const MODEL_BACKOFF_BASE_MS = 1000;
 
 /** A wait in whole seconds, for logs. No secrets, ever. */
 export const secsLabel = (ms: number): string =>
@@ -258,11 +259,21 @@ export function providerFromEnv(
   const sleep = opts.sleep ?? defaultSleep;
   const now = opts.now ?? (() => Date.now());
   const name = `groq:${modelFor(opts.task ?? "generate")}`;
-  let lastGenerateAt: number | null = null;
-  // Rolling one-minute token budget for the generator (D-102): the tokens each
-  // successful generate call consumed, with the time they were spent.
-  const tokenWindow: { at: number; tokens: number }[] = [];
-  let lastCallTokens: number | null = null;
+  /**
+   * Per-role pacing state (the D-103 choice): the generator and the recheck run
+   * on different model families with separate per-model free-tier limits, so
+   * each role keeps its own rolling token window, floor gap and last usage
+   * number. Both roles share the D-102 budget values.
+   */
+  interface RolePace {
+    lastCallAt: number | null;
+    window: { at: number; tokens: number }[];
+    lastTokens: number | null;
+  }
+  const pace: Record<ModelTask, RolePace> = {
+    generate: { lastCallAt: null, window: [], lastTokens: null },
+    recheck: { lastCallAt: null, window: [], lastTokens: null },
+  };
   const readUsage = (body: unknown): AttemptInfo["usage"] => {
     const u = (
       body as {
@@ -289,34 +300,34 @@ export function providerFromEnv(
     };
   };
   /**
-   * Paces generate calls for the free tier (D-102): waits until the next call
-   * fits the rolling one-minute token budget, then applies the floor gap. The
-   * next call is sized from the last usage number the API reported, or the
-   * per-call estimate before the first one arrives.
+   * Paces calls for the free tier (D-102, both roles since D-103): waits until
+   * the next call fits the role's rolling one-minute token budget, then applies
+   * the floor gap. The next call is sized from the last usage number the API
+   * reported for the role, or the per-call estimate before the first one.
    */
-  const paceGenerate = async (): Promise<void> => {
-    const estimate = lastCallTokens ?? GENERATE_CALL_TOKENS_ESTIMATE;
+  const paceCall = async (task: ModelTask): Promise<void> => {
+    const role = pace[task];
+    const estimate = role.lastTokens ?? MODEL_CALL_TOKENS_ESTIMATE;
     for (;;) {
       const t = now();
       for (
-        let first = tokenWindow[0];
-        first !== undefined && t - first.at >= GENERATE_TOKEN_WINDOW_MS;
-        first = tokenWindow[0]
+        let first = role.window[0];
+        first !== undefined && t - first.at >= MODEL_TOKEN_WINDOW_MS;
+        first = role.window[0]
       ) {
-        tokenWindow.shift();
+        role.window.shift();
       }
-      const used = tokenWindow.reduce((sum, e) => sum + e.tokens, 0);
-      const oldest = tokenWindow[0];
-      if (used + estimate <= GENERATE_TOKEN_BUDGET || oldest === undefined)
-        break;
-      const wait = oldest.at + GENERATE_TOKEN_WINDOW_MS - t;
+      const used = role.window.reduce((sum, e) => sum + e.tokens, 0);
+      const oldest = role.window[0];
+      if (used + estimate <= MODEL_TOKEN_BUDGET || oldest === undefined) break;
+      const wait = oldest.at + MODEL_TOKEN_WINDOW_MS - t;
       console.log(
         `token budget: waiting ${secsLabel(wait)} for the one-minute window`,
       );
       await sleep(Math.max(wait, 1));
     }
-    if (lastGenerateAt !== null) {
-      const gap = GENERATE_MIN_GAP_MS - (now() - lastGenerateAt);
+    if (role.lastCallAt !== null) {
+      const gap = MODEL_MIN_GAP_MS - (now() - role.lastCallAt);
       if (gap > 0) await sleep(gap);
     }
   };
@@ -397,23 +408,30 @@ export function providerFromEnv(
     },
   };
   async function callWithInfo(req: ModelRequest): Promise<CompleteResult> {
-    if (req.task !== "generate") return callOnce(req);
-    await paceGenerate();
+    // Both roles pace and retry (D-103): the recheck used to fire unpaced and
+    // turned every 429 into a bad-verdict report.
+    await paceCall(req.task);
     for (let attempt = 0; ; attempt++) {
       const startedAt = now();
-      lastGenerateAt = startedAt;
+      pace[req.task].lastCallAt = startedAt;
       try {
         const res = await callOnce(req);
-        const tokens = res.usage?.totalTokens ?? GENERATE_CALL_TOKENS_ESTIMATE;
-        tokenWindow.push({ at: startedAt, tokens });
-        if (res.usage !== null) lastCallTokens = res.usage.totalTokens;
+        const tokens = res.usage?.totalTokens ?? MODEL_CALL_TOKENS_ESTIMATE;
+        pace[req.task].window.push({ at: startedAt, tokens });
+        if (res.usage !== null)
+          pace[req.task].lastTokens = res.usage.totalTokens;
         return res;
       } catch (e) {
         const http = e instanceof HttpError ? e : null;
-        if (http === null || http.status !== 429) throw e;
+        // A fetch that never got a reply surfaces as TypeError ("fetch failed");
+        // it gets the same retry budget as a 429. Anything else (a truncation,
+        // a missing text field) retrying cannot fix, so it passes through.
+        const network = http === null && e instanceof TypeError;
+        if (http === null && !network) throw e;
+        if (http !== null && http.status !== 429) throw e;
         // The daily limit (D-102): retrying cannot fix it today. Stop with the
-        // time to resume; the staged days are already on disk.
-        if (http.dailyLimit) {
+        // time to resume; everything already written is kept.
+        if (http !== null && http.dailyLimit) {
           const resumeAt =
             http.retryAfterMs !== null
               ? new Date(now() + http.retryAfterMs).toISOString()
@@ -422,14 +440,14 @@ export function providerFromEnv(
             `daily limit reached at the model provider (${http.message}); the run stops here and the staged days are kept. Resume after ${resumeAt} (an estimate from the provider's reply).`,
           );
         }
-        if (attempt >= GENERATE_BACKOFF_RETRIES) throw e;
+        if (attempt >= MODEL_BACKOFF_RETRIES) throw e;
         // The wait the API asked for comes before the exponential backoff.
         const wait =
-          http.retryAfterMs !== null
+          http !== null && http.retryAfterMs !== null
             ? http.retryAfterMs + RETRY_AFTER_PADDING_MS
-            : GENERATE_BACKOFF_BASE_MS * 2 ** attempt;
+            : MODEL_BACKOFF_BASE_MS * 2 ** attempt;
         console.log(
-          `rate limited (HTTP 429): waiting ${secsLabel(wait)} before the retry`,
+          `${network ? "network error" : "rate limited (HTTP 429)"}: waiting ${secsLabel(wait)} before the retry`,
         );
         await sleep(wait);
       }
@@ -452,20 +470,30 @@ export function fixtureProvider(
         text: JSON.stringify({ supported: supported ? ids : [] }),
       };
     }
-    const prompts = Array.from({ length: 7 }, (_, p) => ({
-      text: `Name a fixture thing number ${p + 1}`,
-      category: "tools",
-      evergreen: true,
-      accessible: p < 2,
-      explanation: "Fixture explanation.",
-      answers: Array.from({ length: 12 }, (_, a) => ({
-        display: `Fixture ${p + 1} item ${String.fromCharCode(97 + a)}`,
-        aliases: [`fx${p + 1}${String.fromCharCode(97 + a)}`],
-        tier: "baseline",
-        estShare: 0.05,
-        sources: [{ url: "https://example.com/fixture", title: "Fixture" }],
-      })),
-    }));
+    const prompts = Array.from({ length: 7 }, (_, p) => {
+      // The texts vary with the day parsed from the request (D-103): a
+      // multi-day fixture run and a rerun would otherwise repeat texts, and the
+      // generator's duplicate check would redraft every day but the first.
+      const m = /Day (\d{4}-\d{2}-\d{2})/.exec(req.user);
+      const dayNum = m === null ? 0 : Number(m[1]?.slice(8, 10) ?? "");
+      return {
+        // the base 10 keeps every number two digits: the duplicate check's
+        // tokenizer drops one-character tokens, so "number 1" and "number 2"
+        // would count as the same text
+        text: `Name a fixture topic number ${10 + dayNum * 10 + p + 1}`,
+        category: "tools",
+        evergreen: true,
+        accessible: p < 2,
+        explanation: "Fixture explanation.",
+        answers: Array.from({ length: 12 }, (_, a) => ({
+          display: `Fixture ${p + 1} item ${String.fromCharCode(97 + a)}`,
+          aliases: [`fx${p + 1}${String.fromCharCode(97 + a)}`],
+          tier: "baseline",
+          estShare: 0.05,
+          sources: [{ url: "https://example.com/fixture", title: "Fixture" }],
+        })),
+      };
+    });
     return {
       model: "fixture",
       finishReason: "stop",

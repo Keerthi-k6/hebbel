@@ -1,13 +1,17 @@
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { fixtureProvider } from "./provider.ts";
-import { allAnswersPage, pageMentioning, testDay } from "./testkit.ts";
+import { dirs, writeJsonInside } from "./paths.ts";
+import { fixtureProvider, HttpError } from "./provider.ts";
+import { allAnswersPage, pageMentioning, testDay, tmpRoot } from "./testkit.ts";
 import {
   excerptAround,
   findMention,
   jaccard,
   parseRecheck,
+  pendingDays,
+  RecheckUnavailableError,
+  verifyBatch,
   verifyDay,
-  withBackoff,
 } from "./verify.ts";
 
 const ctx = (over = {}) => ({
@@ -56,13 +60,93 @@ describe("verifyDay", () => {
     expect(report.validAnswers["2026-12-01-1"]).toBe(0);
   });
 
-  it("treats an unparsable second-model reply as a failure", async () => {
-    const recheck = { name: "bad", complete: async () => "sure, looks fine" };
+  it("retries an unparsable reply once, then reports recheck_unparsable", async () => {
+    let calls = 0;
+    const recheck = {
+      name: "bad",
+      complete: async () => {
+        calls++;
+        return "sure, looks fine";
+      },
+    };
     const report = await verifyDay(testDay(), ctx({ recheck }));
+    // 7 prompts, each parsed twice (the reply plus its one retry)
+    expect(calls).toBe(14);
     expect(report.issues.some((i) => i.code === "recheck_unparsable")).toBe(
       true,
     );
     expect(report.passed).toBe(false);
+  });
+
+  it("accepts the retry when only the first reply is unparsable", async () => {
+    let calls = 0;
+    const recheck = {
+      name: "flaky",
+      complete: async (req: { user: string }) => {
+        calls++;
+        if (calls === 1) return "no signal";
+        const ids = [...req.user.matchAll(/^id=(\S+) /gm)].map((m) => m[1]);
+        return JSON.stringify({ supported: ids });
+      },
+    };
+    const report = await verifyDay(testDay(), ctx({ recheck }));
+    // only the very first call is unparsable: 2 calls for prompt 1, then 1 per prompt
+    expect(calls).toBe(8);
+    expect(report.issues.some((i) => i.code === "recheck_unparsable")).toBe(
+      false,
+    );
+    expect(report.passed).toBe(true);
+  });
+
+  it("stops the run on a 429 and never reports it as unparsable", async () => {
+    let calls = 0;
+    const recheck = {
+      name: "limited",
+      complete: async () => {
+        calls++;
+        throw new HttpError(429, { retryAfterMs: 90_000 });
+      },
+    };
+    const err = (await verifyDay(testDay(), ctx({ recheck })).catch(
+      (e: unknown) => e,
+    )) as Error;
+    expect(err).toBeInstanceOf(RecheckUnavailableError);
+    expect(calls).toBe(1);
+    expect(err.message).toMatch(/Resume after \d{4}-\d{2}-\d{2}T/);
+    expect(err.message).toContain("already verified are kept");
+    expect(err.message).not.toContain("unparsable");
+    expect(err.message).not.toContain("no usable verdict");
+  });
+
+  it("stops the run on a network error too, without a fake resume time", async () => {
+    const recheck = {
+      name: "offline",
+      complete: async () => {
+        throw new TypeError("fetch failed");
+      },
+    };
+    const err = (await verifyDay(testDay(), ctx({ recheck })).catch(
+      (e: unknown) => e,
+    )) as Error;
+    expect(err).toBeInstanceOf(RecheckUnavailableError);
+    expect((err as RecheckUnavailableError).resumeAt).toBeNull();
+    expect(err.message).toContain("fetch failed");
+    expect(err.message).not.toContain("unparsable");
+  });
+
+  it("stops the run on a provider error that is not a parse failure", async () => {
+    // a 500 is not a rate limit or a network error: the provider passes it
+    // through, and anything thrown from the recheck call stops the run rather
+    // than becoming a per-day verdict issue.
+    const recheck = {
+      name: "broken",
+      complete: async () => {
+        throw new HttpError(500);
+      },
+    };
+    await expect(verifyDay(testDay(), ctx({ recheck }))).rejects.toThrow(
+      RecheckUnavailableError,
+    );
   });
 
   it("finds alias collisions that the real normaliser sees", async () => {
@@ -224,43 +308,162 @@ describe("answer-level drops (ADR-007)", () => {
     ).toHaveLength(7);
     expect(report.passed).toBe(false);
   });
+});
 
-  it("retries a 429 with backoff, then recovers", async () => {
-    let n = 0;
-    const sleeps: number[] = [];
+describe("resumable verify (D-103)", () => {
+  const countingRecheck = () => {
+    let calls = 0;
+    return {
+      recheck: {
+        name: "count",
+        complete: async (req: { user: string }) => {
+          calls++;
+          const ids = [...req.user.matchAll(/^id=(\S+) /gm)].map((m) => m[1]);
+          return JSON.stringify({ supported: ids });
+        },
+      },
+      count: () => calls,
+    };
+  };
+
+  it("writes each report as the day finishes, and a rerun skips finished days", async () => {
+    const root = tmpRoot();
+    const d = dirs(root);
+    const day = testDay();
+    writeJsonInside(d.staging, `${d.stagingDays}/${day.dayId}.json`, day);
+    const first = countingRecheck();
+    const opts = {
+      stagingDir: d.staging,
+      reportsDir: d.stagingReports,
+    };
+    const run1 = await verifyBatch(
+      [day],
+      { extracts: ctx().extracts, recheck: first.recheck, history: [] },
+      opts,
+    );
+    expect(run1.verified).toBe(1);
+    expect(run1.failed).toBe(0);
+    expect(existsSync(`${d.stagingReports}/${day.dayId}.json`)).toBe(true);
+    const callsAfterFirst = first.count();
+    expect(callsAfterFirst).toBe(7);
+    // The rerun: the report is current, so no model call and no reader work.
+    const { pending, skipped } = pendingDays([day], d.stagingReports, false);
+    expect(skipped).toHaveLength(1);
+    expect(pending).toHaveLength(0);
+    const run2 = await verifyBatch(
+      pending,
+      { extracts: ctx().extracts, recheck: first.recheck, history: [] },
+      opts,
+    );
+    expect(run2.verified).toBe(0);
+    expect(first.count()).toBe(callsAfterFirst);
+  });
+
+  it("reverifies when the staged day changed after the report", async () => {
+    const root = tmpRoot();
+    const d = dirs(root);
+    const day = testDay();
+    writeJsonInside(d.staging, `${d.stagingDays}/${day.dayId}.json`, day);
+    const opts = { stagingDir: d.staging, reportsDir: d.stagingReports };
+    await verifyBatch(
+      [day],
+      { extracts: ctx().extracts, recheck: fixtureProvider(), history: [] },
+      opts,
+    );
+    day.prompts[0]?.answers.pop();
+    expect(pendingDays([day], d.stagingReports, false).pending).toHaveLength(1);
+    expect(pendingDays([day], d.stagingReports, true).skipped).toHaveLength(0);
+  });
+
+  it("reverifies a report whose seal was broken", async () => {
+    const root = tmpRoot();
+    const d = dirs(root);
+    const day = testDay();
+    writeJsonInside(d.staging, `${d.stagingDays}/${day.dayId}.json`, day);
+    const opts = { stagingDir: d.staging, reportsDir: d.stagingReports };
+    await verifyBatch(
+      [day],
+      { extracts: ctx().extracts, recheck: fixtureProvider(), history: [] },
+      opts,
+    );
+    const file = `${d.stagingReports}/${day.dayId}.json`;
+    const tampered = JSON.parse(readFileSync(file, "utf8")) as {
+      passed: boolean;
+    };
+    tampered.passed = !tampered.passed;
+    writeJsonInside(d.staging, file, tampered);
+    expect(pendingDays([day], d.stagingReports, false).pending).toHaveLength(1);
+  });
+
+  it("names the days with repeated prompts for the redraft list", async () => {
+    const root = tmpRoot();
+    const d = dirs(root);
+    const earlier = testDay({ dayId: "2026-11-20" });
+    for (const p of earlier.prompts) p.dayId = "2026-11-20";
+    const day = testDay();
+    const clean = testDay({ dayId: "2026-12-09" });
+    const cleanTopics = [
+      "editor",
+      "shell",
+      "browser",
+      "terminal",
+      "container",
+      "scheduler",
+      "compiler",
+    ];
+    for (const [i, p] of clean.prompts.entries()) {
+      p.dayId = "2026-12-09";
+      // a genuinely different day: the testkit texts would repeat day's, and
+      // the texts must differ per prompt or the day flags itself
+      p.text = `Tell me about the ${cleanTopics[i]}`;
+    }
+    const opts = { stagingDir: d.staging, reportsDir: d.stagingReports };
+    const result = await verifyBatch(
+      [day, clean],
+      {
+        extracts: ctx().extracts,
+        recheck: fixtureProvider(),
+        history: [earlier],
+      },
+      opts,
+    );
+    expect(result.redraft).toEqual([day.dayId]);
+  });
+
+  it("keeps the reports of days already verified when the run stops", async () => {
+    const root = tmpRoot();
+    const d = dirs(root);
+    const good = testDay();
+    const bad = testDay({ dayId: "2026-12-02" });
+    for (const p of bad.prompts) p.dayId = "2026-12-02";
+    let calls = 0;
     const recheck = {
       name: "limited",
       complete: async (req: { user: string }) => {
-        if (n++ < 2) throw Object.assign(new Error("rate"), { status: 429 });
+        // the first day's seven prompts go through; the next call hits the limit
+        if (calls++ >= 7) {
+          throw new HttpError(429, { retryAfterMs: 60_000 });
+        }
         const ids = [...req.user.matchAll(/^id=(\S+) /gm)].map((m) => m[1]);
         return JSON.stringify({ supported: ids });
       },
     };
-    const report = await verifyDay(
-      testDay(),
-      ctx({ recheck, sleep: async (ms: number) => void sleeps.push(ms) }),
-    );
-    expect(report.passed).toBe(true);
-    expect(sleeps.slice(0, 2)).toEqual([1000, 2000]);
-  });
-
-  it("gives up after repeated 429s and does not retry other errors", async () => {
-    const sleeps: number[] = [];
-    const sleep = async (ms: number) => void sleeps.push(ms);
+    const opts = { stagingDir: d.staging, reportsDir: d.stagingReports };
     await expect(
-      withBackoff(async () => {
-        throw Object.assign(new Error("rate"), { status: 429 });
-      }, sleep),
-    ).rejects.toThrow("rate");
-    expect(sleeps).toHaveLength(4);
-    let calls = 0;
-    await expect(
-      withBackoff(async () => {
-        calls++;
-        throw Object.assign(new Error("boom"), { status: 500 });
-      }, sleep),
-    ).rejects.toThrow("boom");
-    expect(calls).toBe(1);
+      verifyBatch(
+        [good, bad],
+        { extracts: ctx().extracts, recheck, history: [] },
+        opts,
+      ),
+    ).rejects.toThrow(RecheckUnavailableError);
+    expect(existsSync(`${d.stagingReports}/${good.dayId}.json`)).toBe(true);
+    expect(existsSync(`${d.stagingReports}/${bad.dayId}.json`)).toBe(false);
+    // the rerun resumes with only the unfinished day
+    expect(
+      pendingDays([good, bad], d.stagingReports, false).pending.map(
+        (x) => x.dayId,
+      ),
+    ).toEqual([bad.dayId]);
   });
 });
 
