@@ -9,7 +9,9 @@ import {
   type MascotMood,
   type MascotStage,
   mascotCells,
+  mascotDrawCells,
   TITLE_MASCOT_STAGE,
+  tinyFaceCells,
   titleMascotCells,
 } from "./Mascot";
 import { ResultCard } from "./ResultCard";
@@ -67,9 +69,13 @@ describe("mascot faces", () => {
   });
   it("scales the cell, not the grid: the viewBox is tight around the sprite's own cells", () => {
     // The page grids shrink with the stage, so the svg frames the lit cells and the drawn
-    // mascot keeps its size at every stage (D-064, D-073).
+    // mascot keeps its size at every stage (D-064, D-073). The tiny face sits inside the body
+    // the grid already fills, so it never widens the frame.
     expect(render(<Mascot stage={0} mood="idle" />)).toContain(
       'viewBox="4 4 1 1"',
+    );
+    expect(render(<Mascot stage={1} mood="idle" />)).toContain(
+      'viewBox="3 3 3 3"',
     );
     expect(render(<Mascot stage={2} mood="idle" />)).toContain(
       'viewBox="2 2 5 5"',
@@ -92,6 +98,85 @@ describe("mascot faces", () => {
     expect(mascotCells(3, "happy", undefined, true)).not.toEqual(
       mascotCells(3, "happy", undefined, false),
     );
+  });
+});
+
+describe("card draw face at the tiny stages (D-085)", () => {
+  const DARK = "#07100b";
+
+  it("draws two separate dark eyes and a mouth at stages 0 and 1, every mood and blink", () => {
+    for (const stage of [0, 1] as const) {
+      for (const mood of MASCOT_MOODS) {
+        for (const blink of [undefined, "half", "shut"] as const) {
+          const dark = mascotDrawCells(stage, mood, blink).filter(
+            (c) => c[4] === DARK,
+          );
+          if (stage === 0) {
+            // Inside the single body cell: two eyes above the mouth line, with a gap.
+            const eyes = dark.filter((c) => c[1] + c[3] / 2 < 4.55);
+            const mouth = dark.filter((c) => c[1] + c[3] / 2 >= 4.55);
+            expect(eyes.length, `stage 0 ${mood} ${blink} eyes`).toBe(2);
+            expect(mouth.length, `stage 0 ${mood} ${blink} mouth`).toBe(1);
+            expect(
+              (eyes[0]?.[0] ?? 0) + (eyes[0]?.[2] ?? 0),
+              `stage 0 ${mood} ${blink} eye gap`,
+            ).toBeLessThanOrEqual(eyes[1]?.[0] ?? 0);
+          } else {
+            // The page's two eye bars plus the mouth its grid leaves out.
+            expect(dark.length, `stage 1 ${mood} ${blink}`).toBe(3);
+            expect(
+              dark.some((c) => c[1] > 4.7),
+              `stage 1 ${mood} ${blink} mouth`,
+            ).toBe(true);
+          }
+        }
+      }
+    }
+  });
+
+  it("shuts the tiny eyes for a blink, asleep and dim, half-open mid-blink", () => {
+    const open = tinyFaceCells(0, "idle");
+    const shut = tinyFaceCells(0, "idle", "shut");
+    const half = tinyFaceCells(0, "idle", "half");
+    expect(JSON.stringify(shut)).not.toBe(JSON.stringify(open));
+    expect(JSON.stringify(tinyFaceCells(0, "sleep"))).not.toBe(
+      JSON.stringify(open),
+    );
+    expect(JSON.stringify(tinyFaceCells(0, "dim"))).not.toBe(
+      JSON.stringify(open),
+    );
+    expect(half[0]?.[3] ?? 0).toBeLessThan(open[0]?.[3] ?? 0);
+    expect(half[0]?.[3] ?? 0).toBeGreaterThan(shut[0]?.[3] ?? 0);
+  });
+
+  it("is the page's exact grid from stage 2 on, where the page draws a face", () => {
+    for (const stage of [2, 3, 4] as const) {
+      for (const mood of MASCOT_MOODS) {
+        for (const blink of [undefined, "half", "shut"] as const) {
+          for (const strong of [true, false]) {
+            expect(
+              mascotDrawCells(stage, mood, blink, strong),
+              `${stage} ${mood} ${blink} ${strong}`,
+            ).toEqual(mascotCells(stage, mood, blink, strong));
+          }
+        }
+      }
+    }
+  });
+
+  it("failure path: the bare page grid carries no face, so the draw layer carries it", () => {
+    // Reverting the draw to the bare grid leaves the stage 0 sprite without a single dark
+    // cell and the stage 1 sprite without a mouth, which fails the drawn-face test above.
+    expect(
+      mascotCells(0, "idle").some((c) => c[4] === DARK),
+      "stage 0 bare grid dark cells",
+    ).toBe(false);
+    expect(
+      mascotCells(1, "idle").some((c) => c[4] === DARK && c[1] > 4.7),
+      "stage 1 bare grid mouth",
+    ).toBe(false);
+    expect(mascotDrawCells(0, "idle")).not.toEqual(mascotCells(0, "idle"));
+    expect(mascotDrawCells(1, "idle")).not.toEqual(mascotCells(1, "idle"));
   });
 });
 
@@ -184,6 +269,22 @@ const cellDiff = (a: readonly Row[], b: readonly Row[]): number => {
 };
 
 describe("design page parity (D-073)", () => {
+  /**
+   * The recorded deviations of the card's draw from the page's sprite (D-085), each with its
+   * reason. The grids stay pinned cell by cell by the test above; only the draw may add cells,
+   * and only on the stages listed here. A stage outside the list must stay exact.
+   */
+  const DRAW_DEVIATIONS: readonly {
+    stages: readonly MascotStage[];
+    reason: string;
+  }[] = [
+    {
+      stages: [0, 1],
+      reason:
+        "the page's stage 0 grid is a single cell and its stage 1 grid has eye bars but no mouth; the app draws the tiny face over them per D-085, D-048 and D-059b: a face at every stage",
+    },
+  ];
+
   const TO_PAGE = {
     idle: "awake",
     listening: "listen",
@@ -228,6 +329,54 @@ describe("design page parity (D-073)", () => {
         }
       }
     }
+  });
+
+  it("draws the page's grid plus only the recorded tiny-face deviation (D-085)", () => {
+    for (const stage of [0, 1, 2, 3, 4] as const) {
+      const allowed = DRAW_DEVIATIONS.some((d) => d.stages.includes(stage));
+      for (const mood of MASCOT_MOODS) {
+        for (const blink of [undefined, "half", "shut"] as const) {
+          for (const strong of [false, true]) {
+            const page = rows(
+              pageMascotCells(
+                stage,
+                strong && mood === "happy" ? "excited" : TO_PAGE[mood],
+                blink,
+              ),
+            );
+            const drawn = rows(mascotDrawCells(stage, mood, blink, strong));
+            if (allowed) {
+              // The deviation is additive only: the page's grid is still in there exactly,
+              // and the extra cells are the tiny face and nothing else.
+              const face = rows(tinyFaceCells(stage as 0 | 1, mood, blink));
+              expect(drawn.length, `${stage} ${mood} ${blink} ${strong}`).toBe(
+                page.length + face.length,
+              );
+              expect(drawn.slice(0, page.length)).toEqual(page);
+              expect(drawn.slice(page.length)).toEqual(face);
+            } else {
+              expect(
+                cellDiff(drawn, page),
+                `${stage} ${mood} ${blink} ${strong} draw vs page`,
+              ).toBe(0);
+            }
+          }
+        }
+      }
+    }
+  });
+
+  it("every draw-deviation entry carries a reason and still deviates, so a landed fix drops its entry", () => {
+    for (const d of DRAW_DEVIATIONS) {
+      expect(d.reason.length, "deviation reason").toBeGreaterThan(20);
+      for (const stage of d.stages) {
+        expect(mascotDrawCells(stage, "idle")).not.toEqual(
+          mascotCells(stage, "idle"),
+        );
+      }
+    }
+    // And a stage outside the allowlist is exact: a face added there would be caught.
+    expect(mascotDrawCells(2, "idle")).toEqual(mascotCells(2, "idle"));
   });
 
   it("catches a planted off-by-one cell, so any drift fails CI", () => {
