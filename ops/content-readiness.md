@@ -6,12 +6,12 @@ Record of the fixture dry run of the content pipeline (generate, verify, spot-ch
 
 The pipeline's gates all fail closed, with the exact messages recorded below. Two blockers came out of the dry run; both sit in files this task may not edit, so they are handed back as questions:
 
-1. The root `content:*` npm aliases swallow flags (affects `--fixture`, `--from`/`--days` and `--approved-by`). One-line fix proposed below.
-2. The fixture day does not pass `content:verify --fixture`: six of its 84 sources have drifted since the fixture was written. Source refresh proposed below.
+1. The root `content:*` npm aliases swallowed flags (affects `--fixture`, `--from`/`--days` and `--approved-by`). Found in the dry run, fixed in this task: each alias now ends with ` --`, and `app/tools/content/src/alias.test.ts` fails if that is ever dropped.
+2. The fixture day does not pass `content:verify --fixture`: six of its 84 sources have drifted since the fixture was written. Source refresh proposed below (with the owner; the fixture is outside this task's allowed files).
 
-Until the two are fixed, the owner's runbook commands use the `-w @hebbel/tool-content --` form, which works today (runbook step 6 updated accordingly).
+Until the fixture is refreshed, the dry run stops at "report written, day fails". The owner's runbook commands use the `-w @hebbel/tool-content --` form, which works with or without the alias fix (runbook step 6 keeps it as the documented form).
 
-## Blocker 1: the root aliases swallow flags (needs `app/package.json`)
+## Blocker 1 (fixed): the root aliases swallow flags (`app/package.json`)
 
 The root aliases call the workspace script through a second `npm run`, and that second npm strips flags unless they follow its own `--`:
 
@@ -19,9 +19,7 @@ The root aliases call the workspace script through a second `npm run`, and that 
 - `npm run content:generate -- --from <yyyy-mm-dd> --days 14` loses both flags; once a key exists, generate would silently run with its defaults (from today, 14 days) instead of the requested dates.
 - `npm run content:publish <yyyy-mm-dd> --approved-by <owner name>` loses `--approved-by`, so the L0 approval gate refuses every publish. The owner could never publish with the documented command.
 
-Proposed fix (owner or planner call; `app/package.json` was outside this task's allowed files): append ` --` to the four `content:*` aliases, for example `"content:publish": "npm run content:publish -w @hebbel/tool-content --"`. Precedent: D-013 added these aliases to `app/package.json`. After that lands, the runbook can go back to the short forms.
-
-Working today, verified in the dry run: `npm run content:<command> -w @hebbel/tool-content -- <args>` forwards every flag and positional argument.
+Fix (applied in this task, after the coordinator approved `app/package.json` for exactly these four aliases): each alias ends with ` --`, for example `"content:publish": "npm run content:publish -w @hebbel/tool-content --"`. The trailing `--` makes the inner npm pass every following argument to the CLI. `app/tools/content/src/alias.test.ts` guards it two ways: it fails if an alias loses the trailing `--`, and it runs `npm run content:publish -- not-a-day --approved-by ci` end to end — with the flag forwarded the CLI says `not a valid day id`, with the old alias form it dies on `owner approval required` instead. The short forms (`npm run content:publish <yyyy-mm-dd> --approved-by <owner name>`) work again; the runbook keeps the `-w @hebbel/tool-content --` form as an equivalent that never depended on the fix.
 
 ## Blocker 2: the fixture day fails verify (needs `content/fixtures/day-fixture.json`)
 

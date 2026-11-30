@@ -89,7 +89,7 @@ npm run content:bank
 npm run content:build -w @hebbel/api
 ```
 
-The `-w @hebbel/tool-content --` form matters for generate and publish: the root `content:*` aliases call the workspace script through a second `npm run`, which swallows flags unless they follow a `--` (found in the P1-115 dry run; see `ops/content-readiness.md`). If the root aliases are later fixed to forward flags, the short forms work again.
+The `-w @hebbel/tool-content --` form matters for generate and publish: the root `content:*` aliases call the workspace script through a second `npm run`, which swallows flags unless they follow a `--` (found in the P1-115 dry run; see `ops/content-readiness.md`). The aliases now end with `--` themselves, so the short forms work too; this form is kept because it never depended on that fix.
 
 `content:build` bundles the published days into the Worker. For go-live the Worker reads bundled days (`CONTENT_SOURCE=bundled`); loading days into D1 is a later follow-up (ADR-005).
 
