@@ -1,7 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { dirs, writeJsonInside } from "./paths.ts";
-import { fixtureProvider, HttpError } from "./provider.ts";
+import {
+  fixtureProvider,
+  HttpError,
+  RequestTooLargeError,
+} from "./provider.ts";
 import { allAnswersPage, pageMentioning, testDay, tmpRoot } from "./testkit.ts";
 import {
   excerptAround,
@@ -9,6 +13,7 @@ import {
   jaccard,
   parseRecheck,
   pendingDays,
+  RECHECK_BATCH_SIZE,
   RecheckUnavailableError,
   verifyBatch,
   verifyDay,
@@ -60,7 +65,7 @@ describe("verifyDay", () => {
     expect(report.validAnswers["2026-12-01-1"]).toBe(0);
   });
 
-  it("retries an unparsable reply once, then reports recheck_unparsable", async () => {
+  it("retries an unparsable reply once per batch, then reports recheck_unparsable", async () => {
     let calls = 0;
     const recheck = {
       name: "bad",
@@ -70,7 +75,8 @@ describe("verifyDay", () => {
       },
     };
     const report = await verifyDay(testDay(), ctx({ recheck }));
-    // 7 prompts, each parsed twice (the reply plus its one retry)
+    // every batch is unparsable, so each prompt stops after its first batch's
+    // one retry: 7 prompts x 2 calls
     expect(calls).toBe(14);
     expect(report.issues.some((i) => i.code === "recheck_unparsable")).toBe(
       true,
@@ -90,8 +96,9 @@ describe("verifyDay", () => {
       },
     };
     const report = await verifyDay(testDay(), ctx({ recheck }));
-    // only the very first call is unparsable: 2 calls for prompt 1, then 1 per prompt
-    expect(calls).toBe(8);
+    // only the very first batch call is unparsable: 2 calls there, 1 per
+    // remaining batch (7 prompts x 3 batches - 1)
+    expect(calls).toBe(22);
     expect(report.issues.some((i) => i.code === "recheck_unparsable")).toBe(
       false,
     );
@@ -280,18 +287,66 @@ describe("answer-level drops (ADR-007)", () => {
     );
   });
 
-  it("makes one second-model call per prompt, not per answer", async () => {
-    let calls = 0;
+  it("splits a long answer list into batches of RECHECK_BATCH_SIZE (D-104)", async () => {
+    const users: string[] = [];
     const recheck = {
       name: "count",
       complete: async (req: { user: string }) => {
-        calls++;
+        users.push(req.user);
         const ids = [...req.user.matchAll(/^id=(\S+) /gm)].map((m) => m[1]);
         return JSON.stringify({ supported: ids });
       },
     };
-    await verifyDay(testDay(), ctx({ recheck }));
-    expect(calls).toBe(7);
+    const report = await verifyDay(testDay(), ctx({ recheck }));
+    expect(report.passed).toBe(true);
+    // 12 answers in batches of 4: three calls per prompt, seven prompts
+    expect(users).toHaveLength(21);
+    for (const user of users) {
+      const ids = [...user.matchAll(/^id=(\S+) /gm)].map((m) => m[1]);
+      expect(ids.length).toBeGreaterThan(0);
+      expect(ids.length).toBeLessThanOrEqual(RECHECK_BATCH_SIZE);
+    }
+    // the first prompt's batches cover its answers in order, with no repeats
+    const first = users
+      .slice(0, 3)
+      .map((u) => [...u.matchAll(/^id=(\S+) /gm)].map((m) => m[1]));
+    expect(first.flat()).toEqual([
+      "a1",
+      "a2",
+      "a3",
+      "a4",
+      "a5",
+      "a6",
+      "a7",
+      "a8",
+      "a9",
+      "a10",
+      "a11",
+      "a12",
+    ]);
+  });
+
+  it("stops the run on a request-too-large 429, without retries (D-104)", async () => {
+    let calls = 0;
+    const recheck = {
+      name: "overlimit",
+      complete: async () => {
+        calls++;
+        throw new RequestTooLargeError(
+          "model call failed: HTTP 429: Request too large for model qwen/qwen3.8-27b on output tokens per minute (OTPM): Limit 1000, Requested 1325. The cap sent was max_completion_tokens 600.",
+        );
+      },
+    };
+    const err = (await verifyDay(testDay(), ctx({ recheck })).catch(
+      (e: unknown) => e,
+    )) as Error;
+    expect(err).toBeInstanceOf(RecheckUnavailableError);
+    expect(calls).toBe(1);
+    // the stop names the limit and the cap that was sent, and promises no wait
+    expect(err.message).toContain("Limit 1000");
+    expect(err.message).toContain("max_completion_tokens 600");
+    expect(err.message).not.toContain("Resume after");
+    expect(err.message).toContain("already verified are kept");
   });
 
   it("drops answers the second model leaves out", async () => {
@@ -305,7 +360,7 @@ describe("answer-level drops (ADR-007)", () => {
     const report = await verifyDay(testDay(), ctx({ recheck }));
     expect(
       report.dropped.filter((d) => d.code === "recheck_failed"),
-    ).toHaveLength(7);
+    ).toHaveLength(21);
     expect(report.passed).toBe(false);
   });
 });
@@ -345,7 +400,7 @@ describe("resumable verify (D-103)", () => {
     expect(run1.failed).toBe(0);
     expect(existsSync(`${d.stagingReports}/${day.dayId}.json`)).toBe(true);
     const callsAfterFirst = first.count();
-    expect(callsAfterFirst).toBe(7);
+    expect(callsAfterFirst).toBe(21);
     // The rerun: the report is current, so no model call and no reader work.
     const { pending, skipped } = pendingDays([day], d.stagingReports, false);
     expect(skipped).toHaveLength(1);
@@ -440,8 +495,8 @@ describe("resumable verify (D-103)", () => {
     const recheck = {
       name: "limited",
       complete: async (req: { user: string }) => {
-        // the first day's seven prompts go through; the next call hits the limit
-        if (calls++ >= 7) {
+        // the first day's 21 batch calls go through; the next call hits the limit
+        if (calls++ >= 21) {
           throw new HttpError(429, { retryAfterMs: 60_000 });
         }
         const ids = [...req.user.matchAll(/^id=(\S+) /gm)].map((m) => m[1]);

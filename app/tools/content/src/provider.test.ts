@@ -3,6 +3,7 @@ import {
   DailyLimitError,
   GENERATE_MODEL,
   HttpError,
+  isTooLargeMessage,
   listModelIds,
   MAX_COMPLETION_TOKENS,
   MODEL_BACKOFF_BASE_MS,
@@ -15,8 +16,11 @@ import {
   preflightModels,
   providerFromEnv,
   REASONING_EFFORT,
+  RECHECK_MAX_COMPLETION_TOKENS,
   RECHECK_MODEL,
+  RECHECK_TOKEN_BUDGET,
   RETRY_AFTER_PADDING_MS,
+  RequestTooLargeError,
   stripReasoning,
   TruncatedError,
 } from "./provider.ts";
@@ -167,11 +171,11 @@ describe("429 backoff", () => {
 
 describe("token budget pacing", () => {
   const gen = { task: "generate", system: "s", user: "u" } as const;
-  const usageBody = (total: number) => ({
+  const usageBody = (total: number, completion = total - 10) => ({
     choices: [{ message: { content: "{}" } }],
     usage: {
       prompt_tokens: 10,
-      completion_tokens: total - 10,
+      completion_tokens: completion,
       total_tokens: total,
     },
   });
@@ -179,11 +183,12 @@ describe("token budget pacing", () => {
     total: number,
     t: { value: number },
     sleeps: number[],
+    completion = total - 10,
   ) =>
     providerFromEnv(
       { GROQ_API_KEY: KEY },
       {
-        fetch: async () => jsonRes(usageBody(total)),
+        fetch: async () => jsonRes(usageBody(total, completion)),
         now: () => t.value,
         sleep: async (ms) => {
           t.value += ms;
@@ -229,10 +234,35 @@ describe("token budget pacing", () => {
     expect(sleeps).toEqual([MODEL_TOKEN_WINDOW_MS, MODEL_TOKEN_WINDOW_MS]);
   });
 
-  it("paces recheck calls with the same floor gap (D-103)", async () => {
+  it("paces recheck calls with the floor gap when the replies fit (D-104)", async () => {
     const sleeps: number[] = [];
     const t = { value: 0 };
+    // tiny replies: 50 output tokens a call, well under the 1000 OTPM budget
+    const provider = pacedProvider(60, t, sleeps, 50);
+    const recheck = { task: "recheck", system: "s", user: "u" } as const;
+    await provider?.complete(recheck);
+    await provider?.complete(recheck);
+    expect(sleeps).toEqual([MODEL_MIN_GAP_MS]);
+  });
+
+  it("paces the recheck against its own 1000-per-minute output limit (D-104)", async () => {
+    const sleeps: number[] = [];
+    const t = { value: 0 };
+    // a reply that nearly fills the recheck's whole window: the next call
+    // waits for the window, not the floor gap
     const provider = pacedProvider(1000, t, sleeps);
+    const recheck = { task: "recheck", system: "s", user: "u" } as const;
+    await provider?.complete(recheck);
+    await provider?.complete(recheck);
+    expect(sleeps).toEqual([MODEL_TOKEN_WINDOW_MS]);
+  });
+
+  it("paces the recheck by output tokens, not prompt tokens (D-104)", async () => {
+    const sleeps: number[] = [];
+    const t = { value: 0 };
+    // a big excerpt-laden prompt with a small reply: only the completion
+    // tokens count against the recheck's OTPM budget
+    const provider = pacedProvider(5000, t, sleeps, 100);
     const recheck = { task: "recheck", system: "s", user: "u" } as const;
     await provider?.complete(recheck);
     await provider?.complete(recheck);
@@ -468,6 +498,114 @@ describe("daily limit", () => {
   });
 });
 
+describe("request too large (D-104)", () => {
+  // the owner's real failure: one recheck request asked for 1325 output
+  // tokens against a 1000-per-minute limit, so a retry can never help
+  const tooLargeBody = () =>
+    new Response(
+      JSON.stringify({
+        error: {
+          message:
+            "Request too large for model qwen/qwen3.8-27b on output tokens per minute (OTPM): Limit 1000, Requested 1325",
+        },
+      }),
+      { status: 429, headers: { "retry-after": "2" } },
+    );
+
+  it("stops a too-large 429 at once, without retries", async () => {
+    let calls = 0;
+    const sleeps: number[] = [];
+    const fetchImpl: typeof fetch = async () => {
+      calls += 1;
+      return tooLargeBody();
+    };
+    const provider = providerFromEnv(
+      { GROQ_API_KEY: KEY },
+      {
+        fetch: fetchImpl,
+        sleep: async (ms) => {
+          sleeps.push(ms);
+        },
+      },
+    );
+    const err = (await provider
+      ?.complete({ task: "recheck", system: "s", user: "u" })
+      .catch((e: unknown) => e)) as Error;
+    expect(err).toBeInstanceOf(RequestTooLargeError);
+    expect(calls).toBe(1);
+    expect(sleeps).toEqual([]);
+    // the message names the limit, the requested size and the cap that was sent
+    expect(err.message).toContain("Limit 1000");
+    expect(err.message).toContain("Requested 1325");
+    expect(err.message).toContain(
+      `max_completion_tokens ${RECHECK_MAX_COMPLETION_TOKENS}`,
+    );
+    expect(err.message).not.toContain(KEY);
+  });
+
+  it("reads a too-large 429 from the numbers alone, without the phrase", async () => {
+    let calls = 0;
+    const fetchImpl: typeof fetch = async () => {
+      calls += 1;
+      return new Response(
+        JSON.stringify({
+          error: { message: "Rate limit reached: Limit 1000, Requested 1325" },
+        }),
+        { status: 429 },
+      );
+    };
+    const provider = providerFromEnv(
+      { GROQ_API_KEY: KEY },
+      { fetch: fetchImpl, sleep: async () => {} },
+    );
+    await expect(
+      provider?.complete({ task: "recheck", system: "s", user: "u" }),
+    ).rejects.toThrow(RequestTooLargeError);
+    expect(calls).toBe(1);
+  });
+
+  it("keeps retrying a per-minute 429 that names Used, not Requested", async () => {
+    let calls = 0;
+    const sleeps: number[] = [];
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const fetchImpl: typeof fetch = async () => {
+      calls += 1;
+      return calls === 1
+        ? new Response(
+            JSON.stringify({
+              error: {
+                message: "Rate limit reached: Limit 1000, Used 1000",
+              },
+            }),
+            { status: 429, headers: { "retry-after": "1" } },
+          )
+        : jsonRes(chatBody("{}"));
+    };
+    const provider = providerFromEnv(
+      { GROQ_API_KEY: KEY },
+      {
+        fetch: fetchImpl,
+        sleep: async (ms) => {
+          sleeps.push(ms);
+        },
+      },
+    );
+    await expect(
+      provider?.complete({ task: "recheck", system: "s", user: "u" }),
+    ).resolves.toBe("{}");
+    expect(calls).toBe(2);
+    expect(sleeps).toEqual([1000 + RETRY_AFTER_PADDING_MS]);
+  });
+
+  it("isTooLargeMessage matches the phrase or the numbers, not a used limit", () => {
+    expect(isTooLargeMessage("Request too large for model m")).toBe(true);
+    expect(isTooLargeMessage("Limit 1000, Requested 1325")).toBe(true);
+    expect(isTooLargeMessage("Limit 1000, Requested 1000")).toBe(false);
+    expect(isTooLargeMessage("Limit 1000, Used 1000")).toBe(false);
+    expect(isTooLargeMessage("tokens per day (TPD): Limit 500000")).toBe(false);
+  });
+});
+
 describe("parseDurationMs", () => {
   it("reads seconds, durations and HTTP dates", () => {
     expect(parseDurationMs("2", 0)).toBe(2000);
@@ -511,7 +649,7 @@ describe("attempt diagnostics", () => {
     });
   });
 
-  it("sends the raised completion ceiling for both roles", async () => {
+  it("sends the per-role completion caps (D-104)", async () => {
     const bodies: Record<string, unknown>[] = [];
     const fetchImpl: typeof fetch = async (_url, init) => {
       bodies.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
@@ -523,8 +661,12 @@ describe("attempt diagnostics", () => {
     );
     await provider?.complete({ task: "generate", system: "s", user: "u" });
     await provider?.complete({ task: "recheck", system: "s", user: "u" });
-    for (const b of bodies)
-      expect(b.max_completion_tokens).toBe(MAX_COMPLETION_TOKENS);
+    expect(bodies[0]?.max_completion_tokens).toBe(MAX_COMPLETION_TOKENS);
+    expect(bodies[1]?.max_completion_tokens).toBe(
+      RECHECK_MAX_COMPLETION_TOKENS,
+    );
+    // the recheck cap stays well under its model's per-minute output limit
+    expect(RECHECK_MAX_COMPLETION_TOKENS).toBeLessThan(RECHECK_TOKEN_BUDGET);
   });
 
   it("fails a truncated reply instead of parsing a partial day", async () => {
