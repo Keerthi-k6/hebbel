@@ -653,14 +653,27 @@ export class PlayDirector {
 
   /**
    * The sound for one batch, from the renderer's hooks (P1-58): the whoosh as the tunnel
-   * rushes, one neuron note per lit layer on the way (P1-59), then at arrival the boing,
-   * the tier chord or the dead-end cue, and the mood voice a beat later, as v8 does.
-   * `live` is true only for the play the game waits for: a replay never fires the
-   * first-run caption (D-085), which belongs to the first arrival alone.
+   * rushes, one neuron note per lit layer on the way (P1-59), then at arrival the boing
+   * and the mood voice a beat later, and at the reveal (onBackwardDone) the tier chord or
+   * the dead-end cue, once per batch. The reveal cue stays away from the arrival so it
+   * never ducks the mascot's own voice (D-086, arrival-compare items 6, 7, 16, 21). When
+   * P1-102 adds the trace-end hook this placement stays as the fallback (contract
+   * change 5). `live` is true only for the play the game waits for: a replay never fires
+   * the first-run caption (D-085), which belongs to the first arrival alone.
    */
   private batchAudio(s: ScoredSnapshot, live: boolean): BatchHooks {
+    // Once per batch: a second onBackwardDone, or a later hook firing after it, must not
+    // play the reveal cue twice. The guard lives in this closure, so a replay of the
+    // batch, which builds fresh hooks, plays it again as it should.
+    let revealCued = false;
     return {
-      onBackwardDone: () => {},
+      onBackwardDone: () =>
+        this.withAudio((a) => {
+          if (revealCued) return;
+          revealCued = true;
+          if (s.plan.reachesOutput) a.cue("chord", { tier: s.plan.tier });
+          else a.cue("deadend");
+        }),
       onLayerLit: (step, steps) =>
         this.withAudio((a) => {
           // One note per lit segment (contract change 4). The audio queue keeps at least
@@ -687,12 +700,12 @@ export class PlayDirector {
         if (live) this.showFirstRunCaption();
         this.withAudio((a) => {
           a.setWhooshActive(false);
-          a.cue("boing");
-          if (s.plan.reachesOutput) a.cue("chord", { tier: s.plan.tier });
-          else a.cue("deadend");
+          // The boing rides the arrival hop on a success only. A dead end gets the dizzy
+          // voice at once, unpaired and undelayed, as the reference does (T:2548).
+          if (s.plan.reachesOutput) a.cue("boing");
           a.voice(TIER_MOOD[s.plan.tier], {
-            delay: VOICE_DELAY_S,
-            paired: true,
+            delay: s.plan.reachesOutput ? VOICE_DELAY_S : 0,
+            paired: s.plan.reachesOutput,
             strong: isStrongTier(s.plan.tier),
           });
         });
