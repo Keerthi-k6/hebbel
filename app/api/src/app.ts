@@ -37,6 +37,7 @@ import {
 import { type ApiConfig, type ApiEnv, readConfig } from "./env";
 import { fail, readJsonBody } from "./http";
 import { buildJudge, type JudgeSetup } from "./judge";
+import { createOgApp } from "./og/handler";
 import { projectScored, publicReason, type StoredResult } from "./project";
 import { buildRarity, listedKey, unlistedKey } from "./rarity";
 import { FixedWindowLimiter } from "./ratelimit";
@@ -469,6 +470,11 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
   });
 
   app.route(API_BASE_PATH, api);
+
+  // D-050: the share-image route rides on the same origin. It handles only GET /og/strip.svg
+  // and takes tier ids and a number, so no answer text can reach it; everything else falls
+  // through to the API routes and the 404 below.
+  app.route("/", createOgApp());
 
   app.notFound((c) => fail(c, 404, "not_found", "Not found."));
   app.onError((err, c) => {
