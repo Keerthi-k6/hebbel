@@ -55,6 +55,20 @@ Both: `npm run ci` passes, and the rest of the wiring audit's tests keep passing
 - `cd app && npm run test -- web/src/components web/src/play`
 - `cd app && npm run ci`
 
+## The back navigation (D-094, folded in per the decision)
+
+- Begin training pushes a history entry (history.pushState with a state marker, a URL hash such as #play); popstate during a round shows the leave confirmation (P1-77's copy: "Leave this round? The clock keeps running." with Keep playing and Leave round), Keep playing pushes the entry again, Leave returns to the hero scrolled to the top with the run kept for Resume.
+- On the recap and result screens, popstate returns to the hero directly; on the hero a normal back leaves the site as usual.
+- The guide, about, privacy and archive pages show a visible Back to title link at the top, and the browser back returns to the home page at its scroll position.
+- The Menu dialog closes on back (popstate closes an open dialog first).
+- Tests: pushState on begin; popstate during a round shows the confirmation; popstate on the recap returns to the hero; popstate with the menu open closes the menu; a deep link to #play without a run shows the hero.
+
+## Additional allowed files (per D-094)
+
+- `app/web/src/pages/how-to-play.astro`, `app/web/src/pages/about.astro`, `app/web/src/pages/privacy.astro`, `app/web/src/pages/archive/index.astro` (the Back to title link only)
+- `app/web/src/layouts/site.ts`, `app/web/src/layouts/site.test.ts` (the link helper only, if shared)
+- `app/web/src/components/TitleScreen.tsx`, `app/web/src/components/TitleScreen.test.tsx` (the menu close on back only)
+
 ## Out of scope
 
-- Sound, the timeout round and the Signal lost card (the corp session's next run checks them), the Hall of Fame, the challenge link, the laptop layout.
+- Sound (accepted as good by the owner, the sound tasks closed), the timeout round and the Signal lost card (the corp session's next run checks them), the Hall of Fame, the challenge link, the laptop layout.
