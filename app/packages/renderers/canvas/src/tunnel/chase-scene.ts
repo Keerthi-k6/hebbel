@@ -6,8 +6,11 @@ import {
   chaseCamera,
   flightPose,
   fogAt as fogOf,
+  overviewFraming,
   type Projected,
   projectPoint,
+  pullBackFog,
+  pullBackPose,
   routeAt,
   routeFrame,
   type Vec3,
@@ -18,7 +21,7 @@ import {
 } from "../chase";
 import { Blinker, mascotDrawCells, mascotPose } from "../mascot";
 import { seeded } from "../rng";
-import { ease } from "../timeline";
+import { ease, lerp } from "../timeline";
 import { CHASE_FX } from "../tunnel-look";
 import {
   createArrivalFx,
@@ -438,8 +441,15 @@ export function createChasePainter(
       clock += dt;
       tierRgb = rgbOf(look);
       const R = s.route;
-      const fogFar = low ? CHASE.fogFarLow : CHASE.fogFar;
-      const fog = (z: number) => fogOf(z, CHASE.fogNear, fogFar);
+      // The pull blend (P1-103): 1 rides the arrival pose. Reduced motion and the low
+      // quality never leave it, so their pull stays the calm opacity fade with no camera
+      // move; the renderer only runs the blend down for them in the first place.
+      const blend =
+        reduced || low ? 1 : Math.max(0, Math.min(1, state.blend ?? 1));
+      // The fog rides the same blend (T:1232): the flight window at 1 — exactly the fog
+      // this replaces — and the rest distance plus the page's pads at 0.
+      const fogRange = pullBackFog(blend, low);
+      const fog = (z: number) => fogOf(z, fogRange.near, fogRange.far);
       // The arrival effects advance even before they start, so the state is always fresh.
       fx.update(dtMs, reduced);
       pass.update(dt);
@@ -495,7 +505,11 @@ export function createChasePainter(
         fov += s.fovPulse * (0.55 * state.vNorm + 0.7 * kick);
       }
       pose.fov = fov;
-      chaseCamera(pose, w, h, roll, cam);
+      // The pull-back (P1-103, option 2 of D-088): past the arrival the camera blends from
+      // the flight pose to the rest framing along the page's updateCamera (T:1220-1233),
+      // and the roll fades with the blend (T:1229).
+      if (blend < 1) pullBackPose(pose, overviewFraming(R), blend, pose);
+      chaseCamera(pose, w, h, roll * blend, cam);
 
       // The arrival kick (D-086 step 2): started once, on the frame that lands the signal,
       // in the same step as the renderer's mood change and onSignalArrived.
@@ -874,7 +888,9 @@ export function createChasePainter(
               blink,
               strong: bbStrong,
             });
-            const cell = billboardCell(base, cells);
+            // The D-064 floor holds on the flight; along the pull the mascot recedes with
+            // the camera, so the floor gives way to the plain projection as the blend falls.
+            const cell = lerp(base, billboardCell(base, cells), blend);
             const x0 = -4.5 * cell;
             const y0 = -8 * cell;
             ctx.save();

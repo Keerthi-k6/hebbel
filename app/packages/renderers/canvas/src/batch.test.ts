@@ -18,6 +18,7 @@ import {
 } from "../../conformance/src";
 import { mascotCells, TRAVELLER_SPAN } from "./mascot";
 import { CanvasRenderer, type CanvasRendererDeps } from "./renderer";
+import { easeInOut } from "./timeline";
 import type {
   ChaseSetup,
   FaceCell,
@@ -1624,5 +1625,139 @@ describe("createCanvasRenderer", () => {
     });
     expect(r.getTunnelInfo().camera).toBe("first-person");
     expect((await createCanvasRenderer()).getTunnelInfo().camera).toBe("chase");
+  });
+});
+
+describe("playBatch: the pull-back blend (P1-103, option 2 of D-088)", () => {
+  const PULL_MS = 2100;
+  const PULL_REDUCED_MS = 1500;
+
+  /**
+   * Steps the clock exactly `ms` forward in chunks the frame loop keeps whole: the renderer
+   * caps a frame's timeline advance at 50 ms, and reduced motion runs the timeline four
+   * times faster, so a clock chunk of `maxChunk` keeps every frame under the cap.
+   */
+  const stepMs = async (
+    clock: ManualClock,
+    ms: number,
+    maxChunk = 40,
+  ): Promise<void> => {
+    let left = ms;
+    while (left > 1e-9) {
+      const chunk = Math.min(maxChunk, left);
+      await clock.frame(chunk);
+      left -= chunk;
+    }
+  };
+
+  /** Plays a batch up to the pull-out and returns a sampler for the pull's progress. */
+  const playToPull = async (s: Setup, plan: BatchPlan) => {
+    let done = false;
+    const run = s.r
+      .playBatch(plan, {
+        onBackwardDone: () => {
+          done = true;
+        },
+      })
+      .then(() => {
+        done = true;
+      });
+    await s.clock.until(() => s.r.getPhase() === "pullout", 8000);
+    return {
+      run,
+      /** The blend and opacity the last drawn frame carries, sampled now. */
+      sample: () => ({
+        blend: s.tunnel.draws.at(-1)?.chase?.blend ?? -1,
+        opacity: s.r.getTunnelInfo().opacity,
+      }),
+      finish: async () => {
+        await s.clock.until(() => done, 8000);
+        await run;
+      },
+    };
+  };
+
+  it("blends the chase camera along the page's pull and holds the tunnel until the hand-over", async () => {
+    const s = await setup();
+    const pull = await playToPull(s, makePlan("fine"));
+    // At the start the camera still rides the arrival pose, under a full tunnel.
+    expect(pull.sample()).toEqual({ blend: 1, opacity: 1 });
+    const want: [number, number, number][] = [
+      [0.25, 1 - easeInOut(0.25), 1],
+      [0.5, 1 - easeInOut(0.5), 1],
+      [0.75, 1 - easeInOut(0.75), 3 * (1 - easeInOut(0.75))],
+      [1, 0, 0],
+    ];
+    let stepped = 0;
+    for (const [p, wantBlend, wantOpacity] of want) {
+      await stepMs(s.clock, PULL_MS * p - stepped);
+      stepped = PULL_MS * p;
+      const got = pull.sample();
+      expect(got.blend, `blend at ${p * 100}%`).toBeCloseTo(wantBlend, 3);
+      expect(got.opacity, `opacity at ${p * 100}%`).toBeCloseTo(wantOpacity, 3);
+    }
+    // At 100 percent the camera rests on the framing and the tunnel shows nothing.
+    expect(s.r.getTunnelInfo().opacity).toBe(0);
+    await pull.finish();
+    expect(s.r.getTunnelInfo().shown).toBe(false);
+    s.r.dispose();
+  });
+
+  it("reduced motion keeps the calm fade: no camera blend, the plain opacity curve", async () => {
+    const s = await setup({ ...defaultOptions, reducedMotion: true });
+    const pull = await playToPull(s, makePlan("fine"));
+    expect(pull.sample()).toEqual({ blend: 1, opacity: 1 });
+    // The timeline runs four times faster, so the 1500 ms pull takes 375 ms of clock.
+    let stepped = 0;
+    for (const p of [0.25, 0.5, 0.75, 1]) {
+      await stepMs(s.clock, (PULL_REDUCED_MS * p) / 4 - stepped, 12.5);
+      stepped = (PULL_REDUCED_MS * p) / 4;
+      const got = pull.sample();
+      expect(got.blend, `blend at ${p * 100}%`).toBe(1);
+      expect(got.opacity, `opacity at ${p * 100}%`).toBeCloseTo(
+        1 - easeInOut(p),
+        3,
+      );
+    }
+    await pull.finish();
+    s.r.dispose();
+  });
+
+  it("the low quality shows no camera move either, only the opacity fade", async () => {
+    const s = await setup({ ...defaultOptions, quality: "low" });
+    const pull = await playToPull(s, makePlan("fine"));
+    expect(pull.sample()).toEqual({ blend: 1, opacity: 1 });
+    let stepped = 0;
+    for (const p of [0.25, 0.5, 0.75, 1]) {
+      await stepMs(s.clock, PULL_MS * p - stepped);
+      stepped = PULL_MS * p;
+      const got = pull.sample();
+      expect(got.blend, `blend at ${p * 100}%`).toBe(1);
+      expect(got.opacity, `opacity at ${p * 100}%`).toBeCloseTo(
+        1 - easeInOut(p),
+        3,
+      );
+    }
+    await pull.finish();
+    s.r.dispose();
+  });
+
+  it("a cancelled batch leaves no half-pulled camera behind (failure path)", async () => {
+    const s = await setup();
+    const pull = await playToPull(s, makePlan("fine"));
+    // A third into the pull the camera has visibly moved; the cancel must not leave it there.
+    await stepMs(s.clock, PULL_MS * 0.3);
+    expect(pull.sample().blend).toBeLessThan(1 - easeInOut(0.3) + 0.01);
+    s.r.setNetwork(makeState());
+    expect(s.r.getTunnelInfo().shown).toBe(false);
+    expect(s.r.getTunnelInfo().opacity).toBe(0);
+    await pull.run;
+    // A fresh batch starts its pull from the arrival pose again, not from the half-pulled one.
+    const next = await playToPull(s, makePlan("fine"));
+    expect(next.sample()).toEqual({ blend: 1, opacity: 1 });
+    await stepMs(s.clock, PULL_MS * 0.25);
+    expect(next.sample().blend).toBeCloseTo(1 - easeInOut(0.25), 3);
+    await next.finish();
+    s.r.dispose();
   });
 });

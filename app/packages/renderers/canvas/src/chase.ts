@@ -1,3 +1,5 @@
+import { easeSine } from "./tunnel/easing";
+
 /**
  * The Follow the signal camera, ported from docs/demo/hebbel-terminal.html (D-068): the pure
  * route and pose maths only, no canvas. The spline runs through the lit neurons and ends at
@@ -299,6 +301,84 @@ export function flightPose(
     pose.fov = CHASE.fpFov;
   }
   return pose;
+}
+
+/**
+ * The pull-back's rest framing (P1-103, option 2 of D-088): where the chase camera comes to
+ * rest when the view pulls out, in the tunnel's own world. The page pulls its one camera all
+ * the way back to overviewPose (T:1141-1148); the real game's overview is a second canvas, so
+ * the tunnel only needs a rest pose that reads as the same move, built from the page's own
+ * overview numbers: the base viewing distance D_o = 600 (T:747), the overview field of view
+ * FOV_O = 50 (T:747) and the fog pads of updateCamera at blend 0 (T:1232). The camera sits
+ * level, on the route axis, PULL_BACK.distance behind the route end, looking at the point the
+ * arrival happened at.
+ */
+export const PULL_BACK = {
+  /** How far the camera retreats, in world units (the page's base D_o, T:747). */
+  distance: 600,
+  /** The rest field of view in degrees (the page's FOV_O). */
+  fov: 50,
+  /** Fog pads at rest, added to the distance (the page's updateCamera at blend 0, T:1232). */
+  fogNearPad: 250,
+  fogFarPad: 900,
+} as const;
+
+/**
+ * The pull-back's rest pose for one route: level, on the route axis, PULL_BACK.distance
+ * behind the route end, looking at the end point. Straight back along the end tangent,
+ * levelled — the page's overview is level too, its pitch drifting a tenth of a radian at
+ * most (T:1846). A vertical tangent falls back to the growth axis, so the pose never
+ * degenerates into a NaN.
+ */
+export function overviewFraming(R: ChaseRoute, out?: ChasePose): ChasePose {
+  const pose = out ?? { pos: [0, 0, 0], target: [0, 0, 0], fov: 0 };
+  const end = routeAt(R, R.length);
+  const back = vnorm([-R.t1[0], 0, -R.t1[2]], [-1, 0, 0]);
+  pose.pos = vadd(end, vsc(back, PULL_BACK.distance));
+  pose.target = [end[0], end[1], end[2]];
+  pose.fov = PULL_BACK.fov;
+  return pose;
+}
+
+/**
+ * The page's camera blend (T:1228-1229): the position lerps linearly in the blend, the
+ * target by easeSine(blend) and the field of view linearly, from the rest pose at blend 0
+ * to the flight pose at blend 1. The up endpoints coincide here — the page's flightPose
+ * returns the world up (T:1217) and the rest framing is level — so the page's up blend is
+ * the identity this pose keeps, and setCam derives the same up from it. Writes into `out`
+ * when given; out-of-range blends clamp, so a frame never overshoots either pose.
+ */
+export function pullBackPose(
+  flight: ChasePose,
+  rest: ChasePose,
+  blend: number,
+  out?: ChasePose,
+): ChasePose {
+  const b = Math.max(0, Math.min(1, blend));
+  const pose = out ?? { pos: [0, 0, 0], target: [0, 0, 0], fov: 0 };
+  pose.pos = vlerp(rest.pos, flight.pos, b);
+  pose.target = vlerp(rest.target, flight.target, easeSine(b));
+  pose.fov = rest.fov + (flight.fov - rest.fov) * b;
+  return pose;
+}
+
+/**
+ * The fog along the same blend (T:1232): the flight window at blend 1 — exactly the fog
+ * this replaces — and the rest distance plus the page's pads at blend 0. `low` keeps the
+ * low quality's shorter flight far plane.
+ */
+export function pullBackFog(
+  blend: number,
+  low: boolean,
+): { near: number; far: number } {
+  const b = Math.max(0, Math.min(1, blend));
+  const restNear = PULL_BACK.distance + PULL_BACK.fogNearPad;
+  const restFar = PULL_BACK.distance + PULL_BACK.fogFarPad;
+  const flightFar = low ? CHASE.fogFarLow : CHASE.fogFar;
+  return {
+    near: restNear + (CHASE.fogNear - restNear) * b,
+    far: restFar + (flightFar - restFar) * b,
+  };
 }
 
 /** A placed camera: the page's setCam, resolved from a pose. */

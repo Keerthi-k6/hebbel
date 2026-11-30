@@ -10,12 +10,12 @@ import type { ChaseSetup } from "./types";
  * path; its fix is pinned in shader.test.ts. This file pins the same property on the fallback:
  * at arrival there is no dark disc around the traveller, only the dead-end plug may be dark.
  */
-function make2D(w = 390, h = 844, dpr = 2) {
+function make2D(w = 390, h = 844, dpr = 2, reducedMotion = false) {
   const canvas = new FakeCanvas({ gl: null });
   const clock = new FakeClock();
   const tunnel = createTunnel(canvas, {
     now: clock.now,
-    reducedMotion: false,
+    reducedMotion,
     createCanvas: () => null,
   });
   expect(tunnel.kind).toBe("2d");
@@ -197,5 +197,120 @@ describe("2D arrival effects (D-086 step 2)", () => {
     expect(
       canvas.ctx2d.scales.some(([x, y]) => (x ?? 0) > 1 && (y ?? 0) < 1),
     ).toBe(false);
+  });
+});
+
+describe("2D pull-back blend (P1-103, option 2 of D-088)", () => {
+  const NODES = [
+    [-300, 0, 0],
+    [-165, 80, 40],
+    [-30, -60, -30],
+    [105, 50, 20],
+    [240, -30, 10],
+  ] as const;
+  const ROUTE = buildRoute(NODES, { toMascot: true, mascot: [375, 0, 0] });
+  const SETUP: ChaseSetup = {
+    route: ROUTE,
+    fail: false,
+    tube: 12,
+    gap: 21,
+    rails: 6,
+    roll: 0.06,
+    fovPulse: 8,
+    stage: 2,
+    strong: true,
+  };
+  const pulling = (blend: number) => ({
+    progress: 1,
+    litDepth: 1,
+    deadEnd: false,
+    chase: {
+      s: ROUTE.length,
+      built: ROUTE.endD + 10,
+      headOn: false,
+      vNorm: 0,
+      blend,
+    },
+  });
+
+  /**
+   * The billboard's drawn bounding box in backing pixels. Its cells are the only hex-ink
+   * fillRects a chase frame draws (the tunnel's own fills are rgb() strings), so the hex
+   * rects are the billboard's, whatever else the frame added.
+   */
+  const billboardBox = (canvas: FakeCanvas) => {
+    const cells = canvas.ctx2d.rects.filter((_, i) =>
+      String(canvas.ctx2d.rectStyles[i]).startsWith("#"),
+    );
+    const xs = cells.map((r) => r[0] ?? 0);
+    const ys = cells.map((r) => r[1] ?? 0);
+    return {
+      w: Math.max(...xs) - Math.min(...xs),
+      h: Math.max(...ys) - Math.min(...ys),
+    };
+  };
+
+  it("moves the camera along the blend: the billboard recedes as it falls", () => {
+    const { tunnel, canvas } = make2D(390, 844, 2);
+    tunnel.setChase?.(SETUP);
+    tunnel.draw(pulling(1));
+    const near = billboardBox(canvas);
+    canvas.ctx2d.rects.length = 0;
+    canvas.ctx2d.rectStyles.length = 0;
+    tunnel.draw(pulling(0));
+    const far = billboardBox(canvas);
+    // At the arrival pose the D-064 floor keeps the billboard large; at the rest framing,
+    // 600 units back, the plain projection has shrunk it well below that.
+    expect(near.w).toBeGreaterThan(200);
+    expect(far.w).toBeGreaterThan(0);
+    expect(far.w).toBeLessThan(near.w / 2);
+    expect(far.h).toBeLessThan(near.h / 2);
+  });
+
+  it("treats an absent blend as the arrival pose, and ignores the blend under reduced motion", () => {
+    const { tunnel, canvas } = make2D(390, 844, 2);
+    tunnel.setChase?.(SETUP);
+    tunnel.draw({
+      progress: 1,
+      litDepth: 1,
+      deadEnd: false,
+      chase: {
+        s: ROUTE.length,
+        built: ROUTE.endD + 10,
+        headOn: false,
+        vNorm: 0,
+      },
+    });
+    const absent = billboardBox(canvas);
+    canvas.ctx2d.rects.length = 0;
+    canvas.ctx2d.rectStyles.length = 0;
+    // Absent means 1: the same frame with the field set draws exactly the same picture.
+    tunnel.draw(pulling(1));
+    expect(billboardBox(canvas)).toEqual(absent);
+    canvas.ctx2d.rects.length = 0;
+    canvas.ctx2d.rectStyles.length = 0;
+    // A falling blend does move the camera when motion is wanted.
+    tunnel.draw(pulling(0.2));
+    expect(billboardBox(canvas).w).toBeLessThan(absent.w);
+    // Reduced motion never leaves the flight pose, whatever the blend says: its pull is
+    // the opacity fade alone.
+    const calm = make2D(390, 844, 2, true);
+    calm.tunnel.setChase?.(SETUP);
+    calm.tunnel.draw({
+      progress: 1,
+      litDepth: 1,
+      deadEnd: false,
+      chase: {
+        s: ROUTE.length,
+        built: ROUTE.endD + 10,
+        headOn: false,
+        vNorm: 0,
+      },
+    });
+    const calmAbsent = billboardBox(calm.canvas);
+    calm.canvas.ctx2d.rects.length = 0;
+    calm.canvas.ctx2d.rectStyles.length = 0;
+    calm.tunnel.draw(pulling(0.2));
+    expect(billboardBox(calm.canvas)).toEqual(calmAbsent);
   });
 });

@@ -143,6 +143,12 @@ const ARRIVE_HOLD_MS = 900;
 const ARRIVE_HOLD_FAIL_MS = 1000;
 const PULL_MS = 2100;
 const PULL_REDUCED_MS = 1500;
+/**
+ * The pull's hand-over (P1-103, option 2 of D-088): the tunnel canvas holds full opacity
+ * while the camera blend is in the first two thirds of its run — above 1/3 — and then fades
+ * in step with the blend, reaching 0 exactly as the camera arrives at the rest framing.
+ */
+const PULL_HANDOVER = 3;
 const BACK_SETTLE_MS = 450;
 const SETTLE_MS = 500;
 
@@ -247,6 +253,11 @@ interface ChaseBatch {
    * pull-out. The chase painter starts the arrival effects once per id.
    */
   arrive?: ChaseArrival;
+  /**
+   * The pull-out blend (P1-103): 1 on the arrival pose, 0 on the pull-back's rest framing.
+   * The pull tween runs it down; the chase painter blends its camera along it.
+   */
+  blend: number;
 }
 
 /**
@@ -1238,11 +1249,21 @@ export class CanvasRenderer implements SceneRenderer {
     if (this.chase) this.chase.arrive = undefined;
     this.reactAtMascot(plan, r.dead, fail);
     const pullMs = reduced ? PULL_REDUCED_MS : PULL_MS;
+    // The camera pull (P1-103, option 2 of D-088): the chase camera blends from the arrival
+    // pose to the rest framing over the whole pull, as the page's S.blend does
+    // (T:2329-2332, T:1220-1233). Reduced motion keeps its calm fade and the low quality
+    // never moves the camera: for both, the pull is the opacity fade alone.
+    const cameraPull = this.chase !== null && !reduced && !this.lowFx;
     const pull = this.timeline.tween(1, 0, pullMs, easeInOut, (v) => {
-      this.tunnelOpacity = v;
+      if (this.chase) this.chase.blend = cameraPull ? v : 1;
+      // The hand-over: full opacity until the blend has covered two thirds of the pull,
+      // then fading in step with it, so the tunnel hands over as the camera arrives.
+      this.tunnelOpacity = cameraPull ? Math.min(1, v * PULL_HANDOVER) : v;
     });
-    // The trace starts at the reference's blend threshold (T:2335): the pull's eased
-    // opacity reaches .45 about 1086 ms in (item 15), not at the halfway mark.
+    // The trace starts at the reference's blend threshold (T:2335): the camera blend
+    // reaches .45 about 1086 ms in (item 15), not at the halfway mark. The tunnel canvas
+    // is still fully opaque there (the hand-over starts at blend 1/3), so the trace's
+    // first stretch plays under it — the option-2 trade the corp check judges.
     await this.step(this.timeline.wait(pullMs * TRACE_START_FRACTION), run);
 
     // Step 4b: the new connection draws itself in behind one reverse pulse (D-086 step 3).
@@ -1474,6 +1495,7 @@ export class CanvasRenderer implements SceneRenderer {
       built: route.inputD,
       headOn: true,
       vNorm: 0,
+      blend: 1,
       fail,
     };
   }
