@@ -19,7 +19,7 @@ body {
 }
 
 /*
- * Landing sections below the game (P1-72), the panels of the page shell (D-077): they follow
+ * Landing sections below the game (P1-72, reworked to the v9 page in P1-80), the panels of the page shell (D-077): they follow
  * the in-flow hero in the normal flow, and each is near opaque so nothing shows through. The
  * fixed scene host stays behind the whole page, so the backdrop continues between the panels
  * and there is no colour seam at the join with the game.
@@ -74,13 +74,13 @@ body {
 .hb-landing-steps li {
   counter-increment: hb-step;
   position: relative;
-  padding-left: 2.4rem;
+  padding: 3px 0 3px 2.4rem;
 }
 .hb-landing-steps li::before {
   content: counter(hb-step);
   position: absolute;
   left: 0;
-  top: 0;
+  top: 3px;
   width: 1.7rem;
   height: 1.7rem;
   display: grid;
@@ -90,13 +90,117 @@ body {
   color: var(--color-hb-cyan);
   font-size: 0.85rem;
 }
-.hb-landing-steps h3 {
-  margin: 0;
-  font-size: 1rem;
+
+/*
+ * The how-to-play guide layout and the two-routes example panel (P1-80), the design
+ * page's .guide-layout and .example rules on the site's theme variables
+ * (docs/demo/hebbel-v9-design.html).
+ */
+.hb-guide-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.86fr);
+  gap: 32px;
 }
-.hb-landing-steps p {
-  margin: 2px 0 0;
+.hb-guide-intro {
+  margin: 0 0 10px;
+  color: var(--color-hb-phosphor);
+}
+.hb-example {
+  align-self: start;
+  max-width: 590px;
+  padding: 11px 15px;
+  border-left: 2px solid var(--color-hb-cyan);
+  background: #0a1317;
+}
+.hb-example h3,
+.hb-example p {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+.hb-example-rows {
+  margin: 9px 0;
+  padding: 0;
+  list-style: none;
+}
+.hb-example-rows li {
+  border-top: 1px solid var(--color-hb-line);
+  padding: 5px 0;
+  font-size: 13px;
+}
+.hb-example-small {
+  margin: 0;
+  font-size: 12px;
   color: var(--color-hb-muted);
+}
+@media (max-width: 760px) {
+  .hb-guide-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+/*
+ * The run recap frame (P1-80), the design page's .rec-frame rules. The strip reuses the
+ * game's .hb-strip and .hb-sq classes, which size from --hb-u; the game island defines
+ * that token on .hb-root, so the frame defines it here for its own subtree.
+ */
+.hb-rec-frame {
+  --hb-u: calc(100vw / 100);
+  position: relative;
+  isolation: isolate;
+  padding: clamp(18px, 4vw, 36px);
+  min-height: 270px;
+  border: 1px solid #244449;
+  background: #0b151c;
+  overflow: hidden;
+}
+.hb-rec-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #0a151d 10%, #0a151ddd 54%, #0a151d2b);
+}
+.hb-rec-data {
+  max-width: 570px;
+}
+.hb-rec-run-label {
+  margin: 0 0 6px;
+  color: var(--color-hb-cyan);
+  font-size: 11px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.hb-rec-score {
+  margin: 0;
+  font-weight: 800;
+  font-size: clamp(46px, 8vw, 92px);
+  color: var(--color-hb-paper);
+  letter-spacing: -0.06em;
+  line-height: 1.15;
+}
+.hb-rec-score small {
+  font-size: 0.3em;
+  color: #a3c4c2;
+  letter-spacing: 0;
+}
+.hb-rec-chg {
+  margin: 2px 0 16px;
+  color: var(--color-hb-phosphor);
+}
+.hb-rec-label {
+  margin: 16px 0 8px;
+  font-size: 12px;
+  color: var(--color-hb-muted);
+}
+.hb-rec-frame .hb-strip {
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.hb-rec-frame .hb-sq {
+  width: 29px;
+  height: 29px;
+  border-radius: 0;
 }
 
 /*

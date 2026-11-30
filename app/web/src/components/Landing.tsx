@@ -1,16 +1,23 @@
 import { TIER_IDS } from "@hebbel/contracts";
+import { demoBasePath, withBasePath } from "../layouts/demo";
+import {
+  HOW_TO_PLAY_EXAMPLE,
+  HOW_TO_PLAY_INTRO,
+  HOW_TO_PLAY_STEPS,
+} from "../layouts/site";
 import { CardGallery } from "./CardGallery";
-import { ShareCard } from "./ShareCard";
-import type { ShareInput } from "./share-text";
 
 /**
- * The landing sections below the game (P1-72), in the order of the v8 and v7 demos:
- * hero, how it works, every card, the share card. The footer links stay in SiteCopy.astro.
+ * The landing sections below the game (P1-80), the v9 page (D-065 item 5): the hero
+ * lead-in, How to play with the two-routes example, and "What your signal can do".
+ * The recap, Hall of Fame and FAQ sections follow in index.astro; the footer links
+ * stay in SiteCopy.astro.
  *
  * `Landing` is rendered to static HTML by Astro (no client directive): every word is
- * crawlable and no JavaScript ships for it. `LandingShare` is hydrated with client:visible
- * so the share card's Copy button works; Astro still renders its HTML on the server.
- * The copy is site text only: no answers, no day content, no player data.
+ * crawlable and no JavaScript ships for it. The copy is site text only: no answers,
+ * no day content, no player data. The how-to-play strings come from the shared
+ * constants in layouts/site.ts (P1-75) — the same list the guide page renders, never
+ * a second copy.
  */
 
 /** The hero pitch. The same text as the home page description in _pages.ts. */
@@ -20,57 +27,20 @@ export const LANDING_PITCH =
 export const LANDING_HERO_HEADING =
   "A neural network that trains on your answers";
 
-/** How it works: three steps, one line each. */
-export const LANDING_STEPS: readonly { label: string; line: string }[] = [
-  {
-    label: "Type an answer",
-    line: "Seven typed prompts a day, each with a short timer.",
-  },
-  {
-    label: "Watch the route",
-    line: "Common answers are slop. Rare ones light wider routes through the network.",
-  },
-  {
-    label: "Keep what it learns",
-    line: "The rarer the answer, the more the network learns, and it keeps it for the next day.",
-  },
-];
+export const LANDING_HOW_HEADING = "How to play";
 
-export const LANDING_CARDS_HEADING = "Every card";
+export const LANDING_CARDS_HEADING = "What your signal can do";
+
+/** The gallery's lede, verbatim from the design page's outcome section. */
 export const LANDING_CARDS_LEDE =
-  "The seven result cards. The mascot reacts to each tier: dizzy on a hallucination, unimpressed on slop, pleased otherwise. Each card shows the weight the answer earned and how it moved the loss. The last card shows what happens when the timer runs out.";
+  "From a faint connection to a full-network reaction. Each tier has its own mascot expression and signal.";
 
-export const LANDING_SHARE_HEADING = "The share card";
-export const LANDING_SHARE_LEDE =
-  "The strip and the text paste anywhere. They show your score, the pixel charge and your tiers, never your answers. The example below shows a finished run.";
-
-/** Example data for the share preview: the score and tiers only, never answers. */
-export const LANDING_SHARE_EXAMPLE: ShareInput = {
-  score: 355,
-  tiers: [
-    "slop",
-    "baseline",
-    "fine",
-    "hall",
-    "emergent",
-    "baseline",
-    "frontier",
-  ],
-};
-
-/** Copies with the async clipboard. Rejects when the API is missing or the write fails. */
-export async function copyText(
-  text: string,
-  clipboard?: Pick<Clipboard, "writeText">,
-): Promise<void> {
-  const c =
-    clipboard ??
-    (typeof navigator === "undefined" ? undefined : navigator.clipboard);
-  if (!c?.writeText) throw new Error("clipboard unavailable");
-  await c.writeText(text);
+/** The link to the full guide, base-path aware for the static demo build. */
+export function guideHref(env: { PUBLIC_BASE_PATH?: unknown }): string {
+  return withBasePath(demoBasePath(env), "/how-to-play/");
 }
 
-/** Hero, how it works and the card gallery. Static HTML: no client runtime. */
+/** Hero, how to play and the card gallery. Static HTML: no client runtime. */
 export default function Landing() {
   return (
     <div className="hb-landing">
@@ -79,49 +49,47 @@ export default function Landing() {
         <h1>{LANDING_HERO_HEADING}</h1>
         <p className="hb-landing-lede">{LANDING_PITCH}</p>
       </header>
-      <section className="hb-landing-section" aria-label="How it works">
-        <h2>How it works</h2>
-        <ol className="hb-landing-steps">
-          {LANDING_STEPS.map((s) => (
-            <li key={s.label}>
-              <h3>{s.label}</h3>
-              <p>{s.line}</p>
-            </li>
-          ))}
-        </ol>
-        <p className="hb-landing-more">
-          <a href="/how-to-play/">Read the full guide.</a>
-        </p>
+      <section
+        className="hb-landing-section"
+        id="how-it-works"
+        aria-labelledby="hb-how-heading"
+      >
+        <h2 id="hb-how-heading">{LANDING_HOW_HEADING}</h2>
+        <div className="hb-guide-layout">
+          <div>
+            <p className="hb-guide-intro">{HOW_TO_PLAY_INTRO}</p>
+            <ol className="hb-landing-steps">
+              {HOW_TO_PLAY_STEPS.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+            <p className="hb-landing-more">
+              <a href={guideHref(import.meta.env)}>Read the full guide.</a>
+            </p>
+          </div>
+          <aside className="hb-example" aria-label={HOW_TO_PLAY_EXAMPLE.title}>
+            <h3>{HOW_TO_PLAY_EXAMPLE.title}</h3>
+            <p className="hb-example-prompt">
+              <strong>{HOW_TO_PLAY_EXAMPLE.prompt}</strong>
+            </p>
+            {/* The rows stay one text node each: the built-site leak guard
+                allowlists exactly these strings (D-071). */}
+            <ul className="hb-example-rows">
+              {HOW_TO_PLAY_EXAMPLE.rows.map((row) => (
+                <li key={row}>{row}</li>
+              ))}
+            </ul>
+            <p className="hb-example-small">{HOW_TO_PLAY_EXAMPLE.closing}</p>
+          </aside>
+        </div>
       </section>
       <section
         className="hb-landing-section"
-        aria-label={LANDING_CARDS_HEADING}
+        aria-labelledby="hb-cards-heading"
       >
-        <h2>{LANDING_CARDS_HEADING}</h2>
+        <h2 id="hb-cards-heading">{LANDING_CARDS_HEADING}</h2>
         <p className="hb-landing-lede">{LANDING_CARDS_LEDE}</p>
         <CardGallery />
-      </section>
-    </div>
-  );
-}
-
-/**
- * The share card section. Hydrated with client:visible so Copy works; the HTML is
- * still rendered on the server, so the text stays crawlable.
- */
-export function LandingShare() {
-  return (
-    <div className="hb-landing">
-      <section
-        className="hb-landing-section"
-        aria-label={LANDING_SHARE_HEADING}
-      >
-        <h2>{LANDING_SHARE_HEADING}</h2>
-        <p className="hb-landing-lede">{LANDING_SHARE_LEDE}</p>
-        <ShareCard
-          {...LANDING_SHARE_EXAMPLE}
-          onCopy={(text) => copyText(text)}
-        />
       </section>
     </div>
   );
