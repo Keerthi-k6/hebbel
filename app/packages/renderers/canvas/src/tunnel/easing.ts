@@ -28,6 +28,15 @@ function unit(k: number): number {
   return typeof k === "number" && k > 0 ? Math.min(k, 1) : 0;
 }
 
+/**
+ * Half a cosine: slow at both ends, fast in the middle. The page's easeSine
+ * (hebbel-terminal.html T:528), the ease of the connect-back pulse.
+ */
+export function easeSine(k: number): number {
+  const t = unit(k);
+  return 0.5 - 0.5 * Math.cos(Math.PI * t);
+}
+
 /** Peak speed (position fraction per time fraction) that makes the total distance exactly 1. */
 function peak(e: EaseProfile): number {
   return 1 / (1 - e.a / 2 - e.b + e.b / (e.p + 1));

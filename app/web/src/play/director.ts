@@ -654,26 +654,52 @@ export class PlayDirector {
   /**
    * The sound for one batch, from the renderer's hooks (P1-58): the whoosh as the tunnel
    * rushes, one neuron note per lit layer on the way (P1-59), then at arrival the boing
-   * and the mood voice a beat later, and at the reveal (onBackwardDone) the tier chord or
-   * the dead-end cue, once per batch. The reveal cue stays away from the arrival so it
-   * never ducks the mascot's own voice (D-086, arrival-compare items 6, 7, 16, 21). When
-   * P1-102 adds the trace-end hook this placement stays as the fallback (contract
-   * change 5). `live` is true only for the play the game waits for: a replay never fires
-   * the first-run caption (D-085), which belongs to the first arrival alone.
+   * and the mood voice a beat later. The connect-back plays from the trace hooks (contract
+   * change 5): one note per point the reverse pulse reaches, the dead-end cue at the fizzle,
+   * and the tier chord when the pulse finishes (the reference's placement, T:2368). The
+   * chord and the dead-end cue stay away from the arrival so they never duck the mascot's
+   * own voice (D-086, arrival-compare items 6, 7, 16, 21). A renderer that never calls the
+   * trace hooks still plays its chord or dead-end cue at onBackwardDone, once per batch —
+   * the fallback placement P1-99 put in. `live` is true only for the play the game waits
+   * for: a replay never fires the first-run caption (D-085), which belongs to the first
+   * arrival alone.
    */
   private batchAudio(s: ScoredSnapshot, live: boolean): BatchHooks {
-    // Once per batch: a second onBackwardDone, or a later hook firing after it, must not
-    // play the reveal cue twice. The guard lives in this closure, so a replay of the
-    // batch, which builds fresh hooks, plays it again as it should.
+    // Once per batch: the reveal cue (chord or dead-end) plays exactly once, from the trace
+    // hook when the renderer calls it, or at onBackwardDone when it does not. The guard
+    // lives in this closure, so a replay of the batch, which builds fresh hooks, plays it
+    // again as it should.
     let revealCued = false;
+    const reveal = (fn: (a: DirectorAudio) => void): void =>
+      this.withAudio((a) => {
+        if (revealCued) return;
+        revealCued = true;
+        fn(a);
+      });
     return {
       onBackwardDone: () =>
-        this.withAudio((a) => {
-          if (revealCued) return;
-          revealCued = true;
+        reveal((a) => {
+          // The fallback (contract change 5): a renderer that never called the trace hooks
+          // still plays its reveal cue here, late. When the trace played it, this is quiet.
           if (s.plan.reachesOutput) a.cue("chord", { tier: s.plan.tier });
           else a.cue("deadend");
         }),
+      onTraceNode: (index, _count, pan) =>
+        this.withAudio((a) => {
+          // One note per point of the reverse path (contract change 5), panned from the
+          // point's screen position. A hallucination passes tier hall, and the engine
+          // steps down its muffled falling ladder. The audio queue keeps at least 70 ms
+          // between notes, so the calls may arrive together without merging.
+          a.cue("neuron", { index, tier: s.plan.tier, pan });
+        }),
+      onTraceFizzle: () => {
+        if (s.plan.reachesOutput) return;
+        reveal((a) => a.cue("deadend"));
+      },
+      onTraceDone: () => {
+        if (!s.plan.reachesOutput) return;
+        reveal((a) => a.cue("chord", { tier: s.plan.tier }));
+      },
       onLayerLit: (step, steps) =>
         this.withAudio((a) => {
           // One note per lit segment (contract change 4). The audio queue keeps at least
