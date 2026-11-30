@@ -194,7 +194,7 @@ describe("menu dialog", () => {
     expect(h).toContain('method="dialog"');
     expect(h).toContain('aria-label="Close menu"');
   });
-  it("the close key carries the pinning class, so it sits top right at 38 px", () => {
+  it("the close key carries the pinning class, so it sits top right at 44 px", () => {
     const h = menu();
     expect(h).toContain('class="hb-menucloseform"');
     const css = readFileSync(
@@ -205,7 +205,9 @@ describe("menu dialog", () => {
     expect(form).toContain("position: absolute");
     expect(form).toContain("right: 12px");
     const key = /\.hb-menuclose\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
-    expect(key).toContain("width: 38px");
+    expect(key).toContain("width: 44px");
+    // Failure path: the old 38 px key missed the 44 px touch target.
+    expect(key).not.toContain("width: 38px");
   });
   it("lists the items in the brief's order, Resume only with an active run", () => {
     const withRun = menu({ runActive: true, roundLive: true });

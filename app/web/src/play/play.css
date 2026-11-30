@@ -92,10 +92,15 @@ body {
 .hb-share .hb-btn {
   min-height: 44px;
 }
-.hb-field {
+/* The manual-copy textareas' own class (D-092 step 2): it must not share .hb-field with
+   the answer input, whose 16 px font and 2 px border live in game.css — a 14 px field here
+   leaks onto the input and iOS zooms on focus. The declarations are the textarea's look as
+   it shipped, min-height included (it came from game.css's .hb-field before the split). */
+.hb-copyfield {
   display: block;
   box-sizing: border-box;
   width: 100%;
+  min-height: 52px;
   margin-top: 4px;
   font: inherit;
   font-size: 14px;

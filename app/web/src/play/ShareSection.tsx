@@ -190,7 +190,7 @@ function ManualField({ value, label }: { value: string; label: string }) {
       <label className="hb-note">
         {label} {MANUAL_HINT}
         <textarea
-          className="hb-field"
+          className="hb-copyfield"
           readOnly
           rows={3}
           value={value}

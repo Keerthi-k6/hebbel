@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
@@ -44,6 +45,42 @@ function rules(source: string): { selectors: string[]; body: string }[] {
     selectors: (m[1] ?? "").split(",").map((s) => s.trim()),
     body: m[2] ?? "",
   }));
+}
+
+const SRC = fileURLToPath(new URL("..", import.meta.url));
+
+/** Every stylesheet in app/web/src: any of them can match the answer input. */
+function sheets(): [string, string][] {
+  return readdirSync(SRC, { recursive: true })
+    .map((f) => String(f).replaceAll("\\", "/"))
+    .filter((f) => f.endsWith(".css"))
+    .sort()
+    .map((f) => [f, readFileSync(join(SRC, f), "utf8")]);
+}
+
+/** The rules whose selectors match the answer input's .hb-field class token. */
+function fieldRules(source: string): { selectors: string[]; body: string }[] {
+  return rules(source).filter((r) =>
+    r.selectors.some((s) => /(?:^|[\s>+~(])\.hb-field(?![\w-])/.test(s)),
+  );
+}
+
+/**
+ * The scanned rules that set the field below the 16 px iOS zoom floor, or thinner than
+ * its 2 px spec border (the leak play.css shipped once, D-092 step 2).
+ */
+function fieldViolations(entries: [string, string][]): string[] {
+  const out: string[] = [];
+  for (const [name, src] of entries)
+    for (const r of fieldRules(src)) {
+      const size = decl(r.body, "font-size");
+      if (size && Number.parseFloat(size) < 16)
+        out.push(`${name}: ${r.selectors.join(",")}: font-size ${size}`);
+      const border = decl(r.body, "border");
+      if (border && Number.parseFloat(border) < 2)
+        out.push(`${name}: ${r.selectors.join(",")}: border ${border}`);
+    }
+  return out;
 }
 
 /** The full body of @keyframes NAME (inner blocks included), or "" when absent. */
@@ -189,13 +226,21 @@ describe("floating layout css", () => {
 });
 
 describe("phone input and touch targets", () => {
-  it("never sets the field below 16px, in any rule", () => {
-    const sizes = blocks(".hb-field")
-      .map((b) => decl(b, "font-size"))
-      .filter((v): v is string => Boolean(v));
-    expect(sizes.length).toBeGreaterThan(0);
-    for (const v of sizes)
-      expect(Number.parseFloat(v)).toBeGreaterThanOrEqual(16);
+  it("never sets the answer field below 16px or under its 2px border, in any stylesheet that can match it", () => {
+    const all = sheets();
+    expect(all.length, "the scan found the stylesheets").toBeGreaterThan(3);
+    // game.css's own rule sits inside the scan, so the check cannot pass on an empty set.
+    const game = all.find(([name]) => name.endsWith("styles/game.css"));
+    expect(fieldRules(game?.[1] ?? "").length).toBeGreaterThan(0);
+    expect(fieldViolations(all)).toEqual([]);
+  });
+  it("the scan catches a planted sub-16px, thin-border rule in any sheet (failure path)", () => {
+    // The leak as play.css shipped it: 14 px font, 1 px border, on the shared class.
+    const planted = ".hb-field { font-size: 14px; border: 1px solid #333 }";
+    const hits = fieldViolations([["planted.css", planted]]);
+    expect(hits).toHaveLength(2);
+    expect(hits[0]).toContain("font-size 14px");
+    expect(hits[1]).toContain("border 1px");
   });
   it("gives buttons, the drawer summary and checkboxes rows at least 44px", () => {
     const theme = readFileSync(

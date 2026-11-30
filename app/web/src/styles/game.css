@@ -830,15 +830,14 @@ body.hb-playing .hb-scene {
   flex: 1;
 }
 
-/* Short screens (keyboard open): drop the hint, and hide the drawer while typing so the
-   question, the field and Send stay in view. The page sets data-compact from the visual viewport;
-   the media query covers browsers that resize the layout viewport instead. */
-@media (max-height: 680px) and (max-width: 760px) {
+/* Short screens (the spec's 660 px, D-092 step 2): drop the hint, and hide the drawer and
+   the prompt while typing so the question, the field and Send stay in view. The page sets
+   data-compact from the visual viewport; the media query covers browsers that resize the
+   layout viewport instead. */
+@media (max-height: 660px) and (max-width: 760px) {
   .hb-hint {
     display: none;
   }
-}
-@media (max-height: 560px) and (max-width: 760px) {
   .hb-dock:has(.hb-field:focus) .hb-drawer {
     display: none;
   }
