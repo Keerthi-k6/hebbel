@@ -211,15 +211,12 @@ describe("touch targets of every button the run uses", () => {
     }
   });
 
-  it("keeps the menu close key at the spec's 38 px, the one documented exception", () => {
-    // The v9 spec pins the dialog's close key at 38 px square (section 2), below
-    // the 44 px target; it is recorded here as the exception, not fixed.
-    expect(decl(blocks(".hb-menuclose", title).join(";"), "width")).toBe(
-      "38px",
-    );
-    expect(decl(blocks(".hb-menuclose", title).join(";"), "height")).toBe(
-      "38px",
-    );
+  it("gives the menu close key the 44 px target like every other button (D-092 step 2)", () => {
+    const close = blocks(".hb-menuclose", title).join(";");
+    expect(decl(close, "width")).toBe("44px");
+    expect(decl(close, "height")).toBe("44px");
+    // Failure path: the old 38 px key missed the touch target.
+    expect(pxFloor("38px", title)).toBeLessThan(TOUCH);
   });
 
   it("the target check can fail (failure path)", () => {
