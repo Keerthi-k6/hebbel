@@ -3,7 +3,8 @@
  * contract's mascot mood (D-038). The grids are exactly the v9 design page's (D-073): the page's
  * own stage grids, cut corners and antenna included, and the page's faces cell by cell. A parity
  * test parses the page's constants and compares them with these grids and the renderer's, so any
- * drift fails CI.
+ * drift fails CI. One recorded deviation (D-085): at stages 0 and 1 the draw adds the tiny face
+ * the page's grids leave out, because the card draws at the 56 CSS px floor.
  */
 export const MASCOT_MOODS = [
   "idle",
@@ -211,6 +212,57 @@ export function mascotCells(
 }
 
 /**
+ * The face marks the card paints over the page's tiny grids (D-085): the same tiny face the play
+ * scene draws (P1-94, D-084). The page's stage 0 grid is a single cell and its stage 1 grid has
+ * eye bars but no mouth, and the page gets away with it because it draws them small; the card
+ * draws every stage at the D-064 56 CSS px floor, where a blank square reads as broken (D-048 and
+ * D-059b: a face at every stage). The grids themselves stay the page's, pinned cell by cell by
+ * the parity test, which records this draw as its one allowed deviation.
+ */
+export function tinyFaceCells(
+  stage: 0 | 1,
+  mood: MascotMood,
+  blink?: MascotBlink,
+): Cell[] {
+  const K = "#07100b";
+  const out: Cell[] = [];
+  const R = (x: number, y: number, w: number, h: number) =>
+    out.push([x, y, w, h, K]);
+  // Eyes shut while blinking, asleep or dim; half-open mid-blink, as the big faces do.
+  const shut = blink === "shut" || mood === "sleep" || mood === "dim";
+  const half = !shut && blink === "half";
+  if (stage === 0) {
+    // Inside the single body cell at (4, 4): two eyes with a clear gap, a mouth below.
+    const eh = shut ? 0.08 : half ? 0.14 : 0.26;
+    const ey = shut ? 4.36 : half ? 4.3 : 4.22;
+    R(4.16, ey, 0.2, eh);
+    R(4.64, ey, 0.2, eh);
+    R(4.28, 4.66, 0.44, 0.12);
+    return out;
+  }
+  // Stage 1: the page's eye bars already sit at 4.4; add the mouth its grid leaves out.
+  R(3.8, 4.82, 1.4, 0.16);
+  return out;
+}
+
+/**
+ * The cells the card draws: the page's grid, plus the face the tiny stages need to read at the
+ * draw floor (D-085). From stage 2 on the page's own grid carries the face, so there the draw is
+ * the grid and the parity comparison stays exact.
+ */
+export function mascotDrawCells(
+  stage: MascotStage,
+  mood: MascotMood,
+  blink?: MascotBlink,
+  strong = false,
+): Cell[] {
+  const cells = mascotCells(stage, mood, blink, strong);
+  if (stage === 0 || stage === 1)
+    return [...cells, ...tinyFaceCells(stage, mood, blink)];
+  return cells;
+}
+
+/**
  * The page's fixed title sprite (D-079): the design page fills #titleMascot with
  * mascotSVG(2, "awake", 90) and blinks it with mascotSVG(2, "awake", 90, true), so the hero
  * mascot is the stage 2 awake grid at every blink frame, mouth included, whatever the player's
@@ -251,7 +303,7 @@ export function Mascot({
   /** True for the excited face: a rare answer's happy (emergent and up), as the renderer draws it. */
   strong?: boolean;
 }) {
-  const cells = mascotCells(stage, mood, undefined, strong);
+  const cells = mascotDrawCells(stage, mood, undefined, strong);
   return (
     <svg
       className="hb-mascot"
