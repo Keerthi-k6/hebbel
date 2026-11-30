@@ -33,6 +33,7 @@ The tunnel and the overview match the reference page's look: the green phosphor 
 - `app/packages/renderers/canvas/src/world.ts`, `app/packages/renderers/canvas/src/world.test.ts`
 - `app/packages/renderers/canvas/src/renderer.ts`, `app/packages/renderers/canvas/src/renderer.test.ts`
 - `app/packages/renderers/canvas/src/tunnel/types.ts` (the tag and end-mascot state only)
+- `app/web/src/play/director.ts` (one line only, under the D-063/D-066 standing permission: call r.setBatchTag with the player's typed answer before each playBatch, so the tag shows in the real game)
 
 ## Acceptance criteria
 
