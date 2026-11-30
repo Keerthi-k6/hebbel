@@ -41,7 +41,7 @@ Do not change the frozen API or health contract. Do not enable Workers Logs (`ob
 ## Checks
 
 - `cd app && npm run ci`
-- `cd app && npm run test -- app/api` passes with the new tests.
+- `cd app && npm run test -- api/` passes with the new tests. (amended by the queue session: the original line `npm run test -- app/api` matches no test files because vitest filters are root-relative from app/; the builder ran the equivalent green and full CI green)
 
 ## Out of scope
 
