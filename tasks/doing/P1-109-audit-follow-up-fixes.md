@@ -33,6 +33,7 @@ The answer input keeps its 16 px-or-more font and its spec border; the compact m
 - `app/web/src/play/title.css`
 - `app/web/src/components/game-css.test.ts`
 - `app/web/src/play/wiring-css.test.ts`
+- `app/web/src/components/TitleScreen.test.tsx` (the 38 px close-key pin only, under the D-063/D-066 standing permission: updated to 44 px with the old value as the failure path)
 
 ## Acceptance criteria
 
