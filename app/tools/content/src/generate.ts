@@ -1,11 +1,23 @@
 import { type Day, DaySchema } from "@hebbel/contracts";
 import { contentHash } from "./hash.ts";
 import { ContentError, dirs, writeJsonInside } from "./paths.ts";
-import type { ModelProvider } from "./provider.ts";
+import {
+  type AttemptInfo,
+  type CompleteResult,
+  describeAttempt,
+  type ModelProvider,
+  type ModelRequest,
+} from "./provider.ts";
 import { TOPIC_SEEDS } from "./seeds.ts";
 import { wrapUntrusted } from "./untrusted.ts";
 
 export const PIPELINE_VERSION = "content-v0";
+
+/**
+ * Repair budget (D-101): after the first try, up to three retries with feedback
+ * that names what was wrong. Four model calls per day at most.
+ */
+export const REPAIR_RETRIES = 3;
 
 const SYSTEM = [
   "You draft one day of a trivia game about AI and the whole software industry.",
@@ -64,17 +76,66 @@ function seedsFor(index: number): string[] {
 
 type Loose = Record<string, unknown>;
 
+/**
+ * Returns the first balanced JSON object in the text, or null. Reasoning models
+ * can wrap the JSON in prose even in JSON mode; this finds the object instead of
+ * taking only the first line (D-101).
+ */
+export function extractJsonObject(raw: string): string | null {
+  const start = raw.indexOf("{");
+  if (start < 0) return null;
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = start; i < raw.length; i++) {
+    const c = raw[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (c === "\\") escaped = true;
+      else if (c === '"') inString = false;
+      continue;
+    }
+    if (c === '"') inString = true;
+    else if (c === "{") depth++;
+    else if (c === "}") {
+      depth--;
+      if (depth === 0) return raw.slice(start, i + 1);
+    }
+  }
+  return null;
+}
+
+/** Parses a model reply as JSON, falling back to the first balanced object. */
+function parseModelJson(raw: string): unknown {
+  try {
+    return JSON.parse(raw);
+  } catch {
+    const extracted = extractJsonObject(raw);
+    if (extracted === null) throw new ContentError("model output is not JSON");
+    try {
+      return JSON.parse(extracted);
+    } catch {
+      throw new ContentError("model output is not JSON");
+    }
+  }
+}
+
+/** Number of prompts in a model reply, or null when it cannot be read. Never throws. */
+export function countPrompts(raw: string): number | null {
+  try {
+    const list = (parseModelJson(raw) as { prompts?: unknown } | null)?.prompts;
+    return Array.isArray(list) ? list.length : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Turns untrusted model JSON into a contract-valid draft Day, or throws. Model text never sets metadata. */
 export function draftDay(
   raw: string,
   meta: { dayId: string; number: number; model: string },
 ): Day {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
-    throw new ContentError("model output is not JSON");
-  }
+  const parsed = parseModelJson(raw);
   const list = (parsed as { prompts?: unknown } | null)?.prompts;
   if (!Array.isArray(list)) {
     throw new ContentError("model output has no prompts");
@@ -126,6 +187,55 @@ export function draftDay(
   return { ...day, contentVersion: `h${contentHash(day.prompts)}` };
 }
 
+/** What one model attempt produced, for the log line and the failure message. */
+export interface AttemptRecord {
+  attempt: number;
+  info: AttemptInfo | null;
+  promptCount: number | null;
+  error: string | null;
+}
+
+const describeRecord = (r: AttemptRecord): string =>
+  `attempt ${r.attempt}: ${
+    r.info ? describeAttempt(r.info) : "no provider diagnostics"
+  }, prompts returned: ${r.promptCount ?? "unknown"}${
+    r.error ? `, error: ${r.error}` : ""
+  }`;
+
+/** Feedback for the model that names what was wrong (D-101). */
+export function repairFeedback(r: AttemptRecord): string {
+  const parts = ["Your previous reply was not usable."];
+  if (r.info?.finishReason === "length")
+    parts.push(
+      "It was cut off (finish_reason length); return the complete JSON object in one reply.",
+    );
+  if (r.promptCount !== 7)
+    parts.push(
+      `You returned ${r.promptCount ?? "an unknown number of"} prompts; return exactly 7.`,
+    );
+  if (r.error) parts.push(`The check said: ${r.error}`);
+  parts.push('Reply with JSON only: {"prompts":[7 items]}.');
+  return parts.join(" ");
+}
+
+/** Closeness to a valid day: exactly 7 prompts is best, near 7 beats far. */
+const closeness = (r: AttemptRecord): number =>
+  r.promptCount === null ? -1 : 7 - Math.abs(7 - r.promptCount);
+
+const callProvider = async (
+  provider: ModelProvider,
+  req: ModelRequest,
+): Promise<CompleteResult> => {
+  if (provider.completeWithInfo) return provider.completeWithInfo(req);
+  // Small fakes may only implement complete(); they give no diagnostics.
+  return {
+    model: provider.name,
+    finishReason: null,
+    usage: null,
+    text: await provider.complete(req),
+  };
+};
+
 /** Drafts days into content/staging/days/. Returns the written file paths. */
 export async function generate(
   root: string,
@@ -135,24 +245,73 @@ export async function generate(
   const written: string[] = [];
   for (let i = 0; i < opts.days; i++) {
     const dayId = addDays(opts.from, i);
-    const user = [
+    const baseUser = [
       `Day ${dayId}. Topic seeds for the seven prompts:`,
       ...seedsFor(i).map((s, n) => `${n + 1}. ${s}`),
       ...(opts.articles ?? []).map((a) => wrapUntrusted(a)),
     ].join("\n");
-    const raw = await opts.provider.complete({
-      task: "generate",
-      system: SYSTEM,
-      user,
-    });
-    const day = draftDay(raw, {
+    const meta = {
       dayId,
       number: opts.firstNumber + i,
       model: opts.provider.name,
-    });
-    written.push(
-      writeJsonInside(d.staging, `${d.stagingDays}/${day.dayId}.json`, day),
-    );
+    };
+    // Repair loop (D-101): retry with feedback, keep the closest draft for the
+    // report, and write the day only once it passes the schema. A partial day
+    // is never staged.
+    let best: AttemptRecord | null = null;
+    const failed: AttemptRecord[] = [];
+    let succeeded = false;
+    for (
+      let attempt = 1;
+      attempt <= 1 + REPAIR_RETRIES && !succeeded;
+      attempt++
+    ) {
+      const user =
+        attempt === 1
+          ? baseUser
+          : `${baseUser}\n\n${repairFeedback(failed[failed.length - 1] as AttemptRecord)}`;
+      const record: AttemptRecord = {
+        attempt,
+        info: null,
+        promptCount: null,
+        error: null,
+      };
+      try {
+        const res = await callProvider(opts.provider, {
+          task: "generate",
+          system: SYSTEM,
+          user,
+        });
+        record.info = res;
+        record.promptCount = countPrompts(res.text);
+        const day = draftDay(res.text, meta);
+        console.log(`draft ${dayId} ${describeRecord(record)}`);
+        written.push(
+          writeJsonInside(d.staging, `${d.stagingDays}/${day.dayId}.json`, day),
+        );
+        succeeded = true;
+      } catch (e) {
+        // HTTP failures (the 429 backoff already ran in the provider) and a
+        // missing text field are not shape problems; retrying cannot fix them.
+        if ((e as { status?: unknown }).status !== undefined) throw e;
+        if (e instanceof Error && e.message === "model gave no text") throw e;
+        // A truncated reply never reaches the parser, but its diagnostics
+        // (finish_reason length, usage) still belong in the record.
+        const trunc = (e as { info?: AttemptInfo }).info;
+        if (trunc) record.info = trunc;
+        record.error = e instanceof Error ? e.message : "unknown error";
+        console.log(`draft ${dayId} ${describeRecord(record)}`);
+        failed.push(record);
+        if (best === null || closeness(record) > closeness(best)) best = record;
+      }
+    }
+    if (!succeeded) {
+      const lines = failed.map(describeRecord).join("; ");
+      const kept = best ? ` Closest draft was attempt ${best.attempt}.` : "";
+      throw new ContentError(
+        `draft ${dayId} failed after ${failed.length} attempt${failed.length > 1 ? "s" : ""} and nothing was staged for it: ${lines}.${kept} Run content:generate again.`,
+      );
+    }
   }
   return written;
 }

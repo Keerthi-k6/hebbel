@@ -6,6 +6,40 @@ export class HttpError extends Error {
   }
 }
 
+/** Diagnostics for one model call, safe to print: never carries a secret. */
+export interface AttemptInfo {
+  model: string;
+  finishReason: string | null;
+  usage: {
+    promptTokens: number;
+    completionTokens: number;
+    totalTokens: number;
+  } | null;
+}
+
+export interface CompleteResult extends AttemptInfo {
+  text: string;
+}
+
+/** One line about an attempt, for logs and failure messages (D-101). */
+export const describeAttempt = (info: AttemptInfo): string =>
+  `model ${info.model}, finish_reason ${info.finishReason ?? "unknown"}, tokens ${
+    info.usage
+      ? `${info.usage.promptTokens} prompt/${info.usage.completionTokens} completion/${info.usage.totalTokens} total`
+      : "unknown"
+  }`;
+
+/** The reply hit the completion token limit and is cut off; never parse it. */
+export class TruncatedError extends Error {
+  info: AttemptInfo;
+  constructor(info: AttemptInfo) {
+    super(
+      `model reply truncated (finish_reason length): ${describeAttempt(info)}`,
+    );
+    this.info = info;
+  }
+}
+
 export type ModelTask = "generate" | "recheck";
 
 export interface ModelRequest {
@@ -17,6 +51,11 @@ export interface ModelRequest {
 export interface ModelProvider {
   name: string;
   complete(req: ModelRequest): Promise<string>;
+  /**
+   * The same call with the per-attempt diagnostics (model, finish reason, usage).
+   * Optional so small fakes only need complete(); generate uses it when present.
+   */
+  completeWithInfo?(req: ModelRequest): Promise<CompleteResult>;
 }
 
 /**
@@ -29,6 +68,15 @@ export const RECHECK_MODEL = "qwen/qwen3.8-27b";
 
 /** Both live model families reason; low effort keeps answers fast and cheap. */
 export const REASONING_EFFORT = "low";
+
+/**
+ * Completion token ceiling for both roles (D-101). Reasoning tokens count against
+ * it, and a full day is seven prompts with twelve sourced answers each, so the
+ * old small limit cut the JSON off mid-array. 8000 is an estimate with headroom
+ * for the reasoning overhead; a reply that still hits it fails as truncated
+ * instead of being parsed into a partial day.
+ */
+export const MAX_COMPLETION_TOKENS = 8000;
 
 /** Free-tier pacing and 429 backoff for the generator (working values, estimates). */
 export const GENERATE_PACE_MS = 2200;
@@ -146,7 +194,33 @@ export function providerFromEnv(
   const now = opts.now ?? (() => Date.now());
   const name = `groq:${modelFor(opts.task ?? "generate")}`;
   let lastGenerateAt: number | null = null;
-  const callOnce = async (req: ModelRequest): Promise<string> => {
+  const readUsage = (body: unknown): AttemptInfo["usage"] => {
+    const u = (
+      body as {
+        usage?: {
+          prompt_tokens?: unknown;
+          completion_tokens?: unknown;
+          total_tokens?: unknown;
+        };
+      }
+    ).usage;
+    const prompt = u?.prompt_tokens;
+    const completion = u?.completion_tokens;
+    const total = u?.total_tokens;
+    if (
+      typeof prompt !== "number" ||
+      typeof completion !== "number" ||
+      typeof total !== "number"
+    )
+      return null;
+    return {
+      promptTokens: prompt,
+      completionTokens: completion,
+      totalTokens: total,
+    };
+  };
+  const callOnce = async (req: ModelRequest): Promise<CompleteResult> => {
+    const model = modelFor(req.task);
     const res = await fetchImpl(GROQ_CHAT_URL, {
       method: "POST",
       headers: {
@@ -154,10 +228,11 @@ export function providerFromEnv(
         authorization: `Bearer ${key}`,
       },
       body: JSON.stringify({
-        model: modelFor(req.task),
+        model,
         temperature: req.task === "generate" ? 0.7 : 0,
         reasoning_effort: REASONING_EFFORT,
         response_format: { type: "json_object" },
+        max_completion_tokens: MAX_COMPLETION_TOKENS,
         messages: [
           { role: "system", content: req.system },
           { role: "user", content: req.user },
@@ -166,34 +241,50 @@ export function providerFromEnv(
     });
     if (!res.ok) throw new HttpError(res.status);
     const body: unknown = await res.json();
+    const finish = (body as { choices?: { finish_reason?: unknown }[] })
+      .choices?.[0]?.finish_reason;
+    const info: AttemptInfo = {
+      model,
+      finishReason: typeof finish === "string" ? finish : null,
+      usage: readUsage(body),
+    };
+    // A length-limited reply is cut off mid-JSON; fail it here for both roles
+    // (generate and the verify recheck) instead of parsing a partial day (D-101).
+    if (info.finishReason === "length") throw new TruncatedError(info);
     const content = (
       body as { choices?: { message?: { content?: unknown } }[] }
     ).choices?.[0]?.message?.content;
     if (typeof content !== "string") throw new Error("model gave no text");
-    return stripReasoning(content);
+    return { ...info, text: stripReasoning(content) };
   };
   return {
     name,
     async complete(req) {
-      if (req.task !== "generate") return callOnce(req);
-      // The generator paces its calls for the free tier, then retries 429 with
-      // backoff. The recheck path keeps its own backoff in verify.ts.
-      if (lastGenerateAt !== null) {
-        const gap = GENERATE_PACE_MS - (now() - lastGenerateAt);
-        if (gap > 0) await sleep(gap);
-      }
-      for (let attempt = 0; ; attempt++) {
-        lastGenerateAt = now();
-        try {
-          return await callOnce(req);
-        } catch (e) {
-          const status = (e as { status?: unknown }).status;
-          if (status !== 429 || attempt >= GENERATE_BACKOFF_RETRIES) throw e;
-          await sleep(GENERATE_BACKOFF_BASE_MS * 2 ** attempt);
-        }
-      }
+      return (await callWithInfo(req)).text;
+    },
+    completeWithInfo(req) {
+      return callWithInfo(req);
     },
   };
+  async function callWithInfo(req: ModelRequest): Promise<CompleteResult> {
+    if (req.task !== "generate") return callOnce(req);
+    // The generator paces its calls for the free tier, then retries 429 with
+    // backoff. The recheck path keeps its own backoff in verify.ts.
+    if (lastGenerateAt !== null) {
+      const gap = GENERATE_PACE_MS - (now() - lastGenerateAt);
+      if (gap > 0) await sleep(gap);
+    }
+    for (let attempt = 0; ; attempt++) {
+      lastGenerateAt = now();
+      try {
+        return await callOnce(req);
+      } catch (e) {
+        const status = (e as { status?: unknown }).status;
+        if (status !== 429 || attempt >= GENERATE_BACKOFF_RETRIES) throw e;
+        await sleep(GENERATE_BACKOFF_BASE_MS * 2 ** attempt);
+      }
+    }
+  }
 }
 
 /** Deterministic offline provider for tests and dry runs. Never used for real content. */
@@ -201,28 +292,40 @@ export function fixtureProvider(
   opts: { supported?: boolean } = {},
 ): ModelProvider {
   const supported = opts.supported ?? true;
+  const reply = (req: ModelRequest): CompleteResult => {
+    if (req.task === "recheck") {
+      const ids = [...req.user.matchAll(/^id=(\S+) /gm)].map((m) => m[1]);
+      return {
+        model: "fixture",
+        finishReason: "stop",
+        usage: null,
+        text: JSON.stringify({ supported: supported ? ids : [] }),
+      };
+    }
+    const prompts = Array.from({ length: 7 }, (_, p) => ({
+      text: `Name a fixture thing number ${p + 1}`,
+      category: "tools",
+      evergreen: true,
+      accessible: p < 2,
+      explanation: "Fixture explanation.",
+      answers: Array.from({ length: 12 }, (_, a) => ({
+        display: `Fixture ${p + 1} item ${String.fromCharCode(97 + a)}`,
+        aliases: [`fx${p + 1}${String.fromCharCode(97 + a)}`],
+        tier: "baseline",
+        estShare: 0.05,
+        sources: [{ url: "https://example.com/fixture", title: "Fixture" }],
+      })),
+    }));
+    return {
+      model: "fixture",
+      finishReason: "stop",
+      usage: null,
+      text: JSON.stringify({ prompts }),
+    };
+  };
   return {
     name: "fixture",
-    async complete(req) {
-      if (req.task === "recheck") {
-        const ids = [...req.user.matchAll(/^id=(\S+) /gm)].map((m) => m[1]);
-        return JSON.stringify({ supported: supported ? ids : [] });
-      }
-      const prompts = Array.from({ length: 7 }, (_, p) => ({
-        text: `Name a fixture thing number ${p + 1}`,
-        category: "tools",
-        evergreen: true,
-        accessible: p < 2,
-        explanation: "Fixture explanation.",
-        answers: Array.from({ length: 12 }, (_, a) => ({
-          display: `Fixture ${p + 1} item ${String.fromCharCode(97 + a)}`,
-          aliases: [`fx${p + 1}${String.fromCharCode(97 + a)}`],
-          tier: "baseline",
-          estShare: 0.05,
-          sources: [{ url: "https://example.com/fixture", title: "Fixture" }],
-        })),
-      }));
-      return JSON.stringify({ prompts });
-    },
+    complete: async (req) => reply(req).text,
+    completeWithInfo: async (req) => reply(req),
   };
 }
