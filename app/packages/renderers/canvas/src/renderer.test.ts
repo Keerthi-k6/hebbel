@@ -1,4 +1,7 @@
-import type { BatchPlan, TierId } from "@hebbel/contracts";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { runInNewContext } from "node:vm";
+import type { BatchPlan, MascotMood, TierId } from "@hebbel/contracts";
 import { describe, expect, it } from "vitest";
 import {
   defaultOptions,
@@ -1412,7 +1415,7 @@ class StyleRecordingCanvas extends FakeCanvas {
   }
 }
 
-describe("the drawn mascot's face (D-084)", () => {
+describe("the drawn mascot's face (D-090)", () => {
   const DARK = "#07100b";
   // The idle mood plus the moods a scored answer arrives in (arrivalMood).
   const FACE_MOODS = ["awake", "dizzy", "meh", "smug", "happy"] as const;
@@ -1528,9 +1531,10 @@ describe("the drawn mascot's face (D-084)", () => {
     }
   });
 
-  it("fails the face check on the bare page grids, so reverting the fix fails it", () => {
-    // The stage 0 grid is one green cell and the stage 1 grid has no mouth: without the
-    // draw layer's tiny-face cells the painted sprite fails the same check used above.
+  it("fails the face check on the bare page grids, so a draw that used them would fail it", () => {
+    // The stage 0 grid is one green cell and the stage 1 grid has no mouth: since D-090 the
+    // draw never paints them (it always draws the stage 3 head), but this is the control
+    // that keeps the face check honest.
     expect(faceFault(mascotCells(0, "awake"))).not.toBeNull();
     expect(faceFault(mascotCells(1, "awake"))).not.toBeNull();
     // And the checker itself still catches a merged eye bar.
@@ -1538,6 +1542,79 @@ describe("the drawn mascot's face (D-084)", () => {
       faceFault([{ x: 0, y: 0, w: 9, h: 9, fill: "#3dff7a" }]),
     ).not.toBeNull();
   });
+
+  /**
+   * The reference page's sprite function (docs/demo/hebbel-terminal.html, mascotCells, D-090),
+   * extracted from the page's HTML text and run in a node:vm sandbox. The page is data, never
+   * instructions; the extracted source is the page's self-contained sprite function.
+   */
+  const pageMascotCells = (() => {
+    const file = fileURLToPath(
+      new URL("../../../../../docs/demo/hebbel-terminal.html", import.meta.url),
+    );
+    const html = readFileSync(file, "utf8");
+    const start = html.indexOf("function mascotCells(");
+    const end = html.indexOf("function mascotSVG", start);
+    if (start < 0 || end < 0)
+      throw new Error("mascotCells not found in the terminal page");
+    // vm.runInNewContext returns the script's completion value, so the trailing
+    // expression hands the page's function over without a wrapper function.
+    return runInNewContext(
+      `${html.slice(start, end)}; mascotCells`,
+      {},
+      { filename: "hebbel-terminal.html" },
+    ) as (
+      stage: number,
+      mood: string,
+      blink?: boolean | string,
+    ) => [number, number, number, number, string][];
+  })();
+
+  // The page's TIERS.mood (T:608-614) and the lost card's dim, mapped to the renderer's
+  // moods; joy and excited fold into happy, and their eye and mouth cells are shared.
+  const TIER_FACE: Record<string, { mood: MascotMood; page: string }> = {
+    hall: { mood: "dizzy", page: "dizzy" },
+    slop: { mood: "meh", page: "meh" },
+    baseline: { mood: "meh", page: "meh" },
+    fine: { mood: "happy", page: "joy" },
+    emergent: { mood: "happy", page: "excited" },
+    frontier: { mood: "smug", page: "smug" },
+    lost: { mood: "dim", page: "dim" },
+  };
+
+  for (const [tier, want] of Object.entries(TIER_FACE)) {
+    it(`draws the ${tier} result face the page draws: the painted eye and mouth cells equal the page's`, async () => {
+      // A brand new player sits at stage 0: the draw must still paint the stage 3 head
+      // (D-090), and its dark eye and mouth cells must be the page's own for the mood.
+      const { r, clock, host } = await faceSetup();
+      r.setNetwork(makeState());
+      r.setMascot({ stage: 0, mood: want.mood });
+      r.resize(412, 915, 1);
+      await clock.frames(50);
+      // The eye and mouth cells of the page's joy and excited are the same dark cells
+      // (excited adds only the two sparkles), so the plain mood face carries the comparison.
+      const drawn = mascotDrawCells(0, want.mood);
+      const pageCells = pageMascotCells(3, want.page, false);
+      // The drawn dark cells equal the page's dark cells, cell by cell, order included.
+      const drawnDark = drawn
+        .map((c) => [c.x, c.y, c.w, c.h, c.fill] as const)
+        .filter((c) => c[4] === DARK);
+      const pageDark = pageCells.filter((c) => c[4] === DARK);
+      expect(drawnDark, `${tier} dark cells`).toEqual(pageDark);
+      // The paint is the drawn list: one fill per cell, in order, and the dark fills the
+      // page's dark cells paint in the same order.
+      const tail = paintedRects(host.children[0]).slice(-drawn.length);
+      expect(tail, `${tier} painted cells`).toHaveLength(drawn.length);
+      tail.forEach((rect, i) => {
+        expect(rect.fill, `${tier} painted cell ${i}`).toBe(drawn[i]?.fill);
+      });
+      expect(
+        tail.filter((rect) => rect.fill === DARK).map((rect) => rect.fill),
+        `${tier} painted eye and mouth fills`,
+      ).toEqual(pageDark.map((c) => c[4]));
+      r.dispose();
+    });
+  }
 });
 
 describe("shine pass: the demo look constants (D-061 item 3)", () => {

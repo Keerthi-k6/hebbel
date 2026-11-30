@@ -52,13 +52,13 @@ import {
 import {
   type Blink,
   Blinker,
+  drawStage,
   mascotCells,
   mascotDrawCells,
   mascotPose,
   type Pose,
   STAGE_NAMES,
   TRAVELLER_SPAN,
-  twinkle,
 } from "./mascot";
 import { seeded } from "./rng";
 import {
@@ -804,12 +804,16 @@ export class CanvasRenderer implements SceneRenderer {
   /** The traveller wears the mascot's face: thinking while the signal flies, then the arrival mood. */
   private syncFace(tunnel: Tunnel): void {
     const mood = this.tunnelState.progress < 1 ? "think" : this.shownMood();
-    const key = `${this.mascot.stage}:${mood}`;
+    // The traveller wears the held mascot's grid (D-073), tiny grids included: it is the
+    // signal in flight, not one of D-090's surfaces (play screen, cards, title, recap). The
+    // mascot itself, at the tunnel's end, draws the stage 3 head through mascotDrawCells.
+    const stage = this.mascot.stage;
+    const key = `${stage}:${mood}`;
     if (key === this.faceKey) return;
     this.faceKey = key;
     tunnel.setFace(
-      mascotCells(this.mascot.stage, mood, { strong: this.strongHappy }),
-      TRAVELLER_SPAN[this.mascot.stage],
+      mascotCells(stage, mood, { strong: this.strongHappy }),
+      TRAVELLER_SPAN[stage],
     );
   }
 
@@ -1097,8 +1101,9 @@ export class CanvasRenderer implements SceneRenderer {
         rails: c.rails,
         roll: c.roll,
         fovPulse: c.fovPulse,
-        // The billboard wears the held mascot's grid until the next setMascot (D-073).
-        stage: this.mascot.stage,
+        // The billboard wears the held mascot's grid until the next setMascot (D-073),
+        // always the stage 3 head or the stage 4 crown (D-090).
+        stage: drawStage(this.mascot.stage),
         strong: this.strongHappy,
         // The answer tag follows the signal (D-089 item 3): the text the game layer set
         // for this batch, or no tag when it set none.
@@ -2499,17 +2504,15 @@ export class CanvasRenderer implements SceneRenderer {
     }
   }
 
-  /** How the mascot looks right now: blink, sparkle and whether a rare answer put it in a strong mood. */
+  /** How the mascot looks right now: blink and whether a rare answer put it in a strong mood. */
   private lookFor(
     blinker: Blinker,
     t: number,
     mood: MascotMood,
-  ): { blink: Blink; strong: boolean; twinkle: number } {
-    const reduced = this.options.reducedMotion;
+  ): { blink: Blink; strong: boolean } {
     return {
-      blink: blinker.look(t, mood, reduced),
+      blink: blinker.look(t, mood, this.options.reducedMotion),
       strong: this.strongHappy,
-      twinkle: twinkle(t, reduced),
     };
   }
 
@@ -2521,7 +2524,7 @@ export class CanvasRenderer implements SceneRenderer {
     stage: MascotVisual["stage"],
     mood: MascotMood,
     pose: Pose,
-    look: { blink: Blink; strong: boolean; twinkle: number },
+    look: { blink: Blink; strong: boolean },
     alpha: number,
   ): void {
     const ctx = this.ctx;
@@ -2550,7 +2553,10 @@ export class CanvasRenderer implements SceneRenderer {
   private drawMascot(t: number, stageScale: number): void {
     const ctx = this.ctx;
     if (!ctx) return;
-    const { stage } = this.mascot;
+    // D-090: the face is always the stage 3 head, the crown at stage 4, whatever the player's
+    // model size. The stage 0, 1 and 2 grids stay in the table but are never drawn; growth
+    // shows as the crown, brightness and glow.
+    const stage = drawStage(this.mascot.stage);
     const mood = this.shownMood();
     const reduced = this.options.reducedMotion;
     const look = this.lookFor(this.blinker, t, mood);
@@ -2559,11 +2565,9 @@ export class CanvasRenderer implements SceneRenderer {
       this.mascotScale *
       stageScale *
       mascotBoost(this.portrait, this.tunnelShown ? this.tunnelOpacity : 0);
-    // D-064's floor on the page's own grids (D-073): where a page grid is smaller than the
-    // floor at this size, scale the cell — never the grid — so the drawn sprite keeps the
-    // 56 CSS px minimum on every surface. The drawn cells carry the tiny stages' face too
-    // (D-084): the page's stage 0 and 1 grids have no full face, and floored to 56 px a blank
-    // square reads as broken.
+    // D-064's floor, now on the stage 3 head the draw always uses (D-090): where the base cell
+    // is smaller than the floor at this size, scale the cell — never the grid — so the drawn
+    // sprite keeps the 56 CSS px minimum on every surface.
     const cells = mascotDrawCells(stage, mood, look);
     let x0 = Number.POSITIVE_INFINITY;
     let x1 = Number.NEGATIVE_INFINITY;

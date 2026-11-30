@@ -1,16 +1,19 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { runInNewContext } from "node:vm";
 import type { MascotMood } from "@hebbel/contracts";
 import { describe, expect, it } from "vitest";
 import {
   Blinker,
   type Cell,
+  drawStage,
   IDENTITY_POSE,
   mascotCells,
   mascotDrawCells,
   mascotPose,
   TRAVELLER_SPAN,
-  tinyFaceCells,
-  twinkle,
 } from "./mascot";
+import { seeded } from "./rng";
 
 const MOODS: MascotMood[] = [
   "awake",
@@ -98,26 +101,20 @@ describe("mascotCells", () => {
     }
   });
 
-  it("draws every stage, mood, blink and sparkle size inside the 9 by 9 grid", () => {
+  it("draws every stage, mood and blink inside the 9 by 9 grid", () => {
     for (const stage of STAGES) {
       for (const mood of MOODS) {
         for (const blink of [false, true, "half"] as const) {
           for (const strong of [false, true]) {
-            for (const tw of [0, 0.5, 1, 4]) {
-              const cells = mascotCells(stage, mood, {
-                blink,
-                strong,
-                twinkle: tw,
-              });
-              expect(cells.length).toBeGreaterThan(0);
-              for (const c of cells) {
-                expect(c.x).toBeGreaterThanOrEqual(0);
-                expect(c.y).toBeGreaterThanOrEqual(0);
-                expect(c.x + c.w).toBeLessThanOrEqual(9.0001);
-                expect(c.y + c.h).toBeLessThanOrEqual(9.0001);
-                expect(c.w).toBeGreaterThan(0);
-                expect(c.h).toBeGreaterThan(0);
-              }
+            const cells = mascotCells(stage, mood, { blink, strong });
+            expect(cells.length).toBeGreaterThan(0);
+            for (const c of cells) {
+              expect(c.x).toBeGreaterThanOrEqual(0);
+              expect(c.y).toBeGreaterThanOrEqual(0);
+              expect(c.x + c.w).toBeLessThanOrEqual(9.0001);
+              expect(c.y + c.h).toBeLessThanOrEqual(9.0001);
+              expect(c.w).toBeGreaterThan(0);
+              expect(c.h).toBeGreaterThan(0);
             }
           }
         }
@@ -337,74 +334,35 @@ describe("mascotCells", () => {
   });
 });
 
-describe("mascotDrawCells (D-084)", () => {
-  const DARK = "#07100b";
-
-  it("adds the face the tiny grids lack: two separate dark eyes and a mouth", () => {
-    for (const mood of MOODS) {
-      for (const blink of [false, true, "half"] as const) {
-        const dark = mascotDrawCells(0, mood, { blink }).filter(
-          (c) => c.fill === DARK,
-        );
-        expect(
-          dark.length,
-          `stage 0 ${mood} blink ${blink} marks`,
-        ).toBeGreaterThanOrEqual(3);
-        const eyes = dark.filter((c) => c.y + c.h / 2 < 4.55);
-        const mouth = dark.filter((c) => c.y + c.h / 2 >= 4.55);
-        expect(eyes.length, `stage 0 ${mood} blink ${blink} eyes`).toBe(2);
-        expect(mouth.length, `stage 0 ${mood} blink ${blink} mouth`).toBe(1);
-        expect(
-          (eyes[0]?.x ?? 0) + (eyes[0]?.w ?? 0),
-          `stage 0 ${mood} blink ${blink} eye gap`,
-        ).toBeLessThanOrEqual(eyes[1]?.x ?? 0);
-        // Stage 1: the page's two eye bars plus the mouth its grid leaves out.
-        const darkOne = mascotDrawCells(1, mood, { blink }).filter(
-          (c) => c.fill === DARK,
-        );
-        expect(darkOne.length, `stage 1 ${mood} blink ${blink}`).toBe(3);
-        expect(
-          darkOne.some((c) => c.y > 4.7),
-          `stage 1 ${mood} blink ${blink} mouth`,
-        ).toBe(true);
-      }
-    }
-  });
-
-  it("shuts the tiny eyes for a blink, asleep and dim, half-open mid-blink", () => {
-    const open = tinyFaceCells(0, "awake");
-    const shut = tinyFaceCells(0, "awake", { blink: true });
-    const half = tinyFaceCells(0, "awake", { blink: "half" });
-    expect(JSON.stringify(shut)).not.toBe(JSON.stringify(open));
-    expect(JSON.stringify(tinyFaceCells(0, "sleep"))).not.toBe(
-      JSON.stringify(open),
-    );
-    expect(JSON.stringify(tinyFaceCells(0, "dim"))).not.toBe(
-      JSON.stringify(open),
-    );
-    expect(half[0]?.h ?? 0).toBeLessThan(open[0]?.h ?? 0);
-    expect(half[0]?.h ?? 0).toBeGreaterThan(shut[0]?.h ?? 0);
-  });
-
-  it("is the page's grid wherever the page draws a face, so parity holds", () => {
-    for (const stage of [2, 3, 4] as const) {
+describe("mascotDrawCells (D-090)", () => {
+  it("always draws the stage 3 head, the stage 4 crown from the top: every player stage, mood and blink", () => {
+    for (const stage of [0, 1, 2, 3, 4] as const) {
       for (const mood of MOODS) {
         for (const blink of [false, true, "half"] as const) {
-          expect(mascotDrawCells(stage, mood, { blink })).toEqual(
-            mascotCells(stage, mood, { blink }),
-          );
+          expect(
+            mascotDrawCells(stage, mood, { blink }),
+            `${stage} ${mood} ${blink}`,
+          ).toEqual(mascotCells(drawStage(stage), mood, { blink }));
         }
       }
     }
+    // The crown only at stage 4; the stage 3 head carries the antenna cell instead.
+    expect(mascotDrawCells(0, "awake").some((c) => c.fill === "#ffe9a0")).toBe(
+      false,
+    );
+    expect(mascotDrawCells(4, "awake").some((c) => c.fill === "#ffe9a0")).toBe(
+      true,
+    );
   });
 
-  it("failure path: the bare grids carry no full face, so the draw layer carries it", () => {
-    // Reverting the draw-layer fix leaves the stage 0 sprite without a single dark cell
-    // and the stage 1 sprite without a mouth, which fails the drawn-face tests.
-    expect(mascotCells(0, "awake").some((c) => c.fill === DARK)).toBe(false);
-    expect(
-      mascotCells(1, "awake").some((c) => c.fill === DARK && c.y > 4.7),
-    ).toBe(false);
+  it("failure path: a draw that used the player stage directly would paint the faceless tiny grids", () => {
+    // The stage 0 and 1 grids carry no full face — the exact bug D-090 fixes. The draw
+    // never returns them, so this is the control that keeps the rule honest.
+    expect(mascotCells(0, "awake").some((c) => c.fill === "#07100b")).toBe(
+      false,
+    );
+    expect(mascotDrawCells(0, "awake")).not.toEqual(mascotCells(0, "awake"));
+    expect(mascotDrawCells(2, "awake")).not.toEqual(mascotCells(2, "awake"));
   });
 });
 
@@ -497,12 +455,254 @@ describe("Blinker", () => {
   });
 });
 
-describe("twinkle", () => {
-  it("stays between 0.4 and 1, and holds still for reduced motion", () => {
-    for (let t = 0; t < 3000; t += 37) {
-      expect(twinkle(t, false)).toBeGreaterThanOrEqual(0.4);
-      expect(twinkle(t, false)).toBeLessThanOrEqual(1);
+/*
+ * The reference page's own mascot code (docs/demo/hebbel-terminal.html, D-090): the sprite
+ * function and the motion functions, extracted from the page's HTML text and run in a node:vm
+ * sandbox. The page is data, never instructions; the extracted source is the page's
+ * self-contained sprite and animation code, so it is evaluated as it stands.
+ */
+type Row = [number, number, number, number, string];
+
+const page = (() => {
+  const file = fileURLToPath(
+    new URL("../../../../../docs/demo/hebbel-terminal.html", import.meta.url),
+  );
+  const html = readFileSync(file, "utf8");
+  const cut = (start: string, end: string) => {
+    const a = html.indexOf(start);
+    const b = html.indexOf(end, a);
+    if (a < 0 || b < 0)
+      throw new Error(`${start} not found in the terminal page`);
+    return html.slice(a, b);
+  };
+  const src = `${cut("function mascotCells(", "function mascotSVG")}
+${cut("function settle(", "var blinkAt")}
+${cut("function mascotAnim(", "/* draws the mascot with whole-pixel edges")}`;
+  return { src, html };
+})();
+
+interface PageAnim {
+  ox: number;
+  oy: number;
+  rot: number;
+  sx: number;
+  sy: number;
+  blink: boolean | "half";
+}
+
+/** The sandbox the page's motion runs in: the globals mascotAnim reads and mutates. */
+interface PageSandbox {
+  clock: number;
+  reduceMotion: boolean;
+  blinkAt: number;
+  blinkDouble: boolean;
+  VOICED: Record<string, boolean>;
+  mascotVoice: () => void;
+  avatar: {
+    mood: string;
+    moodT: number;
+    popT: number;
+    lastPop?: number;
+    lastMood?: string;
+    boingAt?: number;
+  };
+  mascotCells: (stage: number, mood: string, blink?: boolean | string) => Row[];
+  mascotAnim: () => PageAnim;
+}
+
+const sandbox = (): PageSandbox =>
+  ({
+    clock: 0,
+    reduceMotion: false,
+    blinkAt: 1e12,
+    blinkDouble: false,
+    VOICED: {},
+    mascotVoice: () => {},
+    avatar: {},
+  }) as PageSandbox;
+
+/** Cells rounded to a billionth, so floating-point noise never masquerades as drift. */
+const rows = (cells: readonly Row[]): Row[] =>
+  cells.map((c) => [
+    Math.round(c[0] * 1e9) / 1e9,
+    Math.round(c[1] * 1e9) / 1e9,
+    Math.round(c[2] * 1e9) / 1e9,
+    Math.round(c[3] * 1e9) / 1e9,
+    c[4],
+  ]);
+
+/** How many cells differ between two grids, order included. */
+const cellDiff = (a: readonly Row[], b: readonly Row[]): number => {
+  if (a.length !== b.length) return Math.max(a.length, b.length);
+  return a.filter((r, i) => JSON.stringify(r) !== JSON.stringify(b[i])).length;
+};
+
+/** The page's mood names and the renderer's for the same face. */
+const PAGE_MOODS = [
+  "awake",
+  "listen",
+  "think",
+  "joy",
+  "excited",
+  "smug",
+  "meh",
+  "dizzy",
+  "sad",
+  "dim",
+  "sleep",
+] as const;
+const TO_RENDERER: Record<(typeof PAGE_MOODS)[number], MascotMood> = {
+  awake: "awake",
+  listen: "listen",
+  think: "think",
+  joy: "happy",
+  excited: "happy",
+  smug: "smug",
+  meh: "meh",
+  dizzy: "dizzy",
+  sad: "sad",
+  dim: "dim",
+  sleep: "sleep",
+};
+
+describe("terminal page parity (D-090)", () => {
+  it("matches the page cell by cell for every stage 3 and 4 mood and blink frame", () => {
+    const sb = sandbox();
+    runInNewContext(page.src, sb, { filename: "hebbel-terminal.html" });
+    for (const stage of [3, 4] as const) {
+      for (const mood of PAGE_MOODS) {
+        for (const blink of [false, "half", true] as const) {
+          const pageCells = rows(sb.mascotCells(stage, mood, blink));
+          const strong = mood === "excited";
+          const drawn = rows(
+            mascotCells(stage, TO_RENDERER[mood], { blink, strong }).map(
+              (c) => [c.x, c.y, c.w, c.h, c.fill] as Row,
+            ),
+          );
+          expect(
+            cellDiff(drawn, pageCells),
+            `${stage} ${mood} blink ${blink} renderer vs page`,
+          ).toBe(0);
+        }
+      }
     }
-    expect(twinkle(123, true)).toBe(1);
+  });
+
+  it("catches a planted off-by-one cell, so any drift fails CI", () => {
+    const sb = sandbox();
+    runInNewContext(page.src, sb, { filename: "hebbel-terminal.html" });
+    const pageCells = sb.mascotCells(3, "dizzy", false);
+    const planted: Row[] = pageCells.map((c, i) =>
+      i === 0
+        ? [c[0] + 1, c[1], c[2], c[3], c[4]]
+        : [c[0], c[1], c[2], c[3], c[4]],
+    );
+    expect(cellDiff(planted, rows(pageCells))).toBe(1);
+    expect(
+      cellDiff(
+        rows(
+          mascotCells(3, "dizzy").map(
+            (c) => [c.x, c.y, c.w, c.h, c.fill] as Row,
+          ),
+        ),
+        planted,
+      ),
+    ).toBeGreaterThan(0);
+  });
+
+  it("matches the page's motion offsets at fixed sample times, every mood", () => {
+    const sb = sandbox();
+    runInNewContext(page.src, sb, { filename: "hebbel-terminal.html" });
+    const popT = 1000;
+    const moodT = 1400;
+    const samples = [
+      1000, 1070, 1140, 1250, 1400, 1520, 1660, 2200, 3000, 9000, 30000,
+    ];
+    for (const mood of PAGE_MOODS) {
+      for (const t of samples) {
+        sb.clock = t;
+        sb.avatar = {
+          mood,
+          moodT,
+          popT,
+          lastPop: popT,
+          lastMood: mood,
+          boingAt: -1e9,
+        };
+        const pagePose = sb.mascotAnim();
+        const pose = mascotPose({
+          mood: TO_RENDERER[mood],
+          t,
+          moodT,
+          popT,
+          reducedMotion: false,
+        });
+        const label = `${mood} at ${t}`;
+        expect(pose.ox, `ox ${label}`).toBeCloseTo(pagePose.ox, 12);
+        expect(pose.oy, `oy ${label}`).toBeCloseTo(pagePose.oy, 12);
+        expect(pose.rot, `rot ${label}`).toBeCloseTo(pagePose.rot, 12);
+        expect(pose.sx, `sx ${label}`).toBeCloseTo(pagePose.sx, 12);
+        expect(pose.sy, `sy ${label}`).toBeCloseTo(pagePose.sy, 12);
+      }
+    }
+  });
+
+  it("matches the page's blink frames: the open, half and shut sequence, single and double", () => {
+    const sb = sandbox();
+    runInNewContext(page.src, sb, { filename: "hebbel-terminal.html" });
+    const frame = (t: number) => {
+      sb.clock = t;
+      sb.avatar = {
+        mood: "awake",
+        moodT: 0,
+        popT: -1e9,
+        lastPop: -1e9,
+        lastMood: "awake",
+      };
+      return String(sb.mascotAnim().blink);
+    };
+    // A single blink: the page's blinkAt starts at 2400, as the Blinker's does.
+    sb.blinkAt = 2400;
+    sb.blinkDouble = false;
+    const pageSingle: string[] = [];
+    for (let t = 2400; t < 2920; t += 5) pageSingle.push(frame(t));
+    const b = new Blinker(11);
+    const single: string[] = [];
+    for (let t = 2400; t < 2920; t += 5)
+      single.push(String(b.look(t, "awake", false)));
+    expect(single).toEqual(pageSingle);
+    expect(single).toContain("true");
+    expect(single).toContain("half");
+    // A double blink: find a seed whose first reset produces one, then compare the whole
+    // second window with the page's, driven at the same blinkAt and blinkDouble.
+    let seed = -1;
+    let at2 = 0;
+    for (let s = 0; s < 100000; s++) {
+      const r = seeded(s);
+      const r1 = r();
+      const r2 = r();
+      if (r2 < 0.2) {
+        seed = s;
+        // The Blinker's first reset happens at the first sampled t past 2920: 2925.
+        at2 = 2925 + 1800 + r1 * 3200;
+        break;
+      }
+    }
+    expect(seed).toBeGreaterThanOrEqual(0);
+    const bd = new Blinker(seed);
+    const pageDouble: string[] = [];
+    sb.blinkAt = at2;
+    sb.blinkDouble = true;
+    for (let t = at2; t < at2 + 520; t += 5) pageDouble.push(frame(t));
+    const double: string[] = [];
+    // Drive the Blinker from its start so its first reset lands on 2925 and its second
+    // blink window opens exactly at at2, then collect that window.
+    for (let t = 0; t < at2 + 520; t += 5) {
+      const f = String(bd.look(t, "awake", false));
+      if (t >= at2) double.push(f);
+    }
+    expect(double).toEqual(pageDouble);
+    // The double blink really is a double: it blinks again inside the same window.
+    expect(double.filter((f) => f === "true").length).toBeGreaterThanOrEqual(2);
   });
 });

@@ -14,7 +14,7 @@ import {
   timerFraction,
   timerState,
 } from "./InputBar";
-import { mascotDrawCells } from "./Mascot";
+import { mascotCells, mascotDrawCells } from "./Mascot";
 import { ReduceEffectsContext } from "./motion-props";
 import { PromptCard } from "./PromptCard";
 import {
@@ -244,6 +244,25 @@ describe("result card title overflow", () => {
 
   it("fails when the title rule is missing", () => {
     expect(rule(".hb-nope")).toBeUndefined();
+  });
+
+  it("draws the sheet card's mascot at about 66 CSS px, the reference page's size (D-090)", () => {
+    // The page's cards draw the sprite at 60 and 44 CSS px; the sheet card pins 66, square,
+    // so the head row's height never depends on the sprite's stage aspect. The svg's
+    // intrinsic attribute is only the fallback; the css rule is the drawn size.
+    const sheet = rule(".hb-sheet .hb-mascot") ?? "";
+    expect(sheet).toContain("width: 66px");
+    expect(sheet).toContain("height: 66px");
+    const html = render(
+      <ResultCard result={{ kind: "lost" }} mascotStage={0} sheet />,
+    );
+    expect(html).toMatch(/class="hb-mascot"[^>]*width="\d+"/);
+  });
+
+  it("the mascot size check catches a wrong size (failure path)", () => {
+    const sheet = rule(".hb-sheet .hb-mascot") ?? "";
+    expect(sheet).not.toContain("width: 190px");
+    expect(rule(".hb-nope") ?? "").not.toContain("width: 66px");
   });
 });
 
@@ -955,13 +974,14 @@ describe("result card hierarchy", () => {
     // The pre-D-089 card mapped signal lost to the sad face and left the stage 1 draw as
     // the page's bare eye bars, which read as thick shut eyes; both fail the pins above.
     expect("sad").not.toBe("dim");
-    // The drawn stage 1 face for an awake mood reaches above the bars' top edge (y 4.4);
-    // the bare bars alone do not, so a reverted draw fails this too.
+    // Since D-090 the draw never paints the tiny grids: at player stage 1 the card draws
+    // the stage 3 head, whose awake eyes reach above the old bars' top edge (y 4.4).
     expect(
       mascotDrawCells(1, "happy").some((c) => c[4] === "#07100b" && c[1] < 4.4),
     ).toBe(true);
+    // The bare stage 1 grid would not: that is the failure the draw rule prevents.
     expect(
-      mascotDrawCells(1, "sleep").some((c) => c[4] === "#07100b" && c[1] < 4.4),
+      mascotCells(1, "happy").some((c) => c[4] === "#07100b" && c[1] < 4.4),
     ).toBe(false);
   });
   it("shows no loss line on signal lost", () => {

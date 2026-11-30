@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { runInNewContext } from "node:vm";
+import type { TierId } from "@hebbel/contracts";
 import { mascotCells as rendererCells } from "@hebbel/renderer-canvas";
 import { renderToStaticMarkup as render } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -11,7 +13,6 @@ import {
   mascotCells,
   mascotDrawCells,
   TITLE_MASCOT_STAGE,
-  tinyFaceCells,
   titleMascotCells,
 } from "./Mascot";
 import { ResultCard } from "./ResultCard";
@@ -69,20 +70,15 @@ describe("mascot faces", () => {
   });
   it("scales the cell, not the grid: the viewBox is tight around the sprite's own cells", () => {
     // The page grids shrink with the stage, so the svg frames the lit cells and the drawn
-    // mascot keeps its size at every stage (D-064, D-073). The tiny face sits inside the body
-    // the grid already fills, so it never widens the frame.
-    expect(render(<Mascot stage={0} mood="idle" />)).toContain(
-      'viewBox="4 4 1 1"',
-    );
-    expect(render(<Mascot stage={1} mood="idle" />)).toContain(
-      'viewBox="3 3 3 3"',
-    );
-    expect(render(<Mascot stage={2} mood="idle" />)).toContain(
-      'viewBox="2 2 5 5"',
-    );
-    expect(render(<Mascot stage={3} mood="idle" />)).toContain(
-      'viewBox="1 0 7 8"',
-    );
+    // mascot keeps its size at every stage (D-064, D-073). Since D-090 every player stage
+    // draws the stage 3 head, so every stage frames the same lit cells; the stage 4 crown
+    // sits inside them.
+    for (const stage of [0, 1, 2, 3, 4] as const) {
+      expect(
+        render(<Mascot stage={stage} mood="idle" />),
+        `stage ${stage}`,
+      ).toContain('viewBox="1 0 7 8"');
+    }
   });
   it("shows the excited face for emergent and the plain happy for fine, as the v8 demo maps them", () => {
     const card = (tier: "fine" | "emergent") =>
@@ -101,109 +97,77 @@ describe("mascot faces", () => {
   });
 });
 
-describe("card draw face at the tiny stages (D-085)", () => {
+describe("card draw face at every player stage (D-090)", () => {
   const DARK = "#07100b";
 
-  it("draws two separate dark eyes and a mouth at stages 0 and 1, every mood and blink", () => {
-    for (const stage of [0, 1] as const) {
+  it("draws the stage 3 head at the tiny player stages too: two separate dark eyes and a mouth, every mood and blink", () => {
+    for (const stage of [0, 1, 2] as const) {
       for (const mood of MASCOT_MOODS) {
         for (const blink of [undefined, "half", "shut"] as const) {
-          const dark = mascotDrawCells(stage, mood, blink).filter(
-            (c) => c[4] === DARK,
+          const drawn = mascotDrawCells(stage, mood, blink);
+          // The draw is the stage 3 head, never the player stage's tiny grid.
+          expect(drawn, `${stage} ${mood} ${blink}`).toEqual(
+            mascotCells(3, mood, blink),
           );
-          if (stage === 0) {
-            // Inside the single body cell: two eyes above the mouth line, with a gap.
-            const eyes = dark.filter((c) => c[1] + c[3] / 2 < 4.55);
-            const mouth = dark.filter((c) => c[1] + c[3] / 2 >= 4.55);
-            expect(eyes.length, `stage 0 ${mood} ${blink} eyes`).toBe(2);
-            expect(mouth.length, `stage 0 ${mood} ${blink} mouth`).toBe(1);
+          const dark = drawn.filter((c) => c[4] === DARK);
+          const eyes = dark.filter((c) => c[1] + c[3] / 2 < 4.9);
+          const mouth = dark.filter((c) => c[1] + c[3] / 2 >= 4.9);
+          expect(
+            eyes.length,
+            `stage ${stage} ${mood} ${blink} eye marks`,
+          ).toBeGreaterThanOrEqual(2);
+          // Sleep draws the shut eyes alone: the page gives it no mouth cell.
+          if (mood !== "sleep") {
             expect(
-              (eyes[0]?.[0] ?? 0) + (eyes[0]?.[2] ?? 0),
-              `stage 0 ${mood} ${blink} eye gap`,
-            ).toBeLessThanOrEqual(eyes[1]?.[0] ?? 0);
-          } else {
-            // The page's two eye bars, the mood's eyes laid over them, and the mouth the
-            // grid leaves out (D-089 item 5).
-            const mouth = dark.filter((c) => c[1] > 4.7);
-            expect(mouth.length, `stage 1 ${mood} ${blink} mouth`).toBe(1);
-            const shut = mood === "sleep" || mood === "dim" || blink === "shut";
-            if (shut) {
-              // Shut eyes are the page's bars alone.
-              expect(dark.length, `stage 1 ${mood} ${blink}`).toBe(3);
-            } else {
-              // Awake: the mood's eyes reach above the bars' top edge (y 4.4), so the face
-              // never reads as the thick shut-eye bars.
-              expect(dark.length, `stage 1 ${mood} ${blink}`).toBe(5);
-              expect(
-                dark.some((c) => c[1] < 4.4),
-                `stage 1 ${mood} ${blink} open eyes`,
-              ).toBe(true);
-            }
+              mouth.length,
+              `stage ${stage} ${mood} ${blink} mouth marks`,
+            ).toBeGreaterThanOrEqual(1);
           }
         }
       }
     }
   });
 
-  it("shuts the tiny eyes for a blink, asleep and dim, half-open mid-blink", () => {
-    const open = tinyFaceCells(0, "idle");
-    const shut = tinyFaceCells(0, "idle", "shut");
-    const half = tinyFaceCells(0, "idle", "half");
-    expect(JSON.stringify(shut)).not.toBe(JSON.stringify(open));
-    expect(JSON.stringify(tinyFaceCells(0, "sleep"))).not.toBe(
-      JSON.stringify(open),
-    );
-    expect(JSON.stringify(tinyFaceCells(0, "dim"))).not.toBe(
-      JSON.stringify(open),
-    );
-    expect(half[0]?.[3] ?? 0).toBeLessThan(open[0]?.[3] ?? 0);
-    expect(half[0]?.[3] ?? 0).toBeGreaterThan(shut[0]?.[3] ?? 0);
-  });
-
-  it("carries the mood's eyes at the tiny stages: half for meh and smug, open otherwise (D-089 item 5)", () => {
-    // The face cells only: the body palette already differs per mood.
-    const face = (stage: 0 | 1, mood: MascotMood) =>
-      JSON.stringify(
-        mascotDrawCells(stage, mood).filter((c) => c[4] === "#07100b"),
-      );
-    for (const stage of [0, 1] as const) {
-      // The awake open-eyed moods share the open tiny face; meh and smug the half one.
-      for (const m of [
-        "listening",
-        "thinking",
-        "happy",
-        "sad",
-        "dizzy",
-      ] as const) {
-        expect(face(stage, m), `stage ${stage} ${m}`).toBe(face(stage, "idle"));
-      }
-      expect(face(stage, "smug")).toBe(face(stage, "meh"));
-      expect(face(stage, "meh")).not.toBe(face(stage, "idle"));
-      // An awake mood is never drawn with the shut-eye face at the result.
-      expect(face(stage, "happy")).not.toBe(face(stage, "sleep"));
-      expect(face(stage, "happy")).not.toBe(face(stage, "dim"));
+  it("carries the mood's eyes: never an awake mood with the shut-eye face", () => {
+    // The face cells only: the body palette already differs per mood. At the effective
+    // stage 3 the page's faces carry their own eyes (spiral for dizzy, arcs for happy,
+    // half for meh and smug), so the moods that share the page's eye shape share the face.
+    const face = (mood: MascotMood) =>
+      JSON.stringify(mascotDrawCells(1, mood).filter((c) => c[4] === DARK));
+    for (const m of [
+      "idle",
+      "listening",
+      "thinking",
+      "happy",
+      "sad",
+      "dizzy",
+      "meh",
+      "smug",
+    ] as const) {
+      expect(face(m), m).not.toBe(face("sleep"));
+      expect(face(m), m).not.toBe(face("dim"));
     }
   });
 
-  it("is the page's exact grid from stage 2 on, where the page draws a face", () => {
-    for (const stage of [2, 3, 4] as const) {
+  it("is the page's exact grid at the effective stage, every player stage, mood and blink", () => {
+    for (const stage of [0, 1, 2, 3, 4] as const) {
+      const effective = Math.max(stage, 3) as 3 | 4;
       for (const mood of MASCOT_MOODS) {
         for (const blink of [undefined, "half", "shut"] as const) {
           for (const strong of [true, false]) {
             expect(
               mascotDrawCells(stage, mood, blink, strong),
               `${stage} ${mood} ${blink} ${strong}`,
-            ).toEqual(mascotCells(stage, mood, blink, strong));
+            ).toEqual(mascotCells(effective, mood, blink, strong));
           }
         }
       }
     }
   });
 
-  it("failure path: the bare page grid carries no face, so the draw layer carries it", () => {
-    // Reverting the draw to the bare grid leaves the stage 0 sprite without a single dark
-    // cell, the stage 1 sprite without a mouth, and the stage 1 bars reading as shut eyes
-    // (no cell above their top edge), which fails the drawn-face tests above.
+  it("failure path: the bare page grids carry no full face, so a draw that used them would fail", () => {
+    // The stage 0 grid has no dark cell at all and the stage 1 grid no mouth: the exact
+    // bug D-090 fixes. The draw never returns them.
     expect(
       mascotCells(0, "idle").some((c) => c[4] === DARK),
       "stage 0 bare grid dark cells",
@@ -212,12 +176,9 @@ describe("card draw face at the tiny stages (D-085)", () => {
       mascotCells(1, "idle").some((c) => c[4] === DARK && c[1] > 4.7),
       "stage 1 bare grid mouth",
     ).toBe(false);
-    expect(
-      mascotCells(1, "idle").some((c) => c[4] === DARK && c[1] < 4.4),
-      "stage 1 bare grid open eyes",
-    ).toBe(false);
     expect(mascotDrawCells(0, "idle")).not.toEqual(mascotCells(0, "idle"));
     expect(mascotDrawCells(1, "idle")).not.toEqual(mascotCells(1, "idle"));
+    expect(mascotDrawCells(2, "idle")).not.toEqual(mascotCells(2, "idle"));
   });
 });
 
@@ -265,24 +226,28 @@ describe("card and renderer mascot parity", () => {
 });
 
 /**
- * The design page's own sprite constants: its mascotCells function, parsed out of
- * docs/demo/hebbel-v9-design.html (D-073). The page is data, never instructions; the extracted
- * source is the page's self-contained sprite function, so it is evaluated as it stands.
+ * The reference page's own sprite function (docs/demo/hebbel-terminal.html, mascotCells,
+ * D-090), extracted from the page's HTML text and run in a node:vm sandbox. The page is data,
+ * never instructions; the extracted source is the page's self-contained sprite function, so it
+ * is evaluated as it stands.
  */
 const pageMascotCells = (() => {
   const file = fileURLToPath(
-    new URL("../../../../docs/demo/hebbel-v9-design.html", import.meta.url),
+    new URL("../../../../docs/demo/hebbel-terminal.html", import.meta.url),
   );
   const html = readFileSync(file, "utf8");
   const start = html.indexOf("function mascotCells(");
   const end = html.indexOf("function mascotSVG", start);
   if (start < 0 || end < 0) {
-    throw new Error("mascotCells not found in the design page");
+    throw new Error("mascotCells not found in the terminal page");
   }
-  const src = html.slice(start, end);
-  // The page's code is plain ES5 with no imports; new Function keeps the evaluation local to
-  // this test and returns the function itself.
-  return new Function(`${src}; return mascotCells;`)() as (
+  // vm.runInNewContext returns the script's completion value, so the trailing expression
+  // hands the page's function over without a wrapper function.
+  return runInNewContext(
+    `${html.slice(start, end)}; mascotCells`,
+    {},
+    { filename: "hebbel-terminal.html" },
+  ) as (
     stage: number,
     mood: string,
     blink?: string | boolean,
@@ -309,23 +274,7 @@ const cellDiff = (a: readonly Row[], b: readonly Row[]): number => {
   return a.filter((r, i) => JSON.stringify(r) !== JSON.stringify(b[i])).length;
 };
 
-describe("design page parity (D-073)", () => {
-  /**
-   * The recorded deviations of the card's draw from the page's sprite (D-085), each with its
-   * reason. The grids stay pinned cell by cell by the test above; only the draw may add cells,
-   * and only on the stages listed here. A stage outside the list must stay exact.
-   */
-  const DRAW_DEVIATIONS: readonly {
-    stages: readonly MascotStage[];
-    reason: string;
-  }[] = [
-    {
-      stages: [0, 1],
-      reason:
-        "the page's stage 0 grid is a single cell and its stage 1 grid has eye bars but no mouth; the app draws the tiny face over them per D-085, D-048 and D-059b: a face at every stage, and since D-089 item 5 the stage 1 draw lays the mood's eyes over the bars, which otherwise read as thick shut eyes on the result card",
-    },
-  ];
-
+describe("terminal page parity (D-090)", () => {
   const TO_PAGE = {
     idle: "awake",
     listening: "listen",
@@ -339,8 +288,8 @@ describe("design page parity (D-073)", () => {
     sleep: "sleep",
   } as const;
 
-  it("matches the page cell by cell for every stage, mood, blink and strength", () => {
-    for (const stage of [0, 1, 2, 3, 4] as const) {
+  it("matches the page cell by cell for every stage 3 and 4 mood, blink frame and strength, card and renderer", () => {
+    for (const stage of [3, 4] as const) {
       for (const mood of MASCOT_MOODS) {
         for (const blink of [undefined, "half", "shut"] as const) {
           for (const strong of [false, true]) {
@@ -372,57 +321,87 @@ describe("design page parity (D-073)", () => {
     }
   });
 
-  it("draws the page's grid plus only the recorded tiny-face deviation (D-085)", () => {
+  it("the draw is the page's grid at the effective stage, with no recorded deviation", () => {
+    // D-090: the draw never paints the stage 0, 1 and 2 grids, so there is no tiny-face
+    // deviation any more; every player stage draws the page's own stage 3 or 4 grid exactly.
     for (const stage of [0, 1, 2, 3, 4] as const) {
-      const allowed = DRAW_DEVIATIONS.some((d) => d.stages.includes(stage));
+      const effective = Math.max(stage, 3) as 3 | 4;
       for (const mood of MASCOT_MOODS) {
         for (const blink of [undefined, "half", "shut"] as const) {
           for (const strong of [false, true]) {
             const page = rows(
               pageMascotCells(
-                stage,
+                effective,
                 strong && mood === "happy" ? "excited" : TO_PAGE[mood],
                 blink,
               ),
             );
             const drawn = rows(mascotDrawCells(stage, mood, blink, strong));
-            if (allowed) {
-              // The deviation is additive only: the page's grid is still in there exactly,
-              // and the extra cells are the tiny face and nothing else.
-              const face = rows(tinyFaceCells(stage as 0 | 1, mood, blink));
-              expect(drawn.length, `${stage} ${mood} ${blink} ${strong}`).toBe(
-                page.length + face.length,
-              );
-              expect(drawn.slice(0, page.length)).toEqual(page);
-              expect(drawn.slice(page.length)).toEqual(face);
-            } else {
-              expect(
-                cellDiff(drawn, page),
-                `${stage} ${mood} ${blink} ${strong} draw vs page`,
-              ).toBe(0);
-            }
+            expect(
+              cellDiff(drawn, page),
+              `${stage} ${mood} ${blink} ${strong} draw vs page`,
+            ).toBe(0);
           }
         }
       }
     }
   });
 
-  it("every draw-deviation entry carries a reason and still deviates, so a landed fix drops its entry", () => {
-    for (const d of DRAW_DEVIATIONS) {
-      expect(d.reason.length, "deviation reason").toBeGreaterThan(20);
-      for (const stage of d.stages) {
-        expect(mascotDrawCells(stage, "idle")).not.toEqual(
-          mascotCells(stage, "idle"),
-        );
-      }
-    }
-    // And a stage outside the allowlist is exact: a face added there would be caught.
-    expect(mascotDrawCells(2, "idle")).toEqual(mascotCells(2, "idle"));
-  });
+  // The page's TIERS.mood (T:608-614) per result card; the lost card uses dim, as the
+  // page's lost card does.
+  const TIER_FACE: Record<string, string> = {
+    hall: "dizzy",
+    slop: "meh",
+    baseline: "meh",
+    fine: "joy",
+    emergent: "excited",
+    frontier: "smug",
+    lost: "dim",
+  };
+
+  /** The mascot svg's rect cells as the card really paints them. */
+  const paintedCells = (html: string): Row[] =>
+    [
+      ...html
+        .slice(html.indexOf('class="hb-mascot"'), html.indexOf("</svg>"))
+        .matchAll(
+          /<rect x="([-\d.]+)" y="([-\d.]+)" width="([-\d.]+)" height="([-\d.]+)" fill="([^"]+)"/g,
+        ),
+    ].map(
+      (m) =>
+        [
+          Number(m[1]),
+          Number(m[2]),
+          Number(m[3]),
+          Number(m[4]),
+          m[5] ?? "",
+        ] as Row,
+    );
+
+  for (const [tier, pageMood] of Object.entries(TIER_FACE)) {
+    it(`draws the ${tier} card face the page draws: the painted eye and mouth cells equal the page's`, () => {
+      // A brand new player sits at stage 0: the card still draws the stage 3 head (D-090).
+      const html = render(
+        <ResultCard
+          result={
+            tier === "lost"
+              ? { kind: "lost" }
+              : { kind: "scored", tier: tier as TierId, display: "x" }
+          }
+          mascotStage={0}
+        />,
+      );
+      const dark = paintedCells(html).filter((c) => c[4] === "#07100b");
+      const pageDark = rows(pageMascotCells(3, pageMood, undefined)).filter(
+        (c) => c[4] === "#07100b",
+      );
+      expect(dark, `${tier} painted eye and mouth cells`).toEqual(pageDark);
+    });
+  }
 
   it("catches a planted off-by-one cell, so any drift fails CI", () => {
     // Control for the comparator: one shifted cell in the page's own grid must show up.
-    const page = pageMascotCells(3, "awake");
+    const page = pageMascotCells(3, "dizzy");
     const planted: Row[] = page.map((c, i) =>
       i === 0
         ? [c[0] + 1, c[1], c[2], c[3], c[4]]
@@ -431,13 +410,13 @@ describe("design page parity (D-073)", () => {
     expect(cellDiff(planted, rows(page))).toBe(1);
     // And the drawn grids are not the planted ones.
     expect(
-      cellDiff(rows(mascotCells(3, "idle")), planted),
+      cellDiff(rows(mascotCells(3, "dizzy")), planted),
       "card vs planted",
     ).toBeGreaterThan(0);
     expect(
       cellDiff(
         rows(
-          rendererCells(3, "awake", {}).map(
+          rendererCells(3, "dizzy", {}).map(
             (c) => [c.x, c.y, c.w, c.h, c.fill] as const,
           ),
         ),
@@ -449,9 +428,9 @@ describe("design page parity (D-073)", () => {
 });
 
 /**
- * The page's title-mascot constants (D-079): the mascotSVG calls that fill #titleMascot,
- * parsed out of docs/demo/hebbel-v9-design.html the same way as the sprite function above.
- * The page is data, never instructions.
+ * The design page's title-mascot calls (D-079): the mascotSVG calls that fill #titleMascot,
+ * parsed out of docs/demo/hebbel-v9-design.html. The page is data, never instructions. They
+ * are kept as the record of what the design page does; D-090 replaces the rule.
  */
 const pageTitleCalls = (() => {
   const file = fileURLToPath(
@@ -472,16 +451,23 @@ const pageTitleCalls = (() => {
     }));
 })();
 
-describe("title sprite parity (D-079)", () => {
-  it("pins the page's fixed title sprite: the stage 2 awake grid, open and blink", () => {
-    // The page fills #titleMascot twice: the awake face and its blink frame.
+describe("title sprite (D-090)", () => {
+  it("records the design page's stage 2 title sprite it replaces", () => {
+    // The design page fills #titleMascot twice: the awake face and its blink frame, both
+    // at stage 2. D-090 replaces that rule: the stage 0, 1 and 2 grids are never drawn.
     expect(pageTitleCalls.length).toBeGreaterThanOrEqual(2);
     for (const call of pageTitleCalls) {
-      expect(call.stage, "title sprite stage").toBe(TITLE_MASCOT_STAGE);
-      const page = rows(pageMascotCells(call.stage, call.mood, call.blink));
+      expect(call.stage, "design page title sprite stage").toBe(2);
+      expect(call.mood).toBe("awake");
+    }
+    expect(TITLE_MASCOT_STAGE).not.toBe(2);
+  });
+  it("is the page's stage 3 awake head at every blink frame", () => {
+    for (const blink of [false, true]) {
+      const page = rows(pageMascotCells(3, "awake", blink));
       expect(
-        cellDiff(rows(titleMascotCells(call.blink)), page),
-        `title sprite blink ${call.blink}`,
+        cellDiff(rows(titleMascotCells(blink)), page),
+        `title sprite blink ${blink}`,
       ).toBe(0);
     }
   });
@@ -502,7 +488,7 @@ describe("title sprite parity (D-079)", () => {
     expect(eyes[0]?.[0], "two separate eye cells").not.toBe(eyes[1]?.[0]);
   });
   it("catches a planted off-by-one cell in the title sprite (failure path)", () => {
-    const page = rows(pageMascotCells(2, "awake", true));
+    const page = rows(pageMascotCells(3, "awake", true));
     const planted: Row[] = page.map((c, i) =>
       i === 0
         ? [c[0] + 1, c[1], c[2], c[3], c[4]]
@@ -513,12 +499,11 @@ describe("title sprite parity (D-079)", () => {
   });
 });
 
-describe("title and play scene share the sprite path (D-084)", () => {
+describe("title and play scene share the sprite path (D-090)", () => {
   it("the play scene's grid at the title sprite's stage and mood is the title sprite", () => {
-    // The title sprite is the stage 2 awake grid (D-079). The play scene's draw paints the
+    // The title sprite is the stage 3 awake head (D-090). The play scene's draw paints the
     // renderer grid builder's cells for the same inputs, so both surfaces render the same
-    // sprite; the canvas package pins that its drawn cells equal this grid from stage 2 on,
-    // where the page's own grid already carries the face.
+    // sprite.
     for (const blink of [false, true]) {
       expect(titleMascotCells(blink)).toEqual(
         rendererCells(TITLE_MASCOT_STAGE, "awake", { blink }).map((c) => [
@@ -532,9 +517,9 @@ describe("title and play scene share the sprite path (D-084)", () => {
     }
   });
   it("failure path: a title sprite off the play scene's grid fails the check", () => {
-    // Control: the comparator is not vacuous — a sprite from another stage drifts.
+    // Control: the comparator is not vacuous — the stage 4 crown drifts.
     expect(titleMascotCells(false)).not.toEqual(
-      rendererCells(3 as MascotStage, "awake", {}).map((c) => [
+      rendererCells(4 as MascotStage, "awake", {}).map((c) => [
         c.x,
         c.y,
         c.w,
