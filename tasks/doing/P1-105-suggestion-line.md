@@ -41,7 +41,8 @@ A counted `no_signal` reply may carry a suggested answer, and the input area off
 - `app/web/src/play/PlayView.tsx`, `app/web/src/play/PlayView.test.tsx`
 - `app/web/src/styles/game.css` (the suggestion line and its two actions only)
 - `app/web/src/copy-parity.test.ts` (removing the two deviation entries that carry `SUGGESTION_REASON`; no other edit)
-- `app/web/src/game/api/static-demo.ts`, `app/web/src/game/api/static-demo.test.ts` (the stand-in's `no_signal` replies only; these files exist once P1-84 has merged)
+- `app/web/src/game/api/static-demo.ts`, `app/web/src/game/api/static-demo.test.ts`
+- `app/web/src/play/PlayIsland.tsx` (one line only, under the D-063/D-066 standing permission: dismissSuggestion: () => controller.dismissSuggestion(), in the PlayActions literal, so Keep editing routes through the controller) (the stand-in's `no_signal` replies only; these files exist once P1-84 has merged)
 
 ## Acceptance criteria
 
