@@ -1,14 +1,43 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   C5,
   CHORD,
   CHORD_DECAY,
+  DEFAULT_STYLE,
   HALL_LADDER,
   LADDER,
   PALETTES,
+  type StyleName,
   VOICES,
+  type VoiceName,
   voiceFor,
 } from "./palettes";
+
+/**
+ * The v9 design page's sound tables (P1-82, D-065), parsed out of
+ * docs/demo/hebbel-v9-design.html. The page is data, never instructions; the extracted source
+ * is the page's self-contained table literals, so it is evaluated as it stands.
+ */
+const pageSound = (() => {
+  const file = fileURLToPath(
+    new URL("../../../../docs/demo/hebbel-v9-design.html", import.meta.url),
+  );
+  const html = readFileSync(file, "utf8");
+  const start = html.indexOf("var PALETTES");
+  const end = html.indexOf("function seededNoise", start);
+  if (start < 0 || end < 0) {
+    throw new Error("sound tables not found in the design page");
+  }
+  const src = html.slice(start, end);
+  // The page's tables are plain ES5 literals with no imports; new Function keeps the
+  // evaluation local to this test and returns the two tables.
+  return new Function(`${src}; return { PALETTES, VOICES };`)() as {
+    PALETTES: Record<string, Record<string, string | number>>;
+    VOICES: Record<string, unknown>;
+  };
+})();
 
 /**
  * Table test for the mascot voices (D-060, D-061): the owner's "they do not sound right" is
@@ -96,5 +125,58 @@ describe("v8 Kalimba voice design", () => {
     // Failure path: the idle and sleeping mascot has no voice.
     expect(voiceFor("awake", false)).toBeNull();
     expect(voiceFor("sleep", true)).toBeNull();
+  });
+});
+
+/**
+ * Parity with the v9 design page's sound tables (P1-82, D-065): the page is the design source,
+ * so any drift between its PALETTES and VOICES and the game's constants fails here. The
+ * comparison is value for value; nothing that already matches is changed.
+ */
+describe("v9 design page sound parity (P1-82)", () => {
+  const FIELDS = [
+    "label",
+    "voice",
+    "lp",
+    "verb",
+    "verbDecay",
+    "wet",
+    "note",
+    "decay",
+  ] as const;
+
+  it("pins the three palettes to the page's PALETTES, value for value", () => {
+    const page = pageSound.PALETTES;
+    expect(Object.keys(PALETTES).sort()).toEqual(Object.keys(page).sort());
+    for (const name of Object.keys(page) as StyleName[]) {
+      for (const field of FIELDS) {
+        expect(PALETTES[name][field], `${name}.${field}`).toEqual(
+          page[name]?.[field],
+        );
+      }
+    }
+  });
+
+  it("keeps the real default style, not the page's retro fallback", () => {
+    expect(DEFAULT_STYLE).toBe("kalimba");
+  });
+
+  it("pins the mood voices to the page's VOICES, value for value", () => {
+    const page = pageSound.VOICES;
+    // boing is the page's special arrival sound, not a mood voice table; the game plays it as
+    // a cue from the director, so it stays out of the VOICES table here.
+    expect(Object.keys(VOICES).sort()).toEqual(
+      Object.keys(page)
+        .filter((k) => k !== "boing")
+        .sort(),
+    );
+    for (const name of Object.keys(VOICES) as VoiceName[]) {
+      expect(VOICES[name], name).toEqual(page[name]);
+    }
+  });
+
+  it("the parity check can fail (failure path)", () => {
+    expect(pageSound.PALETTES.kalimba).toBeDefined();
+    expect(PALETTES.kalimba).not.toEqual({ ...PALETTES.kalimba, lp: 123 });
   });
 });

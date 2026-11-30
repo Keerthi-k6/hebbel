@@ -246,6 +246,14 @@ body.hb-playing .hb-scene {
   text-shadow: 0 1px 3px #000;
   pointer-events: none;
 }
+/* Toasts and status notes slide in with the v9 page's toastIn ease (P1-82), adapted to a
+   block that is not centred with a transform: a fade and an 8 px drop. The message is mounted
+   for the whole run, so its slide plays when the island mounts; a panel note remounts and
+   slides in each time it appears. */
+.hb-msg,
+.hb-panelnote {
+  animation: hb-toastin 0.5s ease-out both;
+}
 .hb-inputrow {
   display: flex;
   gap: 8px;
@@ -607,6 +615,17 @@ body.hb-playing .hb-scene {
   animation: hb-droop 3.2s ease-in-out infinite;
 }
 
+/* Card life (P1-82, from the v9 page's cardBob and cardSway): every result-card mascot bobs,
+   and a hallucination card's mascot sways instead. The rules come after the mood animations, so
+   inside a result card the card's motion wins, as on the design page; the hall rule also
+   out-specifies the bob rule, so the sway wins there. */
+.hb-reveal .hb-mascot {
+  animation: hb-bob 3.4s ease-in-out infinite;
+}
+.hb-reveal[data-tier="hall"] .hb-mascot {
+  animation: hb-sway 2.6s ease-in-out infinite;
+}
+
 /* Gallery. Wide screens follow the design page's grid (D-078); phones turn the strip into
    one horizontal swipe row (media query below). */
 .hb-gallery {
@@ -897,13 +916,14 @@ body.hb-playing .hb-hero {
     transform: translateY(-6px);
   }
 }
+/* The v9 page's cardSway: a 4 degree rock (also the dizzy mood's sway). */
 @keyframes hb-sway {
   0%,
   100% {
-    transform: rotate(-5deg);
+    transform: rotate(-4deg);
   }
   50% {
-    transform: rotate(5deg);
+    transform: rotate(4deg);
   }
 }
 @keyframes hb-droop {
@@ -931,6 +951,17 @@ body.hb-playing .hb-hero {
   }
   80% {
     transform: translateX(3px);
+  }
+}
+/* The v9 page's toastIn, without the centring translate: a fade and an 8 px drop. */
+@keyframes hb-toastin {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 @keyframes hb-glitch {
@@ -966,6 +997,11 @@ body.hb-playing .hb-hero {
     animation: none !important;
     transition: none !important;
   }
+  /* The gallery's static cards sit outside .hb-root (they render without the island), so the
+     universal kill above cannot reach their mascots; name them here (P1-82). */
+  .hb-gallery .hb-mascot {
+    animation: none !important;
+  }
 }
 [data-reduce-effects="true"] .hb-root *,
 [data-reduce-effects="true"] .hb-root *::before,
@@ -975,4 +1011,9 @@ body.hb-playing .hb-hero {
 .hb-root[data-reduce-effects="true"] *::after {
   animation: none !important;
   transition: none !important;
+}
+/* Reduce effects reaches the static gallery the same way the scene fade does (see .hb-scene):
+   through :has on an ancestor of the island (P1-82). */
+body:has(.hb-root[data-reduce-effects="true"]) .hb-gallery .hb-mascot {
+  animation: none !important;
 }
