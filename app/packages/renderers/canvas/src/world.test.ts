@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { createFakeContext, FakeHost } from "../../conformance/src";
 import {
+  FILAMENT_RGB,
   generateWorld,
   MAX_DUST,
   MAX_FAR,
   MAX_STARS,
+  MOTE_RGB,
+  NEBULA,
   StageBlend,
   WorldArt,
   worldParams,
@@ -150,5 +153,33 @@ describe("WorldArt.draw", () => {
 
   it("draws less at the first stage than at the last", () => {
     expect(run(false, 0).length).toBeLessThan(run(false, 4).length);
+  });
+});
+
+describe("the world backdrop's palette (D-089 item 1)", () => {
+  it("pins the nebula clouds to the page's NEBULA table (T:1313), value for value", () => {
+    // var NEBULA = [[.22,.3,.7,"40,200,170",0], [.8,.72,.75,"60,170,255",1],
+    //   [.55,.12,.5,"140,110,255",2], [.12,.85,.6,"61,255,122",3],
+    //   [.9,.2,.55,"77,226,255",4], [.45,.6,.9,"30,120,140",2]];
+    const page: readonly (readonly [number, number, number, string, number])[] =
+      [
+        [0.22, 0.3, 0.7, "40,200,170", 0],
+        [0.8, 0.72, 0.75, "60,170,255", 1],
+        [0.55, 0.12, 0.5, "140,110,255", 2],
+        [0.12, 0.85, 0.6, "61,255,122", 3],
+        [0.9, 0.2, 0.55, "77,226,255", 4],
+        [0.45, 0.6, 0.9, "30,120,140", 2],
+      ];
+    expect(NEBULA).toEqual(page);
+  });
+
+  it("pins the drifting motes to the page's three colours (T:1061)", () => {
+    // var motes = ... c: ["77,226,255", "61,255,122", "157,230,255"][i % 3];
+    expect([...MOTE_RGB]).toEqual(["77,226,255", "61,255,122", "157,230,255"]);
+  });
+
+  it("pins the distant filaments to the page's colour (T:1360)", () => {
+    // bAdd("77,226,255", (.03 + .04 * w) * fade, 1, ...);
+    expect(FILAMENT_RGB).toBe("77,226,255");
   });
 });

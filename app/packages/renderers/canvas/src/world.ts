@@ -34,7 +34,13 @@ function tintAt(v: number): string {
 }
 
 /** Soft cloud: x and y as screen fractions, size as a fraction of the longer side, rgb, first stage. */
-const NEBULA: readonly (readonly [number, number, number, string, number])[] = [
+export const NEBULA: readonly (readonly [
+  number,
+  number,
+  number,
+  string,
+  number,
+])[] = [
   [0.22, 0.3, 0.7, "40,200,170", 0],
   [0.8, 0.72, 0.75, "60,170,255", 1],
   [0.55, 0.12, 0.5, "140,110,255", 2],
@@ -43,7 +49,10 @@ const NEBULA: readonly (readonly [number, number, number, string, number])[] = [
   [0.45, 0.6, 0.9, "30,120,140", 2],
 ];
 
-const MOTE_RGB = ["77,226,255", "61,255,122", "157,230,255"] as const;
+export const MOTE_RGB = ["77,226,255", "61,255,122", "157,230,255"] as const;
+
+/** The distant network's filament colour, the page's own (T:1360). */
+export const FILAMENT_RGB = "77,226,255";
 
 export interface WorldParams {
   /** The cross-faded stage, 0 to 4. */
@@ -288,7 +297,7 @@ export class WorldArt {
       pos.push([(f.x - px * f.z * 0.25) * W, (f.y + py * f.z * 0.25) * H]);
     }
     ctx.lineWidth = Math.max(0.8, unit * 0.9);
-    ctx.strokeStyle = `rgba(77,226,255,${p.filamentAlpha})`;
+    ctx.strokeStyle = `rgba(${FILAMENT_RGB},${p.filamentAlpha})`;
     ctx.beginPath();
     const reach = W * W * 0.09;
     for (let i = 0; i < pos.length; i++) {
