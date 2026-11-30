@@ -25,6 +25,7 @@ The content pipeline (generate, verify, bank, publish) exists and is merged (P1-
 ## Allowed files
 
 - `app/tools/content/src/**` (fixes only; the publish and verify gates do not change)
+- `app/package.json` (the four content:* script aliases only, under the D-063/D-066 standing permission: append " --" so flags reach the CLI, per the builder's L0 question 1)
 - `content/staging/**` (dry-run outputs only; deleted at the end of the task)
 - `ops/content-readiness.md` (new)
 - `playbook/go-live.md` (step 6 only, and only if a command or flag there is wrong)
