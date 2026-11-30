@@ -37,6 +37,39 @@ function mediaBlock(source: string, condition: string): string {
   return "";
 }
 
+/** Every rule as a selector list plus body; comments stripped. At-rules appear as selectors. */
+function rules(source: string): { selectors: string[]; body: string }[] {
+  const bare = source.replace(/\/\*[\s\S]*?\*\//g, "");
+  return [...bare.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
+    selectors: (m[1] ?? "").split(",").map((s) => s.trim()),
+    body: m[2] ?? "",
+  }));
+}
+
+/** The full body of @keyframes NAME (inner blocks included), or "" when absent. */
+function keyframesBody(name: string, source = css): string {
+  const bare = source.replace(/\/\*[\s\S]*?\*\//g, "");
+  const at = bare.indexOf(`@keyframes ${name}`);
+  if (at < 0) return "";
+  const open = bare.indexOf("{", at);
+  let depth = 0;
+  for (let j = open; j < bare.length; j++) {
+    if (bare[j] === "{") depth++;
+    else if (bare[j] === "}") {
+      depth--;
+      if (depth === 0) return bare.slice(open + 1, j);
+    }
+  }
+  return "";
+}
+
+/** The declaration block of a keyframe step such as "50%", without its trailing semicolon. */
+const step = (body: string, at: string) =>
+  body
+    .match(new RegExp(`\\b${at}\\s*\\{([^}]*)\\}`))?.[1]
+    ?.trim()
+    .replace(/;$/, "") ?? "";
+
 describe("floating layout css", () => {
   it("makes the hero a see-through flex column that only panels can touch", () => {
     const hero = blocks(".hb-hero").join(";");
@@ -150,6 +183,69 @@ describe("result card css", () => {
     ])
       expect(css).toContain(`.hb-mascot[data-mood="${m}"]`);
     expect(css).not.toContain('.hb-mascot[data-mood="dim"]');
+  });
+});
+
+describe("card life css (P1-82, from the v9 page)", () => {
+  it("bobs every result-card mascot with the v9 cardBob", () => {
+    const mascot = blocks(".hb-reveal .hb-mascot").join(";");
+    expect(decl(mascot, "animation")).toBe("hb-bob 3.4s ease-in-out infinite");
+    expect(decl(mascot, "transform-origin")).toBe("50% 90%");
+    expect(step(keyframesBody("hb-bob"), "50%")).toBe(
+      "transform: translateY(-2px)",
+    );
+  });
+  it("sways a hallucination card's mascot instead, and that override wins", () => {
+    const sway = blocks('.hb-reveal[data-tier="hall"] .hb-mascot').join(";");
+    expect(decl(sway, "animation")).toBe("hb-sway 2.6s ease-in-out infinite");
+    expect(step(keyframesBody("hb-sway"), "50%")).toBe(
+      "transform: rotate(4deg)",
+    );
+    // The hall rule carries the tier attribute on top of the bob rule's shape, so it
+    // out-specifies it and the sway wins on a hall card.
+    expect(decl(blocks(".hb-reveal .hb-mascot").join(";"), "animation")).toBe(
+      "hb-bob 3.4s ease-in-out infinite",
+    );
+  });
+  it("the sway never applies to a non-hallucination card (failure path)", () => {
+    const swayRules = rules(css).filter(
+      (r) =>
+        r.selectors.some((s) => s.includes(".hb-reveal")) &&
+        r.body.includes("hb-sway"),
+    );
+    expect(swayRules.length).toBeGreaterThan(0);
+    for (const r of swayRules)
+      expect(r.selectors.join(","), r.body).toContain('data-tier="hall"');
+  });
+});
+
+describe("entrance css (P1-82, from the v9 page)", () => {
+  it("slides the status message and the panel notes in with the v9 toast ease", () => {
+    for (const sel of [".hb-msg", ".hb-panelnote"]) {
+      expect(decl(blocks(sel).join(";"), "animation"), sel).toBe(
+        "hb-toastin 0.5s ease-out both",
+      );
+    }
+    const kf = keyframesBody("hb-toastin");
+    expect(step(kf, "from")).toContain("translateY(-8px)");
+    expect(step(kf, "from")).toContain("opacity: 0");
+    expect(step(kf, "to")).toContain("opacity: 1");
+  });
+  it("keeps the sheet's P1-56 slide and adds no repeating animation to the sheet", () => {
+    expect(
+      decl(blocks(".hb-reveal.hb-sheet").join(";"), "animation"),
+    ).toBeUndefined();
+  });
+  it("pulses the primary action while it is the pending action", () => {
+    expect(decl(blocks(".hb-cta").join(";"), "animation")).toBe(
+      "hb-pulse 1.6s ease-in-out infinite",
+    );
+    expect(step(keyframesBody("hb-pulse"), "50%")).toContain("box-shadow");
+  });
+  it("the toast check catches a wrong ease (failure path)", () => {
+    expect(
+      decl("animation: hb-toastin 0.3s linear both", "animation"),
+    ).not.toBe("hb-toastin 0.5s ease-out both");
   });
 });
 
@@ -321,6 +417,26 @@ describe("reduced motion css", () => {
   });
   it("declares every animation it names", () => {
     for (const n of new Set(names)) expect(css).toContain(`@keyframes ${n}`);
+  });
+  it("kills the animations this task adds, by name, under both switches (P1-82)", () => {
+    for (const n of ["hb-bob", "hb-sway", "hb-toastin", "hb-pulse"]) {
+      expect(names).toContain(n);
+    }
+    const rm = css.slice(
+      css.indexOf("@media (prefers-reduced-motion: reduce)"),
+    );
+    expect(rm).toMatch(/\.hb-root \*[^}]*animation: none !important/s);
+    // The gallery's static cards sit outside .hb-root (they render without the island), so
+    // both switches must name them; the reduce-effects kill reaches them through :has, the
+    // same way the scene fade does.
+    expect(rm).toContain(".hb-gallery .hb-mascot");
+    expect(css).toMatch(
+      /body:has\(\.hb-root\[data-reduce-effects="true"\]\) \.hb-gallery \.hb-mascot \{[^}]*animation: none !important/s,
+    );
+  });
+  it("the gallery kill check can fail (failure path)", () => {
+    const without = css.replace(/\.hb-gallery \.hb-mascot \{[^}]*\}/g, "");
+    expect(without).not.toContain(".hb-gallery .hb-mascot");
   });
   it("fails to find a rule that does not exist", () => {
     expect(blocks(".hb-nope")).toEqual([]);
