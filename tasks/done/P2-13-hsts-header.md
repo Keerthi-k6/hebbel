@@ -32,7 +32,9 @@ Add `Strict-Transport-Security: max-age=31536000` to the `_headers` set the live
 
 ## Checks
 
-- `cd app && npm run ci` passes.
+- `cd app && npm run ci`
+
+(Amendment note by the queue session: the original line carried trailing prose, which the finish script's parser rejects; the check itself is unchanged.)
 
 ## Out of scope
 

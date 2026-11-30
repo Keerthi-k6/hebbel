@@ -26,6 +26,7 @@ Fix the statements the privacy check found false or incomplete (ops/security/go-
 
 - `app/web/src/pages/privacy.astro`, `app/web/src/pages/about.astro`
 - `app/web/src/layouts/site.ts` and the tests that assert its copy (`app/web/src/copy-parity.test.ts`, co-located copy tests)
+- `app/web/src/layouts/demo-build.test.ts`, `app/web/src/layouts/seo-build.test.ts` (exact-string allowlist entries only, ratified by the queue session under the D-063/D-066 standing permission: the new privacy page names Groq as the judge processor, and the two built-page leak scans flag "Groq" case-insensitively because it is also a fixture answer; the builder read them as the task's "co-located copy tests", which the queue session confirms — the entries follow the D-071 exact-string pattern and a bare "Groq" elsewhere still fails)
 
 ## Acceptance criteria
 
@@ -37,7 +38,9 @@ Fix the statements the privacy check found false or incomplete (ops/security/go-
 
 ## Checks
 
-- `cd app && npm run ci` passes, including the copy-parity tests.
+- `cd app && npm run ci`
+
+(Amendment note by the queue session: the original line carried trailing prose, which the finish script's parser rejects; the check itself is unchanged.)
 
 ## Out of scope
 
