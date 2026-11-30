@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { BankEntrySchema, DaySchema } from "@hebbel/contracts";
 import { describe, expect, it } from "vitest";
-import { buildBank, typoVariants, writeBank } from "./bank.ts";
+import { bankPublished, buildBank, typoVariants, writeBank } from "./bank.ts";
 import { draftDay, generate, uniqueIds } from "./generate.ts";
 import { contentHash } from "./hash.ts";
 import { dirs, writeJsonInside } from "./paths.ts";
@@ -107,6 +107,28 @@ describe("bank", () => {
 
   it("makes no variants for short forms", () => {
     expect(typoVariants("go")).toEqual([]);
+  });
+
+  it("refuses to bank when nothing is published (fail closed)", () => {
+    expect(() => bankPublished(tmpRoot())).toThrow(/No published days/);
+  });
+
+  it("refuses to bank when only staging has days", () => {
+    const root = tmpRoot();
+    const d = dirs(root);
+    writeJsonInside(d.staging, `${d.stagingDays}/2026-12-01.json`, testDay());
+    expect(() => bankPublished(root)).toThrow(/No published days/);
+    expect(existsSync(d.bank)).toBe(false);
+  });
+
+  it("banks every published day under content/bank", () => {
+    const root = tmpRoot();
+    const d = dirs(root);
+    const day = { ...testDay(), status: "published" as const };
+    writeJsonInside(d.days, `${d.days}/${day.dayId}.json`, day);
+    const paths = bankPublished(root);
+    expect(paths).toHaveLength(1);
+    expect(paths[0]?.startsWith(d.bank)).toBe(true);
   });
 });
 

@@ -1,6 +1,6 @@
 import { existsSync, readdirSync } from "node:fs";
 import { type Day, DaySchema } from "@hebbel/contracts";
-import { writeBank } from "./bank.ts";
+import { bankPublished } from "./bank.ts";
 import { generate } from "./generate.ts";
 import {
   ContentError,
@@ -96,15 +96,8 @@ async function main(): Promise<number> {
     }
     case "bank": {
       // banks only days the owner has approved and published
-      const published = loadDays(d.days);
-      if (published.length === 0) {
-        console.error(
-          "No published days to bank. Publish first (content:publish), then bank.",
-        );
-        return 1;
-      }
-      for (const day of published)
-        console.log(`bank written: ${writeBank(root, day)}`);
+      for (const path of bankPublished(root))
+        console.log(`bank written: ${path}`);
       return 0;
     }
     case "publish": {
