@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "build:demo": "PUBLIC_STATIC_DEMO=1 PUBLIC_BASE_PATH=/fly-through-demo/ astro build",
-    "build:live": "astro build && node --no-warnings --experimental-strip-types src/build/check-live-dist.ts dist",
+    "build:live": "node --no-warnings --experimental-strip-types src/build/headers.ts --check-env && astro build && node --no-warnings --experimental-strip-types src/build/check-live-dist.ts dist && node --no-warnings --experimental-strip-types src/build/headers.ts dist",
     "preview": "astro preview"
   },
   "dependencies": {
