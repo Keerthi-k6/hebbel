@@ -63,6 +63,95 @@ function keyframesBody(name: string, source = css): string {
   return "";
 }
 
+/**
+ * Evaluates a px length, a cqi length, a calc sum or a clamp at a viewport width, in px.
+ * cqi and var(--hb-u) read as one hundredth of the width: the sheet's container (the dock)
+ * is the screen width minus the safe-area padding, so the full width is the conservative
+ * side for a height estimate.
+ */
+function evalLen(v: string, w: number): number {
+  const s = v.replace(/\s+/g, "");
+  const clamp = /^clamp\((.*)\)$/.exec(s);
+  if (clamp) {
+    const parts = (clamp[1] ?? "").split(",");
+    const lo = evalLen(parts[0] ?? "", w);
+    const mid = evalLen(parts[1] ?? "", w);
+    const hi = evalLen(parts[2] ?? "", w);
+    return Math.min(Math.max(lo, mid), hi);
+  }
+  const calc = /^calc\((.*)\)$/.exec(s);
+  if (calc)
+    return (calc[1] ?? "")
+      .split("+")
+      .reduce((sum, t) => sum + evalLen(t ?? "0", w), 0);
+  const prod = /^(.+)\*([\d.]+)$/.exec(s);
+  if (prod) return evalLen(prod[1] ?? "", w) * Number(prod[2]);
+  const cqi = /^([\d.]+)cqi$/.exec(s);
+  if (cqi) return (Number(cqi[1]) * w) / 100;
+  if (s === "var(--hb-u)") return w / 100;
+  const px = /^([\d.]+)px$/.exec(s);
+  if (px) return Number(px[1]);
+  throw new Error(`unsupported length: ${v}`);
+}
+
+/** The last declaration of a property across a selector's blocks: the cascade's winner. */
+const lastDecl = (sel: string, prop: string) => {
+  const all = blocks(sel).map((b) => decl(b, prop));
+  return all[all.length - 1] ?? undefined;
+};
+
+/**
+ * The sheet's whole content height at a viewport width, modelled from the css declarations
+ * (D-089 item 6): padding, the head row (the 66px mascot or the tier plus answer), the points
+ * row, the one dry line, a two-line clamped explanation, the rarity line at its two-line worst
+ * case, the body gaps, the sheet gap and the Continue row. Every rendered line stays whole
+ * only while this fits the cap; the dev handle's per-line boxes (P1-67) check the same boxes
+ * in a real browser, which this environment does not lay out.
+ */
+function sheetContentHeight(w: number): number {
+  const sheet = blocks(".hb-reveal.hb-sheet").join(";");
+  const pad = (decl(sheet, "padding") ?? "")
+    .split(" ")
+    .map((v) => evalLen(v ?? "0", w));
+  const top = pad[0] ?? 0;
+  const bottom = pad.length >= 3 ? (pad[2] ?? 0) : (pad[0] ?? 0);
+  const sheetGap = evalLen(decl(sheet, "gap") ?? "0", w);
+  const cta = evalLen(
+    decl(blocks(".hb-sheet .hb-cta").join(";"), "min-height") ?? "0",
+    w,
+  );
+  const bodyGap = evalLen(
+    decl(blocks(".hb-sheet .hb-rbody").join(";"), "gap") ?? "0",
+    w,
+  );
+  const mascot = evalLen(
+    decl(blocks(".hb-sheet .hb-mascot").join(";"), "width") ?? "0",
+    w,
+  );
+  const tier =
+    evalLen(
+      decl(blocks(".hb-sheet .hb-rtier").join(";"), "font-size") ?? "0",
+      w,
+    ) * 1.15;
+  const ans =
+    evalLen(
+      decl(blocks(".hb-sheet .hb-rans").join(";"), "font-size") ?? "0",
+      w,
+    ) * 1.5;
+  const pts =
+    evalLen(decl(blocks(".hb-rpts").join(";"), "font-size") ?? "0", w) * 1.35;
+  const line =
+    evalLen(decl(blocks(".hb-rline").join(";"), "font-size") ?? "0", w) * 1.4;
+  const exp = evalLen(lastDecl(".hb-rexp", "font-size") ?? "0", w) * 1.4 * 2;
+  const rare =
+    evalLen(decl(blocks(".hb-rrare").join(";"), "font-size") ?? "0", w) *
+    1.35 *
+    2;
+  const head = Math.max(mascot, tier + ans);
+  const body = head + pts + line + exp + rare + bodyGap * 4;
+  return top + body + sheetGap + cta + bottom;
+}
+
 /** The declaration block of a keyframe step such as "50%", without its trailing semicolon. */
 const step = (body: string, at: string) =>
   body
@@ -251,20 +340,13 @@ describe("entrance css (P1-82, from the v9 page)", () => {
 
 describe("bottom sheet css (P1-56)", () => {
   const sheet = blocks(".hb-reveal.hb-sheet").join(";");
-  it("is a full-width sheet with a dvh height cap that meets the budget", () => {
+  it("is a full-width sheet with a dvh height cap", () => {
     expect(decl(sheet, "width")).toBe("100%");
     const mh = decl(sheet, "max-height") ?? "";
     expect(mh).toContain("dvh");
-    // calc(6dvh + 192px): about 36 percent of the viewport at 640 and about 30 percent from
-    // 800 up (estimates). The check evaluates the declared formula.
-    const m = mh.match(/calc\(([\d.]+)dvh\s*\+\s*([\d.]+)px\)/);
-    expect(m, `max-height: ${mh}`).not.toBeNull();
-    const perDvh = Number(m?.[1] ?? 0) / 100;
-    const flat = Number(m?.[2] ?? 0);
-    const at = (h: number) => perDvh * h + flat;
-    expect(at(640)).toBeLessThanOrEqual(0.36 * 640 + 1);
-    expect(at(800)).toBeLessThanOrEqual(0.3 * 800 + 1);
-    expect(at(1200)).toBeLessThanOrEqual(0.3 * 1200 + 1);
+    // calc(6dvh + 240px): the flat term carries the card's whole content (D-089 item 6),
+    // which the fit test below computes from the declarations.
+    expect(mh).toMatch(/calc\(([\d.]+)dvh\s*\+\s*([\d.]+)px\)/);
   });
   it("keeps the sheet compact: mascot left of the title, one meta row, clamped text", () => {
     expect(
@@ -334,6 +416,54 @@ describe("bottom sheet css (P1-56)", () => {
   });
   it("never carries a repeating animation of its own", () => {
     expect(decl(sheet, "animation")).toBeUndefined();
+  });
+});
+
+describe("result sheet geometry: nothing clipped (D-089 item 6)", () => {
+  const capAt = (h: number): number => {
+    const mh =
+      decl(blocks(".hb-reveal.hb-sheet").join(";"), "max-height") ?? "";
+    const m = mh.match(/calc\(([\d.]+)dvh\s*\+\s*([\d.]+)px\)/);
+    expect(m, `max-height: ${mh}`).not.toBeNull();
+    return (Number(m?.[1] ?? 0) / 100) * h + Number(m?.[2] ?? 0);
+  };
+
+  it("pins the card mascot at about 66 CSS px at 360, 412 and 1440 wide (D-089 item 5)", () => {
+    const w = decl(blocks(".hb-sheet .hb-mascot").join(";"), "width") ?? "";
+    for (const width of [360, 412, 1440])
+      expect(evalLen(w, width), `${width} wide`).toBe(66);
+    // Failure path: the pre-D-089 clamp drew the mascot at about 45px at 412, never 66.
+    expect(evalLen("clamp(44px,calc(var(--hb-u)*11),60px)", 412)).toBeLessThan(
+      66,
+    );
+  });
+
+  it("the whole card fits the cap at 360, 412 and 1440 wide, so no line is cut", () => {
+    for (const [w, h] of [
+      [360, 640],
+      [412, 640],
+      [412, 800],
+      [1440, 640],
+      [1440, 900],
+    ] as const) {
+      const content = sheetContentHeight(w);
+      expect(
+        capAt(h),
+        `${w} wide at ${h} high: content ${content.toFixed(1)} exceeds the cap`,
+      ).toBeGreaterThanOrEqual(content);
+    }
+  });
+
+  it("the cap still leaves most of a short screen to the network", () => {
+    expect(capAt(640)).toBeLessThanOrEqual(0.45 * 640);
+  });
+
+  it("the fit check catches the pre-D-089 cap, which clipped the card (failure path)", () => {
+    // The planted old rule, calc(6dvh + 192px), cannot hold the same content at 360 or 412,
+    // so a revert to it fails the fit test above.
+    const oldCap = (h: number) => 0.06 * h + 192;
+    expect(oldCap(640)).toBeLessThan(sheetContentHeight(360));
+    expect(oldCap(640)).toBeLessThan(sheetContentHeight(412));
   });
 });
 

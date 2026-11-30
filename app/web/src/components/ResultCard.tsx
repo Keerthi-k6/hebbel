@@ -39,7 +39,8 @@ export interface ResultCardProps {
   continueLabel?: string;
 }
 
-/** Card mood per tier (D-038). Signal lost uses "sad", as the decision says. */
+/** Card mood per tier (D-038, D-089 item 5). Signal lost uses "dim", as the reference page's
+ * lost card does and the scene's timeout mood already does. */
 export const MOODS: Record<TierId, MascotMood> = {
   hall: "dizzy",
   slop: "meh",
@@ -122,7 +123,7 @@ export function ResultCard({
           {/* Emergent shows the excited face (D-061): the strong happy, as the renderer draws it. */}
           <Mascot
             stage={mascotStage}
-            mood={lost ? "sad" : MOODS[tierId]}
+            mood={lost ? "dim" : MOODS[tierId]}
             strong={!lost && tierId === "emergent"}
           />
           <div className="hb-rheadtext">

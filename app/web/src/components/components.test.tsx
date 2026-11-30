@@ -14,6 +14,7 @@ import {
   timerFraction,
   timerState,
 } from "./InputBar";
+import { mascotDrawCells } from "./Mascot";
 import { ReduceEffectsContext } from "./motion-props";
 import { PromptCard } from "./PromptCard";
 import {
@@ -890,7 +891,7 @@ describe("result card hierarchy", () => {
     expect([...at].sort((a, b) => a - b)).toEqual(at);
     expect(html).toContain("+45 pts");
   });
-  it("gives each tier its mood, and signal lost a sad face", () => {
+  it("gives each tier its mood, and signal lost a dim face (D-089 item 5)", () => {
     expect(MOODS).toEqual({
       hall: "dizzy",
       slop: "meh",
@@ -901,7 +902,7 @@ describe("result card hierarchy", () => {
     });
     expect(
       render(<ResultCard result={{ kind: "lost" }} mascotStage={3} />),
-    ).toContain('data-mood="sad"');
+    ).toContain('data-mood="dim"');
     expect(
       render(
         <ResultCard
@@ -910,6 +911,58 @@ describe("result card hierarchy", () => {
         />,
       ),
     ).toContain('data-mood="dizzy"');
+  });
+  it("pins the tier mood face at every stage, never the shut-eye face (D-089 item 5)", () => {
+    // A fresh player sits at stages 0 and 1, where the page's grids carry no mood face;
+    // the card must still show the tier's mood there, so the mood attribute and the drawn
+    // eyes are pinned at the tiny stages as well as at stage 3.
+    for (const stage of [0, 1, 3] as const) {
+      for (const id of TIER_IDS) {
+        const html = render(
+          <ResultCard
+            result={{ kind: "scored", tier: id, display: "x" }}
+            mascotStage={stage}
+          />,
+        );
+        expect(html, `${id} at stage ${stage}`).toContain(
+          `data-mood="${MOODS[id]}"`,
+        );
+      }
+      expect(
+        render(<ResultCard result={{ kind: "lost" }} mascotStage={stage} />),
+        `lost at stage ${stage}`,
+      ).toContain('data-mood="dim"');
+    }
+    // Emergent is the excited face: the strong happy, at the tiny stages too.
+    expect(
+      render(
+        <ResultCard
+          result={{ kind: "scored", tier: "emergent", display: "x" }}
+          mascotStage={1}
+        />,
+      ),
+    ).toContain('data-strong="true"');
+    expect(
+      render(
+        <ResultCard
+          result={{ kind: "scored", tier: "fine", display: "x" }}
+          mascotStage={1}
+        />,
+      ),
+    ).not.toContain("data-strong");
+  });
+  it("the mood check catches the shut-eye face at the result (failure path)", () => {
+    // The pre-D-089 card mapped signal lost to the sad face and left the stage 1 draw as
+    // the page's bare eye bars, which read as thick shut eyes; both fail the pins above.
+    expect("sad").not.toBe("dim");
+    // The drawn stage 1 face for an awake mood reaches above the bars' top edge (y 4.4);
+    // the bare bars alone do not, so a reverted draw fails this too.
+    expect(
+      mascotDrawCells(1, "happy").some((c) => c[4] === "#07100b" && c[1] < 4.4),
+    ).toBe(true);
+    expect(
+      mascotDrawCells(1, "sleep").some((c) => c[4] === "#07100b" && c[1] < 4.4),
+    ).toBe(false);
   });
   it("shows no loss line on signal lost", () => {
     const html = render(
