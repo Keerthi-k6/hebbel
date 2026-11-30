@@ -39,6 +39,7 @@ import { personalBest, recordLine } from "./personal-best";
 import {
   ChallengeCompare,
   ChallengeIntro,
+  HALL_OF_FAME_HREF,
   recapAnswers,
   type ShareDeps,
   ShareSection,
@@ -120,16 +121,18 @@ export function onLeaveRequest(
 }
 
 /**
- * What an answer to the confirmation runs. Keep playing closes the dialog and touches
- * nothing else; Leave round closes it and leaves. Exported for the component test.
+ * What an answer to the confirmation runs (P1-112). The two answers are complete: Keep
+ * playing closes the dialog and re-pushes the game entry (D-094); Leave round closes it
+ * and leaves, with no push of its own. The old wiring handed the keep answer to both
+ * buttons, so Leave round pushed a fresh marked entry that defeated the marker guard.
+ * Exported for the component test.
  */
 export function leaveAnswer(
   keep: boolean,
-  close: () => void,
-  leave: () => void,
+  onKeep: () => void,
+  onLeave: () => void,
 ): void {
-  close();
-  if (!keep) leave();
+  (keep ? onKeep : onLeave)();
 }
 
 /**
@@ -233,7 +236,9 @@ export function LeaveConfirmDialog({
   onLeave,
 }: {
   open: boolean;
+  /** The whole keep answer: closes the dialog and re-pushes the game entry (D-094). */
   onKeep(): void;
+  /** The whole leave answer: closes the dialog and leaves, with no push (P1-112). */
   onLeave(): void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -244,6 +249,10 @@ export function LeaveConfirmDialog({
     else if (!open && d.open) d.close();
   }, [open]);
   if (!open) return null;
+  // Escape closes the dialog natively, which answers Keep playing: the popstate that
+  // opened the dialog consumed the game entry, so the close re-pushes it (D-094). The
+  // buttons answer through the open state, which unmounts the dialog, so no close event
+  // runs on their path.
   const keep = () => leaveAnswer(true, onKeep, onLeave);
   const go = () => leaveAnswer(false, onKeep, onLeave);
   return (
@@ -275,6 +284,28 @@ export const PLAYING_CLASS = "hb-playing";
  */
 export function isPlayingPhase(phase: SessionSnapshot["phase"]): boolean {
   return phase !== "intro" && phase !== "loading" && phase !== "error";
+}
+
+/**
+ * True while the recap layer is on screen (P1-112). The recap is the last screen of a
+ * finished day — the controller re-enters a finished day on start, so no phase past it
+ * exists — so the Hall of Fame link dismisses the layer in the view while the session
+ * stays at the recap. A fresh recap (a reload, a new day) shows the layer again.
+ */
+export function isRecapVisible(
+  phase: SessionSnapshot["phase"],
+  dismissed: boolean,
+): boolean {
+  return phase === "epoch_end" && !dismissed;
+}
+
+/**
+ * Lands the page on the Hall of Fame section (P1-112). It runs after the playing class
+ * drops, so the panels are back and the scroll is unlocked; the scroll lands over the
+ * scroll-to-top of the class drop. The section's id is the link's own target.
+ */
+export function landOnHallOfFame(doc: Document): void {
+  doc.getElementById(HALL_OF_FAME_HREF.slice(1))?.scrollIntoView();
 }
 
 /**
@@ -432,10 +463,13 @@ function RecapLayer({
   s,
   share,
   stored,
+  onHallOfFame,
 }: {
   s: Extract<SessionSnapshot, { phase: "epoch_end" }>;
   share?: ShareDeps | undefined;
   stored?: PlayerStateV1 | null | undefined;
+  /** The Hall of Fame exit (P1-112): ends the playing state, then lands on the anchor. */
+  onHallOfFame?: () => void;
 }) {
   const score = s.share.points;
   const line = recordLine(score, personalBest(stored));
@@ -468,6 +502,7 @@ function RecapLayer({
                 strip: s.strip,
               }}
               answers={recapAnswers(stored?.today?.results)}
+              onHallOfFame={onHallOfFame}
             />
           </>
         ) : null}
@@ -648,6 +683,13 @@ export function PlayView({
     closeLeaveAsk();
     pushPlayEntry(window.history);
   };
+  // Leave round closes and leaves with no push (P1-112): the old wiring ran the keep path
+  // here, and the stray marked entry defeated the marker guard — the next Begin training
+  // pushed nothing, and a second back could then leave the site from inside a live round.
+  const leaveRound = () => {
+    closeLeaveAsk();
+    actions.start();
+  };
   const backToTitle = () =>
     onLeaveRequest(inRound, () => setLeaveAsk(true), actions.start);
   // The popstate wiring (D-094): the decision is popstateAction, from the latest phase and
@@ -689,12 +731,30 @@ export function PlayView({
   const hasControls = s.phase !== "loading" && s.phase !== "error";
   // The shell wiring (D-077): while a run is in progress the body carries the playing class,
   // so the hero and the panels hide and the page does not scroll; on the way back to the
-  // title the class drops and the scroll resets to the top.
-  const playing = isPlayingPhase(s.phase);
+  // title the class drops and the scroll resets to the top. A dismissed recap ends the
+  // playing state too, although the session stays at the recap (P1-112).
+  const [recapDismissed, setRecapDismissed] = useState(false);
+  useEffect(() => {
+    if (s.phase !== "epoch_end") setRecapDismissed(false);
+  }, [s.phase]);
+  const recapVisible = isRecapVisible(s.phase, recapDismissed);
+  const pageMode = s.phase === "epoch_end" && !recapVisible;
+  // The recap's Hall of Fame link (P1-112): the click dismisses the layer; the landing on
+  // the anchor runs in the effect above, once the playing class has dropped.
+  const goHallOfFame = () => setRecapDismissed(true);
+  const playing =
+    isPlayingPhase(s.phase) && (s.phase !== "epoch_end" || recapVisible);
   useEffect(() => {
     applyPlaying(playing);
     return () => document.body.classList.remove(PLAYING_CLASS);
   }, [playing]);
+  // The Hall of Fame landing (P1-112): the class drop above has returned the hero and the
+  // panels and unlocked the scroll; the same pass then lands the page on the section, over
+  // the scroll-to-top of the drop. Declared after it, so it runs second.
+  useEffect(() => {
+    if (!pageMode) return;
+    landOnHallOfFame(document);
+  }, [pageMode]);
   // The menu dialog: on the hero it sits in the siteBar (D-077 point 2); during a run it
   // docks to the game screen. The same element, mounted in one place at a time.
   const menu = (
@@ -741,7 +801,7 @@ export function PlayView({
         <TitleBoardFade />
       ) : null}
       <FloatingLayout
-        top={hud ? <Hud {...hud} /> : null}
+        top={hud && !pageMode ? <Hud {...hud} /> : null}
         center={
           readying === null ? (
             <Center view={view} a={actions} />
@@ -754,79 +814,92 @@ export function PlayView({
           )
         }
         bottom={
-          <>
-            {card ? (
-              <>
-                <ResultCard
-                  sheet
-                  result={card}
-                  mascotStage={view.stage}
-                  onContinue={actions.next}
-                  continueLabel={
-                    "position" in s && s.position >= 7 ? "See recap" : undefined
-                  }
-                />
-                <ResultAnnouncer result={card} />
-              </>
-            ) : null}
-            {inRound ? (
-              <PromptDock key={`${s.dayId}:${s.position}`} s={s} a={actions} />
-            ) : null}
-            {view.arrivalCaption ? (
-              <p className="hb-note hb-glass hb-panelnote" role="status">
-                {FIRST_RUN_CAPTION}
-              </p>
-            ) : null}
-            {notes.map((n) => (
-              <p
-                key={n}
-                className="hb-note hb-glass hb-panelnote"
-                role="status"
-              >
-                {n}
-              </p>
-            ))}
-            {hasControls ? (
-              <div className="hb-menurow">
-                {s.phase !== "intro" ? menu : null}
-                <div className="hb-drawerhost" ref={controlsHost}>
-                  <Controls
-                    onReplay={actions.replay}
-                    onSkip={actions.skip}
-                    canSkip={s.phase === "scored" && s.step === "animating"}
-                    fast={settings.fastMode}
-                    onFastChange={(on) => actions.settings({ fastMode: on })}
-                    reduceEffects={settings.reduceEffects}
-                    onReduceEffectsChange={(on) =>
-                      actions.settings({ reduceEffects: on })
+          pageMode ? null : (
+            <>
+              {card ? (
+                <>
+                  <ResultCard
+                    sheet
+                    result={card}
+                    mascotStage={view.stage}
+                    onContinue={actions.next}
+                    continueLabel={
+                      "position" in s && s.position >= 7
+                        ? "See recap"
+                        : undefined
                     }
-                    waitForContinue={settings.waitForContinue}
-                    onWaitForContinueChange={(on) =>
-                      actions.settings({ waitForContinue: on })
-                    }
-                    {...(sound
-                      ? {
-                          sound: settings.sound,
-                          onSoundChange: (on: boolean) =>
-                            actions.settings({ sound: on }),
-                          soundStyle: sound.style,
-                          onSoundStyleChange: sound.onStyleChange,
-                        }
-                      : {})}
                   />
+                  <ResultAnnouncer result={card} />
+                </>
+              ) : null}
+              {inRound ? (
+                <PromptDock
+                  key={`${s.dayId}:${s.position}`}
+                  s={s}
+                  a={actions}
+                />
+              ) : null}
+              {view.arrivalCaption ? (
+                <p className="hb-note hb-glass hb-panelnote" role="status">
+                  {FIRST_RUN_CAPTION}
+                </p>
+              ) : null}
+              {notes.map((n) => (
+                <p
+                  key={n}
+                  className="hb-note hb-glass hb-panelnote"
+                  role="status"
+                >
+                  {n}
+                </p>
+              ))}
+              {hasControls ? (
+                <div className="hb-menurow">
+                  {s.phase !== "intro" ? menu : null}
+                  <div className="hb-drawerhost" ref={controlsHost}>
+                    <Controls
+                      onReplay={actions.replay}
+                      onSkip={actions.skip}
+                      canSkip={s.phase === "scored" && s.step === "animating"}
+                      fast={settings.fastMode}
+                      onFastChange={(on) => actions.settings({ fastMode: on })}
+                      reduceEffects={settings.reduceEffects}
+                      onReduceEffectsChange={(on) =>
+                        actions.settings({ reduceEffects: on })
+                      }
+                      waitForContinue={settings.waitForContinue}
+                      onWaitForContinueChange={(on) =>
+                        actions.settings({ waitForContinue: on })
+                      }
+                      {...(sound
+                        ? {
+                            sound: settings.sound,
+                            onSoundChange: (on: boolean) =>
+                              actions.settings({ sound: on }),
+                            soundStyle: sound.style,
+                            onSoundStyleChange: sound.onStyleChange,
+                          }
+                        : {})}
+                    />
+                  </div>
                 </div>
-              </div>
-            ) : null}
-          </>
+              ) : null}
+            </>
+          )
         }
       />
-      {s.phase === "epoch_end" ? (
-        <RecapLayer s={s} share={share} stored={stored} />
+      {s.phase === "epoch_end" && recapVisible ? (
+        <RecapLayer
+          s={s}
+          share={share}
+          stored={stored}
+          onHallOfFame={goHallOfFame}
+        />
       ) : null}
       <LeaveConfirmDialog
         open={leaveAsk}
         onKeep={keepPlaying}
-        onLeave={actions.start}
+        onLeave={leaveRound}
       />
     </HebbelRoot>
   );

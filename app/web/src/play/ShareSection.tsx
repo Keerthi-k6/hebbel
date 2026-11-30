@@ -1,5 +1,10 @@
 import { type RoundInProgress, TIERS, type TierId } from "@hebbel/contracts";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import {
+  type MouseEvent as ReactMouseEvent,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { type CopyState, ShareCardView } from "../components/ShareCard";
 import { EMPTY_GLYPH, tileLabel } from "../components/share-text";
 import { isTierId } from "../components/tiers";
@@ -209,6 +214,7 @@ export function ShareSectionView({
   answers,
   onCopyText,
   onCopyLink,
+  onHallOfFame,
 }: {
   input: ShareSectionInput;
   deps: ShareDeps;
@@ -216,10 +222,26 @@ export function ShareSectionView({
   answers: readonly RecapAnswer[];
   onCopyText: (text: string) => Promise<void>;
   onCopyLink: () => void;
+  /**
+   * The Hall of Fame exit (P1-112): ends the playing state and lands the page on the
+   * anchor. Left out, the link stays a plain anchor, as on the design page.
+   */
+  onHallOfFame?: () => void;
 }) {
   const link = buildChallengeLink(deps.linkBase, input.dayId, input.tiers);
   const src = state.picture.status === "ready" ? state.picture.src : undefined;
   const copyState: CopyState = state.text === "manual" ? "failed" : state.text;
+  // The fragment navigation would scroll to a target the playing class hides and strand
+  // the hash on a stranded screen; the view's exit ends the playing state first (P1-112).
+  const hallOfFame =
+    onHallOfFame === undefined
+      ? {}
+      : {
+          onClick: (e: ReactMouseEvent<HTMLAnchorElement>) => {
+            e.preventDefault();
+            onHallOfFame();
+          },
+        };
   return (
     <div className="hb-sharebox">
       <ShareCardView
@@ -264,7 +286,7 @@ export function ShareSectionView({
           </ol>
         </details>
       ) : null}
-      <a className="hb-btn" href={HALL_OF_FAME_HREF}>
+      <a className="hb-btn" href={HALL_OF_FAME_HREF} {...hallOfFame}>
         View Hall of Fame
       </a>
     </div>
@@ -276,10 +298,13 @@ export function ShareSection({
   input,
   deps,
   answers,
+  onHallOfFame,
 }: {
   input: ShareSectionInput;
   deps: ShareDeps;
   answers: readonly RecapAnswer[];
+  /** The Hall of Fame exit (P1-112), handed to the link. Left out, it is a plain anchor. */
+  onHallOfFame?: () => void;
 }) {
   const [model, setModel] = useState<ShareModel | null>(null);
   useEffect(() => {
@@ -310,6 +335,7 @@ export function ShareSection({
       onCopyLink={() => {
         if (model && link) void model.copyLink(link);
       }}
+      onHallOfFame={onHallOfFame}
     />
   );
 }
