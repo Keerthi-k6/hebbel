@@ -1041,3 +1041,34 @@ describe("bundled content", () => {
     expect(set.fixture?.prompts).toHaveLength(7);
   });
 });
+
+describe("share-image route mount (D-050)", () => {
+  it("serves the strip svg from the same app as the API", async () => {
+    const h = harness();
+    const r = await h.call(
+      new Request(
+        "http://local/og/strip.svg?t=hall,slop,baseline,fine,emergent,frontier,none&n=12",
+      ),
+    );
+    expect(r.status).toBe(200);
+    expect(r.headers.get("content-type")).toBe("image/svg+xml; charset=utf-8");
+    expect(await r.text()).toContain("<svg");
+  });
+
+  it("rejects bad strip input with 400 and no-store", async () => {
+    const h = harness();
+    const r = await h.call(
+      new Request("http://local/og/strip.svg?t=not-a-tier&n=12"),
+    );
+    expect(r.status).toBe(400);
+    expect(r.headers.get("cache-control")).toBe("no-store");
+  });
+
+  it("leaves unknown paths to the api 404, not the image route", async () => {
+    const h = harness();
+    const r = await h.call(new Request("http://local/og/nothing.svg"));
+    expect(r.status).toBe(404);
+    const body = (await json(r)) as { error?: { code?: string } };
+    expect(body.error?.code).toBe("not_found");
+  });
+});

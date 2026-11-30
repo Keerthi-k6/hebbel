@@ -1,6 +1,6 @@
-# Local only in Phase 1 (ADR-004). No account, no deploy. Secrets never go in this file:
-# SESSION_SALT_SEED comes from `wrangler dev --var` (see package.json) or a gitignored .dev.vars,
-# and GROQ_API_KEY (Phase 2) from a Worker secret.
+# Local only in Phase 1 (ADR-004). No account needed for local mode. Secrets never go in this
+# file: SESSION_SALT_SEED comes from `wrangler dev --var` (see package.json) or a gitignored
+# .dev.vars, and GROQ_API_KEY (Phase 2) from a Worker secret.
 name = "hebbel-api"
 main = "src/worker.ts"
 compatibility_date = "2026-08-01"
@@ -30,3 +30,51 @@ DAY_GRACE_MINUTES = "10"
 RESET_UTC_OFFSET_MINUTES = "0"
 SUBMISSION_RETENTION_DAYS = "30"
 CONTENT_SOURCE = "bundled"
+
+# Production: deployed with `npx wrangler deploy --env production` (playbook/go-live.md step 9).
+# The production worker name is play (D-099), so the private URL is
+# https://play.hebbel.workers.dev. Secrets are never vars: GROQ_API_KEY and SESSION_SALT_SEED
+# are set with `wrangler secret put` (runbook step 5). The dev stub flag is local-only
+# (D-048 Q4, D-067b): it is set by the dev script alone and never in this file.
+[env.production]
+name = "play"
+
+[env.production.vars]
+# The model id is a placeholder the owner settles at the golden review (P1-116, runbook step 7);
+# it must match the eval run (`npm run eval -- --chain groq:<model id>`). No fixture chain here:
+# production always judges with the real Groq provider (ADR-006).
+JUDGE_CHAIN = "groq:PLACEHOLDER-MODEL-ID"
+JUDGE_PROMPT_VERSION = "judge-v1"
+JUDGE_TIMEOUT_MS = "2500"
+JUDGE_TOTAL_TIMEOUT_MS = "4000"
+JUDGE_CONFIDENCE_MIN = "0.6"
+JUDGE_HALL_CONFIDENCE_MIN = "0.8"
+JUDGE_UNLISTED_MAX_TIER = "emergent"
+DAILY_JUDGE_BUDGET = "1500"
+MAX_ANSWER_LENGTH = "60"
+NO_SIGNAL_ATTEMPTS = "3"
+RATE_LIMIT_SESSION_PER_MIN = "20"
+RATE_LIMIT_IP_PER_MIN = "60"
+RARITY_MIN_SAMPLES = "200"
+DAY_GRACE_MINUTES = "10"
+RESET_UTC_OFFSET_MINUTES = "0"
+SUBMISSION_RETENTION_DAYS = "30"
+# Published days are bundled into the Worker at deploy time (runbook step 6, ADR-005). Loading
+# days from D1 is a later follow-up.
+CONTENT_SOURCE = "bundled"
+
+# PLACEHOLDER: the owner copies the real database_id here after `npx wrangler d1 create hebbel`
+# (runbook step 3) and commits that line on dev. The id is not a secret.
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "hebbel"
+database_id = "PLACEHOLDER"
+migrations_dir = "migrations"
+
+# One origin: the Worker serves the built site and the API (playbook/go-live.md). Requests that
+# match a file in the web build output are served as static assets; /api/v1, /health and /og
+# match no asset and fall through to the Worker. Build the site first (runbook step 8):
+# `npm run build -w @hebbel/web` writes ../web/dist.
+[env.production.assets]
+directory = "../web/dist"
+not_found_handling = "none"
