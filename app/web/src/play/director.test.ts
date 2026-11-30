@@ -6,6 +6,7 @@ import type { DirectorAudio } from "./audio-cues";
 import {
   AUTO_CONTINUE_MS,
   FAST_SPEED,
+  FIRST_RUN_CAPTION_MS,
   LOW_QUALITY_NOTE,
   PlayDirector,
   TEXT_MODE_NOTE,
@@ -35,6 +36,9 @@ async function answer(t: Harness, tier: TierId) {
   await t.controller.submit("my guess");
   await flush();
 }
+
+/** The timers still scheduled: cancelled ones stay in the harness list. */
+const liveTimers = (t: Harness) => t.timers.filter((x) => !x.cancelled);
 
 /** A fake audio that records the calls the director makes, in order. */
 function fakeAudio(): { audio: DirectorAudio; calls: string[] } {
@@ -357,11 +361,11 @@ describe("settings", () => {
     await answer(t, "fine");
     scene.finish();
     await flush();
-    expect(t.timers).toHaveLength(1);
-    expect(t.timers[0]?.ms).toBe(AUTO_CONTINUE_MS);
+    expect(liveTimers(t)).toHaveLength(1);
+    expect(liveTimers(t)[0]?.ms).toBe(AUTO_CONTINUE_MS);
     t.controller.tick();
-    expect(t.timers).toHaveLength(1);
-    t.timers[0]?.fn();
+    expect(liveTimers(t)).toHaveLength(1);
+    liveTimers(t)[0]?.fn();
     expect(t.controller.getSnapshot().phase).toBe("prompt");
   });
 
@@ -371,7 +375,7 @@ describe("settings", () => {
     await answer(t, "fine");
     scene.finish();
     await flush();
-    expect(t.timers).toHaveLength(0);
+    expect(liveTimers(t)).toHaveLength(0);
   });
 });
 
@@ -445,13 +449,12 @@ describe("replay", () => {
     await answer(t, "fine");
     scene.finish();
     await flush();
-    expect(t.timers).toHaveLength(1);
+    expect(liveTimers(t)).toHaveLength(1);
     t.director.replay();
-    expect(t.timers[0]?.cancelled).toBe(true);
+    expect(liveTimers(t)).toHaveLength(0);
     scene.finish();
     await flush();
-    expect(t.timers).toHaveLength(2);
-    expect(t.timers[1]?.cancelled).toBe(false);
+    expect(liveTimers(t)).toHaveLength(1);
   });
 });
 
@@ -950,5 +953,106 @@ describe("per-neuron notes (P1-59)", () => {
     scene.finish();
     await flush();
     expect(t.controller.getSnapshot()).toMatchObject({ step: "card" });
+  });
+});
+
+describe("first-run caption (D-085)", () => {
+  it("shows on the first arrival of a first run, and the card closes it", async () => {
+    const t = setup();
+    const scene = await toPrompt(t);
+    expect(t.director.getView().arrivalCaption).toBe(false);
+    await answer(t, "fine");
+    // Not before the arrival: the signal has not reached the mascot yet.
+    expect(t.director.getView().arrivalCaption).toBe(false);
+    scene.finish();
+    expect(t.director.getView().arrivalCaption).toBe(true);
+    await flush();
+    // The card opens: the caption goes at once, timer or not.
+    expect(t.controller.getSnapshot()).toMatchObject({ step: "card" });
+    expect(t.director.getView().arrivalCaption).toBe(false);
+  });
+
+  it("clears by its fixed duration when the card has not opened yet (estimate)", async () => {
+    const t = setup();
+    const scene = await toPrompt(t);
+    await answer(t, "fine");
+    scene.finish();
+    expect(t.director.getView().arrivalCaption).toBe(true);
+    const caption = t.timers
+      .filter((x) => x.ms === FIRST_RUN_CAPTION_MS && !x.cancelled)
+      .at(-1);
+    expect(caption).toBeDefined();
+    caption?.fn();
+    expect(t.director.getView().arrivalCaption).toBe(false);
+  });
+
+  it("never shows again on a later arrival (failure path)", async () => {
+    const t = setup();
+    const scene = await toPrompt(t);
+    await answer(t, "fine");
+    scene.finish();
+    await flush();
+    expect(t.director.getView().arrivalCaption).toBe(false);
+    t.controller.continue();
+    await answer(t, "emergent");
+    scene.finish();
+    await flush();
+    expect(t.controller.getSnapshot()).toMatchObject({ step: "card" });
+    expect(t.director.getView().arrivalCaption).toBe(false);
+  });
+
+  it("never shows for a player with a stored result", async () => {
+    const storage = createMemoryStorage();
+    storage.setItem(
+      PLAYER_STATE_KEY,
+      JSON.stringify({
+        version: 1,
+        sessionId: "123e4567-e89b-42d3-a456-426614174000",
+        createdAt: "2026-12-01T09:00:00Z",
+        history: [],
+        totals: { pointsAllTime: 45, epochs: 0, stage: 0 },
+        streak: { current: 0, best: 0, lastDayId: null },
+        today: {
+          dayId: "2026-12-01",
+          results: [
+            { tier: "fine", display: null, points: 45 },
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+          ],
+          currentPosition: 2,
+        },
+        settings: {
+          renderer: "auto",
+          fastMode: false,
+          reduceEffects: false,
+          waitForContinue: false,
+          sound: true,
+        },
+      }),
+    );
+    const t = setup({ storage });
+    const scene = await toPrompt(t);
+    await answer(t, "fine");
+    scene.finish();
+    await flush();
+    expect(t.controller.getSnapshot()).toMatchObject({ step: "card" });
+    expect(t.director.getView().arrivalCaption).toBe(false);
+  });
+
+  it("a replay of the first answer does not bring the caption back", async () => {
+    const t = setup();
+    const scene = await toPrompt(t);
+    await answer(t, "fine");
+    scene.finish();
+    await flush();
+    t.director.replay();
+    await flush();
+    scene.finish();
+    await flush();
+    expect(t.director.getView().arrivalCaption).toBe(false);
   });
 });

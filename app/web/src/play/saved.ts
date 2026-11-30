@@ -14,9 +14,30 @@ export interface SavedTotals {
   pointsAllTime: number;
   stage: 0 | 1 | 2 | 3 | 4;
   reduceEffects: boolean;
+  /** True when the state shows a first run: no finished day and no result yet (D-085). */
+  firstRun: boolean;
 }
 
-const NONE: SavedTotals = { pointsAllTime: 0, stage: 0, reduceEffects: false };
+const NONE: SavedTotals = {
+  pointsAllTime: 0,
+  stage: 0,
+  reduceEffects: false,
+  firstRun: true,
+};
+
+/**
+ * True when the stored state is a first run: no finished day, and today's strip holds no
+ * result yet (D-085, the "Connection saved." caption). A missing or corrupt state reads
+ * as a new player. A timeout counts as a result: the first arrival has passed without
+ * one, so the caption never shows for it.
+ */
+export function isFirstRun(state: PlayerStateV1 | null): boolean {
+  if (!state) return true;
+  if (state.history.length > 0) return false;
+  const results = state.today?.results;
+  if (!results) return true;
+  return results.every((r) => r === null);
+}
 
 /**
  * The stored player state, validated with the contract schema. Null when missing or
@@ -43,6 +64,7 @@ export function readTotals(storage: StateStorage): SavedTotals {
     pointsAllTime: totals.pointsAllTime,
     stage: totals.stage,
     reduceEffects: settings.reduceEffects,
+    firstRun: isFirstRun(state),
   };
 }
 
