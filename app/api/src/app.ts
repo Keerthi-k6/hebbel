@@ -53,6 +53,15 @@ import {
 
 export const TIMER_SECONDS = 25;
 
+/**
+ * D-100 item 3: the dev-only fixture flag. Read from the raw env because the config schema
+ * strips unknown keys. The local dev script alone sets it, with `wrangler dev --var
+ * ALLOW_FIXTURE_DAY:1`; it must never appear in wrangler.toml or a deploy script (the app
+ * tests fail if it leaks). Only the exact value "1" turns it on.
+ */
+const fixtureFlagOn = (env: object): boolean =>
+  (env as Record<string, unknown>).ALLOW_FIXTURE_DAY === "1";
+
 export interface AppOptions {
   content?: ContentSet;
   now?: () => Date;
@@ -66,8 +75,14 @@ interface Runtime {
   sessionLimiter: FixedWindowLimiter;
   ipLimiter: FixedWindowLimiter;
   /**
-   * D-047 local-play signal: the dev stub is enabled (JUDGE_MODE=dev-stub, a fixture chain
-   * and no Groq key). Only then may the fixture day stand in for a missing day (D-029).
+   * D-047 local-play signal, widened by D-100 item 3: the fixture day stands in when the
+   * keyless dev stub is on (JUDGE_MODE=dev-stub, a fixture chain and no Groq key) OR the
+   * explicit dev-only flag is set, and only when no published day covers the date — openDays
+   * and findDay apply that last condition. The flag keeps keyed local play alive (D-099b):
+   * with a Groq key in the dev vars the stub signal is off by design, but the dev script
+   * still sets the flag, so there is a day to play. Production never sees the flag (a test
+   * fails if it leaks into wrangler.toml or a deploy script), so the guard stays closed
+   * there and the empty-day path holds (D-029).
    */
   localPlay: boolean;
 }
@@ -96,7 +111,8 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
     const rt: Runtime = {
       cfg,
       judge: (opts.judge ?? buildJudge)(env, cfg),
-      localPlay: devStubEnabled(env, cfg.config.JUDGE_CHAIN),
+      localPlay:
+        devStubEnabled(env, cfg.config.JUDGE_CHAIN) || fixtureFlagOn(env),
       sessionLimiter: new FixedWindowLimiter(
         cfg.config.RATE_LIMIT_SESSION_PER_MIN,
         60_000,

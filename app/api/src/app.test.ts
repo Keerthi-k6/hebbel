@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { type Day, DaySchema, TIERS } from "@hebbel/contracts";
 import { createFixtureProvider, createJudgeChain } from "@hebbel/scoring";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -315,6 +318,106 @@ describe("fixture day is local-play only (D-029)", () => {
       expect(today.dayId).toBe(FIXTURE_DAY);
       expect(today.contentVersion).toBe(`v-${FIXTURE_DAY}`);
     }
+  });
+});
+
+describe("the ALLOW_FIXTURE_DAY dev-only flag (D-100 item 3, D-099b)", () => {
+  it("keyed local play: with a Groq key the stub signal is off, the flag keeps the fixture day standing in", async () => {
+    // The dev script always sets JUDGE_MODE=dev-stub and ALLOW_FIXTURE_DAY=1; a key in the
+    // gitignored dev vars turns devStubEnabled off (D-047/D-060), and before this flag that
+    // left nothing to play (D-099b). The flag alone reopens the fixture stand-in.
+    const h = harness(
+      { JUDGE_MODE: "dev-stub", GROQ_API_KEY: "k", ALLOW_FIXTURE_DAY: "1" },
+      loadContent([], BUNDLED_FIXTURES_B64),
+    );
+    const today = await h.call(new Request("http://local/api/v1/day/today"));
+    expect(today.status).toBe(200);
+    expect((await json(today)).dayId).toBe(FIXTURE_DAY);
+    expect(
+      (await h.call(new Request(`http://local/api/v1/day/${FIXTURE_DAY}`)))
+        .status,
+    ).toBe(200);
+    // And the day is playable end to end.
+    const scored = await json(await answer(h, 1, "Python"));
+    expect(scored).toMatchObject({ kind: "scored", display: "Python" });
+  });
+
+  it("without the flag the keyed local case stays closed (the D-099b hole this flag fills)", async () => {
+    const h = harness(
+      { JUDGE_MODE: "dev-stub", GROQ_API_KEY: "k" },
+      loadContent([], BUNDLED_FIXTURES_B64),
+    );
+    const today = await h.call(new Request("http://local/api/v1/day/today"));
+    expect(today.status).toBe(404);
+    const body = await json(today);
+    expect((body.error as { code: string }).code).toBe("not_found");
+    expect(JSON.stringify(body)).not.toContain(FIXTURE_DAY);
+  });
+
+  it("the flag alone is an allow signal, but a published day still wins and only the exact value 1 counts", async () => {
+    // The flag is an explicit act (a --var on the dev command line) that no production path
+    // can carry (the leak test below), so it stands on its own next to the stub signal.
+    const h = harness(
+      { ALLOW_FIXTURE_DAY: "1" },
+      loadContent([], BUNDLED_FIXTURES_B64),
+    );
+    expect(
+      (await h.call(new Request("http://local/api/v1/day/today"))).status,
+    ).toBe(200);
+
+    // A published day for today is served instead of the fixture, flag or not.
+    const content = loadContent(
+      [asB64(publishedDay(FIXTURE_DAY, 1))],
+      BUNDLED_FIXTURES_B64,
+    );
+    const published = harness({ ALLOW_FIXTURE_DAY: "1" }, content);
+    const today = await json(
+      await published.call(new Request("http://local/api/v1/day/today")),
+    );
+    expect(today.contentVersion).toBe(`v-${FIXTURE_DAY}`);
+
+    // Any other value is off: the production shape stays closed.
+    for (const v of ["0", "true", "", "yes"]) {
+      const off = harness(
+        { ALLOW_FIXTURE_DAY: v },
+        loadContent([], BUNDLED_FIXTURES_B64),
+      );
+      expect(
+        (await off.call(new Request("http://local/api/v1/day/today"))).status,
+        `ALLOW_FIXTURE_DAY=${JSON.stringify(v)}`,
+      ).toBe(404);
+    }
+  });
+
+  /** The leak check under test: null when the text is clean, a reason when it is not. */
+  const flagLeak = (text: string): string | null =>
+    text.includes("ALLOW_FIXTURE_DAY")
+      ? "ALLOW_FIXTURE_DAY must never appear here"
+      : null;
+
+  it("the flag never appears in wrangler.toml or any deploy script, and the dev script keeps JUDGE_MODE", () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    // wrangler.toml covers the top-level vars and the whole production environment; the
+    // deploy path today is `wrangler deploy --env production`, which reads exactly this file.
+    expect(
+      flagLeak(readFileSync(join(here, "..", "wrangler.toml"), "utf8")),
+    ).toBeNull();
+    const pkg = JSON.parse(
+      readFileSync(join(here, "..", "package.json"), "utf8"),
+    ) as { scripts: Record<string, string> };
+    for (const [name, script] of Object.entries(pkg.scripts)) {
+      if (name === "dev") continue;
+      expect(flagLeak(script), `scripts.${name}`).toBeNull();
+    }
+    // The dev script is the one place the flag may live, via --var, and it keeps the
+    // JUDGE_MODE stub signal (D-100: not yet dropped).
+    expect(pkg.scripts.dev).toContain("--var ALLOW_FIXTURE_DAY:1");
+    expect(pkg.scripts.dev).toContain("--var JUDGE_MODE:dev-stub");
+  });
+
+  it("failure path: a planted flag in the deploy config is caught", () => {
+    const planted = '[env.production.vars]\nALLOW_FIXTURE_DAY = "1"\n';
+    expect(flagLeak(planted)).not.toBeNull();
   });
 });
 

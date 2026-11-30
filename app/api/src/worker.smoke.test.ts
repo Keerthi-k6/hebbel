@@ -10,8 +10,9 @@ import { statements, useLocalTmp } from "./testkit";
 // Worker runtime is exercised end to end: bundling, D1 binding, config and routes.
 const apiDir = join(dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = join(apiDir, ".cache", "wrangler", "smoke-dist");
-// Two instances of the same bundled Worker: production shape (no JUDGE_MODE, so the bundled
-// fixture day must NOT be served, D-029) and local-play shape (D-047) for the endpoint tour.
+// Two instances of the same bundled Worker: production shape (no JUDGE_MODE, no
+// ALLOW_FIXTURE_DAY, so the bundled fixture day must NOT be served, D-029) and local-play
+// shape (D-047, plus the D-100 dev-only flag the dev script passes) for the endpoint tour.
 let mf: Miniflare;
 let mfLocal: Miniflare;
 
@@ -57,7 +58,11 @@ beforeAll(async () => {
     DAILY_JUDGE_BUDGET: "100",
   };
   mf = await startMf(base);
-  mfLocal = await startMf({ ...base, JUDGE_MODE: "dev-stub" });
+  mfLocal = await startMf({
+    ...base,
+    JUDGE_MODE: "dev-stub",
+    ALLOW_FIXTURE_DAY: "1",
+  });
 }, 120_000);
 
 afterAll(async () => {
