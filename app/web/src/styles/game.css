@@ -404,15 +404,16 @@ body.hb-playing .hb-scene {
   box-shadow: none;
 }
 /* Bottom sheet (P1-56, P1-67): compact, docked, the network stays visible behind it. The dock
-   counts it into --hb-inset-bottom, so the renderer refits above it. Height: at most about 36
-   percent of the viewport at 640 and about 30 percent from 800 up (6dvh + 192px meets both, an
-   estimate). On screens wider than 640 px the sheet is a centred 640 px column; on phones it is
-   the dock width, which is already full width minus the safe-area padding. */
+   counts it into --hb-inset-bottom, so the renderer refits above it. Height: the whole card
+   must fit, nothing clipped (D-089 item 6), so the flat term carries the card's full content
+   at 360 and 412 wide (the css test computes the fit). On screens wider than 640 px the sheet
+   is a centred 640 px column; on phones it is the dock width, which is already full width
+   minus the safe-area padding. */
 .hb-reveal.hb-sheet {
   width: 100%;
   max-width: 640px;
   margin-inline: auto;
-  max-height: calc(6dvh + 192px);
+  max-height: calc(6dvh + 240px);
   overflow: hidden;
   gap: 6px;
   align-items: stretch;
@@ -440,8 +441,11 @@ body.hb-playing .hb-scene {
   gap: 10px;
   text-align: left;
 }
+/* The card mascot at about 66 CSS px, the reference page's size (D-089 item 5), square so the
+   head row's height never depends on the sprite's stage aspect. */
 .hb-sheet .hb-mascot {
-  width: clamp(44px, calc(var(--hb-u) * 11), 60px);
+  width: 66px;
+  height: 66px;
   flex: none;
 }
 .hb-sheet .hb-rmeta {

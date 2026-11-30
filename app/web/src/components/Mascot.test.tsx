@@ -122,12 +122,23 @@ describe("card draw face at the tiny stages (D-085)", () => {
               `stage 0 ${mood} ${blink} eye gap`,
             ).toBeLessThanOrEqual(eyes[1]?.[0] ?? 0);
           } else {
-            // The page's two eye bars plus the mouth its grid leaves out.
-            expect(dark.length, `stage 1 ${mood} ${blink}`).toBe(3);
-            expect(
-              dark.some((c) => c[1] > 4.7),
-              `stage 1 ${mood} ${blink} mouth`,
-            ).toBe(true);
+            // The page's two eye bars, the mood's eyes laid over them, and the mouth the
+            // grid leaves out (D-089 item 5).
+            const mouth = dark.filter((c) => c[1] > 4.7);
+            expect(mouth.length, `stage 1 ${mood} ${blink} mouth`).toBe(1);
+            const shut = mood === "sleep" || mood === "dim" || blink === "shut";
+            if (shut) {
+              // Shut eyes are the page's bars alone.
+              expect(dark.length, `stage 1 ${mood} ${blink}`).toBe(3);
+            } else {
+              // Awake: the mood's eyes reach above the bars' top edge (y 4.4), so the face
+              // never reads as the thick shut-eye bars.
+              expect(dark.length, `stage 1 ${mood} ${blink}`).toBe(5);
+              expect(
+                dark.some((c) => c[1] < 4.4),
+                `stage 1 ${mood} ${blink} open eyes`,
+              ).toBe(true);
+            }
           }
         }
       }
@@ -149,6 +160,31 @@ describe("card draw face at the tiny stages (D-085)", () => {
     expect(half[0]?.[3] ?? 0).toBeGreaterThan(shut[0]?.[3] ?? 0);
   });
 
+  it("carries the mood's eyes at the tiny stages: half for meh and smug, open otherwise (D-089 item 5)", () => {
+    // The face cells only: the body palette already differs per mood.
+    const face = (stage: 0 | 1, mood: MascotMood) =>
+      JSON.stringify(
+        mascotDrawCells(stage, mood).filter((c) => c[4] === "#07100b"),
+      );
+    for (const stage of [0, 1] as const) {
+      // The awake open-eyed moods share the open tiny face; meh and smug the half one.
+      for (const m of [
+        "listening",
+        "thinking",
+        "happy",
+        "sad",
+        "dizzy",
+      ] as const) {
+        expect(face(stage, m), `stage ${stage} ${m}`).toBe(face(stage, "idle"));
+      }
+      expect(face(stage, "smug")).toBe(face(stage, "meh"));
+      expect(face(stage, "meh")).not.toBe(face(stage, "idle"));
+      // An awake mood is never drawn with the shut-eye face at the result.
+      expect(face(stage, "happy")).not.toBe(face(stage, "sleep"));
+      expect(face(stage, "happy")).not.toBe(face(stage, "dim"));
+    }
+  });
+
   it("is the page's exact grid from stage 2 on, where the page draws a face", () => {
     for (const stage of [2, 3, 4] as const) {
       for (const mood of MASCOT_MOODS) {
@@ -166,7 +202,8 @@ describe("card draw face at the tiny stages (D-085)", () => {
 
   it("failure path: the bare page grid carries no face, so the draw layer carries it", () => {
     // Reverting the draw to the bare grid leaves the stage 0 sprite without a single dark
-    // cell and the stage 1 sprite without a mouth, which fails the drawn-face test above.
+    // cell, the stage 1 sprite without a mouth, and the stage 1 bars reading as shut eyes
+    // (no cell above their top edge), which fails the drawn-face tests above.
     expect(
       mascotCells(0, "idle").some((c) => c[4] === DARK),
       "stage 0 bare grid dark cells",
@@ -174,6 +211,10 @@ describe("card draw face at the tiny stages (D-085)", () => {
     expect(
       mascotCells(1, "idle").some((c) => c[4] === DARK && c[1] > 4.7),
       "stage 1 bare grid mouth",
+    ).toBe(false);
+    expect(
+      mascotCells(1, "idle").some((c) => c[4] === DARK && c[1] < 4.4),
+      "stage 1 bare grid open eyes",
     ).toBe(false);
     expect(mascotDrawCells(0, "idle")).not.toEqual(mascotCells(0, "idle"));
     expect(mascotDrawCells(1, "idle")).not.toEqual(mascotCells(1, "idle"));
@@ -281,7 +322,7 @@ describe("design page parity (D-073)", () => {
     {
       stages: [0, 1],
       reason:
-        "the page's stage 0 grid is a single cell and its stage 1 grid has eye bars but no mouth; the app draws the tiny face over them per D-085, D-048 and D-059b: a face at every stage",
+        "the page's stage 0 grid is a single cell and its stage 1 grid has eye bars but no mouth; the app draws the tiny face over them per D-085, D-048 and D-059b: a face at every stage, and since D-089 item 5 the stage 1 draw lays the mood's eyes over the bars, which otherwise read as thick shut eyes on the result card",
     },
   ];
 

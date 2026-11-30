@@ -216,8 +216,10 @@ export function mascotCells(
  * scene draws (P1-94, D-084). The page's stage 0 grid is a single cell and its stage 1 grid has
  * eye bars but no mouth, and the page gets away with it because it draws them small; the card
  * draws every stage at the D-064 56 CSS px floor, where a blank square reads as broken (D-048 and
- * D-059b: a face at every stage). The grids themselves stay the page's, pinned cell by cell by
- * the parity test, which records this draw as its one allowed deviation.
+ * D-059b: a face at every stage). Since D-089 item 5 the draw also carries the mood's eyes over
+ * the stage 1 bars, which otherwise read as thick shut eyes on the result card. The grids
+ * themselves stay the page's, pinned cell by cell by the parity test, which records this draw as
+ * its one allowed deviation.
  */
 export function tinyFaceCells(
   stage: 0 | 1,
@@ -228,9 +230,10 @@ export function tinyFaceCells(
   const out: Cell[] = [];
   const R = (x: number, y: number, w: number, h: number) =>
     out.push([x, y, w, h, K]);
-  // Eyes shut while blinking, asleep or dim; half-open mid-blink, as the big faces do.
+  // The eyes carry the mood (D-089 item 5): half-open for meh and smug, as the big faces
+  // draw them; shut while blinking, asleep or dim; open for every other awake mood.
   const shut = blink === "shut" || mood === "sleep" || mood === "dim";
-  const half = !shut && blink === "half";
+  const half = !shut && (blink === "half" || mood === "meh" || mood === "smug");
   if (stage === 0) {
     // Inside the single body cell at (4, 4): two eyes with a clear gap, a mouth below.
     const eh = shut ? 0.08 : half ? 0.14 : 0.26;
@@ -240,7 +243,13 @@ export function tinyFaceCells(
     R(4.28, 4.66, 0.44, 0.12);
     return out;
   }
-  // Stage 1: the page's eye bars already sit at 4.4; add the mouth its grid leaves out.
+  // Stage 1: the page's eye bars (1 by 0.3 at y 4.4) read as thick shut eyes at card size,
+  // so the draw lays the mood's open or half eyes over them; the bars stay underneath, still
+  // the page's exact grid. Shut moods keep the bars alone: they already are the shut eyes.
+  if (!shut) {
+    R(3, half ? 4.3 : 4.2, 1, half ? 0.45 : 0.6);
+    R(5, half ? 4.3 : 4.2, 1, half ? 0.45 : 0.6);
+  }
   R(3.8, 4.82, 1.4, 0.16);
   return out;
 }
