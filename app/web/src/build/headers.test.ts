@@ -10,6 +10,7 @@ import {
   buildHeadersFile,
   collectInlineScriptHashes,
   contentSecurityPolicy,
+  HSTS_MAX_AGE,
   hashScriptBody,
   inlineScriptHashes,
   PLACEHOLDER_SITE_URL,
@@ -61,6 +62,15 @@ describe("buildHeadersFile", () => {
     expect(file).toContain(
       "Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()",
     );
+    // HSTS (D-106): one year, no includeSubDomains, no preload for v1.
+    expect(file).toContain(
+      `Strict-Transport-Security: max-age=${HSTS_MAX_AGE}`,
+    );
+    // Failure path: the value is asserted exactly, so a weakened max-age, an
+    // includeSubDomains or a preload directive fails the test.
+    expect(file).not.toMatch(/max-age=(?!31536000\b)\d+/);
+    expect(file).not.toContain("includeSubDomains");
+    expect(file).not.toContain("preload");
     // One origin: the file names no URL at all (ADR-004, ADR-012).
     expect(file).not.toMatch(/https?:\/\//);
     expect(file).not.toMatch(/\b(unsafe-eval|unsafe-hashes)\b/);
@@ -73,6 +83,14 @@ describe("buildHeadersFile", () => {
     expect(
       buildHeadersFile({ indexable: true, inlineScriptHashes: [] }),
     ).not.toContain("X-Robots-Tag");
+  });
+
+  it("ships HSTS on private and indexable builds alike", () => {
+    for (const indexable of [false, true]) {
+      expect(buildHeadersFile({ indexable, inlineScriptHashes: [] })).toContain(
+        `Strict-Transport-Security: max-age=${HSTS_MAX_AGE}`,
+      );
+    }
   });
 
   it("lists one hash per inline script in script-src", () => {

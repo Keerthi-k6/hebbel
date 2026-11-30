@@ -28,6 +28,9 @@ import { pathToFileURL } from "node:url";
 /** Must match PLACEHOLDER_SITE_URL in src/layouts/site.ts (a test cross-checks). */
 export const PLACEHOLDER_SITE_URL = "https://hebbel.invalid";
 
+/** HSTS lifetime in seconds: one year (audit:headers wants at least 180 days). */
+export const HSTS_MAX_AGE = 31_536_000;
+
 export interface HeadersEnv {
   PUBLIC_SITE_URL?: string;
   PUBLIC_SITE_INDEXABLE?: string;
@@ -117,6 +120,10 @@ export function buildHeadersFile({
     "  Referrer-Policy: strict-origin-when-cross-origin",
     "  X-Frame-Options: DENY",
     "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()",
+    // HSTS (go-live privacy check section 5, D-106): https-only site, one year.
+    // No includeSubDomains and no preload for v1: the workers.dev host has no
+    // subdomains to protect and a later custom domain may host others.
+    `  Strict-Transport-Security: max-age=${HSTS_MAX_AGE}`,
   ];
   // The header twin of the robots meta and robots.txt (go-live runbook section 14).
   if (!indexable) {
