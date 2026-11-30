@@ -90,6 +90,37 @@ export interface BatchHooks {
   onLayerLit?(step: number, steps: number): void;
   onRouteLaid?(): void;
   onSignalArrived?(): void;
+  /**
+   * The connect-back pulse reaches one point of its reverse path. Points run from the mascot (a
+   * batch that reaches the output) or from the dead neuron (a dead end) back to the input.
+   * - `count` is the number of points on the reverse path, at least 2.
+   * - `index` is an integer from 0 to `count - 1`, strictly increasing, at most once each. For a
+   *   batch that reaches the output every index is called; for a dead end the calls stop at the
+   *   fizzle, so the last index is never called.
+   * - `pan` is a number from -1 to 1: the horizontal position of that point on screen, left to
+   *   right. A presentation hint for stereo placement; it carries no game data. A renderer with
+   *   no position (no scene) passes 0.
+   * - All calls come after `onSignalArrived` and before `onBackwardDone`. Do not assume any
+   *   spacing between calls; they may arrive together.
+   * - A cancelled batch (newer `setNetwork`, `playBatch` or `dispose`) makes no further calls.
+   * - Carries no answer, tier or neuron data. The host already holds the `BatchPlan`.
+   * - A hook that throws must not stop the batch. The renderer catches the error and carries on.
+   */
+  onTraceNode?(index: number, count: number, pan: number): void;
+  /**
+   * A dead end only: the pulse gives out. At most once, after the last `onTraceNode` and before
+   * `onTraceDone`; never called when the batch reaches the output. The other rules of
+   * `onTraceNode` apply: no spacing guarantee, no calls after a cancel, no answer or tier data,
+   * and a throwing hook must not stop the batch.
+   */
+  onTraceFizzle?(): void;
+  /**
+   * The pulse has finished its run. Exactly once per batch that plays a trace, after every
+   * `onTraceNode` and after any `onTraceFizzle`, and before `onBackwardDone`. The other rules of
+   * `onTraceNode` apply: no spacing guarantee, no calls after a cancel, no answer or tier data,
+   * and a throwing hook must not stop the batch.
+   */
+  onTraceDone?(): void;
   onBackwardDone?(): void;
 }
 

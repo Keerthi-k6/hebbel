@@ -72,4 +72,34 @@ describe("renderer data contracts", () => {
     const bad: BatchHooks = { onLayerLit(_step: string, _steps: string) {} };
     expect(bad).toBeDefined();
   });
+
+  it("keeps BatchHooks additive: the trace hooks are optional and typed", () => {
+    const oldOnly = {
+      onLayerLit(_step: number, _steps: number) {},
+      onRouteLaid() {},
+      onSignalArrived() {},
+      onBackwardDone() {},
+    };
+    const withTrace = {
+      ...oldOnly,
+      onTraceNode(_index: number, _count: number, _pan: number) {},
+      onTraceFizzle() {},
+      onTraceDone() {},
+    };
+    expectTypeOf(oldOnly).toExtend<BatchHooks>();
+    expectTypeOf(withTrace).toExtend<BatchHooks>();
+    expectTypeOf<
+      NonNullable<BatchHooks["onTraceNode"]>
+    >().parameters.toEqualTypeOf<[index: number, count: number, pan: number]>();
+    const badIndex: BatchHooks = {
+      // @ts-expect-error onTraceNode takes numbers, not strings
+      onTraceNode(_index: string, _count: number, _pan: number) {},
+    };
+    const badFizzle: BatchHooks = {
+      // @ts-expect-error onTraceFizzle takes no parameters
+      onTraceFizzle(_why: string) {},
+    };
+    expect(badIndex).toBeDefined();
+    expect(badFizzle).toBeDefined();
+  });
 });
