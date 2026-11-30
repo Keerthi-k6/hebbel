@@ -1069,3 +1069,12 @@ Entry format:
 - answer: Skip the per-task reviewers for every task, security-surface included. Builders still run the task's Checks and npm run ci (tests, types, Biome and the secret scan), and those still gate every merge. Safety floors are unchanged: no main, no secrets, no deploy, no billing, no deleting data, and high-risk and L0 tasks still stop for the owner. Instead, run ONE batch review before the first deploy: reviewer plus security-reviewer over everything merged without review since D-074, with the P2 chain, the Worker, headers, auth and Access, the content tools and the secret handling as the priority. The deploy is not started until that batch review passes or its blocking findings are fixed.
 - answered-by: owner (relayed by the assistant), 2026-12-01
 - applied:
+
+## D-106 Answers to the P2-10 privacy check (F1, F4, Workers Logs, HSTS) and an id collision
+- task: P2-10, P2-12, P2-13 and the parked go-live tasks
+- status: answered
+- asked: 2026-12-01
+- question: P2-10 (ops/security/go-live-privacy-check.md) asks the owner: F1 the site copy says typed text appears publicly "only after a human review", but a shared unlisted answer's text shows in-game once 3 distinct sessions send it (UNLISTED_TOP_MIN_SESSIONS=3) with no review path; F4 submissions, locks and reports all share the 30-day SUBMISSION_RETENTION_DAYS window; Workers Logs on or off; HSTS in the go-live headers.
+- answer: (F1) Make the copy true; do not add a review gate for v1. Keep the threshold at 3 distinct sessions and reword the site copy and FAQ to say what happens (typed answers that three different players send can show up in the game for other players; nothing is posted with a name). P2-12 is the copy-fix task and is go. If the owner later wants a review gate, that is a new task. (F4) Keep one 30-day window for all three tables for v1 (as D-097 said); per-table windows later if needed. (Workers Logs) Keep observability OFF in wrangler.toml; the allowlisted events plus wrangler tail cover v1. (HSTS) Yes: max-age=31536000, no includeSubDomains, no preload; P2-13 is go. (Id collision) P2-15, P2-16 and P2-17 already exist as merged tasks (the token budget, the verify pace and the recheck caps). The parked cross-origin and in-Worker-gate tasks must NOT take P2-15/P2-16: renumber them to P2-18 and P2-19 in playbook/go-live.md and anywhere they are named (also check Appendix B). These are private-launch defaults; the owner can change any of them before the public switch.
+- answered-by: assistant under D-066, 2026-12-01
+- applied:
