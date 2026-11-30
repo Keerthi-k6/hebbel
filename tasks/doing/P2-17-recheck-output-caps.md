@@ -27,6 +27,7 @@ The recheck role fits inside its model's output limits: its own cap, tiny ids-on
 
 - `app/tools/content/src/provider.ts`, `app/tools/content/src/provider.test.ts`
 - `app/tools/content/src/verify.ts`, `app/tools/content/src/verify.test.ts`
+- `app/tools/content/src/generate.test.ts` (the one shared-cap assertion only, under the D-063/D-066 standing permission: the recheck request's expected max_completion_tokens updated to RECHECK_MAX_COMPLETION_TOKENS, since the test pinned the shared-cap behaviour D-104 replaces)
 
 ## Acceptance criteria
 
