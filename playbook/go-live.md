@@ -37,7 +37,7 @@ Recommended: both on Cloudflare, one origin. One Worker serves the API under `/a
 | Cost | 0 US dollars (verify on the provider's page) | 0 US dollars |
 | Downsides | The static files ship with the Worker upload, so a site-only change redeploys the Worker. The public name is `workers.dev` until you buy a domain (billing gate, later). | A public repo is a permanent copy of every build in git history. Source map and leak risk is yours to watch. |
 
-Decision for the private phase: one origin on Cloudflare. A cross-origin variant is parked as task P2-12 and only starts if you pick GitHub Pages for the public phase.
+Decision for the private phase: one origin on Cloudflare. A cross-origin variant is parked as task P2-18 and only starts if you pick GitHub Pages for the public phase.
 
 ## 2. Content run (no cloud account needed)
 
@@ -165,7 +165,7 @@ The simplest option that works on a phone: Cloudflare Access with a one-time PIN
 3. Check, with no cookies (a private browser tab, or the smoke script below): the URL redirects to a `cloudflareaccess.com` login page, including `/api/v1/health`. Check that preview URLs are off (the same Settings page lists them; `preview_urls = false` in the config). A second, ungated hostname would defeat the gate.
 4. Roll back: in Zero Trust, Access, Applications, delete or disable the application. The URL is public again within minutes, so only do it on purpose.
 
-6b. If Access is not available without a card, do not add a card. Tell the planner. Task P2-13 (parked) describes an in-Worker passphrase gate, which needs one extra Worker secret. You asked for two secrets only, so that is your decision.
+6b. If Access is not available without a card, do not add a card. Tell the planner. Task P2-19 (parked) describes an in-Worker passphrase gate, which needs one extra Worker secret. You asked for two secrets only, so that is your decision.
 
 Known effect: when the Access session expires, a fetch from the game returns the login redirect, which the client treats as a network error. Reloading the page signs you in again.
 
@@ -288,7 +288,7 @@ Do not do this as part of go-live. Preconditions: P1-18 items marked "blocks goi
 5. When no day is published for today's date, production answers "No day is open" (P2-07). The build-phases doc says a safe previous day is replayed instead. Which do you want for v1? The planner suggests the honest 404 until the content batch is long enough that it cannot happen.
 6. Retention for `locks` and `reports`: P2-08 reuses the 30-day setting. Confirm, or name other windows. ADR-012 still lists 30 days as proposed (Q9).
 7. D-048 asked for the dev stub flag to be removed from the local `dev` script once a key exists. This plan keeps it for local play and relies on the production guard instead. Confirm.
-8. Access without a card: if Zero Trust asks for one, do you accept the third secret in P2-13 instead?
+8. Access without a card: if Zero Trust asks for one, do you accept the third secret in P2-19 instead?
 9. Do P1-16, P1-17, P1-48, P1-49 and P1-60 gate the private URL? The P2 tasks do not wait for them.
 10. Wrangler login token: the guard hook (in `.claude/`, outside the planner's files) may not deny reads of wrangler's default config folder in your home directory. Agents already cannot read outside the repository, but check the deny list before you log in.
 
@@ -331,7 +331,7 @@ P2-01 production environment and guard
 P2-05 bank SQL (independent)       P2-09 guide example guard (independent)
 P2-10 privacy check (after P2-04, P2-08)
 P2-11 pre-live audit (after P2-02, P2-03, P2-06 to P2-10)
-Parked: P2-12 cross-origin option, P2-13 in-Worker gate
+Parked: P2-18 cross-origin option, P2-19 in-Worker gate (renumbered from P2-12/P2-13 by the queue session per D-106: the privacy check P2-10 took those ids for its fix tasks, and P2-15/P2-16/P2-17 already exist as merged tasks)
 ```
 
 Several tasks share `app.ts`, `wrangler.toml` or `app/package.json`, so they run in a chain, not in parallel.
