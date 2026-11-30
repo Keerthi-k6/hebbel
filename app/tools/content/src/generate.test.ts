@@ -8,7 +8,7 @@ import {
   generate,
   repairFeedback,
 } from "./generate.ts";
-import { dirs } from "./paths.ts";
+import { dirs, writeJsonInside } from "./paths.ts";
 import {
   fixtureProvider,
   GENERATE_MODEL,
@@ -225,6 +225,120 @@ describe("defensive parsing", () => {
     expect(feedback).toContain("finish_reason length");
     expect(feedback).toContain("You returned 5 prompts; return exactly 7");
     expect(feedback).toContain("draft fails the content schema");
+  });
+});
+
+describe("resume", () => {
+  it("skips staged days on a rerun without any model call", async () => {
+    const spy = vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    const first = fakeGroq([
+      chatBody(await goodReply()),
+      chatBody(await goodReply()),
+    ]);
+    const staged = await generate(root, {
+      provider: first.provider,
+      from: "2026-12-01",
+      days: 2,
+      firstNumber: 1,
+    });
+    expect(staged).toHaveLength(2);
+    // The rerun has no replies left: any model call would throw, so a pass
+    // proves the staged days burned no tokens (D-102).
+    const rerun = fakeGroq([]);
+    const files = await generate(root, {
+      provider: rerun.provider,
+      from: "2026-12-01",
+      days: 2,
+      firstNumber: 1,
+    });
+    expect(rerun.requests).toHaveLength(0);
+    expect(files).toHaveLength(0);
+    const d = dirs(root);
+    expect(existsSync(`${d.stagingDays}/2026-12-01.json`)).toBe(true);
+    expect(existsSync(`${d.stagingDays}/2026-12-02.json`)).toBe(true);
+    expect(printedLines(spy)).toContain("already staged and valid");
+  });
+
+  it("redrafts a staged day with --force", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    await generate(root, {
+      provider: fakeGroq([chatBody(await goodReply())]).provider,
+      from: "2026-12-01",
+      days: 1,
+      firstNumber: 1,
+    });
+    const rerun = fakeGroq([chatBody(await goodReply())]);
+    const files = await generate(root, {
+      provider: rerun.provider,
+      from: "2026-12-01",
+      days: 1,
+      firstNumber: 1,
+      force: true,
+    });
+    expect(rerun.requests).toHaveLength(1);
+    expect(files).toHaveLength(1);
+  });
+
+  it("redrafts a staged file that fails the schema", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    await generate(root, {
+      provider: fakeGroq([chatBody(await goodReply())]).provider,
+      from: "2026-12-01",
+      days: 1,
+      firstNumber: 1,
+    });
+    const d = dirs(root);
+    writeJsonInside(d.staging, `${d.stagingDays}/2026-12-01.json`, {
+      prompts: "not a day",
+    });
+    const rerun = fakeGroq([chatBody(await goodReply())]);
+    const files = await generate(root, {
+      provider: rerun.provider,
+      from: "2026-12-01",
+      days: 1,
+      firstNumber: 1,
+    });
+    expect(rerun.requests).toHaveLength(1);
+    expect(files).toHaveLength(1);
+    expect(
+      DaySchema.parse(JSON.parse(readFileSync(files[0] as string, "utf8")))
+        .dayId,
+    ).toBe("2026-12-01");
+  });
+
+  it("continues where a failed run stopped, keeping the staged day", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    const failed = fakeGroq([
+      chatBody(await goodReply()),
+      chatBody(await replyWithPrompts(5)),
+      chatBody(await replyWithPrompts(5)),
+      chatBody(await replyWithPrompts(5)),
+      chatBody(await replyWithPrompts(5)),
+    ]);
+    await expect(
+      generate(root, {
+        provider: failed.provider,
+        from: "2026-12-01",
+        days: 2,
+        firstNumber: 1,
+      }),
+    ).rejects.toThrow(/2026-12-02 failed/);
+    const rerun = fakeGroq([chatBody(await goodReply())]);
+    const files = await generate(root, {
+      provider: rerun.provider,
+      from: "2026-12-01",
+      days: 2,
+      firstNumber: 1,
+    });
+    expect(rerun.requests).toHaveLength(1);
+    expect(files).toHaveLength(1);
+    const d = dirs(root);
+    expect(existsSync(`${d.stagingDays}/2026-12-01.json`)).toBe(true);
+    expect(existsSync(`${d.stagingDays}/2026-12-02.json`)).toBe(true);
   });
 });
 
