@@ -38,7 +38,7 @@ If another file is needed, stop and say so.
 ## Checks
 
 - `cd app && npm run ci`
-- `cd app && npm run test -- app/tools/content`
+- `cd app && npm run test -- tools/content` (amended by the queue session: the original line `npm run test -- app/tools/content` matches no test files because vitest filters are root-relative from app/, so it always fails; the builder ran the equivalent green and full CI green)
 
 ## Out of scope
 

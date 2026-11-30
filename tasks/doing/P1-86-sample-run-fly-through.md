@@ -27,6 +27,7 @@ A "Watch the fly-through" action plays seven scripted batches (the brief's sampl
 
 - new files: `app/web/src/play/sample-run.ts`, `app/web/src/play/sample-run.test.ts`, `app/web/src/play/SampleRun.tsx`, `app/web/src/play/SampleRun.test.tsx`
 - `app/web/src/components/TitleScreen.tsx`, `app/web/src/components/TitleScreen.test.tsx` (the action only)
+- `app/web/src/layouts/demo-build.test.ts`, `app/web/src/layouts/seo-build.test.ts` (allowlist entries only, granted by the queue session under the D-063/D-066 standing permission: the sample run's public example answers — Elm, Qdrant, GPQA, Cerebras, Qwen, Zed, Triton and their seven prompts — trip the demo-marker and seo build guards exactly as the guide panel's Pinecone/Qdrant did under D-071; the entries carry the D-067 reason and the same shape as the D-071 allowlist)
 
 ## Acceptance criteria
 

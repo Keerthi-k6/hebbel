@@ -30,6 +30,8 @@ Give the Worker a production environment that cannot carry the dev stub, the fix
 - `app/api/src/prodguard.ts` (new), `app/api/src/prodguard.test.ts` (new)
 - `app/api/src/app.ts`, `app/api/src/app.test.ts`
 - `app/api/scripts/predeploy-check.mjs` (new), `app/api/scripts/predeploy-check.test.ts` (new)
+- `app/vitest.config.ts` (one include-glob line only, granted by the queue session under the D-063/D-066 standing permission: the glob `**/src/**/*.test.{ts,tsx}` never ran the task's own allowed test file app/api/scripts/predeploy-check.test.ts; the line now also covers `**/scripts/*.test.{ts,tsx}`)
+- `app/api/src/config.test.ts` (three anchor strings only, granted by the queue session under the D-063/D-066 standing permission: its failure-path tests plant violations by replacing the old JUDGE_CHAIN and database_id placeholder texts, which criterion 1 replaced with settled values, so the plants had silently become no-ops and 8 tests failed; the anchors were updated to the new values, no check logic changed)
 
 If another file is needed (for example the frozen config contract), stop and say so. Do not add `ENVIRONMENT` to `WorkerConfig`: read it from the raw env, as `devStubEnabled` does.
 
@@ -47,7 +49,7 @@ If another file is needed (for example the frozen config contract), stop and say
 ## Checks
 
 - `cd app && npm run ci`
-- `cd app && npm run test -- app/api` (the new tests pass)
+- `cd app && npm run test -- api` (the new tests pass; amended by the queue session: the original line `npm run test -- app/api` matches no test files because vitest filters are root-relative from app/)
 - `cd app/api && npm run predeploy:check` is expected to FAIL today on the placeholder id; paste the output in the final message.
 
 ## Out of scope
