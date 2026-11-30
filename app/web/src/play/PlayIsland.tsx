@@ -208,6 +208,7 @@ function Playing({ rt }: { rt: Runtime }) {
     next: () => controller.continue(),
     submit: (text) => void director.submit(text),
     retry: () => void controller.retry(),
+    dismissSuggestion: () => controller.dismissSuggestion(),
     skip: () => controller.skipAnimation(),
     replay: () => director.replay(),
     settings: (patch) => controller.setSettings(patch),
