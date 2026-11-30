@@ -1614,9 +1614,15 @@ describe("shine pass: the demo look constants (D-061 item 3)", () => {
     });
     await clock.until(() => r.getPhase() === "backward" || done, 4000);
     sets.length = 0;
-    for (let i = 0; i < 6 && !done; i++) await clock.frame();
-    const alphas = strokeAlphas(sets, TIER_STYLE.frontier.rgb);
-    await clock.until(() => done, 4000);
+    // The route draws in behind the pulse, segment by segment, so sample the whole
+    // backward pass rather than its first frames (the pulse reaches the first edges a
+    // few hundred ms in).
+    const alphas: number[] = [];
+    while (!done) {
+      await clock.frame();
+      alphas.push(...strokeAlphas(sets, TIER_STYLE.frontier.rgb));
+      sets.length = 0;
+    }
     await run;
     expect(alphas.length).toBeGreaterThan(0);
     const peak = Math.max(...alphas);

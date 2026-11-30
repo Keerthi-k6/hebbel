@@ -208,6 +208,133 @@ export async function checkLayerLit(create: CreateRenderer): Promise<Problems> {
 }
 
 /**
+ * The optional trace hooks (contract change 5): the connect-back's node calls run in order,
+ * strictly increasing from 0, all between the arrival and onBackwardDone, with a constant
+ * count of at least 2 and a pan from -1 to 1. A success calls every index and never fizzles;
+ * a dead end fizzles once, after the last node and before done, so the last index is never
+ * called. Done fires exactly once. A renderer that never calls the hooks is conformant
+ * without them, so the check skips for one.
+ */
+export async function checkTraceHooks(
+  create: CreateRenderer,
+): Promise<Problems> {
+  const problems: Problems = [];
+  const { env, renderer } = await mounted(create);
+  for (const hallucination of [false, true]) {
+    const plan = makePlan(hallucination ? "hall" : "fine", hallucination);
+    const seen: { kind: string; index: number; count: number; pan: number }[] =
+      [];
+    let resolved = false;
+    const run = renderer
+      .playBatch(plan, {
+        onSignalArrived: () =>
+          seen.push({ kind: "signal", index: 0, count: 0, pan: 0 }),
+        onTraceNode: (index, count, pan) =>
+          seen.push({ kind: "node", index, count, pan }),
+        onTraceFizzle: () =>
+          seen.push({ kind: "fizzle", index: 0, count: 0, pan: 0 }),
+        onTraceDone: () =>
+          seen.push({ kind: "done", index: 0, count: 0, pan: 0 }),
+        onBackwardDone: () =>
+          seen.push({ kind: "backward", index: 0, count: 0, pan: 0 }),
+      })
+      .then(() => {
+        resolved = true;
+      });
+    const frames = await env.clock.until(() => resolved, 6000);
+    await run;
+    const label = hallucination ? "dead end" : "normal batch";
+    if (frames === null) {
+      problems.push(`${label}: playBatch never resolved`);
+      continue;
+    }
+    const nodes = seen.filter((s) => s.kind === "node");
+    const others = seen.filter((s) => s.kind === "fizzle" || s.kind === "done");
+    // The hooks are optional: a renderer that never calls them skips this check.
+    if (nodes.length === 0 && others.length === 0) continue;
+    const kinds = seen.map((s) => s.kind);
+    const signalAt = kinds.indexOf("signal");
+    const backAt = kinds.lastIndexOf("backward");
+    if (signalAt < 0 || backAt < 0) {
+      problems.push(
+        `${label}: the trace hooks ran without signal and backward`,
+      );
+      continue;
+    }
+    seen.forEach((s, i) => {
+      if (
+        (s.kind === "node" || s.kind === "fizzle" || s.kind === "done") &&
+        (i < signalAt || i > backAt)
+      ) {
+        problems.push(
+          `${label}: a ${s.kind} call fired outside the arrival and onBackwardDone`,
+        );
+      }
+    });
+    // The node calls: strictly increasing from 0, at most once each, one count, a pan in range.
+    let lastIndex = -1;
+    nodes.forEach((s, i) => {
+      if (s.index !== i)
+        problems.push(
+          `${label}: node call ${i} carried index ${s.index}, expected ${i}`,
+        );
+      if (s.index <= lastIndex)
+        problems.push(`${label}: the node indices are not strictly increasing`);
+      lastIndex = s.index;
+      if (!Number.isInteger(s.count) || s.count < 2)
+        problems.push(
+          `${label}: node call ${i} carried count ${s.count}, expected at least 2`,
+        );
+      if (s.pan < -1 || s.pan > 1 || !Number.isFinite(s.pan))
+        problems.push(
+          `${label}: node call ${i} carried pan ${s.pan}, expected -1 to 1`,
+        );
+    });
+    const counts = new Set(nodes.map((s) => s.count));
+    if (counts.size > 1)
+      problems.push(`${label}: the node calls disagree about count`);
+    const count = nodes[0]?.count ?? 0;
+    const fizzles = seen.filter((s) => s.kind === "fizzle");
+    const dones = seen.filter((s) => s.kind === "done");
+    if (!hallucination) {
+      if (fizzles.length > 0)
+        problems.push(
+          `${label}: onTraceFizzle fired for a batch that reaches the output`,
+        );
+      if (count >= 2 && nodes.length !== count)
+        problems.push(
+          `${label}: ${nodes.length} node calls for count ${count}, expected every index`,
+        );
+    } else {
+      if (fizzles.length !== 1)
+        problems.push(
+          `${label}: onTraceFizzle fired ${fizzles.length} times, expected once`,
+        );
+      const lastNode = kinds.lastIndexOf("node");
+      const fizzleAt = kinds.indexOf("fizzle");
+      if (fizzleAt < lastNode)
+        problems.push(`${label}: the fizzle fired before the last node`);
+      if (count >= 2 && nodes.length >= count)
+        problems.push(
+          `${label}: the last index fired for a dead end, expected it never called`,
+        );
+    }
+    if (dones.length !== 1)
+      problems.push(
+        `${label}: onTraceDone fired ${dones.length} times, expected once`,
+      );
+    const doneAt = kinds.indexOf("done");
+    const doneFizzleAt = kinds.indexOf("fizzle");
+    if (doneAt >= 0 && doneAt < kinds.lastIndexOf("node"))
+      problems.push(`${label}: onTraceDone fired before the last node`);
+    if (doneAt >= 0 && doneFizzleAt > doneAt)
+      problems.push(`${label}: the fizzle fired after onTraceDone`);
+  }
+  renderer.dispose();
+  return problems;
+}
+
+/**
  * One batch at a time: a second playBatch while one runs rejects with an Error, the first one
  * still plays to the end with its hooks in order, and the next batch is accepted afterwards.
  */

@@ -11,6 +11,7 @@ import {
   checkOneBatchAtATime,
   checkSpeedScaling,
   checkSurface,
+  checkTraceHooks,
   MOODS,
 } from "./checks";
 import type { ManualClock } from "./fake-dom";
@@ -37,6 +38,10 @@ interface Flaws {
   drawnMoods?: MascotMood[];
   /** Fire the optional layer hook the wrong number of times, out of order, with a bad count. */
   layerLitWrong?: boolean;
+  /** Fire the optional trace hooks correctly, between the arrival and the backward done. */
+  traceRight?: boolean;
+  /** Fire the optional trace hooks wrong: out of order, bad pan, a fizzle on a success. */
+  traceWrong?: boolean;
 }
 
 function fake(flaws: Flaws): CreateRenderer {
@@ -139,6 +144,24 @@ function fake(flaws: Flaws): CreateRenderer {
       else hooks?.onRouteLaid?.();
       await sleep(400);
       hooks?.onSignalArrived?.();
+      if (flaws.traceRight || flaws.traceWrong) {
+        const fail =
+          (_plan as { reachesOutput?: boolean }).reachesOutput === false;
+        if (flaws.traceWrong) {
+          hooks?.onTraceNode?.(1, 2, 0);
+          hooks?.onTraceNode?.(0, 2, 5);
+          if (!fail) hooks?.onTraceFizzle?.();
+          hooks?.onTraceDone?.();
+          hooks?.onTraceDone?.();
+        } else {
+          const count = 3;
+          const last = fail ? count - 1 : count;
+          for (let i = 0; i < last; i++)
+            hooks?.onTraceNode?.(i, count, (i / (count - 1)) * 2 - 1);
+          if (fail) hooks?.onTraceFizzle?.();
+          hooks?.onTraceDone?.();
+        }
+      }
       await sleep(400);
       if (flaws.hooksBackwards) hooks?.onRouteLaid?.();
       else hooks?.onBackwardDone?.();
@@ -208,6 +231,30 @@ describe("conformance checks", () => {
     ).toBe(true);
     expect(problems.some((p) => p.includes("carried step 1"))).toBe(true);
     expect(problems.some((p) => p.includes("carried steps 5"))).toBe(true);
+  });
+
+  it("skip the trace-hook check for a renderer that never calls them", async () => {
+    expect(await checkTraceHooks(fake({}))).toEqual([]);
+  });
+
+  it("pass the trace-hook check when the hooks are well behaved", async () => {
+    expect(await checkTraceHooks(fake({ traceRight: true }))).toEqual([]);
+  });
+
+  it("flag trace hooks out of order, out of range, or fizzling a success (failure path)", async () => {
+    const problems = await checkTraceHooks(fake({ traceWrong: true }));
+    expect(problems.some((p) => p.includes("not strictly increasing"))).toBe(
+      true,
+    );
+    expect(problems.some((p) => p.includes("expected -1 to 1"))).toBe(true);
+    expect(
+      problems.some((p) =>
+        p.includes("onTraceFizzle fired for a batch that reaches the output"),
+      ),
+    ).toBe(true);
+    expect(problems.some((p) => p.includes("onTraceDone fired 2 times"))).toBe(
+      true,
+    );
   });
 
   it("pass the one-batch-at-a-time check for a well-behaved renderer", async () => {

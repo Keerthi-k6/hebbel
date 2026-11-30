@@ -1318,13 +1318,13 @@ describe("playBatch: the arrival at time zero (D-086 step 2)", () => {
       const s = await setup();
       let peak = 0;
       await play(s, makePlan(tier, tier === "hall"), () => {
-        const phase = s.r.getPhase();
-        if (phase === "pullout" || phase === "backward") {
+        // The pull-out itself stays quiet: the arrival owns its effects, and the
+        // connect-back's rings and sparks belong to the backward trace (D-086 step 3).
+        if (s.r.getPhase() === "pullout") {
           const c = s.r.getEffectCounts();
           peak = Math.max(peak, c.particles + c.rings);
         }
       });
-      // The arrival owns the effects; the pull-out only shows the feed on the overview.
       expect(peak, tier).toBe(0);
       s.r.dispose();
     }
@@ -1348,6 +1348,270 @@ describe("playBatch: the arrival at time zero (D-086 step 2)", () => {
       );
       s.r.dispose();
     }
+  });
+});
+
+describe("playBatch: the connect-back trace (D-086 step 3, contract change 5)", () => {
+  interface Call {
+    kind: "route" | "signal" | "node" | "fizzle" | "done" | "backward";
+    index?: number;
+    count?: number;
+    pan?: number;
+    frame: number;
+    at: number;
+  }
+
+  /** Plays one batch and records every hook call in order, with the frame and the clock time. */
+  async function traceRun(s: Setup, plan: BatchPlan, hooks: BatchHooks = {}) {
+    const seen: Call[] = [];
+    let frames = 0;
+    let done = false;
+    const mark = (c: Omit<Call, "frame" | "at">) =>
+      seen.push({ ...c, frame: frames, at: s.clock.now });
+    const run = s.r
+      .playBatch(plan, {
+        ...hooks,
+        onRouteLaid: () => mark({ kind: "route" }),
+        onSignalArrived: () => mark({ kind: "signal" }),
+        onTraceNode: (index, count, pan) => {
+          mark({ kind: "node", index, count, pan });
+          hooks.onTraceNode?.(index, count, pan);
+        },
+        onTraceFizzle: () => {
+          mark({ kind: "fizzle" });
+          hooks.onTraceFizzle?.();
+        },
+        onTraceDone: () => {
+          mark({ kind: "done" });
+          hooks.onTraceDone?.();
+        },
+        onBackwardDone: () => {
+          mark({ kind: "backward" });
+          done = true;
+        },
+      })
+      .then(() => {
+        done = true;
+      });
+    const n = await s.clock.until(() => {
+      frames++;
+      return done;
+    }, 8000);
+    await run;
+    if (n === null) throw new Error("the batch never finished");
+    return seen;
+  }
+
+  /** The node calls, as "index:count" pairs. */
+  const nodes = (seen: Call[]) =>
+    seen.filter((c) => c.kind === "node").map((c) => `${c.index}:${c.count}`);
+
+  it("fires the trace hooks in order between the arrival and the backward done, in every mode", async () => {
+    const modes = [
+      { name: "normal", speed: 1, reduced: false, low: false },
+      { name: "fast mode", speed: 3, reduced: false, low: false },
+      { name: "reduce effects", speed: 1, reduced: true, low: true },
+      { name: "skip animation", speed: 1_000_000, reduced: false, low: false },
+    ] as const;
+    for (const camera of ["chase", "first-person"] as const) {
+      for (const mode of modes) {
+        const s = await setup(
+          { ...defaultOptions, reducedMotion: mode.reduced },
+          { camera },
+        );
+        s.r.setSpeed(mode.speed);
+        if (mode.low) s.r.setQuality("low");
+        const seen = await traceRun(s, makePlan("fine"));
+        expect(
+          seen.map((c) => c.kind),
+          `${camera} ${mode.name}`,
+        ).toEqual([
+          "route",
+          "signal",
+          "node",
+          "node",
+          "node",
+          "node",
+          "node",
+          "node",
+          "done",
+          "backward",
+        ]);
+        expect(nodes(seen), `${camera} ${mode.name}`).toEqual([
+          "0:6",
+          "1:6",
+          "2:6",
+          "3:6",
+          "4:6",
+          "5:6",
+        ]);
+        for (const c of seen) {
+          if (c.kind === "node") {
+            expect(c.pan, `${camera} ${mode.name} pan`).toBeGreaterThanOrEqual(
+              -1,
+            );
+            expect(c.pan, `${camera} ${mode.name} pan`).toBeLessThanOrEqual(1);
+          }
+        }
+        s.r.dispose();
+      }
+    }
+  });
+
+  it("plays the same order for every tier, at each tier's own pace", async () => {
+    for (const tier of TIER_LIST) {
+      const s = await setup();
+      const seen = await traceRun(s, makePlan(tier, tier === "hall"));
+      const wantKinds =
+        tier === "hall"
+          ? ["route", "signal", "node", "node", "fizzle", "done", "backward"]
+          : [
+              "route",
+              "signal",
+              "node",
+              "node",
+              "node",
+              "node",
+              "node",
+              "node",
+              "done",
+              "backward",
+            ];
+      expect(
+        seen.map((c) => c.kind),
+        tier,
+      ).toEqual(wantKinds);
+      expect(nodes(seen), tier).toEqual(
+        tier === "hall"
+          ? ["0:3", "1:3"]
+          : ["0:6", "1:6", "2:6", "3:6", "4:6", "5:6"],
+      );
+      s.r.dispose();
+    }
+  });
+
+  it("plays the same order with no tunnel", async () => {
+    const s = await setup(defaultOptions, {
+      createTunnel: () => {
+        throw new Error("no tunnel here");
+      },
+    });
+    const seen = await traceRun(s, makePlan("fine"));
+    expect(seen.map((c) => c.kind)).toEqual([
+      "route",
+      "signal",
+      "node",
+      "node",
+      "node",
+      "node",
+      "node",
+      "node",
+      "done",
+      "backward",
+    ]);
+    s.r.dispose();
+  });
+
+  it("a dead end announces only the nodes before the fizzle, then fizzles and done", async () => {
+    const s = await setup();
+    const seen = await traceRun(s, makePlan("hall", true));
+    expect(seen.map((c) => c.kind)).toEqual([
+      "route",
+      "signal",
+      "node",
+      "node",
+      "fizzle",
+      "done",
+      "backward",
+    ]);
+    // Three points on the reverse path, and the last index is never called (T:2364).
+    expect(nodes(seen)).toEqual(["0:3", "1:3"]);
+    s.r.dispose();
+  });
+
+  it("the node times follow the eased schedule, and done lands with the last node", async () => {
+    const s = await setup();
+    const seen = await traceRun(s, makePlan("fine"));
+    const at = (kind: Call["kind"], index?: number) => {
+      const c = seen.find(
+        (e) => e.kind === kind && (index === undefined || e.index === index),
+      );
+      if (!c) throw new Error(`${kind} never fired`);
+      return c.at;
+    };
+    const start = at("node", 0);
+    // Offsets in ms from the first node, fine's 230 ms segments (within one 16 ms frame).
+    const want = [0, 339, 501, 649, 811, 1150];
+    const nodeCalls = seen.filter((c) => c.kind === "node");
+    nodeCalls.forEach((c, i) => {
+      const w = want[i] ?? Number.NaN;
+      expect(c.at - start, `node ${i}`).toBeGreaterThanOrEqual(w - 16);
+      expect(c.at - start, `node ${i}`).toBeLessThanOrEqual(w + 16);
+    });
+    // onTraceNode(5) and onTraceDone land in the same frame, in that order.
+    const last = nodeCalls.at(-1);
+    const doneCall = seen.find((c) => c.kind === "done");
+    if (!last || !doneCall) throw new Error("the trace never finished");
+    expect(doneCall.frame).toBe(last.frame);
+    expect(seen.indexOf(doneCall)).toBeGreaterThan(seen.indexOf(last));
+    s.r.dispose();
+  });
+
+  it("the dead-end fizzle lands about 340 ms after the pulse starts", async () => {
+    const s = await setup();
+    const seen = await traceRun(s, makePlan("hall", true));
+    const start = seen.find((c) => c.kind === "node")?.at ?? 0;
+    const fizzle = seen.find((c) => c.kind === "fizzle");
+    if (!fizzle) throw new Error("the fizzle never fired");
+    // acos(1 - 1.1)/pi * 640, within one frame.
+    expect(fizzle.at - start).toBeGreaterThanOrEqual(340 - 16);
+    expect(fizzle.at - start).toBeLessThanOrEqual(340 + 16);
+    s.r.dispose();
+  });
+
+  it("a cancelled batch makes no further trace calls (failure path)", async () => {
+    const s = await setup();
+    const seen: Call[] = [];
+    const frames = 0;
+    let done = false;
+    const mark = (c: Omit<Call, "frame" | "at">) =>
+      seen.push({ ...c, frame: frames, at: s.clock.now });
+    const run = s.r
+      .playBatch(makePlan("fine"), {
+        onTraceNode: (index, count, pan) =>
+          mark({ kind: "node", index, count, pan }),
+        onTraceFizzle: () => mark({ kind: "fizzle" }),
+        onTraceDone: () => mark({ kind: "done" }),
+        onBackwardDone: () => {
+          mark({ kind: "backward" });
+          done = true;
+        },
+      })
+      .then(() => {
+        done = true;
+      });
+    await s.clock.until(() => seen.some((c) => c.kind === "node"), 8000);
+    const soFar = seen.length;
+    s.r.setNetwork(makeState());
+    await s.clock.frames(5);
+    await run;
+    expect(done).toBe(true);
+    expect(seen.length).toBe(soFar);
+    expect(seen.some((c) => c.kind === "done")).toBe(false);
+    expect(seen.some((c) => c.kind === "backward")).toBe(false);
+    s.r.dispose();
+  });
+
+  it("a throwing onTraceNode does not stop the batch (failure path)", async () => {
+    const s = await setup();
+    const seen = await traceRun(s, makePlan("fine"), {
+      onTraceNode: () => {
+        throw new Error("hook broke");
+      },
+    });
+    expect(seen.map((c) => c.kind)).toContain("done");
+    expect(seen.map((c) => c.kind)).toContain("backward");
+    s.r.dispose();
   });
 });
 

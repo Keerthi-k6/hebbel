@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   DEAD_END_PROFILE,
+  easeSine,
   NORMAL_PROFILE,
   routePosition,
   routeSpeed,
@@ -80,5 +81,40 @@ describe("route easing", () => {
     expect(routePosition(5)).toBeCloseTo(1, 10);
     expect(routePosition(Number.POSITIVE_INFINITY, true)).toBeCloseTo(1, 10);
     expect(routeSpeed(9, true)).toBe(0);
+  });
+});
+
+describe("easeSine (the connect-back pulse, T:528)", () => {
+  it("starts at 0, ends at 1 and never turns back", () => {
+    expect(easeSine(0)).toBe(0);
+    expect(easeSine(1)).toBeCloseTo(1, 12);
+    let prev = -1;
+    for (const k of ks) {
+      const v = easeSine(k);
+      expect(v).toBeGreaterThanOrEqual(prev);
+      prev = v;
+    }
+  });
+
+  it("is slow at both ends and fastest in the middle (failure path: a linear ease fails)", () => {
+    // A quarter of the time covers only about 15 percent of the way: slower than linear.
+    expect(easeSine(0.25)).toBeLessThan(0.25);
+    expect(easeSine(0.75)).toBeGreaterThan(0.75);
+    // The middle crosses exactly, and the speed there is the run's peak.
+    expect(easeSine(0.5)).toBeCloseTo(0.5, 12);
+    const h = 1e-5;
+    const mid = (easeSine(0.5 + h) - easeSine(0.5 - h)) / (2 * h);
+    const start = (easeSine(h) - easeSine(0)) / h;
+    const end = (easeSine(1) - easeSine(1 - h)) / h;
+    expect(mid).toBeGreaterThan(start * 2);
+    expect(mid).toBeGreaterThan(end * 2);
+    expect(start).toBeLessThan(0.01);
+    expect(end).toBeLessThan(0.01);
+  });
+
+  it("bounds bad input like the other eases", () => {
+    expect(easeSine(Number.NaN)).toBe(0);
+    expect(easeSine(-1)).toBe(0);
+    expect(easeSine(2)).toBeCloseTo(1, 12);
   });
 });

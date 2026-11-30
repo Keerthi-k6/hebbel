@@ -70,6 +70,27 @@ import {
   V7_LOOK,
 } from "./tiers";
 import { clamp, ease, easeInOut, lerp, linear, Timeline } from "./timeline";
+import {
+  flickAt,
+  makeTracePath,
+  TRACE_CALM_SEG_MS,
+  TRACE_DONE_FADE_MS,
+  TRACE_EDGE_FLASH,
+  TRACE_EDGE_P,
+  TRACE_EDGE_W,
+  TRACE_END_FLASH,
+  TRACE_END_FLASH_MS,
+  TRACE_FIZZLE_AT,
+  TRACE_FIZZLE_FADE_MS,
+  TRACE_FLICKER,
+  TRACE_FLICKER_SEED,
+  TRACE_FX,
+  TRACE_TAIL,
+  TRACE_TAIL_STEP,
+  type TracePoint,
+  tracePan,
+  tracePos,
+} from "./trace";
 import type { ArrivalMood, ChaseArrival } from "./tunnel";
 import {
   createTunnel,
@@ -80,6 +101,7 @@ import {
   type TunnelOptions,
   type TunnelState,
 } from "./tunnel";
+import { easeSine } from "./tunnel/easing";
 import {
   arrivalMood,
   type CameraMode,
@@ -120,9 +142,14 @@ const ARRIVE_HOLD_MS = 900;
 const ARRIVE_HOLD_FAIL_MS = 1000;
 const PULL_MS = 2100;
 const PULL_REDUCED_MS = 1500;
-const BACK_LAYER_MS = 300;
 const BACK_SETTLE_MS = 450;
 const SETTLE_MS = 500;
+/**
+ * The connect-back starts once the pull-out is about halfway out (D-086 step 3). A named
+ * fraction, so a later timing task can align it with the reference's blend threshold
+ * (arrival-compare item 15) without touching the pulse itself.
+ */
+const TRACE_START_FRACTION = 0.5;
 
 interface Neuron {
   layer: number;
@@ -156,6 +183,8 @@ interface Edge {
   tier: TierId | null; // tint of the lesson that last used it
   curTier: TierId;
   curFail: boolean;
+  // The connect-back draws the route backwards (mascot to input), so p grows from b to a.
+  rev: boolean;
 }
 
 interface Particle {
@@ -165,6 +194,8 @@ interface Particle {
   vy: number;
   g: number;
   life: number;
+  /** Milliseconds the particle lives; life runs 1 to 0 over it. */
+  lifeMs: number;
   rgb: string;
   size: number;
 }
@@ -221,6 +252,24 @@ interface ChaseBatch {
    * pull-out. The chase painter starts the arrival effects once per id.
    */
   arrive?: ChaseArrival;
+}
+
+/**
+ * The connect-back pulse (D-086 step 3): one eased run along the reversed path, from the
+ * mascot (a success) or the dead neuron (a dead end) back to the input. The nodes hold the
+ * renderer's own neurons, so the path follows the picture as it sways; null is the mascot
+ * point, which has no neuron of its own.
+ */
+interface TraceState {
+  nodes: (Neuron | null)[];
+  tier: TierId;
+  fail: boolean;
+  /** Position along the path, in segment units, eased. */
+  t: number;
+  alpha: number;
+  /** Next node index to announce. */
+  next: number;
+  fizzled: boolean;
 }
 
 /** The host publishes these (pixels) so the picture stays clear of a status bar and a dock. */
@@ -362,6 +411,8 @@ export class CanvasRenderer implements SceneRenderer {
   private rings: Ring[] = [];
   private pulses: Pulse[] = [];
   private trail: TrailDot[] = [];
+  /** The connect-back pulse of the batch that is playing, null when none runs. */
+  private trace: TraceState | null = null;
   private signal: Signal = {
     on: false,
     prog: 0,
@@ -766,6 +817,7 @@ export class CanvasRenderer implements SceneRenderer {
     this.rings = [];
     this.pulses = [];
     this.trail = [];
+    this.trace = null;
     this.mounted = false;
   }
 
@@ -1190,60 +1242,178 @@ export class CanvasRenderer implements SceneRenderer {
       this.tunnelOpacity = v;
     });
     // As in the prototype, the new connection starts to draw in once the view is about halfway out.
-    await this.step(this.timeline.wait(pullMs * 0.5), run);
+    await this.step(this.timeline.wait(pullMs * TRACE_START_FRACTION), run);
 
-    // Step 4b: the new connection draws itself in, thicker and brighter, with the backward wave.
-    // The weights change on screen, and the result stays.
+    // Step 4b: the new connection draws itself in behind one reverse pulse (D-086 step 3).
+    // The trace runs from the mascot (a success) or the dead neuron (a dead end) back to the
+    // input along the reversed path, eased slow-fast-slow, with a ring, sparks and a node
+    // call at every neuron it reaches. The weights change on screen, and the result stays.
     this.phase = "backward";
-    const deltaLayers = new Set<number>([
-      ...byLayer.keys(),
-      ...r.deltas.map((d) => d.edge.layer),
-    ]);
-    const backOrder = [...deltaLayers].sort((a, b) => b - a);
     for (const { edge } of r.edges) {
       edge.bright = 1;
       edge.curTier = plan.tier;
       edge.curFail = fail;
+      edge.rev = true;
     }
-    const waves = reduced ? [backOrder] : backOrder.map((l) => [l]);
-    let firstWave = true;
-    for (const group of waves) {
-      // The mascot's links light with the first backward wave, which starts at the output layer.
-      if (firstWave && !fail) this.linkFlash = 1;
-      firstWave = false;
-      const active = group.flatMap((l) => byLayer.get(l) ?? []);
-      const deltas = r.deltas.filter((d) => group.includes(d.edge.layer));
+    const tfx = TRACE_FX[plan.tier];
+    const segMs = reduced ? TRACE_CALM_SEG_MS : tfx.seg;
+    // Calm (reduced motion or low quality): no sprite, no ring, no sparks (T:2306, T:2336).
+    const calm = reduced || this.lowFx;
+    const reversed = [...r.path].reverse();
+    // The page's seq = [null, ...path.reverse()] (T:2338): the mascot point first on a
+    // success, the dead neuron first on a dead end. The default topology has no layer-5
+    // mascot edges, so the first segment of a success is the mascot's own links (item 10).
+    const traceNodes: (Neuron | null)[] = fail ? reversed : [null, ...reversed];
+    const segs = traceNodes.length - 1;
+    const edgeJobs: Promise<void>[] = [];
+
+    /**
+     * Lights the segment behind node i as the pulse passes it: the plan's edges of that
+     * layer draw in (p), their weights move (w) and their flash fades, as the page's
+     * startLayer does (T:2340-2350). The mascot segment has no edges, so its links flash.
+     */
+    const startSegment = (i: number): void => {
+      const node = traceNodes[i];
+      if (!node) {
+        this.linkFlash = 1;
+        return;
+      }
+      const active = byLayer.get(node.layer) ?? [];
+      const deltas = r.deltas.filter((d) => d.edge.layer === node.layer);
       for (const e of active) {
-        e.flash = 1;
+        e.flash = fail ? 0.5 : 1;
         if (!fail) e.tier = plan.tier;
       }
       if (!fail) {
         // A neuron on two segments grows once per segment, so count each layer on its own.
-        for (const l of group) {
-          const touched = new Set<Neuron>();
-          for (const e of byLayer.get(l) ?? []) {
-            touched.add(e.a);
-            touched.add(e.b);
-          }
-          for (const n of touched) {
-            n.act = 1;
-            n.tint = plan.tier;
-            n.level = Math.min(1, n.level + style.weight * 0.4);
-          }
+        const touched = new Set<Neuron>();
+        for (const e of active) {
+          touched.add(e.a);
+          touched.add(e.b);
+        }
+        for (const n of touched) {
+          n.act = 1;
+          n.tint = plan.tier;
+          n.level = Math.min(1, n.level + style.weight * 0.4);
         }
       }
-      await this.step(
-        this.timeline.tween(0, 1, BACK_LAYER_MS, ease, (v) => {
-          for (const d of deltas) d.edge.w = clamp(lerp(d.from, d.to, v));
-          for (const e of active) {
-            e.p = v;
-            e.flash = 1 - v;
-          }
+      edgeJobs.push(
+        this.timeline.tween(0, 1, segMs * TRACE_EDGE_P, ease, (v) => {
+          for (const e of active) e.p = v;
         }),
+      );
+      edgeJobs.push(
+        this.timeline.tween(0, 1, segMs * TRACE_EDGE_W, ease, (v) => {
+          for (const d of deltas) d.edge.w = clamp(lerp(d.from, d.to, v));
+        }),
+      );
+      edgeJobs.push(
+        this.timeline.tween(0, 1, segMs * TRACE_EDGE_FLASH, easeInOut, (v) => {
+          for (const e of active) e.flash = (fail ? 0.5 : 1) * (1 - v);
+        }),
+      );
+    };
+
+    if (segs >= 1) {
+      const pointOf = (node: Neuron | null): TracePoint =>
+        node
+          ? { x: node.sx, y: node.sy, s: node.ss }
+          : { x: this.mascotX, y: this.mascotY, s: this.mascotScale };
+      /** Rings, sparks and the node hook at one point reached (the page's traceNode, T:2320-2326). */
+      const announce = (i: number): void => {
+        const node = traceNodes[i];
+        const at = pointOf(node ?? null);
+        if (node) node.act = 1;
+        this.hook(() =>
+          hooks.onTraceNode?.(i, traceNodes.length, tracePan(at.x, this.width)),
+        );
+        if (!calm) {
+          this.ringAt(at.x, at.y, style.rgb, tfx.ring * this.unit);
+          this.burst(
+            at.x,
+            at.y,
+            style.rgb,
+            tfx.sparks,
+            1 + tfx.size,
+            0,
+            600,
+            1.2,
+          );
+        }
+      };
+      /** Announces every node the eased position has passed, and the fizzle (T:2357-2364). */
+      const advance = (t: number): void => {
+        const tr = this.trace;
+        if (!tr) return;
+        tr.t = t;
+        while (tr.next < segs && tr.t >= tr.next + 1 - 1e-3) {
+          tr.next++;
+          if (!tr.fizzled) announce(tr.next);
+          if (tr.next < segs) startSegment(tr.next);
+        }
+        if (fail && !tr.fizzled && tr.t > segs * TRACE_FIZZLE_AT) {
+          tr.fizzled = true;
+          this.hook(hooks.onTraceFizzle);
+          void this.timeline.tween(
+            1,
+            0,
+            TRACE_FIZZLE_FADE_MS,
+            easeInOut,
+            (v) => {
+              if (this.trace) this.trace.alpha = v;
+            },
+          );
+        }
+      };
+      this.trace = {
+        nodes: traceNodes,
+        tier: plan.tier,
+        fail,
+        t: 0,
+        alpha: 1,
+        next: 0,
+        fizzled: false,
+      };
+      announce(0);
+      startSegment(0);
+      // One continuous, eased run over the whole path, so the pulse never stops and starts
+      // at each neuron (T:2355-2356). The nodes are announced as the position passes them.
+      await this.step(
+        this.timeline.tween(0, segs, segMs * segs, easeSine, advance),
+        run,
+      );
+      advance(segs);
+      this.hook(hooks.onTraceDone);
+      if (!fail) {
+        // The finished path flashes and fades over 900 ms, and the pulse fades with it
+        // (T:2367-2371). The fade writes absolute values, so it wins over any segment
+        // flash still running.
+        const flashFrom = r.edges.map(({ edge }) =>
+          Math.max(edge.flash, TRACE_END_FLASH),
+        );
+        edgeJobs.push(
+          this.timeline.tween(1, 0, TRACE_END_FLASH_MS, easeInOut, (v) => {
+            r.edges.forEach(({ edge }, i) => {
+              edge.flash = (flashFrom[i] ?? 0) * v;
+            });
+          }),
+        );
+        await this.step(
+          this.timeline.tween(1, 0, TRACE_DONE_FADE_MS, easeInOut, (v) => {
+            if (this.trace) this.trace.alpha = v;
+          }),
+          run,
+        );
+      }
+      this.trace = null;
+      // The path's own draw-in and weight tweens land before the settle, as the page's
+      // await Promise.all(layerDone) does (T:2373).
+      await this.step(
+        Promise.all(edgeJobs).then(() => undefined),
         run,
       );
     }
-    // Every delta lands exactly, including edges whose layer had no wave of their own.
+    // Every delta lands exactly, including edges whose layer had no segment of its own.
     for (const d of r.deltas) d.edge.w = clamp(d.to);
     await this.step(
       this.timeline.tween(1, 0, BACK_SETTLE_MS, easeInOut, (v) => {
@@ -1257,6 +1427,7 @@ export class CanvasRenderer implements SceneRenderer {
       edge.p = 0;
       edge.bright = 0;
       edge.flash = 0;
+      edge.rev = false;
     }
     // Rest the picture exactly as setNetwork would draw it: no glow. The learned route keeps the
     // lesson's colour at rest, as the demo's e.rgb = T.rgb does (gold for frontier, D-061 item 3);
@@ -1365,6 +1536,7 @@ export class CanvasRenderer implements SceneRenderer {
     this.timeline.clear();
     this.phase = "idle";
     this.signal.on = false;
+    this.trace = null;
     this.clearChase();
     this.showTunnel(false);
   }
@@ -1374,6 +1546,7 @@ export class CanvasRenderer implements SceneRenderer {
     this.busy = false;
     this.phase = "idle";
     this.signal.on = false;
+    this.trace = null;
     this.clearChase();
     this.showTunnel(false);
   }
@@ -1396,9 +1569,11 @@ export class CanvasRenderer implements SceneRenderer {
       e.p = 0;
       e.bright = 0;
       e.flash = 0;
+      e.rev = false;
     }
     for (const n of this.neurons) n.act = 0;
     this.signal.on = false;
+    this.trace = null;
     this.trail = [];
   }
 
@@ -1474,6 +1649,7 @@ export class CanvasRenderer implements SceneRenderer {
             tier: null,
             curTier: "baseline",
             curFail: false,
+            rev: false,
           });
         }
       }
@@ -1596,6 +1772,9 @@ export class CanvasRenderer implements SceneRenderer {
     if (n) this.glows.set("neutral", n);
     const m = makeSprite(doc, "61,255,122", 128, 0.12);
     if (m) this.glows.set("mascot", m);
+    // The trace pulse's white hot core (the page's GLOW_W, T:2316).
+    const w = makeSprite(doc, "255,255,255", 64, 0.35);
+    if (w) this.glows.set("white", w);
   }
 
   // ---------------------------------------------------------------- frame loop
@@ -1834,7 +2013,7 @@ export class CanvasRenderer implements SceneRenderer {
       p.x += (p.vx * dt) / 16;
       p.y += (p.vy * dt) / 16;
       p.vy += (p.g * dt) / 16;
-      p.life -= dt / 800;
+      p.life -= dt / p.lifeMs;
     }
     this.particles = this.particles.filter((p) => p.life > 0);
     this.rings = this.rings.filter((r) => t - r.t0 < 800);
@@ -1862,6 +2041,8 @@ export class CanvasRenderer implements SceneRenderer {
     n: number,
     speed: number,
     gravity: number,
+    lifeMs = 800,
+    sparkSize = 0,
   ): void {
     if (this.options.reducedMotion) return;
     const count = this.lowFx ? Math.ceil(n / 2) : n;
@@ -1875,8 +2056,14 @@ export class CanvasRenderer implements SceneRenderer {
         vy: Math.sin(a) * sp,
         g: gravity,
         life: 1,
+        lifeMs,
         rgb,
-        size: (2 + this.rnd() * 3) * this.unit,
+        // A named spark size draws at the page's wburst rule (T:1241-1245); the default
+        // keeps the overview's own chunk size.
+        size:
+          sparkSize > 0
+            ? sparkSize * (0.6 + this.rnd() * 0.8) * this.unit
+            : (2 + this.rnd() * 3) * this.unit,
       });
     }
   }
@@ -2009,6 +2196,12 @@ export class CanvasRenderer implements SceneRenderer {
           SHINE.route.widthCap,
           (SHINE.route.widthBase + SHINE.route.widthGain * heavy) * U * s,
         );
+        // The connect-back draws in backwards (e.rev): the line grows from b toward a, the
+        // way the pulse walks it (the page's e.rev, T:2334).
+        const x0 = e.rev ? e.b.sx : e.a.sx;
+        const y0 = e.rev ? e.b.sy : e.a.sy;
+        const dx = (e.rev ? e.a.sx : e.b.sx) - x0;
+        const dy = (e.rev ? e.a.sy : e.b.sy) - y0;
         if (!e.curFail && !this.lowFx) {
           ctx.strokeStyle = `rgba(${cur.rgb},${Math.min(SHINE_CAPS.routeHalo, SHINE.route.haloAlpha * e.bright)})`;
           ctx.lineWidth = Math.min(
@@ -2016,21 +2209,18 @@ export class CanvasRenderer implements SceneRenderer {
             lw * SHINE.route.haloWidthGain,
           );
           ctx.beginPath();
-          ctx.moveTo(e.a.sx, e.a.sy);
-          ctx.lineTo(
-            e.a.sx + (e.b.sx - e.a.sx) * e.p,
-            e.a.sy + (e.b.sy - e.a.sy) * e.p,
-          );
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x0 + dx * e.p, y0 + dy * e.p);
           ctx.stroke();
         }
         ctx.strokeStyle = `rgba(${cur.rgb},${Math.min(SHINE_CAPS.routeCore, (e.curFail ? SHINE.route.failAlpha : SHINE.route.coreAlpha) * e.bright)})`;
         ctx.lineWidth = lw;
         if (e.curFail)
           ctx.setLineDash([SHINE.route.dashUnit * U, SHINE.route.dashUnit * U]);
-        const px = e.a.sx + (e.b.sx - e.a.sx) * e.p;
-        const py = e.a.sy + (e.b.sy - e.a.sy) * e.p;
+        const px = x0 + dx * e.p;
+        const py = y0 + dy * e.p;
         ctx.beginPath();
-        ctx.moveTo(e.a.sx, e.a.sy);
+        ctx.moveTo(x0, y0);
         ctx.lineTo(px, py);
         ctx.stroke();
         ctx.setLineDash([]);
@@ -2121,6 +2311,7 @@ export class CanvasRenderer implements SceneRenderer {
       const ps = SHINE.bloom.signalCoreSize * U;
       ctx.fillRect(sig.x - ps / 2, sig.y - ps / 2, ps, ps);
     }
+    this.drawTrace(t);
     for (const p of this.particles) {
       ctx.fillStyle = `rgba(${p.rgb},${clamp(p.life)})`;
       ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
@@ -2175,6 +2366,59 @@ export class CanvasRenderer implements SceneRenderer {
       ctx.fillRect(0, 0, W, H);
     }
     if (this.sheetOn) this.drawSheet(t);
+  }
+
+  /**
+   * The connect-back pulse (D-086 step 3), the page's drawTrace (T:2304-2319): a soft tier
+   * glow with a white hot core and a six-step tail, running the reversed path from the
+   * mascot (or the dead neuron) to the input. A dead end flickers. Nothing draws in low
+   * quality or reduced motion; the path's own edges draw in through the route pass.
+   */
+  private drawTrace(t: number): void {
+    const tr = this.trace;
+    if (!tr || tr.alpha <= 0.01) return;
+    if (this.lowFx || this.options.reducedMotion) return;
+    const tfx = TRACE_FX[tr.tier];
+    const a =
+      tr.alpha * (tr.fail ? flickAt(TRACE_FLICKER, TRACE_FLICKER_SEED, t) : 1);
+    const path = makeTracePath(
+      tr.nodes.map((n) =>
+        n
+          ? { x: n.sx, y: n.sy, s: n.ss }
+          : { x: this.mascotX, y: this.mascotY, s: this.mascotScale },
+      ),
+    );
+    // The tail: dimmer and smaller the further behind the head it sits (T:2307-2311).
+    for (let k = TRACE_TAIL; k >= 1; k--) {
+      const tt = tr.t - k * TRACE_TAIL_STEP;
+      if (tt < 0) continue;
+      const at = tracePos(path, tt);
+      this.glow(
+        tr.tier,
+        at.x,
+        at.y,
+        Math.min(
+          60,
+          (8 + 9 * tfx.size) * this.unit * at.s * (1 - k / (TRACE_TAIL + 2)),
+        ),
+        a * 0.7 * (1 - k / (TRACE_TAIL + 1)),
+      );
+    }
+    const head = tracePos(path, tr.t);
+    this.glow(
+      tr.tier,
+      head.x,
+      head.y,
+      Math.min(140, (20 + 24 * tfx.size) * this.unit * head.s),
+      a * 0.5,
+    );
+    this.glow(
+      "white",
+      head.x,
+      head.y,
+      Math.min(30, (4 + 4 * tfx.size) * this.unit * head.s),
+      a * 0.85,
+    );
   }
 
   /**

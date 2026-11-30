@@ -1,6 +1,6 @@
 import { PLAYER_STATE_KEY, type TierId } from "@hebbel/contracts";
 import { createMemoryStorage } from "@hebbel/game-core";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { JUDGE_RESTING_MESSAGE } from "../game/session";
 import type { DirectorAudio } from "./audio-cues";
 import {
@@ -697,7 +697,7 @@ describe("audio cues (P1-58)", () => {
     scene.finish();
   });
 
-  it("onRouteLaid starts the whoosh; arrival ends it with boing and voice; the chord waits for the reveal", async () => {
+  it("onRouteLaid starts the whoosh; arrival ends it with boing and voice; the chord waits for the trace end", async () => {
     const t = setup();
     const { audio, calls, times, tick } = fakeAudio();
     const { scene } = await toPromptWithAudio(t, audio);
@@ -719,21 +719,42 @@ describe("audio cues (P1-58)", () => {
     // and the controller would play it at gain 1.
     expect(calls.some((c) => c.startsWith("cue:chord"))).toBe(false);
     // Offsets in logical ms from the arrival: boing 0, the voice call 0 (its .3 s delay
-    // lands the sound at 300 ms), the chord at the reveal offset. 3920 is the estimated
-    // onBackwardDone offset from the arrival report; the assertion is the equality with
-    // the offset the fake renderer sets, not the number. Only cue and voice record a
-    // time, so boing is times[0] and the voice times[1].
+    // lands the sound at 300 ms). Only cue and voice record a time, so boing is
+    // times[0] and the voice times[1].
     const [boingAt, atArrival] = times;
     if (boingAt === undefined || atArrival === undefined)
       throw new Error("the arrival cues were not timed");
     expect(boingAt - atArrival).toBe(0);
-    const revealOffset = 3920;
-    tick(revealOffset);
-    hooksOf(scene).onBackwardDone?.();
-    expect(calls[3]).toBe("cue:chord:fine");
-    const chordAt = times[2];
+    // The connect-back (contract change 5): one note per point of the reverse path,
+    // panned from the point's screen position, then the chord when the pulse finishes.
+    // The trace-start offset is the report's estimate for the old reveal; the assertion
+    // is the equality with the ticks, not the number.
+    const hooks = hooksOf(scene);
+    const traceStart = 3920;
+    tick(traceStart);
+    const pans = [-0.8, -0.5, 0, 0.4, 0.7, 0.9] as const;
+    pans.forEach((pan, i) => {
+      tick(230);
+      hooks.onTraceNode?.(i, 6, pan);
+    });
+    expect(calls.slice(3)).toEqual([
+      "cue:neuron:fine:0:-0.8",
+      "cue:neuron:fine:1:-0.5",
+      "cue:neuron:fine:2:0",
+      "cue:neuron:fine:3:0.4",
+      "cue:neuron:fine:4:0.7",
+      "cue:neuron:fine:5:0.9",
+    ]);
+    hooks.onTraceDone?.();
+    expect(calls.at(-1)).toBe("cue:chord:fine");
+    const chordAt = times.at(-1);
     if (chordAt === undefined) throw new Error("the chord was not timed");
-    expect(chordAt - atArrival).toBe(revealOffset);
+    expect(chordAt - atArrival).toBe(traceStart + pans.length * 230);
+    // The fallback stays quiet: the chord already played at the trace end.
+    hooks.onBackwardDone?.();
+    expect(calls.filter((c) => c.startsWith("cue:chord"))).toEqual([
+      "cue:chord:fine",
+    ]);
     scene.finish();
     await flush();
     // The published result is untouched by the sound change: same fixture, same points
@@ -746,23 +767,35 @@ describe("audio cues (P1-58)", () => {
     expect(t.director.getView().stage).toBe(0);
   });
 
-  it("a hallucination plays the dizzy voice at once and the dead-end cue at the reveal", async () => {
+  it("a hallucination plays the dizzy voice at once, the falling notes, and the dead-end cue at the fizzle", async () => {
     const t = setup();
     const { audio, calls } = fakeAudio();
     const { scene } = await toPromptWithAudio(t, audio);
     await answer(t, "hall");
     calls.length = 0;
-    hooksOf(scene).onSignalArrived?.();
+    const hooks = hooksOf(scene);
+    hooks.onSignalArrived?.();
     // No boing on a dead end, the dizzy voice unpaired with no delay (T:2548), and no
     // dead-end cue at arrival.
     expect(calls).toEqual(["whoosh:false", "voice:dizzy:d0"]);
     calls.length = 0;
-    hooksOf(scene).onBackwardDone?.();
+    // The reverse pulse announces the points it reaches, on the hall ladder; the last
+    // index of a dead end is never called (T:2364).
+    hooks.onTraceNode?.(0, 3, -0.6);
+    hooks.onTraceNode?.(1, 3, 0.2);
+    expect(calls).toEqual(["cue:neuron:hall:0:-0.6", "cue:neuron:hall:1:0.2"]);
+    calls.length = 0;
+    hooks.onTraceFizzle?.();
     expect(calls).toEqual(["cue:deadend"]);
+    calls.length = 0;
+    // The pulse's end and the reveal stay quiet: the cue already played at the fizzle.
+    hooks.onTraceDone?.();
+    hooks.onBackwardDone?.();
+    expect(calls).toEqual([]);
     scene.finish();
   });
 
-  it("a strong tier uses the strong voice and plays its chord at the reveal", async () => {
+  it("a strong tier uses the strong voice and plays its chord at the trace end", async () => {
     const t = setup();
     const { audio, calls } = fakeAudio();
     const { scene } = await toPromptWithAudio(t, audio);
@@ -771,7 +804,7 @@ describe("audio cues (P1-58)", () => {
     hooksOf(scene).onSignalArrived?.();
     expect(calls).toContain("voice:smug:d0.3:paired:strong");
     expect(calls.some((c) => c.startsWith("cue:chord"))).toBe(false);
-    hooksOf(scene).onBackwardDone?.();
+    hooksOf(scene).onTraceDone?.();
     expect(calls).toContain("cue:chord:frontier");
     scene.finish();
   });
@@ -786,7 +819,7 @@ describe("audio cues (P1-58)", () => {
     // The mood is the contract's happy; the strength is what makes it the excited voice.
     expect(calls).toContain("voice:happy:d0.3:paired:strong");
     expect(calls.some((c) => c.startsWith("cue:chord"))).toBe(false);
-    hooksOf(scene).onBackwardDone?.();
+    hooksOf(scene).onTraceDone?.();
     expect(calls).toContain("cue:chord:emergent");
     scene.finish();
   });
@@ -816,6 +849,69 @@ describe("audio cues (P1-58)", () => {
     expect(calls.filter((c) => c.startsWith("cue:chord"))).toEqual([
       "cue:chord:fine",
     ]);
+    scene.finish();
+  });
+
+  it("a renderer that only emits the old hooks still plays its reveal cue at onBackwardDone (fallback)", async () => {
+    for (const tier of ["fine", "hall"] as const) {
+      const t = setup();
+      const { audio, calls } = fakeAudio();
+      const { scene } = await toPromptWithAudio(t, audio);
+      await answer(t, tier);
+      calls.length = 0;
+      const hooks = hooksOf(scene);
+      hooks.onSignalArrived?.();
+      // No trace hooks at all: the chord or the dead-end cue waits for onBackwardDone
+      // and plays once there (contract change 5). No per-neuron notes either.
+      expect(calls.some((c) => c.startsWith("cue:neuron"))).toBe(false);
+      hooks.onBackwardDone?.();
+      const want = tier === "hall" ? "cue:deadend" : "cue:chord:fine";
+      const revealCues = () =>
+        calls.filter(
+          (c) =>
+            c.startsWith("cue:chord") ||
+            c.startsWith("cue:deadend") ||
+            c.startsWith("cue:neuron"),
+        );
+      expect(revealCues()).toEqual([want]);
+      // A second reveal, or the trace hooks arriving late, plays nothing more.
+      hooks.onBackwardDone?.();
+      hooks.onTraceDone?.();
+      hooks.onTraceFizzle?.();
+      expect(revealCues()).toEqual([want]);
+      scene.finish();
+    }
+  });
+
+  it("the trace notes play per point and the chord follows the sixth, with onBackwardDone quiet", async () => {
+    const t = setup();
+    const { audio, calls } = fakeAudio();
+    const { scene } = await toPromptWithAudio(t, audio);
+    await answer(t, "fine");
+    calls.length = 0;
+    const hooks = hooksOf(scene);
+    for (const [i, pan] of [
+      [0, -1],
+      [1, -0.6],
+      [2, -0.2],
+      [3, 0.2],
+      [4, 0.6],
+      [5, 1],
+    ] as const)
+      hooks.onTraceNode?.(i, 6, pan);
+    expect(calls).toEqual([
+      "cue:neuron:fine:0:-1",
+      "cue:neuron:fine:1:-0.6",
+      "cue:neuron:fine:2:-0.2",
+      "cue:neuron:fine:3:0.2",
+      "cue:neuron:fine:4:0.6",
+      "cue:neuron:fine:5:1",
+    ]);
+    hooks.onTraceDone?.();
+    expect(calls.at(-1)).toBe("cue:chord:fine");
+    // The chord keeps its meaning but plays once: the reveal is quiet after it.
+    hooks.onBackwardDone?.();
+    expect(calls.filter((c) => c.startsWith("cue:chord"))).toHaveLength(1);
     scene.finish();
   });
 
