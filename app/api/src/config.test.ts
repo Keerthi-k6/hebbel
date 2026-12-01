@@ -265,7 +265,7 @@ describe("config check failure paths", () => {
 
   it("fails when the production D1 binding is missing", () => {
     const cfg = plant(
-      '[[env.production.d1_databases]]\nbinding = "DB"\ndatabase_name = "hebbel"\ndatabase_id = "REPLACE_WITH_D1_ID"\nmigrations_dir = "migrations"\n',
+      '[[env.production.d1_databases]]\nbinding = "DB"\ndatabase_name = "hebbel"\ndatabase_id = "623f2819-0009-45aa-88ef-5fa34b3b312b"\nmigrations_dir = "migrations"\n',
       "",
     );
     expect(productionD1(cfg)).not.toBeNull();
@@ -281,7 +281,7 @@ describe("config check failure paths", () => {
 
   it("fails when the production database_id is still the local placeholder", () => {
     const cfg = plant(
-      'database_id = "REPLACE_WITH_D1_ID"',
+      'database_id = "623f2819-0009-45aa-88ef-5fa34b3b312b"',
       `database_id = "${LOCAL_D1_PLACEHOLDER}"`,
     );
     expect(productionD1(cfg)).not.toBeNull();
@@ -289,8 +289,8 @@ describe("config check failure paths", () => {
 
   it("fails when CONTENT_SOURCE is not bundled", () => {
     const cfg = plant(
-      'CONTENT_SOURCE = "bundled"\n\n# PLACEHOLDER',
-      'CONTENT_SOURCE = "d1"\n\n# PLACEHOLDER',
+      'CONTENT_SOURCE = "bundled"\n\n# The production D1 database',
+      'CONTENT_SOURCE = "d1"\n\n# The production D1 database',
     );
     expect(productionContentSource(cfg)).not.toBeNull();
   });

@@ -76,13 +76,12 @@ SUBMISSION_RETENTION_DAYS = "30"
 # days from D1 is a later follow-up.
 CONTENT_SOURCE = "bundled"
 
-# PLACEHOLDER: the owner copies the real database_id here after `npx wrangler d1 create hebbel`
-# (go-live step 4) and commits that line on dev. The id is not a secret. predeploy:check
-# refuses to deploy while this placeholder stands.
+# The production D1 database (created by the owner on 2026-12-01; the id is not a secret).
+# predeploy:check refuses to deploy while this is the placeholder.
 [[env.production.d1_databases]]
 binding = "DB"
 database_name = "hebbel"
-database_id = "REPLACE_WITH_D1_ID"
+database_id = "623f2819-0009-45aa-88ef-5fa34b3b312b"
 migrations_dir = "migrations"
 
 # One origin (ADR-004, playbook/go-live.md step 5): the Worker serves /api/v1 from code and
