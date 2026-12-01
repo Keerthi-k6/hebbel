@@ -1141,3 +1141,12 @@ Entry format:
 - answer: Keep the shipped cap. It is the design that the owner and the corp visual checks already played at phone and laptop sizes; tightening it would change shipped layout for no reported problem. If a phone check on the live URL shows a sheet that is too tall, open a new task then.
 - answered-by: assistant under D-066, 2026-12-01
 - applied:
+
+## D-114 content:fill stops after the first redraft and tops up topics that are exhausted
+- task: a fix to content:fill (next free P2 id is P2-25), top priority; builder-content, D-105 rules
+- status: answered
+- asked: 2026-12-01
+- question: the owner ran content:fill --from 2026-12-02 --days 3 --number 1. Day 2026-12-02 went through verify, two top-up rounds (prompt 5 fell to 1 valid, prompt 1 stayed at 10) and one redraft of prompt 5 (new subject "query language"), then the run printed "the verify report for 2026-12-02 is stale now; run content:verify --only 2026-12-02 --force" and exited with an error. Days 2026-12-03 and 2026-12-04 were never reached, although D-112 says a failed day must not stop the run. The summary file was written before the post-redraft verify and shows old numbers. Also: top-up rounds on prompt 1 merged only 1 and 2 new answers (the topic has few distinct answers), and on prompt 5 merged 9 then 24 answers with 1 valid (the topic cannot be sourced), so the top-up calls were wasted.
+- answer: (1) After a redraft, re-verify that prompt's day automatically and continue the loop under the same caps; never exit with "stale, run verify". (2) A day that still fails after its caps is recorded and the run moves on to the next day (stop only for 3 consecutive failed days, a daily limit or a permanent provider error, as in D-112); add a test with three days where day one fails. (3) Give up early on an exhausted topic: if a top-up round raises a prompt's valid count by fewer than 3, or the model returns fewer than 3 new distinct answers, redraft that prompt with a new subject from the pool instead of another top-up round. (4) Write the summary file and the printed table from the final state of each day (after the last verify), and include the steps taken. (5) In the prompt stage and in the topic pool data, require that a subject has at least 20 well-known, distinct, citable answers (add this to the instruction; drop pool entries that obviously do not, such as narrow single-vendor topics). (6) Tests with the fake provider for the five points. Do not lower the minimum of 12.
+- answered-by: assistant under D-066, 2026-12-01
+- applied:
