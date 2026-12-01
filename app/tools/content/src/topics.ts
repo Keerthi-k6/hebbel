@@ -1,0 +1,302 @@
+import { createHash } from "node:crypto";
+import { existsSync, readdirSync } from "node:fs";
+import { type Category, DaySchema } from "@hebbel/contracts";
+import { ContentError, dirs, readJson } from "./paths.ts";
+
+/**
+ * One curated topic of the day seed list (D-110). The topic is a concrete
+ * subject, not a whole category, so the model never free-picks the obvious
+ * prompt ("a programming language") for every day.
+ */
+export interface PoolTopic {
+  /** The subject, shown to the model as the assigned topic of a prompt slot. */
+  topic: string;
+  /** The category the prompt for this topic must use. */
+  category: Category;
+  /**
+   * Lowercase stem looked for in staged and published prompt texts when
+   * collecting used topics; defaults to `topic`. Broader than the topic where
+   * prompts phrase it differently (for example "licen" matches both spellings
+   * of licence/license and their plurals).
+   */
+  match?: string;
+}
+
+/**
+ * The curated topic pool (D-110): concrete subjects across the allowed
+ * categories. Reviewable and extendable data — add entries, never renumber;
+ * the draw is seeded by the day id, so reordering changes which day gets
+ * which topics.
+ */
+export const TOPIC_POOL: readonly PoolTopic[] = [
+  // ai
+  { topic: "ai assistant", category: "ai", match: "ai assistant" },
+  { topic: "chatbot", category: "ai" },
+  { topic: "ai image generator", category: "ai" },
+  { topic: "ai video generator", category: "ai" },
+  { topic: "speech recognition", category: "ai" },
+  { topic: "text to speech", category: "ai" },
+  { topic: "ai coding assistant", category: "ai" },
+  { topic: "ai writing assistant", category: "ai" },
+  { topic: "voice assistant", category: "ai" },
+  { topic: "recommendation system", category: "ai" },
+  { topic: "embedding model", category: "ai" },
+  {
+    topic: "retrieval augmented generation",
+    category: "ai",
+    match: "retrieval augmented",
+  },
+  { topic: "agent framework", category: "ai" },
+  { topic: "computer use agent", category: "ai" },
+  { topic: "diffusion model", category: "ai" },
+  { topic: "fine-tuning platform", category: "ai", match: "fine tuning" },
+  { topic: "inference server", category: "ai" },
+  { topic: "model quantization", category: "ai", match: "quantiz" },
+  { topic: "ai search engine", category: "ai" },
+  { topic: "ai transcription", category: "ai" },
+  { topic: "prompt engineering", category: "ai" },
+  { topic: "image classifier", category: "ai" },
+  { topic: "ai moderation tool", category: "ai" },
+  { topic: "ai note taker", category: "ai" },
+  // software
+  { topic: "programming language", category: "software" },
+  { topic: "web framework", category: "software" },
+  { topic: "javascript runtime", category: "software" },
+  { topic: "package manager", category: "software" },
+  { topic: "build system", category: "software" },
+  { topic: "css framework", category: "software" },
+  { topic: "mobile app framework", category: "software", match: "mobile" },
+  { topic: "game engine", category: "software" },
+  { topic: "testing framework", category: "software" },
+  { topic: "static site generator", category: "software" },
+  { topic: "query language", category: "software" },
+  { topic: "compiler", category: "software" },
+  { topic: "ml compiler", category: "software" },
+  { topic: "debugger", category: "software" },
+  { topic: "terminal emulator", category: "software" },
+  { topic: "unix shell", category: "software", match: "shell" },
+  { topic: "operating system", category: "software" },
+  { topic: "time series database", category: "software" },
+  { topic: "graph database", category: "software" },
+  { topic: "search engine", category: "software" },
+  { topic: "observability tool", category: "software" },
+  { topic: "web server", category: "software" },
+  { topic: "reverse proxy", category: "software" },
+  { topic: "encryption library", category: "software" },
+  // tools
+  { topic: "vector database", category: "tools" },
+  { topic: "database engine", category: "tools" },
+  { topic: "text editor", category: "tools" },
+  { topic: "container orchestration", category: "tools", match: "container" },
+  { topic: "message queue", category: "tools" },
+  { topic: "streaming platform", category: "tools", match: "streaming" },
+  {
+    topic: "version control platform",
+    category: "tools",
+    match: "version control",
+  },
+  { topic: "gpu kernel", category: "tools", match: "gpu" },
+  { topic: "feature store", category: "tools" },
+  { topic: "workflow engine", category: "tools" },
+  { topic: "configuration management tool", category: "tools" },
+  { topic: "notebook platform", category: "tools" },
+  { topic: "api testing tool", category: "tools" },
+  { topic: "load testing tool", category: "tools" },
+  { topic: "bug tracker", category: "tools" },
+  {
+    topic: "design and prototyping tool",
+    category: "tools",
+    match: "prototyping",
+  },
+  { topic: "diagram tool", category: "tools" },
+  { topic: "window manager", category: "tools" },
+  { topic: "package registry", category: "tools" },
+  { topic: "job scheduler", category: "tools" },
+  { topic: "data pipeline tool", category: "tools", match: "data pipeline" },
+  { topic: "password manager", category: "tools" },
+  { topic: "note taking app", category: "tools" },
+  { topic: "command line tool", category: "tools", match: "command line" },
+  { topic: "browser extension", category: "tools" },
+  // companies
+  { topic: "cloud provider", category: "companies" },
+  {
+    topic: "software company founded before 2000",
+    category: "companies",
+    match: "founded before",
+  },
+  { topic: "chip maker", category: "companies", match: "chip" },
+  { topic: "open source company", category: "companies" },
+  { topic: "developer platform", category: "companies" },
+  { topic: "hardware maker", category: "companies" },
+  { topic: "ai startup", category: "companies" },
+  { topic: "robotics company", category: "companies" },
+  { topic: "cybersecurity company", category: "companies" },
+  { topic: "database vendor", category: "companies" },
+  { topic: "web hosting provider", category: "companies", match: "hosting" },
+  { topic: "payment processor", category: "companies" },
+  { topic: "video game studio", category: "companies" },
+  { topic: "open source foundation", category: "companies" },
+  {
+    topic: "acquired software company",
+    category: "companies",
+    match: "acquired",
+  },
+  { topic: "browser maker", category: "companies", match: "browser" },
+  // research
+  {
+    topic: "large language model",
+    category: "research",
+    match: "large language model",
+  },
+  { topic: "ai research lab", category: "research", match: "research lab" },
+  { topic: "benchmark or dataset", category: "research", match: "benchmark" },
+  { topic: "transformer architecture", category: "research" },
+  { topic: "reinforcement learning", category: "research" },
+  {
+    topic: "computer vision model",
+    category: "research",
+    match: "computer vision",
+  },
+  { topic: "reasoning model", category: "research" },
+  { topic: "small language model", category: "research" },
+  { topic: "multimodal model", category: "research" },
+  { topic: "open weight model", category: "research", match: "open weight" },
+  { topic: "ai safety lab", category: "research", match: "ai safety" },
+  { topic: "neural network", category: "research" },
+  { topic: "protein folding", category: "research" },
+  { topic: "game playing ai", category: "research", match: "game playing" },
+  { topic: "humanoid robot", category: "research", match: "humanoid" },
+  { topic: "ai ethics", category: "research" },
+  { topic: "interpretability", category: "research" },
+  { topic: "synthetic data", category: "research" },
+  { topic: "world model", category: "research" },
+  // history
+  { topic: "open source licence", category: "history", match: "licen" },
+  {
+    topic: "classic software engineering book",
+    category: "history",
+    match: "software engineering book",
+  },
+  {
+    topic: "deprecated programming language",
+    category: "history",
+    match: "no longer",
+  },
+  { topic: "mainframe computer", category: "history", match: "mainframe" },
+  { topic: "computing pioneer", category: "history", match: "pioneer" },
+  {
+    topic: "discontinued software",
+    category: "history",
+    match: "discontinued",
+  },
+  { topic: "famous software bug", category: "history", match: "bug" },
+  {
+    topic: "deprecated web technology",
+    category: "history",
+    match: "deprecated",
+  },
+  { topic: "early web browser", category: "history", match: "web browser" },
+  { topic: "milestone in ai history", category: "history", match: "milestone" },
+  { topic: "retro game console", category: "history", match: "console" },
+  { topic: "arpanet", category: "history" },
+  // news
+  { topic: "notable model release", category: "news", match: "model release" },
+  { topic: "ai acquisition", category: "news", match: "acquisition" },
+  { topic: "ai hardware announcement", category: "news", match: "ai hardware" },
+  { topic: "developer survey", category: "news" },
+  { topic: "notable tech lawsuit", category: "news", match: "lawsuit" },
+  { topic: "major data breach", category: "news", match: "data breach" },
+  {
+    topic: "open source milestone",
+    category: "news",
+    match: "open source milestone",
+  },
+  {
+    topic: "developer conference announcement",
+    category: "news",
+    match: "conference",
+  },
+  {
+    topic: "programming language popularity shift",
+    category: "news",
+    match: "popularity",
+  },
+  { topic: "smartphone release", category: "news", match: "smartphone" },
+];
+
+/** Prompt slots per day; one assigned topic each (D-110). */
+export const PROMPT_SLOTS = 7;
+
+/** Lowercases and reduces to letters, digits and single spaces, so stems match across hyphen and case variants. */
+const norm = (s: string): string =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+
+const stemOf = (t: PoolTopic): string => norm(t.match ?? t.topic);
+
+/**
+ * The topics of the pool already used by staged or published days (D-110): a
+ * pool topic counts as used when its stem appears in any schema-valid prompt
+ * text. Files that fail the schema are skipped, like the avoid list.
+ */
+export function usedTopics(root: string): Set<string> {
+  const d = dirs(root);
+  const texts: string[] = [];
+  for (const dir of [d.stagingDays, d.days]) {
+    if (!existsSync(dir)) continue;
+    for (const f of readdirSync(dir)
+      .filter((f) => f.endsWith(".json"))
+      .sort()) {
+      const parsed = DaySchema.safeParse(readJson(`${dir}/${f}`));
+      if (!parsed.success) continue;
+      for (const p of parsed.data.prompts) texts.push(norm(p.text));
+    }
+  }
+  const used = new Set<string>();
+  if (texts.length === 0) return used;
+  for (const t of TOPIC_POOL) {
+    const stem = stemOf(t);
+    if (texts.some((text) => text.includes(stem))) used.add(t.topic);
+  }
+  return used;
+}
+
+/** A deterministic 32-bit seed from the day id, so a day always draws the same topics. */
+const seedFor = (dayId: string): number =>
+  createHash("sha256").update(dayId).digest().readUInt32BE(0);
+
+/**
+ * Draws the day's assigned topics (D-110): seven distinct pool topics, none of
+ * them in `used`, seeded by the day id so the same day always draws the same
+ * topics. Callers add the drawn topics to `used` before the next day, so the
+ * days of one run never share a topic. Throws when the pool has too few
+ * unused topics left; extend the pool in that case.
+ */
+export function drawTopics(
+  dayId: string,
+  used: ReadonlySet<string>,
+  pool: readonly PoolTopic[] = TOPIC_POOL,
+): readonly PoolTopic[] {
+  const available = pool.filter((t) => !used.has(t.topic));
+  if (available.length < PROMPT_SLOTS) {
+    throw new ContentError(
+      `the topic pool has ${available.length} unused topics left for ${dayId}, but ${PROMPT_SLOTS} are needed; extend the pool in app/tools/content/src/topics.ts`,
+    );
+  }
+  // A linear congruential generator seeded from the day id: deterministic,
+  // dependency-free, and different day ids walk the pool differently.
+  let state = seedFor(dayId) || 0x9e3779b9;
+  const next = (): number => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state;
+  };
+  const remaining = [...available];
+  const picked: PoolTopic[] = [];
+  while (picked.length < PROMPT_SLOTS) {
+    const i = next() % remaining.length;
+    picked.push(remaining.splice(i, 1)[0] as PoolTopic);
+  }
+  return picked;
+}
