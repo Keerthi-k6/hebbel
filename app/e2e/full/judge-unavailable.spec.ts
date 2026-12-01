@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import {
+  activate,
   beginRound,
   expectNoTunnel,
   hasTouch,
@@ -48,13 +49,10 @@ test("a judge outage offers the way forward and a retry scores", async ({
   await expect(page.locator(".hb-field")).toBeEnabled();
   await expectNoTunnel(page);
 
-  // The judge answers again (the interception is lifted) and the retry scores.
-  // The retry goes through the keyboard: the dock's bare buttons are click-through
-  // (the dock sets pointer-events: none and only .hb-glass re-enables it), which is
-  // a game bug outside this task's files, reported with the task.
+  // The judge answers again (the interception is lifted) and the retry, tapped
+  // like a player would, scores.
   await page.unroute("**/api/v1/answer");
-  await retry.focus();
-  await page.keyboard.press("Enter");
+  await activate(retry, hasTouch());
   const sheet = await waitCard(page);
   await expect(sheet.getByText("Slop")).toBeVisible();
 });

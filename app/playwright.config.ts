@@ -31,15 +31,21 @@ export default defineConfig({
   // Local only until Q1 of the test plan; never a CI gate (P1-48).
   fullyParallel: false,
   use: {
-    baseURL: "http://127.0.0.1:4323",
+    // Not the site's 4321 and not another suite's port: parallel task worktrees
+    // ran their e2e suites at the same time and reused each other's dev server,
+    // so each suite owns a port (P1-16 moved the web app to 4325).
+    baseURL: "http://127.0.0.1:4325",
+    // Diagnosis (P1-16): the intermittent lab-load failure leaves its network
+    // and console in the trace.
+    trace: "retain-on-failure",
   },
   webServer: [
     {
-      // The script starts Astro's background dev server on 4323 (4321 may hold
+      // The script starts Astro's background dev server on 4325 (4321 may hold
       // another checkout's server) and waits until the lab answers. Keep the port
       // in sync with e2e/smoke/dev-server.mjs.
       command: "node e2e/smoke/dev-server.mjs",
-      url: "http://127.0.0.1:4323/dev/lab",
+      url: "http://127.0.0.1:4325/dev/lab",
       reuseExistingServer: true,
       timeout: 180_000,
     },

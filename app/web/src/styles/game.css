@@ -771,6 +771,9 @@ body.hb-playing .hb-scene {
   background: rgb(10 20 20 / 0.7);
   color: var(--color-hb-fg);
   cursor: pointer;
+  /* Buttons must catch their own taps even outside a glass panel: the dock is
+     pointer-events: none, which left the judge-down and retry buttons dead. */
+  pointer-events: auto;
 }
 .hb-btn:hover {
   border-color: var(--color-hb-green);
