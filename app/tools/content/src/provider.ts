@@ -624,6 +624,28 @@ export function fixtureProvider(
         text: JSON.stringify({ supported: supported ? ids : [] }),
       };
     }
+    // The two-stage generate flow (D-109): the answers calls carry their own
+    // system prompt asking for {"answers":[...]}, one prompt per request, and
+    // the fixture answers that shape with 18 distinct answers for the named
+    // prompt. The prompts call (the default) still returns the seven texts.
+    if (req.system.includes('"answers"')) {
+      const asked = /Prompt: (.+)/.exec(req.user);
+      const topic = /number (\d+)/.exec(asked?.[1] ?? "");
+      const n = topic === null ? 0 : Number(topic[1]);
+      const answers = Array.from({ length: 18 }, (_, a) => ({
+        display: `Fixture ${n} answer ${String.fromCharCode(97 + a)}`,
+        aliases: [`fx${n}-${a}`],
+        tier: "baseline",
+        estShare: 0.05,
+        sources: [{ url: "https://example.com/fixture", title: "Fixture" }],
+      }));
+      return {
+        model: "fixture",
+        finishReason: "stop",
+        usage: null,
+        text: JSON.stringify({ answers }),
+      };
+    }
     const prompts = Array.from({ length: 7 }, (_, p) => {
       // The texts vary with the day parsed from the request (D-103): a
       // multi-day fixture run and a rerun would otherwise repeat texts, and the
