@@ -29,6 +29,7 @@ function dayBody(dayId = TODAY, extra: Record<string, unknown> = {}) {
 }
 
 const HOME_HEADERS: Record<string, string> = {
+  "cache-control": "no-store",
   "content-security-policy": "default-src 'self'; connect-src 'self'",
   "x-robots-tag": "noindex, nofollow, noarchive",
   "x-content-type-options": "nosniff",
@@ -203,7 +204,7 @@ describe("runSmoke: private", () => {
       "pass stub-health",
     ]);
     for (const request of seen) {
-      expect(request.cookie).toBe(`CF_Authorization=${CANARY}`);
+      expect(request.cookie).toBe(`hebbel_gate=${CANARY}`);
     }
   });
 
@@ -262,7 +263,7 @@ describe("runSmoke: private", () => {
     const result = await runSmoke(baseOpts({ fetchFn, cookie: undefined }));
     expect(result.ok).toBe(false);
     expect(result.lines).toEqual([
-      "FAIL cookie: HEBBEL_SMOKE_COOKIE is not set; --expect-private needs the Access cookie (the value of CF_Authorization).",
+      "FAIL cookie: HEBBEL_SMOKE_COOKIE is not set; --expect-private needs the gate cookie (the value of hebbel_gate after signing in).",
     ]);
     // Only the reachability probe ran, and it sent no cookie.
     expect(seen).toHaveLength(1);
@@ -283,15 +284,13 @@ describe("runSmoke: private", () => {
 });
 
 describe("runSmoke: gated", () => {
-  it("passes when everything redirects to cloudflareaccess.com", async () => {
+  it("passes when everything redirects to the site's own gate page", async () => {
     const { fetchFn, seen } = fakeSite();
     const gated: typeof fetch = async (input, init) => {
       await fetchFn(input, init);
       return new Response(null, {
         status: 302,
-        headers: {
-          location: "https://team.cloudflareaccess.com/cdn-cgi/access/login",
-        },
+        headers: { location: `${ORIGIN}/gate` },
       });
     };
     const result = await runSmoke(baseOpts({ fetchFn: gated, mode: "gated" }));
@@ -314,6 +313,37 @@ describe("runSmoke: gated", () => {
     }
   });
 
+  it("fails when the gate page is missing noindex or no-store", async () => {
+    const noNoindex = fakeSite(
+      {
+        homeHeaders: {
+          "cache-control": "no-store",
+          "content-security-policy": "default-src 'self'",
+          "x-content-type-options": "nosniff",
+        },
+      },
+      403,
+    );
+    expect(
+      (await runSmoke(baseOpts({ fetchFn: noNoindex.fetchFn, mode: "gated" })))
+        .lines[0],
+    ).toBe("FAIL gate-home: the gate page has no x-robots-tag noindex");
+    const noStore = fakeSite(
+      {
+        homeHeaders: {
+          "content-security-policy": "default-src 'self'",
+          "x-robots-tag": "noindex",
+          "x-content-type-options": "nosniff",
+        },
+      },
+      403,
+    );
+    expect(
+      (await runSmoke(baseOpts({ fetchFn: noStore.fetchFn, mode: "gated" })))
+        .lines[0],
+    ).toBe("FAIL gate-home: the gate page has no cache-control no-store");
+  });
+
   it("fails when the gate lets a 200 through", async () => {
     const { fetchFn } = fakeSite();
     const result = await runSmoke(
@@ -324,7 +354,7 @@ describe("runSmoke: gated", () => {
       3,
     );
     expect(result.lines[0]).toBe(
-      "FAIL gate-home: status 200, expected the Access gate to refuse",
+      "FAIL gate-home: status 200, expected the gate to refuse",
     );
   });
 
@@ -340,7 +370,7 @@ describe("runSmoke: gated", () => {
     expect(
       (await runSmoke(baseOpts({ fetchFn: redirect, mode: "gated" }))).lines[0],
     ).toBe(
-      "FAIL gate-home: the redirect host evil.example.com is not cloudflareaccess.com",
+      "FAIL gate-home: the redirect leaves the site, which no gate should do",
     );
   });
 });

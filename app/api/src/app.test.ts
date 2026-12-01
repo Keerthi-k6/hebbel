@@ -452,13 +452,18 @@ describe("the ALLOW_FIXTURE_DAY dev-only flag (D-100 item 3, D-099b)", () => {
 });
 
 describe("production config guard (P2-01)", () => {
-  // A production env that passes every rule of src/prodguard.ts. Tests break one at a time.
+  // A production env that passes every rule of src/prodguard.ts and the P2-19 gate rule.
+  // Tests break one at a time. The passphrase is a fixture, never a real secret. The gate
+  // switch is off here: these tests exercise the routes, and the gate-on behaviour (the
+  // cookie, the page, the fail-closed rule) is gate.test.ts's subject.
   const CLEAN_PRODUCTION = {
     ENVIRONMENT: "production",
     JUDGE_CHAIN: "groq:openai/gpt-oss-20b",
     SESSION_SALT_SEED: "f".repeat(64),
     GROQ_API_KEY: "test-key-not-real",
     CONTENT_SOURCE: "bundled",
+    ACCESS_PASSPHRASE: "test-passphrase-not-a-secret",
+    GATE_ENABLED: "0",
   };
 
   it("a clean production env serves health", async () => {
@@ -497,13 +502,16 @@ describe("production config guard (P2-01)", () => {
 
 describe("production day rules (P2-07)", () => {
   // The production env from the P2-01 tests, repeated here because that describe owns its
-  // copy. Every rule of src/prodguard.ts passes.
+  // copy. Every rule of src/prodguard.ts and the P2-19 gate rule passes. The gate switch
+  // is off for the same reason as there: the gate itself is gate.test.ts's subject.
   const PRODUCTION = {
     ENVIRONMENT: "production",
     JUDGE_CHAIN: "groq:openai/gpt-oss-20b",
     SESSION_SALT_SEED: "f".repeat(64),
     GROQ_API_KEY: "test-key-not-real",
     CONTENT_SOURCE: "bundled",
+    ACCESS_PASSPHRASE: "test-passphrase-not-a-secret",
+    GATE_ENABLED: "0",
   };
 
   it("in production no route returns the bundled fixture day, even with the dev flag planted", async () => {

@@ -22,7 +22,13 @@ const BANNED_IN_PRODUCTION = [
   "local-dev-only-seed",
   "SESSION_SALT_SEED",
   "GROQ_API_KEY",
+  "ACCESS_PASSPHRASE",
 ];
+/** The gate passphrase is a Worker secret, never a var anywhere in the file (P2-19). */
+const GATE_SECRET_KEY = "ACCESS_PASSPHRASE";
+/** The gate switch: "1" on, "0" off (go-live step 14); anything else is a mistake. */
+const GATE_SWITCH_KEY = "GATE_ENABLED";
+const GATE_SWITCH_VALUES = new Set(["1", "0"]);
 
 /** The dotted path of a `[table]` or `[[array of tables]]` header line, else null. */
 const headerPath = (line) => {
@@ -102,6 +108,24 @@ export function configProblems({ wranglerToml, packageJson }) {
   }
   if (!/^preview_urls\s*=\s*false\s*$/m.test(block)) {
     problems.push("the production block must set preview_urls = false");
+  }
+  // P2-19: the deploy path must know both gate states. The switch is present with the
+  // value "1" (gate on, the private phase) or "0" (gate off, the public phase); a missing
+  // or foreign value fails the deploy the same way the other production rules do.
+  const gateSwitch = block.match(
+    new RegExp(`^${GATE_SWITCH_KEY}\\s*=\\s*"([^"]*)"`, "m"),
+  );
+  if (!gateSwitch) {
+    problems.push(
+      'the production block must set GATE_ENABLED ("1" gate on, "0" gate off)',
+    );
+  } else if (!GATE_SWITCH_VALUES.has(gateSwitch[1])) {
+    problems.push('GATE_ENABLED must be "1" or "0"');
+  }
+  if (new RegExp(`^\\s*${GATE_SECRET_KEY}\\s*=`, "m").test(wranglerToml)) {
+    problems.push(
+      `${GATE_SECRET_KEY} must be a Worker secret, never a var in wrangler.toml`,
+    );
   }
   const topVars = tableKeys(wranglerToml, "[vars]");
   const prodVars = tableKeys(wranglerToml, "[env.production.vars]");
