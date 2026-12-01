@@ -45,6 +45,27 @@ describe("topic pool (D-110)", () => {
       expect(topics.has(subject)).toBe(true);
     }
   });
+
+  it("keeps narrow subjects out of the pool (D-114)", () => {
+    // Every pool entry must be able to carry a prompt with at least 20
+    // well-known, distinct, citable answers; these cannot.
+    const topics = new Set(TOPIC_POOL.map((t) => t.topic));
+    for (const narrow of [
+      "gpu kernel",
+      "feature store",
+      "arpanet",
+      "protein folding",
+      "world model",
+      "model quantization",
+      "computer use agent",
+      "ai moderation tool",
+      "synthetic data",
+      "interpretability",
+      "game playing ai",
+    ]) {
+      expect(topics.has(narrow)).toBe(false);
+    }
+  });
 });
 
 describe("drawTopics", () => {
