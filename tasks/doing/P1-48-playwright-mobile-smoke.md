@@ -29,6 +29,7 @@ Set up Playwright for the repository and add a few real-browser smoke checks at 
 - `app/e2e/smoke/**` (new)
 - `app/package.json` (the `test:e2e` script and the `@playwright/test` dev dependency only)
 - `app/package-lock.json` (the `@playwright/test` and `playwright-core` entries only)
+- the dev lab stylesheet's `.lab-gallery` positioning rule only (one declaration, granted by the queue session under the D-063/D-066 standing permission: the new smoke checks caught the lab gallery overlaying the first screen — .hb-hero is position:absolute so the in-flow gallery starts at the page top, dims the HUD and intercepts pointer events, contradicting P1-47's own "below the first screen" and "page scroll works" criteria; the fix is the one declaration that offsets the gallery below the first screen, e.g. margin-top of the --hb-vh variable, in the lab's own stylesheet — dev tool only, never the game)
 
 ## Acceptance criteria
 
