@@ -464,21 +464,31 @@ export async function verifyDay(
 }
 
 /**
+ * The staged report for exactly the content now on disk, or null (D-103): the
+ * file must exist, its seal must check out, and it must have been made for
+ * this staged day. Anything else is stale, so the day is verified again.
+ * Exported for content:fill, which skips a day whose current report passes.
+ */
+export function currentReport(path: string, day: Day): VerifyReport | null {
+  if (!existsSync(path)) return null;
+  try {
+    const r = parseReport(readJson(path));
+    return r.contentHash === contentHash(day.prompts) &&
+      r.contentVersion === day.contentVersion
+      ? r
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * A staged report a rerun can keep: it exists, its seal checks out, and it was
  * made for exactly the staged content now on disk (D-103). Anything else is
  * stale, so the day is verified again.
  */
 function reportIsCurrent(path: string, day: Day): boolean {
-  if (!existsSync(path)) return false;
-  try {
-    const r = parseReport(readJson(path));
-    return (
-      r.contentHash === contentHash(day.prompts) &&
-      r.contentVersion === day.contentVersion
-    );
-  } catch {
-    return false;
-  }
+  return currentReport(path, day) !== null;
 }
 
 /** The days a verify run still has to do, and the ones a rerun can skip. */

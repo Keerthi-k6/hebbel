@@ -112,7 +112,7 @@ export interface GenerateOptions {
   force?: boolean;
 }
 
-function addDays(dayId: string, n: number): string {
+export function addDays(dayId: string, n: number): string {
   const d = new Date(`${dayId}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
