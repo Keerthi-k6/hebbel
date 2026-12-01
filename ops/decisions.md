@@ -1132,3 +1132,12 @@ Entry format:
 - answer: Add `npm run content:fill -- --from <day> --days <n> [--number <k>]` (in app/tools/content) that runs, for each day in the range and without stopping between steps: skip a day that already has a current passing report; otherwise generate (if the day is not staged), verify, then top-up (up to 2 rounds per prompt under 12) and redraft single prompts under 6 valid answers (up to 2 redrafts per prompt), re-verifying after each step, until the day passes or the caps are used; then the next day. Everything is paced by the existing token budgets. It stops only for a daily provider limit (printing the resume time; a rerun of the same command continues), a permanent provider error (400 and the like, with the sanitised text) or a prompt that fails after its caps (it marks that day failed, continues with the other days, and lists the failed prompts with their drop counts at the end). It never publishes. At the end it prints one summary table: day, status, valid answers per prompt, and the exact command for anything left. Reuse the existing generate, verify, top-up and redraft code; no new model behaviour. Tests with the fake provider: a day that needs one top-up, a day that needs a prompt redraft, a day that fails and the run continues, a rerun that skips passed days, the daily-limit stop. Also: have it write the summary to content/staging/fill-summary.md so the owner can paste or the assistant can read it.
 - answered-by: assistant under D-066, 2026-12-01
 - applied:
+
+## D-113 P1-60 sheet-height budget: keep the shipped cap
+- task: P1-60 (flagged by the queue session)
+- status: answered
+- asked: 2026-12-01
+- question: the sheet-height check asserts the shipped cap (calc(6dvh + 248px), up to 45 percent at 640) instead of P1-60's older P1-56 estimate. Keep it, or restore the tighter numbers (an app-code change)?
+- answer: Keep the shipped cap. It is the design that the owner and the corp visual checks already played at phone and laptop sizes; tightening it would change shipped layout for no reported problem. If a phone check on the live URL shows a sheet that is too tall, open a new task then.
+- answered-by: assistant under D-066, 2026-12-01
+- applied:
