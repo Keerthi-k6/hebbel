@@ -3,12 +3,15 @@
 // it, waits until the lab page answers, and only then exits for Playwright's
 // url check. The daemon keeps running after the suite; the next run reuses it
 // (`npm run dev -w @hebbel/web -- stop` ends it by hand).
-// The port is 4323, not the site's 4321: a dev server of another checkout may
-// already hold 4321, and the smoke run must test this checkout's code.
+// The port is 4325, not the site's 4321: a dev server of another checkout may
+// already hold 4321, and the run must test this checkout's code. It is also not
+// 4323 any more (P1-16): parallel task worktrees ran their e2e suites at the
+// same time and reused each other's daemon on 4323, so each suite now owns a
+// port of its own. Keep it in sync with playwright.config.ts.
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-const url = "http://127.0.0.1:4323/dev/lab";
+const url = "http://127.0.0.1:4325/dev/lab";
 const timeoutMs = 180_000;
 
 async function ready() {
@@ -34,7 +37,7 @@ const child = spawn(
     "@hebbel/web",
     "--",
     "--port",
-    "4323",
+    "4325",
     "--host",
     "127.0.0.1",
   ],
