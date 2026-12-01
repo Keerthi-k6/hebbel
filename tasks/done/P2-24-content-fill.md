@@ -31,6 +31,7 @@ From decision D-112, top priority, right after P2-23. The owner asked why conten
 - `app/tools/content/src/cli.ts` (the fill command and flags)
 - `app/tools/content/src/generate.ts`, `app/tools/content/src/verify.ts` (only to export what fill needs — no behaviour change to the existing commands)
 - `app/package.json` (one script alias line, with the trailing ` --` per the P1-115 invariant)
+- `app/tools/content/package.json` (one script line, granted by the queue session under the D-063/D-066 standing permission: the root alias delegates through `npm run -w @hebbel/tool-content`, which cannot resolve without the workspace `content:fill` script entry — the exact same shape as the five existing content scripts)
 
 ## Acceptance criteria
 
