@@ -49,6 +49,14 @@ export interface VerifyReport {
   issues: Issue[];
   /** Answers dropped (ADR-007 reading). Publish strips them; the prompt needs 12 valid left. */
   dropped: Issue[];
+  /**
+   * Per prompt, the urls of its sources whose page loaded (D-111). Advisory
+   * data for the top-up: it names the loaded pages in its request so the model
+   * prefers answers those pages can support. Optional so reports written
+   * before the field still parse; verifyDay always sets it, and the seal
+   * covers it, so an old report fails the seal check and is verified again.
+   */
+  loadedPages?: Record<string, string[]>;
   verifiedAt: string;
   /** Hash over the other fields, see report.ts. */
   seal: string;
@@ -206,6 +214,8 @@ export async function verifyDay(
       dayDistance(d.dayId, day.dayId) <= DUPLICATE_WINDOW_DAYS,
   );
   const seenSuspect = new Set<string>();
+  /** Per prompt, the urls of its sources whose page loaded (D-111). */
+  const loadedPages: Record<string, string[]> = {};
 
   for (const prompt of day.prompts) {
     // sensitive topics
@@ -278,6 +288,23 @@ export async function verifyDay(
         owner.set(n.norm, a.id);
       }
     }
+    // Pages of this prompt that loaded (D-111): recorded in the report for the
+    // top-up, and searched below before any answer is dropped, so an answer
+    // whose own page failed can still be evidenced by a page another answer
+    // loaded.
+    const loadedUrls: string[] = [];
+    const loadedTexts: string[] = [];
+    for (const a of prompt.answers) {
+      for (const s of a.sources) {
+        if (loadedUrls.includes(s.url)) continue;
+        const ex = ctx.extracts.get(s.url);
+        if (ex?.ok) {
+          loadedUrls.push(s.url);
+          loadedTexts.push(pageKey(ex.text));
+        }
+      }
+    }
+    loadedPages[prompt.id] = loadedUrls;
     // sources: an answer whose source fails is dropped, not the whole prompt
     const toCheck: { id: string; display: string; excerpt: string }[] = [];
     for (const a of prompt.answers) {
@@ -304,6 +331,20 @@ export async function verifyDay(
         if (excerpt === undefined) {
           const at = findMention(pageKey(ex.text), forms);
           if (at >= 0) excerpt = excerptAround(pageKey(ex.text), at);
+        }
+      }
+      if (!loaded || excerpt === undefined) {
+        // Fairer source check (D-111): before dropping the answer, look for it
+        // in the other pages that loaded for the same prompt, not just its own
+        // nominated page. Found on any of them, it passes, with its excerpt
+        // centred on the first match.
+        for (const text of loadedTexts) {
+          const at = findMention(text, forms);
+          if (at >= 0) {
+            excerpt = excerptAround(text, at);
+            loaded = true;
+            break;
+          }
         }
       }
       if (!loaded) {
@@ -416,6 +457,7 @@ export async function verifyDay(
     validAnswers,
     issues,
     dropped,
+    loadedPages,
     verifiedAt: (ctx.now ?? new Date()).toISOString(),
   };
   return { ...body, seal: sealReport(body) };
@@ -507,6 +549,50 @@ export function pendingDays(
   return { pending, skipped };
 }
 
+/**
+ * Below this many valid answers a prompt is hopeless for a top-up (D-111: the
+ * owner redrafts it with a new subject instead). Between this and the 12
+ * minimum, a top-up can bridge the gap. Working value; the 12 minimum never
+ * moves.
+ */
+export const HOPELESS_UNDER = 6;
+
+/** One failing prompt and the exact command the owner runs for it (D-111). */
+export interface PromptAction {
+  promptId: string;
+  position: number;
+  valid: number;
+  /** Pasteable from app/. */
+  command: string;
+}
+
+/**
+ * The failing prompts of a day and the command for each (D-111): under
+ * HOPELESS_UNDER valid answers the prompt is redrafted on a new subject,
+ * between HOPELESS_UNDER and the minimum it is topped up. The 12 minimum is
+ * never lowered; the commands only decide how a prompt gets there.
+ */
+export function promptActions(
+  day: Day,
+  validAnswers: Record<string, number>,
+): PromptAction[] {
+  return day.prompts.flatMap((p) => {
+    const valid = validAnswers[p.id] ?? 0;
+    if (valid >= MIN_ANSWERS_PER_PROMPT) return [];
+    return [
+      {
+        promptId: p.id,
+        position: p.position,
+        valid,
+        command:
+          valid < HOPELESS_UNDER
+            ? `npm run content:generate -- --redraft-prompt ${day.dayId} ${p.position}`
+            : `npm run content:generate -- --top-up ${day.dayId}`,
+      },
+    ];
+  });
+}
+
 export interface BatchOptions {
   /** The content/staging directory the reports are written inside. */
   stagingDir: string;
@@ -534,6 +620,8 @@ export async function verifyBatch(
 ): Promise<BatchResult> {
   let failed = 0;
   const redraft: string[] = [];
+  /** Days that failed, for the honest end-of-run summary (D-111). */
+  const failing: { day: Day; report: VerifyReport }[] = [];
   for (const day of batch) {
     const report = await verifyDay(day, ctx);
     writeJsonInside(
@@ -556,7 +644,10 @@ export async function verifyBatch(
     }
     for (const i of report.issues.slice(0, 10))
       console.log(`  [${i.code}] ${i.message}`);
-    if (!report.passed) failed++;
+    if (!report.passed) {
+      failed++;
+      failing.push({ day, report });
+    }
     if (
       report.issues.some(
         (i) =>
@@ -565,10 +656,26 @@ export async function verifyBatch(
     )
       redraft.push(day.dayId);
   }
-  console.log(
-    redraft.length > 0
-      ? `days to redraft: ${redraft.join(", ")}`
-      : "days to redraft: none",
-  );
+  // Honest summary (D-111): a failing day always names its failing prompts
+  // with their counts and the exact commands, so the line below can never say
+  // "none" while a day still fails.
+  for (const { day, report } of failing) {
+    const actions = promptActions(day, report.validAnswers);
+    if (actions.length === 0) continue;
+    console.log(
+      `${day.dayId}: ${actions.length} prompt(s) under ${MIN_ANSWERS_PER_PROMPT} valid answers:`,
+    );
+    for (const a of actions)
+      console.log(`  ${a.promptId}: ${a.valid} valid — ${a.command}`);
+  }
+  if (redraft.length > 0) {
+    console.log(`days to redraft: ${redraft.join(", ")}`);
+  } else if (failed === 0) {
+    console.log("days to redraft: none");
+  } else {
+    console.log(
+      `no repeated prompts, but ${failed} day(s) still fail — run the --top-up / --redraft-prompt commands above`,
+    );
+  }
   return { verified: batch.length, failed, redraft };
 }

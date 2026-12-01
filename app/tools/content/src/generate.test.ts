@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { CategorySchema, DaySchema } from "@hebbel/contracts";
+import { CategorySchema, type Day, DaySchema } from "@hebbel/contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   type AttemptRecord,
@@ -9,10 +9,16 @@ import {
   DRAFT_ANSWERS_PER_PROMPT,
   extractJsonObject,
   generate,
+  mergeTopUpAnswers,
   PROMPTS_SYSTEM,
   rangeFor,
+  redraftPrompt,
   repairFeedback,
+  TOP_UP_FACTOR,
+  topUp,
+  topUpTarget,
 } from "./generate.ts";
+import { contentHash } from "./hash.ts";
 import { dirs, writeJsonInside } from "./paths.ts";
 import {
   fixtureProvider,
@@ -23,8 +29,10 @@ import {
   RECHECK_MODEL,
   TruncatedError,
 } from "./provider.ts";
+import { sealReport } from "./report.ts";
 import { testDay, tmpRoot } from "./testkit.ts";
 import { drawTopics, TOPIC_POOL, usedTopics } from "./topics.ts";
+import type { VerifyReport } from "./verify.ts";
 
 // A fake key shape, only used to prove that it never reaches the output.
 const KEY = "test-key-not-real-0001";
@@ -891,5 +899,406 @@ describe("token limit", () => {
     expect(err).toBeInstanceOf(TruncatedError);
     expect((err as Error).message).toContain(RECHECK_MODEL);
     expect((err as Error).message).toContain("finish_reason length");
+  });
+});
+
+/**
+ * A sealed verify report body for the top-up tests: the hash and version come
+ * from the staged day, so topUp's staleness gate accepts it.
+ */
+const reportBody = (
+  day: Day,
+  validAnswers: Record<string, number>,
+  loadedPages: Record<string, string[]> = {},
+): Omit<VerifyReport, "seal"> => ({
+  dayId: day.dayId,
+  contentVersion: day.contentVersion,
+  contentHash: contentHash(day.prompts),
+  passed: false,
+  providers: ["fixture"],
+  validAnswers,
+  issues: [],
+  dropped: [],
+  loadedPages,
+  verifiedAt: "2026-12-01T00:00:00.000Z",
+});
+
+const writeReport = (
+  root: string,
+  day: Day,
+  validAnswers: Record<string, number>,
+  loadedPages: Record<string, string[]> = {},
+) => {
+  const d = dirs(root);
+  const body = reportBody(day, validAnswers, loadedPages);
+  writeJsonInside(d.staging, `${d.stagingReports}/${day.dayId}.json`, {
+    ...body,
+    seal: sealReport(body),
+  });
+};
+
+/** A verify stand-in for the top-up loop: returns the given counts, writes nothing. */
+const fakeVerify =
+  (validAnswers: Record<string, number>) =>
+  async (day: Day): Promise<VerifyReport> => {
+    const body = reportBody(day, validAnswers);
+    return { ...body, seal: sealReport(body) };
+  };
+
+/** A top-up reply with n genuinely new answers, tagged so rounds stay distinct. */
+const topUpReply = (tag: string, n = 3) =>
+  chatBody(
+    JSON.stringify({
+      answers: Array.from({ length: n }, (_, i) => ({
+        display: `Fresh ${tag} answer ${i + 1}`,
+        aliases: [`fresh-${tag}-${i + 1}`],
+        tier: "baseline",
+        estShare: 0.05,
+        sources: [{ url: "https://example.com/fresh", title: "Fresh" }],
+      })),
+    }),
+  );
+
+/** Stages one fixture day and returns it as parsed from disk. */
+const stageFixtureDay = async (root: string): Promise<Day> => {
+  await generate(root, {
+    provider: fakeGroq(await dayBodies("2026-12-01")).provider,
+    from: "2026-12-01",
+    days: 1,
+    firstNumber: 1,
+  });
+  return DaySchema.parse(
+    JSON.parse(
+      readFileSync(`${dirs(root).stagingDays}/2026-12-01.json`, "utf8"),
+    ),
+  );
+};
+
+/** Valid counts with only the named prompt under the 12 minimum. */
+const thinCounts = (valid: number): Record<string, number> => ({
+  "2026-12-01-1": valid,
+  "2026-12-01-2": 12,
+  "2026-12-01-3": 12,
+  "2026-12-01-4": 12,
+  "2026-12-01-5": 12,
+  "2026-12-01-6": 12,
+  "2026-12-01-7": 12,
+});
+
+describe("top-up (D-111)", () => {
+  it("asks shortfall x 2.5 per thin prompt, avoids drafted answers, names the loaded pages, one prompt per call", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    const day = await stageFixtureDay(root);
+    writeReport(root, day, thinCounts(10), {
+      "2026-12-01-1": [
+        "https://example.com/loaded-a",
+        "https://example.com/loaded-b",
+      ],
+    });
+    const run = fakeGroq([topUpReply("one")]);
+    const verified: number[] = [];
+    const result = await topUp(root, {
+      provider: run.provider,
+      dayId: "2026-12-01",
+      verify: async (d) => {
+        verified.push(d.prompts[0]?.answers.length ?? 0);
+        return fakeVerify({ ...thinCounts(12) })(d);
+      },
+    });
+    // one call, for the one thin prompt
+    expect(run.requests).toHaveLength(1);
+    const req = run.requests[0] as Record<string, unknown>;
+    // shortfall 2 x 2.5 = 5 more answers
+    expect(systemText(req)).toContain('{"answers":[5 items]}');
+    expect(systemText(req)).toContain("Aim for 5 new answers");
+    const user = userText(req);
+    expect(user).toContain(`Prompt: ${day.prompts[0]?.text}`);
+    expect(user.split("Prompt: ")).toHaveLength(2);
+    // the avoid list carries the drafted answers
+    expect(user).toContain("1. Fixture 21 answer a");
+    // the loaded pages are named
+    expect(user).toContain("- https://example.com/loaded-a");
+    expect(user).toContain("- https://example.com/loaded-b");
+    // the new answers are merged into the staged prompt only
+    const after = DaySchema.parse(
+      JSON.parse(
+        readFileSync(`${dirs(root).stagingDays}/2026-12-01.json`, "utf8"),
+      ),
+    );
+    expect(after.prompts[0]?.answers).toHaveLength(21);
+    expect(after.prompts[1]?.answers).toHaveLength(18);
+    expect(after.contentVersion).not.toBe(day.contentVersion);
+    expect(result.rounds).toBe(1);
+    expect(verified).toEqual([21]);
+    expect(printedLines(vi.mocked(console.log))).toContain(
+      "top-up 2026-12-01: every prompt is at 12+ valid answers after 1 round(s)",
+    );
+  });
+
+  it("caps at 2 rounds and reports prompts still under 12 with their counts and commands", async () => {
+    const spy = vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    const day = await stageFixtureDay(root);
+    writeReport(root, day, thinCounts(10));
+    const run = fakeGroq([topUpReply("one"), topUpReply("two")]);
+    const result = await topUp(root, {
+      provider: run.provider,
+      dayId: "2026-12-01",
+      verify: fakeVerify(thinCounts(10)),
+    });
+    // exactly two rounds, no third call
+    expect(run.requests).toHaveLength(2);
+    expect(result.rounds).toBe(2);
+    // both rounds merged
+    const after = DaySchema.parse(
+      JSON.parse(
+        readFileSync(`${dirs(root).stagingDays}/2026-12-01.json`, "utf8"),
+      ),
+    );
+    expect(after.prompts[0]?.answers).toHaveLength(24);
+    const printed = printedLines(spy);
+    expect(printed).toContain(
+      "top-up 2026-12-01: 2 of 2 round(s) used; 1 prompt(s) still under 12:",
+    );
+    expect(printed).toContain(
+      "2026-12-01-1: 10 valid — npm run content:generate -- --top-up 2026-12-01",
+    );
+  });
+
+  it("reports a prompt whose top-up replies all collide and leaves the day as it is", async () => {
+    const spy = vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    const day = await stageFixtureDay(root);
+    writeReport(root, day, thinCounts(10));
+    const colliding = chatBody(
+      JSON.stringify({
+        answers: [
+          {
+            display: "Fixture 21 answer a",
+            aliases: [],
+            tier: "baseline",
+            estShare: 0.05,
+            sources: [{ url: "https://example.com/x", title: "x" }],
+          },
+        ],
+      }),
+    );
+    // both rounds burn their repair budget on colliding replies: 4 attempts
+    // per round, then the prompt is reported, never silently accepted
+    const run = fakeGroq(Array.from({ length: 8 }, () => colliding));
+    const result = await topUp(root, {
+      provider: run.provider,
+      dayId: "2026-12-01",
+      verify: fakeVerify(thinCounts(10)),
+    });
+    expect(run.requests).toHaveLength(8);
+    expect(result.rounds).toBe(2);
+    const after = DaySchema.parse(
+      JSON.parse(
+        readFileSync(`${dirs(root).stagingDays}/2026-12-01.json`, "utf8"),
+      ),
+    );
+    expect(after.prompts[0]?.answers).toHaveLength(18);
+    const printed = printedLines(spy);
+    expect(printed).toContain("no top-up merged after 4 attempt(s)");
+    expect(printed).toContain(
+      "2026-12-01-1: 10 valid — npm run content:generate -- --top-up 2026-12-01",
+    );
+    expect(result.day.prompts[0]?.answers).toHaveLength(18);
+  });
+
+  it("fails with the recovery path when there is no verify report", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    await stageFixtureDay(root);
+    const run = fakeGroq([]);
+    await expect(
+      topUp(root, {
+        provider: run.provider,
+        dayId: "2026-12-01",
+        verify: fakeVerify(thinCounts(12)),
+      }),
+    ).rejects.toThrow(/no verify report for 2026-12-01/);
+    expect(run.requests).toHaveLength(0);
+  });
+
+  it("fails when the report is older than the staged day", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    const day = await stageFixtureDay(root);
+    const d = dirs(root);
+    const body = {
+      ...reportBody(day, thinCounts(10)),
+      contentHash: "00000000000",
+      contentVersion: "h00000000000",
+    };
+    writeJsonInside(d.staging, `${d.stagingReports}/${day.dayId}.json`, {
+      ...body,
+      seal: sealReport(body),
+    });
+    const run = fakeGroq([]);
+    await expect(
+      topUp(root, {
+        provider: run.provider,
+        dayId: "2026-12-01",
+        verify: fakeVerify(thinCounts(12)),
+      }),
+    ).rejects.toThrow(/older than the staged day/);
+    expect(run.requests).toHaveLength(0);
+  });
+
+  it("computes the target from the shortfall", () => {
+    expect(TOP_UP_FACTOR).toBe(2.5);
+    expect(topUpTarget(10)).toBe(5);
+    expect(topUpTarget(2)).toBe(25);
+    expect(topUpTarget(0)).toBe(30);
+    expect(topUpTarget(12)).toBe(0);
+    expect(topUpTarget(16)).toBe(0);
+  });
+
+  it("merges only genuinely new answers", () => {
+    const existing = [
+      { display: "Qdrant", aliases: ["qdrant db"] },
+      { display: "Weaviate", aliases: [] },
+    ];
+    const incoming = [
+      { display: "Milvus", aliases: [] }, // new: kept
+      { display: "qdrant", aliases: [] }, // collides with a drafted display
+      { display: "Qdrant DB", aliases: [] }, // collides with a drafted alias
+      { display: "Weaviate", aliases: ["wv"] }, // collides with a drafted display
+      { display: "Chroma", aliases: ["chroma"] }, // collides with itself
+      { display: "  ", aliases: [] }, // no usable display
+      { display: "Vespa", aliases: ["vespa ai"] }, // new: kept
+    ];
+    const merged = mergeTopUpAnswers(existing, incoming);
+    expect(merged.map((a) => a?.display)).toEqual(["Milvus", "Vespa"]);
+  });
+});
+
+describe("redraft-prompt (D-111)", () => {
+  it("redrafts only the named prompt on a fresh pool subject", async () => {
+    const spy = vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    const day = await stageFixtureDay(root);
+    const position = 5;
+    // the same deterministic draw the command uses
+    const topic = drawTopics(day.dayId, usedTopics(root))[0];
+    if (topic === undefined) throw new Error("fixture");
+    const single = chatBody(
+      JSON.stringify({
+        prompts: [
+          {
+            text: "Name a fixture redraft prompt",
+            category: topic.category,
+            evergreen: true,
+            accessible: true,
+            explanation: "Fresh subject.",
+          },
+        ],
+      }),
+    );
+    const answers = await goodAnswersReply(
+      "Name a fixture redraft prompt",
+    ).then(chatBody);
+    const run = fakeGroq([single, answers]);
+    const updated = await redraftPrompt(root, {
+      provider: run.provider,
+      dayId: day.dayId,
+      position,
+    });
+    // two calls: the single-prompt text call, then its answers call
+    expect(run.requests).toHaveLength(2);
+    expect(systemText(run.requests[0] as Record<string, unknown>)).toContain(
+      '{"prompts":[1 item]}',
+    );
+    expect(userText(run.requests[0] as Record<string, unknown>)).toContain(
+      `Assigned subject: ${topic.topic}`,
+    );
+    expect(userText(run.requests[1] as Record<string, unknown>)).toContain(
+      "Prompt: Name a fixture redraft prompt",
+    );
+    // only prompt 5 changed; the other six keep text and answers
+    expect(updated.prompts[4]?.text).toBe("Name a fixture redraft prompt");
+    expect(updated.prompts[4]?.answers).toHaveLength(18);
+    for (const i of [0, 1, 2, 3, 5, 6]) {
+      expect(updated.prompts[i]?.text).toBe(day.prompts[i]?.text);
+      expect(updated.prompts[i]?.answers).toHaveLength(18);
+    }
+    // staged with a new content version
+    const staged = DaySchema.parse(
+      JSON.parse(
+        readFileSync(`${dirs(root).stagingDays}/2026-12-01.json`, "utf8"),
+      ),
+    );
+    expect(staged.prompts[4]?.text).toBe("Name a fixture redraft prompt");
+    expect(staged.contentVersion).not.toBe(day.contentVersion);
+    expect(printedLines(spy)).toContain(`new subject "${topic.topic}"`);
+    expect(printedLines(spy)).toContain(
+      "run content:verify --only 2026-12-01 --force",
+    );
+  });
+
+  it("repairs a redraft that repeats a kept prompt, naming the collision", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    const day = await stageFixtureDay(root);
+    const topic = drawTopics(day.dayId, usedTopics(root))[0];
+    if (topic === undefined) throw new Error("fixture");
+    const dupText = day.prompts[0]?.text;
+    if (dupText === undefined) throw new Error("fixture");
+    const dup = chatBody(
+      JSON.stringify({
+        prompts: [
+          {
+            text: dupText,
+            category: topic.category,
+            evergreen: true,
+            accessible: true,
+          },
+        ],
+      }),
+    );
+    const good = chatBody(
+      JSON.stringify({
+        prompts: [
+          {
+            text: "Name a fixture redraft prompt",
+            category: topic.category,
+            evergreen: true,
+            accessible: true,
+          },
+        ],
+      }),
+    );
+    const answers = await goodAnswersReply(
+      "Name a fixture redraft prompt",
+    ).then(chatBody);
+    const run = fakeGroq([dup, good, answers]);
+    const updated = await redraftPrompt(root, {
+      provider: run.provider,
+      dayId: day.dayId,
+      position: 5,
+    });
+    expect(run.requests).toHaveLength(3);
+    const feedback = userText(run.requests[1] as Record<string, unknown>);
+    expect(feedback).toContain("repeats an earlier prompt");
+    expect(feedback).toContain("different angle on the assigned subject");
+    expect(updated.prompts[4]?.text).toBe("Name a fixture redraft prompt");
+  });
+
+  it("refuses a position outside 1..7", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    await stageFixtureDay(root);
+    const run = fakeGroq([]);
+    await expect(
+      redraftPrompt(root, {
+        provider: run.provider,
+        dayId: "2026-12-01",
+        position: 9,
+      }),
+    ).rejects.toThrow(/position must be 1\.\.7/);
+    expect(run.requests).toHaveLength(0);
   });
 });

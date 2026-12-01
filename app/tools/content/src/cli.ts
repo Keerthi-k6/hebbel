@@ -2,11 +2,18 @@ import { existsSync, readdirSync } from "node:fs";
 import { type Day, DaySchema } from "@hebbel/contracts";
 import { bankPublished } from "./bank.ts";
 import { writeBankSql } from "./bank-sql.ts";
-import { generate, rangeFor } from "./generate.ts";
-import { ContentError, defaultRoot, dirs, readJson } from "./paths.ts";
+import { generate, rangeFor, redraftPrompt, topUp } from "./generate.ts";
+import {
+  ContentError,
+  defaultRoot,
+  dirs,
+  readJson,
+  writeJsonInside,
+} from "./paths.ts";
 import {
   fixtureProvider,
   GENERATE_MODEL,
+  type ModelProvider,
   preflightModels,
   providerFromEnv,
   RECHECK_MODEL,
@@ -18,7 +25,9 @@ import {
   onlyDay,
   pendingDays,
   RecheckUnavailableError,
+  type VerifyReport,
   verifyBatch,
+  verifyDay,
 } from "./verify.ts";
 
 const [command, ...args] = process.argv.slice(2);
@@ -36,11 +45,73 @@ function loadDays(dir: string): Day[] {
     .map((f) => DaySchema.parse(readJson(`${dir}/${f}`)));
 }
 
+/**
+ * Verifies one staged day now (D-111): the reader fetches the day's sources,
+ * the second model checks the answers, and the report is written over the old
+ * one. The top-up loop calls this between rounds so each round works from
+ * real counts.
+ */
+async function verifyOneDay(
+  root: string,
+  day: Day,
+  recheck: ModelProvider,
+): Promise<VerifyReport> {
+  const d = dirs(root);
+  const urls = day.prompts.flatMap((p) =>
+    p.answers.flatMap((a) => a.sources.map((s) => s.url)),
+  );
+  const extracts = await runReader(root, urls, `verify-${Date.now()}`);
+  const history = [...loadDays(d.days), day];
+  const report = await verifyDay(day, { extracts, recheck, history });
+  writeJsonInside(d.staging, `${d.stagingReports}/${day.dayId}.json`, report);
+  return report;
+}
+
 async function main(): Promise<number> {
   const root = defaultRoot;
   const d = dirs(root);
   switch (command) {
     case "generate": {
+      // --top-up <dayId> and --redraft-prompt <dayId> <n> (D-111): repair
+      // commands for a staged day that verify found under the 12 minimum.
+      // Both need the generate model and, for the between-round verify, the
+      // second model, so both keys are checked before any work.
+      const topUpDay = flag("top-up");
+      const rpIndex = args.indexOf("--redraft-prompt");
+      if (topUpDay !== undefined || rpIndex >= 0) {
+        const provider = providerFromEnv(process.env);
+        if (!provider) {
+          console.error(
+            "No model key (GROQ_API_KEY) in the environment. Stopping before generating; nothing written. (Q4 is open.)",
+          );
+          return 1;
+        }
+        const recheck = providerFromEnv(process.env, { task: "recheck" });
+        if (!recheck) {
+          console.error(
+            "No model key for the second-model check. Failing closed.",
+          );
+          return 1;
+        }
+        await preflightModels(process.env, [GENERATE_MODEL, RECHECK_MODEL]);
+        if (topUpDay !== undefined) {
+          const result = await topUp(root, {
+            provider,
+            dayId: topUpDay,
+            verify: (day) => verifyOneDay(root, day, recheck),
+          });
+          return result.report.passed ? 0 : 1;
+        }
+        const dayId = args[rpIndex + 1];
+        const position = Number(args[rpIndex + 2]);
+        if (dayId === undefined || !Number.isInteger(position)) {
+          throw new ContentError(
+            "usage: content:generate --redraft-prompt <dayId> <1..7>",
+          );
+        }
+        await redraftPrompt(root, { provider, dayId, position });
+        return 0;
+      }
       const provider = providerFromEnv(process.env);
       if (!provider) {
         console.error(
@@ -146,7 +217,7 @@ async function main(): Promise<number> {
     }
     default:
       console.error(
-        "usage: cli.ts generate|verify|bank|bank-sql|publish (--only <dayId> restricts generate or verify to one day)",
+        "usage: cli.ts generate|verify|bank|bank-sql|publish (--only <dayId> restricts generate or verify to one day; --top-up <dayId> and --redraft-prompt <dayId> <n> repair a staged day)",
       );
       return 2;
   }
