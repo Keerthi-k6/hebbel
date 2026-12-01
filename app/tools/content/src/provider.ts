@@ -145,6 +145,36 @@ export interface ModelProvider {
 export const GENERATE_MODEL = "openai/gpt-oss-120b";
 export const RECHECK_MODEL = "qwen/qwen3.8-27b";
 
+/**
+ * The recheck fallback list (D-116): tried in order when the primary recheck
+ * model comes back with a permanent provider rejection (the P2-20 class, a 400
+ * and the like). Each entry is preflighted with the primary, so a retired id
+ * still stops in one second before any work. The generator model is never
+ * switched (D-116).
+ */
+export const RECHECK_MODEL_FALLBACKS: readonly string[] = [
+  // A different family from the primary (D-104 named it as the fallback family).
+  "openai/gpt-oss-120b",
+];
+
+/** The whole recheck chain: the primary first, then the fallbacks in order. */
+export const RECHECK_MODEL_CHAIN: readonly string[] = [
+  RECHECK_MODEL,
+  ...RECHECK_MODEL_FALLBACKS,
+];
+
+/**
+ * The provider's daily token limits per model (D-116), as named constants the
+ * owner can tune. qwen/qwen3.8-27b's 200000 TPD is the number from the owner's
+ * 429; the generator's limit is an estimate of the free tier and can be
+ * corrected here. A model not in this list has no local pre-call stop (the
+ * provider's own daily-limit 429 still stops the run).
+ */
+export const DAILY_TOKEN_LIMITS: Readonly<Record<string, number>> = {
+  "qwen/qwen3.8-27b": 200_000,
+  "openai/gpt-oss-120b": 1_000_000, // estimate; tune to the provider's page
+};
+
 /** Both live model families reason; low effort keeps answers fast and cheap. */
 export const REASONING_EFFORT = "low";
 
@@ -246,8 +276,12 @@ export function parseDurationMs(raw: string, nowMs: number): number | null {
 export const GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions";
 export const GROQ_MODELS_URL = "https://api.groq.com/openai/v1/models";
 
-const modelFor = (task: ModelTask): string =>
-  task === "recheck" ? RECHECK_MODEL : GENERATE_MODEL;
+/**
+ * The model a task's call goes to. `override` pins a specific model id (the
+ * recheck fallback chain uses it to build one provider per chain entry, D-116).
+ */
+export const modelForTask = (task: ModelTask, override?: string): string =>
+  override ?? (task === "recheck" ? RECHECK_MODEL : GENERATE_MODEL);
 
 const REASONING_KEYS = ["reasoning", "reasoning_content"] as const;
 const THINK_RE = /<think\b[^>]*>[\s\S]*?<\/think\s*>/gi;
@@ -347,6 +381,8 @@ export interface ProviderOptions {
   fetch?: typeof fetch;
   /** Role for the provider name; the model per call still follows the request's task. */
   task?: ModelTask;
+  /** Pins the model id instead of the role's default (the recheck fallback chain, D-116). */
+  model?: string;
   /** Injectable for tests. */
   sleep?: (ms: number) => Promise<void>;
   /** Injectable clock for tests, ms since the epoch. */
@@ -369,7 +405,7 @@ export function providerFromEnv(
   const fetchImpl = opts.fetch ?? fetch;
   const sleep = opts.sleep ?? defaultSleep;
   const now = opts.now ?? (() => Date.now());
-  const name = `groq:${modelFor(opts.task ?? "generate")}`;
+  const name = `groq:${modelForTask(opts.task ?? "generate", opts.model)}`;
   /**
    * Per-role pacing state (the D-103 choice): the generator and the recheck run
    * on different model families with separate per-model free-tier limits, so
@@ -482,7 +518,7 @@ export function providerFromEnv(
     });
   };
   const callOnce = async (req: ModelRequest): Promise<CompleteResult> => {
-    const model = modelFor(req.task);
+    const model = modelForTask(req.task, opts.model);
     const res = await fetchImpl(GROQ_CHAT_URL, {
       method: "POST",
       headers: {
@@ -572,7 +608,7 @@ export function providerFromEnv(
           throw new ProviderRejectedError(
             http.status,
             http.apiMessage,
-            modelFor(req.task),
+            modelForTask(req.task, opts.model),
           );
         }
         // A request too large for the model's whole per-minute output limit
@@ -608,6 +644,78 @@ export function providerFromEnv(
     }
   }
 }
+
+/**
+ * The recheck provider with the D-116 fallback chain: the primary model first
+ * (RECHECK_MODEL), then RECHECK_MODEL_FALLBACKS in order. A permanent provider
+ * rejection (the P2-20 class: a 400 and the like, surfaced as
+ * ProviderRejectedError) of the current model moves the chain to the next
+ * entry; rate limits, truncations and parse failures never switch the model.
+ * `name` always names the model the next call will go to, so a report written
+ * after a run records which model judged. Every chain entry is preflighted
+ * with the primary by the caller (preflightModels over RECHECK_MODEL_CHAIN).
+ */
+export function recheckProviderWithFallback(
+  env: Record<string, string | undefined>,
+  opts: ProviderOptions = {},
+): ModelProvider | null {
+  if (!env.GROQ_API_KEY) return null;
+  const chain = RECHECK_MODEL_CHAIN;
+  let index = 0;
+  let current: ModelProvider = providerFromEnv(env, {
+    ...opts,
+    task: "recheck",
+    model: chain[0],
+  }) as ModelProvider;
+  const switched = (): boolean => {
+    if (index + 1 >= chain.length) return false;
+    index += 1;
+    const next = chain[index] as string;
+    console.log(
+      `recheck model ${chain[index - 1] as string} was rejected by the provider; falling back to ${next}`,
+    );
+    current = providerFromEnv(env, {
+      ...opts,
+      task: "recheck",
+      model: next,
+    }) as ModelProvider;
+    return true;
+  };
+  const run = async <T>(call: (p: ModelProvider) => Promise<T>): Promise<T> => {
+    for (;;) {
+      try {
+        return await call(current);
+      } catch (e) {
+        if (e instanceof ProviderRejectedError && switched()) continue;
+        throw e;
+      }
+    }
+  };
+  return {
+    get name() {
+      return current.name;
+    },
+    complete(req) {
+      return run((p) => p.complete(req));
+    },
+    completeWithInfo(req) {
+      return run((p) =>
+        p.completeWithInfo ? p.completeWithInfo(req) : fallbackInfo(p, req),
+      );
+    },
+  };
+}
+
+/** The complete() path for a provider without diagnostics (small fakes). */
+const fallbackInfo = async (
+  p: ModelProvider,
+  req: ModelRequest,
+): Promise<CompleteResult> => ({
+  model: p.name,
+  finishReason: null,
+  usage: null,
+  text: await p.complete(req),
+});
 
 /** Deterministic offline provider for tests and dry runs. Never used for real content. */
 export function fixtureProvider(

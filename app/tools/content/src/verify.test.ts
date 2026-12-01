@@ -80,7 +80,7 @@ describe("verifyDay", () => {
     };
     const report = await verifyDay(testDay(), ctx({ recheck }));
     // every batch is unparsable, so each prompt stops after its first batch's
-    // one retry: 7 prompts x 2 calls
+    // one retry: 7 prompts x 2 calls (12 answers in two batches of 6)
     expect(calls).toBe(14);
     expect(report.issues.some((i) => i.code === "recheck_unparsable")).toBe(
       true,
@@ -101,8 +101,8 @@ describe("verifyDay", () => {
     };
     const report = await verifyDay(testDay(), ctx({ recheck }));
     // only the very first batch call is unparsable: 2 calls there, 1 per
-    // remaining batch (7 prompts x 3 batches - 1)
-    expect(calls).toBe(22);
+    // remaining batch (7 prompts x 2 batches - 1)
+    expect(calls).toBe(15);
     expect(report.issues.some((i) => i.code === "recheck_unparsable")).toBe(
       false,
     );
@@ -354,8 +354,8 @@ describe("answer-level drops (ADR-007)", () => {
     };
     const report = await verifyDay(testDay(), ctx({ recheck }));
     expect(report.passed).toBe(true);
-    // 12 answers in batches of 4: three calls per prompt, seven prompts
-    expect(users).toHaveLength(21);
+    // 12 answers in batches of 6 (D-116): two calls per prompt, seven prompts
+    expect(users).toHaveLength(14);
     for (const user of users) {
       const ids = [...user.matchAll(/^id=(\S+) /gm)].map((m) => m[1]);
       expect(ids.length).toBeGreaterThan(0);
@@ -363,7 +363,7 @@ describe("answer-level drops (ADR-007)", () => {
     }
     // the first prompt's batches cover its answers in order, with no repeats
     const first = users
-      .slice(0, 3)
+      .slice(0, 2)
       .map((u) => [...u.matchAll(/^id=(\S+) /gm)].map((m) => m[1]));
     expect(first.flat()).toEqual([
       "a1",
@@ -415,7 +415,7 @@ describe("answer-level drops (ADR-007)", () => {
     const report = await verifyDay(testDay(), ctx({ recheck }));
     expect(
       report.dropped.filter((d) => d.code === "recheck_failed"),
-    ).toHaveLength(21);
+    ).toHaveLength(14);
     expect(report.passed).toBe(false);
   });
 });
@@ -455,7 +455,7 @@ describe("resumable verify (D-103)", () => {
     expect(run1.failed).toBe(0);
     expect(existsSync(`${d.stagingReports}/${day.dayId}.json`)).toBe(true);
     const callsAfterFirst = first.count();
-    expect(callsAfterFirst).toBe(21);
+    expect(callsAfterFirst).toBe(14);
     // The rerun: the report is current, so no model call and no reader work.
     const { pending, skipped } = pendingDays([day], d.stagingReports, false);
     expect(skipped).toHaveLength(1);
@@ -550,8 +550,8 @@ describe("resumable verify (D-103)", () => {
     const recheck = {
       name: "limited",
       complete: async (req: { user: string }) => {
-        // the first day's 21 batch calls go through; the next call hits the limit
-        if (calls++ >= 21) {
+        // the first day's 14 batch calls go through; the next call hits the limit
+        if (calls++ >= 14) {
           throw new HttpError(429, { retryAfterMs: 60_000 });
         }
         const ids = [...req.user.matchAll(/^id=(\S+) /gm)].map((m) => m[1]);
@@ -594,9 +594,9 @@ describe("per-prompt yield and --only (D-107)", () => {
     expect(yields[0]).toEqual({
       promptId: "2026-12-01-1",
       drafted: 12,
-      valid: 9,
-      dropped: 3,
-      byCode: { recheck_failed: 3 },
+      valid: 10,
+      dropped: 2,
+      byCode: { recheck_failed: 2 },
     });
   });
 
@@ -612,9 +612,9 @@ describe("per-prompt yield and --only (D-107)", () => {
     );
     const printed = spy.mock.calls.map((c) => c.join(" ")).join("\n");
     expect(printed).toContain(
-      "2026-12-01-1: drafted 12, valid 9, dropped 3 (recheck_failed 3)",
+      "2026-12-01-1: drafted 12, valid 10, dropped 2 (recheck_failed 2)",
     );
-    expect(printed).toContain("dropped answers: 21");
+    expect(printed).toContain("dropped answers: 14");
   });
 
   it("onlyDay filters to the named day and fails when it is not staged", () => {
@@ -759,11 +759,11 @@ describe("fairer source check (D-111)", () => {
     const segment = call?.slice(call.indexOf("id=a1 ")) ?? "";
     const excerpt = /<untrusted>([\s\S]*?)<\/untrusted>/.exec(segment)?.[1];
     expect(excerpt).toBeDefined();
-    // the 800-character window is centred on the match; the match index
-    // includes the one-character word boundary before the answer, so the
-    // answer text sits at 401
-    expect(excerpt?.indexOf("answer 1")).toBe(401);
-    expect(excerpt).toHaveLength(800);
+    // the 500-character window (D-116) is centred on the match; the match
+    // index includes the one-character word boundary before the answer, so
+    // the answer text sits at 251
+    expect(excerpt?.indexOf("answer 1")).toBe(251);
+    expect(excerpt).toHaveLength(500);
   });
 });
 
@@ -791,7 +791,7 @@ describe("honest failing-day summary (D-111)", () => {
       "2026-12-01: 7 prompt(s) under 12 valid answers:",
     );
     expect(printed).toContain(
-      "2026-12-01-1: 9 valid — npm run content:generate -- --top-up 2026-12-01",
+      "2026-12-01-1: 10 valid — npm run content:generate -- --top-up 2026-12-01",
     );
     expect(printed).not.toContain("days to redraft: none");
     expect(printed).toContain("still fail");
@@ -828,5 +828,156 @@ describe("prompt actions (D-111)", () => {
       [2, 6, "npm run content:generate -- --top-up 2026-12-01"],
       [3, 11, "npm run content:generate -- --top-up 2026-12-01"],
     ]);
+  });
+});
+
+describe("incremental verify (D-116)", () => {
+  /** A recheck that counts calls and records each request's user text. */
+  const countingRecheck = () => {
+    const users: string[] = [];
+    return {
+      users,
+      recheck: {
+        name: "groq:qwen/qwen3.8-27b",
+        complete: async (req: { user: string }) => {
+          users.push(req.user);
+          const ids = [...req.user.matchAll(/^id=(\S+) /gm)].map((m) => m[1]);
+          return JSON.stringify({ supported: ids });
+        },
+      },
+    };
+  };
+  /** The ids asked about across all recorded requests. */
+  const askedIds = (users: string[]): string[] =>
+    users.flatMap((u) =>
+      [...u.matchAll(/^id=(\S+) /gm)].map((m) => m[1] ?? ""),
+    );
+
+  it("a second verify of an unchanged day makes zero provider calls, and the cache holds rejected verdicts too", async () => {
+    // the first id of every batch is rejected, so the cache carries both
+    // supported and unsupported verdicts
+    const picky = () => ({
+      name: "picky",
+      complete: async (req: { user: string }) => {
+        const ids = [...req.user.matchAll(/^id=(\S+) /gm)].map((m) => m[1]);
+        return JSON.stringify({ supported: ids.slice(1) });
+      },
+    });
+    const first = await verifyDay(testDay(), ctx({ recheck: picky() }));
+    expect(first.passed).toBe(false);
+    expect(Object.values(first.verdicts ?? {}).length).toBeGreaterThan(0);
+    let calls = 0;
+    const second = await verifyDay(testDay(), {
+      ...ctx({
+        recheck: {
+          name: "count",
+          complete: async (req: { user: string }) => {
+            calls++;
+            const ids = [...req.user.matchAll(/^id=(\S+) /gm)].map((m) => m[1]);
+            return JSON.stringify({ supported: ids });
+          },
+        },
+      }),
+      previous: first,
+    });
+    expect(calls).toBe(0);
+    expect(second.validAnswers).toEqual(first.validAnswers);
+    expect(
+      second.dropped.filter((d) => d.code === "recheck_failed"),
+    ).toHaveLength(
+      first.dropped.filter((d) => d.code === "recheck_failed").length,
+    );
+    // the report records which model judged
+    expect(second.providers).toEqual(["count"]);
+  });
+
+  it("a top-up's new answer is the only thing re-sent", async () => {
+    const day = testDay();
+    const p = day.prompts[0];
+    if (!p) throw new Error("fixture");
+    const first = await verifyDay(day, ctx());
+    // the top-up merged one more answer, sourced from its own page
+    p.answers.push({
+      ...p.answers[0],
+      id: "a13",
+      display: "Answer 13",
+      aliases: ["answer 13"],
+      sources: [{ url: "https://example.com/own13" }],
+    } as never);
+    const extracts = new Map<string, Extract>([
+      ["https://example.com/source", allAnswersPage()],
+      [
+        "https://example.com/own13",
+        pageMentioning("https://example.com/own13", ["Answer 13"]),
+      ],
+    ]);
+    const run = countingRecheck();
+    const second = await verifyDay(day, {
+      ...ctx({ extracts, recheck: run.recheck }),
+      previous: first,
+    });
+    expect(second.validAnswers["2026-12-01-1"]).toBe(13);
+    expect(askedIds(run.users)).toEqual(["a13"]);
+    // the untouched prompts were fully served from the cache
+    expect(second.passed).toBe(true);
+  });
+
+  it("a changed excerpt is re-judged, an unchanged answer is not re-sent", async () => {
+    const day = testDay();
+    const p = day.prompts[0];
+    const a1 = p?.answers[0];
+    if (!p || !a1) throw new Error("fixture");
+    a1.sources = [{ url: "https://example.com/own1" }];
+    for (const q of day.prompts.slice(1))
+      for (const a of q.answers)
+        a.sources = [{ url: "https://example.com/other" }];
+    const own1 = (words: string[]) =>
+      pageMentioning("https://example.com/own1", words);
+    const extracts = new Map<string, Extract>([
+      ["https://example.com/own1", own1(["Answer 1"])],
+      ["https://example.com/source", allAnswersPage()],
+      ["https://example.com/other", allAnswersPage()],
+    ]);
+    const first = await verifyDay(day, ctx({ extracts }));
+    expect(first.passed).toBe(true);
+    // the page a1's excerpt comes from changed its text: a1 is re-judged
+    extracts.set(
+      "https://example.com/own1",
+      own1(["lots of new words around", "Answer 1", "here"]),
+    );
+    const run = countingRecheck();
+    const second = await verifyDay(day, {
+      ...ctx({ extracts, recheck: run.recheck }),
+      previous: first,
+    });
+    expect(second.passed).toBe(true);
+    expect(askedIds(run.users)).toEqual(["a1"]);
+  });
+
+  it("an answer whose source failed is never sent to the recheck model", async () => {
+    const run = countingRecheck();
+    const report = await verifyDay(thirteen(), ctx({ recheck: run.recheck }));
+    expect(report.passed).toBe(true);
+    expect(report.dropped.map((d) => d.answerId)).toEqual(["a13"]);
+    expect(askedIds(run.users)).not.toContain("a13");
+  });
+
+  it("keeps the report's cache exactly the current day's judged answers", async () => {
+    const day = testDay();
+    const first = await verifyDay(day, ctx());
+    expect(Object.keys(first.verdicts ?? {})).toHaveLength(84);
+    // a redraft replaced prompt 1's text: its old entries cannot hit (the
+    // prompt text is hashed into the key) and are not carried
+    const p = day.prompts[0];
+    if (p) p.text = "Name a message broker";
+    const second = await verifyDay(day, { ...ctx(), previous: first });
+    const keys = Object.keys(second.verdicts ?? {});
+    expect(keys).toHaveLength(84);
+    const live = new Set(
+      day.prompts.flatMap((q) => q.answers.map((a) => `${q.id}/${a.id}/`)),
+    );
+    for (const k of keys) {
+      expect(live.has(`${k.slice(0, k.lastIndexOf("/"))}/`)).toBe(true);
+    }
   });
 });

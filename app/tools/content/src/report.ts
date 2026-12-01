@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { ContentError } from "./paths.ts";
-import type { Issue, VerifyReport } from "./verify.ts";
+import type { Issue, VerdictValue, VerifyReport } from "./verify.ts";
 
 /**
  * Tamper-evidence for a verify report: a hash over every field that publish relies on,
@@ -21,6 +21,7 @@ export function sealReport(r: Omit<VerifyReport, "seal">): string {
         r.issues,
         r.dropped,
         r.loadedPages,
+        r.verdicts,
         r.verifiedAt,
       ]),
     )
@@ -95,6 +96,21 @@ export function parseReport(raw: unknown): VerifyReport {
       "report.loadedPages must map prompt ids to url lists",
     );
   }
+  // verdicts (D-116) is optional so an older report still parses; the seal
+  // covers it, so a report written before the field fails the seal check and
+  // the day is verified again.
+  const verdicts = raw.verdicts;
+  if (
+    verdicts !== undefined &&
+    (!isObj(verdicts) ||
+      !Object.values(verdicts).every(
+        (v) => v === "supported" || v === "unsupported",
+      ))
+  ) {
+    throw new ContentError(
+      'report.verdicts must map cache keys to "supported" or "unsupported"',
+    );
+  }
   const report: VerifyReport = {
     dayId,
     contentVersion,
@@ -105,6 +121,7 @@ export function parseReport(raw: unknown): VerifyReport {
     issues: parseIssues(raw.issues, "issues"),
     dropped: parseIssues(raw.dropped, "dropped"),
     loadedPages: loadedPages as Record<string, string[]> | undefined,
+    verdicts: verdicts as Record<string, VerdictValue> | undefined,
     verifiedAt,
     seal,
   };

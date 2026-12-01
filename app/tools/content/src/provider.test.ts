@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  DAILY_TOKEN_LIMITS,
   DailyLimitError,
   GENERATE_MODEL,
   HttpError,
@@ -19,9 +20,12 @@ import {
   REASONING_EFFORT,
   RECHECK_MAX_COMPLETION_TOKENS,
   RECHECK_MODEL,
+  RECHECK_MODEL_CHAIN,
+  RECHECK_MODEL_FALLBACKS,
   RECHECK_TOKEN_BUDGET,
   RETRY_AFTER_PADDING_MS,
   RequestTooLargeError,
+  recheckProviderWithFallback,
   sanitiseProviderText,
   stripReasoning,
   TruncatedError,
@@ -671,6 +675,109 @@ describe("request too large (D-104)", () => {
     expect(isTooLargeMessage("Limit 1000, Requested 1000")).toBe(false);
     expect(isTooLargeMessage("Limit 1000, Used 1000")).toBe(false);
     expect(isTooLargeMessage("tokens per day (TPD): Limit 500000")).toBe(false);
+  });
+});
+
+describe("recheck fallback chain (D-116)", () => {
+  it("names the primary first and the fallbacks in order, a different family", () => {
+    expect(RECHECK_MODEL_CHAIN).toEqual([
+      RECHECK_MODEL,
+      ...RECHECK_MODEL_FALLBACKS,
+    ]);
+    expect(RECHECK_MODEL_CHAIN.length).toBeGreaterThan(1);
+    for (const f of RECHECK_MODEL_FALLBACKS)
+      expect(f.split("/")[0]).not.toBe(RECHECK_MODEL.split("/")[0]);
+  });
+
+  it("moves to the fallback when the primary is permanently rejected", async () => {
+    const models: string[] = [];
+    const fetchImpl: typeof fetch = async (_url, init) => {
+      const body = JSON.parse(String(init?.body)) as { model: string };
+      models.push(body.model);
+      return body.model === RECHECK_MODEL
+        ? jsonRes(
+            { error: { message: "model is overloaded with a 400 shape" } },
+            400,
+          )
+        : jsonRes(chatBody('{"supported":["a"]}'));
+    };
+    const provider = recheckProviderWithFallback(
+      { GROQ_API_KEY: KEY },
+      { fetch: fetchImpl, sleep: async () => {} },
+    );
+    const out = await provider?.complete({
+      task: "recheck",
+      system: "s",
+      user: "u",
+    });
+    expect(out).toBe('{"supported":["a"]}');
+    expect(models).toEqual([RECHECK_MODEL, ...RECHECK_MODEL_FALLBACKS]);
+    // the report records which model judged: the name follows the fallback
+    expect(provider?.name).toBe(`groq:${RECHECK_MODEL_FALLBACKS[0]}`);
+  });
+
+  it("stays on the primary while it works", async () => {
+    const fetchImpl: typeof fetch = async (_url, init) => {
+      const body = JSON.parse(String(init?.body)) as { model: string };
+      expect(body.model).toBe(RECHECK_MODEL);
+      return jsonRes(chatBody('{"supported":[]}'));
+    };
+    const provider = recheckProviderWithFallback(
+      { GROQ_API_KEY: KEY },
+      { fetch: fetchImpl, sleep: async () => {} },
+    );
+    await provider?.complete({ task: "recheck", system: "s", user: "u" });
+    expect(provider?.name).toBe(`groq:${RECHECK_MODEL}`);
+  });
+
+  it("throws the rejection once the whole chain is rejected, one try per model", async () => {
+    const models: string[] = [];
+    const fetchImpl: typeof fetch = async (_url, init) => {
+      models.push((JSON.parse(String(init?.body)) as { model: string }).model);
+      return jsonRes({ error: { message: "nope" } }, 400);
+    };
+    const provider = recheckProviderWithFallback(
+      { GROQ_API_KEY: KEY },
+      { fetch: fetchImpl, sleep: async () => {} },
+    );
+    await expect(
+      provider?.complete({ task: "recheck", system: "s", user: "u" }),
+    ).rejects.toThrow(ProviderRejectedError);
+    expect(models).toEqual(RECHECK_MODEL_CHAIN);
+  });
+
+  it("never switches the model on a rate limit", async () => {
+    const models: string[] = [];
+    const fetchImpl: typeof fetch = async (_url, init) => {
+      models.push((JSON.parse(String(init?.body)) as { model: string }).model);
+      return jsonRes({ error: { message: "rate limited" } }, 429);
+    };
+    const provider = recheckProviderWithFallback(
+      { GROQ_API_KEY: KEY },
+      { fetch: fetchImpl, sleep: async () => {} },
+    );
+    await expect(
+      provider?.complete({ task: "recheck", system: "s", user: "u" }),
+    ).rejects.toThrow(HttpError);
+    expect(models).toEqual(
+      Array(MODEL_BACKOFF_RETRIES + 1).fill(RECHECK_MODEL),
+    );
+  });
+
+  it("preflights the whole chain, fallbacks included", async () => {
+    const fetchImpl: typeof fetch = async () =>
+      jsonRes(modelsBody([RECHECK_MODEL]));
+    const err = (await preflightModels(
+      { GROQ_API_KEY: KEY },
+      RECHECK_MODEL_CHAIN,
+      fetchImpl,
+    ).catch((e: unknown) => e)) as Error;
+    expect(err.message).toContain(RECHECK_MODEL_FALLBACKS[0] as string);
+  });
+
+  it("keeps the daily limits as named constants with the owner's TPD for the recheck model", () => {
+    expect(DAILY_TOKEN_LIMITS[RECHECK_MODEL]).toBe(200_000);
+    expect(DAILY_TOKEN_LIMITS[GENERATE_MODEL]).toBeGreaterThan(0);
   });
 });
 

@@ -17,10 +17,13 @@ import {
   type ModelProvider,
   preflightModels,
   providerFromEnv,
-  RECHECK_MODEL,
+  RECHECK_MODEL_CHAIN,
+  recheckProviderWithFallback,
 } from "./provider.ts";
 import { publishDay } from "./publish.ts";
 import { type Extract, runReader } from "./reader.ts";
+import { parseReport } from "./report.ts";
+import { trackingProvider } from "./usage.ts";
 import {
   DUPLICATE_WINDOW_DAYS,
   onlyDay,
@@ -50,7 +53,11 @@ function loadDays(dir: string): Day[] {
  * Verifies one staged day now (D-111): the reader fetches the day's sources,
  * the second model checks the answers, and the report is written over the old
  * one. The top-up loop calls this between rounds so each round works from
- * real counts.
+ * real counts. Incremental since D-116: the previous sealed report's verdict
+ * cache is passed in, so only answers that were never judged (or whose
+ * excerpt changed) are re-sent to the second model. The previous report's
+ * content hash may differ from the staged day (a top-up or redraft changed
+ * it); the cache is keyed by content, so only unchanged answers are reused.
  */
 async function verifyOneDay(
   root: string,
@@ -63,8 +70,15 @@ async function verifyOneDay(
   );
   const extracts = await runReader(root, urls, `verify-${Date.now()}`);
   const history = [...loadDays(d.days), day];
-  const report = await verifyDay(day, { extracts, recheck, history });
-  writeJsonInside(d.staging, `${d.stagingReports}/${day.dayId}.json`, report);
+  const reportPath = `${d.stagingReports}/${day.dayId}.json`;
+  let previous: VerifyReport | null = null;
+  try {
+    previous = parseReport(readJson(reportPath));
+  } catch {
+    previous = null;
+  }
+  const report = await verifyDay(day, { extracts, recheck, history, previous });
+  writeJsonInside(d.staging, reportPath, report);
   return report;
 }
 
@@ -87,19 +101,25 @@ async function main(): Promise<number> {
           );
           return 1;
         }
-        const recheck = providerFromEnv(process.env, { task: "recheck" });
+        const recheck = recheckProviderWithFallback(process.env);
         if (!recheck) {
           console.error(
             "No model key for the second-model check. Failing closed.",
           );
           return 1;
         }
-        await preflightModels(process.env, [GENERATE_MODEL, RECHECK_MODEL]);
+        // The whole recheck chain is preflighted (D-116), so a retired
+        // fallback id also stops in one second.
+        await preflightModels(process.env, [
+          GENERATE_MODEL,
+          ...RECHECK_MODEL_CHAIN,
+        ]);
         if (topUpDay !== undefined) {
           const result = await topUp(root, {
-            provider,
+            provider: trackingProvider(provider, root),
             dayId: topUpDay,
-            verify: (day) => verifyOneDay(root, day, recheck),
+            verify: (day) =>
+              verifyOneDay(root, day, trackingProvider(recheck, root)),
           });
           return result.report.passed ? 0 : 1;
         }
@@ -110,7 +130,11 @@ async function main(): Promise<number> {
             "usage: content:generate --redraft-prompt <dayId> <1..7>",
           );
         }
-        await redraftPrompt(root, { provider, dayId, position });
+        await redraftPrompt(root, {
+          provider: trackingProvider(provider, root),
+          dayId,
+          position,
+        });
         return 0;
       }
       const provider = providerFromEnv(process.env);
@@ -130,7 +154,7 @@ async function main(): Promise<number> {
         flag("only"),
       );
       const files = await generate(root, {
-        provider,
+        provider: trackingProvider(provider, root),
         from: range.from,
         days: range.days,
         firstNumber: Number(flag("number") ?? "1"),
@@ -152,14 +176,16 @@ async function main(): Promise<number> {
       const useFixture = args.includes("--fixture");
       const recheck = useFixture
         ? fixtureProvider()
-        : providerFromEnv(process.env, { task: "recheck" });
+        : recheckProviderWithFallback(process.env);
       if (!recheck) {
         console.error(
           "No model key for the second-model check. Failing closed; use --fixture for a dry run.",
         );
         return 1;
       }
-      if (!useFixture) await preflightModels(process.env, [RECHECK_MODEL]);
+      // The whole recheck chain is preflighted (D-116), fallbacks included.
+      if (!useFixture)
+        await preflightModels(process.env, [...RECHECK_MODEL_CHAIN]);
       // Resumable run (D-103): a day whose report is current is skipped unless
       // --force, and the reader only fetches sources for the days still to do.
       const force = args.includes("--force");
@@ -181,7 +207,11 @@ async function main(): Promise<number> {
       try {
         const result = await verifyBatch(
           pending,
-          { extracts, recheck, history },
+          {
+            extracts,
+            recheck: useFixture ? recheck : trackingProvider(recheck, root),
+            history,
+          },
           { stagingDir: d.staging, reportsDir: d.stagingReports },
         );
         console.log(`window: ${DUPLICATE_WINDOW_DAYS} days`);
@@ -208,21 +238,26 @@ async function main(): Promise<number> {
         );
         return 1;
       }
-      const recheck = providerFromEnv(process.env, { task: "recheck" });
+      const recheck = recheckProviderWithFallback(process.env);
       if (!recheck) {
         console.error(
           "No model key for the second-model check. Failing closed.",
         );
         return 1;
       }
-      await preflightModels(process.env, [GENERATE_MODEL, RECHECK_MODEL]);
+      // The whole recheck chain is preflighted (D-116), fallbacks included.
+      await preflightModels(process.env, [
+        GENERATE_MODEL,
+        ...RECHECK_MODEL_CHAIN,
+      ]);
       const numberFlag = flag("number");
       const result = await fill(root, {
-        provider,
+        provider: trackingProvider(provider, root),
         from: flag("from") ?? new Date().toISOString().slice(0, 10),
         days: Number(flag("days") ?? "14"),
         number: numberFlag === undefined ? undefined : Number(numberFlag),
-        verify: (day) => verifyOneDay(root, day, recheck),
+        verify: (day) =>
+          verifyOneDay(root, day, trackingProvider(recheck, root)),
       });
       return result.stopped === null &&
         result.results.every((r) => r.status !== "failed")

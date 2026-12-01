@@ -1,10 +1,18 @@
-import { existsSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { CategorySchema } from "@hebbel/contracts";
 import { describe, expect, it } from "vitest";
 import { defaultRoot, dirs, writeJsonInside } from "./paths.ts";
 import { testDay, tmpRoot } from "./testkit.ts";
-import { drawTopics, PROMPT_SLOTS, TOPIC_POOL, usedTopics } from "./topics.ts";
+import {
+  drawTopics,
+  loadFailedSubjects,
+  PROMPT_SLOTS,
+  recordFailedSubject,
+  subjectOfPrompt,
+  TOPIC_POOL,
+  usedTopics,
+} from "./topics.ts";
 
 /**
  * The private staged and published days live in content/ of the checkout the
@@ -144,6 +152,53 @@ describe("usedTopics", () => {
 
   it("finds nothing when no days are staged or published", () => {
     expect(usedTopics(tmpRoot()).size).toBe(0);
+  });
+});
+
+describe("failed subjects (D-116)", () => {
+  it("is empty when the file is missing or corrupt", () => {
+    expect(loadFailedSubjects(tmpRoot())).toEqual([]);
+    const root = tmpRoot();
+    mkdirSync(dirs(root).staging, { recursive: true });
+    writeFileSync(`${dirs(root).staging}/failed-subjects.json`, "{oops");
+    expect(loadFailedSubjects(root)).toEqual([]);
+  });
+
+  it("records a subject once, with the day that failed it", () => {
+    const root = tmpRoot();
+    recordFailedSubject(root, "query language", "2026-12-03", new Date(0));
+    recordFailedSubject(root, "query language", "2026-12-04", new Date(0));
+    const failed = loadFailedSubjects(root);
+    expect(failed).toHaveLength(1);
+    expect(failed[0]).toMatchObject({
+      topic: "query language",
+      dayId: "2026-12-03",
+    });
+  });
+
+  it("names the pool topic a prompt text is about, or null", () => {
+    expect(subjectOfPrompt("Name a query language")).toBe("query language");
+    expect(subjectOfPrompt("Name a fixture topic number 15")).toBeNull();
+  });
+
+  it("drawTopics never offers a failed subject", () => {
+    const failed = new Set(["query language", "compiler"]);
+    for (let i = 0; i < 5; i++) {
+      const drawn = drawTopics(`2026-12-1${i}`, new Set(), TOPIC_POOL, failed);
+      expect(drawn).toHaveLength(PROMPT_SLOTS);
+      for (const t of drawn) expect(failed.has(t.topic)).toBe(false);
+    }
+  });
+
+  it("counts failed topics against the pool when checking the size", () => {
+    const failed = new Set(
+      TOPIC_POOL.slice(0, TOPIC_POOL.length - PROMPT_SLOTS + 1).map(
+        (t) => t.topic,
+      ),
+    );
+    expect(() =>
+      drawTopics("2026-12-02", new Set(), TOPIC_POOL, failed),
+    ).toThrow(/unused, unfailed topics left/);
   });
 });
 

@@ -11,6 +11,8 @@ import {
 } from "./generate.ts";
 import { ContentError, dirs, insideOrThrow } from "./paths.ts";
 import { HttpError, type ModelProvider } from "./provider.ts";
+import { recordFailedSubject, subjectOfPrompt } from "./topics.ts";
+import { UsageDailyLimitError, usageLine } from "./usage.ts";
 import {
   currentReport,
   HOPELESS_UNDER,
@@ -40,6 +42,20 @@ export const REDRAFT_MAX_PER_PROMPT = 2;
  * minimum never moves.
  */
 export const WEAK_ROUND_MIN = 3;
+
+/**
+ * Top-up rounds a freshly redrafted subject gets before the failed-subject
+ * rule applies (D-116, an estimate): after a redraft the new subject gets one
+ * top-up round; if it is still under the hopeless bar then, its subject is
+ * marked failed and the slot is redrafted once more.
+ */
+export const FAILED_SUBJECT_TOPUP_ROUNDS = 1;
+
+/**
+ * Failed subjects one slot may accumulate before the day is recorded failed
+ * and the run moves on (D-116).
+ */
+export const FAILED_SUBJECTS_PER_SLOT = 2;
 
 export type DayStatus = "skipped" | "passed" | "failed";
 
@@ -152,7 +168,11 @@ const validByPosition = (
  * whole run; everything else is a day-level failure the run continues past.
  */
 export function isProviderStop(e: unknown): boolean {
-  return e instanceof HttpError || e instanceof RecheckUnavailableError;
+  return (
+    e instanceof HttpError ||
+    e instanceof RecheckUnavailableError ||
+    e instanceof UsageDailyLimitError
+  );
 }
 
 /**
@@ -201,9 +221,12 @@ const redraftAndVerify = async (
  * (D-114). A top-up round that gains fewer than WEAK_ROUND_MIN valid answers
  * or merges fewer than WEAK_ROUND_MIN new distinct answers triggers a redraft
  * of that prompt at once (within REDRAFT_MAX_PER_PROMPT); a prompt still under
- * HOPELESS_UNDER after its top-up rounds is redrafted too (D-111). A day that
- * still fails after its budget is returned as failed and the run moves on.
- * Provider stops throw FillStopError.
+ * HOPELESS_UNDER after its top-up rounds is redrafted too (D-111). Since
+ * D-116 a redrafted subject gets one top-up round, a subject whose prompt
+ * stays under HOPELESS_UNDER is marked failed and never offered again, and a
+ * second failed subject in one slot fails the day. A day that still fails
+ * after its budget is returned as failed and the run moves on. Provider stops
+ * throw FillStopError.
  */
 const fillOneDay = async (
   root: string,
@@ -257,13 +280,32 @@ const fillOneDay = async (
       report = existing;
     }
 
-    // The repair loop (D-111 caps, D-114 weak-round rule). Top-up rounds and
-    // redrafts are counted per prompt position for the whole day: a redraft
-    // gives the slot a new subject, not a fresh budget.
+    // The repair loop (D-111 caps, D-114 weak-round rule, D-116 failed
+    // subjects). Top-up rounds are counted per prompt position for the
+    // current subject: a redraft gives the slot a new subject with its own,
+    // smaller budget (FAILED_SUBJECT_TOPUP_ROUNDS). A subject whose prompt is
+    // still under HOPELESS_UNDER when its rounds run out is marked failed and
+    // never offered again; after FAILED_SUBJECTS_PER_SLOT failed subjects in
+    // one slot the day is recorded failed and the run moves on.
     const roundsUsed = new Map<number, number>();
     const redraftsUsed = new Map<number, number>();
+    const failedCount = new Map<number, number>();
+    /** Top-up rounds ever run on the slot, for the step label only. */
+    const topUpTotal = new Map<number, number>();
+    let twoSubjectsPosition: number | null = null;
     const redraftLeft = (position: number): boolean =>
       (redraftsUsed.get(position) ?? 0) < REDRAFT_MAX_PER_PROMPT;
+    const allowanceFor = (position: number): number =>
+      (redraftsUsed.get(position) ?? 0) === 0
+        ? TOP_UP_MAX_ROUNDS
+        : FAILED_SUBJECT_TOPUP_ROUNDS;
+    /** Marks the slot's current subject failed (D-116): on the git-ignored list when it is a pool topic, always counted for the slot. */
+    const markSubjectFailed = (position: number, promptId: string): void => {
+      failedCount.set(position, (failedCount.get(position) ?? 0) + 1);
+      const text = day?.prompts.find((p) => p.id === promptId)?.text;
+      const topic = text === undefined ? null : subjectOfPrompt(text);
+      if (topic !== null) recordFailedSubject(root, topic, dayId);
+    };
     const redraftStep = async (
       position: number,
     ): Promise<{ day: Day; report: VerifyReport }> => {
@@ -277,25 +319,28 @@ const fillOneDay = async (
     for (;;) {
       if (day === null || report === null) break; // both are set before the loop
       if (report.passed) break;
+      if (twoSubjectsPosition !== null) break;
       const currentDay: Day = day;
       const current: VerifyReport = report;
       const thin = currentDay.prompts.filter(
         (p) => (current.validAnswers[p.id] ?? 0) < MIN_ANSWERS_PER_PROMPT,
       );
       const target = thin.find((p) => {
-        const rounds = roundsUsed.get(p.position) ?? 0;
+        const hopeless = (current.validAnswers[p.id] ?? 0) < HOPELESS_UNDER;
         return (
-          rounds < TOP_UP_MAX_ROUNDS ||
-          ((current.validAnswers[p.id] ?? 0) < HOPELESS_UNDER &&
-            redraftLeft(p.position))
+          (roundsUsed.get(p.position) ?? 0) < allowanceFor(p.position) ||
+          (hopeless && redraftLeft(p.position))
         );
       });
       if (target === undefined) break;
+      const position = target.position;
       const valid = current.validAnswers[target.id] ?? 0;
-      const rounds = roundsUsed.get(target.position) ?? 0;
-      if (rounds < TOP_UP_MAX_ROUNDS) {
-        roundsUsed.set(target.position, rounds + 1);
-        steps.push(`top-up p${target.position} x${rounds + 1}`);
+      if ((roundsUsed.get(position) ?? 0) < allowanceFor(position)) {
+        const rounds = (roundsUsed.get(position) ?? 0) + 1;
+        roundsUsed.set(position, rounds);
+        const label = (topUpTotal.get(position) ?? 0) + 1;
+        topUpTotal.set(position, label);
+        steps.push(`top-up p${position} x${label}`);
         const res = await topUpPrompt(root, {
           provider: opts.provider,
           day: currentDay,
@@ -317,32 +362,68 @@ const fillOneDay = async (
         // round gained fewer than WEAK_ROUND_MIN valid answers or merged
         // fewer than WEAK_ROUND_MIN new distinct ones — a wasted round on an
         // exhausted subject. Redraft the prompt with a new subject at once
-        // instead of burning the next top-up round.
+        // instead of burning the next top-up round. A subject left under the
+        // hopeless bar by the weak round is marked failed too (D-116).
         if (
           after < MIN_ANSWERS_PER_PROMPT &&
           (gained < WEAK_ROUND_MIN || res.merged < WEAK_ROUND_MIN) &&
-          redraftLeft(target.position)
+          redraftLeft(position)
         ) {
-          ({ day, report } = await redraftStep(target.position));
+          if (after < HOPELESS_UNDER) {
+            markSubjectFailed(position, target.id);
+            if ((failedCount.get(position) ?? 0) >= FAILED_SUBJECTS_PER_SLOT) {
+              twoSubjectsPosition = position;
+              break;
+            }
+          }
+          ({ day, report } = await redraftStep(position));
+          roundsUsed.set(position, 0);
         }
         continue;
       }
-      // Top-up rounds exhausted (D-111): only a prompt still under
-      // HOPELESS_UNDER is redrafted; the target selection guarantees the cap.
-      ({ day, report } = await redraftStep(target.position));
+      // Top-up rounds exhausted for the current subject. A prompt still under
+      // HOPELESS_UNDER fails its subject (D-116): marked and never offered
+      // again, then redrafted once more; a second failed subject in the slot
+      // fails the day. Between HOPELESS_UNDER and the minimum the prompt is
+      // left as it is (D-111).
+      if (valid < HOPELESS_UNDER && redraftLeft(position)) {
+        markSubjectFailed(position, target.id);
+        if ((failedCount.get(position) ?? 0) >= FAILED_SUBJECTS_PER_SLOT) {
+          twoSubjectsPosition = position;
+          break;
+        }
+        ({ day, report } = await redraftStep(position));
+        roundsUsed.set(position, 0);
+        continue;
+      }
+      break;
     }
 
     if (day === null || report === null) {
       // Unreachable: both are assigned before the loop and never nulled.
       throw new ContentError(`fill left no verified state for ${dayId}`);
     }
+    // Failed-subject memory (D-116): any subject whose prompt ended the run
+    // under the hopeless bar goes on the list, so no later day is offered it.
+    for (const p of day.prompts) {
+      if ((report.validAnswers[p.id] ?? 0) < HOPELESS_UNDER) {
+        const topic = subjectOfPrompt(p.text);
+        if (topic !== null) recordFailedSubject(root, topic, dayId);
+      }
+    }
+    const reason =
+      twoSubjectsPosition !== null
+        ? `two failed subjects for prompt ${twoSubjectsPosition}: the day is recorded failed and the run moves on (D-116)`
+        : report.passed
+          ? undefined
+          : failureReason(report);
     return {
       dayId,
       status: report.passed ? "passed" : "failed",
       steps,
       valid: validByPosition(day, report.validAnswers),
       actions: promptActions(day, report.validAnswers),
-      reason: report.passed ? undefined : failureReason(report),
+      reason,
     };
   } catch (e) {
     const reason = e instanceof Error ? e.message : "unknown error";
@@ -455,7 +536,11 @@ export async function fill(
   const results: DayResult[] = [];
   let consecutiveFailed = 0;
   let stopped: string | null = null;
+  // The budget estimate (D-116): once at the start and before each day, so
+  // the owner sees the remaining tokens before they are spent.
+  console.log(usageLine(root, new Date()));
   for (const entry of range) {
+    console.log(usageLine(root, new Date()));
     let result: DayResult;
     try {
       result = await fillOneDay(root, entry.dayId, entry.number, opts);

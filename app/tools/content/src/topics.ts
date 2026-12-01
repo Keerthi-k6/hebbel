@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { type Category, DaySchema } from "@hebbel/contracts";
-import { ContentError, dirs, readJson } from "./paths.ts";
+import { ContentError, dirs, readJson, writeJsonInside } from "./paths.ts";
 
 /**
  * One curated topic of the day seed list (D-110). The topic is a concrete
@@ -232,6 +232,86 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
 /** Prompt slots per day; one assigned topic each (D-110). */
 export const PROMPT_SLOTS = 7;
 
+/**
+ * The failed-subject memory (D-116): a local data file, content/staging/
+ * failed-subjects.json, listing the pool topics whose prompt ended a fill run
+ * under HOPELESS_UNDER valid answers. It sits under content/staging/, which
+ * .gitignore already excludes, so it is local and never committed (the repo's
+ * data convention for staging state). drawTopics never offers a failed
+ * subject again, for any day.
+ */
+
+/** One failed subject: the pool topic, the day that failed it, and when. */
+export interface FailedSubject {
+  topic: string;
+  dayId: string;
+  at: string;
+}
+
+export const failedSubjectsPath = (root: string): string =>
+  `${dirs(root).staging}/failed-subjects.json`;
+
+/**
+ * Reads the failed-subject list. A missing or malformed file counts as empty:
+ * the list must never block a run, and a lost list only means a bad subject
+ * can be tried once more.
+ */
+export function loadFailedSubjects(root: string): FailedSubject[] {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(readFileSync(failedSubjectsPath(root), "utf8"));
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(raw)) return [];
+  const out: FailedSubject[] = [];
+  for (const e of raw) {
+    if (
+      e !== null &&
+      typeof e === "object" &&
+      typeof (e as { topic?: unknown }).topic === "string" &&
+      typeof (e as { dayId?: unknown }).dayId === "string"
+    ) {
+      const { topic, dayId } = e as { topic: string; dayId: string };
+      out.push({
+        topic,
+        dayId,
+        at:
+          typeof (e as { at?: unknown }).at === "string"
+            ? (e as { at: string }).at
+            : "",
+      });
+    }
+  }
+  return out;
+}
+
+/** Adds a subject to the failed list when it is not already on it. */
+export function recordFailedSubject(
+  root: string,
+  topic: string,
+  dayId: string,
+  at: Date = new Date(),
+): void {
+  const list = loadFailedSubjects(root);
+  if (list.some((f) => f.topic === topic)) return;
+  list.push({ topic, dayId, at: at.toISOString() });
+  writeJsonInside(dirs(root).staging, failedSubjectsPath(root), list);
+}
+
+/**
+ * The pool topic a prompt text is about, or null when no pool stem matches
+ * (a prompt the generator wrote off-pool has no pool entry to fail).
+ */
+export function subjectOfPrompt(
+  text: string,
+  pool: readonly PoolTopic[] = TOPIC_POOL,
+): string | null {
+  const n = norm(text);
+  for (const t of pool) if (n.includes(stemOf(t))) return t.topic;
+  return null;
+}
+
 /** Lowercases and reduces to letters, digits and single spaces, so stems match across hyphen and case variants. */
 const norm = (s: string): string =>
   s
@@ -274,20 +354,24 @@ const seedFor = (dayId: string): number =>
 
 /**
  * Draws the day's assigned topics (D-110): seven distinct pool topics, none of
- * them in `used`, seeded by the day id so the same day always draws the same
- * topics. Callers add the drawn topics to `used` before the next day, so the
- * days of one run never share a topic. Throws when the pool has too few
- * unused topics left; extend the pool in that case.
+ * them in `used` and none of them on the failed-subject list (D-116: a
+ * subject that already failed is never offered again), seeded by the day id so
+ * the same day always draws the same topics. Callers add the drawn topics to
+ * `used` before the next day, so the days of one run never share a topic.
+ * Throws when the pool has too few topics left; extend the pool in that case.
  */
 export function drawTopics(
   dayId: string,
   used: ReadonlySet<string>,
   pool: readonly PoolTopic[] = TOPIC_POOL,
+  failed: ReadonlySet<string> = new Set(),
 ): readonly PoolTopic[] {
-  const available = pool.filter((t) => !used.has(t.topic));
+  const available = pool.filter(
+    (t) => !used.has(t.topic) && !failed.has(t.topic),
+  );
   if (available.length < PROMPT_SLOTS) {
     throw new ContentError(
-      `the topic pool has ${available.length} unused topics left for ${dayId}, but ${PROMPT_SLOTS} are needed; extend the pool in app/tools/content/src/topics.ts`,
+      `the topic pool has ${available.length} unused, unfailed topics left for ${dayId}, but ${PROMPT_SLOTS} are needed; extend the pool in app/tools/content/src/topics.ts`,
     );
   }
   // A linear congruential generator seeded from the day id: deterministic,
