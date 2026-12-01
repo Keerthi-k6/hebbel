@@ -20,6 +20,7 @@
     "lint": "biome check .",
     "typecheck": "tsc -b",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "eval": "npm run eval --workspace @hebbel/tool-eval --",
     "ci": "npm run lint && npm run typecheck && npm run test && npm run scan:secrets && npm run audit:report && npm run ci:record",
     "task:start": "node --no-warnings --experimental-strip-types tools/ops/src/cli.ts start",
@@ -42,6 +43,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
+    "@playwright/test": "1.65.1",
     "@types/node": "26.6.11",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
