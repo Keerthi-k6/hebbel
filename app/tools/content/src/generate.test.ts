@@ -3,9 +3,13 @@ import { DaySchema } from "@hebbel/contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   type AttemptRecord,
+  answerRepairFeedback,
+  answersSystem,
   countPrompts,
+  DRAFT_ANSWERS_PER_PROMPT,
   extractJsonObject,
   generate,
+  PROMPTS_SYSTEM,
   rangeFor,
   repairFeedback,
 } from "./generate.ts";
@@ -13,6 +17,7 @@ import { dirs, writeJsonInside } from "./paths.ts";
 import {
   fixtureProvider,
   GENERATE_MODEL,
+  MAX_COMPLETION_TOKENS,
   providerFromEnv,
   RECHECK_MAX_COMPLETION_TOKENS,
   RECHECK_MODEL,
@@ -28,28 +33,53 @@ const chatBody = (content: string, finishReason = "stop") => ({
   usage: { prompt_tokens: 120, completion_tokens: 900, total_tokens: 1020 },
 });
 
-/**
- * A schema-valid seven-prompt reply, straight from the fixture provider. The
- * texts vary with the day id (D-103), so replies for different days never
- * collide in the generator's duplicate check.
- */
-const goodReply = (dayId = ""): Promise<string> =>
+/** The prompts call's reply for a day, straight from the fixture provider. */
+const goodPromptsReply = (dayId = ""): Promise<string> =>
   fixtureProvider().complete({
     task: "generate",
-    system: "",
+    system: PROMPTS_SYSTEM,
     user:
       dayId === "" ? "" : `Day ${dayId}. Topic seeds for the seven prompts:`,
   });
 
+/** One prompt's answers reply, straight from the fixture provider (D-109). */
+const goodAnswersReply = (promptText: string): Promise<string> =>
+  fixtureProvider().complete({
+    task: "generate",
+    system: answersSystem(DRAFT_ANSWERS_PER_PROMPT),
+    user: `Prompt: ${promptText}`,
+  });
+
 const replyWithPrompts = async (n: number): Promise<string> => {
-  const obj = JSON.parse(await goodReply()) as { prompts: unknown[] };
+  const obj = JSON.parse(await goodPromptsReply()) as { prompts: unknown[] };
   obj.prompts = obj.prompts.slice(0, n);
   return JSON.stringify(obj);
+};
+
+/** The prompt texts of a day's prompts reply, in order. */
+const promptTextsOf = async (dayId: string): Promise<string[]> => {
+  const obj = JSON.parse(await goodPromptsReply(dayId)) as {
+    prompts: { text: string }[];
+  };
+  return obj.prompts.map((p) => p.text);
+};
+
+/** The bodies of one full day under the two-stage flow: prompts, then answers per prompt. */
+const dayBodies = async (dayId: string): Promise<unknown[]> => {
+  const texts = await promptTextsOf(dayId);
+  const answers = await Promise.all(
+    texts.map((t) => goodAnswersReply(t).then(chatBody)),
+  );
+  return [chatBody(await goodPromptsReply(dayId)), ...answers];
 };
 
 /** A Groq provider whose replies come from the given list, in order. */
 const fakeGroq = (bodies: unknown[]) => {
   const requests: Record<string, unknown>[] = [];
+  const sleeps: number[] = [];
+  // A fake clock that only moves when the provider sleeps, so the rolling
+  // token window drains on a wait instead of spinning on a no-op sleep.
+  let fakeNow = Date.now();
   const provider = providerFromEnv(
     { GROQ_API_KEY: KEY },
     {
@@ -61,11 +91,15 @@ const fakeGroq = (bodies: unknown[]) => {
         if (body === undefined) throw new Error("no fake reply left");
         return new Response(JSON.stringify(body), { status: 200 });
       },
-      sleep: async () => {},
+      sleep: async (ms: number) => {
+        sleeps.push(ms);
+        fakeNow += ms;
+      },
+      now: () => fakeNow,
     },
   );
   if (!provider) throw new Error("no provider");
-  return { provider, requests };
+  return { provider, requests, sleeps };
 };
 
 const printedLines = (spy: { mock: { calls: unknown[][] } }): string =>
@@ -81,16 +115,83 @@ const userText = (req: Record<string, unknown> | undefined): string => {
   return typeof content === "string" ? content : "";
 };
 
+/** The system message of a captured request body. */
+const systemText = (req: Record<string, unknown> | undefined): string => {
+  const messages = req?.messages;
+  if (!Array.isArray(messages)) return "";
+  const system = messages[0];
+  if (typeof system !== "object" || system === null) return "";
+  const content = (system as { content?: unknown }).content;
+  return typeof content === "string" ? content : "";
+};
+
 afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe("two-stage drafting (D-109)", () => {
+  it("makes one prompts call, then one answers call per prompt", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const texts = await promptTextsOf("2026-12-01");
+    const { provider, requests } = fakeGroq(await dayBodies("2026-12-01"));
+    const files = await generate(tmpRoot(), {
+      provider,
+      from: "2026-12-01",
+      days: 1,
+      firstNumber: 1,
+    });
+    expect(files).toHaveLength(1);
+    const day = DaySchema.parse(
+      JSON.parse(readFileSync(files[0] as string, "utf8")),
+    );
+    expect(day.prompts).toHaveLength(7);
+    for (const p of day.prompts) {
+      expect(p.answers.length).toBeGreaterThanOrEqual(12);
+    }
+    // eight calls: one for the texts, one per prompt for the answers
+    expect(requests).toHaveLength(8);
+    expect(systemText(requests[0])).toContain('{"prompts":[7 items]}');
+    expect(systemText(requests[0])).not.toContain('"answers"');
+    for (let i = 1; i < 8; i++) {
+      expect(systemText(requests[i] as Record<string, unknown>)).toContain(
+        "answers for exactly one prompt",
+      );
+      // no call asks for more than one prompt's answers
+      expect(
+        userText(requests[i] as Record<string, unknown>).split("Prompt: "),
+      ).toHaveLength(2);
+      expect(userText(requests[i] as Record<string, unknown>)).toContain(
+        `Prompt: ${texts[i - 1]}`,
+      );
+    }
+    expect(userText(requests[1])).toContain(texts[0]);
+    expect(userText(requests[1])).not.toContain(texts[1]);
+  });
+
+  it("asks for 18 to 20 answers with canonical-page sources in the answers call", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const { provider, requests } = fakeGroq(await dayBodies("2026-12-01"));
+    await generate(tmpRoot(), {
+      provider,
+      from: "2026-12-01",
+      days: 1,
+      firstNumber: 1,
+    });
+    const system = systemText(requests[1]);
+    expect(system).toContain("Aim for 20 answers, at least 18");
+    expect(system).toContain("canonical page");
+    expect(system).toContain("never a guessed deep link");
+    expect(system).toContain("the page must name the answer");
+    expect(system).toContain("60 characters or fewer");
+  });
+});
+
 describe("repair path", () => {
-  it("repairs a five-prompt reply into a valid staged day", async () => {
+  it("repairs a five-prompt prompts reply into a valid staged day", async () => {
     const spy = vi.spyOn(console, "log").mockImplementation(() => {});
     const { provider, requests } = fakeGroq([
       chatBody(await replyWithPrompts(5)),
-      chatBody(await goodReply()),
+      ...(await dayBodies("2026-12-01")),
     ]);
     const root = tmpRoot();
     const files = await generate(root, {
@@ -104,7 +205,7 @@ describe("repair path", () => {
       JSON.parse(readFileSync(files[0] as string, "utf8")),
     );
     expect(day.prompts).toHaveLength(7);
-    expect(requests).toHaveLength(2);
+    expect(requests).toHaveLength(9);
     const feedback = userText(requests[1]);
     expect(feedback).toContain("You returned 5 prompts");
     expect(feedback).toContain("return exactly 7");
@@ -117,12 +218,12 @@ describe("repair path", () => {
     expect(printed).not.toContain(KEY);
   });
 
-  it("does not parse a truncated reply, retries, and then succeeds", async () => {
+  it("does not parse a truncated prompts reply, retries, and then succeeds", async () => {
     const spy = vi.spyOn(console, "log").mockImplementation(() => {});
-    const truncated = `${(await goodReply()).slice(0, 200)}...`;
+    const truncated = `${(await goodPromptsReply()).slice(0, 200)}...`;
     const { provider, requests } = fakeGroq([
       chatBody(truncated, "length"),
-      chatBody(await goodReply()),
+      ...(await dayBodies("2026-12-01")),
     ]);
     const root = tmpRoot();
     const files = await generate(root, {
@@ -132,16 +233,19 @@ describe("repair path", () => {
       firstNumber: 1,
     });
     expect(files).toHaveLength(1);
-    expect(requests).toHaveLength(2);
+    expect(requests).toHaveLength(9);
     expect(printedLines(spy)).toContain("finish_reason length");
     const feedback = userText(requests[1]);
     expect(feedback).toContain("cut off");
   });
 
-  it("parses a reply with reasoning text around the JSON", async () => {
+  it("parses a prompts reply with reasoning text around the JSON", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
-    const wrapped = `Sure, here is the day you asked for:\n${await goodReply()}\nHope that helps!`;
-    const { provider } = fakeGroq([chatBody(wrapped)]);
+    const wrapped = `Sure, here is the day you asked for:\n${await goodPromptsReply()}\nHope that helps!`;
+    const { provider } = fakeGroq([
+      chatBody(wrapped),
+      ...(await dayBodies("2026-12-01")),
+    ]);
     const files = await generate(tmpRoot(), {
       provider,
       from: "2026-12-01",
@@ -151,7 +255,7 @@ describe("repair path", () => {
     expect(files).toHaveLength(1);
   });
 
-  it("gives a clear error after three repairs and stages nothing", async () => {
+  it("gives a clear error after three prompt-stage repairs and stages nothing", async () => {
     const spy = vi.spyOn(console, "log").mockImplementation(() => {});
     const { provider, requests } = fakeGroq([
       chatBody(await replyWithPrompts(5)),
@@ -186,7 +290,7 @@ describe("repair path", () => {
   it("never stages a partial day when a later day fails", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const { provider } = fakeGroq([
-      chatBody(await goodReply()),
+      ...(await dayBodies("2026-12-01")),
       chatBody(await replyWithPrompts(5)),
       chatBody(await replyWithPrompts(5)),
       chatBody(await replyWithPrompts(5)),
@@ -207,6 +311,158 @@ describe("repair path", () => {
   });
 });
 
+describe("per-prompt repair (D-109)", () => {
+  it("repairs one bad prompt without redrafting the day", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const texts = await promptTextsOf("2026-12-01");
+    const { provider, requests } = fakeGroq([
+      chatBody(await goodPromptsReply("2026-12-01")),
+      chatBody("not json at all"),
+      chatBody(await goodAnswersReply(texts[0] as string)),
+      ...(await Promise.all(
+        texts.slice(1).map((t) => goodAnswersReply(t).then(chatBody)),
+      )),
+    ]);
+    const files = await generate(tmpRoot(), {
+      provider,
+      from: "2026-12-01",
+      days: 1,
+      firstNumber: 1,
+    });
+    expect(files).toHaveLength(1);
+    // nine calls: prompts, the bad answers try, its retry, then six answers
+    expect(requests).toHaveLength(9);
+    // the retry is for prompt 1 only, with named feedback
+    const retryUser = userText(requests[2]);
+    expect(retryUser).toContain(`Prompt: ${texts[0]}`);
+    expect(retryUser).toContain('{"answers"');
+    expect(retryUser).toContain("The check said:");
+    // the later prompts were drafted once, in order
+    expect(userText(requests[3])).toContain(`Prompt: ${texts[1]}`);
+    expect(userText(requests[8])).toContain(`Prompt: ${texts[6]}`);
+  });
+
+  it("repairs answers that break the schema, naming the problem", async () => {
+    const spy = vi.spyOn(console, "log").mockImplementation(() => {});
+    const texts = await promptTextsOf("2026-12-01");
+    const tooFew = JSON.stringify({
+      answers: [
+        {
+          display: "Only one",
+          aliases: [],
+          tier: "baseline",
+          estShare: 0.5,
+          sources: [{ url: "https://example.com/x", title: "x" }],
+        },
+      ],
+    });
+    const { provider, requests } = fakeGroq([
+      chatBody(await goodPromptsReply("2026-12-01")),
+      chatBody(tooFew),
+      chatBody(await goodAnswersReply(texts[0] as string)),
+      ...(await Promise.all(
+        texts.slice(1).map((t) => goodAnswersReply(t).then(chatBody)),
+      )),
+    ]);
+    const files = await generate(tmpRoot(), {
+      provider,
+      from: "2026-12-01",
+      days: 1,
+      firstNumber: 1,
+    });
+    expect(files).toHaveLength(1);
+    expect(requests).toHaveLength(9);
+    const feedback = userText(requests[2]);
+    expect(feedback).toContain("Only 1 answers were returned");
+    expect(feedback).toContain("return at least 12");
+    expect(feedback).toContain("fails the content schema");
+    expect(printedLines(spy)).toContain("answers returned: 1");
+  });
+});
+
+describe("truncated answers (D-109)", () => {
+  const truncatedAnswers = (promptText: string): unknown =>
+    chatBody(`{"answers":[{"display":"${promptText.slice(0, 20)}`, "length");
+
+  it("retries a truncated answers reply with a smaller request and never parses it", async () => {
+    const spy = vi.spyOn(console, "log").mockImplementation(() => {});
+    const texts = await promptTextsOf("2026-12-01");
+    const { provider, requests } = fakeGroq([
+      chatBody(await goodPromptsReply("2026-12-01")),
+      truncatedAnswers(texts[0] as string),
+      chatBody(await goodAnswersReply(texts[0] as string)),
+      ...(await Promise.all(
+        texts.slice(1).map((t) => goodAnswersReply(t).then(chatBody)),
+      )),
+    ]);
+    const files = await generate(tmpRoot(), {
+      provider,
+      from: "2026-12-01",
+      days: 1,
+      firstNumber: 1,
+    });
+    expect(files).toHaveLength(1);
+    expect(requests).toHaveLength(9);
+    // the cut-off reply was never parsed: the retry carries the truncation
+    // feedback and asks for fewer answers (20 -> 16)
+    const retryUser = userText(requests[2]);
+    expect(retryUser).toContain("cut off");
+    expect(retryUser).toContain("finish_reason length");
+    expect(retryUser).toContain("aim for 16, at least 14");
+    expect(systemText(requests[2])).toContain("Aim for 16 answers");
+    expect(printedLines(spy)).toContain("finish_reason length");
+  });
+
+  it("stops a prompt that stays truncated, naming the cap and the prompt id", async () => {
+    const spy = vi.spyOn(console, "log").mockImplementation(() => {});
+    const texts = await promptTextsOf("2026-12-01");
+    const { provider, requests } = fakeGroq([
+      chatBody(await goodPromptsReply("2026-12-01")),
+      truncatedAnswers(texts[0] as string),
+      truncatedAnswers(texts[0] as string),
+      truncatedAnswers(texts[0] as string),
+      truncatedAnswers(texts[0] as string),
+    ]);
+    const root = tmpRoot();
+    const err = (await generate(root, {
+      provider,
+      from: "2026-12-01",
+      days: 1,
+      firstNumber: 1,
+    }).catch((e: unknown) => e)) as Error;
+    expect(requests).toHaveLength(5);
+    expect(err.message).toContain("2026-12-01-1");
+    expect(err.message).toContain(
+      `max_completion_tokens ${MAX_COMPLETION_TOKENS}`,
+    );
+    expect(err.message).toContain("completion cap");
+    // never a raw provider 400 on the cut-off reply
+    expect(err.message).not.toContain("HTTP 400");
+    const d = dirs(root);
+    expect(existsSync(d.stagingDays)).toBe(false);
+    expect(printedLines(spy)).toContain("finish_reason length");
+  });
+});
+
+describe("pacing (D-109)", () => {
+  it("paces every call of the run through the generate token budget", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const { provider, requests, sleeps } = fakeGroq(
+      await dayBodies("2026-12-01"),
+    );
+    await generate(tmpRoot(), {
+      provider,
+      from: "2026-12-01",
+      days: 1,
+      firstNumber: 1,
+    });
+    expect(requests).toHaveLength(8);
+    // every call after the first waited: the floor gap, or the token window
+    expect(sleeps.length).toBeGreaterThanOrEqual(requests.length - 1);
+    expect(Math.min(...sleeps)).toBeGreaterThanOrEqual(10_000);
+  });
+});
+
 describe("defensive parsing", () => {
   it("extracts the first balanced JSON object", () => {
     expect(extractJsonObject('prose {"a":1} trailing')).toBe('{"a":1}');
@@ -218,13 +474,13 @@ describe("defensive parsing", () => {
   });
 
   it("counts prompts without throwing", async () => {
-    expect(countPrompts(await goodReply())).toBe(7);
+    expect(countPrompts(await goodPromptsReply())).toBe(7);
     expect(countPrompts(await replyWithPrompts(5))).toBe(5);
     expect(countPrompts("garbage")).toBeNull();
     expect(countPrompts('{"prompts":"seven"}')).toBeNull();
   });
 
-  it("builds feedback that names the problem", () => {
+  it("builds prompts feedback that names the problem", () => {
     const record: AttemptRecord = {
       attempt: 1,
       info: { model: GENERATE_MODEL, finishReason: "length", usage: null },
@@ -236,6 +492,22 @@ describe("defensive parsing", () => {
     expect(feedback).toContain("You returned 5 prompts; return exactly 7");
     expect(feedback).toContain("draft fails the content schema");
   });
+
+  it("builds answers feedback that names the problem", () => {
+    const record: AttemptRecord = {
+      attempt: 2,
+      info: { model: GENERATE_MODEL, finishReason: "length", usage: null },
+      promptCount: null,
+      answerCount: 9,
+      error: "prompt 2026-12-01-3 fails the content schema",
+    };
+    const feedback = answerRepairFeedback(record);
+    expect(feedback).toContain("cut off");
+    expect(feedback).toContain("Only 9 answers were returned");
+    expect(feedback).toContain("return at least 12");
+    expect(feedback).toContain("fails the content schema");
+    expect(feedback).toContain('{"answers"');
+  });
 });
 
 describe("resume", () => {
@@ -243,8 +515,8 @@ describe("resume", () => {
     const spy = vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
     const first = fakeGroq([
-      chatBody(await goodReply("2026-12-01")),
-      chatBody(await goodReply("2026-12-02")),
+      ...(await dayBodies("2026-12-01")),
+      ...(await dayBodies("2026-12-02")),
     ]);
     const staged = await generate(root, {
       provider: first.provider,
@@ -274,12 +546,12 @@ describe("resume", () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
     await generate(root, {
-      provider: fakeGroq([chatBody(await goodReply())]).provider,
+      provider: fakeGroq(await dayBodies("2026-12-01")).provider,
       from: "2026-12-01",
       days: 1,
       firstNumber: 1,
     });
-    const rerun = fakeGroq([chatBody(await goodReply())]);
+    const rerun = fakeGroq(await dayBodies("2026-12-01"));
     const files = await generate(root, {
       provider: rerun.provider,
       from: "2026-12-01",
@@ -287,7 +559,7 @@ describe("resume", () => {
       firstNumber: 1,
       force: true,
     });
-    expect(rerun.requests).toHaveLength(1);
+    expect(rerun.requests).toHaveLength(8);
     expect(files).toHaveLength(1);
   });
 
@@ -295,7 +567,7 @@ describe("resume", () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
     await generate(root, {
-      provider: fakeGroq([chatBody(await goodReply())]).provider,
+      provider: fakeGroq(await dayBodies("2026-12-01")).provider,
       from: "2026-12-01",
       days: 1,
       firstNumber: 1,
@@ -304,14 +576,14 @@ describe("resume", () => {
     writeJsonInside(d.staging, `${d.stagingDays}/2026-12-01.json`, {
       prompts: "not a day",
     });
-    const rerun = fakeGroq([chatBody(await goodReply())]);
+    const rerun = fakeGroq(await dayBodies("2026-12-01"));
     const files = await generate(root, {
       provider: rerun.provider,
       from: "2026-12-01",
       days: 1,
       firstNumber: 1,
     });
-    expect(rerun.requests).toHaveLength(1);
+    expect(rerun.requests).toHaveLength(8);
     expect(files).toHaveLength(1);
     expect(
       DaySchema.parse(JSON.parse(readFileSync(files[0] as string, "utf8")))
@@ -323,7 +595,7 @@ describe("resume", () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
     const failed = fakeGroq([
-      chatBody(await goodReply("2026-12-01")),
+      ...(await dayBodies("2026-12-01")),
       chatBody(await replyWithPrompts(5)),
       chatBody(await replyWithPrompts(5)),
       chatBody(await replyWithPrompts(5)),
@@ -337,14 +609,14 @@ describe("resume", () => {
         firstNumber: 1,
       }),
     ).rejects.toThrow(/2026-12-02 failed/);
-    const rerun = fakeGroq([chatBody(await goodReply("2026-12-02"))]);
+    const rerun = fakeGroq(await dayBodies("2026-12-02"));
     const files = await generate(root, {
       provider: rerun.provider,
       from: "2026-12-01",
       days: 2,
       firstNumber: 1,
     });
-    expect(rerun.requests).toHaveLength(1);
+    expect(rerun.requests).toHaveLength(8);
     expect(files).toHaveLength(1);
     const d = dirs(root);
     expect(existsSync(`${d.stagingDays}/2026-12-01.json`)).toBe(true);
@@ -355,7 +627,7 @@ describe("resume", () => {
 describe("duplicate avoidance (D-103)", () => {
   const stageOneDay = async (root: string) => {
     await generate(root, {
-      provider: fakeGroq([chatBody(await goodReply("2026-12-01"))]).provider,
+      provider: fakeGroq(await dayBodies("2026-12-01")).provider,
       from: "2026-12-01",
       days: 1,
       firstNumber: 1,
@@ -368,11 +640,11 @@ describe("duplicate avoidance (D-103)", () => {
     return first.text;
   };
 
-  it("carries the staged prompt texts into the request as a list to avoid", async () => {
+  it("carries the staged prompt texts into the prompts request as a list to avoid", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
     const stagedText = await stageOneDay(root);
-    const rerun = fakeGroq([chatBody(await goodReply("2026-12-02"))]);
+    const rerun = fakeGroq(await dayBodies("2026-12-02"));
     await generate(root, {
       provider: rerun.provider,
       from: "2026-12-02",
@@ -384,11 +656,11 @@ describe("duplicate avoidance (D-103)", () => {
     expect(user).toContain(stagedText);
   });
 
-  it("redrafts a draft that repeats an earlier day's prompt instead of staging it", async () => {
+  it("redrafts a prompts draft that repeats an earlier day's prompt instead of staging it", async () => {
     const spy = vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
     const stagedText = await stageOneDay(root);
-    const dup = JSON.parse(await goodReply()) as {
+    const dup = JSON.parse(await goodPromptsReply()) as {
       prompts: { text: string }[];
     };
     const dupFirst = dup.prompts[0];
@@ -396,7 +668,7 @@ describe("duplicate avoidance (D-103)", () => {
     dupFirst.text = stagedText;
     const rerun = fakeGroq([
       chatBody(JSON.stringify(dup)),
-      chatBody(await goodReply("2026-12-02")),
+      ...(await dayBodies("2026-12-02")),
     ]);
     const files = await generate(root, {
       provider: rerun.provider,
@@ -404,7 +676,7 @@ describe("duplicate avoidance (D-103)", () => {
       days: 1,
       firstNumber: 2,
     });
-    expect(rerun.requests).toHaveLength(2);
+    expect(rerun.requests).toHaveLength(9);
     const feedback = userText(rerun.requests[1]);
     expect(feedback).toContain("repeats an earlier prompt");
     expect(feedback).toContain("listed to avoid");
@@ -421,13 +693,23 @@ describe("duplicate avoidance (D-103)", () => {
     const stagedText = await stageOneDay(root);
     // the redraft repeats the day's own old first prompt; the old day is being
     // replaced, so it must not block the redraft
-    const obj = JSON.parse(await goodReply()) as {
+    const obj = JSON.parse(await goodPromptsReply()) as {
       prompts: { text: string }[];
     };
     const objFirst = obj.prompts[0];
     if (!objFirst) throw new Error("fixture");
     objFirst.text = stagedText;
-    const rerun = fakeGroq([chatBody(JSON.stringify(obj))]);
+    const rerun = fakeGroq([
+      chatBody(JSON.stringify(obj)),
+      chatBody(await goodAnswersReply(stagedText)),
+      ...(await Promise.all(
+        (
+          await promptTextsOf("2026-12-01")
+        )
+          .slice(1)
+          .map((t) => goodAnswersReply(t).then(chatBody)),
+      )),
+    ]);
     const files = await generate(root, {
       provider: rerun.provider,
       from: "2026-12-01",
@@ -435,38 +717,12 @@ describe("duplicate avoidance (D-103)", () => {
       firstNumber: 1,
       force: true,
     });
-    expect(rerun.requests).toHaveLength(1);
+    expect(rerun.requests).toHaveLength(8);
     expect(files).toHaveLength(1);
   });
 });
 
 describe("draft volume and --only (D-107)", () => {
-  /** The system message of a captured request body. */
-  const systemText = (req: Record<string, unknown> | undefined): string => {
-    const messages = req?.messages;
-    if (!Array.isArray(messages)) return "";
-    const system = messages[0];
-    if (typeof system !== "object" || system === null) return "";
-    const content = (system as { content?: unknown }).content;
-    return typeof content === "string" ? content : "";
-  };
-
-  it("asks for 18 to 20 answers per prompt with canonical-page sources", async () => {
-    vi.spyOn(console, "log").mockImplementation(() => {});
-    const { provider, requests } = fakeGroq([chatBody(await goodReply())]);
-    await generate(tmpRoot(), {
-      provider,
-      from: "2026-12-01",
-      days: 1,
-      firstNumber: 1,
-    });
-    const system = systemText(requests[0]);
-    expect(system).toContain("aim for 20, at least 18");
-    expect(system).toContain("canonical page");
-    expect(system).toContain("never a guessed deep link");
-    expect(system).toContain("the page must name the answer");
-  });
-
   it("rangeFor narrows the run to one day only with --only", () => {
     expect(rangeFor("2026-12-01", 14)).toEqual({
       from: "2026-12-01",
@@ -476,6 +732,25 @@ describe("draft volume and --only (D-107)", () => {
       from: "2026-12-02",
       days: 1,
     });
+  });
+
+  it("drafts one day end to end through the single-day flow", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const { provider, requests } = fakeGroq(await dayBodies("2026-12-02"));
+    // the cli narrows the range with --only before calling generate (D-107)
+    const range = rangeFor("2026-12-01", 14, "2026-12-02");
+    const files = await generate(tmpRoot(), {
+      provider,
+      from: range.from,
+      days: range.days,
+      firstNumber: 1,
+    });
+    expect(files).toHaveLength(1);
+    expect(requests).toHaveLength(8);
+    expect(
+      DaySchema.parse(JSON.parse(readFileSync(files[0] as string, "utf8")))
+        .dayId,
+    ).toBe("2026-12-02");
   });
 });
 
