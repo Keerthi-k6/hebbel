@@ -12,6 +12,7 @@ import {
   MODEL_MIN_GAP_MS,
   MODEL_TOKEN_BUDGET,
   MODEL_TOKEN_WINDOW_MS,
+  ProviderRejectedError,
   parseDurationMs,
   preflightModels,
   providerFromEnv,
@@ -21,6 +22,7 @@ import {
   RECHECK_TOKEN_BUDGET,
   RETRY_AFTER_PADDING_MS,
   RequestTooLargeError,
+  sanitiseProviderText,
   stripReasoning,
   TruncatedError,
 } from "./provider.ts";
@@ -52,7 +54,7 @@ describe("roles", () => {
     ).toBe(`groq:${RECHECK_MODEL}`);
   });
 
-  it("sends the role's model, low reasoning effort and JSON mode", async () => {
+  it("sends the role's model, JSON mode, and reasoning effort only to the generator (D-107)", async () => {
     const bodies: Record<string, unknown>[] = [];
     const fetchImpl: typeof fetch = async (_url, init) => {
       bodies.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
@@ -66,8 +68,12 @@ describe("roles", () => {
     await provider?.complete({ task: "recheck", system: "s", user: "u" });
     expect(bodies[0]?.model).toBe(GENERATE_MODEL);
     expect(bodies[1]?.model).toBe(RECHECK_MODEL);
+    // the 400 fix (D-107): reasoning_effort is an openai/gpt-oss parameter on
+    // Groq; the qwen family rejects it with HTTP 400, so the recheck call
+    // sends none.
+    expect(bodies[0]?.reasoning_effort).toBe(REASONING_EFFORT);
+    expect(bodies[1]?.reasoning_effort).toBeUndefined();
     for (const b of bodies) {
-      expect(b.reasoning_effort).toBe(REASONING_EFFORT);
       expect(b.response_format).toEqual({ type: "json_object" });
     }
   });
@@ -166,6 +172,68 @@ describe("429 backoff", () => {
       provider?.complete({ task: "generate", system: "s", user: "u" }),
     ).rejects.toThrow(/HTTP 404/);
     expect(calls).toBe(1);
+  });
+});
+
+describe("provider rejection (D-107)", () => {
+  it("stops a 400 at once with the sanitised provider message and no retry", async () => {
+    let calls = 0;
+    const fetchImpl: typeof fetch = async () => {
+      calls += 1;
+      return jsonRes(
+        {
+          error: {
+            message: `reasoning_effort is not supported for model ${RECHECK_MODEL} (key gsk_canary123)`,
+          },
+        },
+        400,
+      );
+    };
+    const provider = providerFromEnv(
+      { GROQ_API_KEY: KEY },
+      { fetch: fetchImpl, sleep: async () => {} },
+    );
+    const err = (await provider
+      ?.complete({ task: "recheck", system: "s", user: "u" })
+      .catch((e: unknown) => e)) as Error;
+    expect(err).toBeInstanceOf(ProviderRejectedError);
+    expect(calls).toBe(1);
+    // the status, the provider's message and the model are visible...
+    expect(err.message).toContain("HTTP 400");
+    expect(err.message).toContain("reasoning_effort is not supported");
+    expect(err.message).toContain(RECHECK_MODEL);
+    expect(err.message).toContain("not a rate limit");
+    expect(err.message).toContain("no retries");
+    // ...and the canary key is not echoed raw
+    expect(err.message).not.toContain("gsk_canary123");
+    expect(err.message).not.toContain(KEY);
+  });
+
+  it("says the provider gave no message when the body has none", async () => {
+    const fetchImpl: typeof fetch = async () => jsonRes("nope", 400);
+    const provider = providerFromEnv(
+      { GROQ_API_KEY: KEY },
+      { fetch: fetchImpl, sleep: async () => {} },
+    );
+    const err = (await provider
+      ?.complete({ task: "recheck", system: "s", user: "u" })
+      .catch((e: unknown) => e)) as Error;
+    expect(err).toBeInstanceOf(ProviderRejectedError);
+    expect(err.message).toContain("the provider gave no message");
+  });
+
+  it("sanitiseProviderText redacts key-shaped material and keeps the rest", () => {
+    const out = sanitiseProviderText(
+      'bad request: key gsk_canary123abc is invalid, header "authorization: Bearer sk-live9x", api_key=zzz, see docs',
+    );
+    expect(out).not.toContain("gsk_canary123abc");
+    expect(out).not.toContain("sk-live9x");
+    expect(out).not.toContain("Bearer");
+    expect(out).not.toContain("zzz");
+    expect(out).toContain("bad request:");
+    expect(out).toContain("is invalid");
+    expect(out).toContain("see docs");
+    expect(out).toContain("[redacted]");
   });
 });
 

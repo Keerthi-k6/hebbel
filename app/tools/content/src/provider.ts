@@ -14,6 +14,8 @@ export class HttpError extends Error {
   retryAfterMs: number | null;
   dailyLimit: boolean;
   tooLarge: boolean;
+  /** The provider's own message, trimmed; undefined when the body had none. */
+  apiMessage: string | undefined;
   constructor(status: number, opts: HttpErrorOptions = {}) {
     super(
       `model call failed: HTTP ${status}${opts.apiMessage ? `: ${opts.apiMessage}` : ""}`,
@@ -22,6 +24,7 @@ export class HttpError extends Error {
     this.retryAfterMs = opts.retryAfterMs ?? null;
     this.dailyLimit = opts.dailyLimit ?? false;
     this.tooLarge = opts.tooLarge ?? false;
+    this.apiMessage = opts.apiMessage;
   }
 }
 
@@ -42,6 +45,43 @@ export class RequestTooLargeError extends HttpError {
   constructor(message: string) {
     super(429);
     this.message = message;
+  }
+}
+
+/**
+ * Key-shaped material that must never reach a log or an error line (D-107):
+ * Groq keys (`gsk_...`), OpenAI-shaped keys (`sk-...`), bearer tokens and
+ * authorisation or api-key fields, however the provider phrases them.
+ */
+const KEY_LIKE_RE =
+  /\b(?:gsk_[A-Za-z0-9_-]+|sk-[A-Za-z0-9_-]+|bearer\s+\S+|authorization\s*["'=:]+\s*\S+|api[_-]?key\s*["'=:]+\s*\S+)/gi;
+
+/**
+ * Removes key-shaped material from provider text before it is printed (D-107).
+ * The provider's error message is data and is shown, but anything that looks
+ * like a credential in it is replaced with [redacted].
+ */
+export function sanitiseProviderText(text: string): string {
+  return text.replace(KEY_LIKE_RE, "[redacted]");
+}
+
+/**
+ * A non-429 provider error (D-107): the provider rejected the request itself.
+ * Retrying cannot fix it, so there were no retries; the message says so and
+ * carries the sanitised provider text, so the owner sees the real cause
+ * instead of a bare "HTTP 400". Distinct from the rate-limit and too-large
+ * stops: this one says "do not just rerun".
+ */
+export class ProviderRejectedError extends HttpError {
+  constructor(status: number, apiMessage: string | undefined, model: string) {
+    super(status, { apiMessage });
+    const detail = apiMessage
+      ? `: ${sanitiseProviderText(apiMessage)}`
+      : " (the provider gave no message)";
+    this.message =
+      `the provider rejected the request (HTTP ${status}${detail}) for model ${model}. ` +
+      `This is not a rate limit: do not just rerun. A ${status} is permanent for this request, ` +
+      `so there were no retries; the request must change.`;
   }
 }
 
@@ -406,18 +446,14 @@ export function providerFromEnv(
   };
 
   /**
-   * Turns a failed response into an HttpError. A 429 carries the wait the API
-   * asked for (Retry-After, else the x-ratelimit reset headers) and whether the
-   * limit is the daily one, read from the reset headers or the reply's message.
-   * The message text is data from the API; it is trimmed and never contains the key.
+   * Turns a failed response into an HttpError. The provider's message text is
+   * read for every status (D-107): a 400's real error used to be swallowed,
+   * which is why the owner's run stopped with a bare "HTTP 400". A 429 also
+   * carries the wait the API asked for (Retry-After, else the x-ratelimit
+   * reset headers) and whether the limit is the daily one. The message text is
+   * data from the API; it is trimmed and never contains the key.
    */
   const errorFrom = async (res: Response): Promise<HttpError> => {
-    if (res.status !== 429) return new HttpError(res.status);
-    const t = now();
-    const retryAfterMs =
-      parseDurationMs(res.headers.get("retry-after") ?? "", t) ??
-      parseDurationMs(res.headers.get("x-ratelimit-reset-tokens") ?? "", t) ??
-      parseDurationMs(res.headers.get("x-ratelimit-reset-requests") ?? "", t);
     let apiMessage: string | undefined;
     try {
       const parsed: unknown = JSON.parse(await res.text());
@@ -425,8 +461,14 @@ export function providerFromEnv(
       if (typeof msg === "string" && msg.trim() !== "")
         apiMessage = msg.trim().slice(0, 200);
     } catch {
-      // body is not JSON; the headers still stand
+      // body is not JSON; the status (and for 429 the headers) still stand
     }
+    if (res.status !== 429) return new HttpError(res.status, { apiMessage });
+    const t = now();
+    const retryAfterMs =
+      parseDurationMs(res.headers.get("retry-after") ?? "", t) ??
+      parseDurationMs(res.headers.get("x-ratelimit-reset-tokens") ?? "", t) ??
+      parseDurationMs(res.headers.get("x-ratelimit-reset-requests") ?? "", t);
     const daily =
       (apiMessage !== undefined &&
         /per day|\bTPD\b|daily limit/i.test(apiMessage)) ||
@@ -450,7 +492,24 @@ export function providerFromEnv(
       body: JSON.stringify({
         model,
         temperature: req.task === "generate" ? 0.7 : 0,
-        reasoning_effort: REASONING_EFFORT,
+        /**
+         * The 400 fix (D-107): reasoning_effort goes to the generate role only.
+         * The owner's run failed on the first recheck call with HTTP 400 while
+         * every generate call on the same endpoint, key and pacing succeeded,
+         * so the cause is a field only the recheck body carried differently.
+         * Of the four fields that differ between the roles (model, temperature,
+         * the token cap, reasoning_effort), reasoning_effort is the one the
+         * qwen family does not accept: on Groq it is an openai/gpt-oss
+         * parameter, and the qwen3 family controls reasoning through its own
+         * reply format instead (D-104 already flagged "reasoning_effort values
+         * accepted by qwen3.8-27b" as the first suspect). The recheck gets none
+         * (D-104: "low or none"), and its system prompt already demands JSON.
+         * If a 400 still shows up, the sanitised provider text now printed with
+         * it names the field; response_format is the next one to drop.
+         */
+        ...(req.task === "generate"
+          ? { reasoning_effort: REASONING_EFFORT }
+          : {}),
         response_format: { type: "json_object" },
         max_completion_tokens: maxCompletionTokensFor(req.task),
         messages: [
@@ -506,7 +565,16 @@ export function providerFromEnv(
         // a missing text field) retrying cannot fix, so it passes through.
         const network = http === null && e instanceof TypeError;
         if (http === null && !network) throw e;
-        if (http !== null && http.status !== 429) throw e;
+        if (http !== null && http.status !== 429) {
+          // A non-429 status is the provider rejecting the request itself
+          // (D-107): permanent, no retries, and the sanitised provider text
+          // goes with it so the cause is visible.
+          throw new ProviderRejectedError(
+            http.status,
+            http.apiMessage,
+            modelFor(req.task),
+          );
+        }
         // A request too large for the model's whole per-minute output limit
         // (D-104): no wait makes one request smaller, so a retry can never
         // help. Stop at once, naming the limit and the cap that was sent.

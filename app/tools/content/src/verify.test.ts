@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { dirs, writeJsonInside } from "./paths.ts";
 import {
   fixtureProvider,
@@ -11,8 +11,10 @@ import {
   excerptAround,
   findMention,
   jaccard,
+  onlyDay,
   parseRecheck,
   pendingDays,
+  promptYields,
   RECHECK_BATCH_SIZE,
   RecheckUnavailableError,
   verifyBatch,
@@ -154,6 +156,57 @@ describe("verifyDay", () => {
     await expect(verifyDay(testDay(), ctx({ recheck }))).rejects.toThrow(
       RecheckUnavailableError,
     );
+  });
+
+  it("stops on a 400 with the sanitised provider text, day and prompt, and no resume time (D-107)", async () => {
+    let calls = 0;
+    const recheck = {
+      name: "groq:qwen/qwen3.8-27b",
+      complete: async () => {
+        calls++;
+        throw new HttpError(400, {
+          apiMessage:
+            "reasoning_effort is not supported for this model (key gsk_canary123)",
+        });
+      },
+    };
+    const err = (await verifyDay(testDay(), ctx({ recheck })).catch(
+      (e: unknown) => e,
+    )) as RecheckUnavailableError;
+    expect(err).toBeInstanceOf(RecheckUnavailableError);
+    expect(calls).toBe(1);
+    // status, provider message, provider, day and prompt id are visible...
+    expect(err.message).toContain("HTTP 400");
+    expect(err.message).toContain("reasoning_effort is not supported");
+    expect(err.message).toContain("provider groq:qwen/qwen3.8-27b");
+    expect(err.message).toContain(`day ${testDay().dayId}`);
+    expect(err.message).toContain("prompt 2026-12-01-1");
+    expect(err.message).toContain("not a rate limit");
+    // ...the canary key is not echoed, and nothing pretends a wait will help
+    expect(err.message).not.toContain("gsk_canary123");
+    expect(err.resumeAt).toBeNull();
+    expect(err.message).not.toContain("Resume after");
+  });
+
+  it("judges against the prompt: the request carries the prompt text and the judge wording (D-107)", async () => {
+    const seen: { system: string; user: string }[] = [];
+    const recheck = {
+      name: "spy",
+      complete: async (req: { system: string; user: string }) => {
+        seen.push(req);
+        const ids = [...req.user.matchAll(/^id=(\S+) /gm)].map((m) => m[1]);
+        return JSON.stringify({ supported: ids });
+      },
+    };
+    const report = await verifyDay(testDay(), ctx({ recheck }));
+    expect(report.passed).toBe(true);
+    expect(seen.length).toBeGreaterThan(0);
+    for (const req of seen) {
+      expect(req.system).toContain("valid answer to this prompt");
+      expect(req.user).toMatch(/^Prompt: /);
+    }
+    // the first call is for the day's first prompt, with its text in the request
+    expect(seen[0]?.user).toMatch(/^Prompt: Name a vector database\n/);
   });
 
   it("finds alias collisions that the real normaliser sees", async () => {
@@ -519,6 +572,59 @@ describe("resumable verify (D-103)", () => {
         (x) => x.dayId,
       ),
     ).toEqual([bad.dayId]);
+  });
+});
+
+describe("per-prompt yield and --only (D-107)", () => {
+  /** A recheck that supports all but the first id of every batch. */
+  const picky = () => ({
+    name: "picky",
+    complete: async (req: { user: string }) => {
+      const ids = [...req.user.matchAll(/^id=(\S+) /gm)].map((m) => m[1]);
+      return JSON.stringify({ supported: ids.slice(1) });
+    },
+  });
+
+  it("counts drafted, valid and dropped per prompt, by reason", async () => {
+    const report = await verifyDay(testDay(), ctx({ recheck: picky() }));
+    const yields = promptYields(report);
+    expect(yields).toHaveLength(7);
+    expect(yields[0]).toEqual({
+      promptId: "2026-12-01-1",
+      drafted: 12,
+      valid: 9,
+      dropped: 3,
+      byCode: { recheck_failed: 3 },
+    });
+  });
+
+  it("prints the per-prompt yield lines in the verify summary", async () => {
+    const spy = vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    const d = dirs(root);
+    const day = testDay();
+    await verifyBatch(
+      [day],
+      { extracts: ctx().extracts, recheck: picky(), history: [] },
+      { stagingDir: d.staging, reportsDir: d.stagingReports },
+    );
+    const printed = spy.mock.calls.map((c) => c.join(" ")).join("\n");
+    expect(printed).toContain(
+      "2026-12-01-1: drafted 12, valid 9, dropped 3 (recheck_failed 3)",
+    );
+    expect(printed).toContain("dropped answers: 21");
+  });
+
+  it("onlyDay filters to the named day and fails when it is not staged", () => {
+    const batch = [testDay(), testDay({ dayId: "2026-12-02" })];
+    expect(onlyDay(batch)).toBe(batch);
+    expect(onlyDay(batch, "2026-12-02").map((d) => d.dayId)).toEqual([
+      "2026-12-02",
+    ]);
+    expect(() => onlyDay(batch, "2026-12-30")).toThrow(
+      /no staged day 2026-12-30/,
+    );
+    expect(() => onlyDay([], "2026-12-02")).toThrow(/staged days: none/);
   });
 });
 

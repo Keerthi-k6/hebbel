@@ -2,7 +2,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { type Day, DaySchema } from "@hebbel/contracts";
 import { bankPublished } from "./bank.ts";
 import { writeBankSql } from "./bank-sql.ts";
-import { generate } from "./generate.ts";
+import { generate, rangeFor } from "./generate.ts";
 import { ContentError, defaultRoot, dirs, readJson } from "./paths.ts";
 import {
   fixtureProvider,
@@ -15,6 +15,7 @@ import { publishDay } from "./publish.ts";
 import { type Extract, runReader } from "./reader.ts";
 import {
   DUPLICATE_WINDOW_DAYS,
+  onlyDay,
   pendingDays,
   RecheckUnavailableError,
   verifyBatch,
@@ -49,10 +50,17 @@ async function main(): Promise<number> {
       }
       // Preflight (D-098): catch a retired model in one second, not as a 404 halfway through.
       await preflightModels(process.env, [GENERATE_MODEL]);
+      // --only <dayId> (D-107): draft just the named day, so it can be tried
+      // before the batch.
+      const range = rangeFor(
+        flag("from") ?? new Date().toISOString().slice(0, 10),
+        Number(flag("days") ?? "14"),
+        flag("only"),
+      );
       const files = await generate(root, {
         provider,
-        from: flag("from") ?? new Date().toISOString().slice(0, 10),
-        days: Number(flag("days") ?? "14"),
+        from: range.from,
+        days: range.days,
         firstNumber: Number(flag("number") ?? "1"),
         // Resumable run (D-102): staged days are skipped unless --force.
         force: args.includes("--force"),
@@ -61,7 +69,8 @@ async function main(): Promise<number> {
       return 0;
     }
     case "verify": {
-      const batch = loadDays(d.stagingDays);
+      // --only <dayId> (D-107): verify just the named day; it must be staged.
+      const batch = onlyDay(loadDays(d.stagingDays), flag("only"));
       if (batch.length === 0) {
         console.error(
           "No staged days to verify (content/staging/days/ is empty). Failing on purpose.",
@@ -136,7 +145,9 @@ async function main(): Promise<number> {
       return 0;
     }
     default:
-      console.error("usage: cli.ts generate|verify|bank|bank-sql|publish");
+      console.error(
+        "usage: cli.ts generate|verify|bank|bank-sql|publish (--only <dayId> restricts generate or verify to one day)",
+      );
       return 2;
   }
 }
