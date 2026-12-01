@@ -30,7 +30,7 @@ A day reaches 12 valid answers per prompt without a full redraft: top up the thi
 - `app/tools/content/src/generate.ts`, `app/tools/content/src/generate.test.ts`
 - `app/tools/content/src/verify.ts`, `app/tools/content/src/verify.test.ts`
 - `app/tools/content/src/cli.ts`
-- `app/tools/content/src/report.ts` (only if the summary printing lives there)
+- `app/tools/content/src/report.ts` (only if the summary printing lives there; extended by the queue session under the D-063/D-066 standing permission to cover the loadedPages field's parse and seal — the summary itself lives in verify.ts, but the report serialisation lives here, so the new field had to be added in both; old reports without the field fail the seal check and are treated as stale, which is the intended nudge to re-verify)
 
 ## Acceptance criteria
 
