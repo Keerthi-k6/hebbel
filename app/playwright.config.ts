@@ -58,6 +58,17 @@ export default defineConfig({
       reuseExistingServer: true,
       timeout: 240_000,
     },
+    {
+      // The real-game suite (P1-60) plays the actual game: the same Worker with
+      // the dev stub judge behind the Astro dev proxy, but on this suite's own
+      // port, so parallel task worktrees never reuse each other's daemon (the
+      // smoke suite is on 4325). Keep the port in sync with
+      // e2e/play/dev-server.mjs.
+      command: "node e2e/play/dev-server.mjs",
+      url: "http://127.0.0.1:4327/",
+      reuseExistingServer: true,
+      timeout: 180_000,
+    },
   ],
   projects: [
     {
@@ -70,6 +81,19 @@ export default defineConfig({
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 1440, height: 900 },
+      },
+    },
+    {
+      // The real-game checks (P1-60) run only here; the specs skip the other
+      // projects, which stay as they are. The Worker with the dev stub comes
+      // from the shared 8787 entry above, the Astro dev proxy's fixed target.
+      name: "play",
+      // The smoke and full suites keep their own projects; this one is not a
+      // third run of them.
+      testIgnore: ["e2e/smoke/**", "e2e/full/**"],
+      use: {
+        ...devices["Desktop Chrome"],
+        baseURL: "http://127.0.0.1:4327",
       },
     },
   ],
