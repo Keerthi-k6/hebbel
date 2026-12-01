@@ -1,4 +1,10 @@
 /* The dev lab: a drawer over the scene and a gallery below the first screen. */
+/* Below the first screen (P1-48): the hero is absolute, so the gallery's flow slot starts
+   at the page top. A margin on the gallery would collapse up to .hb-play and drag the
+   hero down with it, so the first screen is reserved here instead. */
+.lab-page {
+  padding-top: var(--hb-vh, 100dvh);
+}
 .lab-drawer {
   position: fixed;
   top: calc(8px + env(safe-area-inset-top, 0px));
