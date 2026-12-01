@@ -6,6 +6,7 @@ import {
   HttpError,
   RequestTooLargeError,
 } from "./provider.ts";
+import type { Extract } from "./reader.ts";
 import { allAnswersPage, pageMentioning, testDay, tmpRoot } from "./testkit.ts";
 import {
   excerptAround,
@@ -14,6 +15,7 @@ import {
   onlyDay,
   parseRecheck,
   pendingDays,
+  promptActions,
   promptYields,
   RECHECK_BATCH_SIZE,
   RecheckUnavailableError,
@@ -637,5 +639,194 @@ describe("untrusted wrapper", () => {
     expect(out.match(/<\/?untrusted>/g)).toHaveLength(2);
     expect(out.startsWith("<untrusted>")).toBe(true);
     expect(out.endsWith("</untrusted>")).toBe(true);
+  });
+});
+
+describe("fairer source check (D-111)", () => {
+  const deadExtract = (url: string): Extract => ({
+    url,
+    fetchedAt: "2026-11-28T00:00:00.000Z",
+    ok: false,
+    status: null,
+    text: "",
+    injection_suspected: false,
+  });
+
+  it("rescues an answer whose own source failed from a sibling page that loaded", async () => {
+    const day = testDay();
+    const p = day.prompts[0];
+    if (!p?.answers[0]) throw new Error("fixture");
+    p.answers[0].sources = [{ url: "https://example.com/dead" }];
+    const extracts = new Map<string, Extract>([
+      ["https://example.com/dead", deadExtract("https://example.com/dead")],
+      ["https://example.com/source", allAnswersPage()],
+    ]);
+    const report = await verifyDay(day, ctx({ extracts }));
+    expect(report.dropped.some((i) => i.answerId === "a1")).toBe(false);
+    expect(report.passed).toBe(true);
+    // the report records which of the prompt's pages loaded, dead one excluded
+    expect(report.loadedPages?.["2026-12-01-1"]).toEqual([
+      "https://example.com/source",
+    ]);
+  });
+
+  it("rescues an answer whose own page loaded but does not mention it", async () => {
+    const day = testDay();
+    const p = day.prompts[0];
+    if (!p?.answers[0]) throw new Error("fixture");
+    p.answers[0].sources = [{ url: "https://example.com/own" }];
+    const extracts = new Map<string, Extract>([
+      [
+        "https://example.com/own",
+        pageMentioning("https://example.com/own", ["nothing relevant"]),
+      ],
+      ["https://example.com/source", allAnswersPage()],
+    ]);
+    const report = await verifyDay(day, ctx({ extracts }));
+    expect(
+      report.dropped.some(
+        (i) => i.code === "source_missing_answer" && i.answerId === "a1",
+      ),
+    ).toBe(false);
+    expect(report.passed).toBe(true);
+  });
+
+  it("still drops an answer no loaded page mentions, as source_failed", async () => {
+    const day = testDay();
+    const p = day.prompts[0];
+    if (!p?.answers[0]) throw new Error("fixture");
+    p.answers[0].sources = [{ url: "https://example.com/dead" }];
+    const extracts = new Map<string, Extract>([
+      ["https://example.com/dead", deadExtract("https://example.com/dead")],
+      [
+        "https://example.com/source",
+        pageMentioning("https://example.com/source", ["unrelated text only"]),
+      ],
+    ]);
+    const report = await verifyDay(day, ctx({ extracts }));
+    expect(
+      report.dropped.some(
+        (i) => i.code === "source_failed" && i.answerId === "a1",
+      ),
+    ).toBe(true);
+  });
+
+  it("centres a rescued answer's excerpt on the first match", async () => {
+    const day = testDay();
+    const p = day.prompts[0];
+    if (!p?.answers[0] || !p.answers[1]) throw new Error("fixture");
+    p.answers[0].sources = [{ url: "https://example.com/dead" }];
+    // a2's page is the sibling that mentions "Answer 1" mid-page; it is not
+    // a1's own nominated source, so a1's excerpt comes from the rescue
+    p.answers[1].sources = [{ url: "https://example.com/sibling" }];
+    for (const q of p.answers.slice(2))
+      q.sources = [{ url: "https://example.com/source" }];
+    for (const q of day.prompts.slice(1))
+      for (const a of q.answers)
+        a.sources = [{ url: "https://example.com/other" }];
+    const pad = "x".repeat(2000);
+    const sibling = pageMentioning("https://example.com/sibling", [
+      pad,
+      "Answer 1",
+      "Answer 2",
+      pad,
+    ]);
+    const extracts = new Map<string, Extract>([
+      ["https://example.com/dead", deadExtract("https://example.com/dead")],
+      [
+        "https://example.com/source",
+        pageMentioning(
+          "https://example.com/source",
+          Array.from({ length: 10 }, (_, i) => `Answer ${i + 3}`),
+        ),
+      ],
+      ["https://example.com/other", allAnswersPage()],
+      ["https://example.com/sibling", sibling],
+    ]);
+    const seen: string[] = [];
+    const recheck = {
+      name: "spy",
+      complete: async (req: { user: string }) => {
+        seen.push(req.user);
+        const ids = [...req.user.matchAll(/^id=(\S+) /gm)].map((m) => m[1]);
+        return JSON.stringify({ supported: ids });
+      },
+    };
+    const report = await verifyDay(day, ctx({ extracts, recheck }));
+    expect(report.passed).toBe(true);
+    const call = seen.find((u) => u.includes("id=a1 "));
+    expect(call).toBeDefined();
+    const segment = call?.slice(call.indexOf("id=a1 ")) ?? "";
+    const excerpt = /<untrusted>([\s\S]*?)<\/untrusted>/.exec(segment)?.[1];
+    expect(excerpt).toBeDefined();
+    // the 800-character window is centred on the match; the match index
+    // includes the one-character word boundary before the answer, so the
+    // answer text sits at 401
+    expect(excerpt?.indexOf("answer 1")).toBe(401);
+    expect(excerpt).toHaveLength(800);
+  });
+});
+
+describe("honest failing-day summary (D-111)", () => {
+  /** A recheck that supports all but the first id of every batch. */
+  const picky = () => ({
+    name: "picky",
+    complete: async (req: { user: string }) => {
+      const ids = [...req.user.matchAll(/^id=(\S+) /gm)].map((m) => m[1]);
+      return JSON.stringify({ supported: ids.slice(1) });
+    },
+  });
+
+  it("prints each failing prompt with its count and the exact command, and never a bare 'days to redraft: none'", async () => {
+    const spy = vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    const d = dirs(root);
+    await verifyBatch(
+      [testDay()],
+      { extracts: ctx().extracts, recheck: picky(), history: [] },
+      { stagingDir: d.staging, reportsDir: d.stagingReports },
+    );
+    const printed = spy.mock.calls.map((c) => c.join(" ")).join("\n");
+    expect(printed).toContain(
+      "2026-12-01: 7 prompt(s) under 12 valid answers:",
+    );
+    expect(printed).toContain(
+      "2026-12-01-1: 9 valid — npm run content:generate -- --top-up 2026-12-01",
+    );
+    expect(printed).not.toContain("days to redraft: none");
+    expect(printed).toContain("still fail");
+  });
+
+  it("says 'days to redraft: none' only when every day passes", async () => {
+    const spy = vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    const d = dirs(root);
+    await verifyBatch(
+      [testDay()],
+      { extracts: ctx().extracts, recheck: fixtureProvider(), history: [] },
+      { stagingDir: d.staging, reportsDir: d.stagingReports },
+    );
+    const printed = spy.mock.calls.map((c) => c.join(" ")).join("\n");
+    expect(printed).toContain("days to redraft: none");
+  });
+});
+
+describe("prompt actions (D-111)", () => {
+  it("sends hopeless prompts to a redraft and the rest to a top-up", () => {
+    const day = testDay();
+    const actions = promptActions(day, {
+      "2026-12-01-1": 2,
+      "2026-12-01-2": 6,
+      "2026-12-01-3": 11,
+      "2026-12-01-4": 12,
+      "2026-12-01-5": 12,
+      "2026-12-01-6": 12,
+      "2026-12-01-7": 12,
+    });
+    expect(actions.map((a) => [a.position, a.valid, a.command])).toEqual([
+      [1, 2, "npm run content:generate -- --redraft-prompt 2026-12-01 1"],
+      [2, 6, "npm run content:generate -- --top-up 2026-12-01"],
+      [3, 11, "npm run content:generate -- --top-up 2026-12-01"],
+    ]);
   });
 });

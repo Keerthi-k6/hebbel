@@ -20,6 +20,7 @@ export function sealReport(r: Omit<VerifyReport, "seal">): string {
         r.validAnswers,
         r.issues,
         r.dropped,
+        r.loadedPages,
         r.verifiedAt,
       ]),
     )
@@ -79,6 +80,21 @@ export function parseReport(raw: unknown): VerifyReport {
   ) {
     throw new ContentError("report.validAnswers must map ids to numbers");
   }
+  // loadedPages (D-111) is optional so an older report still parses; the seal
+  // covers it, so a report written before the field fails the seal check and
+  // the day is verified again.
+  const loadedPages = raw.loadedPages;
+  if (
+    loadedPages !== undefined &&
+    (!isObj(loadedPages) ||
+      !Object.values(loadedPages).every(
+        (v) => Array.isArray(v) && v.every(isStr),
+      ))
+  ) {
+    throw new ContentError(
+      "report.loadedPages must map prompt ids to url lists",
+    );
+  }
   const report: VerifyReport = {
     dayId,
     contentVersion,
@@ -88,6 +104,7 @@ export function parseReport(raw: unknown): VerifyReport {
     validAnswers: validAnswers as Record<string, number>,
     issues: parseIssues(raw.issues, "issues"),
     dropped: parseIssues(raw.dropped, "dropped"),
+    loadedPages: loadedPages as Record<string, string[]> | undefined,
     verifiedAt,
     seal,
   };
