@@ -117,6 +117,15 @@ From `app/`, in the dev container or the owner's terminal:
 
 Manual step for the owner: read this file, settle F-B, and sign off below before the first deploy.
 
+## Pre-sign-off run results (recorded by the queue session, 2026-12-01)
+
+1. `npm run ci` — pass, recorded for the dev head b7a2f75 (and again at the head after the P2-12 merge, f777f82); the D-105 batch review also ran it green on the reviewed head (2379 tests).
+2. `npx vitest run api/src/prodguard.test.ts api/src/config.test.ts api/scripts/predeploy-check.test.ts` from `app/` — pass, 47 tests (2026-12-01).
+3. `npm run build:live -w @hebbel/web` — pass: 6 pages built, `check-live-dist: ok (dist)`, `headers: wrote dist/_headers with 3 inline script hash(es) (noindex)` (2026-12-01). The planted-leak canary failure paths are covered by `check-live-dist.test.ts` in the suite (15 tests, green in CI).
+4. `npm run audit:licences` — 2 findings, 0 open high or critical (the LGPL-3.0 pair, F-B); written to `ops/security/2026-12-01-licences.md`. `npm run audit:headers -- http://127.0.0.1:4399` — 0 findings, 0 open high or critical; written to `ops/security/2026-12-01-headers.md`. Served via `npx wrangler dev --env production --port 4399` from `app/api/` so the Workers `_headers` file applies (an `astro preview` first attempt showed 5 findings that were artifacts: astro preview does not read `_headers`; the Worker serves the full set — CSP with the 3 inline-script hashes, HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy). HSTS itself is not checked over http, per the tool's note; the header line was verified present in the served response. `npm run audit:static` — not run: it requires semgrep, which is not installed on the Mac and installing tools there is out of scope; run it in the dev container or the owner's terminal. `npm run audit:dast` (ZAP) — not run: ZAP is not installed and the live URL sits behind the Access gate; deferred to the pre-launch audit per ADR-015, with the hand-check list in section 2.
+5. Dist-tag re-check (D-033) — done by the owner (2026-12-01): miniflare latest 4.20260730.0 is in use, so the override question stands for wrangler only (latest 4.169.1 vs 4.169.0 here); recorded as F-C, low.
+6. `npm audit --omit=dev` — found 0 vulnerabilities (2026-12-01; one transient registry error on the first attempt, clean on retry).
+
 ## Owner sign-off
 
 owner sign-off:

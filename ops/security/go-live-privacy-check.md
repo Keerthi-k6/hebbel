@@ -112,6 +112,14 @@ Task P2-13 adds the line to `buildHeadersFile` and its test. The header is a tra
 - `cd app && npm run ci`: not run by this task (the planner session has no shell; no code changed, only this file and two task files under `tasks/todo/`). Run it before review.
 - Owner: read this file and fill in the sign-off line below.
 
+## Pre-sign-off run results (recorded by the queue session, 2026-12-01)
+
+- `cd app && npm run ci` — pass, recorded for the dev head b7a2f75 and again at f777f82 after the P2-12 merge; the D-105 batch review ran it green on the reviewed head (2379 tests).
+- `npm run build:live -w @hebbel/web` — pass: `check-live-dist: ok (dist)`, `headers: wrote dist/_headers with 3 inline script hash(es) (noindex)` (2026-12-01). The leak check's canary failure paths are covered by `check-live-dist.test.ts` in the suite.
+- `npm run audit:headers -- http://127.0.0.1:4399` — 0 findings, 0 open high or critical (2026-12-01; `ops/security/2026-12-01-headers.md`), served via `npx wrangler dev --env production` so the Workers `_headers` file applies — an `astro preview` attempt first showed 5 findings that were artifacts of astro preview not reading `_headers`. HSTS is present in the served response (`Strict-Transport-Security: max-age=31536000`, per the D-106 decision in section 5); the audit tool does not check HSTS over http, per its note.
+- `npm audit --omit=dev` — found 0 vulnerabilities (2026-12-01; one transient registry error on the first attempt, clean on retry).
+- Not run here: `npm run audit:static` (needs semgrep, not installed on the Mac; run it in the dev container or the owner's terminal) and `npm run audit:dast` (ZAP not installed; the live URL sits behind the Access gate; deferred to the pre-launch audit per ADR-015).
+
 ## Owner sign-off
 
 owner sign-off:
