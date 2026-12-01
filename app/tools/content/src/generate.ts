@@ -22,8 +22,10 @@ import {
 import { parseReport } from "./report.ts";
 import {
   drawTopics,
+  loadFailedSubjects,
   type PoolTopic,
   PROMPT_SLOTS,
+  TOPIC_POOL,
   usedTopics,
 } from "./topics.ts";
 import { wrapUntrusted } from "./untrusted.ts";
@@ -715,6 +717,9 @@ export async function generate(
   // Topics drawn this run (D-110): added to the used set so the days of one
   // run never share an assigned topic, even before they are staged.
   const drawnUsed = new Set<string>();
+  // Failed subjects (D-116): the pool never offers a topic whose prompt
+  // already ended a fill run under the hopeless bar.
+  const failed = new Set(loadFailedSubjects(root).map((f) => f.topic));
   for (let i = 0; i < opts.days; i++) {
     const dayId = addDays(opts.from, i);
     // Resumable run (D-102): a day already staged and valid is kept, so a rerun
@@ -735,7 +740,7 @@ export async function generate(
     // use and the ones drawn earlier in this run. The draw is seeded by the
     // day id, so the same day always gets the same topics.
     const used = new Set<string>([...usedTopics(root), ...drawnUsed]);
-    const topics = drawTopics(dayId, used);
+    const topics = drawTopics(dayId, used, TOPIC_POOL, failed);
     for (const t of topics) drawnUsed.add(t.topic);
     const baseUser = [
       `Day ${dayId}. The subject of each of the seven prompts is assigned. Write prompt n about its assigned subject and category only:`,
@@ -1325,8 +1330,10 @@ export async function redraftPrompt(
   const d = dirs(root);
   const day = loadStagedDay(root, opts.dayId);
   // The draw needs seven unused topics in the pool even though one slot is
-  // being redrafted; that is the draw's own guard (D-110).
-  const topic = drawTopics(opts.dayId, usedTopics(root))[0];
+  // being redrafted; that is the draw's own guard (D-110). Failed subjects
+  // (D-116) are never offered, so a redraft always lands on a fresh subject.
+  const failed = new Set(loadFailedSubjects(root).map((f) => f.topic));
+  const topic = drawTopics(opts.dayId, usedTopics(root), TOPIC_POOL, failed)[0];
   if (topic === undefined) {
     throw new ContentError(
       "the topic pool drew no topic; extend it in app/tools/content/src/topics.ts",

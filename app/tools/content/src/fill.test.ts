@@ -3,6 +3,8 @@ import { type Day, DaySchema } from "@hebbel/contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   dayPasses,
+  FAILED_SUBJECT_TOPUP_ROUNDS,
+  FAILED_SUBJECTS_PER_SLOT,
   FILL_MAX_CONSECUTIVE_FAILED,
   fill,
   fillRange,
@@ -19,7 +21,12 @@ import { dirs, writeJsonInside } from "./paths.ts";
 import { fixtureProvider, providerFromEnv } from "./provider.ts";
 import { sealReport } from "./report.ts";
 import { tmpRoot } from "./testkit.ts";
-import { drawTopics, usedTopics } from "./topics.ts";
+import {
+  drawTopics,
+  loadFailedSubjects,
+  TOPIC_POOL,
+  usedTopics,
+} from "./topics.ts";
 import {
   type Issue,
   RecheckUnavailableError,
@@ -501,6 +508,8 @@ describe("content:fill (D-112)", () => {
     expect(result.results[0]).toMatchObject({
       dayId: "2026-12-01",
       status: "failed",
+      // D-116: the redrafted subject gets one top-up round; still under the
+      // hopeless bar, it is the slot's second failed subject, so the day ends
       steps: [
         "generate",
         "verify",
@@ -510,10 +519,9 @@ describe("content:fill (D-112)", () => {
         "verify",
         "top-up p5 x2",
         "verify",
-        "redraft p5 x2",
-        "verify",
       ],
     });
+    expect(result.results[0]?.reason).toContain("two failed subjects");
     expect(result.results[1]).toMatchObject({
       dayId: "2026-12-02",
       status: "passed",
@@ -527,15 +535,20 @@ describe("content:fill (D-112)", () => {
     );
   });
 
-  it("caps a hopeless prompt at two redrafts, then records the day as failed", async () => {
+  it("fails the day after two failed subjects in one slot, and records both (D-116)", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
-    await stageFixtureDay(root, "2026-12-01");
+    const day = await stageFixtureDay(root, "2026-12-01");
+    // give the slot a pool-topic subject so the failures can be recorded
+    const p = day.prompts[4];
+    if (!p) throw new Error("fixture");
+    p.text = "Name a query language";
+    const d = dirs(root);
+    writeJsonInside(d.staging, `${d.stagingDays}/2026-12-01.json`, day);
     const run = fakeGroq([
       topUpReply("one"),
       ...redraftReplies(root, "2026-12-01", "one"),
       topUpReply("two"),
-      ...redraftReplies(root, "2026-12-01", "two"),
     ]);
     const v = verifyFake(root, {
       "2026-12-01": [{ valid: thinAt(5, 2) }],
@@ -557,14 +570,27 @@ describe("content:fill (D-112)", () => {
         "verify",
         "top-up p5 x2",
         "verify",
-        "redraft p5 x2",
-        "verify",
       ],
     });
-    expect(run.requests).toHaveLength(6);
+    expect(result.results[0]?.reason).toContain("two failed subjects");
+    // one top-up call, the redraft's two calls, one more top-up: no second
+    // redraft once two subjects have failed
+    expect(run.requests).toHaveLength(4);
     expect(result.summary).toContain(
       "npm run content:generate -- --redraft-prompt 2026-12-01 5",
     );
+    // both subjects are on the git-ignored failed list
+    const failed = loadFailedSubjects(root);
+    expect(failed.map((f) => f.topic)).toContain("query language");
+    // the pool never offers a failed subject again: nothing else would stop
+    // the draw from picking it here (the used set is empty)
+    const drawn = drawTopics(
+      "2026-12-09",
+      new Set(),
+      TOPIC_POOL,
+      new Set(failed.map((f) => f.topic)),
+    );
+    expect(drawn.some((t) => t.topic === "query language")).toBe(false);
   });
 
   it("stops after the daily cap of consecutive failed days", async () => {
@@ -730,9 +756,11 @@ describe("content:fill (D-112)", () => {
     expect(existsSync(d.stagingDays)).toBe(true);
   });
 
-  it("keeps the redraft budget at two, the daily stop at three and the weak-round bar at three", () => {
+  it("keeps the redraft budget at two, the daily stop at three, the weak-round bar at three and the failed-subject rule at two", () => {
     expect(REDRAFT_MAX_PER_PROMPT).toBe(2);
     expect(FILL_MAX_CONSECUTIVE_FAILED).toBe(3);
     expect(WEAK_ROUND_MIN).toBe(3);
+    expect(FAILED_SUBJECT_TOPUP_ROUNDS).toBe(1);
+    expect(FAILED_SUBJECTS_PER_SLOT).toBe(2);
   });
 });
