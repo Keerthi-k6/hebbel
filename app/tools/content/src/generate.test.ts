@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { DaySchema } from "@hebbel/contracts";
+import { CategorySchema, DaySchema } from "@hebbel/contracts";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   type AttemptRecord,
@@ -23,7 +23,8 @@ import {
   RECHECK_MODEL,
   TruncatedError,
 } from "./provider.ts";
-import { tmpRoot } from "./testkit.ts";
+import { testDay, tmpRoot } from "./testkit.ts";
+import { drawTopics, TOPIC_POOL, usedTopics } from "./topics.ts";
 
 // A fake key shape, only used to prove that it never reaches the output.
 const KEY = "test-key-not-real-0001";
@@ -124,6 +125,17 @@ const systemText = (req: Record<string, unknown> | undefined): string => {
   const content = (system as { content?: unknown }).content;
   return typeof content === "string" ? content : "";
 };
+
+/**
+ * The assigned topics of a prompts request: the numbered `n. topic (category:
+ * c)` lines before the avoid list (D-110).
+ */
+const assignedTopics = (user: string): string[] =>
+  [
+    ...(user.split("Prompts already used")[0] ?? "").matchAll(
+      /^\d+\. (.+) \(category: [a-z]+\)$/gm,
+    ),
+  ].map((m) => m[1] ?? "");
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -719,6 +731,96 @@ describe("duplicate avoidance (D-103)", () => {
     });
     expect(rerun.requests).toHaveLength(8);
     expect(files).toHaveLength(1);
+  });
+});
+
+describe("prompt stage reliability (D-110)", () => {
+  it("lists the contract's allowed categories in the prompts request", () => {
+    for (const category of CategorySchema.options) {
+      expect(PROMPTS_SYSTEM).toContain(category);
+    }
+    expect(PROMPTS_SYSTEM).toContain("never invent a category");
+  });
+
+  it("seeds the prompts request with the day's seven assigned topics", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const { provider, requests } = fakeGroq(await dayBodies("2026-12-01"));
+    await generate(tmpRoot(), {
+      provider,
+      from: "2026-12-01",
+      days: 1,
+      firstNumber: 1,
+    });
+    const user = userText(requests[0]);
+    const assigned = assignedTopics(user);
+    const expected = drawTopics("2026-12-01", new Set()).map((t) => t.topic);
+    expect(assigned).toEqual(expected);
+    expect(assigned).toHaveLength(7);
+    expect(new Set(assigned).size).toBe(7);
+    const pool = new Set(TOPIC_POOL.map((t) => t.topic));
+    for (const topic of assigned) expect(pool.has(topic)).toBe(true);
+    // the request also carries the category list and the avoid-list header
+    expect(user).toContain("(category:");
+    expect(systemText(requests[0])).toContain("one of: ai|software|tools");
+  });
+
+  it("skips the topics the staged days already use", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    const d = dirs(root);
+    writeJsonInside(d.staging, `${d.stagingDays}/2026-12-01.json`, testDay());
+    const { provider, requests } = fakeGroq(await dayBodies("2026-12-02"));
+    await generate(root, {
+      provider,
+      from: "2026-12-02",
+      days: 1,
+      firstNumber: 2,
+    });
+    const used = usedTopics(root);
+    expect(used.size).toBeGreaterThanOrEqual(7);
+    const assigned = assignedTopics(userText(requests[0]));
+    expect(assigned).toEqual(
+      drawTopics("2026-12-02", used).map((t) => t.topic),
+    );
+    for (const topic of used) expect(assigned).not.toContain(topic);
+  });
+
+  it("feeds an invalid category back with the allowed list, and the repaired reply passes", async () => {
+    const spy = vi.spyOn(console, "log").mockImplementation(() => {});
+    const bad = JSON.parse(await goodPromptsReply()) as {
+      prompts: { category: string }[];
+    };
+    const badPrompt = bad.prompts[6];
+    if (!badPrompt) throw new Error("fixture");
+    badPrompt.category = "cloud";
+    const { provider, requests } = fakeGroq([
+      chatBody(JSON.stringify(bad)),
+      ...(await dayBodies("2026-12-01")),
+    ]);
+    const files = await generate(tmpRoot(), {
+      provider,
+      from: "2026-12-01",
+      days: 1,
+      firstNumber: 1,
+    });
+    expect(files).toHaveLength(1);
+    const day = DaySchema.parse(
+      JSON.parse(readFileSync(files[0] as string, "utf8")),
+    );
+    expect(day.prompts).toHaveLength(7);
+    expect(requests).toHaveLength(9);
+    const feedback = userText(requests[1]);
+    // the exact validation error, named
+    expect(feedback).toContain("The check said:");
+    expect(feedback).toContain("unknown category: cloud");
+    // with the allowed list, so the same invention cannot recur blind
+    expect(feedback).toContain("The only allowed categories are:");
+    for (const category of CategorySchema.options) {
+      expect(feedback).toContain(category);
+    }
+    // sanitised: the failed reply itself is never echoed back
+    expect(feedback).not.toContain("fixture topic");
+    expect(printedLines(spy)).toContain("unknown category: cloud");
   });
 });
 
