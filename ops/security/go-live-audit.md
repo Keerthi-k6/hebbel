@@ -5,7 +5,7 @@ Scope: what the first deploy actually ships — the production Worker config, th
 
 Method and limits: this audit was written by a session with no shell. Every claim below is a static reading of the code on this branch, with file and line. The command runs the task asks for (builds, the dist check, the audit tools, the test suites, the npm dist-tag queries) are listed in "Checks to run before sign-off" with the result each must show; the queue session or the owner records the results here before signing. Nothing was executed and no code was changed.
 
-Verdict in one line: no high finding is open. The config, guard, leak check, retention and smoke script do what the runbook claims; the open items are one medium header gap already in flight (P2-13), one carried owner decision (LGPL builds), and two accepted deferrals that the Access gate covers in the private phase.
+Verdict in one line: no high finding is open. The config, guard, leak check, retention and smoke script do what the runbook claims; the open items are one medium header gap already in flight (P2-13), one carried owner decision (LGPL builds), and two accepted deferrals that the passphrase gate (P2-19) covers in the private phase.
 
 blocks merge to main: no
 
@@ -14,7 +14,7 @@ blocks merge to main: no
 Verdict: pass. No dev flag, fixture chain, dev seed or key is present in the config, and the runtime and pre-deploy guards fail closed.
 
 - `workers_dev = false` at the top level: `app/api/wrangler.toml:10`. A plain `wrangler deploy` without `--env production` publishes nothing and keeps the placeholder database id, which fails.
-- `preview_urls = false` in production: `app/api/wrangler.toml:50`. No second, ungated hostname next to the Access gate.
+- `preview_urls = false` in production: `app/api/wrangler.toml:50`. No second, ungated hostname next to the passphrase gate.
 - Production vars: `ENVIRONMENT = "production"` (`wrangler.toml:59`), `JUDGE_CHAIN = "groq:openai/gpt-oss-20b"` (`wrangler.toml:56`), `CONTENT_SOURCE = "bundled"` (`wrangler.toml:77`). No `JUDGE_MODE` key anywhere in the file; the string `dev-stub` appears only in the local `dev` script (`app/api/package.json:16`), never in `wrangler.toml` or any other script. The dev seed `local-dev-only-seed` appears only in that same `dev` script.
 - No secret is a var: `GROQ_API_KEY` and `SESSION_SALT_SEED` appear in no `[vars]` or `[env.production.vars]` section; the file comments say so and the code never reads them from vars.
 - The only secrets the code reads are the two: `GROQ_API_KEY` (`app/api/src/judge.ts:72-74`, `app/api/src/devstub.ts:100`, `app/api/src/prodguard.ts:40-43`) and `SESSION_SALT_SEED` (`app/api/src/session.ts:24-31` via `cfg`, `app/api/src/prodguard.ts:30-39`). A search of `app/api/src` for key, secret and token shapes finds no third one. The dev-only flags `JUDGE_MODE` and `ALLOW_FIXTURE_DAY` are read from the raw env (`app/api/src/app.ts:65-74`) but are flags, not secrets, and the production guard rejects both paths.
@@ -74,7 +74,7 @@ Re-check of `ops/security/2026-11-29-api-dev-dependency-acceptance.md`:
 
 Verdict: pass.
 
-- The Access cookie enters only through the environment variable `HEBBEL_SMOKE_COOKIE` (`app/tools/ops/src/smoke.ts:75-76`); it is never an argument, so it never lands in shell history or a process list.
+- The gate cookie enters only through the environment variable `HEBBEL_SMOKE_COOKIE` (`app/tools/ops/src/smoke.ts:75-76`); it is never an argument, so it never lands in shell history or a process list. P2-19 renamed the cookie from Cloudflare Access's `CF_Authorization` to the Worker's own `hebbel_gate` cookie; the handling rules are unchanged.
 - It is never printed: output lines are fixed strings, response bodies are never quoted, and every line passes a redaction that replaces the cookie value with `[redacted]` (`smoke.ts:479-484`); the redaction only arms for realistic cookie lengths so a short test value cannot mangle words.
 - Unexpected errors become "the check threw an error (details suppressed)" (`smoke.ts:224-233`), because error text can carry a body or a cookie. A failing check names the check, never the cookie or a response body.
 - The cookie is sent only in private mode and only from the environment (`smoke.ts:509-512`); the gated mode deliberately sends nothing. The session id used by `--play` is a throwaway UUID created in the script (`smoke.ts:417`).
@@ -86,10 +86,10 @@ The owner confirms each line at sign-off. None of these can be checked from insi
 
 - [ ] Login done with the personal account only; `npx wrangler whoami` shows the personal email and the expected account; logged out after the session (`npx wrangler logout`).
 - [ ] The wrangler login token lives in the home folder, not the repository: the XDG redirects exist only on the local `dev` and `db:migrate` scripts (`app/api/package.json:12,16`); `deploy`, `deploy:dry` and every `npx wrangler` cloud step run without them, so the token goes to wrangler's default folder in the home directory. Confirm with `find app -name "*.toml" -path "*xdg*"` (expect: nothing) and a names-only look at `app/api/.cache/` (expect: state, logs and tmp folders, no token file). This session found no `.cache` folder in the task worktree; the check belongs in the owner's checkout.
-- [ ] Preview URLs off: the Zero Trust application covers the one workers.dev hostname and the settings page lists no preview URL (`preview_urls = false`, `wrangler.toml:50`).
-- [ ] The Access policy lists only the owner's personal email; session length set; no other include rule.
-- [ ] Exactly two secrets exist: `npx wrangler secret list --env production` shows only `GROQ_API_KEY` and `SESSION_SALT_SEED`.
-- [ ] `npm run predeploy:check` passes on the deploy commit (real database id, fresh bundle, future days, no dev flag).
+- [ ] Preview URLs off: the passphrase gate covers the one workers.dev hostname and the settings page lists no preview URL (`preview_urls = false`, `wrangler.toml:50`).
+- [ ] The passphrase gate is on and whole-origin: with no cookies (a private browser tab) every path — `/`, the assets and `/api/v1/health` — answers with the gate page (403), never the game or an API body (`GATE_ENABLED = "1"`, `wrangler.toml`).
+- [ ] Exactly three secrets exist: `npx wrangler secret list --env production` shows only `GROQ_API_KEY`, `SESSION_SALT_SEED` and `ACCESS_PASSPHRASE`.
+- [ ] `npm run predeploy:check` passes on the deploy commit (real database id, fresh bundle, future days, no dev flag, the gate switch present).
 
 ## 8. Findings
 
@@ -99,7 +99,7 @@ The owner confirms each line at sign-off. None of these can be checked from insi
 | F-B | medium | LGPL-3.0-or-later `sharp-libvips` builds in the web dependency chain through astro's optional `sharp`; shipping them is an unsettled owner decision | `app/package.json` (astro chain) | Owner decision at sign-off: accept for the private phase, or task a removal | accepted for the private phase by the owner (2026-12-01, D-108); must be revisited at the pre-launch audit before the public switch |
 | F-C | low | The D-029 overrides may be removable if a stable miniflare or wrangler now carries the fixes | `app/package.json:49-54` | Run the two `npm view dist-tags` checks; if a stable release has the fixes, ask the planner for a small follow-up task (next free id P2-20) | re-accepted for the private phase, check pending |
 | F-D | info | Injection resistance untested in the live Groq chain | judge chain, `app/packages/scoring/src/providers/groq.ts` | Owner runs the live eval (go-live step 2, item 8); gate before the public switch | accepted for the private phase (fixture-eval result only) |
-| F-E | info | Rate limiters are per-isolate in-memory, so limits are per-instance, not global | `app/api/src/app.ts:130-139` | Known D-029 deferral (go-live appendix A): move out of memory before the public phase; the Access gate bounds abuse in the private phase | accepted |
+| F-E | info | Rate limiters are per-isolate in-memory, so limits are per-instance, not global | `app/api/src/app.ts:130-139` | Known D-029 deferral (go-live appendix A): move out of memory before the public phase; the passphrase gate (P2-19) bounds abuse in the private phase | accepted |
 | F-F | info | ZAP baseline not run against the local Worker-with-assets or the gated private URL | audit tooling | Hand-check list in section 2; full ZAP belongs to the pre-launch audit (ADR-015) | accepted for the private phase |
 
 No high or critical finding is open. No new fix task file was needed: F-A is P2-13, the copy findings from P2-10 are P2-12, and the rest are owner decisions or accepted deferrals already recorded in the go-live runbook (appendix A). Id allocation checked against `tasks/todo/` and `tasks/done/`: the highest used id anywhere is P2-17, P2-18 and P2-19 are the parked tasks, and P2-12 and P2-13 are in flight, so P2-20 is the next free id if F-C needs a task.

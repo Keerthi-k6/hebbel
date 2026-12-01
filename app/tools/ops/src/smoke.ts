@@ -4,14 +4,15 @@
  *
  *   npm run smoke -- --url <https-origin> [--expect-private | --expect-public | --expect-gated] [--play]
  *
- * It checks the Access gate, the stub-off conditions, today's day, the security
+ * It checks the passphrase gate, the stub-off conditions, today's day, the security
  * headers and robots, and only on --play one real answer and one timeout. It
  * uses only Node's built-in fetch, prints one line per check, and never prints
  * a cookie, a session id or a response body.
  *
- * The Access cookie comes only from the environment variable HEBBEL_SMOKE_COOKIE
- * (the value of the CF_Authorization cookie). It is never an argument, never
- * printed, and every output line is scrubbed of it before it leaves the process.
+ * The gate cookie comes only from the environment variable HEBBEL_SMOKE_COOKIE
+ * (the value of the hebbel_gate cookie after signing in). It is never an
+ * argument, never printed, and every output line is scrubbed of it before it
+ * leaves the process.
  *
  * The contracts package uses extensionless relative imports, which plain node
  * cannot resolve, so the schemas are loaded through a dynamic import behind a
@@ -72,7 +73,7 @@ export interface SmokeOptions {
   origin: string;
   mode: SmokeMode;
   play: boolean;
-  /** The value of the CF_Authorization cookie, from HEBBEL_SMOKE_COOKIE only. */
+  /** The value of the hebbel_gate cookie, from HEBBEL_SMOKE_COOKIE only. */
   cookie: string | undefined;
   fetchFn?: typeof fetch;
   todayUtc?: () => string;
@@ -186,10 +187,12 @@ function hasForbiddenKey(value: unknown): boolean {
   return false;
 }
 
-function isAccessHost(host: string): boolean {
-  return (
-    host === "cloudflareaccess.com" || host.endsWith(".cloudflareaccess.com")
-  );
+function isSameHost(location: string, origin: string): boolean {
+  try {
+    return new URL(location).hostname === new URL(origin).hostname;
+  } catch {
+    return false;
+  }
 }
 
 /** Collects one line per check and scrubs the cookie from every line. */
@@ -268,6 +271,7 @@ function parseJson(text: string): { ok: true; body: unknown } | { ok: false } {
 async function runGatedChecks(
   rec: Recorder,
   get: (path: string, init?: RequestInit) => Promise<Response>,
+  origin: string,
 ): Promise<void> {
   const gated: ReadonlyArray<readonly [string, string]> = [
     ["gate-home", "/"],
@@ -277,21 +281,26 @@ async function runGatedChecks(
   for (const [name, path] of gated) {
     await rec.check(name, async () => {
       const res = await get(path, { redirect: "manual" });
-      if (res.status === 401 || res.status === 403) return undefined;
+      if (res.status === 401 || res.status === 403) {
+        // The gate page itself (the home check) must carry noindex and no-store,
+        // so the private gate never becomes an indexable, cached page.
+        if (name !== "gate-home") return undefined;
+        const cache = res.headers.get("cache-control") ?? "";
+        if (!cache.includes("no-store"))
+          return "the gate page has no cache-control no-store";
+        const robots = res.headers.get("x-robots-tag") ?? "";
+        if (!robots.includes("noindex"))
+          return "the gate page has no x-robots-tag noindex";
+        return undefined;
+      }
       if (res.status >= 300 && res.status < 400) {
         const location = res.headers.get("location");
         if (location === null) return "a redirect with no location header";
-        let host: string;
-        try {
-          host = new URL(location).hostname;
-        } catch {
-          return "the redirect location is not a URL";
-        }
-        if (!isAccessHost(host))
-          return `the redirect host ${host} is not cloudflareaccess.com`;
+        if (!isSameHost(location, origin))
+          return "the redirect leaves the site, which no gate should do";
         return undefined;
       }
-      return `status ${res.status}, expected the Access gate to refuse`;
+      return `status ${res.status}, expected the gate to refuse`;
     });
   }
 }
@@ -500,7 +509,7 @@ export async function runSmoke(opts: SmokeOptions): Promise<SmokeResult> {
     }
     rec.fail(
       "cookie",
-      "HEBBEL_SMOKE_COOKIE is not set; --expect-private needs the Access cookie (the value of CF_Authorization).",
+      "HEBBEL_SMOKE_COOKIE is not set; --expect-private needs the gate cookie (the value of hebbel_gate after signing in).",
     );
     return rec.result();
   }
@@ -508,11 +517,11 @@ export async function runSmoke(opts: SmokeOptions): Promise<SmokeResult> {
   // The cookie is sent only in private mode, and only from the environment.
   const headers: Record<string, string> =
     opts.mode === "private" && opts.cookie
-      ? { cookie: `CF_Authorization=${opts.cookie}` }
+      ? { cookie: `hebbel_gate=${opts.cookie}` }
       : {};
 
   try {
-    if (opts.mode === "gated") await runGatedChecks(rec, get);
+    if (opts.mode === "gated") await runGatedChecks(rec, get, opts.origin);
     else
       await runOpenChecks(
         rec,

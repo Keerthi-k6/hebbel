@@ -35,6 +35,7 @@ import {
   devStubShare,
 } from "./devstub";
 import { type ApiConfig, type ApiEnv, readConfig } from "./env";
+import { createGate, GATE_PATH, gateProblems } from "./gate";
 import { fail, readJsonBody } from "./http";
 import { buildJudge, type JudgeSetup } from "./judge";
 import { logEvent, type ObsStage, routePattern, stageOf } from "./obs";
@@ -108,6 +109,17 @@ type AppEnv = { Bindings: ApiEnv; Variables: { rt: Runtime; t0: number } };
 const clientIp = (req: Request): string =>
   req.headers.get("cf-connecting-ip") ?? "unknown";
 
+/**
+ * The ASSETS binding (production only, wrangler.toml). The contracts env type is frozen,
+ * so the binding is read from the raw env like the other production-only keys.
+ */
+const assetsBinding = (
+  env: ApiEnv,
+): { fetch(req: Request): Promise<Response> } | undefined =>
+  (env as Record<string, unknown>).ASSETS as
+    | { fetch(req: Request): Promise<Response> }
+    | undefined;
+
 export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
   const now = opts.now ?? (() => new Date());
   let content: ContentSet | null = null;
@@ -155,6 +167,14 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
 
   const app = new Hono<AppEnv>();
 
+  // P2-19: the passphrase gate runs before every route and before the request log below,
+  // so a gated request produces exactly one log line (the gate's own) and never a route
+  // response. It is inert unless the raw env says production (gate.ts); with the gate on
+  // but the passphrase secret missing it only calls next(), and the guard below fails
+  // every route closed.
+  const passphraseGate = createGate({ now });
+  app.use("*", (c, next) => passphraseGate(c.env, c.req.raw, next));
+
   app.use("*", async (c, next) => {
     // P2-04: one request line per response, logged in `finally` so the early guard returns
     // are covered too. On an error the 500 status is already on c.res when this runs
@@ -164,9 +184,13 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
     c.set("t0", started);
     try {
       // P2-01: in production the guard fails every route closed, health included, while a
-      // production rule is broken. The problem texts name fields, never values, so the log
+      // production rule is broken. P2-19 adds the gate rule (the passphrase secret missing
+      // while the gate is on). The problem texts name fields, never values, so the log
       // carries no secret and no accepted answer.
-      const problems = productionConfigProblems(c.env);
+      const problems = [
+        ...productionConfigProblems(c.env),
+        ...gateProblems(c.env),
+      ];
       if (problems.length > 0) {
         console.error("production config problems:", problems.join("; "));
         return fail(c, 500, "internal", "The service is not configured.");
@@ -189,6 +213,26 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
         ms: Math.round(performance.now() - started),
       });
     }
+  });
+
+  // P2-19: with the whole origin behind the gate, the Worker runs first for every request
+  // (run_worker_first in wrangler.toml) and serves the built site through the ASSETS
+  // binding once the gate and the guards above have passed. The API, the share-image
+  // route and the gate path stay on the routes below. Without the binding (local dev,
+  // tests) nothing changes: the 404 below answers, as before.
+  app.use("*", async (c, next) => {
+    const assets = assetsBinding(c.env);
+    if (!assets) return next();
+    const path = c.req.path;
+    if (
+      path === GATE_PATH ||
+      path === API_BASE_PATH ||
+      path.startsWith(`${API_BASE_PATH}/`) ||
+      path.startsWith("/og/")
+    ) {
+      return next();
+    }
+    return assets.fetch(c.req.raw);
   });
 
   const api = new Hono<AppEnv>();

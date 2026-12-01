@@ -257,7 +257,7 @@ describe("config check failure paths", () => {
     // The planted text is the real [env.production.assets] block (P2-02); keep it
     // in sync when the block changes, so the plant still removes the section.
     const cfg = plant(
-      '[env.production.assets]\ndirectory = "../web/dist"\nnot_found_handling = "404-page"\nrun_worker_first = ["/api/*", "/og/*"]\n',
+      '[env.production.assets]\nbinding = "ASSETS"\ndirectory = "../web/dist"\nnot_found_handling = "404-page"\nrun_worker_first = true\n',
       "",
     );
     expect(productionAssets(cfg)).not.toBeNull();

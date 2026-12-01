@@ -24,6 +24,7 @@ database_id = "00000000-0000-0000-0000-000000000000"
 [vars]
 JUDGE_CHAIN = "fixture"
 CONTENT_SOURCE = "bundled"
+GATE_ENABLED = "1"
 
 [env.production]
 name = "play"
@@ -34,6 +35,7 @@ preview_urls = false
 JUDGE_CHAIN = "groq:openai/gpt-oss-20b"
 ENVIRONMENT = "production"
 CONTENT_SOURCE = "bundled"
+GATE_ENABLED = "1"
 
 [[env.production.d1_databases]]
 binding = "DB"
@@ -77,11 +79,13 @@ describe("tableKeys", () => {
     expect(tableKeys(CLEAN_TOML, "[vars]")).toEqual([
       "JUDGE_CHAIN",
       "CONTENT_SOURCE",
+      "GATE_ENABLED",
     ]);
     expect(tableKeys(CLEAN_TOML, "[env.production.vars]")).toEqual([
       "JUDGE_CHAIN",
       "ENVIRONMENT",
       "CONTENT_SOURCE",
+      "GATE_ENABLED",
     ]);
   });
 
@@ -135,6 +139,7 @@ describe("configProblems", () => {
       "local-dev-only-seed",
       "SESSION_SALT_SEED",
       "GROQ_API_KEY",
+      "ACCESS_PASSPHRASE",
     ]) {
       const toml = CLEAN_TOML.replace(
         "[env.production]\n",
@@ -174,8 +179,8 @@ describe("configProblems", () => {
 
   it("production vars must be the top-level vars plus ENVIRONMENT", () => {
     const missing = CLEAN_TOML.replace(
-      'CONTENT_SOURCE = "bundled"\n\n[[env.production',
-      "\n[[env.production",
+      'CONTENT_SOURCE = "bundled"\nGATE_ENABLED = "1"\n\n[[env.production',
+      'GATE_ENABLED = "1"\n\n[[env.production',
     );
     expect(
       configProblems({ wranglerToml: missing, packageJson: CLEAN_PKG }),
@@ -195,6 +200,52 @@ describe("configProblems", () => {
       packageJson: CLEAN_PKG,
     });
     expect(problems).toContain("wrangler.toml has no [env.production] block");
+  });
+
+  it("a missing GATE_ENABLED in the production block fails (P2-19)", () => {
+    const toml = CLEAN_TOML.replaceAll('GATE_ENABLED = "1"\n', "");
+    expect(
+      configProblems({ wranglerToml: toml, packageJson: CLEAN_PKG }),
+    ).toContain(
+      'the production block must set GATE_ENABLED ("1" gate on, "0" gate off)',
+    );
+  });
+
+  it('GATE_ENABLED knows both states: "1" and "0" pass, anything else fails', () => {
+    for (const value of ["1", "0"]) {
+      const toml = CLEAN_TOML.replaceAll(
+        'GATE_ENABLED = "1"',
+        `GATE_ENABLED = "${value}"`,
+      );
+      expect(
+        configProblems({ wranglerToml: toml, packageJson: CLEAN_PKG }),
+      ).toEqual([]);
+    }
+    const bad = CLEAN_TOML.replaceAll(
+      'GATE_ENABLED = "1"',
+      'GATE_ENABLED = "on"',
+    );
+    expect(
+      configProblems({ wranglerToml: bad, packageJson: CLEAN_PKG }),
+    ).toContain('GATE_ENABLED must be "1" or "0"');
+  });
+
+  it("the gate passphrase as a var anywhere in the file fails", () => {
+    const top = CLEAN_TOML.replace(
+      "[env.production]\n",
+      '[env.production]\nACCESS_PASSPHRASE = "x"\n',
+    );
+    expect(
+      configProblems({ wranglerToml: top, packageJson: CLEAN_PKG }),
+    ).toContain(
+      "ACCESS_PASSPHRASE must be a Worker secret, never a var in wrangler.toml",
+    );
+    const local = `${CLEAN_TOML}\n[vars]\nACCESS_PASSPHRASE = "x"\n`;
+    expect(
+      configProblems({ wranglerToml: local, packageJson: CLEAN_PKG }),
+    ).toContain(
+      "ACCESS_PASSPHRASE must be a Worker secret, never a var in wrangler.toml",
+    );
   });
 });
 

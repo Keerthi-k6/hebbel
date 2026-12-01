@@ -29,10 +29,10 @@ Recommended: both on Cloudflare, one origin. One Worker serves the API under `/a
 
 | | Both on Cloudflare, one origin (recommended) | Site on GitHub Pages in a public repo called hebbel, API on workers.dev |
 |---|---|---|
-| Private until you say so | Yes. One access rule covers the page and the API. | No. A free Pages site needs a public repo, so every built file is public from the first push. Access cannot gate it, so privacy rests on an unlisted URL. |
+| Private until you say so | Yes. The passphrase gate covers the page and the API. | No. A free Pages site needs a public repo, so every built file is public from the first push, and the Worker gate cannot cover it, so privacy rests on an unlisted URL. |
 | CORS | None. The browser client already calls the relative path `/api/v1`. | Needed. The Worker must answer a cross-origin allowlist with one origin, plus preflight handling. |
 | Content security policy | `connect-src 'self'` | `connect-src` must name the workers.dev address. |
-| Access cookie on the phone | Same origin, just works. | Cross-origin fetch with an Access cookie is brittle on phones (third-party cookie rules). |
+| Gate cookie on the phone | Same origin, just works. | Cross-origin fetch with a gate cookie is brittle on phones (third-party cookie rules). |
 | Deploys | One tool, one command. | Two tools, two places to roll back, and a built-files-only repo to keep clean. |
 | Cost | 0 US dollars (verify on the provider's page) | 0 US dollars |
 | Downsides | The static files ship with the Worker upload, so a site-only change redeploys the Worker. The public name is `workers.dev` until you buy a domain (billing gate, later). | A public repo is a permanent copy of every build in git history. Source map and leak risk is yours to watch. |
@@ -156,42 +156,45 @@ Check: wrangler prints the URL `https://hebbel.<subdomain>.workers.dev`. Do not 
 
 Roll back: `npx wrangler rollback --env production` returns to the previous version (the first deploy has none). `npx wrangler versions list --env production` shows versions. To take the site down entirely: `npx wrangler delete --env production` (gate: infrastructure).
 
-## 6. Access protection (do this immediately after the first deploy)
+## 6. The passphrase gate (do this immediately after the first deploy)
 
-The simplest option that works on a phone: Cloudflare Access with a one-time PIN to your personal email. No password to remember, no code, no extra Worker secret. Whether the free Zero Trust plan asks for a card at sign-up is not known to the planner (verify on the provider's page). If it does, stop and read section 6b.
+The private phase is gated by a passphrase page the Worker itself serves (task P2-19, decision D-115): every path — the game, the static assets and `/api/v1/*` — answers with the gate page until a valid gate cookie is present. It needs one extra Worker secret (section 7) and no card anywhere.
 
-1. Cloudflare dashboard, Zero Trust: create the team (free plan), choose a team name (it is public in the login URL), keep the one-time PIN login method (gate: login, infrastructure).
-2. Workers & Pages, the `hebbel` Worker, Settings, Domains & Routes: next to the workers.dev route choose Enable Cloudflare Access. Edit the policy it creates: action Allow, include only your personal email address. Set the session length to something comfortable on a phone (for example 30 days).
-3. Check, with no cookies (a private browser tab, or the smoke script below): the URL redirects to a `cloudflareaccess.com` login page, including `/api/v1/health`. Check that preview URLs are off (the same Settings page lists them; `preview_urls = false` in the config). A second, ungated hostname would defeat the gate.
-4. Roll back: in Zero Trust, Access, Applications, delete or disable the application. The URL is public again within minutes, so only do it on purpose.
+1. Set the third secret (section 7): `npx wrangler secret put ACCESS_PASSPHRASE --env production` and type a long, unique passphrase at the hidden prompt. The gate is fail-closed: while the secret is missing, every route answers 500 `The service is not configured.`
+2. Deploy (section 5). The gate switch `GATE_ENABLED = "1"` is already in the config.
+3. Check, with no cookies (a private browser tab, or the smoke script below): every path, `/api/v1/health` included, shows the gate page (403), never the game and never an API body. Check that preview URLs are off (`preview_urls = false` in the config): a second, ungated hostname would defeat the gate.
+4. Open the URL on your phone, enter the passphrase once: the page sets an HttpOnly, Secure, SameSite=Strict cookie signed from the session seed (30 days, estimate) and the site loads.
+5. Roll back: set `GATE_ENABLED = "0"` in `wrangler.toml` and redeploy (the same switch the public switch in section 14 uses), or delete the secret (`npx wrangler secret delete ACCESS_PASSPHRASE --env production`), which closes every route with 500 not configured.
 
-6b. If Access is not available without a card, do not add a card. Tell the planner. Task P2-19 (parked) describes an in-Worker passphrase gate, which needs one extra Worker secret. You asked for two secrets only, so that is your decision.
+Known effect: when the gate cookie expires, a fetch from the game returns the gate page, which the client treats as a network error. Reloading the page and entering the passphrase signs you in again.
 
-Known effect: when the Access session expires, a fetch from the game returns the login redirect, which the client treats as a network error. Reloading the page signs you in again.
+6b. If you ever prefer Cloudflare Access (a one-time PIN to your email, no passphrase to remember), it needs a payment method at sign-up (D-115: the owner decided not to add a card). The Worker gate above can be replaced with no code change: enable Access on the workers.dev route, then set `GATE_ENABLED = "0"` and redeploy.
 
 ## 7. Secrets (gate: secret)
 
-Two secrets, nothing else. Run in `app/api/`.
+Three secrets, nothing else. Run in `app/api/`.
 
 ```
 npx wrangler secret put GROQ_API_KEY --env production
 openssl rand -hex 32 | npx wrangler secret put SESSION_SALT_SEED --env production
+npx wrangler secret put ACCESS_PASSPHRASE --env production
 npx wrangler secret list --env production
 ```
 
 - The first command shows a hidden prompt. Type or paste the key, press Enter. Nothing echoes.
 - The second pipes a random 64-character value straight into the prompt, so it never appears on screen or in your shell history. If you prefer to type your own, run the command without the `openssl` part and type at the hidden prompt. The value must be long and random.
-- `secret list` prints names only. Check that you see exactly `GROQ_API_KEY` and `SESSION_SALT_SEED`.
+- The third prompts for the gate passphrase (section 6). Choose a long, unique phrase; it is never derived from the other two secrets, and it is never logged or echoed. Rotating it does not sign you out: the gate cookie is signed from the session seed, not from the passphrase.
+- `secret list` prints names only. Check that you see exactly `GROQ_API_KEY`, `SESSION_SALT_SEED` and `ACCESS_PASSPHRASE`.
 - Each `secret put` creates a new Worker version.
 - The seed also salts the session hashes (ADR-012). Changing it later makes players' old locks unreachable, so treat it as permanent.
-- Roll back: `npx wrangler secret delete <NAME> --env production`. The Worker then answers 500 not configured, which is the safe state. To rotate the Groq key, make a new one in the Groq console, `secret put` it, then revoke the old one.
+- Roll back: `npx wrangler secret delete <NAME> --env production`. The Worker then answers 500 not configured, which is the safe state (with the gate on, a deleted passphrase closes every route the same way). To rotate the Groq key, make a new one in the Groq console, `secret put` it, then revoke the old one.
 
 ## 8. Smoke test
 
-From `app/`, with the Access cookie so the script gets past the gate. Copy the value of the `CF_Authorization` cookie from your phone-sized desktop browser's developer tools after you sign in, and type it at a hidden prompt.
+From `app/`, with the gate cookie so the script gets past the gate. Copy the value of the `hebbel_gate` cookie from your phone-sized desktop browser's developer tools after you sign in (section 6), and type it at a hidden prompt.
 
 ```
-read -s "HEBBEL_SMOKE_COOKIE?Access cookie (hidden): "; echo; export HEBBEL_SMOKE_COOKIE
+read -s "HEBBEL_SMOKE_COOKIE?Gate cookie (hidden): "; echo; export HEBBEL_SMOKE_COOKIE
 npm run smoke -- --url https://hebbel.<subdomain>.workers.dev --expect-private
 npm run smoke -- --url https://hebbel.<subdomain>.workers.dev --expect-gated
 unset HEBBEL_SMOKE_COOKIE
@@ -206,13 +209,13 @@ unset HEBBEL_SMOKE_COOKIE
 
 On your phone, in a normal browser tab:
 
-1. Open the private URL. Expect the Access login, enter your email, enter the PIN from your inbox.
+1. Open the private URL. Expect the gate page, enter the passphrase (section 6).
 2. The title screen loads with no blank flash and no error banner.
 3. Begin training and play the day: seven prompts, one valid listed answer, one typo of a listed answer, one plausible unlisted answer, one nonsense answer (expect "no signal. try again" or a hallucination card, never a free tier), one timeout.
 4. The recap shows 7 tiles and your score. Copy result works. The back button behaves as D-094 describes.
 5. The result card never says `Dev stub` or `Fixture explanation`.
 6. Reload during the day: finished prompts show as locked, not as new attempts.
-7. The URL in a desktop browser without Access is refused.
+7. The URL in a desktop browser without the gate cookie is refused.
 8. Open the observability views (section 10): the requests and the judge call show up.
 
 If the page is blank or stuck: roll back with `npx wrangler rollback --env production`, then read `npx wrangler tail --env production --format pretty`.
@@ -246,6 +249,7 @@ The design is a cap by construction: no card on Cloudflare, no card on Groq.
 - Nothing publishes a day at 00:00 UTC. Days are bundled at deploy time and the Worker selects by UTC date. The reset time stays 00:00 UTC (`RESET_UTC_OFFSET_MINUTES = 0`).
 - The only schedule is the retention cron (task P2-08): one cron trigger, daily at an off-peak minute, that deletes old rows. It is declared in the production environment and deploys with the Worker.
 - Your recurring chore: before the last bundled date, run section 2 for the next batch, then section 5 again (`npm run deploy`). Aim for at least five days of cushion (estimate: a batch takes one sitting).
+- Deploys keep the gate: the switch and the secrets are untouched by `npm run deploy`, and the gate cookie stays valid across deploys (it is signed from the seed, not stored).
 - Weekly review (RUNBOOK.md, "Weekly review") uses the same remote commands with `--remote --env production`.
 
 ## 13. Turning the stub judge off
@@ -263,9 +267,9 @@ Do not do this as part of go-live. Preconditions: P1-18 items marked "blocks goi
 
 1. Decide the real address and set `PUBLIC_SITE_URL` to it (https, no trailing slash).
 2. Build with the one switch: `PUBLIC_SITE_INDEXABLE=true`. It flips the meta robots tag, `robots.txt` and the `X-Robots-Tag` header together (task P2-03). The build refuses it with a placeholder site URL.
-3. Remove the Access policy (section 6, roll back) or change it to Bypass.
+3. Turn the passphrase gate off: set `GATE_ENABLED = "0"` in `wrangler.toml` (section 6, roll back).
 4. Redeploy (section 5), run the smoke test with `--expect-public`, then check `https://<site>/robots.txt` allows crawling.
-5. Roll back: rebuild without the switch, redeploy, and re-enable the Access application. A search engine that has already fetched a page may keep it for a while.
+5. Roll back: rebuild without the switch, redeploy, and set `GATE_ENABLED = "1"` back. A search engine that has already fetched a page may keep it for a while.
 
 ## 15. Roll back summary
 
@@ -276,8 +280,8 @@ Do not do this as part of go-live. Preconditions: P1-18 items marked "blocks goi
 | Bad bank rows | Re-run the bank SQL (it deletes then inserts) | infrastructure |
 | Bad secret | `secret delete`, then `secret put` | secret |
 | Bad data | D1 Time Travel restore, or restore from an export | data deletion |
-| Site shown by mistake | Re-enable the Access application | infrastructure |
-| Everything | `npx wrangler delete --env production`, then Zero Trust application delete, then `npx wrangler logout` | infrastructure |
+| Site shown by mistake | Delete the gate secret (section 6, roll back): every route answers 500 not configured | secret |
+| Everything | `npx wrangler delete --env production`, then `npx wrangler logout` | infrastructure |
 
 ## Open questions for the owner
 
@@ -288,7 +292,7 @@ Do not do this as part of go-live. Preconditions: P1-18 items marked "blocks goi
 5. When no day is published for today's date, production answers "No day is open" (P2-07). The build-phases doc says a safe previous day is replayed instead. Which do you want for v1? The planner suggests the honest 404 until the content batch is long enough that it cannot happen.
 6. Retention for `locks` and `reports`: P2-08 reuses the 30-day setting. Confirm, or name other windows. ADR-012 still lists 30 days as proposed (Q9).
 7. D-048 asked for the dev stub flag to be removed from the local `dev` script once a key exists. This plan keeps it for local play and relies on the production guard instead. Confirm.
-8. Access without a card: if Zero Trust asks for one, do you accept the third secret in P2-19 instead?
+8. Access without a card: answered in D-115 — Zero Trust asks for a payment method, the owner does not add a card, and the in-Worker passphrase gate (section 6, task P2-19) is the private-phase gate with the third secret.
 9. Do P1-16, P1-17, P1-48, P1-49 and P1-60 gate the private URL? The P2 tasks do not wait for them.
 10. Wrangler login token: the guard hook (in `.claude/`, outside the planner's files) may not deny reads of wrangler's default config folder in your home directory. Agents already cannot read outside the repository, but check the deny list before you log in.
 
@@ -307,7 +311,7 @@ The P1-18 and P1-20 tasks wait on items that do not gate a private URL (P1-16, P
 | Dev advisories and LGPL builds re-accepted (D-029), miniflare and wrangler overrides re-checked (D-033) | Yes | P2-11 |
 | Retention beyond `submissions` (D-029) | Yes | P2-08 |
 | Phase 1 golden labels, live eval (D-032) | Yes | Section 2, owner |
-| Rate limits move out of per-isolate memory (D-029) | No, the Access gate bounds abuse | Before public, new task then |
+| Rate limits move out of per-isolate memory (D-029) | No, the passphrase gate bounds abuse | Before public, new task then |
 | Under-one-second sessions excluded from counts (D-029) | No | Before public, owner decision |
 | Share-image route mounted, PNG decision, Lighthouse (D-050) | No | Before public |
 | Delete the dev lab route (D-017, D-030) | No, production build holds only a stub, checked by P2-02 | Before public |
@@ -346,5 +350,5 @@ All figures are estimates.
 | P2-10 and P2-11 audits plus your sign-off | Opus plus you | half a day |
 | Content run, spot check of 14 days, golden labels, live eval | You | 3 to 4 hours |
 | Cloudflare account, login, D1, migrations, bank load | You | 45 minutes |
-| First deploy, Access, secrets, smoke test | You | 1 hour |
+| First deploy, gate secret, smoke test | You | 1 hour |
 | Phone check and reading the dashboards | You | 30 minutes |
