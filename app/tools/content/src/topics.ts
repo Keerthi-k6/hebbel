@@ -26,7 +26,10 @@ export interface PoolTopic {
  * The curated topic pool (D-110): concrete subjects across the allowed
  * categories. Reviewable and extendable data — add entries, never renumber;
  * the draw is seeded by the day id, so reordering changes which day gets
- * which topics.
+ * which topics. Since D-114 every entry must be able to carry a prompt with
+ * at least 20 well-known, distinct, citable answers: narrow or obscure
+ * entries (a single system, a technique with a handful of named answers, a
+ * single-vendor niche) are not in the pool.
  */
 export const TOPIC_POOL: readonly PoolTopic[] = [
   // ai
@@ -47,17 +50,15 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
     match: "retrieval augmented",
   },
   { topic: "agent framework", category: "ai" },
-  { topic: "computer use agent", category: "ai" },
   { topic: "diffusion model", category: "ai" },
   { topic: "fine-tuning platform", category: "ai", match: "fine tuning" },
   { topic: "inference server", category: "ai" },
-  { topic: "model quantization", category: "ai", match: "quantiz" },
   { topic: "ai search engine", category: "ai" },
   { topic: "ai transcription", category: "ai" },
   { topic: "prompt engineering", category: "ai" },
   { topic: "image classifier", category: "ai" },
-  { topic: "ai moderation tool", category: "ai" },
   { topic: "ai note taker", category: "ai" },
+  { topic: "machine learning framework", category: "ai" },
   // software
   { topic: "programming language", category: "software" },
   { topic: "web framework", category: "software" },
@@ -83,6 +84,8 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
   { topic: "web server", category: "software" },
   { topic: "reverse proxy", category: "software" },
   { topic: "encryption library", category: "software" },
+  { topic: "javascript library", category: "software" },
+  { topic: "web browser", category: "software" },
   // tools
   { topic: "vector database", category: "tools" },
   { topic: "database engine", category: "tools" },
@@ -95,8 +98,6 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
     category: "tools",
     match: "version control",
   },
-  { topic: "gpu kernel", category: "tools", match: "gpu" },
-  { topic: "feature store", category: "tools" },
   { topic: "workflow engine", category: "tools" },
   { topic: "configuration management tool", category: "tools" },
   { topic: "notebook platform", category: "tools" },
@@ -117,6 +118,10 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
   { topic: "note taking app", category: "tools" },
   { topic: "command line tool", category: "tools", match: "command line" },
   { topic: "browser extension", category: "tools" },
+  { topic: "email client", category: "tools" },
+  { topic: "ci cd platform", category: "tools", match: "ci cd" },
+  { topic: "static analysis tool", category: "tools" },
+  { topic: "web analytics tool", category: "tools" },
   // companies
   { topic: "cloud provider", category: "companies" },
   {
@@ -142,6 +147,9 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
     match: "acquired",
   },
   { topic: "browser maker", category: "companies", match: "browser" },
+  { topic: "social media platform", category: "companies" },
+  { topic: "ecommerce company", category: "companies" },
+  { topic: "video streaming service", category: "companies" },
   // research
   {
     topic: "large language model",
@@ -163,13 +171,10 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
   { topic: "open weight model", category: "research", match: "open weight" },
   { topic: "ai safety lab", category: "research", match: "ai safety" },
   { topic: "neural network", category: "research" },
-  { topic: "protein folding", category: "research" },
-  { topic: "game playing ai", category: "research", match: "game playing" },
   { topic: "humanoid robot", category: "research", match: "humanoid" },
   { topic: "ai ethics", category: "research" },
-  { topic: "interpretability", category: "research" },
-  { topic: "synthetic data", category: "research" },
-  { topic: "world model", category: "research" },
+  { topic: "machine learning algorithm", category: "research" },
+  { topic: "neural network architecture", category: "research" },
   // history
   { topic: "open source licence", category: "history", match: "licen" },
   {
@@ -198,7 +203,7 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
   { topic: "early web browser", category: "history", match: "web browser" },
   { topic: "milestone in ai history", category: "history", match: "milestone" },
   { topic: "retro game console", category: "history", match: "console" },
-  { topic: "arpanet", category: "history" },
+  { topic: "historic programming language", category: "history" },
   // news
   { topic: "notable model release", category: "news", match: "model release" },
   { topic: "ai acquisition", category: "news", match: "acquisition" },

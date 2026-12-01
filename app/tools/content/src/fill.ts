@@ -6,7 +6,8 @@ import {
   loadStagedDay,
   redraftPrompt,
   stagedDayIsValid,
-  topUp,
+  TOP_UP_MAX_ROUNDS,
+  topUpPrompt,
 } from "./generate.ts";
 import { ContentError, dirs, insideOrThrow } from "./paths.ts";
 import { HttpError, type ModelProvider } from "./provider.ts";
@@ -30,6 +31,15 @@ export const FILL_MAX_CONSECUTIVE_FAILED = 3;
 
 /** At most this many redrafts of one prompt in one fill run (D-112). */
 export const REDRAFT_MAX_PER_PROMPT = 2;
+
+/**
+ * A top-up round this weak (D-114) is a wasted round on an exhausted subject:
+ * when a round gains fewer than this many valid answers, or merges fewer than
+ * this many new distinct answers, fill redrafts the prompt with a new subject
+ * at once instead of burning the next top-up round. Working value; the 12
+ * minimum never moves.
+ */
+export const WEAK_ROUND_MIN = 3;
 
 export type DayStatus = "skipped" | "passed" | "failed";
 
@@ -164,12 +174,36 @@ const failureReason = (report: VerifyReport): string =>
     .join("; ");
 
 /**
- * One day of the range (D-112): generate if not staged, verify, top-up (up to
- * the D-111 caps) for prompts under the 12 minimum, redraft single prompts
- * still under 6 valid (up to REDRAFT_MAX_PER_PROMPT each), re-verifying after
- * every step that changes the day. All steps are the existing functions; a
- * day that still fails after its budget is returned as failed and the run
- * moves on. Provider stops throw FillStopError.
+ * One redraft step (D-111): a new subject for one prompt slot, then the verify
+ * that makes the report current again (D-114: fill never leaves a stale report
+ * behind a step). Returns the new day and its fresh report.
+ */
+const redraftAndVerify = async (
+  root: string,
+  opts: FillOptions,
+  dayId: string,
+  position: number,
+): Promise<{ day: Day; report: VerifyReport }> => {
+  const day = await redraftPrompt(root, {
+    provider: opts.provider,
+    dayId,
+    position,
+  });
+  const report = await opts.verify(day);
+  return { day, report };
+};
+
+/**
+ * One day of the range (D-112): generate if not staged, verify, then a repair
+ * loop over the prompts under the 12 minimum — one top-up round or one redraft
+ * per step, re-verifying after every step that changes the day, so the next
+ * decision always works from real counts and no stale report can end the run
+ * (D-114). A top-up round that gains fewer than WEAK_ROUND_MIN valid answers
+ * or merges fewer than WEAK_ROUND_MIN new distinct answers triggers a redraft
+ * of that prompt at once (within REDRAFT_MAX_PER_PROMPT); a prompt still under
+ * HOPELESS_UNDER after its top-up rounds is redrafted too (D-111). A day that
+ * still fails after its budget is returned as failed and the run moves on.
+ * Provider stops throw FillStopError.
  */
 const fillOneDay = async (
   root: string,
@@ -198,8 +232,10 @@ const fillOneDay = async (
     }
   }
 
-  let day: Day;
-  let report: VerifyReport;
+  // Kept across the whole try so a stop or a failure still reports the last
+  // verified state of the day in the summary (D-114).
+  let day: Day | null = null;
+  let report: VerifyReport | null = null;
   try {
     if (!stagedDayIsValid(stagedPath)) {
       await generate(root, {
@@ -221,66 +257,126 @@ const fillOneDay = async (
       report = existing;
     }
 
-    // Top-up phase (D-111 machinery): rounds for the prompts under 12. The
-    // existing topUp re-verifies after each round and caps itself.
-    const thin = day.prompts.some(
-      (p) => (report.validAnswers[p.id] ?? 0) < MIN_ANSWERS_PER_PROMPT,
-    );
-    if (!report.passed && thin) {
-      const res = await topUp(root, {
-        provider: opts.provider,
-        dayId,
-        verify: opts.verify,
+    // The repair loop (D-111 caps, D-114 weak-round rule). Top-up rounds and
+    // redrafts are counted per prompt position for the whole day: a redraft
+    // gives the slot a new subject, not a fresh budget.
+    const roundsUsed = new Map<number, number>();
+    const redraftsUsed = new Map<number, number>();
+    const redraftLeft = (position: number): boolean =>
+      (redraftsUsed.get(position) ?? 0) < REDRAFT_MAX_PER_PROMPT;
+    const redraftStep = async (
+      position: number,
+    ): Promise<{ day: Day; report: VerifyReport }> => {
+      const count = (redraftsUsed.get(position) ?? 0) + 1;
+      redraftsUsed.set(position, count);
+      steps.push(`redraft p${position} x${count}`);
+      const next = await redraftAndVerify(root, opts, dayId, position);
+      steps.push("verify");
+      return next;
+    };
+    for (;;) {
+      if (day === null || report === null) break; // both are set before the loop
+      if (report.passed) break;
+      const currentDay: Day = day;
+      const current: VerifyReport = report;
+      const thin = currentDay.prompts.filter(
+        (p) => (current.validAnswers[p.id] ?? 0) < MIN_ANSWERS_PER_PROMPT,
+      );
+      const target = thin.find((p) => {
+        const rounds = roundsUsed.get(p.position) ?? 0;
+        return (
+          rounds < TOP_UP_MAX_ROUNDS ||
+          ((current.validAnswers[p.id] ?? 0) < HOPELESS_UNDER &&
+            redraftLeft(p.position))
+        );
       });
-      day = res.day;
-      report = res.report;
-      steps.push(`top-up x${res.rounds}`);
+      if (target === undefined) break;
+      const valid = current.validAnswers[target.id] ?? 0;
+      const rounds = roundsUsed.get(target.position) ?? 0;
+      if (rounds < TOP_UP_MAX_ROUNDS) {
+        roundsUsed.set(target.position, rounds + 1);
+        steps.push(`top-up p${target.position} x${rounds + 1}`);
+        const res = await topUpPrompt(root, {
+          provider: opts.provider,
+          day: currentDay,
+          prompt: target,
+          valid,
+          loadedUrls: current.loadedPages?.[target.id] ?? [],
+        });
+        day = res.day;
+        // Re-verify after a round that changed the day, so the weak-round
+        // decision works from real counts (D-114: fill never decides on a
+        // stale report). Nothing merged: the report is still current.
+        if (res.merged > 0) {
+          report = await opts.verify(res.day);
+          steps.push("verify");
+        }
+        const after = report?.validAnswers[target.id] ?? valid;
+        const gained = after - valid;
+        // A weak round (D-114): the prompt is still under the minimum and the
+        // round gained fewer than WEAK_ROUND_MIN valid answers or merged
+        // fewer than WEAK_ROUND_MIN new distinct ones — a wasted round on an
+        // exhausted subject. Redraft the prompt with a new subject at once
+        // instead of burning the next top-up round.
+        if (
+          after < MIN_ANSWERS_PER_PROMPT &&
+          (gained < WEAK_ROUND_MIN || res.merged < WEAK_ROUND_MIN) &&
+          redraftLeft(target.position)
+        ) {
+          ({ day, report } = await redraftStep(target.position));
+        }
+        continue;
+      }
+      // Top-up rounds exhausted (D-111): only a prompt still under
+      // HOPELESS_UNDER is redrafted; the target selection guarantees the cap.
+      ({ day, report } = await redraftStep(target.position));
     }
 
-    // Redraft phase (D-111 rule, D-112 budget): single prompts still under 6
-    // valid answers get a new subject, up to REDRAFT_MAX_PER_PROMPT each, with
-    // a verify after every redraft.
-    const redrafted = new Map<number, number>();
-    while (!report.passed) {
-      const candidate = day.prompts
-        .filter((p) => (report.validAnswers[p.id] ?? 0) < HOPELESS_UNDER)
-        .find((p) => (redrafted.get(p.position) ?? 0) < REDRAFT_MAX_PER_PROMPT);
-      if (candidate === undefined) break;
-      const count = (redrafted.get(candidate.position) ?? 0) + 1;
-      redrafted.set(candidate.position, count);
-      day = await redraftPrompt(root, {
-        provider: opts.provider,
-        dayId,
-        position: candidate.position,
-      });
-      steps.push(`redraft p${candidate.position} x${count}`);
-      report = await opts.verify(day);
-      steps.push("verify");
+    if (day === null || report === null) {
+      // Unreachable: both are assigned before the loop and never nulled.
+      throw new ContentError(`fill left no verified state for ${dayId}`);
     }
+    return {
+      dayId,
+      status: report.passed ? "passed" : "failed",
+      steps,
+      valid: validByPosition(day, report.validAnswers),
+      actions: promptActions(day, report.validAnswers),
+      reason: report.passed ? undefined : failureReason(report),
+    };
   } catch (e) {
     const reason = e instanceof Error ? e.message : "unknown error";
+    // The last verified state of the day, for the summary (D-114): the counts
+    // and the follow-up commands the run already knows, even when it stops.
+    const lastValid =
+      day !== null && report !== null
+        ? validByPosition(day, report.validAnswers)
+        : [];
+    const lastActions =
+      day !== null && report !== null
+        ? promptActions(day, report.validAnswers)
+        : [];
     if (isProviderStop(e))
       throw new FillStopError({
         dayId,
         status: "failed",
         steps,
-        valid: [],
-        actions: [],
+        valid: lastValid,
+        actions: lastActions,
         reason,
       });
-    // A day-level failure (the draft or repair budget ran out): recorded, and
-    // the run continues with the next day (D-112).
-    return { dayId, status: "failed", steps, valid: [], actions: [], reason };
+    // A day-level failure (the draft or repair budget ran out): recorded with
+    // its last verified state, and the run continues with the next day
+    // (D-112, D-114).
+    return {
+      dayId,
+      status: "failed",
+      steps,
+      valid: lastValid,
+      actions: lastActions,
+      reason,
+    };
   }
-
-  return {
-    dayId,
-    status: report.passed ? "passed" : "failed",
-    steps,
-    valid: validByPosition(day, report.validAnswers),
-    actions: promptActions(day, report.validAnswers),
-    reason: report.passed ? undefined : failureReason(report),
-  };
 };
 
 const validCell = (valid: { position: number; valid: number }[]): string =>

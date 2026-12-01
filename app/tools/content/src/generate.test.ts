@@ -11,6 +11,7 @@ import {
   generate,
   mergeTopUpAnswers,
   PROMPTS_SYSTEM,
+  REDRAFT_PROMPT_SYSTEM,
   rangeFor,
   redraftPrompt,
   repairFeedback,
@@ -748,6 +749,15 @@ describe("prompt stage reliability (D-110)", () => {
       expect(PROMPTS_SYSTEM).toContain(category);
     }
     expect(PROMPTS_SYSTEM).toContain("never invent a category");
+  });
+
+  it("requires subjects with at least 20 well-known citable answers (D-114)", () => {
+    for (const system of [PROMPTS_SYSTEM, REDRAFT_PROMPT_SYSTEM]) {
+      expect(system).toContain(
+        "at least 20 well-known, distinct, citable answers",
+      );
+      expect(system).toContain("do not narrow");
+    }
   });
 
   it("seeds the prompts request with the day's seven assigned topics", async () => {
