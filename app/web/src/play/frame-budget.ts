@@ -1,12 +1,13 @@
 /**
  * Frame budget (D-044). The renderer reports the average frame time once a second. Several slow
  * reports in a row mean the device cannot keep up, so the game drops to low quality once.
- * The numbers are an estimate until P1-17 tunes them on real phones.
+ * The numbers come from the P1-17 measurement (ops/perf/P1-17-performance.md): healthy runs
+ * stayed at per-second means of 23-33 ms, runs with the CPU slowed four times sat at 100-155 ms.
  */
 
-/** Average frame time above this counts as slow. 28 ms is about 35 frames a second (estimate). */
-export const SLOW_FRAME_MS = 28;
-/** Slow reports in a row before the switch (estimate). */
+/** Average frame time above this counts as slow. 40 ms is about 25 frames a second sustained. */
+export const SLOW_FRAME_MS = 40;
+/** Slow reports in a row before the switch, about three seconds. */
 export const SLOW_REPORTS = 3;
 /** A longer average means the tab was in the background, not that drawing is slow. */
 export const MAX_PLAUSIBLE_FRAME_MS = 1000;
