@@ -6,6 +6,7 @@ import {
   countPrompts,
   extractJsonObject,
   generate,
+  rangeFor,
   repairFeedback,
 } from "./generate.ts";
 import { dirs, writeJsonInside } from "./paths.ts";
@@ -436,6 +437,45 @@ describe("duplicate avoidance (D-103)", () => {
     });
     expect(rerun.requests).toHaveLength(1);
     expect(files).toHaveLength(1);
+  });
+});
+
+describe("draft volume and --only (D-107)", () => {
+  /** The system message of a captured request body. */
+  const systemText = (req: Record<string, unknown> | undefined): string => {
+    const messages = req?.messages;
+    if (!Array.isArray(messages)) return "";
+    const system = messages[0];
+    if (typeof system !== "object" || system === null) return "";
+    const content = (system as { content?: unknown }).content;
+    return typeof content === "string" ? content : "";
+  };
+
+  it("asks for 18 to 20 answers per prompt with canonical-page sources", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const { provider, requests } = fakeGroq([chatBody(await goodReply())]);
+    await generate(tmpRoot(), {
+      provider,
+      from: "2026-12-01",
+      days: 1,
+      firstNumber: 1,
+    });
+    const system = systemText(requests[0]);
+    expect(system).toContain("aim for 20, at least 18");
+    expect(system).toContain("canonical page");
+    expect(system).toContain("never a guessed deep link");
+    expect(system).toContain("the page must name the answer");
+  });
+
+  it("rangeFor narrows the run to one day only with --only", () => {
+    expect(rangeFor("2026-12-01", 14)).toEqual({
+      from: "2026-12-01",
+      days: 14,
+    });
+    expect(rangeFor("2026-12-01", 14, "2026-12-02")).toEqual({
+      from: "2026-12-02",
+      days: 1,
+    });
   });
 });
 
