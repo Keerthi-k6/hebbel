@@ -2,6 +2,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { type Day, DaySchema } from "@hebbel/contracts";
 import { bankPublished } from "./bank.ts";
 import { writeBankSql } from "./bank-sql.ts";
+import { fill } from "./fill.ts";
 import { generate, rangeFor, redraftPrompt, topUp } from "./generate.ts";
 import {
   ContentError,
@@ -195,6 +196,39 @@ async function main(): Promise<number> {
         throw e;
       }
     }
+    case "fill": {
+      // The whole per-day chain for a range of days (D-112): generate if not
+      // staged, verify, top-up, redraft, re-verifying after each changing
+      // step, continuing past failed days. Both keys are checked before any
+      // work, like the repair commands.
+      const provider = providerFromEnv(process.env);
+      if (!provider) {
+        console.error(
+          "No model key (GROQ_API_KEY) in the environment. Stopping before generating; nothing written. (Q4 is open.)",
+        );
+        return 1;
+      }
+      const recheck = providerFromEnv(process.env, { task: "recheck" });
+      if (!recheck) {
+        console.error(
+          "No model key for the second-model check. Failing closed.",
+        );
+        return 1;
+      }
+      await preflightModels(process.env, [GENERATE_MODEL, RECHECK_MODEL]);
+      const numberFlag = flag("number");
+      const result = await fill(root, {
+        provider,
+        from: flag("from") ?? new Date().toISOString().slice(0, 10),
+        days: Number(flag("days") ?? "14"),
+        number: numberFlag === undefined ? undefined : Number(numberFlag),
+        verify: (day) => verifyOneDay(root, day, recheck),
+      });
+      return result.stopped === null &&
+        result.results.every((r) => r.status !== "failed")
+        ? 0
+        : 1;
+    }
     case "bank": {
       // banks only days the owner has approved and published
       for (const path of bankPublished(root))
@@ -217,7 +251,7 @@ async function main(): Promise<number> {
     }
     default:
       console.error(
-        "usage: cli.ts generate|verify|bank|bank-sql|publish (--only <dayId> restricts generate or verify to one day; --top-up <dayId> and --redraft-prompt <dayId> <n> repair a staged day)",
+        "usage: cli.ts generate|verify|fill|bank|bank-sql|publish (--only <dayId> restricts generate or verify to one day; --top-up <dayId> and --redraft-prompt <dayId> <n> repair a staged day; fill --from <day> --days <n> [--number <k>] runs the whole chain for a range of days)",
       );
       return 2;
   }
