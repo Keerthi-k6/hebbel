@@ -29,6 +29,7 @@ Automate full-round tests with Playwright against the local app and API with the
 - `app/e2e/**`
 - `app/playwright.config.ts`
 - `app/package.json` (scripts only)
+- `app/web/src/styles/game.css` (the .hb-btn pointer-events rule only — one declaration, granted by the queue session under the D-063/D-066 standing permission: the new e2e checks found that .hb-dock sets pointer-events: none and only .hb-glass re-enables it, so the dock's bare buttons ("Try a different answer", "Retry") render but a tap or click passes through to the scene canvas — a real player-facing input bug on touch and mouse, verified with elementFromPoint; the fix is the one declaration that restores pointer events on .hb-btn)
 
 ## Acceptance criteria
 
