@@ -37,7 +37,7 @@ A fill day costs a fraction of today's tokens: verify only what changed, recheck
 - `app/tools/content/src/topics.ts`, `topics.test.ts` (the failed-subject list)
 - `app/tools/content/src/generate.ts`, `generate.test.ts` (only what the failed-subject check needs)
 - `app/tools/content/src/usage.ts` (new — the tracker), `app/tools/content/src/usage.test.ts` (new)
-- `app/tools/content/src/cli.ts` (only if the tracker needs a flag or output line)
+- `app/tools/content/src/cli.ts` (only if the tracker needs a flag or output line; extended by the queue session under the D-063/D-066 standing permission to cover the wiring the acceptance criteria require — the trackingProvider wrap, the recheckProviderWithFallback chain, and the incremental verifyOneDay passing the previous sealed report; no command semantics changed)
 
 ## Acceptance criteria
 
