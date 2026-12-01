@@ -27,7 +27,7 @@ The generator drafts a day through smaller calls that fit the completion cap: th
 ## Allowed files
 
 - `app/tools/content/src/generate.ts`, `app/tools/content/src/generate.test.ts`
-- `app/tools/content/src/provider.ts`, `app/tools/content/src/provider.test.ts` (only if finish_reason or the truncation signal needs provider-level handling)
+- `app/tools/content/src/provider.ts`, `app/tools/content/src/provider.test.ts` (only if finish_reason or the truncation signal needs provider-level handling; extended by the queue session under the D-063/D-066 standing permission to cover the test fixture `fixtureProvider` — 22 lines, test-only: pipeline.test.ts, which is outside this task's files, runs generate end to end against the fixture and the old fixture only spoke the single-call day shape, so it would have failed; no protocol behaviour changed)
 - `app/tools/content/src/cli.ts` (only if the flags need adjusting to the new flow)
 
 ## Acceptance criteria
