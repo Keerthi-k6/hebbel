@@ -1,13 +1,16 @@
 ---
-// The panels below the hero (D-077): plain HTML in the normal flow, each section near opaque
-// so nothing shows through. The scene host stays fixed behind the whole page and shows
-// between the panels. Crawlers and no-JavaScript visitors get real content.
+// The page shell of every reading page (UI v2 stage 5, docs/ui-spec-v1.md): the same top bar
+// as home (the Hebbel mark links home, Menu and sound on the right), a visible Home link, one
+// centred column, and the footer links. Plain HTML in the normal flow, each content section a
+// near opaque panel. Crawlers and no-JavaScript visitors get real content and the footer links.
+import PageBar from "../components/PageBar";
 import { STATIC_PAGES } from "../pages/_pages";
 import { demoBasePath, withBasePath } from "./demo";
+import { HOME_LINK_LABEL } from "./site";
 
 interface Props {
-  /** Wider column for How to play, so the card gallery and recap frame fit. */
-  wide?: boolean;
+  /** A second quiet link next to Home, for a page one level down (the archive day page). */
+  up?: { label: string; href: string };
 }
 
 /**
@@ -23,51 +26,96 @@ const FOOTER_LABELS: Record<string, string> = {
   "/archive/": "Archive",
 };
 
-const { wide = false } = Astro.props;
+const { up } = Astro.props;
 const base = demoBasePath(import.meta.env);
 ---
-<main class:list={["site-copy", { "site-copy-wide": wide }]}>
-  <slot />
-  <footer class="site-footer">
-    <nav aria-label="Site">
-      <ul>
-        <li><a href={withBasePath(base, "/")}>Play</a></li>
-        {STATIC_PAGES.filter((p) => p.path !== "/").map((p) => <li><a href={withBasePath(base, p.path)}>{FOOTER_LABELS[p.path] ?? p.title}</a></li>)}
-      </ul>
+<div class="hb-root hb-page">
+  <PageBar client:load />
+  <main class="site-copy">
+    <nav class="hb-pagecrumbs" aria-label="Back">
+      <a class="hb-k-quiet" href={withBasePath(base, "/")}><span aria-hidden="true">←</span> {HOME_LINK_LABEL}</a>
+      {up && <a class="hb-k-quiet" href={up.href}>{up.label}</a>}
     </nav>
-  </footer>
-</main>
+    <slot />
+    <footer class="site-footer">
+      <nav aria-label="Site">
+        <ul>
+          <li><a href={withBasePath(base, "/")}>Play</a></li>
+          {STATIC_PAGES.filter((p) => p.path !== "/").map((p) => <li><a href={withBasePath(base, p.path)}>{FOOTER_LABELS[p.path] ?? p.title}</a></li>)}
+        </ul>
+      </nav>
+    </footer>
+  </main>
+</div>
 <style is:global>
+  /* The column (stage 1 tokens only: spacing 4, 8, 12, 16, 24, 32, 48). Text blocks are
+     capped at 56 characters (the page is mono, so a ch is one character) and the column is a
+     little wider than that, so panels have room for their padding. */
   .site-copy {
     position: relative;
     z-index: 2;
-    max-width: 44rem;
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: 640px;
     margin: 0 auto;
-    /* The bottom padding clears the phone home bar (B-09): at least the page's
-       3rem of air, or the safe-area inset plus a normal block of air. */
-    padding: 2rem 1.25rem max(3rem, calc(env(safe-area-inset-bottom) + 1.5rem));
-    color: #d7e3ff;
-    line-height: 1.55;
+    /* The bottom padding clears the phone home bar (B-09): the 48 step of air plus the
+       safe-area inset. */
+    padding: var(--hb-space-16) calc(var(--hb-gutter) + var(--hb-safe-right))
+      calc(var(--hb-space-48) + var(--hb-safe-bottom))
+      calc(var(--hb-gutter) + var(--hb-safe-left));
+    color: var(--color-hb-fg);
+    font-size: var(--hb-text-14);
+    line-height: var(--hb-leading-body);
+    overflow-wrap: anywhere;
   }
-  .site-copy-wide { max-width: 64rem; }
-  .site-copy a { color: #7cf5c4; }
-  .site-copy h1, .site-copy h2 { line-height: 1.2; }
-  .site-copy ul { padding-left: 1.2rem; }
+  .site-copy a { color: var(--color-hb-cyan); }
+  .site-copy h1,
+  .site-copy h2 {
+    margin: var(--hb-space-24) 0 var(--hb-space-8);
+    line-height: var(--hb-leading-large);
+    font-weight: 700;
+    color: var(--color-hb-phosphor);
+  }
+  .site-copy h1 { font-size: var(--hb-text-28); margin-top: var(--hb-space-16); }
+  .site-copy h2 { font-size: var(--hb-text-20); }
+  .site-copy p,
+  .site-copy li {
+    max-width: 56ch;
+  }
+  .site-copy p { margin: 0 0 var(--hb-space-12); }
+  .site-copy ul,
+  .site-copy ol {
+    margin: 0 0 var(--hb-space-16);
+    padding-left: var(--hb-space-24);
+  }
+  .site-copy li + li { margin-top: var(--hb-space-8); }
+  /* The Home link row: one quiet button, 48 high, flush with the column's left edge. */
+  .hb-pagecrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--hb-space-8);
+    margin: 0 calc(var(--hb-space-8) * -1);
+  }
+  .hb-pagecrumbs a { text-decoration: none; }
+  .site-copy a.hb-k-quiet { color: var(--color-hb-cyan); }
   /* Direct content sections (the guide and FAQ entries) are panels too: near opaque, so
      nothing shows through them (D-077 point 3). */
   .site-copy > section {
-    margin: 0 0 16px;
-    padding: 16px 14px;
-    border: 1px solid rgb(157 230 255 / 0.14);
-    border-radius: 10px;
+    margin: 0 0 var(--hb-space-16);
+    padding: var(--hb-space-16);
+    border: 1px solid var(--color-hb-line);
+    border-radius: var(--hb-radius);
     background: rgb(6 12 13 / 0.92);
   }
+  .site-copy > section > :first-child { margin-top: 0; }
+  .site-copy > section > :last-child { margin-bottom: 0; }
   /* The page's close (B-09): a quiet rule across the column, then the links as one
-     wrapping row that shares the panels' edges. Muted, small, and green only on
+     wrapping row that shares the panels' edges. Muted, small, and cyan only on
      hover or focus, so the ending never competes with the content above it. */
   .site-footer {
-    margin-top: 2.5rem;
-    padding-top: 1.25rem;
+    margin-top: var(--hb-space-48);
+    padding-top: var(--hb-space-16);
     border-top: 1px solid var(--color-hb-line);
   }
   .site-footer nav ul {
@@ -76,19 +124,30 @@ const base = demoBasePath(import.meta.env);
     list-style: none;
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    column-gap: 1.75rem;
-    row-gap: 0.75rem;
+    align-items: center;
+    column-gap: var(--hb-space-8);
+    row-gap: 4px;
   }
+  .site-footer li { max-width: none; margin: 0; }
+  .site-footer li + li { margin-top: 0; }
+  /* Each link keeps a 48 high hit area; the row gap is small because the boxes carry the air. */
   .site-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--hb-touch);
+    padding: 0 var(--hb-space-8);
     color: var(--color-hb-muted);
-    font-size: 0.85rem;
+    font-size: var(--hb-text-12);
     text-decoration: none;
   }
   .site-footer a:hover,
   .site-footer a:focus-visible {
-    color: #7cf5c4;
+    color: var(--color-hb-cyan);
     text-decoration: underline;
   }
-  body { background: #05080a; }
+  .site-copy a:focus-visible {
+    outline: 2px solid var(--color-hb-green);
+    outline-offset: 2px;
+  }
+  body { background: var(--color-hb-bg); }
 </style>

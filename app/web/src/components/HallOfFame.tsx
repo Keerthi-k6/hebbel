@@ -59,13 +59,13 @@ export function readPersonalBestLine(storage: StateStorage): string {
 /** The board table and the personal line, styled after the design page's rules. */
 const boardStyle = {
   borderCollapse: "collapse",
-  width: "min(100%, 590px)",
+  width: "100%",
   textAlign: "left",
 } as const;
 
 const cellStyle = {
   borderBottom: "1px solid var(--color-hb-line)",
-  padding: "9px 10px",
+  padding: "var(--hb-space-12) var(--hb-space-8)",
 } as const;
 
 const headStyle = {
@@ -76,10 +76,10 @@ const headStyle = {
 const personalStyle = {
   display: "flex",
   justifyContent: "space-between",
-  gap: "14px",
-  maxWidth: "590px",
-  margin: "14px 0 0",
-  padding: "12px 10px",
+  gap: "var(--hb-space-16)",
+  maxWidth: "none",
+  margin: "var(--hb-space-16) 0 0",
+  padding: "var(--hb-space-12)",
   background: "var(--color-hb-panel)",
   borderLeft: "2px solid var(--color-hb-green)",
 } as const;

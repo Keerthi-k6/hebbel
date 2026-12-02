@@ -706,7 +706,7 @@ const KEYS: readonly CopyKey[] = [
   },
   {
     key: "invalid challenge link",
-    strings: [INVALID_CHALLENGE_NOTE, "Back to title"],
+    strings: [INVALID_CHALLENGE_NOTE, "Home"],
     reach: async () => {
       const t = demoHarness();
       await startGame(t);

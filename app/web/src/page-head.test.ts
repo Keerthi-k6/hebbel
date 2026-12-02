@@ -14,6 +14,7 @@ const configPath = "../astro.config.mjs";
 
 interface AstroConfigShape {
   devToolbar?: { enabled?: boolean };
+  build?: { inlineStylesheets?: string };
   vite?: {
     server?: { proxy?: Record<string, unknown>; fs?: { deny?: string[] } };
   };
@@ -32,6 +33,10 @@ describe("astro config", { timeout: 30000 }, () => {
   it("turns the dev toolbar off", async () => {
     const { default: config } = await loadConfig();
     expect(config.devToolbar?.enabled).toBe(false);
+  });
+  it("never inlines stylesheets, so CSS words stay out of the leak scan (UI v2 s5)", async () => {
+    const { default: config } = await loadConfig();
+    expect(config.build?.inlineStylesheets).toBe("never");
   });
   it("still carries the proxy and the deny list", async () => {
     const {

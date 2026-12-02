@@ -3,6 +3,7 @@
 @import "./tokens.css";
 @import "./game.css";
 @import "./buttons.css";
+@import "./page-shell.css";
 
 @theme {
   --color-hebbel-bg: #0b0f1a;
@@ -29,42 +30,43 @@ body {
 .hb-landing {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--hb-space-16);
+  margin: 0 0 var(--hb-space-16);
 }
 .hb-landing-section {
   border: 1px solid rgb(157 230 255 / 0.14);
-  border-radius: 10px;
+  border-radius: var(--hb-radius);
   background: rgb(6 12 13 / 0.92);
-  padding: 20px 18px;
+  padding: var(--hb-space-16);
   box-shadow:
     inset 0 1px 0 rgb(216 255 230 / 0.06),
     0 10px 30px rgb(0 0 0 / 0.35);
 }
 .hb-landing-section > h1,
 .hb-landing-section > h2 {
-  margin: 0 0 8px;
-  font-size: 1.25rem;
-  line-height: 1.2;
+  margin: 0 0 var(--hb-space-8);
+  font-size: var(--hb-text-20);
+  line-height: var(--hb-leading-large);
 }
 .hb-landing-eyebrow {
-  margin: 0 0 6px;
+  margin: 0 0 var(--hb-space-8);
   font-size: 0.75rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--color-hb-muted);
 }
 .hb-landing-hero h1 {
-  margin: 0 0 10px;
+  margin: 0 0 var(--hb-space-12);
   font-size: clamp(1.6rem, 4.5vw, 2.4rem);
   line-height: 1.15;
 }
 .hb-landing-lede {
-  margin: 0 0 14px;
-  max-width: 70ch;
+  margin: 0 0 var(--hb-space-16);
+  max-width: 56ch;
   color: var(--color-hb-muted);
 }
 .hb-landing-more {
-  margin: 14px 0 0;
+  margin: var(--hb-space-16) 0 0;
 }
 .hb-landing-steps {
   counter-reset: hb-step;
@@ -72,26 +74,27 @@ body {
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 12px;
+  gap: var(--hb-space-12);
 }
 .hb-landing-steps li {
   counter-increment: hb-step;
   position: relative;
-  padding: 3px 0 3px 2.4rem;
+  min-height: var(--hb-space-32);
+  padding: var(--hb-space-4) 0 var(--hb-space-4) var(--hb-space-48);
 }
 .hb-landing-steps li::before {
   content: counter(hb-step);
   position: absolute;
   left: 0;
-  top: 3px;
-  width: 1.7rem;
-  height: 1.7rem;
+  top: 0;
+  width: var(--hb-space-32);
+  height: var(--hb-space-32);
   display: grid;
   place-items: center;
   border: 1px solid var(--color-hb-line);
-  border-radius: 4px;
+  border-radius: var(--hb-radius);
   color: var(--color-hb-cyan);
-  font-size: 0.85rem;
+  font-size: var(--hb-text-14);
 }
 
 /*
@@ -151,7 +154,7 @@ body {
   --hb-u: calc(100vw / 100);
   position: relative;
   isolation: isolate;
-  padding: clamp(18px, 4vw, 36px);
+  padding: var(--hb-space-24);
   min-height: 270px;
   border: 1px solid #244449;
   background: #0b151c;
@@ -168,7 +171,7 @@ body {
   max-width: 570px;
 }
 .hb-rec-run-label {
-  margin: 0 0 6px;
+  margin: 0 0 var(--hb-space-8);
   color: var(--color-hb-cyan);
   font-size: 11px;
   letter-spacing: 0.13em;
@@ -188,16 +191,16 @@ body {
   letter-spacing: 0;
 }
 .hb-rec-chg {
-  margin: 2px 0 16px;
+  margin: var(--hb-space-4) 0 var(--hb-space-16);
   color: var(--color-hb-phosphor);
 }
 .hb-rec-label {
-  margin: 16px 0 8px;
+  margin: var(--hb-space-16) 0 var(--hb-space-8);
   font-size: 12px;
   color: var(--color-hb-muted);
 }
 .hb-rec-frame .hb-strip {
-  gap: 5px;
+  gap: var(--hb-space-4);
   flex-wrap: wrap;
 }
 .hb-rec-frame .hb-sq {
@@ -207,8 +210,10 @@ body {
 }
 
 /*
- * The FAQ panel (P1-96, D-083): the design page's .faq rules on the site's theme
- * variables. Native details/summary keeps the answers collapsed until tapped.
+ * The FAQ panel (P1-96, D-083; UI v2 stage 5): native details/summary keeps the answers
+ * collapsed until tapped, with no script. Each question is a 48 high hit area across the
+ * whole row; the +/- mark is drawn here so the row can be a flex box, and the browser's own
+ * triangle is switched off.
  */
 .hb-faq details {
   border-bottom: 1px solid var(--color-hb-line);
@@ -219,18 +224,39 @@ body {
   border-bottom: none;
 }
 .hb-faq summary {
-  padding: 13px 0;
+  display: flex;
+  align-items: center;
+  gap: var(--hb-space-12);
+  min-height: var(--hb-touch);
+  padding: var(--hb-space-8) 0;
   cursor: pointer;
+  list-style: none;
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--hb-text-14);
+  line-height: var(--hb-leading-body);
 }
-.hb-faq summary::marker {
+.hb-faq summary::-webkit-details-marker {
+  display: none;
+}
+.hb-faq summary::before {
+  content: "+";
+  flex: none;
+  width: var(--hb-space-16);
+  text-align: center;
   color: var(--color-hb-cyan);
 }
+.hb-faq details[open] > summary::before {
+  content: "–";
+}
+.hb-faq summary:focus-visible {
+  outline: 2px solid var(--color-hb-green);
+  outline-offset: 2px;
+}
 .hb-faq details p {
-  max-width: 77ch;
+  max-width: 56ch;
   color: var(--color-hb-muted);
-  margin: 0 0 14px;
-  padding-left: 15px;
-  font-size: 13px;
+  margin: 0 0 var(--hb-space-16);
+  padding-left: var(--hb-space-32);
+  font-size: var(--hb-text-14);
+  line-height: var(--hb-leading-body);
 }

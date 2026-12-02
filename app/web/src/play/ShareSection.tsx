@@ -7,7 +7,11 @@ import {
   useSyncExternalStore,
 } from "react";
 import { type CopyState, ShareCardView } from "../components/ShareCard";
-import { EMPTY_GLYPH, tileLabel } from "../components/share-text";
+import {
+  EMPTY_GLYPH,
+  TIMEOUT_GLYPH,
+  tileLabel,
+} from "../components/share-text";
 import { isTierId } from "../components/tiers";
 import type { StripItem } from "../game/session";
 import {
@@ -82,10 +86,17 @@ export function Strip({
             key={i}
             className="hb-sq"
             data-filled={tier ? "true" : "false"}
+            data-lost={t === "timeout" ? "true" : undefined}
             style={tier ? { background: tier.color } : undefined}
             aria-label={tileLabel(i + 1, t)}
           >
-            <span aria-hidden="true">{tier ? tier.glyph : EMPTY_GLYPH}</span>
+            <span aria-hidden="true">
+              {tier
+                ? tier.glyph
+                : t === "timeout"
+                  ? TIMEOUT_GLYPH
+                  : EMPTY_GLYPH}
+            </span>
           </li>
         );
       })}
@@ -135,7 +146,7 @@ export function ChallengeIntro({
   challenge: ChallengeState;
   /** The player's day, so the line can say whether the prompts match. */
   dayId: string;
-  /** This page without its fragment: "Back to title" leaves the broken link behind. */
+  /** This page without its fragment: Home leaves the broken link behind. */
   linkBase: string;
 }) {
   if (challenge.status === "invalid") {
@@ -145,7 +156,7 @@ export function ChallengeIntro({
           {INVALID_CHALLENGE_NOTE}
         </p>
         <a className="hb-btn hb-k-secondary" href={linkBase}>
-          Back to title
+          Home
         </a>
       </div>
     );

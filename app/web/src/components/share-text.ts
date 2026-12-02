@@ -2,6 +2,10 @@ import { TIERS, type TierId } from "@hebbel/contracts";
 import { isTierId } from "./tiers";
 
 export const EMPTY_GLYPH = "·";
+/** The mark for a round that ran out of time (B-26): its own glyph, never the empty dot. */
+export const TIMEOUT_GLYPH = "~";
+/** What a timed-out round is called, in labels and assistive text. */
+export const SIGNAL_LOST = "Signal lost";
 export const BATCH_COUNT = 7;
 
 /**
@@ -43,7 +47,7 @@ export function tileLabel(
   item: TierId | "timeout" | null | undefined,
 ): string {
   const round = `Round ${position}`;
-  if (item === "timeout") return `${round} · Signal lost · 0 pts`;
+  if (item === "timeout") return `${round} · ${SIGNAL_LOST} · 0 pts`;
   const tier = isTierId(item) ? TIERS[item] : null;
   return tier
     ? `${round} · ${tier.name} · ${tier.points} pts`

@@ -310,6 +310,9 @@
 .hb-menuitem {
   display: grid;
   gap: 2px;
+  /* B-27: a tile taller than its text (the two-column grid stretches rows) keeps the label
+     in the middle, not at the top. */
+  align-content: center;
   justify-items: start;
   min-height: var(--hb-touch);
   padding: var(--hb-space-8) var(--hb-space-12);

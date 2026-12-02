@@ -1,7 +1,12 @@
 import { TIERS, type TierId } from "@hebbel/contracts";
 import { motion } from "motion/react";
 import { bumpProps, useMotionOff } from "./motion-props";
-import { BATCH_COUNT, EMPTY_GLYPH } from "./share-text";
+import {
+  BATCH_COUNT,
+  EMPTY_GLYPH,
+  SIGNAL_LOST,
+  TIMEOUT_GLYPH,
+} from "./share-text";
 import { isTierId } from "./tiers";
 
 /** The run maximum: seven Frontier answers (the brief's rule). */
@@ -18,8 +23,8 @@ export interface HudProps {
   round?: number;
   /** The run score, the display-only points total (D-067b). Default: the strip total. */
   score?: number;
-  /** One entry per prompt, in order; null for a prompt not yet answered. */
-  strip: readonly (TierId | null)[];
+  /** One entry per prompt, in order; "timeout" for a round that ran out of time (B-26); null for a prompt not yet answered. */
+  strip: readonly (TierId | "timeout" | null)[];
   /** Gone from the status bar since P1-76. The dev lab still passes these; the HUD ignores them. */
   modelB?: number;
   todayB?: number;
@@ -31,9 +36,9 @@ export interface HudProps {
 const num = (n: number) => (Number.isFinite(n) ? n : 0);
 
 /** The strip total, the same display-only mapping the score box shows (D-067b). */
-function stripScore(strip: readonly (TierId | null)[]): number {
+function stripScore(strip: readonly (TierId | "timeout" | null)[]): number {
   let total = 0;
-  for (const t of strip) if (t !== null) total += TIERS[t].points;
+  for (const t of strip) if (isTierId(t)) total += TIERS[t].points;
   return total;
 }
 
@@ -61,6 +66,7 @@ export function Hud({ round, score, strip }: HudProps) {
           {Array.from({ length: BATCH_COUNT }, (_, i) => {
             const t = strip[i];
             const tier = isTierId(t) ? TIERS[t] : null;
+            const lost = t === "timeout";
             const position = `Round ${i + 1}`;
             return (
               <li
@@ -68,18 +74,21 @@ export function Hud({ round, score, strip }: HudProps) {
                 key={i}
                 className="hb-sq"
                 data-filled={tier ? "true" : "false"}
+                data-lost={lost ? "true" : undefined}
                 aria-current={
                   i === answered && answered < BATCH_COUNT ? "step" : undefined
                 }
                 aria-label={
                   tier
                     ? `${position}: ${tier.name}`
-                    : `${position}: not answered`
+                    : lost
+                      ? `${position}: ${SIGNAL_LOST}`
+                      : `${position}: not answered`
                 }
                 style={tier ? { background: tier.color } : undefined}
               >
                 <span aria-hidden="true">
-                  {tier ? tier.glyph : EMPTY_GLYPH}
+                  {tier ? tier.glyph : lost ? TIMEOUT_GLYPH : EMPTY_GLYPH}
                 </span>
               </li>
             );
