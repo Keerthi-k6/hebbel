@@ -64,15 +64,22 @@ export interface OpenDays {
  * stands in only behind the local-play signal (D-047: the dev stub is on), so production
  * never serves the fixture day as today when a day fails to publish (D-029): it gets the
  * empty-day path instead. Defaults to false, so a caller that forgets the flag is safe.
+ *
+ * `pinFixture` (P2-30) is stronger and dev-only: the fixture day is today whatever is
+ * published, so the local e2e suite plays a day it controls instead of whatever the owner
+ * has published. Callers gate it on the local-play signal and a non-production env; the
+ * flag itself never reaches a deploy (the leak test in app.test.ts).
  */
 export function openDays(
   content: ContentSet,
   clock: DayClock,
   allowFixture = false,
+  pinFixture = false,
 ): OpenDays {
   const todayId = dayIdAt(clock.now, clock.resetUtcOffsetMinutes);
-  const today =
-    content.days.get(todayId) ?? (allowFixture ? content.fixture : null);
+  const today = pinFixture
+    ? (content.fixture ?? content.days.get(todayId) ?? null)
+    : (content.days.get(todayId) ?? (allowFixture ? content.fixture : null));
   const open: Day[] = today ? [today] : [];
   const shifted = clock.now.getTime() + clock.resetUtcOffsetMinutes * 60_000;
   const msIntoDay = ((shifted % DAY_MS) + DAY_MS) % DAY_MS;
@@ -99,8 +106,9 @@ export function findDay(
   dayId: string,
   clock: DayClock,
   allowFixture = false,
+  pinFixture = false,
 ): DayLookup {
-  const { open } = openDays(content, clock, allowFixture);
+  const { open } = openDays(content, clock, allowFixture, pinFixture);
   const hit = open.find((d) => d.dayId === dayId);
   if (hit) return { kind: "open", day: hit };
   if (
