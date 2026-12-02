@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { SAMPLE_WATCH_LABEL } from "../play/SampleRun";
+import { resolveVars } from "../styles/css-tokens";
 import { titleMascotCells } from "./Mascot";
 import {
   GameMenu,
@@ -16,6 +17,24 @@ import {
   TitleBoardFade,
   TitleScreen,
 } from "./TitleScreen";
+
+/** Whitespace-normalised css, so the assertions do not depend on the formatter's wrapping. */
+const flat = (css: string): string =>
+  css.replace(/\s+/g, " ").replace(/\( /g, "(").replace(/ \)/g, ")");
+
+/**
+ * The phone station's bottom anchor in px, with the home indicator at 0: the rule's tokens
+ * resolved, then its px terms summed (the anchor is a calc sum of tokens).
+ */
+function stationBottom(css: string): number {
+  const media = css.slice(css.indexOf("@media (max-width: 680px)"));
+  const rule = /\.hb-titlestation\s*\{([^}]*)\}/.exec(media)?.[1] ?? "";
+  const value = /bottom:\s*([^;]+);/.exec(rule)?.[1] ?? "";
+  return [...resolveVars(value, 360).matchAll(/([\d.]+)px/g)].reduce(
+    (sum, m) => sum + Number(m[1]),
+    0,
+  );
+}
 
 function title(overrides: Partial<Parameters<typeof TitleScreen>[0]> = {}) {
   return renderToStaticMarkup(
@@ -141,8 +160,13 @@ describe("the finished day on home (D-118, B-12)", () => {
   it("shows the score, View result and Come back tomorrow, never Begin training", () => {
     const h = title({ finished: { points: 315, onViewResult: () => {} } });
     expect(h).toContain("Come back tomorrow");
-    expect(h).toContain('aria-disabled="true"');
-    expect(h).toContain(">View result</button>");
+    // B-21: the note is plain text, never a control; View result is the one primary.
+    expect(h).toMatch(/<p class="hb-k-note[^"]*">Come back tomorrow<\/p>/);
+    expect(h).not.toMatch(/<button[^>]*>Come back tomorrow/);
+    expect(h).toMatch(
+      /<button[^>]*class="hb-titleprimary hb-k-primary"[^>]*>View result<\/button>/,
+    );
+    expect(h.match(/hb-k-primary/g)?.length).toBe(1);
     expect(h).toContain("Today&#x27;s run is complete: 315 / 700.");
     // The failure path: the old title offered a replay of a finished day.
     expect(h).not.toContain("Begin training");
@@ -246,7 +270,7 @@ describe("menu dialog", () => {
     expect(h).toContain('method="dialog"');
     expect(h).toContain('aria-label="Close menu"');
   });
-  it("the close key carries the pinning class, so it sits top right at 44 px", () => {
+  it("the close key carries the pinning class, so it sits top right at 48 px", () => {
     const h = menu();
     expect(h).toContain('class="hb-menucloseform"');
     const css = readFileSync(
@@ -255,9 +279,9 @@ describe("menu dialog", () => {
     );
     const form = /\.hb-menucloseform\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
     expect(form).toContain("position: absolute");
-    expect(form).toContain("right: 12px");
+    expect(form).toContain("right: var(--hb-space-12)");
     const key = /\.hb-menuclose\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
-    expect(key).toContain("width: 44px");
+    expect(key).toContain("width: var(--hb-touch)");
     // Failure path: the old 38 px key missed the 44 px touch target.
     expect(key).not.toContain("width: 38px");
   });
@@ -372,11 +396,12 @@ describe("title css", () => {
     expect(media).toContain("inset: auto");
     expect(media).toContain("transform: none");
     // The station sits above the dock's Controls row, and the intro reserves its band.
-    expect(media).toContain(
-      "bottom: calc(64px + env(safe-area-inset-bottom, 0px))",
+    expect(flat(media)).toContain(
+      "bottom: calc(var(--hb-space-48) + var(--hb-space-32) + var(--hb-safe-bottom))",
     );
-    expect(media).toContain("margin: 12px 18px 200px");
-    expect(media).toContain("min-height: 44px");
+    expect(flat(media)).toContain(
+      "calc(var(--hb-space-48) * 4 + var(--hb-space-24) + var(--hb-safe-bottom))",
+    );
     expect(media).toContain("var(--hb-board-mobile");
     // The pulse moves to the phone position near the bottom-right pad.
     expect(media).toContain("left: 70%");
@@ -409,7 +434,7 @@ describe("title css", () => {
       /\.hb-sitenav a:hover,\s*\n\.hb-sitenav a:focus-visible\s*\{[^}]*text-decoration: underline/,
     );
     // The touch target survives the restyle.
-    expect(link).toContain("min-height: var(--hb-touch, 44px)");
+    expect(link).toContain("min-height: var(--hb-touch, 48px)");
   });
   it("the link style check catches a default underline (failure path)", () => {
     const planted = ".hb-sitenav a { text-decoration: underline }";
@@ -441,10 +466,10 @@ describe("title css", () => {
     expect(intro).toContain("overflow-y: auto");
     expect(intro).toContain("min-height: 0");
     // The reserved band and the station's anchor stay as the B-05 fix left them.
-    expect(intro).toContain("margin: 12px 18px 200px");
-    expect(media).toContain(
-      "bottom: calc(64px + env(safe-area-inset-bottom, 0px))",
+    expect(flat(intro)).toContain(
+      "calc(var(--hb-space-48) * 4 + var(--hb-space-24) + var(--hb-safe-bottom))",
     );
+    expect(flat(media)).toContain("var(--hb-space-48) + var(--hb-space-32)");
   });
   it("the station's clearance covers the dock row at the smallest width (B-15)", () => {
     const game = readFileSync(
@@ -463,27 +488,14 @@ describe("title css", () => {
     );
     // The dock row is one touch row; the drawer's vertical padding (B-16) adds to it.
     const dockRow = touch + 2 * drawerPad;
-    // The phone block anchors the station; the base rule positions it on the board.
-    const media = css.slice(css.indexOf("@media (max-width: 680px)"));
-    const bottom = Number.parseFloat(
-      /bottom:\s*calc\(([\d.]+)px/.exec(
-        /\.hb-titlestation\s*\{([^}]*)\}/.exec(media)?.[1] ?? "",
-      )?.[1] ?? "0",
-    );
-    expect(bottom).toBeGreaterThanOrEqual(dockRow + 8);
+    expect(stationBottom(css)).toBeGreaterThanOrEqual(dockRow + 8);
   });
   it("the clearance check catches a station anchored under the dock row (failure path)", () => {
     // A planted 30 px anchor (the dock row is 52 px with the B-16 padding) would sit
     // the mascot behind the Controls row, so it fails the same bound.
     const planted = 30;
     expect(planted).toBeLessThan(52 + 8);
-    const media = css.slice(css.indexOf("@media (max-width: 680px)"));
-    const bottom = Number.parseFloat(
-      /bottom:\s*calc\(([\d.]+)px/.exec(
-        /\.hb-titlestation\s*\{([^}]*)\}/.exec(media)?.[1] ?? "",
-      )?.[1] ?? "0",
-    );
-    expect(bottom).toBeGreaterThanOrEqual(60);
+    expect(stationBottom(css)).toBeGreaterThanOrEqual(60);
   });
   it("the layout checks catch a regressed phone block (failure path)", () => {
     const media = css.slice(css.indexOf("@media (max-width: 680px)"));

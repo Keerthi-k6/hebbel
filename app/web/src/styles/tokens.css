@@ -1,0 +1,47 @@
+/*
+ * UI v2 foundation tokens (docs/ui-spec-v1.md "Tokens", stage 1). One spacing scale and one type
+ * scale for every screen; colours stay in theme.css. Plain custom properties on :root, not
+ * @theme: the --spacing-* and --text-* names are Tailwind's own namespaces and would change
+ * the utility scale of the Astro pages. Spacing in px: 4, 8, 12, 16, 24, 32, 48. Type in px:
+ * 12 small, 14 body, 16 control, 20 verdict line, 28 verdict tier, 40 title; one mono family
+ * (--font-hb-mono in theme.css). Margins and padding use these steps and nothing else.
+ */
+:root {
+  --hb-space-4: 4px;
+  --hb-space-8: 8px;
+  --hb-space-12: 12px;
+  --hb-space-16: 16px;
+  --hb-space-24: 24px;
+  --hb-space-32: 32px;
+  --hb-space-48: 48px;
+
+  --hb-text-12: 12px;
+  --hb-text-14: 14px;
+  --hb-text-16: 16px;
+  --hb-text-20: 20px;
+  --hb-text-28: 28px;
+  --hb-text-40: 40px;
+  --hb-leading-body: 1.4;
+  --hb-leading-large: 1.2;
+
+  --hb-radius: 8px;
+  --hb-radius-pill: 999px;
+
+  /* Button heights (spec "Buttons"). The tap target floor is --hb-touch in theme.css. */
+  --hb-button-primary: 56px;
+  --hb-button-secondary: 48px;
+
+  /* Page gutter: 16 on phones, 24 from 768 up. */
+  --hb-gutter: var(--hb-space-16);
+
+  /* Safe areas, so no bar sits under a browser bar or the home indicator. */
+  --hb-safe-top: env(safe-area-inset-top, 0px);
+  --hb-safe-right: env(safe-area-inset-right, 0px);
+  --hb-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --hb-safe-left: env(safe-area-inset-left, 0px);
+}
+@media (min-width: 768px) {
+  :root {
+    --hb-gutter: var(--hb-space-24);
+  }
+}

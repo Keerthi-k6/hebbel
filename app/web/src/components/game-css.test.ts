@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { RarityReveal } from "@hebbel/contracts";
 import { describe, expect, it } from "vitest";
+import { resolveVars } from "../styles/css-tokens";
 import { rarityLine } from "./ResultCard";
 import { SIGNAL_LOST_LINE, TIER_LINES } from "./tiers";
 
@@ -110,7 +111,7 @@ function keyframesBody(name: string, source = css): string {
  * side for a height estimate.
  */
 function evalLen(v: string, w: number): number {
-  const s = v.replace(/\s+/g, "");
+  const s = resolveVars(v, w).replace(/\s+/g, "");
   const clamp = /^clamp\((.*)\)$/.exec(s);
   if (clamp) {
     const parts = (clamp[1] ?? "").split(",");
@@ -353,10 +354,24 @@ describe("floating layout css", () => {
     expect(decl(blocks(".hb-dock").join(";"), "flex")).toBe("none");
   });
   it("pads every docked edge with the safe areas", () => {
-    for (const edge of ["top", "right", "bottom", "left"])
-      expect(css).toContain(`env(safe-area-inset-${edge}`);
-    expect(blocks(".hb-top").join(";")).toContain("safe-area-inset-top");
-    expect(blocks(".hb-dock").join(";")).toContain("safe-area-inset-bottom");
+    // Since UI v2 stage 1 the insets live in tokens.css (--hb-safe-*) and the shell rows
+    // pad with gutter plus inset.
+    const tokens = readFileSync(
+      fileURLToPath(new URL("../styles/tokens.css", import.meta.url)),
+      "utf8",
+    );
+    for (const edge of ["top", "right", "bottom", "left"]) {
+      expect(tokens).toContain(`env(safe-area-inset-${edge}`);
+      expect(css).toContain(`var(--hb-safe-${edge})`);
+    }
+    expect(blocks(".hb-top").join(";")).toContain("var(--hb-safe-top)");
+    expect(blocks(".hb-dock").join(";")).toContain("var(--hb-safe-bottom)");
+  });
+  it("the inset check catches a shell row that drops the safe area (failure path)", () => {
+    const planted =
+      ".hb-dock { padding: 0 var(--hb-gutter) var(--hb-space-8) }";
+    expect(planted).not.toContain("var(--hb-safe-bottom)");
+    expect(blocks(".hb-dock").join(";")).toContain("var(--hb-safe-bottom)");
   });
   it("sizes from the visual viewport with a layout viewport fallback", () => {
     expect(blocks(".hb-root").join(";")).toContain("var(--hb-vw, 100vw)");
@@ -574,9 +589,10 @@ describe("bottom sheet css (P1-56)", () => {
     expect(exp).not.toContain("line-clamp");
     expect(exp).not.toContain("overflow: hidden");
     const cta = blocks(".hb-sheet .hb-cta").join(";");
-    expect(
-      Number.parseFloat(decl(cta, "min-height") ?? "0"),
-    ).toBeGreaterThanOrEqual(44);
+    // The verdict's Continue is the screen's primary action: 56 high (UI v2 stage 1).
+    expect(evalLen(decl(cta, "min-height") ?? "0", 360)).toBeGreaterThanOrEqual(
+      56,
+    );
     // The body clips instead of pushing Continue out of the sheet.
     expect(decl(blocks(".hb-sheet .hb-rbody").join(";"), "min-height")).toBe(
       "0",

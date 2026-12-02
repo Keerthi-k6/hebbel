@@ -143,7 +143,7 @@ export function Controls(p: ControlsProps) {
         {sound ? (
           <button
             type="button"
-            className="hb-btn hb-soundbtn"
+            className="hb-btn hb-soundbtn hb-k-icon"
             aria-label={sound.on ? "Sound on" : "Sound off"}
             aria-pressed={sound.on}
             title={sound.on ? "Sound on" : "Sound off"}
@@ -160,12 +160,16 @@ export function Controls(p: ControlsProps) {
       </summary>
       <fieldset className="hb-controls">
         <legend className="hb-visually-hidden">Playback controls</legend>
-        <button type="button" className="hb-btn" onClick={p.onReplay}>
+        <button
+          type="button"
+          className="hb-btn hb-k-secondary"
+          onClick={p.onReplay}
+        >
           Replay animation
         </button>
         <button
           type="button"
-          className="hb-btn"
+          className="hb-btn hb-k-secondary"
           onClick={p.onSkip}
           disabled={p.canSkip === false}
         >
@@ -183,7 +187,7 @@ export function Controls(p: ControlsProps) {
           <label className="hb-opt">
             Sound style
             <select
-              className="hb-btn"
+              className="hb-btn hb-k-secondary"
               value={style.value}
               onChange={(e) => style.change?.(e.target.value)}
             >
@@ -198,7 +202,7 @@ export function Controls(p: ControlsProps) {
         <label className="hb-opt">
           Camera
           <select
-            className="hb-btn"
+            className="hb-btn hb-k-secondary"
             value={camera}
             onChange={(e) =>
               onCameraSelect(e.target.value, p.cameraStorage, setCamera)

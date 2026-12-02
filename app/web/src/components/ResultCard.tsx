@@ -167,7 +167,11 @@ export function ResultCard({
         ) : null}
       </div>
       {onContinue ? (
-        <button type="button" className="hb-cta" onClick={onContinue}>
+        <button
+          type="button"
+          className="hb-cta hb-k-primary"
+          onClick={onContinue}
+        >
           {continueLabel}
         </button>
       ) : null}

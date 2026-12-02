@@ -131,8 +131,12 @@ export function TitleScreen({
           Hebbel
         </a>
         <nav className="hb-sitenav" aria-label="Game">
-          <a href={`${base}how-to-play/`}>How to play</a>
-          <a href={`${base}#hall-of-fame`}>Hall of Fame</a>
+          <a className="hb-k-quiet" href={`${base}how-to-play/`}>
+            How to play
+          </a>
+          <a className="hb-k-quiet" href={`${base}#hall-of-fame`}>
+            Hall of Fame
+          </a>
           {menu}
         </nav>
       </header>
@@ -148,31 +152,26 @@ export function TitleScreen({
               <>
                 <button
                   type="button"
-                  className="hb-titleprimary"
-                  aria-disabled="true"
-                >
-                  Come back tomorrow
-                </button>
-                <button
-                  type="button"
-                  className="hb-titleplain"
+                  className="hb-titleprimary hb-k-primary"
                   onClick={finished.onViewResult}
                 >
                   View result
                 </button>
+                {/* B-21: nothing to start today, so this is a plain note, not a button. */}
+                <p className="hb-k-note hb-titlecomeback">Come back tomorrow</p>
               </>
             ) : (
               <>
                 <button
                   type="button"
-                  className="hb-titleprimary"
+                  className="hb-titleprimary hb-k-primary"
                   onClick={onBegin}
                 >
                   {resumed ? "Resume" : "Begin training"}
                 </button>
                 <button
                   type="button"
-                  className="hb-titleplain"
+                  className="hb-titleplain hb-k-secondary"
                   onClick={() => setWatch(true)}
                 >
                   {SAMPLE_WATCH_LABEL}
@@ -182,7 +181,7 @@ export function TitleScreen({
             <div className="hb-titleparty">
               <button
                 type="button"
-                className="hb-titleplain"
+                className="hb-titleplain hb-k-secondary"
                 aria-disabled="true"
               >
                 Training Party
@@ -264,7 +263,7 @@ export function GameMenu({
     <div className="hb-menu">
       <button
         type="button"
-        className="hb-btn hb-menukey"
+        className="hb-btn hb-menukey hb-k-icon"
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
       >
@@ -279,7 +278,7 @@ export function GameMenu({
         <form method="dialog" className="hb-menucloseform">
           <button
             type="submit"
-            className="hb-menuclose"
+            className="hb-menuclose hb-k-icon"
             aria-label="Close menu"
           >
             ×
