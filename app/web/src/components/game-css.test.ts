@@ -658,10 +658,13 @@ describe("signal card swipe strip css (D-078)", () => {
   it("the strip scrolls inside itself, so the page never scrolls sideways", () => {
     expect(decl(gallery, "max-width")).toBe("100%");
   });
-  it("cards keep the page layout and cap at 30dvh in the strip", () => {
+  it("cards keep the page layout and never cap their height in the strip (B-06)", () => {
     const card = blocks(".hb-gallery .hb-reveal", strip).join(";");
-    expect(decl(card, "max-height")).toBe("30dvh");
+    // A capped card drew its border through the last line (D-117 bug B-06): the strip
+    // cards size to their content, so every line sits inside with breathing room.
+    expect(decl(card, "max-height")).toBeUndefined();
     expect(decl(card, "min-height")).toBe("0");
+    expect(decl(card, "height")).toBe("auto");
   });
   it("wide screens keep the design page's grid", () => {
     const wide = blocks(".hb-gallery").join(";");
@@ -861,7 +864,7 @@ describe("recap card css (D-093 bug 1)", () => {
       btn + // Challenge a friend
       noteFont * 1.5 + // the status line, conservatively non-empty
       24 + // the collapsed View answers summary (unstyled; estimate)
-      btn + // View Hall of Fame
+      btn + // the exits row: View Hall of Fame and Back to title (B-01) share one row
       boxGap * 5;
     return padTop + padBottom + kicker + pq + hints + box;
   }

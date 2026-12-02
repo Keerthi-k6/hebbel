@@ -144,6 +144,17 @@ describe("Training Party is an unavailable entry only (D-065 item 6)", () => {
     expect(h).toContain('aria-disabled="true"');
     expect(h).toContain(TITLE_PARTY_NOTE);
   });
+  it("the note says what is true on the live site (D-117 bug B-05)", () => {
+    // The site is not a preview and the game server is there: the note only
+    // marks the feature as not available yet, with no preview or server claim.
+    expect(TITLE_PARTY_NOTE).toBe("Not available yet.");
+    const h = title();
+    expect(h).not.toContain("preview");
+    expect(h).not.toContain("game server");
+  });
+  it("the copy check catches the old wrong claim (failure path)", () => {
+    expect(title()).not.toContain("Unavailable in this preview");
+  });
   it("opens no room, no code, no lobby (failure path)", () => {
     const h = title() + menu({ runActive: true });
     for (const marker of [
@@ -332,18 +343,47 @@ describe("title css", () => {
     // Every board rule is scoped: no bare .hb-boardart outside .hb-title's subtree.
     expect(css.match(/\.hb-boardart/g)?.length).toBe(2);
   });
-  it("phones: the intro sits at the top above the mascot, with 44 px targets", () => {
+  it("phones: the intro joins the flow and the station anchors to the bottom (B-05)", () => {
     const media = css.slice(css.indexOf("@media (max-width: 680px)"));
-    expect(media).toContain("top: 20%");
+    // The intro is in flow (relative, offsets cleared) under the sitebar, so it can
+    // never slide under the mascot; it paints above the absolute board layer.
+    expect(media).toContain("position: relative");
+    expect(media).toContain("inset: auto");
     expect(media).toContain("transform: none");
-    expect(media).toContain("width: calc(100% - 36px)");
+    // The station sits above the dock's Controls row, and the intro reserves its band.
+    expect(media).toContain(
+      "bottom: calc(64px + env(safe-area-inset-bottom, 0px))",
+    );
+    expect(media).toContain("margin: 12px 18px 200px");
     expect(media).toContain("min-height: 44px");
     expect(media).toContain("var(--hb-board-mobile");
-    expect(media).toContain("left: 62.2%");
-    expect(media).toContain("top: 74%");
-    // The pulse moves to the phone position the spec pins (43 %/81 %).
-    expect(media).toContain("left: 43%");
-    expect(media).toContain("top: 81%");
+    // The pulse moves to the phone position near the bottom-right pad.
+    expect(media).toContain("left: 70%");
+    expect(media).toContain("top: 86%");
+  });
+  it("phones: the three actions stack as one aligned column (B-04)", () => {
+    const media = css.slice(css.indexOf("@media (max-width: 680px)"));
+    const actions = /\.hb-titleactions\s*\{([^}]*)\}/.exec(media)?.[1] ?? "";
+    expect(actions).toContain("display: grid");
+    // Full-width buttons share a left edge and wrap evenly, the party note included.
+    expect(media).toContain("width: 100%");
+    const party = /\.hb-titleparty\s*\{([^}]*)\}/.exec(media)?.[1] ?? "";
+    expect(party).toContain("justify-items: stretch");
+  });
+  it("the sitebar wraps as a whole, so the nav stays one aligned row (B-04)", () => {
+    const bar = block(".hb-sitebar");
+    expect(bar).toContain("flex-wrap: wrap");
+    // The nav itself never wraps its links mid-row on a phone.
+    const media = css.slice(css.indexOf("@media (max-width: 680px)"));
+    const nav = /\.hb-sitenav\s*\{([^}]*)\}/.exec(media)?.[1] ?? "";
+    expect(nav).toContain("flex-wrap: nowrap");
+  });
+  it("the layout checks catch a regressed phone block (failure path)", () => {
+    const media = css.slice(css.indexOf("@media (max-width: 680px)"));
+    // The old absolute, top-anchored intro overlapped the mascot: it must not return.
+    expect(media).not.toContain("top: 20%");
+    expect(media).not.toContain("top: 74%");
+    expect(media).not.toContain("position: static");
   });
   it("no horizontal scroll: the intro never exceeds the viewport width", () => {
     expect(block(".hb-titleintro")).toContain("min(530px, 48%)");

@@ -101,6 +101,9 @@ body {
   gap: 8px;
 }
 .hb-shareactions .hb-btn {
+  /* The recap's two exits (P1-112, B-01) split the row evenly, so the fitted card
+     keeps View Hall of Fame and Back to title in the first screen. */
+  flex: 1 1 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -133,6 +136,21 @@ body {
   height: auto;
   max-height: 96px;
   object-fit: cover;
+}
+/* The recap's private answers reveal (B-02): the summary stays the browser's own compact
+   control (the css fit test models it at 24 px), the open list is left-aligned and compact
+   so seven lines stay readable inside the fitted card. Opening it scrolls into view (the
+   onToggle wiring in ShareSection), so the answers are on screen, not below the fold. */
+.hb-private {
+  text-align: left;
+}
+.hb-private ol {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+.hb-private li {
+  font-size: 13px;
+  line-height: 1.6;
 }
 /* The manual-copy textareas' own class (D-092 step 2): it must not share .hb-field with
    the answer input, whose 16 px font and 2 px border live in game.css — a 14 px field here

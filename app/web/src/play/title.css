@@ -23,15 +23,18 @@
 }
 
 /* The siteBar (D-077 point 2): brand, How to play, Hall of Fame and the Menu key, in flow
-   at the top of the hero. Positioned above the board layer, which is absolute. */
+   at the top of the hero. Positioned above the board layer, which is absolute. The bar
+   wraps as a whole (D-117 bug B-04): on a phone the nav drops under the brand as one
+   aligned row instead of the links wrapping raggedly inside it. */
 .hb-sitebar {
   position: relative;
   z-index: 1;
   flex: none;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 2px 10px;
   padding: calc(10px + env(safe-area-inset-top, 0px)) 18px 0;
   pointer-events: auto;
 }
@@ -374,12 +377,26 @@
   color: var(--color-hb-muted);
 }
 
-/* Phones: the title and both actions sit above the mascot, in the first view. */
+/* Phones (D-117 bugs B-04 and B-05): the intro joins the flow under the sitebar, so it
+   can never slide under the mascot whatever it grows to; the hero grows with it instead.
+   It stays positioned (relative, offsets cleared) so it paints above the board layer,
+   which is absolute and would otherwise cover it. The station anchors to the hero's
+   bottom edge, above the dock's Controls row, and the intro reserves its band with a
+   bottom margin, so the two never overlap at 360, 390 or 430 wide. The three actions
+   stack as one full-width column, so they wrap evenly and share a left edge. */
 @media (max-width: 680px) {
   .hb-titleintro {
-    left: 18px;
-    top: 20%;
-    width: calc(100% - 36px);
+    position: relative;
+    inset: auto;
+    width: auto;
+    margin: 12px 18px 200px;
+    transform: none;
+  }
+  .hb-titlestation {
+    left: auto;
+    right: 14px;
+    top: auto;
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
     transform: none;
   }
   .hb-wordmark {
@@ -391,21 +408,25 @@
     font-size: 15.5px;
   }
   .hb-titleactions {
+    display: grid;
     gap: 7px;
+  }
+  .hb-titleparty {
+    justify-items: stretch;
   }
   .hb-titleprimary,
   .hb-titleplain {
+    width: 100%;
     min-height: 44px;
     padding: 8px 9px;
     font-size: 11px;
   }
-  .hb-titlestation {
-    left: 62.2%;
-    top: 74%;
+  .hb-sitenav {
+    flex-wrap: nowrap;
   }
   .hb-titlepulse {
-    left: 43%;
-    top: 81%;
+    left: 70%;
+    top: 86%;
   }
   .hb-boardart {
     background-image: var(--hb-board-mobile, none);
@@ -414,15 +435,6 @@
 @media (max-height: 590px) and (min-width: 681px) {
   .hb-titleintro {
     top: 50%;
-  }
-}
-@media (max-height: 590px) and (max-width: 680px) {
-  .hb-titleintro {
-    top: 100px;
-  }
-  .hb-titlestation {
-    left: 75%;
-    top: 89%;
   }
 }
 

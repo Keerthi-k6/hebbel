@@ -58,20 +58,25 @@ export function parseInset(raw: string | null | undefined): number {
   return Number.isFinite(n) && n > 0 ? n : 0;
 }
 
-/** Keeps a free area of at least 40 percent of the height (and 120 px) so the picture never collapses. */
+/**
+ * Keeps a free area of at least 40 percent of the height (and 120 px) so the picture never
+ * collapses. When the panels eat more than that, the top inset absorbs the clamp first and the
+ * bottom keeps its true size while any top is left (P2-30): the dock is opaque content the
+ * picture must clear, so shrinking the bottom inset would fit the network under the result
+ * sheet. Only a host smaller than its panels may shrink the bottom, so the floor still holds.
+ */
 export function clampInsets(
   top: number,
   bottom: number,
   height: number,
 ): Insets {
-  let t = Math.max(0, top);
-  let b = Math.max(0, bottom);
+  const t = Math.max(0, top);
+  const b = Math.max(0, bottom);
   const keep = Math.min(height, Math.max(120, height * 0.4));
   const room = Math.max(0, height - keep);
   if (t + b > room) {
-    const k = t + b > 0 ? room / (t + b) : 0;
-    t *= k;
-    b *= k;
+    const absorbed = Math.max(0, room - b);
+    return { top: absorbed, bottom: Math.min(b, room - absorbed) };
   }
   return { top: t, bottom: b };
 }

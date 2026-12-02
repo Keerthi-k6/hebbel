@@ -179,6 +179,34 @@ describe("the whole run: title to recap", () => {
   }, 60_000);
 });
 
+describe("the recap's answers reveal (B-02)", () => {
+  it("View answers lists every round of the finished run, in play order", async () => {
+    const t = demoHarness();
+    await startGame(t);
+    await finishRun(t);
+    expectPhase(t, "epoch_end");
+    const recap = textOf(t.markup());
+    const at = recap.indexOf('class="hb-private"');
+    expect(at).toBeGreaterThan(-1);
+    const list = recap.slice(at, recap.indexOf("</ol>", at));
+    const lines = [...list.matchAll(/<li>([^<]*)<\/li>/g)].map((m) => m[1]);
+    expect(lines).toHaveLength(7);
+    expect(lines[0]).toBe("Python · Slop · 5 pts");
+    expect(lines[3]).toBe("Nvidia · Slop · 5 pts");
+    expect(lines[4]).toBe("Mistral · Baseline · 20 pts");
+    expect(lines[5]).toBe("Signal lost · 0 pts");
+    expect(lines[6]).toBe("Triton · Frontier · 100 pts");
+    // The failure path: no empty line can sit in the reveal.
+    expect(lines.every((l) => (l ?? "").length > 0)).toBe(true);
+  }, 60_000);
+
+  it("opening the reveal brings the answers into view inside the fitted card", () => {
+    const src = readSrc("./ShareSection.tsx");
+    expect(src).toContain("onToggle=");
+    expect(src).toContain('scrollIntoView({ block: "nearest" })');
+  });
+});
+
 describe("no dead ends", () => {
   interface Probe {
     phase: string;

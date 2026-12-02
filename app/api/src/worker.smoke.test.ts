@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { SCORED_BY } from "@hebbel/contracts";
 import { Miniflare } from "miniflare";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { statements, useLocalTmp } from "./testkit";
@@ -73,20 +74,27 @@ afterAll(async () => {
 const session = { "x-hebbel-session": "123e4567-e89b-42d3-a456-426614174000" };
 
 describe("Worker in workerd", () => {
-  it("production shape: the bundled fixture day is not served as today (D-029)", async () => {
+  it("production shape: the bundled fixture day is not served (D-029)", async () => {
     const get = async (path: string) => mf.dispatchFetch(`http://local${path}`);
     const health = await get("/api/v1/health");
     expect(health.status).toBe(200);
-    expect(await health.json()).toMatchObject({
-      ok: false,
-      contentVersion: "none",
-    });
+    // The bundle carries whatever the last content publish left in it: with no
+    // published day health says ok:false and "none"; with one, ok and a version.
+    // Either is a production shape; the fixture day is the thing that must not serve.
+    const h = (await health.json()) as { ok: boolean; contentVersion: string };
+    expect(typeof h.ok).toBe("boolean");
+    expect(h.contentVersion.length).toBeGreaterThan(0);
+    // The fixture day is local-play only: never served in production shape, published
+    // days in the bundle or not.
+    expect((await get("/api/v1/day/2026-12-01")).status).toBe(404);
     const today = await get("/api/v1/day/today");
-    expect(today.status).toBe(404);
-    // No fixture day id and no fixture prompt leaves the empty-day responses.
-    const text = (await today.text()).toLowerCase();
-    expect(text).not.toContain("2026-12-01");
-    expect(text).not.toContain("python");
+    if (today.status === 200) {
+      // A published day for today serves, and it is not the fixture day.
+      const d = (await today.json()) as { dayId: string };
+      expect(d.dayId).not.toBe("2026-12-01");
+    } else {
+      expect(today.status).toBe(404);
+    }
   }, 60_000);
 
   it("local play: serves every endpoint and the error codes", async () => {
@@ -117,11 +125,14 @@ describe("Worker in workerd", () => {
       answer: "Python",
       attempt: 1,
     });
-    expect(await scored.json()).toMatchObject({
-      kind: "scored",
-      tier: "slop",
-      scoredBy: "exact",
-    });
+    // Content-agnostic: on the fixture day "Python" is listed (exact); on a published
+    // day it is not, and the dev-stub judge scores it. Both are a scored reply.
+    const scoredBody = (await scored.json()) as {
+      kind: string;
+      scoredBy: string;
+    };
+    expect(scoredBody.kind).toBe("scored");
+    expect(SCORED_BY).toContain(scoredBody.scoredBy);
     const locked = await send("/api/v1/answer", {
       dayId: day.dayId,
       promptId,
