@@ -19,9 +19,10 @@ export const TITLE_HEADLINE = "Think of a better answer.";
 export const TITLE_BODY =
   "Name a vector database. The obvious one works. The one you almost forgot might light up half the network.";
 export const TITLE_FACTS = "7 prompts / 25 seconds each";
-/** Training Party needs live rooms on the Worker (D-065 item 6): an unavailable entry only. */
-export const TITLE_PARTY_NOTE =
-  "Unavailable in this preview. Live rooms need the game server.";
+/** Training Party needs live rooms on the Worker (D-065 item 6): an unavailable entry only.
+ *  The copy states what is true on the live site (D-117 bug B-05): the feature is not there
+ *  yet, and there is no preview and no missing server to blame. */
+export const TITLE_PARTY_NOTE = "Not available yet.";
 /** Shown in the menu while a round clock is live (the brief's menu note). */
 export const MENU_CLOCK_NOTE =
   "The round clock keeps running while the menu is open.";

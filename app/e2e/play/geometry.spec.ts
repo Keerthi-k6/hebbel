@@ -21,6 +21,8 @@ const SIZES = [
   { width: 360, height: 640, touch: true, mobile: true },
   { width: 390, height: 844, touch: true, mobile: true },
   { width: 412, height: 915, touch: true, mobile: true },
+  // The owner's third phone size (D-117 bug B-08).
+  { width: 430, height: 932, touch: true, mobile: true },
   { width: 450, height: 980, touch: true, mobile: true },
   { width: 1024, height: 768, touch: false, mobile: false },
   { width: 1280, height: 720, touch: false, mobile: false },
