@@ -166,13 +166,15 @@ export function pushPlayEntry(history: PlayHistory): void {
 }
 
 /** What a popstate does, from the phase and whether a menu dialog is open (D-094). */
-export type PopAction = "closeDialog" | "confirm" | "leave" | "none";
+export type PopAction = "closeDialog" | "confirm" | "leave" | "recap" | "none";
 
 /**
  * The popstate decision. An open menu dialog closes first (and the entry is pushed again,
  * so the game keeps its place). A live round asks the leave confirmation (P1-77's copy);
- * the result and recap screens return to the hero directly. On the hero a normal back
- * leaves the site as usual, so the intro is never intercepted.
+ * the result screens return to the hero directly; the recap dismisses its layer, which
+ * returns to the hero too (B-01: re-entering the finished day only drew the recap again,
+ * so back looked dead). On the hero a normal back leaves the site as usual, so the intro
+ * is never intercepted.
  */
 export function popstateAction(
   phase: SessionSnapshot["phase"],
@@ -187,10 +189,46 @@ export function popstateAction(
     case "scored":
     case "timeout":
     case "voided":
-    case "epoch_end":
       return "leave";
+    case "epoch_end":
+      return "recap";
     default:
       return "none";
+  }
+}
+
+/** What the popstate handler can do, decided by runPopAction. */
+export interface PopHandlers {
+  /** True when the recap layer is already off screen: the player is on the hero. */
+  recapGone: boolean;
+  closeDialog(): void;
+  ask(): void;
+  leave(): void;
+  dismissRecap(): void;
+}
+
+/**
+ * Runs the popstate decision (D-094, B-01). On the recap the first back dismisses the
+ * layer and the hero returns; once the hero shows, a normal back leaves the site as
+ * usual, so nothing is pushed or intercepted there. Exported for the component test:
+ * the static markup cannot fire popstate.
+ */
+export function runPopAction(action: PopAction, h: PopHandlers): void {
+  switch (action) {
+    case "closeDialog":
+      h.closeDialog();
+      break;
+    case "confirm":
+      h.ask();
+      break;
+    case "leave":
+      h.leave();
+      break;
+    case "recap":
+      if (!h.recapGone) h.dismissRecap();
+      break;
+    default:
+      break;
   }
 }
 
@@ -463,16 +501,30 @@ function RecapLayer({
   s,
   share,
   stored,
+  onBackToTitle,
   onHallOfFame,
 }: {
   s: Extract<SessionSnapshot, { phase: "epoch_end" }>;
   share?: ShareDeps | undefined;
   stored?: PlayerStateV1 | null | undefined;
+  /**
+   * The visible way back to the menu (B-01): ends the playing state and returns to the
+   * hero, where the site menu lives. The browser back does the same (runPopAction).
+   */
+  onBackToTitle?: () => void;
   /** The Hall of Fame exit (P1-112): ends the playing state, then lands on the anchor. */
   onHallOfFame?: () => void;
 }) {
   const score = s.share.points;
   const line = recordLine(score, personalBest(stored));
+  // The visible way back to the menu (B-01): ends the playing state and returns to the
+  // hero, where the site menu lives. The browser back does the same (runPopAction). It
+  // shares the Hall of Fame row, so the fitted card keeps every action in one screen.
+  const exit = onBackToTitle ? (
+    <button type="button" className="hb-btn" onClick={onBackToTitle}>
+      Back to title
+    </button>
+  ) : undefined;
   return (
     <div className="hb-recaplayer">
       <section className="hb-recap" aria-label="Run recap">
@@ -503,8 +555,11 @@ function RecapLayer({
               }}
               answers={recapAnswers(stored?.today?.results)}
               onHallOfFame={onHallOfFame}
+              exit={exit}
             />
           </>
+        ) : exit ? (
+          <div className="hb-shareactions">{exit}</div>
         ) : null}
       </section>
     </div>
@@ -692,26 +747,34 @@ export function PlayView({
   };
   const backToTitle = () =>
     onLeaveRequest(inRound, () => setLeaveAsk(true), actions.start);
-  // The popstate wiring (D-094): the decision is popstateAction, from the latest phase and
-  // whether the menu dialog is open. The ref keeps the listener reading the latest values
-  // without re-subscribing on every phase change.
-  const popRef = useRef({ phase: s.phase, start: actions.start });
-  popRef.current = { phase: s.phase, start: actions.start };
+  // The recap layer's dismissal (P1-112, B-01): declared before the popstate wiring,
+  // which dismisses the layer on back from the recap.
+  const [recapDismissed, setRecapDismissed] = useState(false);
+  // The popstate wiring (D-094, B-01): the decision is popstateAction, run through
+  // runPopAction from the latest phase, whether the menu dialog is open and whether the
+  // recap layer is already off screen. The ref keeps the listener reading the latest
+  // values without re-subscribing on every phase change.
+  const popRef = useRef({
+    phase: s.phase,
+    start: actions.start,
+    recapGone: false,
+  });
   useEffect(() => {
     const onPop = () => {
-      const { phase, start } = popRef.current;
+      const { phase, start, recapGone } = popRef.current;
       const menu = document.querySelector<HTMLDialogElement>(
         "dialog.hb-menudialog[open]",
       );
-      const action = popstateAction(phase, menu !== null);
-      if (action === "closeDialog") {
-        menu?.close();
-        pushPlayEntry(window.history);
-      } else if (action === "confirm") {
-        setLeaveAsk(true);
-      } else if (action === "leave") {
-        start();
-      }
+      runPopAction(popstateAction(phase, menu !== null), {
+        recapGone,
+        closeDialog: () => {
+          menu?.close();
+          pushPlayEntry(window.history);
+        },
+        ask: () => setLeaveAsk(true),
+        leave: start,
+        dismissRecap: () => setRecapDismissed(true),
+      });
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
@@ -733,15 +796,21 @@ export function PlayView({
   // so the hero and the panels hide and the page does not scroll; on the way back to the
   // title the class drops and the scroll resets to the top. A dismissed recap ends the
   // playing state too, although the session stays at the recap (P1-112).
-  const [recapDismissed, setRecapDismissed] = useState(false);
   useEffect(() => {
     if (s.phase !== "epoch_end") setRecapDismissed(false);
   }, [s.phase]);
   const recapVisible = isRecapVisible(s.phase, recapDismissed);
   const pageMode = s.phase === "epoch_end" && !recapVisible;
-  // The recap's Hall of Fame link (P1-112): the click dismisses the layer; the landing on
-  // the anchor runs in the effect above, once the playing class has dropped.
-  const goHallOfFame = () => setRecapDismissed(true);
+  // The popstate ref reads the latest render's phase, leave action and recap state.
+  popRef.current = {
+    phase: s.phase,
+    start: actions.start,
+    recapGone: pageMode,
+  };
+  // The recap's exits (P1-112, B-01): the Hall of Fame link and Back to title both
+  // dismiss the layer; the landing on the anchor runs in the effect above, once the
+  // playing class has dropped (only the Hall of Fame link lands there).
+  const exitRecap = () => setRecapDismissed(true);
   const playing =
     isPlayingPhase(s.phase) && (s.phase !== "epoch_end" || recapVisible);
   useEffect(() => {
@@ -893,7 +962,8 @@ export function PlayView({
           s={s}
           share={share}
           stored={stored}
-          onHallOfFame={goHallOfFame}
+          onBackToTitle={exitRecap}
+          onHallOfFame={exitRecap}
         />
       ) : null}
       <LeaveConfirmDialog

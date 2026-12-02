@@ -50,6 +50,7 @@ import {
   READYING_SECONDS,
   readyingText,
   readyingTick,
+  runPopAction,
   sendSuggestion,
 } from "./PlayView";
 
@@ -855,9 +856,38 @@ describe("browser back during play (D-094)", () => {
       expect(popstateAction(p, false), p).toBe("confirm");
   });
 
-  it("popstate on the result and recap screens returns to the hero directly", () => {
-    for (const p of ["scored", "timeout", "voided", "epoch_end"] as const)
+  it("popstate on the result screens returns to the hero directly", () => {
+    for (const p of ["scored", "timeout", "voided"] as const)
       expect(popstateAction(p, false), p).toBe("leave");
+  });
+
+  it("popstate on the recap dismisses the layer instead of re-entering the day (B-01)", () => {
+    // The old decision sent the recap to "leave": start() re-entered the finished day,
+    // which drew the recap again, so the browser back looked dead.
+    expect(popstateAction("epoch_end", false)).toBe("recap");
+  });
+
+  it("runPopAction dismisses the recap on the first back, and never twice (B-01)", () => {
+    const calls: string[] = [];
+    const h = {
+      recapGone: false,
+      closeDialog: () => calls.push("closeDialog"),
+      ask: () => calls.push("ask"),
+      leave: () => calls.push("leave"),
+      dismissRecap: () => calls.push("dismissRecap"),
+    };
+    runPopAction("recap", h);
+    expect(calls).toEqual(["dismissRecap"]);
+    // The layer is gone: the player is on the hero, so a normal back leaves the site
+    // as usual — nothing is pushed or intercepted (D-094 point 3).
+    runPopAction("recap", { ...h, recapGone: true });
+    expect(calls).toEqual(["dismissRecap"]);
+    // The other decisions pass through (failure path: a lost decision does nothing).
+    runPopAction("confirm", h);
+    runPopAction("leave", h);
+    runPopAction("closeDialog", h);
+    runPopAction("none", h);
+    expect(calls).toEqual(["dismissRecap", "ask", "leave", "closeDialog"]);
   });
 
   it("popstate with the menu open closes the dialog first and keeps the entry", () => {
@@ -919,9 +949,29 @@ describe("the recap's Hall of Fame link (P1-112)", () => {
     expect(share).toContain("preventDefault()");
     const src = readFileSync(`${dir}PlayView.tsx`, "utf8");
     // The view dismisses the recap and mounts the layer only while it is visible.
-    expect(src).toContain("onHallOfFame={goHallOfFame}");
+    expect(src).toContain("onHallOfFame={exitRecap}");
     expect(src).toContain("isRecapVisible(s.phase, recapDismissed)");
     expect(src).toContain("landOnHallOfFame(document)");
+  });
+
+  it("the recap offers a visible way back to the menu, wired to the dismissal (B-01)", async () => {
+    const { t, scene } = await ready();
+    t.controller.continue();
+    for (let i = 0; i < 7; i++) {
+      t.api.answer.mockResolvedValueOnce(scoredResp("fine"));
+      await t.controller.submit("hm");
+      await flush();
+      scene.finish();
+      await flush();
+      t.controller.continue();
+    }
+    const h = html(t);
+    // The action is on the recap card itself, not only the browser back button.
+    expect(h).toContain(">Back to title</button>");
+    const src = readFileSync(`${dir}PlayView.tsx`, "utf8");
+    expect(src).toContain("onBackToTitle={exitRecap}");
+    // The popstate path dismisses the same layer, so back and the action agree.
+    expect(src).toContain("dismissRecap: () => setRecapDismissed(true)");
   });
 
   it("the page lands on the Hall of Fame anchor once the panels are back", () => {

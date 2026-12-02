@@ -30,6 +30,8 @@ After the last prompt the player can get back to the menu; "View answers" on the
 - `app/web/src/play/**` and its tests
 - `app/web/src/components/**` and its tests (the game island components only — not the landing/FAQ/footer files, which belong to P2-28 and P2-29)
 - `app/api/src/app.ts`, `app/api/src/app.test.ts` (only if the B-03 API check finds a leak to fix; if the API is clean, do not touch these)
+- `app/web/src/layouts/demo-build.test.ts` (the private-content scan's file parsing only, granted by the queue session under the D-063/D-066 standing permission: the owner's content runs wrote content/bank/*.json as arrays and content/bank/bank.sql as non-JSON, so the scan's day.entries resolution hit Array.prototype.entries and then JSON.parse crashed on the .sql file — both handled; the failure predates this task and blocks green CI on dev)
+- `app/api/src/worker.smoke.test.ts` (the two stale content-shape expectations only, granted by the queue session under the D-063/D-066 standing permission: the owner published days 2026-12-02..04, so the bundled content changed — the production-shape test now asserts the D-029 invariant that survives any publish, and the local-play tour accepts any SCORED_BY stage; the failures predate this task and block green CI on dev)
 
 ## Acceptance criteria
 

@@ -403,7 +403,7 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
         cfg.RARITY_MIN_SAMPLES,
         stored.countKey,
       );
-      return projectScored(
+      const projected = projectScored(
         prompt,
         stored,
         stored.devStub
@@ -415,6 +415,15 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
           : rarity,
         day.contentVersion,
       );
+      // B-03: a wrong answer (hall — an accepted answer never scores hall) names no
+      // accepted answer. The top list is the accepted answers by share, so it stays off
+      // the reply: the client gets what it needs to draw the card (tier, points, the
+      // player's own share line, the explanation), never the list. The schema keeps top
+      // required, so the list goes out empty rather than the field going away.
+      if (stored.tier === "hall") {
+        return { ...projected, rarity: { ...projected.rarity, top: [] } };
+      }
+      return projected;
     };
     const send = (res: AnswerResponse) =>
       c.json(AnswerResponseSchema.parse(res));

@@ -864,7 +864,7 @@ describe("recap card css (D-093 bug 1)", () => {
       btn + // Challenge a friend
       noteFont * 1.5 + // the status line, conservatively non-empty
       24 + // the collapsed View answers summary (unstyled; estimate)
-      btn + // View Hall of Fame
+      btn + // the exits row: View Hall of Fame and Back to title (B-01) share one row
       boxGap * 5;
     return padTop + padBottom + kicker + pq + hints + box;
   }
