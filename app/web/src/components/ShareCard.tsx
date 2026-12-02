@@ -84,23 +84,29 @@ export function ShareCardView({
           );
         })}
       </ol>
-      <pre className="hb-sharetext">{text}</pre>
       {img ? (
-        <img className="hb-snap" src={img} alt="Snapshot of your network" />
+        <img
+          className="hb-snap"
+          src={img}
+          width={480}
+          height={270}
+          alt="Your pixel mascot after the run"
+        />
       ) : null}
+      <pre className="hb-sharetext">{text}</pre>
       <p className="hb-note">
         The share version shows the score and the tiers, never your answers.
       </p>
-      <div>
+      <div className="hb-copyrow">
         <button
           type="button"
-          className="hb-btn hb-k-secondary"
+          className="hb-btn hb-k-primary"
           onClick={() => void onCopy(text)}
         >
           Copy result
         </button>
         <span className="hb-note" role="status" aria-live="polite">
-          {copyStatus(state) ? ` ${copyStatus(state)}` : ""}
+          {copyStatus(state)}
         </span>
       </div>
       {state === "failed" ? (

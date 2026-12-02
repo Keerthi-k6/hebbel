@@ -819,10 +819,11 @@ body.hb-playing .hb-scene {
 .hb-share {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--hb-space-12);
   border: 1px solid var(--color-hb-line);
+  border-radius: var(--hb-radius);
   background: var(--color-hb-bg);
-  padding: 12px;
+  padding: var(--hb-space-16);
 }
 .hb-share .hb-sq {
   width: 28px;
@@ -842,11 +843,26 @@ body.hb-playing .hb-scene {
   font-size: var(--hb-text-12);
   color: var(--color-hb-muted);
 }
+/* The share picture (B-20) is drawn at 480 by 270 and shown whole: the frame keeps that ratio
+   and the image is contained, never cropped, so the mascot cannot be cut off. */
 .hb-snap {
-  width: 260px;
+  display: block;
+  width: 100%;
   max-width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  image-rendering: pixelated;
   border: 1px solid var(--color-hb-line);
+  border-radius: var(--hb-radius);
   background: var(--color-hb-bg);
+}
+.hb-copyrow {
+  display: flex;
+  flex-direction: column;
+}
+.hb-copyrow .hb-note:not(:empty) {
+  margin-top: var(--hb-space-8);
 }
 
 /* Controls drawer: collapsed by default, so it stays out of the way of the scene.

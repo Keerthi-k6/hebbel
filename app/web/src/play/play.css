@@ -53,53 +53,11 @@ body {
   flex: 1;
   min-height: var(--hb-touch, 48px);
 }
-/* The run recap (D-093 bug 1): a fitted card on its own layer. The layer covers the viewport
-   and dims whatever is behind (the scene, the network icons, the mascot, the HUD), so no
-   drawn icon can collide with the card's text or peek below it, and the card itself is
-   opaque. The card fits the viewport: the css test computes its content height at 360x640,
-   412x915 and 1440x900, so the actions stand in the first screen without scrolling. */
-.hb-recaplayer {
-  position: fixed;
-  inset: 0;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  padding: 8px calc(8px + env(safe-area-inset-right, 0px))
-    calc(8px + env(safe-area-inset-bottom, 0px))
-    calc(8px + env(safe-area-inset-left, 0px));
-  background: rgb(2 6 8 / 0.72);
-  pointer-events: auto;
-}
-.hb-recap {
-  width: min(560px, 100%);
-  max-height: 100%;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 12px 14px;
-  text-align: center;
-  background: rgb(6 12 13 / 0.97);
-  border: 1px solid rgb(157 230 255 / 0.16);
-  border-radius: 10px;
-  box-shadow:
-    inset 0 1px 0 rgb(216 255 230 / 0.06),
-    0 10px 30px rgb(0 0 0 / 0.35);
-}
-/* The recap's top row (B-12): the back arrow to the result screen and the header logo
-   linking home. The row wraps as a whole on a narrow card. */
-.hb-recaptop {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-  text-align: left;
-}
 .hb-sharebox,
 .hb-challenge {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--hb-space-8);
   min-width: 0;
   text-align: left;
 }
@@ -109,11 +67,9 @@ body {
 .hb-shareactions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--hb-space-8);
 }
 .hb-shareactions .hb-btn {
-  /* The recap's two exits (P1-112, B-01) split the row evenly, so the fitted card
-     keeps View Hall of Fame and Back to title in the first screen. */
   flex: 1 1 0;
   display: inline-flex;
   align-items: center;
@@ -131,40 +87,28 @@ body {
 .hb-share .hb-btn {
   min-height: var(--hb-touch, 48px);
 }
-/* The recap's tighter share box and its preview (D-093 bug 1): the overrides sit after the
-   base rules they refine. The box keeps a gap below the score lines, so "Personal best
-   set." no longer touches the box's top border (B-17). The share image preview is sized to
-   the card width; the height stays capped so the preview can never push the actions out of
-   the first screen. */
-.hb-recap .hb-sharebox {
-  gap: var(--hb-space-4);
-  margin-top: 8px;
-}
-.hb-recap .hb-share {
-  gap: 8px;
-  padding: 10px;
-}
-.hb-recap .hb-snap {
-  width: 100%;
-  max-width: 100%;
-  height: auto;
-  max-height: 96px;
-  object-fit: cover;
-}
-/* The recap's private answers reveal (B-02): the summary stays the browser's own compact
-   control (the css fit test models it at 24 px), the open list is left-aligned and compact
-   so seven lines stay readable inside the fitted card. Opening it scrolls into view (the
-   onToggle wiring in ShareSection), so the answers are on screen, not below the fold. */
+/* The recap's answers reveal: open by default (UI v2 stage 4). The summary is a 48 px row;
+   the list wraps every line in full and sits in the panel's own scroll, never the page's. */
 .hb-private {
   text-align: left;
 }
+.hb-private summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--hb-touch, 48px);
+  font-size: var(--hb-text-16);
+  color: var(--color-hb-cyan);
+  cursor: pointer;
+}
 .hb-private ol {
-  margin: 4px 0 0;
-  padding-left: 18px;
+  margin: var(--hb-space-8) 0 0;
+  padding-left: var(--hb-space-24);
 }
 .hb-private li {
-  font-size: 13px;
-  line-height: 1.6;
+  font-size: var(--hb-text-14);
+  line-height: var(--hb-leading-body);
+  margin-bottom: var(--hb-space-8);
+  overflow-wrap: anywhere;
 }
 /* The manual-copy textareas' own class (D-092 step 2): it must not share .hb-field with
    the answer input, whose 16 px font and 2 px border live in game.css — a 14 px field here

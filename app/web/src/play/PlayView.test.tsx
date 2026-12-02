@@ -75,6 +75,11 @@ const actions: PlayActions = {
   settings: noop,
 };
 
+/** The visible text of a markup string: tags dropped, entities left alone. */
+function textOf(markup: string): string {
+  return markup.replace(/<[^>]+>/g, "");
+}
+
 function html(t: Harness): string {
   return renderToStaticMarkup(
     <PlayView view={t.director.getView()} actions={actions} />,
@@ -499,11 +504,22 @@ describe("PlayView phases", () => {
       await flush();
       t.controller.continue();
     }
+    // The last verdict leads to the result screen (UI v2 stage 4): the score, the charge,
+    // the seven tiers, one primary and Home. The recap is one step further.
+    expect(t.controller.getSnapshot().phase).toBe("result");
+    const r = html(t);
+    expect(textOf(r)).toContain("315 / 700");
+    expect(r).toContain("Pixel charge · 45%");
+    expect(r).toContain('aria-label="Your signal"');
+    expect(r).toContain(">View recap</button>");
+    expect(r).toContain(">Home</button>");
+    expect(r.match(/hb-k-primary/g)?.length).toBe(1);
+    t.controller.showRecap();
     const h = html(t);
     expect(h).toContain("Training complete");
-    expect(h).toContain("315 / 700");
+    expect(textOf(h)).toContain("315 / 700");
     expect(h).toContain("Pixel charge · 45%");
-    // Without share deps there is no strip and no actions.
+    // Without share deps there is no strip and no share actions.
     expect(h).not.toContain("Your signal");
   });
 
@@ -1078,9 +1094,10 @@ describe("the recap's Hall of Fame link (P1-112)", () => {
       await flush();
       t.controller.continue();
     }
+    t.controller.showRecap();
     const h = html(t);
-    // The actions are on the recap card itself, not only the browser back button.
-    expect(h).toContain(">← Back to result</button>");
+    // The actions are on the recap itself, not only the browser back button.
+    expect(h).toContain('aria-label="Back to result"');
     expect(h).toContain(">Home</button>");
     // The header logo links home on the recap too (B-12).
     expect(h).toContain('aria-label="Hebbel home"');
@@ -1112,6 +1129,7 @@ describe("the finished day's flow (B-10, B-11, B-12)", () => {
       await flush();
       t.controller.continue();
     }
+    t.controller.showRecap();
     return { t, scene };
   }
 
@@ -1134,8 +1152,8 @@ describe("the finished day's flow (B-10, B-11, B-12)", () => {
     const h = html(t);
     expect(h).toContain(">See result</button>");
     expect(h).not.toContain("Next round in");
-    expect(h).toContain(">Home</button>");
-    expect(h).toContain('aria-label="Hebbel home"');
+    // Home lives on the result screen now, not under the last verdict.
+    expect(h).not.toContain('hb-k-secondary">Home</button>');
     // The failure path: the old copy said See recap.
     expect(h).not.toContain(">See recap</button>");
     expect(h).not.toContain(">Next</button>");

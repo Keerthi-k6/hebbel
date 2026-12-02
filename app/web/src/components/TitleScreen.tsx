@@ -225,6 +225,11 @@ export interface GameMenuProps {
    * per prompt and the title shows Resume. On the title, Home only closes the menu.
    */
   onBackToTitle(): void;
+  /**
+   * The result and recap screens (UI v2 stage 4): Home goes home from the menu there, with
+   * no Resume row. Left out, Home behaves as above.
+   */
+  onHome?(): void;
   /** Opens the existing controls drawer, the settings surface during a run. */
   onOpenSettings(): void;
   /** The sound switch. Left out, the menu has no Sound row. */
@@ -250,6 +255,7 @@ export function GameMenu({
   runActive,
   roundLive,
   onBackToTitle,
+  onHome,
   onOpenSettings,
   sound,
 }: GameMenuProps) {
@@ -300,7 +306,8 @@ export function GameMenu({
             className="hb-menuitem"
             onClick={() => {
               close();
-              if (runActive) onBackToTitle();
+              if (onHome) onHome();
+              else if (runActive) onBackToTitle();
             }}
           >
             Home

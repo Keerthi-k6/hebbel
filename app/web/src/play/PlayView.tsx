@@ -19,14 +19,12 @@ import {
   InputBar,
   PromptCard,
   ResultAnnouncer,
-  ResultCard,
   type ResultCardData,
   TitleBoardFade,
   TitleScreen,
   Verdict,
 } from "../components";
-import { chargePercent } from "../components/Hud";
-import { BATCH_COUNT, RUN_MAX } from "../components/share-text";
+import { BATCH_COUNT } from "../components/share-text";
 import type {
   JudgingSnapshot,
   NoSignalSnapshot,
@@ -36,14 +34,11 @@ import type {
 } from "../game/session";
 import { noSignalMessage } from "../game/session";
 import type { DirectorView } from "./director";
-import { personalBest, recordLine } from "./personal-best";
+import { RecapScreen, ResultScreen } from "./EndScreens";
 import {
-  ChallengeCompare,
   ChallengeIntro,
   HALL_OF_FAME_PAGE,
-  recapAnswers,
   type ShareDeps,
-  ShareSection,
 } from "./ShareSection";
 import { browserStorage, readState, sumPoints } from "./saved";
 import "./title.css";
@@ -430,7 +425,7 @@ export function hudData(view: DirectorView): HudData | null {
   const shown = s.strip.map((t, i) => (i === hidden ? null : t));
   const strip = shown.map(tierOf);
   const score =
-    s.phase === "epoch_end"
+    s.phase === "epoch_end" || s.phase === "result"
       ? s.share.points
       : sumPoints(strip, (t) => TIERS[t].points);
   return { round: s.position, score, strip };
@@ -462,23 +457,6 @@ function cardData(
     ...(c.explanation ? { explanation: c.explanation } : {}),
     ...(c.source ? { source: c.source } : {}),
     rarity: c.rarity,
-  };
-}
-
-/**
- * The finished day's rebuilt result card (B-12). The stored round carries the tier, the
- * display name and the points, but never the typed answer or the judge's reveal, so
- * those lines are absent here.
- */
-function resultCardData(
-  s: Extract<SessionSnapshot, { phase: "result" }>,
-): ResultCardData {
-  const c = s.card;
-  if (c.kind === "lost") return { kind: "lost" };
-  return {
-    kind: "scored",
-    tier: c.tier,
-    display: c.display,
   };
 }
 
@@ -540,98 +518,6 @@ function Center({ view, a }: { view: DirectorView; a: PlayActions }) {
     default:
       return null;
   }
-}
-
-/**
- * The run recap (D-093 bug 1): an opaque card on its own layer. The layer covers the
- * viewport and dims the scene behind it, so no drawn icon or the mascot can collide with
- * the card's text or peek below it, and the card fits the viewport with the actions in the
- * first screen (the css test computes the fit at 360x640, 412x915 and 1440x900). The copy
- * is the P1-79 recap's, unchanged. The top row carries the back arrow to the result
- * screen and the header logo (B-12); the exits row carries Home beside Hall of Fame.
- */
-function RecapLayer({
-  s,
-  share,
-  stored,
-  onBackToResult,
-  onHome,
-  onHallOfFame,
-}: {
-  s: Extract<SessionSnapshot, { phase: "epoch_end" }>;
-  share?: ShareDeps | undefined;
-  stored?: PlayerStateV1 | null | undefined;
-  /** The back arrow (B-12): the finished day's result screen. The browser back does the same. */
-  onBackToResult?: () => void;
-  /** The Home button (B-12): the title screen, the end of every chain out of the recap. */
-  onHome?: () => void;
-  /** The Hall of Fame exit (P1-112): goes home, then lands on the anchor. */
-  onHallOfFame?: () => void;
-}) {
-  const base = import.meta.env.BASE_URL;
-  const score = s.share.points;
-  const line = recordLine(score, personalBest(stored));
-  // The Home button (B-12) shares the Hall of Fame row, so the fitted card keeps every
-  // action in one screen; the back arrow and the logo link sit in the top row.
-  const home = onHome ? (
-    <button type="button" className="hb-btn hb-k-secondary" onClick={onHome}>
-      Home
-    </button>
-  ) : undefined;
-  return (
-    <div className="hb-recaplayer">
-      <section className="hb-recap" aria-label="Run recap">
-        <div className="hb-recaptop">
-          {onBackToResult ? (
-            <button
-              type="button"
-              className="hb-btn hb-k-icon"
-              onClick={onBackToResult}
-            >
-              ← Back to result
-            </button>
-          ) : null}
-          <a className="hb-brand" href={base} aria-label="Hebbel home">
-            <span className="hb-brandmark" aria-hidden="true" />
-            Hebbel
-          </a>
-        </div>
-        <div className="hb-kicker">Training complete</div>
-        <p className="hb-pq">
-          {score} / {RUN_MAX}
-        </p>
-        <p className="hb-hint">Pixel charge · {chargePercent(score)}%</p>
-        {line ? (
-          <p className="hb-hint" role="status">
-            {line}
-          </p>
-        ) : null}
-        {share ? (
-          <>
-            <ChallengeCompare
-              challenge={share.challenge}
-              tiers={s.share.tiers}
-              dayId={s.dayId}
-            />
-            <ShareSection
-              deps={share}
-              input={{
-                dayId: s.dayId,
-                points: score,
-                tiers: s.share.tiers,
-                strip: s.strip,
-              }}
-              answers={recapAnswers(stored?.today?.results)}
-              onHallOfFame={onHallOfFame}
-              exit={home}
-            />
-          </>
-        ) : home ? (
-          <div className="hb-shareactions">{home}</div>
-        ) : null}
-      </section>
-    </div>
-  );
 }
 
 type RoundSnapshot = PromptSnapshot | JudgingSnapshot | NoSignalSnapshot;
@@ -945,24 +831,18 @@ export function PlayView({
     s.phase === "timeout"
       ? cardData(view, s)
       : null;
-  // The final card is the run's result screen (B-12): View recap continues to the
-  // recap, and the row under the card carries the header logo and Home.
-  const base = import.meta.env.BASE_URL;
-  const homeRow = (
-    <div className="hb-shareactions">
-      <a className="hb-brand" href={base} aria-label="Hebbel home">
-        <span className="hb-brandmark" aria-hidden="true" />
-        Hebbel
-      </a>
-      <button
-        type="button"
-        className="hb-btn hb-k-secondary"
-        onClick={goHomeFromCard}
-      >
-        Home
-      </button>
-    </div>
+  // The menu on the result and recap screens (UI v2 stage 4): its own Home goes home.
+  const endMenu = (
+    <GameMenu
+      runActive={false}
+      roundLive={false}
+      onBackToTitle={goHomeFromCard}
+      onHome={goHomeFromCard}
+      onOpenSettings={openControls}
+      {...(soundSwitch ? { sound: soundSwitch } : {})}
+    />
   );
+  const onEndScreen = s.phase === "result" || s.phase === "epoch_end";
   return (
     <HebbelRoot reduceEffects={view.reduceEffects}>
       {s.phase === "intro" ? (
@@ -996,7 +876,7 @@ export function PlayView({
         <TitleBoardFade />
       ) : null}
       <FloatingLayout
-        top={hud ? <Hud {...hud} /> : null}
+        top={hud && !onEndScreen ? <Hud {...hud} /> : null}
         center={
           readying === null ? (
             <Center view={view} a={actions} />
@@ -1019,19 +899,6 @@ export function PlayView({
                   onNext={actions.next}
                 />
                 <ResultAnnouncer result={card} />
-                {"position" in s && s.position >= BATCH_COUNT ? homeRow : null}
-              </>
-            ) : null}
-            {s.phase === "result" ? (
-              <>
-                <ResultCard
-                  sheet
-                  result={resultCardData(s)}
-                  mascotStage={view.stage}
-                  onContinue={viewRecap}
-                  continueLabel="View recap"
-                />
-                {homeRow}
               </>
             ) : null}
             {inRound ? (
@@ -1053,7 +920,7 @@ export function PlayView({
                   </p>
                 ))
               : null}
-            {hasControls && s.phase !== "intro" ? (
+            {hasControls && s.phase !== "intro" && !onEndScreen ? (
               <div className="hb-menurow">
                 {menu}
                 <div className="hb-drawerhost" ref={controlsHost}>
@@ -1083,11 +950,25 @@ export function PlayView({
           </>
         }
       />
+      {s.phase === "result" ? (
+        <ResultScreen
+          score={s.share.points}
+          strip={s.strip}
+          menu={endMenu}
+          sound={soundSwitch}
+          onRecap={viewRecap}
+          onHome={goHomeFromCard}
+        />
+      ) : null}
       {s.phase === "epoch_end" ? (
-        <RecapLayer
-          s={s}
-          share={share}
+        <RecapScreen
+          share={s.share}
+          dayId={s.dayId}
+          strip={s.strip}
+          deps={share}
           stored={stored}
+          menu={endMenu}
+          sound={soundSwitch}
           onBackToResult={actions.result}
           onHome={goHomeFromCard}
           onHallOfFame={hallOfFameExit}
