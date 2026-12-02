@@ -200,7 +200,7 @@
   min-width: var(--hb-touch);
 }
 /* "Come back tomorrow" is a plain note, a little shorter than a button. */
-.hb-root .hb-titlecomeback {
+.hb-root .hb-titleactions .hb-titlecomeback {
   min-height: var(--hb-space-24);
 }
 /* The quiet row: View archive and How to play, equal halves, one baseline. */

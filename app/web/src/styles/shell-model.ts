@@ -238,7 +238,11 @@ export function checkShell(v: Viewport, sheets: Sheets): ShellReport {
   // The tallest actions stack, read from the kinds and the sheet: the facts line (or the
   // finished day's score line), the primary, the "Come back tomorrow" note and the quiet row.
   const comeBack = evalPx(
-    declOf(sheets.title, ".hb-root .hb-titlecomeback", "min-height"),
+    declOf(
+      sheets.title,
+      ".hb-root .hb-titleactions .hb-titlecomeback",
+      "min-height",
+    ),
     w,
   );
   const factsH = 12 * 1.4;

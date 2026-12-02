@@ -63,6 +63,7 @@ const DEVIATIONS: readonly Deviation[] = [
   { match: "Restart this run", reason: RESTART_REASON },
   { match: "Restart run", reason: RESTART_REASON },
   { match: "Watch the fly-through", reason: SAMPLE_REASON },
+  { match: "A sample run doesn’t count", reason: SAMPLE_REASON },
   {
     match: "Name a vector database. The obvious one works",
     reason: HOME_REASON,
