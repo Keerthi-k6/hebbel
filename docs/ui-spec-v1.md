@@ -134,3 +134,4 @@ After each stage the assistant plays the live site end to end on a phone and a l
 - After a verdict the next prompt follows after about 3 seconds; a tap skips the wait. Yes.
 - "Training party" moves under Menu until it works, so home has one action. Yes.
 - "Watch the fly-through" is removed from the game entirely: the button, its code path and its copy (How to play, FAQ, tests). The owner does not want it.
+- Menu placement (decided by the assistant, 2026-12-03, stage 1 question): on every screen except play, Menu and sound sit in the top bar. During play the HUD owns the top, so Menu and Controls stay in the bottom dock where the thumb is.
