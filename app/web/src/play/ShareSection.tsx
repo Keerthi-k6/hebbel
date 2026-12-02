@@ -48,8 +48,10 @@ const IDLE_STORE = {
   getState: (): ShareState => INITIAL_SHARE_STATE,
 };
 
-/** The Hall of Fame section lands in P1-80; the link may point at the anchor ahead of it. */
-export const HALL_OF_FAME_HREF = "#hall-of-fame";
+/** The Hall of Fame page (UI v2 stage 2), relative to the base URL. */
+export const HALL_OF_FAME_PAGE = "hall-of-fame/";
+/** The Hall of Fame link: its own page, base-path aware for the static demo. */
+export const HALL_OF_FAME_HREF = `${import.meta.env.BASE_URL}${HALL_OF_FAME_PAGE}`;
 
 /** A strip of seven small squares, drawn from the strip items only. */
 export function Strip({

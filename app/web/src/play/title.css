@@ -22,19 +22,18 @@
   pointer-events: none;
 }
 
-/* The siteBar (D-077 point 2): brand, How to play, Hall of Fame and the Menu key, in flow
-   at the top of the hero. Positioned above the board layer, which is absolute. The bar
-   wraps as a whole (D-117 bug B-04): on a phone the nav drops under the brand as one
-   aligned row instead of the links wrapping raggedly inside it. */
+/* The siteBar (D-077 point 2, UI v2 stage 2): the Hebbel mark on the left, the Menu key and the
+   sound icon on the right, one row at every size. In flow at the top of the hero, above the
+   board layer, which is absolute. */
 .hb-sitebar {
   position: relative;
   z-index: 1;
   flex: none;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--hb-space-4) var(--hb-space-8);
+  gap: var(--hb-space-8);
   padding: calc(var(--hb-space-8) + var(--hb-safe-top))
     calc(var(--hb-gutter) + var(--hb-safe-right)) 0
     calc(var(--hb-gutter) + var(--hb-safe-left));
@@ -58,27 +57,13 @@
 }
 .hb-sitenav {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: var(--hb-space-4) var(--hb-space-8);
+  gap: var(--hb-space-8);
 }
-.hb-sitenav a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--hb-touch, 48px);
-  color: var(--color-hb-cyan);
-  /* The site's own link style (the footer's): quiet at rest, underline on interaction.
-     The browser's default blue underline read as unstyled chrome (B-18). */
-  text-decoration: none;
-}
-/* Nav controls sit at the body size, so the nav fits one row at 360 wide. */
-.hb-root .hb-sitenav .hb-k-quiet,
+/* Nav controls sit at the body size. */
 .hb-root .hb-sitenav .hb-k-icon {
   font-size: var(--hb-text-14);
-}
-.hb-sitenav a:hover,
-.hb-sitenav a:focus-visible {
-  text-decoration: underline;
 }
 
 /* The board layer: fades in on mount, dims while the run starts, gone once the prompt docks. */
@@ -174,14 +159,19 @@
   box-shadow: 0 4px 0 #241d29;
 }
 
-/* The intro block: wordmark, headline, body, actions, facts, small links. */
+/* The intro block (UI v2 stage 2): the title group on top, the actions at the bottom, the
+   mascot between them. Nothing in it scrolls (the one exception is a challenge link's own
+   box below). From 768 up it is a centred column no wider than 480. */
 .hb-titleintro {
   position: absolute;
   top: 50%;
   left: max(28px, calc((100% - 1160px) / 2));
   transform: translateY(-45%);
-  width: min(530px, 48%);
+  width: min(480px, 48%);
   pointer-events: auto;
+}
+.hb-titlehero {
+  margin-bottom: var(--hb-space-24);
 }
 .hb-wordmark {
   margin: 0;
@@ -199,38 +189,26 @@
   font-weight: 400;
   color: var(--color-hb-paper);
 }
-.hb-titlebody {
-  margin: 0 0 var(--hb-space-24);
-  max-width: 44ch;
-  font-size: var(--hb-text-14);
-  line-height: var(--hb-leading-body);
-  color: #b0c6bf;
-}
 .hb-titleactions {
   display: flex;
-  /* Top-aligned, so the party wrapper's note cannot lift its button above the other
-     two (B-18): the three buttons share one row and the note stays under its own. */
-  align-items: flex-start;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: var(--hb-space-8);
 }
-.hb-titleparty {
-  display: grid;
-  gap: 2px;
-  justify-items: start;
-}
-/* The title actions are the shared button kinds (styles/buttons.css): .hb-titleprimary
-   and .hb-titleplain stay as hooks for tests and e2e, the look comes from hb-k-primary
-   and hb-k-secondary. */
-.hb-titleprimary,
-.hb-titleplain {
+/* The one primary takes the full width of the column (the kind sets it). The class .hb-titleprimary
+   stays a hook for tests and e2e. */
+.hb-titleprimary {
   min-width: var(--hb-touch);
 }
-/* The primary takes its own row, full width of the intro column; the secondary actions
-   share the row under it. */
-.hb-titleactions > .hb-titleplain,
-.hb-titleactions > .hb-titlecomeback,
-.hb-titleactions > .hb-titleparty {
+/* "Come back tomorrow" is a plain note, a little shorter than a button. */
+.hb-root .hb-titlecomeback {
+  min-height: var(--hb-space-24);
+}
+/* The quiet row: View archive and How to play, equal halves, one baseline. */
+.hb-titlequiet {
+  display: flex;
+  gap: var(--hb-space-8);
+}
+.hb-titlequiet > a {
   flex: 1 1 0;
 }
 .hb-titlenote {
@@ -239,10 +217,18 @@
   color: var(--color-hb-muted);
 }
 .hb-titlefacts {
-  margin: var(--hb-space-16) 0 0;
+  margin: 0;
   font-size: var(--hb-text-12);
+  line-height: var(--hb-leading-body);
   letter-spacing: 0.08em;
   color: #a8bfb7;
+}
+/* A challenge link adds a short block under the title. It owns its scroll box, so the page
+   and the actions never move for it. */
+.hb-titleintro .hb-challenge {
+  max-height: calc(var(--hb-space-48) * 2);
+  overflow-y: auto;
+  margin-top: var(--hb-space-8);
 }
 
 /* The menu dialog (native dialog: showModal keeps focus inside, Escape closes). */
@@ -361,8 +347,6 @@
 }
 .hb-menutag {
   font-size: var(--hb-text-12);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--color-hb-muted);
 }
 .hb-menunote {
@@ -373,15 +357,11 @@
   color: var(--color-hb-muted);
 }
 
-/* Phones (D-117 bugs B-04 and B-05): the intro joins the flow under the sitebar, so it
-   can never slide under the mascot whatever it grows to; it paints above the board layer,
-   which is absolute and would otherwise cover it. The hero is exactly one viewport tall
-   (B-15): the station anchors 64 px above its bottom edge, which is the viewport's bottom,
-   so the mascot stays fully above the dock's Controls row instead of half hiding behind
-   it on a 640-high screen. The intro takes the space between the sitebar and the mascot's
-   band and scrolls inside itself when the copy runs longer, so nothing overlaps at 360,
-   390 or 430 wide. The three actions stack as one full-width column, so they wrap evenly
-   and share a left edge. */
+/* Phones (UI v2 stage 2): the hero is exactly one viewport tall and holds the whole home
+   screen. The intro joins the flow under the top bar and fills the space down to the bottom
+   gutter: the title group on top, the actions at the bottom. The mascot sits on the right, in
+   the free band between them, 192 above the bottom edge: the actions stack is at most 176
+   high, so nothing overlaps at 360x640, 390x844 or 430x932. */
 @media (max-width: 680px) {
   .hb-title {
     height: var(--hb-vh, 100dvh);
@@ -392,47 +372,28 @@
     width: auto;
     flex: 1 1 auto;
     min-height: 0;
-    overflow-y: auto;
-    /* Bottom reserve: the dock (64) plus the mascot band (120) plus air, and the home
-       indicator. Four 48s and a 24 on the spacing scale. */
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     margin: var(--hb-space-12) calc(var(--hb-gutter) + var(--hb-safe-right))
-      calc(var(--hb-space-48) * 4 + var(--hb-space-24) + var(--hb-safe-bottom))
+      calc(var(--hb-space-16) + var(--hb-safe-bottom))
       calc(var(--hb-gutter) + var(--hb-safe-left));
     transform: none;
+  }
+  .hb-titlehero {
+    margin-bottom: 0;
   }
   .hb-titlestation {
     left: auto;
     right: calc(var(--hb-gutter) + var(--hb-safe-right));
     top: auto;
-    /* Clears the dock: its 56 high row, its 8 of padding and the home indicator, plus 16. */
     bottom: calc(
-      var(--hb-space-48) +
-      var(--hb-space-32) +
+      var(--hb-space-48) *
+      4 +
+      var(--hb-space-8) +
       var(--hb-safe-bottom)
     );
     transform: none;
-  }
-  .hb-wordmark {
-    font-size: var(--hb-text-40);
-  }
-  .hb-titlebody {
-    max-width: 38ch;
-    margin-bottom: var(--hb-space-12);
-    font-size: var(--hb-text-14);
-  }
-  .hb-titleactions {
-    display: grid;
-    gap: var(--hb-space-8);
-  }
-  .hb-titleparty {
-    justify-items: stretch;
-  }
-  .hb-titleactions > .hb-titleprimary,
-  .hb-titleactions .hb-titleplain {
-    width: 100%;
-  }
-  .hb-sitenav {
-    flex-wrap: nowrap;
   }
   .hb-titlepulse {
     left: 70%;

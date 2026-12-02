@@ -39,7 +39,7 @@ import { personalBest, recordLine } from "./personal-best";
 import {
   ChallengeCompare,
   ChallengeIntro,
-  HALL_OF_FAME_HREF,
+  HALL_OF_FAME_PAGE,
   recapAnswers,
   type ShareDeps,
   ShareSection,
@@ -370,15 +370,6 @@ export const PLAYING_CLASS = "hb-playing";
  */
 export function isPlayingPhase(phase: SessionSnapshot["phase"]): boolean {
   return phase !== "intro" && phase !== "loading" && phase !== "error";
-}
-
-/**
- * Lands the page on the Hall of Fame section (P1-112). It runs after the playing class
- * drops, so the panels are back and the scroll is unlocked; the scroll lands over the
- * scroll-to-top of the class drop. The section's id is the link's own target.
- */
-export function landOnHallOfFame(doc: Document): void {
-  doc.getElementById(HALL_OF_FAME_HREF.slice(1))?.scrollIntoView();
 }
 
 /**
@@ -852,14 +843,14 @@ export function PlayView({
   // The recap's and the result screen's Home (D-118): the session returns to the title
   // screen and the game entry is cleared from the URL. The browser back needs no call:
   // its popstate consumed the entry, and the handler walks the same chain home.
-  const [landHall, setLandHall] = useState(false);
   const goHomeFromCard = () => {
     clearPlayEntry(window.history, window.location.pathname);
     actions.title();
   };
+  // The recap's Hall of Fame link (UI v2 stage 2): the board is its own page now, so the
+  // exit leaves the game for it. The run is finished and saved, so nothing is lost.
   const hallOfFameExit = () => {
-    setLandHall(true);
-    goHomeFromCard();
+    window.location.assign(`${import.meta.env.BASE_URL}${HALL_OF_FAME_PAGE}`);
   };
   // The popstate wiring (D-094, D-118): the decision is popstateAction, run through
   // runPopAction from the latest phase and whether the menu dialog is open. The ref
@@ -917,14 +908,6 @@ export function PlayView({
     applyPlaying(playing);
     return () => document.body.classList.remove(PLAYING_CLASS);
   }, [playing]);
-  // The Hall of Fame landing (P1-112): the class drop above has returned the page and
-  // unlocked the scroll; the same pass then lands the page on the section, over the
-  // scroll-to-top of the drop. Declared after it, so it runs second.
-  useEffect(() => {
-    if (!landHall || s.phase !== "intro") return;
-    setLandHall(false);
-    landOnHallOfFame(document);
-  }, [landHall, s.phase]);
   // The popstate ref reads the latest render's phase and actions.
   popRef.current = {
     phase: s.phase,
@@ -934,13 +917,19 @@ export function PlayView({
   };
   // The menu dialog: on the hero it sits in the siteBar (D-077 point 2); during a run it
   // docks to the game screen. The same element, mounted in one place at a time.
+  const soundSwitch = sound
+    ? {
+        on: settings.sound,
+        onChange: (on: boolean) => actions.settings({ sound: on }),
+      }
+    : undefined;
   const menu = (
     <GameMenu
       runActive={runActive}
       roundLive={inRound}
-      onBegin={begin}
       onBackToTitle={backToTitle}
       onOpenSettings={openControls}
+      {...(soundSwitch ? { sound: soundSwitch } : {})}
     />
   );
   // The recap reads the stored state once per snapshot: the personal best over history
@@ -989,7 +978,9 @@ export function PlayView({
             ) : null
           }
           starting={readying !== null}
+          notes={notes}
           menu={menu}
+          {...(soundSwitch ? { sound: soundSwitch } : {})}
           onBegin={begin}
           {...(s.finished
             ? {
@@ -1050,23 +1041,25 @@ export function PlayView({
             {inRound ? (
               <PromptDock key={`${s.dayId}:${s.position}`} s={s} a={actions} />
             ) : null}
-            {view.arrivalCaption ? (
+            {s.phase !== "intro" && view.arrivalCaption ? (
               <p className="hb-note hb-glass hb-panelnote" role="status">
                 {FIRST_RUN_CAPTION}
               </p>
             ) : null}
-            {notes.map((n) => (
-              <p
-                key={n}
-                className="hb-note hb-glass hb-panelnote"
-                role="status"
-              >
-                {n}
-              </p>
-            ))}
-            {hasControls ? (
+            {s.phase !== "intro"
+              ? notes.map((n) => (
+                  <p
+                    key={n}
+                    className="hb-note hb-glass hb-panelnote"
+                    role="status"
+                  >
+                    {n}
+                  </p>
+                ))
+              : null}
+            {hasControls && s.phase !== "intro" ? (
               <div className="hb-menurow">
-                {s.phase !== "intro" ? menu : null}
+                {menu}
                 <div className="hb-drawerhost" ref={controlsHost}>
                   <Controls
                     onReplay={actions.replay}

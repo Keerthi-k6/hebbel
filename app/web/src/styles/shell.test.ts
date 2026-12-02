@@ -325,12 +325,14 @@ describe("page shell css (D-077)", () => {
     expect(island).toContain('className="hb-scene"');
   });
 
-  it("the panels follow the island's hero in the page flow", () => {
+  it("home is the island alone: no panels follow the hero, so the page cannot scroll (UI v2 stage 2)", () => {
     const page = read("../pages/index.astro");
-    const island = page.indexOf("<PlayIsland");
-    const copy = page.indexOf("<SiteCopy");
-    expect(island).toBeGreaterThan(-1);
-    expect(copy).toBeGreaterThan(island);
+    expect(page).toContain("<PlayIsland");
+    // Failure path: a panel section or the site footer returning below the hero.
+    expect(page).not.toContain("<SiteCopy");
+    expect(page).not.toMatch(/<section|<footer/);
+    const sub = read("../pages/how-to-play.astro");
+    expect(sub).toContain("<SiteCopy");
   });
 
   it("the hero carries the siteBar rules", () => {

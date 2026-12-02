@@ -40,6 +40,8 @@ const RESTART_REASON =
   "D-082 point 5: dropped on purpose, one run per day with progress saved per prompt.";
 const SAMPLE_REASON =
   "D-119: the owner removed the fly-through (sample run) from the game; the brief still lists it.";
+const HOME_REASON =
+  "D-119 (UI v2 stage 2): home is one screen; the intro paragraph is gone and the facts line reads '7 prompts. 25 seconds each.' (no spaces around the slash).";
 const HOF_REASON =
   "P1-81 (D-082 point 1): the Hall of Fame states that need public rankings (opt-in, posted, already posted, empty board, board error) are deliberately not built; the board ships with the personal best only.";
 
@@ -61,6 +63,11 @@ const DEVIATIONS: readonly Deviation[] = [
   { match: "Restart this run", reason: RESTART_REASON },
   { match: "Restart run", reason: RESTART_REASON },
   { match: "Watch the fly-through", reason: SAMPLE_REASON },
+  {
+    match: "Name a vector database. The obvious one works",
+    reason: HOME_REASON,
+  },
+  { match: "7 prompts / 25 seconds each", reason: HOME_REASON },
   { match: "See how a quiet board learns to light up", reason: SAMPLE_REASON },
   {
     match: "Pick the name that will appear on the board",
