@@ -92,6 +92,15 @@ describe("the whole run: title to recap", () => {
     }
     expect(sawSeeRecap).toBe(true);
 
+    // The last verdict leads to the result screen: score, charge, tiers, View recap, Home.
+    const result = expectPhase(t, "result");
+    const resultText = textOf(t.markup());
+    expect(resultText).toContain(`${pointsOf(result.share.tiers)}`);
+    expect(resultText).toContain("View recap");
+    expect(t.markup()).toContain('data-screen="result"');
+    expect(t.markup()).not.toContain("Copy result");
+    t.controller.showRecap();
+
     const end = expectPhase(t, "epoch_end");
     const score = pointsOf(end.share.tiers);
     const charge = chargePercent(score);
@@ -200,10 +209,13 @@ describe("the recap's answers reveal (B-02)", () => {
     expect(lines.every((l) => (l ?? "").length > 0)).toBe(true);
   }, 60_000);
 
-  it("opening the reveal brings the answers into view inside the fitted card", () => {
+  it("the list is open on arrival and nothing scrolls it into view on mount (UI v2 stage 4)", () => {
     const src = readSrc("./ShareSection.tsx");
-    expect(src).toContain("onToggle=");
-    expect(src).toContain('scrollIntoView({ block: "nearest" })');
+    // A browser fires toggle when an open <details> is inserted: an onToggle scroll would
+    // jump the panel to the answers at once.
+    expect(src).not.toContain("onToggle=");
+    expect(src).not.toContain("scrollIntoView");
+    expect(src).toMatch(/<details className="hb-private" open>/);
   });
 });
 

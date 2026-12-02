@@ -551,7 +551,9 @@ export class PlayDirector {
         this.sawRound = true;
         this.setMascot({ stage: this.view.stage, mood: "dim" });
         break;
+      case "result":
       case "epoch_end":
+        // The result screen is the first end screen: the celebration plays there, once.
         this.endOfEpoch(s, patch);
         break;
     }
@@ -586,7 +588,7 @@ export class PlayDirector {
 
   /** The overview is already right from the last card; the epoch end only adds the celebration. */
   private endOfEpoch(
-    s: Extract<SessionSnapshot, { phase: "epoch_end" }>,
+    s: Extract<SessionSnapshot, { phase: "epoch_end" | "result" }>,
     patch: Partial<DirectorView>,
   ): void {
     const day = s.dayId;

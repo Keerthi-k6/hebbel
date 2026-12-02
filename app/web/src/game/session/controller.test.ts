@@ -694,7 +694,7 @@ describe("edge cases", () => {
     t.c.tick();
     await vi.waitFor(() => expect(t.snap().phase).toBe("timeout"));
     t.c.continue();
-    const e = phase(t.snap(), "epoch_end");
+    const e = phase(t.snap(), "result");
     expect(e.share.timedOut[6]).toBe(true);
     expect(e.share.tiers[6]).toBe("hall");
   });
@@ -831,7 +831,7 @@ describe("reload and the epoch end", () => {
       "fine",
     ];
     for (const tier of tiers) await playPrompt(t, tier);
-    const e = phase(t.snap(), "epoch_end");
+    const e = phase(t.snap(), "result");
     const points = tiers.reduce((s, x) => s + POINTS[x], 0);
     expect(e.summary.points).toBe(points);
     expect(e.summary.epoch).toBe(1);
@@ -842,7 +842,7 @@ describe("reload and the epoch end", () => {
     expect(e.share.number).toBe(12);
     expect(e.share.streak).toBe(1);
     t.c.continue();
-    expect(t.snap().phase).toBe("epoch_end");
+    expect(t.snap().phase).toBe("result");
   });
 
   it("counts a timeout in the share data", async () => {
@@ -853,7 +853,7 @@ describe("reload and the epoch end", () => {
     await vi.waitFor(() => expect(t.snap().phase).toBe("timeout"));
     t.c.continue();
     for (let i = 0; i < 6; i++) await playPrompt(t, "baseline");
-    const e = phase(t.snap(), "epoch_end");
+    const e = phase(t.snap(), "result");
     expect(e.share.timedOut[0]).toBe(true);
     expect(e.share.tiers[0]).toBe("hall");
     expect(e.strip[0]).toBe("timeout");
@@ -863,7 +863,7 @@ describe("reload and the epoch end", () => {
     const first = setup();
     await toPrompt(first);
     for (let i = 0; i < 7; i++) await playPrompt(first, "fine");
-    const done = phase(first.snap(), "epoch_end");
+    const done = phase(first.snap(), "result");
     const second = setup({ storage: first.storage });
     await second.c.start();
     // The failure path: the old restore re-entered the finished day and drew the recap.
@@ -888,7 +888,7 @@ describe("reload and the epoch end", () => {
     await first.c.submit("last guess");
     first.c.animationDone();
     first.c.continue();
-    phase(first.snap(), "epoch_end");
+    phase(first.snap(), "result");
     const second = setup({ storage: first.storage });
     await second.c.start();
     second.c.showResult();
@@ -907,6 +907,31 @@ describe("reload and the epoch end", () => {
     expect(second.snap().phase).toBe("result");
   });
 
+  it("the last verdict leads to the result screen, then the recap, then back (UI v2 s4)", async () => {
+    const t = setup();
+    await toPrompt(t);
+    for (let i = 0; i < 7; i++) await playPrompt(t, "fine");
+    // Not the recap: the result screen comes first, with the run's score and tiers.
+    const r = phase(t.snap(), "result");
+    expect(r.share.points).toBe(POINTS.fine * 7);
+    expect(r.share.tiers).toEqual(Array(7).fill("fine"));
+    expect(r.summary.points).toBe(POINTS.fine * 7);
+    t.c.showRecap();
+    const e = phase(t.snap(), "epoch_end");
+    expect(e.summary).toEqual(r.summary);
+    expect(e.share).toEqual(r.share);
+    t.c.showResult();
+    phase(t.snap(), "result");
+  });
+
+  it("the recap does not open in the middle of a run (failure path)", async () => {
+    const t = setup();
+    await toPrompt(t);
+    t.c.showRecap();
+    t.c.showResult();
+    expect(t.snap().phase).toBe("prompt");
+  });
+
   it("a finished timeout round rebuilds a lost card (B-12)", async () => {
     const t = setup();
     await toPrompt(t);
@@ -916,17 +941,17 @@ describe("reload and the epoch end", () => {
     t.c.tick();
     await vi.waitFor(() => expect(t.snap().phase).toBe("timeout"));
     t.c.continue();
-    phase(t.snap(), "epoch_end");
-    t.c.showResult();
+    phase(t.snap(), "result");
     const r = phase(t.snap(), "result");
     expect(r.card).toEqual({ kind: "lost" });
+    expect(r.share.timedOut[6]).toBe(true);
   });
 
   it("toTitle returns home from the recap, and a finished day never begins a round (B-10)", async () => {
     const t = setup();
     await toPrompt(t);
     for (let i = 0; i < 7; i++) await playPrompt(t, "fine");
-    const done = phase(t.snap(), "epoch_end");
+    const done = phase(t.snap(), "result");
     t.c.toTitle();
     const intro = phase(t.snap(), "intro");
     expect(intro.finished?.points).toBe(done.summary.points);

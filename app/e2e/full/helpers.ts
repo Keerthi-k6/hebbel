@@ -117,6 +117,17 @@ export async function continueRound(page: Page, touch: boolean): Promise<void> {
   await activate(next, touch);
 }
 
+/**
+ * The seventh verdict leads to the result screen (UI v2 stage 4); this waits for it and
+ * opens the recap with View recap. Not run here: Playwright is not installed on this Mac.
+ */
+export async function openRecap(page: Page, touch: boolean): Promise<void> {
+  const result = page.locator('[data-screen="result"]');
+  await expect(result).toBeVisible();
+  await activate(result.getByRole("button", { name: "View recap" }), touch);
+  await expect(page.locator(".hb-recap")).toBeVisible();
+}
+
 /** The kicker line of the prompt on screen, "Round N of 7". */
 export function roundHeading(page: Page, n: number): Locator {
   return page.getByText(`Round ${n} of 7`);

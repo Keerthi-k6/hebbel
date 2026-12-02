@@ -195,6 +195,7 @@ async function zeroRecap(): Promise<string> {
     await flush();
     t.controller.continue();
   }
+  t.controller.showRecap();
   expectPhase(t, "epoch_end");
   return textOf(t.markup());
 }
@@ -250,6 +251,7 @@ async function shareSection(
           points: r.score,
           tiers: r.tiers,
           strip: r.strip,
+          picture: { tier: "fine", timedOut: false, stage: 3 },
         },
         deps: defaultShare(),
         state: model.getState(),

@@ -111,7 +111,8 @@ test.describe("growth during the day", () => {
     // a second happy voice after the last card.
     await startCyanWatch(page);
     await activate(page.locator(".hb-verdict .hb-vnext"), true);
-    await expect(page.locator(".hb-recap")).toBeVisible();
+    // The celebration plays under the result screen; the recap then opens quietly.
+    await expect(page.locator('[data-screen="result"]')).toBeVisible();
     await page.waitForTimeout(2_500);
     const end = await stopCyanWatch(page);
     expect(end.max, "no second growth at the epoch end").toBeLessThan(0.05);

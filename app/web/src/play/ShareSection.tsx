@@ -22,13 +22,18 @@ import {
   ShareModel,
   type ShareState,
 } from "./share-model";
+import type { SharePictureSpec } from "./share-picture";
 
 export interface ShareDeps {
   challenge: ChallengeState;
   env: ShareEnv;
   /** This page without its fragment, e.g. origin plus path. */
   linkBase: string;
-  loadSnapshot: () => Promise<Blob>;
+  /**
+   * Draws the share picture for a spec (B-20): the mascot on its own, never the live scene.
+   * May reject; the card then shows its plain no-picture line.
+   */
+  loadSnapshot: (spec: SharePictureSpec) => Promise<Blob>;
 }
 
 export interface ShareSectionInput {
@@ -39,9 +44,14 @@ export interface ShareSectionInput {
   tiers: readonly TierId[];
   /** The strip as the HUD shows it, timeouts marked. */
   strip: readonly StripItem[];
+  /** What the share picture draws: the final tier, a timeout flag and the mascot stage. */
+  picture: SharePictureSpec;
 }
 
 export const MANUAL_HINT = "Press and hold to copy.";
+/** Shown when the picture could not be made (B-17): plain, and says what still works. */
+export const PICTURE_FAILED_NOTE =
+  "The picture could not be made. Copy result still works.";
 
 const IDLE_STORE = {
   subscribe: () => () => {},
@@ -252,6 +262,10 @@ export function ShareSectionView({
             onHallOfFame();
           },
         };
+  const notes = [
+    state.picture.status === "none" ? PICTURE_FAILED_NOTE : "",
+    state.link === "copied" ? "Challenge link copied." : "",
+  ].filter(Boolean);
   return (
     <div className="hb-sharebox">
       <ShareCardView
@@ -259,14 +273,20 @@ export function ShareSectionView({
         state={copyState}
         onCopy={onCopyText}
         strip={input.strip}
+        copyKind="primary"
         {...(src ? { snapshotSrc: src } : {})}
       />
-      <p className="hb-note">
-        Set a score to beat · {input.points} pts. Your friend gets the same
-        seven prompts.
-      </p>
+      {notes.length > 0 ? (
+        <p className="hb-note" role="status" aria-live="polite">
+          {notes.join(" ")}
+        </p>
+      ) : null}
       {link ? (
-        <>
+        <div className="hb-sharechallenge">
+          <p className="hb-note">
+            Set a score to beat · {input.points} pts. Your friend gets the same
+            seven prompts.
+          </p>
           <button
             type="button"
             className="hb-btn hb-k-secondary"
@@ -283,27 +303,15 @@ export function ShareSectionView({
               Copy challenge link
             </button>
           ) : null}
-        </>
+        </div>
       ) : null}
-      <p className="hb-note" role="status" aria-live="polite">
-        {state.picture.status === "loading" ? "Taking a picture. " : ""}
-        {state.picture.status === "none" ? "The snapshot did not load. " : ""}
-        {state.link === "copied" ? "Challenge link copied. " : ""}
-      </p>
       {state.link === "manual" && link ? (
         <ManualField value={link} label="Copy didn't work here." />
       ) : null}
       {answers.length > 0 ? (
-        <details
-          className="hb-private"
-          onToggle={(e) => {
-            // B-02: the recap card is fitted to the viewport, so the opened list starts
-            // below the fold and the tap looked like it did nothing. Bring the reveal
-            // into view inside the card's own scroll area.
-            if (e.currentTarget.open)
-              e.currentTarget.scrollIntoView({ block: "nearest" });
-          }}
-        >
+        // Open by default (UI v2 stage 4): the player's own answers are on screen at once,
+        // and the recap panel scrolls to them. No scroll-into-view: the list is already there.
+        <details className="hb-private" open>
           <summary>View answers</summary>
           <ol>
             {answers.map((a, i) => (
@@ -313,16 +321,14 @@ export function ShareSectionView({
           </ol>
         </details>
       ) : null}
-      <div className="hb-shareactions">
-        <a
-          className="hb-btn hb-k-secondary"
-          href={HALL_OF_FAME_HREF}
-          {...hallOfFame}
-        >
-          View Hall of Fame
-        </a>
-        {exit}
-      </div>
+      <div className="hb-shareactions">{exit}</div>
+      <a
+        className="hb-k-quiet hb-halllink"
+        href={HALL_OF_FAME_HREF}
+        {...hallOfFame}
+      >
+        View Hall of Fame
+      </a>
     </div>
   );
 }
@@ -344,15 +350,18 @@ export function ShareSection({
   exit?: ReactNode;
 }) {
   const [model, setModel] = useState<ShareModel | null>(null);
+  // Keyed on the spec's parts, not the object, so a re-render never retakes the picture.
+  const { tier, timedOut, stage } = input.picture;
+  const { env, loadSnapshot } = deps;
   useEffect(() => {
     const m = new ShareModel({
-      env: deps.env,
-      loadSnapshot: deps.loadSnapshot,
+      env,
+      loadSnapshot: () => loadSnapshot({ tier, timedOut, stage }),
     });
     setModel(m);
     void m.takeSnapshot();
     return () => m.dispose();
-  }, [deps.env, deps.loadSnapshot]);
+  }, [env, loadSnapshot, tier, timedOut, stage]);
   const store = model ?? IDLE_STORE;
   const state = useSyncExternalStore(
     store.subscribe,

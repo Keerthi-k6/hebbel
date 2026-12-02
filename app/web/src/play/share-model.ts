@@ -118,7 +118,8 @@ export class ShareModel {
     if (run !== this.token || this.disposed) return;
     if (
       !(blob instanceof Blob) ||
-      !/^image\/(png|jpeg|webp)$/.test(blob.type)
+      !/^image\/(png|jpeg|webp)$/.test(blob.type) ||
+      blob.size === 0
     ) {
       return none();
     }

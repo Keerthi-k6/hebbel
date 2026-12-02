@@ -6,6 +6,7 @@ import {
   PlayerStateV1Schema,
   type PublicDay,
   type ScoredAnswer,
+  TIERS,
   type TierId,
 } from "@hebbel/contracts";
 import {
@@ -105,7 +106,12 @@ type Ui =
       failed: boolean;
     }
   | { k: "voided" }
-  | { k: "result"; card: ResultSnapshot["card"] }
+  | {
+      k: "result";
+      card: ResultSnapshot["card"];
+      summary: EpochSummary;
+      share: EpochEndSnapshot["share"];
+    }
   | { k: "epoch_end"; summary: EpochSummary; share: EpochEndSnapshot["share"] };
 
 function cardFrom(scored: ScoredAnswer, locked: boolean): CardData {
@@ -312,7 +318,15 @@ export function createSessionController(
       case "voided":
         return { phase: "voided", ...common() };
       case "result":
-        return { phase: "result", ...common(), card: ui.card };
+        if (!state) throw new Error("session not started");
+        return {
+          phase: "result",
+          ...common(),
+          card: ui.card,
+          summary: ui.summary,
+          share: ui.share,
+          network: toVisualState(networkFor(state)),
+        };
       case "epoch_end": {
         if (!state) throw new Error("session not started");
         return {
@@ -790,7 +804,8 @@ export function createSessionController(
     }
     const rec = state.history.find((h) => h.dayId === day?.dayId);
     if (!rec) return;
-    ui = epochEnd(rec);
+    // The last verdict leads to the result screen (score and strip); View recap goes on.
+    ui = resultUi(rec);
     emit();
   }
 
@@ -855,22 +870,46 @@ export function createSessionController(
    */
   function showResult(): void {
     if (!state || !day) return;
-    if (!finishedRecord()) return;
+    const rec = finishedRecord();
+    if (!rec) return;
+    ui = resultUi(rec);
+    emit();
+  }
+
+  /**
+   * The result screen's state: the last round's card and the run's score. The card comes
+   * from the stored round, falling back to the history record when the round is gone.
+   */
+  function resultUi(rec: PlayerStateV1["history"][number]): Ui {
+    if (!state) throw new Error("session not started");
     const today = state.today;
     const results = today && today.dayId === day?.dayId ? today.results : null;
     const last = results?.[results.length - 1] ?? null;
-    if (!last) return;
-    const card: ResultSnapshot["card"] =
-      "timedOut" in last
-        ? { kind: "lost" }
-        : {
-            kind: "scored",
-            tier: last.tier,
-            display: last.display ?? null,
-            points: last.points,
-          };
-    ui = { k: "result", card };
-    emit();
+    let card: ResultSnapshot["card"];
+    if (last) {
+      card =
+        "timedOut" in last
+          ? { kind: "lost" }
+          : {
+              kind: "scored",
+              tier: last.tier,
+              display: last.display ?? null,
+              points: last.points,
+            };
+    } else if (rec.timedOut[rec.timedOut.length - 1]) {
+      card = { kind: "lost" };
+    } else {
+      const tier = rec.tiers[rec.tiers.length - 1] ?? "hall";
+      card = {
+        kind: "scored",
+        tier,
+        display: null,
+        points: TIERS[tier].points,
+      };
+    }
+    const end = epochEnd(rec);
+    if (end.k !== "epoch_end") throw new Error("epoch end expected");
+    return { k: "result", card, summary: end.summary, share: end.share };
   }
 
   /** Opens the finished day's recap by choice, from the home or result screen (D-118). */

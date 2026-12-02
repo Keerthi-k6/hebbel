@@ -3,6 +3,7 @@ import {
   beginRound,
   continueRound,
   openHome,
+  openRecap,
   roundHeading,
   seedState,
   send,
@@ -47,7 +48,7 @@ test.describe("the dev stub judge", () => {
       await continueRound(page, true);
     }
 
-    // The round closes: seven stub-scored answers reach the recap.
-    await expect(page.locator(".hb-recap")).toBeVisible();
+    // The round closes: seven stub-scored answers reach the result screen, then the recap.
+    await openRecap(page, true);
   });
 });

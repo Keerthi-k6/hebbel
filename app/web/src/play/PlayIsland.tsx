@@ -19,6 +19,7 @@ import type { ShareDeps } from "./ShareSection";
 import { browserStorage, readTotals } from "./saved";
 import { DPR_CAP, startScene } from "./scene";
 import { browserShareEnv } from "./share-env";
+import { renderSharePicture } from "./share-picture";
 import "./play.css";
 
 /** The audio module instance (the Web Audio engine behind the director's interface). */
@@ -228,9 +229,9 @@ function Playing({ rt }: { rt: Runtime }) {
         typeof window === "undefined"
           ? ""
           : `${window.location.origin}${window.location.pathname}`,
-      loadSnapshot: () => director.snapshot(),
+      loadSnapshot: (spec) => renderSharePicture(spec),
     }),
-    [director],
+    [],
   );
   return <PlayView view={view} actions={actions} share={share} sound={sound} />;
 }
