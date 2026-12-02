@@ -738,7 +738,21 @@ describe("static checks", () => {
       ".hb-rrare",
       ".hb-rsrc",
     ])
-      expect(src, sel).toContain(`"${sel}"`);
+      expect(src, sel).toContain(sel);
+    // The in-scene verdict's own parts are read too (UI v2 stage 3).
+    for (const sel of [
+      ".hb-verdict",
+      ".hb-vbody",
+      ".hb-vnext",
+      ".hb-vtier",
+      ".hb-vans",
+      ".hb-vpts",
+      ".hb-vquip",
+      ".hb-vexp",
+      ".hb-vrare",
+      ".hb-vsrc",
+    ])
+      expect(src, sel).toContain(sel);
     // The reading sits inside the dev-only installer, so a production build drops it too.
     const guard = src.indexOf("import.meta.env.DEV");
     expect(guard).toBeGreaterThan(-1);

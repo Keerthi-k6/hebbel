@@ -117,7 +117,7 @@ for (const size of PHONE_SIZES) {
 
       // The sheet still works: Continue moves on, and the fit rule holds again
       // once the dock is back to the prompt.
-      await activate(sheet.locator(".hb-cta"), true);
+      await activate(sheet.locator(".hb-vnext"), true);
       await expect(page.locator(".hb-field")).toBeVisible();
       await expectSettledGeometry(page, "prompt after the sheet");
       await expect(page.locator(SHEET)).toHaveCount(0);

@@ -13,7 +13,7 @@ export const HOME_PATH = "/";
 const PLAYER_STATE_KEY = "hebbel.state";
 
 /** The result card, a bottom sheet in the dock. Absent while the pull-out plays. */
-export const SHEET = ".hb-reveal.hb-sheet";
+export const SHEET = ".hb-verdict";
 
 /** True in the mobile project, whose taps are real touch input. */
 export function hasTouch(): boolean {
@@ -109,7 +109,7 @@ export async function waitCard(page: Page): Promise<Locator> {
 
 /** Continues from a card: "Next round", or "See recap" on the seventh. */
 export async function continueRound(page: Page, touch: boolean): Promise<void> {
-  await activate(page.locator(`${SHEET} .hb-cta`), touch);
+  await activate(page.locator(`${SHEET} .hb-vnext`), touch);
 }
 
 /** The kicker line of the prompt on screen, "Round N of 7". */
