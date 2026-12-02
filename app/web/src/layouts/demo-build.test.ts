@@ -166,7 +166,15 @@ function identifyingStrings(file: string): string[] {
   if (file.endsWith(".jsonl")) {
     return [...text.matchAll(/^\{"id":"([^"]+)"/gm)].map((m) => m[1] ?? "");
   }
-  const day = JSON.parse(text) as {
+  // Only JSON is parsed: the directories also carry non-JSON files (the bank's sql
+  // dump), whose records the json files already name.
+  if (!file.endsWith(".json")) return [];
+  // The bank exports are arrays of entries; the day files are objects. An array-topped
+  // file contributes no needles here, on purpose: its prompt ids are the day files' own
+  // (already scanned) and its norms are answer texts, which this scan never uses (the
+  // golden set's rule). A plain `entries?.flatMap` would crash: on an array the name
+  // resolves to the inherited Array method, not a field.
+  const day = (Array.isArray(JSON.parse(text)) ? {} : JSON.parse(text)) as {
     dayId?: string;
     contentVersion?: string;
     prompts?: { id: string; text: string }[];

@@ -55,8 +55,13 @@ function pctText(p: number): string {
   return p < 1 ? p.toFixed(1) : String(Math.round(p));
 }
 
-/** Plain-text rarity line. Everything here is rendered as text by React. */
-export function rarityLine(rarity: RarityReveal | undefined): string {
+/** Plain-text rarity line. Everything here is rendered as text by React. When `hideTop`
+ * is set the top list is left out: a wrong answer never names the accepted answers
+ * (B-03) — the card shows the tier and the player's own share line only. */
+export function rarityLine(
+  rarity: RarityReveal | undefined,
+  hideTop = false,
+): string {
   if (!rarity) return "";
   const parts: string[] = [];
   if (rarity.sharePct === null) parts.push("no match");
@@ -65,10 +70,12 @@ export function rarityLine(rarity: RarityReveal | undefined): string {
       `${rarity.estimated ? "about " : ""}${pctText(rarity.sharePct)}% gave this answer`,
     );
   if (rarity.estimated) parts.push("estimate");
-  const top = rarity.top
-    .slice(0, 3)
-    .map((t) => `${t.display} ${pctText(t.pct)}%`);
-  if (top.length > 0) parts.push(`top: ${top.join(", ")}`);
+  if (!hideTop) {
+    const top = rarity.top
+      .slice(0, 3)
+      .map((t) => `${t.display} ${pctText(t.pct)}%`);
+    if (top.length > 0) parts.push(`top: ${top.join(", ")}`);
+  }
   return parts.join(" · ");
 }
 
@@ -100,7 +107,12 @@ export function ResultCard({
       : null;
   const sourceTitle =
     result.kind === "scored" ? result.source?.title : undefined;
-  const rare = rarityLine(result.rarity);
+  // A wrong answer (hall) never names the accepted answers, even if a reply carried
+  // them (B-03): the card drops the top list and keeps the player's own share line.
+  const rare = rarityLine(
+    result.rarity,
+    result.kind === "scored" && result.tier === "hall",
+  );
   const title = lost ? "Signal lost" : tier.name;
   const glyph = lost ? "◌" : tier.glyph;
   // Points always come from TIERS, never from a payload (D-067b: display only).
