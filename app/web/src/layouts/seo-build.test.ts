@@ -134,6 +134,7 @@ describe("built site", () => {
   const pages: [string, string][] = [
     ["index.html", "/"],
     ["how-to-play/index.html", "/how-to-play/"],
+    ["hall-of-fame/index.html", "/hall-of-fame/"],
     ["about/index.html", "/about/"],
     ["privacy/index.html", "/privacy/"],
     ["archive/index.html", "/archive/"],
@@ -178,6 +179,52 @@ describe("built site", () => {
   it("has the web application on home and the questions on how to play", () => {
     expect(read("index.html")).toContain('"WebApplication"');
     expect(read("how-to-play/index.html")).toContain('"FAQPage"');
+  });
+
+  it("home is one screen: the web application data, no FAQ data and none of the long sections (UI v2 stage 2)", () => {
+    const home = read("index.html");
+    expect(home).not.toContain('"FAQPage"');
+    // Failure path: the moved sections never come back to the home markup.
+    for (const gone of [
+      "What your signal can do",
+      "One prompt, two routes",
+      "Run recap",
+      "hb-faq",
+      'id="faq"',
+      'id="hall-of-fame"',
+      "fly-through",
+    ])
+      expect(home, gone).not.toContain(gone);
+    // Without scripts the page still says what Hebbel is and links onward.
+    expect(home).toContain("<noscript>");
+    expect(home).toContain("<h1>Hebbel</h1>");
+    expect(home).toContain('href="/hall-of-fame/"');
+    expect(home).toContain('href="/how-to-play/"');
+  });
+
+  it("How to play carries the rules, the tier guide, the example, the recap and the FAQ", () => {
+    const how = read("how-to-play/index.html");
+    for (const part of [
+      "One prompt, two routes",
+      "What your signal can do",
+      "Run recap",
+      "What kind of trivia is Hebbel?",
+      "Pinecone — Slop — +5 pts",
+    ])
+      expect(how, part).toContain(part);
+    expect(how).not.toContain("fly-through");
+  });
+
+  it("the Hall of Fame has its own page with one h1, linked from the footer and the sitemap", () => {
+    const hall = read("hall-of-fame/index.html");
+    expect(hall.match(/<h1/g)?.length).toBe(1);
+    expect(hall).toContain('id="hall-of-fame"');
+    expect(hall).toContain("Public rankings are not available yet.");
+    expect(read("sitemap.xml")).toContain(`<loc>${SITE}/hall-of-fame/</loc>`);
+    for (const f of ["about/index.html", "how-to-play/index.html"])
+      expect(read(f)).toContain('href="/hall-of-fame/">Hall of Fame</a>');
+    // Failure path: a page that is not in the footer list is not linked.
+    expect(read("about/index.html")).not.toContain('href="/nope/"');
   });
 
   it("covers the pronunciation on the about page", () => {
