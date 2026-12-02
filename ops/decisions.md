@@ -1188,3 +1188,13 @@ Entry format:
 - answer: Top priority. One task for both: the home page is always the entry point and the target of Back to title (fix the route or state that keeps the recap open, including after a reload and from the browser back button); a finished day may show a "come back tomorrow" or view-recap option on the home page but must never trap the player on the recap. Add tests (component test plus a Playwright step or a unit test of the restore logic; Playwright may be unavailable, see P2-31). Mark B-10 and B-11 fixed with the commit. The assistant deploys when it merges.
 - answered-by: assistant under D-066 (the owner reported the bugs and asked for fixes, 2026-12-02)
 - applied:
+
+## D-119 UI polish: build docs/ui-spec-v1.md in stages; remove the fly-through
+- task: new tasks (next free P2 ids), builder-ui, D-105 rules (no per-task reviews). Stage order is in `docs/ui-spec-v1.md` "Build stages".
+- status: answered
+- asked: 2026-12-03
+- question: the owner finds the page flow, spacing, content, buttons and mobile fit poor and asked for a full polish; the assistant wrote `docs/ui-spec-v1.md` (one system: spacing, type, buttons, layout, flow) after studying a reference game's flow on a phone. The owner answered yes to the three open questions and asked to remove "Watch the fly-through".
+- recommendation: build the spec in the five stages, one stage at a time, deploy each.
+- answer: Go. Start with stage 1 (tokens, the four button kinds, the page shell with `100dvh` and safe areas, and a layout test at 360, 390, 430, 768, 1280 and 1440 px that fails on clipped or overlapping elements). Then stage 2 (home and menu, with the rules, tiers and FAQ moved to How to play, Training party under Menu, and the fly-through removed everywhere: button, code, copy, tests, FAQ text), stage 3 (play: answering and the verdict with the 3-second auto-advance and tap to skip), stage 4 (result and recap, including B-20), stage 5 (other pages and the passphrase gate page, B-25). Fold the open bugs B-20 to B-25 into these stages where they touch the same screen; B-22, B-23 and B-24 (judge and rarity) stay separate tasks. Keep the theme and colour tokens; do not copy another game's art, wording or name. Parallel builders only where the files do not overlap. After each stage merges, the corp session deploys and plays the live site.
+- answered-by: owner (relayed by the assistant), 2026-12-03
+- applied:

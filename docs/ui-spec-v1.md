@@ -1,6 +1,6 @@
 # UI spec v1: one system for every screen
 
-Status: proposal for the owner's review, 2026-12-03. Nothing here is built yet.
+Status: approved by the owner on 2026-12-03 (all three open questions answered yes; the fly-through is removed). Build in the stages below.
 
 The theme stays as locked in `docs/10-locked-theme.md` (deep space, the network, the pixel mascot, dark, green and cyan, mono type). This spec changes the system underneath: spacing, type, buttons, layout, flow. Why: the first phone tests found a dead-end flow, clipped text, misaligned buttons and a page that only half fits a phone.
 
@@ -89,6 +89,7 @@ Home (phone):
  |        Begin training        |   primary
  +------------------------------+
  [ View archive ] [ How to play ]    quiet row
+ (Training party lives under Menu)
 ```
 Rules, FAQ and the signal-tier guide move to their own pages (How to play). No scrolling on home.
 
@@ -127,8 +128,9 @@ Recap: back arrow top left, answers list open by default, share picture with the
 
 After each stage the assistant plays the live site end to end on a phone and a laptop size (`ops/qa-play-protocol.md`) and logs what is left in `ops/bugs-*.md`.
 
-## Open questions for the owner
+## Decisions (owner, 2026-12-03)
 
-- Move the how-to-play text, signal tiers and FAQ off the home page to the How to play page? (Recommended.)
-- Auto-advance after the verdict (with tap to skip), or always wait for a tap? (Recommended: auto-advance after about 3 seconds, tap to skip.)
-- Keep the "Training party" and "Watch the fly-through" buttons on home? (Recommended: move both under Menu until they work, so home has one action.)
+- Rules, signal tiers and FAQ move off the home page to the How to play page. Yes.
+- After a verdict the next prompt follows after about 3 seconds; a tap skips the wait. Yes.
+- "Training party" moves under Menu until it works, so home has one action. Yes.
+- "Watch the fly-through" is removed from the game entirely: the button, its code path and its copy (How to play, FAQ, tests). The owner does not want it.
