@@ -1,0 +1,119 @@
+/*
+ * The reading pages (UI v2 stage 5, docs/ui-spec-v1.md): How to play, About, Privacy, Archive,
+ * an archive day and the Hall of Fame share one shell. SiteCopy.astro draws the column, the
+ * Home link and the footer; this sheet holds the page wrapper and the parts the pages share.
+ * Spacing and type use the stage 1 tokens only (tokens.css); the buttons are the four kinds of
+ * buttons.css, which need the .hb-root wrapper this page carries.
+ */
+.hb-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--color-hb-bg);
+}
+/* The top bar is the home bar (title.css .hb-sitebar); on a page it sits above the column in
+   flow, and it does not catch the scroll. */
+.hb-pagebar {
+  flex: none;
+}
+
+/* The page's one line under the title. */
+.site-copy .hb-pagelede {
+  margin: 0 0 var(--hb-space-16);
+  font-size: var(--hb-text-16);
+  color: var(--color-hb-phosphor);
+}
+/* The numbered rules: the number sits in a small square, the text wraps beside it. */
+.site-copy .hb-landing-steps {
+  padding-left: 0;
+}
+.site-copy .hb-landing-steps li {
+  margin: 0;
+}
+
+/* The two-routes example: a cyan-edged panel, one row per route. */
+.site-copy > .hb-howexample {
+  border-left: 2px solid var(--color-hb-cyan);
+}
+.hb-howexample .hb-example-rows {
+  margin: var(--hb-space-12) 0;
+  padding: 0;
+  list-style: none;
+}
+.hb-howexample .hb-example-rows li {
+  margin: 0;
+  padding: var(--hb-space-8) 0;
+  border-top: 1px solid var(--color-hb-line);
+  font-size: var(--hb-text-14);
+}
+.site-copy .hb-example-small {
+  margin: 0;
+  font-size: var(--hb-text-12);
+  color: var(--color-hb-muted);
+}
+
+/* The tier guide on How to play: every card in one flowing grid, no sideways swipe. One column
+   on a phone, two once the column has room. It overrides the gallery's phone strip (game.css),
+   which stays for the cards elsewhere. */
+.hb-tierguide .hb-gallery {
+  display: grid;
+  grid-template-columns: 1fr;
+  overflow: visible;
+  scroll-snap-type: none;
+  gap: var(--hb-space-12);
+  max-width: none;
+  padding: 0;
+}
+.hb-tierguide .hb-gallery > li {
+  flex: none;
+  min-width: 0;
+}
+@media (min-width: 560px) {
+  .hb-tierguide .hb-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The closing action: the one primary on the page, full width of the column. */
+.site-copy .hb-pagecta {
+  margin: var(--hb-space-24) 0 0;
+}
+.site-copy .hb-pagecta a {
+  text-decoration: none;
+}
+
+/* The archive: one 48 high row per closed day, left aligned. */
+.site-copy .hb-daylist {
+  margin: 0 0 var(--hb-space-16);
+  padding: 0;
+  list-style: none;
+}
+.site-copy .hb-daylist li {
+  margin: 0;
+}
+.site-copy .hb-daylist li + li {
+  margin-top: var(--hb-space-8);
+}
+.hb-root .site-copy .hb-daylist a {
+  width: 100%;
+  justify-content: flex-start;
+  text-decoration: none;
+}
+/* An archive day's answers: one panel per prompt, each answer a row. */
+.site-copy .hb-answers {
+  padding-left: var(--hb-space-24);
+}
+.site-copy .hb-answers p {
+  margin: var(--hb-space-4) 0 0;
+  color: var(--color-hb-muted);
+}
+
+/* The Hall of Fame is a section with its own h1: it takes the page title size, like every page. */
+.site-copy .hb-landing-section > h1 {
+  margin: 0 0 var(--hb-space-8);
+  font-size: var(--hb-text-28);
+  line-height: var(--hb-leading-large);
+}
+.site-copy .hb-landing-section table {
+  table-layout: fixed;
+}

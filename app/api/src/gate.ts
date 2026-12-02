@@ -249,7 +249,8 @@ button:hover{background:#b8ffca;border-color:#b8ffca}
  * The SHA-256 of GATE_CSS in CSP source form ('sha256-' plus base64). A test recomputes it
  * from GATE_CSS with Web Crypto and fails on any drift.
  */
-export const GATE_STYLE_HASH = "sha256-Tzvkg5BbENmkbPaME3FqxmQHpkSbyQRx6j2hLEiNujE=";
+export const GATE_STYLE_HASH =
+  "sha256-Tzvkg5BbENmkbPaME3FqxmQHpkSbyQRx6j2hLEiNujE=";
 
 /** The gate page's CSP: nothing allowed but the form post and the one hashed style block. */
 export const GATE_CSP = `default-src 'none'; style-src '${GATE_STYLE_HASH}'; form-action 'self'`;

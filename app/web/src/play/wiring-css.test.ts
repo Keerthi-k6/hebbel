@@ -248,6 +248,8 @@ describe("menu tiles (B-27)", () => {
   });
   it("the check catches a tile without it (failure path)", () => {
     const planted = titleCss.replace("align-content: center;", "");
-    expect(decl(blocks(".hb-menuitem", planted).join(";"), "align-content")).toBeUndefined();
+    expect(
+      decl(blocks(".hb-menuitem", planted).join(";"), "align-content"),
+    ).toBeUndefined();
   });
 });

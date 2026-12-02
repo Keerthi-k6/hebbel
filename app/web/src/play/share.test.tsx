@@ -469,7 +469,7 @@ describe("challenge link", () => {
     expect(out).not.toContain("Same seven prompts.");
   });
 
-  it("an invalid link shows the quiet note and Back to title (failure path)", async () => {
+  it("an invalid link shows the quiet note and Home (failure path)", async () => {
     const t = setup();
     t.director.attach();
     await t.controller.start();
@@ -477,7 +477,7 @@ describe("challenge link", () => {
     const out = html(t, deps({ challenge: readChallenge(frag) }));
     // The apostrophe renders escaped in static markup.
     expect(out).toContain("This challenge link couldn&#x27;t be opened.");
-    expect(out).toContain("Back to title");
+    expect(out).toContain(">Home<");
     expect(out).not.toContain("challenger");
     expect(out).not.toContain(frag.slice(3, 20));
     expect(out).not.toContain("9999");

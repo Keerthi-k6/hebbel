@@ -734,7 +734,7 @@ describe("challenge round trip", () => {
     const h = textOf(t.markup(defaultShare(readChallenge("#c=!!!"))));
     expect(h).toContain(INVALID_CHALLENGE_NOTE);
     expect(h).toContain(`href="${BASE}"`);
-    expect(h).toContain("Back to title");
+    expect(h).toContain(">Home<");
     // A way back: Begin training is still offered on the title.
     expect(buttonTag(h, "Begin training")).not.toBeNull();
   });
