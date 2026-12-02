@@ -189,8 +189,13 @@ export function checkShell(v: Viewport, sheets: Sheets): ShellReport {
     Number.parseFloat(resolveVars(`var(${name})`, w));
   const gutter = tok("--hb-gutter");
   const touch = tok("--hb-touch");
-  const primary = tok("--hb-button-primary");
-  const secondary = tok("--hb-button-secondary");
+  // The heights the kind classes really set, not the token they should come from.
+  const kindHeight = (kind: string): number =>
+    evalPx(declOf(sheets.buttons, `.hb-root .hb-k-${kind}`, "min-height"), w);
+  const primary = kindHeight("primary");
+  const secondary = kindHeight("secondary");
+  const quiet = kindHeight("quiet");
+  const icon = kindHeight("icon");
   const s4 = tok("--hb-space-4");
   const s8 = tok("--hb-space-8");
   const s12 = tok("--hb-space-12");
@@ -206,6 +211,9 @@ export function checkShell(v: Viewport, sheets: Sheets): ShellReport {
     add("home", "primary", `primary height ${primary} is under 56`);
   if (!(secondary >= 48))
     add("home", "secondary", `secondary height ${secondary} is under 48`);
+  if (!(quiet >= 48))
+    add("home", "quiet", `quiet hit area ${quiet} is under 48`);
+  if (!(icon >= 48)) add("home", "icon", `icon height ${icon} is under 48`);
   const content = w - 2 * gutter;
   if (content < 280)
     add("home", "width", `content ${content} cannot hold a button label`);

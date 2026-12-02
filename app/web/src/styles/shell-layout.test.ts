@@ -221,7 +221,8 @@ describe("layout at the six viewports (css-level; no browser ran)", () => {
     // Allowed: the intro owns an overflow-y: auto box and the page never scrolls (B-15);
     // stage 2 cuts home to one action, which removes the scroll.
     expect(sheets.title).toMatch(/\.hb-titleintro\s*\{[^}]*overflow-y:\s*auto/);
-    expect(scrolls.length).toBeLessThanOrEqual(1);
+    expect(scrolls).toHaveLength(1);
+    expect(scrolls[0]).toContain("360x640");
   });
 
   describe("failure paths: the check catches what it should", () => {
@@ -233,23 +234,20 @@ describe("layout at the six viewports (css-level; no browser ran)", () => {
       expect(problems.some((p) => p.screen === "play")).toBe(true);
     });
 
-    it("a shrunk tap target token is reported at every size", () => {
-      const bad: Sheets = sheets;
-      // The model reads the real theme token; plant the drift through a primary height.
-      const shrunk = bad.buttons.replace(
-        "min-height: var(--hb-button-primary);",
-        "min-height: 40px;",
-      );
-      expect(shrunk).not.toBe(bad.buttons);
-      expect(
-        evalPx(declOf(shrunk, ".hb-root .hb-k-primary", "min-height"), 360),
-      ).toBe(40);
-      expect(
-        evalPx(
-          declOf(bad.buttons, ".hb-root .hb-k-primary", "min-height"),
-          360,
+    it("a primary button shrunk below 56 is reported at every size", () => {
+      const planted: Sheets = {
+        ...sheets,
+        buttons: sheets.buttons.replace(
+          "min-height: var(--hb-button-primary);",
+          "min-height: 40px;",
         ),
-      ).toBe(56);
+      };
+      expect(planted.buttons).not.toBe(sheets.buttons);
+      for (const v of VIEWPORTS)
+        expect(
+          checkShell(v, planted).problems.map((p) => p.rule),
+          v.name,
+        ).toContain("primary");
     });
 
     it("a mascot station anchored under the dock is reported", () => {

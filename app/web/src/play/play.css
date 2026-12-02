@@ -137,7 +137,7 @@ body {
    the card width; the height stays capped so the preview can never push the actions out of
    the first screen. */
 .hb-recap .hb-sharebox {
-  gap: 6px;
+  gap: var(--hb-space-4);
   margin-top: 8px;
 }
 .hb-recap .hb-share {
@@ -148,7 +148,7 @@ body {
   width: 100%;
   max-width: 100%;
   height: auto;
-  max-height: 80px;
+  max-height: 96px;
   object-fit: cover;
 }
 /* The recap's private answers reveal (B-02): the summary stays the browser's own compact

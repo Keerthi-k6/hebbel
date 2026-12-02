@@ -172,12 +172,16 @@ export function InputBar({
           </p>
           <button
             type="button"
-            className="hb-btn"
+            className="hb-btn hb-k-secondary"
             onClick={() => onSendSuggestion(suggestion)}
           >
             Send {suggestion}
           </button>
-          <button type="button" className="hb-btn" onClick={onKeepEditing}>
+          <button
+            type="button"
+            className="hb-btn hb-k-secondary"
+            onClick={onKeepEditing}
+          >
             Keep editing
           </button>
         </div>
