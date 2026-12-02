@@ -1,0 +1,640 @@
+{
+  "meta": {
+    "date": "2026-12-01T07:43:12.131Z",
+    "platform": "darwin arm64",
+    "chromiumVersion": "159.0.8154.6",
+    "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)"
+  },
+  "batchRuns": [
+    {
+      "tunnel": "webgl",
+      "viewport": "phone",
+      "profile": "desktop",
+      "scenario": "frontier",
+      "tunnelKind": "webgl",
+      "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "screenshot": "screenshots/webgl-phone-desktop-frontier.png",
+      "summary": {
+        "frames": 235,
+        "durationMs": 5566.4,
+        "fps": 42.21759126185686,
+        "p50": 16.700000000000273,
+        "p95": 33.40000000000009,
+        "p99": 33.400000000000546,
+        "worst": 49.90000000000009
+      },
+      "perSecondMeans": [
+        24.204761904761902,
+        23.641860465116277,
+        23.80952380952382,
+        23.48409090909089,
+        23.25581395348837,
+        23.804761904761932
+      ],
+      "tunnelReadout": "Frame rate: about 60 fps (estimate). Frame time p50 16.7 ms, p95 33.4 ms, p99 33.4 ms, over 226 frames. Tunnel: webgl."
+    },
+    {
+      "tunnel": "webgl",
+      "viewport": "phone",
+      "profile": "desktop",
+      "scenario": "hall",
+      "tunnelKind": "webgl",
+      "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "screenshot": "screenshots/webgl-phone-desktop-hall.png",
+      "summary": {
+        "frames": 279,
+        "durationMs": 6549.700000000001,
+        "fps": 42.59737087194833,
+        "p50": 16.700000000000728,
+        "p95": 33.39999999999968,
+        "p99": 33.400000000000546,
+        "worst": 33.5
+      },
+      "perSecondMeans": [
+        24.207142857142863,
+        23.641860465116267,
+        23.104545454545462,
+        23.484090909090913,
+        23.104545454545462,
+        23.25581395348837,
+        23.678947368421035
+      ],
+      "tunnelReadout": "Frame rate: about 60 fps (estimate). Frame time p50 16.7 ms, p95 33.4 ms, p99 33.4 ms, over 258 frames. Tunnel: webgl."
+    },
+    {
+      "tunnel": "webgl",
+      "viewport": "phone",
+      "profile": "mobile4x",
+      "scenario": "frontier",
+      "tunnelKind": "webgl",
+      "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "screenshot": "screenshots/webgl-phone-mobile4x-frontier.png",
+      "summary": {
+        "frames": 106,
+        "durationMs": 11483,
+        "fps": 9.23103718540451,
+        "p50": 100,
+        "p95": 133.39999999999964,
+        "p99": 149.17500000000004,
+        "worst": 166.59999999999854
+      },
+      "perSecondMeans": [
+        112.96666666666664,
+        104.99000000000005,
+        108.32999999999993,
+        106.67000000000007,
+        116.65555555555551,
+        106.66000000000004,
+        103.32999999999993,
+        104.98999999999997,
+        111.12222222222226,
+        108.32000000000008,
+        109.26666666666662
+      ],
+      "tunnelReadout": "Frame rate: about 10 fps (estimate). Frame time p50 100.0 ms, p95 133.4 ms, p99 150.0 ms, over 103 frames. Tunnel: webgl."
+    },
+    {
+      "tunnel": "webgl",
+      "viewport": "phone",
+      "profile": "mobile4x",
+      "scenario": "hall",
+      "tunnelKind": "webgl",
+      "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "screenshot": "screenshots/webgl-phone-mobile4x-hall.png",
+      "summary": {
+        "frames": 129,
+        "durationMs": 13932.8,
+        "fps": 9.258727606798347,
+        "p50": 100,
+        "p95": 133.30000000000217,
+        "p99": 145.42400000000015,
+        "worst": 150.10000000000036
+      },
+      "perSecondMeans": [
+        111.65999999999994,
+        108.33000000000001,
+        111.66000000000004,
+        112.96666666666664,
+        108.32999999999993,
+        103.32000000000008,
+        105,
+        105,
+        109.98999999999997,
+        105,
+        109.98999999999997,
+        108.32999999999993,
+        105
+      ],
+      "tunnelReadout": "Frame rate: about 10 fps (estimate). Frame time p50 100.0 ms, p95 133.3 ms, p99 150.1 ms, over 125 frames. Tunnel: webgl."
+    },
+    {
+      "tunnel": "webgl",
+      "viewport": "desktop",
+      "profile": "desktop",
+      "scenario": "frontier",
+      "tunnelKind": "webgl",
+      "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "screenshot": "screenshots/webgl-desktop-desktop-frontier.png",
+      "summary": {
+        "frames": 241,
+        "durationMs": 5449.8,
+        "fps": 44.22180630481853,
+        "p50": 16.700000000000045,
+        "p95": 33.40000000000009,
+        "p99": 33.400000000000546,
+        "worst": 33.5
+      },
+      "perSecondMeans": [
+        22.10217391304348,
+        23.641860465116277,
+        22.463043478260875,
+        22.460869565217386,
+        22.727272727272727,
+        21.875
+      ],
+      "tunnelReadout": "Frame rate: about 60 fps (estimate). Frame time p50 16.7 ms, p95 33.4 ms, p99 33.4 ms, over 237 frames. Tunnel: webgl."
+    },
+    {
+      "tunnel": "webgl",
+      "viewport": "desktop",
+      "profile": "desktop",
+      "scenario": "hall",
+      "tunnelKind": "webgl",
+      "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "screenshot": "screenshots/webgl-desktop-desktop-hall.png",
+      "summary": {
+        "frames": 285,
+        "durationMs": 6533.099999999999,
+        "fps": 43.62400697984112,
+        "p50": 16.700000000000728,
+        "p95": 33.40000000000045,
+        "p99": 33.400000000001455,
+        "worst": 33.5
+      },
+      "perSecondMeans": [
+        24.204761904761913,
+        23.106818181818177,
+        22.59111111111112,
+        22.463043478260854,
+        22.727272727272727,
+        22.460869565217408,
+        23.149999999999938
+      ],
+      "tunnelReadout": "Frame rate: about 60 fps (estimate). Frame time p50 16.7 ms, p95 33.4 ms, p99 33.4 ms, over 268 frames. Tunnel: webgl."
+    },
+    {
+      "tunnel": "webgl",
+      "viewport": "desktop",
+      "profile": "mobile4x",
+      "scenario": "frontier",
+      "tunnelKind": "webgl",
+      "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "screenshot": "screenshots/webgl-desktop-mobile4x-frontier.png",
+      "summary": {
+        "frames": 106,
+        "durationMs": 11116.2,
+        "fps": 9.535632680232453,
+        "p50": 100,
+        "p95": 133.29999999999995,
+        "p99": 133.39499999999808,
+        "worst": 133.39999999999964
+      },
+      "perSecondMeans": [
+        108.31999999999998,
+        101.67000000000007,
+        103.32999999999993,
+        106.66000000000004,
+        106.66000000000004,
+        105,
+        104.98999999999997,
+        101.67000000000007,
+        106.65999999999985,
+        100,
+        111.10000000000036
+      ],
+      "tunnelReadout": "Frame rate: about 10 fps (estimate). Frame time p50 100.0 ms, p95 133.3 ms, p99 133.4 ms, over 102 frames. Tunnel: webgl."
+    },
+    {
+      "tunnel": "webgl",
+      "viewport": "desktop",
+      "profile": "mobile4x",
+      "scenario": "hall",
+      "tunnelKind": "webgl",
+      "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+      "screenshot": "screenshots/webgl-desktop-mobile4x-hall.png",
+      "summary": {
+        "frames": 128,
+        "durationMs": 14399.399999999998,
+        "fps": 8.889259274692002,
+        "p50": 100,
+        "p95": 150,
+        "p99": 162.14500000000044,
+        "worst": 183.40000000000146
+      },
+      "perSecondMeans": [
+        116.66666666666667,
+        109.99000000000005,
+        112.95555555555559,
+        114.81111111111103,
+        112.96666666666675,
+        112.95555555555539,
+        113.33000000000011,
+        112.95555555555559,
+        108.32999999999993,
+        108.32999999999993,
+        116.65555555555572,
+        111.11111111111111,
+        108.32999999999993,
+        119.4333333333331
+      ],
+      "tunnelReadout": "Frame rate: about 10 fps (estimate). Frame time p50 100.0 ms, p95 150.0 ms, p99 166.6 ms, over 125 frames. Tunnel: webgl."
+    },
+    {
+      "tunnel": "2d",
+      "viewport": "phone",
+      "profile": "desktop",
+      "scenario": "frontier",
+      "tunnelKind": "2d",
+      "glRenderer": null,
+      "screenshot": "screenshots/2d-phone-desktop-frontier.png",
+      "summary": {
+        "frames": 183,
+        "durationMs": 5416.5,
+        "fps": 33.78565494322902,
+        "p50": 33.30000000000018,
+        "p95": 33.400000000000546,
+        "p99": 50,
+        "worst": 50.100000000000364
+      },
+      "perSecondMeans": [
+        30.809090909090905,
+        28.23611111111111,
+        29.411764705882366,
+        29.902941176470584,
+        30.391176470588242,
+        27.774999999999938
+      ],
+      "tunnelReadout": "Frame rate: about 30 fps (estimate). Frame time p50 33.3 ms, p95 33.4 ms, p99 50.0 ms, over 174 frames. Tunnel: 2d."
+    },
+    {
+      "tunnel": "2d",
+      "viewport": "phone",
+      "profile": "desktop",
+      "scenario": "hall",
+      "tunnelKind": "2d",
+      "glRenderer": null,
+      "screenshot": "screenshots/2d-phone-desktop-hall.png",
+      "summary": {
+        "frames": 225,
+        "durationMs": 6483.099999999999,
+        "fps": 34.70561922537058,
+        "p50": 33.30000000000018,
+        "p95": 33.400000000000546,
+        "p99": 50,
+        "worst": 66.70000000000005
+      },
+      "perSecondMeans": [
+        30.806060606060612,
+        28.571428571428573,
+        28.70277777777777,
+        28.238888888888898,
+        28.238888888888873,
+        28.571428571428573,
+        28.571428571428573
+      ],
+      "tunnelReadout": "Frame rate: about 30 fps (estimate). Frame time p50 33.3 ms, p95 33.4 ms, p99 50.0 ms, over 212 frames. Tunnel: 2d."
+    },
+    {
+      "tunnel": "2d",
+      "viewport": "phone",
+      "profile": "mobile4x",
+      "scenario": "frontier",
+      "tunnelKind": "2d",
+      "glRenderer": null,
+      "screenshot": "screenshots/2d-phone-mobile4x-frontier.png",
+      "summary": {
+        "frames": 106,
+        "durationMs": 13299.5,
+        "fps": 7.97022444452799,
+        "p50": 116.70000000000073,
+        "p95": 166.70000000000073,
+        "p99": 199.16999999999993,
+        "worst": 233.3000000000011
+      },
+      "perSecondMeans": [
+        135.41250000000002,
+        122.21111111111107,
+        125,
+        127.07500000000005,
+        116.66666666666667,
+        159.51428571428576,
+        119.98999999999997,
+        116.65555555555551,
+        114.82222222222218,
+        112.95555555555559,
+        122.22222222222223,
+        143.73750000000018,
+        127.79999999999927
+      ],
+      "tunnelReadout": "Frame rate: about 9 fps (estimate). Frame time p50 116.7 ms, p95 166.7 ms, p99 200.0 ms, over 100 frames. Tunnel: 2d."
+    },
+    {
+      "tunnel": "2d",
+      "viewport": "phone",
+      "profile": "mobile4x",
+      "scenario": "hall",
+      "tunnelKind": "2d",
+      "glRenderer": null,
+      "screenshot": "screenshots/2d-phone-mobile4x-hall.png",
+      "summary": {
+        "frames": 127,
+        "durationMs": 16182.699999999999,
+        "fps": 7.8478869409925425,
+        "p50": 116.79999999999927,
+        "p95": 166.6999999999989,
+        "p99": 183.37400000000048,
+        "worst": 216.60000000000036
+      },
+      "perSecondMeans": [
+        131.25,
+        129.1500000000001,
+        125.92222222222215,
+        124.07777777777785,
+        154.75714285714275,
+        135.4000000000001,
+        125,
+        122.22222222222223,
+        127.07500000000005,
+        122.21111111111107,
+        116.66666666666646,
+        122.22222222222223,
+        120.36666666666699,
+        129.1624999999999,
+        131.23749999999973,
+        150
+      ],
+      "tunnelReadout": "Frame rate: about 9 fps (estimate). Frame time p50 116.7 ms, p95 166.7 ms, p99 183.4 ms, over 124 frames. Tunnel: 2d."
+    },
+    {
+      "tunnel": "2d",
+      "viewport": "desktop",
+      "profile": "desktop",
+      "scenario": "frontier",
+      "tunnelKind": "2d",
+      "glRenderer": null,
+      "screenshot": "screenshots/2d-desktop-desktop-frontier.png",
+      "summary": {
+        "frames": 166,
+        "durationMs": 5566.5,
+        "fps": 29.821252133297403,
+        "p50": 33.30000000000018,
+        "p95": 50,
+        "p99": 50.100000000000364,
+        "worst": 66.69999999999982
+      },
+      "perSecondMeans": [
+        33.332258064516125,
+        41.996,
+        30.806060606060615,
+        31.25,
+        30.303030303030305,
+        38.89166666666665
+      ],
+      "tunnelReadout": "Frame rate: about 30 fps (estimate). Frame time p50 33.3 ms, p95 50.0 ms, p99 50.1 ms, over 152 frames. Tunnel: 2d."
+    },
+    {
+      "tunnel": "2d",
+      "viewport": "desktop",
+      "profile": "desktop",
+      "scenario": "hall",
+      "tunnelKind": "2d",
+      "glRenderer": null,
+      "screenshot": "screenshots/2d-desktop-desktop-hall.png",
+      "summary": {
+        "frames": 188,
+        "durationMs": 6633.200000000001,
+        "fps": 28.342278236748474,
+        "p50": 33.30000000000018,
+        "p95": 50,
+        "p99": 66.61299999999989,
+        "worst": 66.70000000000073
+      },
+      "perSecondMeans": [
+        35.714285714285715,
+        37.65555555555555,
+        34.44333333333334,
+        34.43999999999999,
+        37.03703703703704,
+        31.768749999999983,
+        38.1000000000001
+      ],
+      "tunnelReadout": "Frame rate: about 30 fps (estimate). Frame time p50 33.3 ms, p95 50.0 ms, p99 66.7 ms, over 183 frames. Tunnel: 2d."
+    },
+    {
+      "tunnel": "2d",
+      "viewport": "desktop",
+      "profile": "mobile4x",
+      "scenario": "frontier",
+      "tunnelKind": "2d",
+      "glRenderer": null,
+      "screenshot": "screenshots/2d-desktop-mobile4x-frontier.png",
+      "summary": {
+        "frames": 107,
+        "durationMs": 13249.499999999998,
+        "fps": 8.07577644439413,
+        "p50": 116.70000000000073,
+        "p95": 166.70000000000073,
+        "p99": 183.40000000000134,
+        "worst": 200
+      },
+      "perSecondMeans": [
+        112.95555555555555,
+        93.05833333333332,
+        152.37142857142862,
+        133.32500000000005,
+        127.07500000000005,
+        125,
+        129.1624999999999,
+        135.4000000000001,
+        118.5222222222221,
+        116.65555555555551,
+        125,
+        129.1500000000001,
+        140.0199999999997
+      ],
+      "tunnelReadout": "Frame rate: about 9 fps (estimate). Frame time p50 116.7 ms, p95 166.7 ms, p99 183.4 ms, over 104 frames. Tunnel: 2d."
+    },
+    {
+      "tunnel": "2d",
+      "viewport": "desktop",
+      "profile": "mobile4x",
+      "scenario": "hall",
+      "tunnelKind": "2d",
+      "glRenderer": null,
+      "screenshot": "screenshots/2d-desktop-mobile4x-hall.png",
+      "summary": {
+        "frames": 128,
+        "durationMs": 16182.8,
+        "fps": 7.909632449267123,
+        "p50": 116.70000000000073,
+        "p95": 150,
+        "p99": 166.69999999999956,
+        "worst": 166.70000000000073
+      },
+      "perSecondMeans": [
+        127.10000000000002,
+        124.0666666666666,
+        124.0666666666667,
+        125.92222222222215,
+        122.21111111111128,
+        124.0666666666665,
+        125,
+        125,
+        129.16250000000014,
+        124.0666666666667,
+        131.25,
+        127.07499999999982,
+        127.76666666666682,
+        124.0666666666665,
+        137.5
+      ],
+      "tunnelReadout": "Frame rate: about 9 fps (estimate). Frame time p50 116.7 ms, p95 150.0 ms, p99 166.7 ms, over 124 frames. Tunnel: 2d."
+    }
+  ],
+  "memoryRuns": [
+    {
+      "tunnel": "webgl",
+      "viewport": "phone",
+      "profile": "desktop",
+      "before": 10655852,
+      "after": 15200488
+    },
+    {
+      "tunnel": "webgl",
+      "viewport": "phone",
+      "profile": "mobile4x",
+      "before": 13326680,
+      "after": 16908284
+    },
+    {
+      "tunnel": "webgl",
+      "viewport": "desktop",
+      "profile": "desktop",
+      "before": 10629292,
+      "after": 12210576
+    },
+    {
+      "tunnel": "webgl",
+      "viewport": "desktop",
+      "profile": "mobile4x",
+      "before": 10671596,
+      "after": 15061104
+    },
+    {
+      "tunnel": "2d",
+      "viewport": "phone",
+      "profile": "desktop",
+      "before": 10545604,
+      "after": 12877916
+    },
+    {
+      "tunnel": "2d",
+      "viewport": "phone",
+      "profile": "mobile4x",
+      "before": 10697820,
+      "after": 17973320
+    },
+    {
+      "tunnel": "2d",
+      "viewport": "desktop",
+      "profile": "desktop",
+      "before": 10511684,
+      "after": 14553980
+    },
+    {
+      "tunnel": "2d",
+      "viewport": "desktop",
+      "profile": "mobile4x",
+      "before": 10756624,
+      "after": 14567072
+    }
+  ],
+  "bundle": {
+    "distFiles": [
+      {
+        "file": "_astro/HallOfFame.BppRkEsA.js",
+        "raw": 1981,
+        "gzip": 983,
+        "renderer": false
+      },
+      {
+        "file": "_astro/LabGate.BqBcYUm_.js",
+        "raw": 231,
+        "gzip": 194,
+        "renderer": false
+      },
+      {
+        "file": "_astro/LandingRecap.DcCkjjBb.js",
+        "raw": 1573,
+        "gzip": 765,
+        "renderer": false
+      },
+      {
+        "file": "_astro/PlayIsland.DoWEotTp.js",
+        "raw": 209463,
+        "gzip": 70297,
+        "renderer": false
+      },
+      {
+        "file": "_astro/ShareSection.DNo_863Y.js",
+        "raw": 10675,
+        "gzip": 4102,
+        "renderer": false
+      },
+      {
+        "file": "_astro/client.7wmLL7oC.js",
+        "raw": 212373,
+        "gzip": 65732,
+        "renderer": false
+      },
+      {
+        "file": "_astro/jsx-runtime.CoNu3EF9.js",
+        "raw": 435,
+        "gzip": 299,
+        "renderer": false
+      },
+      {
+        "file": "_astro/react.BRuyTisD.js",
+        "raw": 7876,
+        "gzip": 3027,
+        "renderer": false
+      },
+      {
+        "file": "_astro/rolldown-runtime.Dl_DZoUm.js",
+        "raw": 590,
+        "gzip": 357,
+        "renderer": false
+      },
+      {
+        "file": "_astro/saved.CskSpG2M.js",
+        "raw": 116756,
+        "gzip": 34468,
+        "renderer": false
+      },
+      {
+        "file": "_astro/src.Cb3lQjau.js",
+        "raw": 89103,
+        "gzip": 32550,
+        "renderer": true
+      }
+    ],
+    "renderer": {
+      "raw": 89103,
+      "gzip": 32550
+    },
+    "interface": {
+      "raw": 561953,
+      "gzip": 180224
+    }
+  }
+}

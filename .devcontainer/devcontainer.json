@@ -22,7 +22,11 @@
   ],
   "containerEnv": {
     "NODE_OPTIONS": "--max-old-space-size=4096",
-    "HISTFILE": "/commandhistory/.bash_history"
+    "HISTFILE": "/commandhistory/.bash_history",
+    "GIT_AUTHOR_NAME": "Hebbel agent",
+    "GIT_AUTHOR_EMAIL": "hebbel-agent@users.noreply.github.com",
+    "GIT_COMMITTER_NAME": "Hebbel agent",
+    "GIT_COMMITTER_EMAIL": "hebbel-agent@users.noreply.github.com"
   },
   "appPort": ["127.0.0.1:4321:4321", "127.0.0.1:8787:8787"],
   "forwardPorts": [4321, 8787],

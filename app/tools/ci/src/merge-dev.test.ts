@@ -6,11 +6,15 @@ import {
   checkReviews,
   expandBraces,
   isAllowedFile,
+  markAuditDone,
   mergeDev,
   parseAllowedFiles,
   parseFrontMatter,
   parseReview,
+  queueGate,
   Refusal,
+  requiredReviewers,
+  surfaceHit,
 } from "../merge-dev-lib.mjs";
 import {
   commitAll,
@@ -23,7 +27,21 @@ import {
 
 const ID = "P9-01";
 
-function taskFile(risk: string): string {
+// Git-based tests spawn many git processes and time out at the default 5000 ms when
+// several agents share the machine (D-020).
+const GIT_TEST_TIMEOUT_MS = 30_000;
+
+function taskFile(risk: string, allowed?: string[]): string {
+  // Default: the original demo list, which touches app/package.json and so needs both
+  // reviewers under D-056. A custom list replaces the bullets outright.
+  const bullets =
+    allowed === undefined
+      ? [
+          "`src/**` (new)",
+          "`docs/{a,b}/` (new)",
+          "`app/package.json` (scripts only)",
+        ]
+      : allowed.map((p) => `\`${p}\``);
   return [
     "---",
     `id: ${ID}`,
@@ -37,9 +55,7 @@ function taskFile(risk: string): string {
     "",
     "## Allowed files",
     "",
-    "- `src/**` (new)",
-    "- `docs/{a,b}/` (new)",
-    "- `app/package.json` (scripts only)",
+    ...bullets.map((b) => `- ${b}`),
     "",
     "## Checks",
     "",
@@ -76,12 +92,14 @@ function goodReview(head: string): string {
 
 type Setup = {
   risk?: string;
+  allowed?: string[];
   noTaskFile?: boolean;
   changes?: Record<string, string>;
   review?: ((head: string) => string) | null;
   ci?: "recorded" | "none";
   noBranch?: boolean;
   worktree?: boolean;
+  taskDir?: string;
 };
 
 const dirs: string[] = [];
@@ -100,8 +118,14 @@ function setup(options: Setup = {}) {
   );
   write(dir, "README.md", "readme\n");
   if (!options.noTaskFile)
-    write(dir, `tasks/review/${ID}-demo.md`, taskFile(options.risk ?? "low"));
+    write(
+      dir,
+      `tasks/${options.taskDir ?? "review"}/${ID}-demo.md`,
+      taskFile(options.risk ?? "low", options.allowed),
+    );
   commitAll(dir, "base");
+  // merge:dev runs from the checkout on dev, so the queue checkout is dev.
+  git(dir, "checkout", "-q", "-b", "dev");
 
   let head = git(dir, "rev-parse", "HEAD");
   if (!options.noBranch) {
@@ -114,7 +138,7 @@ function setup(options: Setup = {}) {
     git(dir, "add", "-A");
     git(dir, "commit", "-q", "--allow-empty", "-m", "task work");
     head = git(dir, "rev-parse", "HEAD");
-    git(dir, "checkout", "-q", "main");
+    git(dir, "checkout", "-q", "dev");
   }
   if (options.worktree) {
     git(
@@ -163,10 +187,9 @@ async function refusal(promise: Promise<unknown>): Promise<string> {
   throw new Error("expected a refusal, but the merge was allowed");
 }
 
-describe("merge:dev success path", () => {
-  it("merges with --no-ff, creates dev, cleans up and writes the audit entry", async () => {
+describe("merge:dev success path", { timeout: GIT_TEST_TIMEOUT_MS }, () => {
+  it("merges with --no-ff, cleans up and writes the audit entry", async () => {
     const { dir, head } = setup({ worktree: true });
-    expect(git(dir, "branch", "--list", "dev")).toBe("");
     const result = await mergeDev({ id: ID, cwd: dir, ...quiet });
 
     expect(result.ci).toBe("recorded result");
@@ -196,9 +219,41 @@ describe("merge:dev success path", () => {
     expect(git(dir, "status", "--porcelain")).toBe("");
   });
 
+  it("moves the task file to tasks/done and sets the audit status, in the merge result commit", async () => {
+    const { dir } = setup();
+    await mergeDev({ id: ID, cwd: dir, ...quiet });
+    expect(existsSync(join(dir, `tasks/review/${ID}-demo.md`))).toBe(false);
+    expect(existsSync(join(dir, `tasks/done/${ID}-demo.md`))).toBe(true);
+    const audit = readFileSync(join(dir, "ops/audit", `${ID}.md`), "utf8");
+    expect(audit).toMatch(/^status: done$/m);
+    expect(audit).toContain(`moved to tasks/done/${ID}-demo.md`);
+    // one commit carries the audit entry and the task move
+    const files = git(
+      dir,
+      "show",
+      "--name-only",
+      "--no-renames",
+      "--format=",
+      "HEAD",
+    )
+      .split("\n")
+      .sort();
+    expect(files).toEqual(
+      [
+        `ops/audit/${ID}.md`,
+        `tasks/done/${ID}-demo.md`,
+        `tasks/review/${ID}-demo.md`,
+      ].sort(),
+    );
+  });
+
   it("appends to an existing audit entry and deletes the remote branch", async () => {
     const { dir } = setup();
-    write(dir, `ops/audit/${ID}.md`, "# Audit\n\nstarted\n");
+    write(
+      dir,
+      `ops/audit/${ID}.md`,
+      "---\nid: P9-01\nstatus: review\n---\n\n# Audit\n\nstarted\n",
+    );
     commitAll(dir, "audit start");
     const remote = makeScratch("remote");
     dirs.push(remote);
@@ -212,7 +267,9 @@ describe("merge:dev success path", () => {
     await mergeDev({ id: ID, cwd: dir, ...quiet });
     expect(git(remote, "branch", "--list", `task/${ID}`)).toBe("");
     const audit = readFileSync(join(dir, "ops/audit", `${ID}.md`), "utf8");
-    expect(audit.startsWith("# Audit\n\nstarted\n")).toBe(true);
+    expect(audit).toContain("# Audit\n\nstarted\n");
+    expect(audit).toMatch(/^status: done$/m);
+    expect(audit).not.toMatch(/status: review/);
     expect(audit).toContain("## Merge result");
   });
 
@@ -242,9 +299,27 @@ describe("merge:dev success path", () => {
       mergeDev({ id: ID, cwd: dir, ...quiet }),
     ).resolves.toBeTruthy();
   });
+
+  it("merges with a single review for a plain low risk task (D-056)", async () => {
+    const { dir } = setup({
+      allowed: ["src/**"],
+      review: (head) => `# R\n\n${reviewSection("reviewer", head)}`,
+    });
+    await mergeDev({ id: ID, cwd: dir, ...quiet });
+    const audit = readFileSync(join(dir, "ops/audit", `${ID}.md`), "utf8");
+    expect(audit).toContain("reviews: reviewer pass");
+    expect(audit).not.toContain("security-reviewer");
+  });
+
+  it("accepts an extra security review on a plain task", async () => {
+    const { dir } = setup({ allowed: ["src/**"] });
+    await expect(
+      mergeDev({ id: ID, cwd: dir, ...quiet }),
+    ).resolves.toBeTruthy();
+  });
 });
 
-describe("merge:dev refusals", () => {
+describe("merge:dev refusals", { timeout: GIT_TEST_TIMEOUT_MS }, () => {
   it("refuses an invalid task id", async () => {
     const { dir } = setup();
     expect(await refusal(mergeDev({ id: "../x", cwd: dir, ...quiet }))).toMatch(
@@ -262,7 +337,6 @@ describe("merge:dev refusals", () => {
       expect(
         await refusal(mergeDev({ id: ID, target, cwd: dir, ...quiet })),
       ).toMatch(/only merges into dev/);
-      expect(git(dir, "branch", "--list", "dev")).toBe("");
       expect(existsSync(join(dir, "src/a.ts"))).toBe(false);
     },
   );
@@ -356,6 +430,43 @@ describe("merge:dev refusals", () => {
     );
   });
 
+  it("refuses a missing security review when the allowed files touch the API", async () => {
+    const { dir } = setup({
+      allowed: ["app/api/**"],
+      changes: { "app/api/src/thing.ts": "export {};\n" },
+      review: (head) => `# R\n\n${reviewSection("reviewer", head)}`,
+    });
+    expect(await refusal(mergeDev({ id: ID, cwd: dir, ...quiet }))).toMatch(
+      /no review from security-reviewer/,
+    );
+  });
+
+  // D-059: the gate tooling is a security surface, so a low risk gate task still needs
+  // both reviewers; the reviewer part alone refuses.
+  it.each(["app/tools/ops/review-lib.mjs", "app/tools/ci/merge-dev-lib.mjs"])(
+    "refuses a missing security review when the allowed files touch %s",
+    async (file) => {
+      const { dir } = setup({
+        allowed: [file],
+        changes: { [file]: "// gate\n" },
+        review: (head) => `# R\n\n${reviewSection("reviewer", head)}`,
+      });
+      expect(await refusal(mergeDev({ id: ID, cwd: dir, ...quiet }))).toMatch(
+        /no review from security-reviewer/,
+      );
+    },
+  );
+
+  it("merges a low risk gate task when both reviews pass", async () => {
+    const { dir } = setup({
+      allowed: ["app/tools/ops/**"],
+      changes: { "app/tools/ops/review-lib.mjs": "// gate\n" },
+    });
+    await expect(
+      mergeDev({ id: ID, cwd: dir, ...quiet }),
+    ).resolves.toBeTruthy();
+  });
+
   it("refuses a block verdict", async () => {
     const { dir } = setup({
       review: (head) =>
@@ -431,13 +542,51 @@ describe("merge:dev refusals", () => {
     );
   });
 
+  it.each(["main", `task/${ID}`])(
+    "refuses to run from the checkout on %j",
+    async (branch) => {
+      const { dir } = setup();
+      const devBefore = git(dir, "rev-parse", "dev");
+      git(dir, "checkout", "-q", branch);
+      expect(await refusal(mergeDev({ id: ID, cwd: dir, ...quiet }))).toMatch(
+        new RegExp(`current branch is "${branch}", not dev`),
+      );
+      expect(git(dir, "rev-parse", "dev")).toBe(devBefore);
+      expect(git(dir, "branch", "--list", `task/${ID}`)).toContain(
+        `task/${ID}`,
+      );
+    },
+  );
+
+  it("refuses a detached HEAD", async () => {
+    const { dir } = setup();
+    git(dir, "checkout", "-q", "--detach");
+    expect(await refusal(mergeDev({ id: ID, cwd: dir, ...quiet }))).toMatch(
+      /current branch is "HEAD", not dev/,
+    );
+  });
+
+  it("refuses a task file that is not in tasks/review", async () => {
+    const { dir } = setup({ taskDir: "doing" });
+    expect(await refusal(mergeDev({ id: ID, cwd: dir, ...quiet }))).toMatch(
+      /is not in tasks\/review\/: run task:finish first/,
+    );
+    expect(existsSync(join(dir, "src/a.ts"))).toBe(false);
+  });
+
+  it("refuses when the task file is already in tasks/done", async () => {
+    const { dir } = setup();
+    write(dir, `tasks/done/${ID}-demo.md`, "old\n");
+    commitAll(dir, "old copy in done");
+    expect(await refusal(mergeDev({ id: ID, cwd: dir, ...quiet }))).toMatch(
+      /tasks\/done\/P9-01-demo.md already exists/,
+    );
+  });
+
   it("aborts and refuses when the merge conflicts", async () => {
     const { dir } = setup({ changes: { "src/a.ts": "from task\n" } });
-    git(dir, "branch", "dev", "main");
-    git(dir, "checkout", "-q", "dev");
     write(dir, "src/a.ts", "from dev\n");
     commitAll(dir, "conflicting change on dev");
-    git(dir, "checkout", "-q", "main");
     const before = git(dir, "rev-parse", "dev");
     expect(await refusal(mergeDev({ id: ID, cwd: dir, ...quiet }))).toMatch(
       /failed and was aborted/,
@@ -445,6 +594,26 @@ describe("merge:dev refusals", () => {
     expect(git(dir, "rev-parse", "dev")).toBe(before);
     expect(git(dir, "status", "--porcelain")).toBe("");
     expect(git(dir, "branch", "--list", `task/${ID}`)).toContain(`task/${ID}`);
+  });
+});
+
+describe("audit status", () => {
+  it("sets status to done in an existing front matter", () => {
+    expect(
+      markAuditDone("---\nid: P9-01\nstatus: review\n---\n\nbody\n", ID),
+    ).toBe("---\nid: P9-01\nstatus: done\n---\n\nbody\n");
+  });
+
+  it("adds a status line when front matter has none", () => {
+    expect(markAuditDone("---\nid: P9-01\n---\n\nbody\n", ID)).toBe(
+      "---\nid: P9-01\nstatus: done\n---\n\nbody\n",
+    );
+  });
+
+  it("adds front matter when the entry has none", () => {
+    expect(markAuditDone("# Audit\n", ID)).toBe(
+      "---\nid: P9-01\nstatus: done\n---\n\n# Audit\n",
+    );
   });
 });
 
@@ -486,5 +655,123 @@ describe("parsers", () => {
     expect(checkReviews(goodReview(head), "P9-02", head).join()).toMatch(
       /is for task P9-01/,
     );
+  });
+
+  it("checks only the required reviewers when a set is given", () => {
+    const head = "a".repeat(40);
+    const single = `# R\n\n${reviewSection("reviewer", head)}`;
+    expect(checkReviews(single, ID, head, ["reviewer"])).toEqual([]);
+    expect(checkReviews(single, ID, head).join()).toMatch(
+      /no review from security-reviewer/,
+    );
+  });
+});
+
+describe("required reviewers follow the task (D-056)", () => {
+  it("requires both for high risk", () => {
+    expect(requiredReviewers({ risk: "high", patterns: ["src/**"] })).toEqual({
+      required: ["reviewer", "security-reviewer"],
+      reason: "risk: high",
+    });
+  });
+
+  it("requires both when the allowed files touch a security surface", () => {
+    for (const pattern of [
+      "app/api/**",
+      "app/api",
+      "app/tools/content/src/**",
+      "content/golden/**",
+      "app/web/src/game/api/**",
+      "app/packages/scoring/src/providers/groq.ts",
+      "app/package-lock.json",
+      "app/package.json",
+      "app/tools/ci/secret-scan.mjs",
+      "ops/secret-scan-allowlist.txt",
+      ".dev.vars",
+      ".claude/hooks/**",
+      ".claude/settings.json",
+      // the gate tooling itself (D-059)
+      "app/tools/ops/**",
+      "app/tools/ops/review-lib.mjs",
+      "app/tools/ci/merge-dev-lib.mjs",
+      "app/tools/ci/merge-dev*",
+    ]) {
+      const { required, reason } = requiredReviewers({
+        risk: "low",
+        patterns: [pattern],
+      });
+      expect(required).toEqual(["reviewer", "security-reviewer"]);
+      expect(reason).toContain("allowed files touch");
+    }
+  });
+
+  it("needs only the reviewer for a plain low or medium risk task", () => {
+    for (const risk of ["low", "medium"]) {
+      const { required, reason } = requiredReviewers({
+        risk,
+        patterns: ["src/**", "app/packages/game-core/**", "docs/**"],
+      });
+      expect(required).toEqual(["reviewer"]);
+      expect(reason).toContain(`risk: ${risk}`);
+    }
+  });
+
+  it("reports the surface category a pattern hits", () => {
+    expect(surfaceHit("app/api/**")?.category).toBe("the API");
+    expect(surfaceHit("app/tools/content/**")?.category).toBe(
+      "the content tools",
+    );
+    expect(surfaceHit("app/packages/scoring/src/providers/**")?.category).toBe(
+      "network access",
+    );
+    // The browser API client matches the API rule first; both need the security reviewer.
+    expect(surfaceHit("app/web/src/game/api/**")?.category).toBe("the API");
+    expect(surfaceHit("app/package-lock.json")?.category).toBe("dependencies");
+    expect(surfaceHit("app/tools/ci/secret-scan.mjs")?.category).toBe(
+      "secrets handling",
+    );
+    expect(surfaceHit("app/tools/ops/**")?.category).toBe(
+      "the review and merge gate tooling",
+    );
+    expect(surfaceHit("app/tools/ci/merge-dev-lib.mjs")?.category).toBe(
+      "the review and merge gate tooling",
+    );
+    expect(surfaceHit("app/tools/ci/merge-dev*")?.category).toBe(
+      "the review and merge gate tooling",
+    );
+    // ci tooling that is not the gate stays outside the gate surface
+    expect(surfaceHit("app/tools/ci/record-result.mjs")).toBeNull();
+    expect(surfaceHit("src/**")).toBeNull();
+  });
+
+  it("broad globs hit the surface through the probe paths", () => {
+    expect(surfaceHit("app/**")?.category).toBe("the API");
+    // "app/tools/**" also covers the content tools, which is reported first; both
+    // surfaces need both reviewers, so only the label differs.
+    expect(surfaceHit("app/tools/**")?.category).toBe("the content tools");
+    // a glob whose text matches no rule still fires through the gate probe paths
+    expect(surfaceHit("app/tools/ci/merge*")?.category).toBe(
+      "the review and merge gate tooling",
+    );
+    expect(surfaceHit("**")).not.toBeNull();
+  });
+
+  it("reads the gate from the queue checkout", () => {
+    const dir = makeScratch("gate");
+    dirs.push(dir);
+    initRepo(dir);
+    write(dir, `tasks/review/${ID}-demo.md`, taskFile("low", ["src/**"]));
+    commitAll(dir, "task file");
+    expect(queueGate({ root: dir, id: ID })).toEqual({
+      taskFile: `tasks/review/${ID}-demo.md`,
+      required: ["reviewer"],
+      reason: expect.stringContaining("risk: low"),
+    });
+  });
+
+  it("returns null without a queue task file", () => {
+    const dir = makeScratch("nogate");
+    dirs.push(dir);
+    expect(queueGate({ root: dir, id: ID })).toBeNull();
   });
 });

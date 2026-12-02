@@ -1,0 +1,21 @@
+/** Evergreen topic seeds for the generator (ADR-007). Working list; extend with the owner. */
+export const TOPIC_SEEDS: readonly string[] = [
+  "programming languages (accessible)",
+  "AI assistants and chatbots (accessible)",
+  "large language model families",
+  "vector databases",
+  "web frameworks",
+  "version control and code hosting tools",
+  "cloud providers and services",
+  "GPU and accelerator programming frameworks",
+  "machine learning libraries",
+  "open-source licences",
+  "database engines",
+  "software companies founded before 2000",
+  "AI research labs",
+  "text editors and IDEs",
+  "famous benchmarks and datasets",
+  "container and orchestration tools",
+  "message queues and streaming systems",
+  "classic software engineering books and papers",
+];

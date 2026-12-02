@@ -1,0 +1,155 @@
+/* The page around the game: no margin, no sideways scroll, one dark ground behind the scene. */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #05080a;
+  overflow-x: hidden;
+}
+.hb-play {
+  position: relative;
+  width: 100%;
+  min-height: 100dvh;
+}
+/* The scene host (D-036): fixed, the whole viewport, behind the interface (.hb-hero is z-index 1).
+   pan-y keeps a vertical swipe scrolling the page. The height follows --hb-vh, the same variable
+   the interface uses, so the keyboard shrinks both together (P1-56). */
+.hb-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: var(--hb-vh, 100dvh);
+  overflow: hidden;
+  touch-action: pan-y;
+  background: #05080a;
+}
+/* Panels span the viewport width minus the safe-area padding, like the v8 demo (P1-56). */
+.hb-panel {
+  width: 100%;
+  padding: 14px 18px;
+  text-align: center;
+}
+.hb-panel .hb-cta {
+  margin-inline: auto;
+  display: block;
+}
+.hb-panelnote {
+  width: 100%;
+  margin: 0;
+  padding: 6px 12px;
+  text-align: center;
+}
+.hb-dock > .hb-btn {
+  min-height: var(--hb-touch, 44px);
+}
+/* The judge-down actions (P1-54): two buttons side by side, each a full touch target. */
+.hb-judgeactions {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+.hb-judgeactions .hb-btn {
+  flex: 1;
+  min-height: var(--hb-touch, 44px);
+}
+/* The run recap (D-093 bug 1): a fitted card on its own layer. The layer covers the viewport
+   and dims whatever is behind (the scene, the network icons, the mascot, the HUD), so no
+   drawn icon can collide with the card's text or peek below it, and the card itself is
+   opaque. The card fits the viewport: the css test computes its content height at 360x640,
+   412x915 and 1440x900, so the actions stand in the first screen without scrolling. */
+.hb-recaplayer {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 8px calc(8px + env(safe-area-inset-right, 0px))
+    calc(8px + env(safe-area-inset-bottom, 0px))
+    calc(8px + env(safe-area-inset-left, 0px));
+  background: rgb(2 6 8 / 0.72);
+  pointer-events: auto;
+}
+.hb-recap {
+  width: min(560px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px 14px;
+  text-align: center;
+  background: rgb(6 12 13 / 0.97);
+  border: 1px solid rgb(157 230 255 / 0.16);
+  border-radius: 10px;
+  box-shadow:
+    inset 0 1px 0 rgb(216 255 230 / 0.06),
+    0 10px 30px rgb(0 0 0 / 0.35);
+}
+.hb-sharebox,
+.hb-challenge {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  text-align: left;
+}
+.hb-challenge {
+  align-items: center;
+}
+.hb-shareactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hb-shareactions .hb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  text-decoration: none;
+}
+.hb-sharebox .hb-snap {
+  display: block;
+  -webkit-touch-callout: default;
+  user-select: auto;
+}
+.hb-sharebox .hb-btn,
+.hb-share .hb-btn {
+  min-height: 44px;
+}
+/* The recap's tighter share box and its preview (D-093 bug 1): the overrides sit after the
+   base rules they refine. The share image preview is sized to the card width; the height
+   stays capped so the preview can never push the actions out of the first screen. */
+.hb-recap .hb-sharebox {
+  gap: 6px;
+}
+.hb-recap .hb-share {
+  gap: 8px;
+  padding: 10px;
+}
+.hb-recap .hb-snap {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-height: 96px;
+  object-fit: cover;
+}
+/* The manual-copy textareas' own class (D-092 step 2): it must not share .hb-field with
+   the answer input, whose 16 px font and 2 px border live in game.css — a 14 px field here
+   leaks onto the input and iOS zooms on focus. The declarations are the textarea's look as
+   it shipped, min-height included (it came from game.css's .hb-field before the split). */
+.hb-copyfield {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 4px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--color-hb-fg);
+  background: rgb(10 20 20 / 0.7);
+  border: 1px solid rgb(157 230 255 / 0.2);
+  border-radius: 6px;
+  padding: 8px;
+  resize: none;
+}

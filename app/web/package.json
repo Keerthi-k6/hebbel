@@ -6,14 +6,20 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:demo": "PUBLIC_STATIC_DEMO=1 PUBLIC_BASE_PATH=/fly-through-demo/ astro build",
+    "build:live": "node --no-warnings --experimental-strip-types src/build/headers.ts --check-env && astro build && node --no-warnings --experimental-strip-types src/build/check-live-dist.ts dist && node --no-warnings --experimental-strip-types src/build/headers.ts dist",
     "preview": "astro preview"
   },
   "dependencies": {
-    "@astrojs/react": "5.0.7",
+    "@astrojs/react": "7.1.9",
+    "@hebbel/contracts": "*",
+    "@hebbel/game-core": "*",
+    "@hebbel/renderer-canvas": "*",
     "@tailwindcss/vite": "4.3.5",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "astro": "6.4.8",
+    "astro": "7.4.13",
+    "motion": "14.14.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tailwindcss": "4.3.5"

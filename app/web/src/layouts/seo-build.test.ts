@@ -1,0 +1,381 @@
+import { spawnSync } from "node:child_process";
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+} from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { DEMO_LINE, DEMO_MARKER } from "./demo";
+import { productionAssetsDirectory } from "./wrangler-assets";
+
+const WEB = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const ROOT = resolve(WEB, "../..");
+const OUT = join(WEB, ".cache", "seo-build");
+const SITE = "https://example.test";
+// The go-live build (runbook step 8): the private Worker URL, PUBLIC_SITE_INDEXABLE
+// and PUBLIC_STATIC_DEMO unset. A reserved example host, never a real site.
+const PROD_SITE = "https://hebbel-api.example.workers.dev";
+
+function build(outDir: string, env: Record<string, string>) {
+  const res = spawnSync("npx", ["astro", "build", "--outDir", outDir], {
+    cwd: WEB,
+    encoding: "utf8",
+    env: {
+      ...process.env,
+      ASTRO_TELEMETRY_DISABLED: "1",
+      NODE_ENV: "production",
+      ...env,
+    },
+  });
+  if (res.status !== 0) {
+    throw new Error(`astro build failed: ${res.stdout}${res.stderr}`);
+  }
+}
+
+function textFiles(dir: string): string[] {
+  // Built _astro/*.js is not scanned: the bundle holds common words (math, continue)
+  // that match short answers, so it would only produce false alarms.
+  return readdirSync(dir).flatMap((n) => {
+    const p = join(dir, n);
+    if (statSync(p).isDirectory()) return textFiles(p);
+    return /\.(html|xml|txt)$/.test(p) ? [p] : [];
+  });
+}
+
+/** Every file below dir, bundles included (the demo-absence scan needs the js). */
+function allFiles(dir: string): string[] {
+  return readdirSync(dir).flatMap((n) => {
+    const p = join(dir, n);
+    if (statSync(p).isDirectory()) return allFiles(p);
+    return [p];
+  });
+}
+
+const read = (p: string) => readFileSync(join(OUT, "indexable", p), "utf8");
+const readIn = (dir: string, p: string) =>
+  readFileSync(join(OUT, dir, p), "utf8");
+
+/** The private-build guard every page must pass: the robots meta. */
+const hasNoindex = (html: string): boolean =>
+  html.includes('content="noindex, nofollow"');
+
+/** Every answer string of the open fixture day: display names, ids and aliases. */
+function openAnswers(): string[] {
+  const day = JSON.parse(
+    readFileSync(join(WEB, "../../content/fixtures/day-fixture.json"), "utf8"),
+  ) as {
+    prompts: {
+      answers: { id: string; display: string; aliases: string[] }[];
+    }[];
+  };
+  return day.prompts.flatMap((p) =>
+    p.answers.flatMap((a) => [a.display, a.id, ...a.aliases]),
+  );
+}
+
+function findLeaks(text: string, answers: readonly string[]): string[] {
+  return answers.filter((a) => {
+    // Answers under three characters are skipped on purpose: they would match
+    // ordinary page text and only produce noise.
+    if (a.length < 3) return false;
+    const escaped = a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    // Lookarounds, not \b, so answers that start or end in symbols (C++) match.
+    return new RegExp(`(?<!\\w)${escaped}(?!\\w)`, "i").test(text);
+  });
+}
+
+/**
+ * The owner brief's example panel (ops/design-brief-v9.md, "How to play") is
+ * permanent site copy on the guide page, and D-071 allowlists its exact
+ * strings here: the two rows and the closing line, which also names Qdrant.
+ * Collision risk: a future live day that banks Pinecone or Qdrant as answers
+ * would find them pre-published on the guide page. The allowlist is
+ * exact-string, so the guard still fails on every other fixture answer and on
+ * any appearance of these words outside the full panel strings.
+ */
+const BRIEF_EXAMPLE_PANEL = [
+  "Pinecone — Slop — +5 pts",
+  "Qdrant — Fine-tuned — +45 pts",
+  "Both fit. Qdrant leaves a stronger trace. The mascot has already formed an opinion.",
+  // P2-12 (D-106): the privacy page names Groq as the judge processor. The same
+  // sentence is allowlisted in demo-build.test.ts; exact-string, so a bare "Groq"
+  // anywhere else still fails.
+  "Typed answers, up to 60 characters, go to Groq, a third-party AI service, for scoring.",
+];
+
+function stripAllowlistedCopy(text: string): string {
+  return BRIEF_EXAMPLE_PANEL.reduce((t, row) => t.replaceAll(row, ""), text);
+}
+
+/**
+ * The fly-through's sample prompts (D-067): the owner pulled the sample run forward on
+ * 2026-11-30. These are the brief's public example prompts (ops/design-brief-v9.md, first
+ * playable set), shown only in the fly-through, never day content. They ship in the client
+ * bundles only, so they are stripped there; the HTML pages keep the full guard.
+ */
+const SAMPLE_RUN_PROMPTS = [
+  "Name a programming language.",
+  "Name a vector database.",
+  "Name an AI benchmark.",
+  "Name a company that makes AI chips.",
+  "Name an open-weight model family.",
+  "Name a developer tool that uses AI.",
+  "Name a GPU programming framework.",
+];
+
+function stripSampleRunPrompts(text: string): string {
+  return SAMPLE_RUN_PROMPTS.reduce((t, p) => t.replaceAll(p, ""), text);
+}
+
+describe("built site", () => {
+  beforeAll(() => {
+    rmSync(OUT, { recursive: true, force: true });
+    build(join(OUT, "indexable"), {
+      PUBLIC_SITE_URL: SITE,
+      PUBLIC_SITE_INDEXABLE: "true",
+    });
+    build(join(OUT, "private"), {
+      PUBLIC_SITE_URL: "",
+      PUBLIC_SITE_INDEXABLE: "",
+    });
+    // The go-live build (runbook step 8): the private URL set, nothing else.
+    build(join(OUT, "production"), {
+      PUBLIC_SITE_URL: PROD_SITE,
+      PUBLIC_SITE_INDEXABLE: "",
+      PUBLIC_STATIC_DEMO: "",
+    });
+  }, 600_000);
+  afterAll(() => rmSync(OUT, { recursive: true, force: true }));
+
+  const pages: [string, string][] = [
+    ["index.html", "/"],
+    ["how-to-play/index.html", "/how-to-play/"],
+    ["about/index.html", "/about/"],
+    ["privacy/index.html", "/privacy/"],
+    ["archive/index.html", "/archive/"],
+  ];
+
+  it.each(pages)("%s has head tags and valid JSON-LD", (file, path) => {
+    const html = read(file);
+    expect(html).toContain(`<link rel="canonical" href="${SITE}${path}"`);
+    for (const tag of ["og:title", "og:description", "og:url", "og:image"]) {
+      expect(html).toContain(`property="${tag}"`);
+    }
+    for (const tag of [
+      "twitter:card",
+      "twitter:title",
+      "twitter:image",
+      "description",
+    ]) {
+      expect(html).toContain(`name="${tag}"`);
+    }
+    expect(html).toContain('content="index, follow"');
+    const blocks = [
+      ...html.matchAll(
+        /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,
+      ),
+    ];
+    expect(blocks.length).toBeGreaterThanOrEqual(1);
+    for (const b of blocks) expect(() => JSON.parse(b[1] ?? "")).not.toThrow();
+    expect(html).toContain("interactive-widget=resizes-content");
+  });
+
+  it("gives every page a different title and description", () => {
+    const titles = pages.map(
+      ([f]) => /<title>(.*?)<\/title>/.exec(read(f))?.[1],
+    );
+    const descs = pages.map(
+      ([f]) => /name="description" content="(.*?)"/.exec(read(f))?.[1],
+    );
+    expect(new Set(titles).size).toBe(pages.length);
+    expect(new Set(descs).size).toBe(pages.length);
+  });
+
+  it("has the web application on home and the questions on how to play", () => {
+    expect(read("index.html")).toContain('"WebApplication"');
+    expect(read("how-to-play/index.html")).toContain('"FAQPage"');
+  });
+
+  it("covers the pronunciation on the about page", () => {
+    expect(read("about/index.html")).toContain("How to say Hebbel");
+  });
+
+  it("keeps the play island on the home page", () => {
+    expect(read("index.html")).toContain("astro-island");
+  });
+
+  it("writes sitemap.xml and robots.txt", () => {
+    expect(read("sitemap.xml")).toContain(`<loc>${SITE}/about/</loc>`);
+    expect(read("robots.txt")).toContain(`Sitemap: ${SITE}/sitemap.xml`);
+  });
+
+  it("renders no archive day page while no day is closed", () => {
+    expect(existsSync(join(OUT, "indexable", "archive", "2026-12-01"))).toBe(
+      false,
+    );
+    expect(read("archive/index.html")).toContain("No closed days yet");
+  });
+
+  it("is noindex and disallowed by default", () => {
+    const html = readFileSync(join(OUT, "private", "index.html"), "utf8");
+    expect(html).toContain('content="noindex, nofollow"');
+    expect(html).toContain("https://hebbel.invalid/");
+    expect(readFileSync(join(OUT, "private", "robots.txt"), "utf8")).toContain(
+      "Disallow: /",
+    );
+  });
+
+  it("keeps the placeholder origin and noindex on every page without PUBLIC_SITE_URL", () => {
+    for (const [file, path] of pages) {
+      const html = readIn("private", file);
+      expect(hasNoindex(html), file).toBe(true);
+      expect(html, file).toContain(
+        `<link rel="canonical" href="https://hebbel.invalid${path}"`,
+      );
+    }
+    const robots = readIn("private", "robots.txt");
+    expect(robots).toContain("Disallow: /");
+    expect(robots).toContain("Sitemap: https://hebbel.invalid/sitemap.xml");
+    expect(readIn("private", "sitemap.xml")).toContain(
+      "<loc>https://hebbel.invalid/</loc>",
+    );
+  });
+
+  it("a page missing the noindex meta fails the guard (failure path)", () => {
+    const html = readIn("private", "index.html");
+    expect(hasNoindex(html)).toBe(true);
+    const planted = html.replace(
+      'content="noindex, nofollow"',
+      'content="index, follow"',
+    );
+    expect(hasNoindex(planted)).toBe(false);
+    expect(hasNoindex(planted.replace(/<meta name="robots"[^>]*>/, ""))).toBe(
+      false,
+    );
+  });
+
+  it("the go-live build is noindex, nofollow on every page and uses the set origin", () => {
+    for (const [file, path] of pages) {
+      const html = readIn("production", file);
+      expect(hasNoindex(html), file).toBe(true);
+      expect(html, file).toContain(
+        `<link rel="canonical" href="${PROD_SITE}${path}"`,
+      );
+      expect(html, file).toContain(
+        `<meta property="og:url" content="${PROD_SITE}${path}"`,
+      );
+    }
+  });
+
+  it("the go-live build disallows robots and points the sitemap at the set origin", () => {
+    const robots = readIn("production", "robots.txt");
+    expect(robots).toContain("User-agent: *");
+    expect(robots).toContain("Disallow: /");
+    expect(robots).not.toContain("Allow: /");
+    expect(robots).toContain(`Sitemap: ${PROD_SITE}/sitemap.xml`);
+    const sitemap = readIn("production", "sitemap.xml");
+    expect(sitemap).toContain(`<loc>${PROD_SITE}/</loc>`);
+    expect(sitemap).toContain(`<loc>${PROD_SITE}/how-to-play/</loc>`);
+    expect(sitemap).not.toContain("hebbel.invalid");
+    for (const loc of [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)]) {
+      expect(loc[1]?.startsWith(`${PROD_SITE}/`), loc[1]).toBe(true);
+    }
+  });
+
+  it("the go-live build ships no demo module and no fixture day", () => {
+    const files = allFiles(join(OUT, "production"));
+    expect(files.length).toBeGreaterThan(10);
+    for (const f of files) {
+      const text = readFileSync(f, "utf8");
+      // D-067: the fly-through's sample prompts (the brief's first playable set, shown
+      // only in the fly-through, never day content) ship in the client bundles only,
+      // so they are stripped there; the HTML pages keep the full guard.
+      const isBundle = /\.(js|css)$/.test(f);
+      const scanned = isBundle ? stripSampleRunPrompts(text) : text;
+      expect(scanned, f).not.toContain(DEMO_MARKER);
+      expect(scanned, f).not.toContain(DEMO_LINE);
+      // The stand-in client's bundled fixture day: its prompt and day id.
+      expect(scanned, f).not.toContain("Name a programming language");
+      expect(scanned, f).not.toContain("2026-12-01-1");
+    }
+  });
+
+  it("the sample-prompt strip catches a planted prompt (failure path)", () => {
+    const stripped = stripSampleRunPrompts(
+      "Name a programming language. Name a vector database.",
+    );
+    expect(stripped).not.toContain("Name a programming language");
+    expect(stripped).not.toContain("Name a vector database");
+    // The fixture day id is never allowlisted.
+    expect(stripped + " 2026-12-01-1").toContain("2026-12-01-1");
+  });
+
+  it("the go-live build output is the directory the production Worker serves (P1-113)", (ctx) => {
+    const toml = readFileSync(join(ROOT, "app/api/wrangler.toml"), "utf8");
+    const assetsDir = productionAssetsDirectory(toml);
+    if (assetsDir === undefined) {
+      // P1-113 adds the production block in a parallel task; until it is merged
+      // there is nothing to compare. The skip is visible in the test output.
+      ctx.skip();
+    }
+    // astro.config.mjs pins no outDir, so the runbook's step 8 command
+    // (`npm run build -w @hebbel/web`) writes to <web>/dist, Astro's default.
+    expect(readFileSync(join(WEB, "astro.config.mjs"), "utf8")).not.toMatch(
+      /outDir/,
+    );
+    expect(resolve(join(ROOT, "app/api"), assetsDir ?? "")).toBe(
+      join(WEB, "dist"),
+    );
+  });
+
+  it("shows no open day answer in any built page, sitemap or robots file", () => {
+    const answers = openAnswers();
+    expect(answers.length).toBeGreaterThan(5);
+    const files = textFiles(OUT);
+    expect(files.length).toBeGreaterThan(10);
+    for (const f of files) {
+      expect(
+        findLeaks(stripAllowlistedCopy(readFileSync(f, "utf8")), answers),
+        f,
+      ).toEqual([]);
+    }
+  });
+
+  it("the leak check matches answers that end in symbols", () => {
+    expect(findLeaks("<p>I like C++ a lot</p>", ["C++"])).toEqual(["C++"]);
+    expect(findLeaks("<p>xC++</p>", ["C++"])).toEqual([]);
+    expect(findLeaks("<p>abcd</p>", ["abc"])).toEqual([]);
+  });
+
+  it("the leak check does catch an answer (failure path)", () => {
+    const answers = openAnswers();
+    expect(findLeaks(`<p>${answers[0]}</p>`, answers)).toContain(answers[0]);
+  });
+
+  it("the example-panel allowlist hides only the exact panel strings (failure path)", () => {
+    const answers = openAnswers();
+    const page = `<li>Pinecone — Slop — +5 pts</li><li>Qdrant — Fine-tuned — +45 pts</li><p>Both fit. Qdrant leaves a stronger trace. The mascot has already formed an opinion.</p>`;
+    expect(findLeaks(stripAllowlistedCopy(page), answers)).toEqual([]);
+    // A bare mention, a different answer on the same page, or a broken row
+    // still trips the guard.
+    expect(
+      findLeaks(stripAllowlistedCopy("<p>Pinecone</p>"), answers),
+    ).toContain("Pinecone");
+    expect(
+      findLeaks(
+        stripAllowlistedCopy("<p>Milvus is on the same page</p>"),
+        answers,
+      ),
+    ).toContain("Milvus");
+    expect(
+      findLeaks(
+        stripAllowlistedCopy("<li>Pinecone — Slop — +6 pts</li>"),
+        answers,
+      ),
+    ).toContain("Pinecone");
+  });
+});

@@ -37,7 +37,24 @@ export interface ScoredAnswer {
 
 export type AnswerResponse =
   | ScoredAnswer
-  | { kind: "no_signal"; attemptsLeft: number; reason: "unrecognised" | "low_confidence" | "judge_unavailable" | "budget_exhausted" }
+  | {
+      kind: "no_signal";
+      attemptsLeft: number;
+      reason:
+        | "unrecognised"
+        | "low_confidence"
+        | "judge_unavailable"
+        | "budget_exhausted";
+      /**
+       * The display form of the closest listed answer for this prompt, offered as a
+       * spelling correction. Plain text with no markup; the UI renders it as text only.
+       * Set only on a counted no_signal (unrecognised or low_confidence) with attemptsLeft
+       * above 0, and only when exactly one listed answer is closest under the typo rules in
+       * force on the path that produced the reply. Never judge text, never player text, never
+       * an answer from another prompt. Optional: a reply without it is conformant.
+       */
+      suggestion?: string;
+    }
   | { kind: "locked"; previous: ScoredAnswer }; // already scored for this session
 
 /** POST /api/v1/timeout: the timer ran out with no scored answer. */
@@ -66,7 +83,13 @@ export interface HealthResponse {
   judge: { provider: string; healthy: boolean }[];
 }
 
-export type ErrorCode = "bad_request" | "not_found" | "day_not_open" | "rate_limited" | "payload_too_large" | "internal";
+export type ErrorCode =
+  | "bad_request"
+  | "not_found"
+  | "day_not_open"
+  | "rate_limited"
+  | "payload_too_large"
+  | "internal";
 
 /** Every non-2xx response. */
 export interface ErrorResponse {

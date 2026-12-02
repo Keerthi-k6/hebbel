@@ -1,0 +1,123 @@
+/* The dev lab: a drawer over the scene and a gallery below the first screen. */
+/* Below the first screen (P1-48): the hero is absolute, so the gallery's flow slot starts
+   at the page top. A margin on the gallery would collapse up to .hb-play and drag the
+   hero down with it, so the first screen is reserved here instead. */
+.lab-page {
+  padding-top: var(--hb-vh, 100dvh);
+}
+.lab-drawer {
+  position: fixed;
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  right: calc(8px + env(safe-area-inset-right, 0px));
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  max-width: calc(100vw - 16px);
+  color: #e6f0ea;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.lab-toggle,
+.lab-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border: 1px solid #3dff7a;
+  border-radius: 8px;
+  background: rgba(5, 8, 10, 0.88);
+  color: #3dff7a;
+  font: inherit;
+  cursor: pointer;
+}
+.lab-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.lab-primary {
+  background: #3dff7a;
+  color: #05080a;
+}
+.lab-panel {
+  box-sizing: border-box;
+  width: min(360px, calc(100vw - 16px));
+  max-height: calc(100dvh - 72px);
+  overflow-y: auto;
+  padding: 12px;
+  border: 1px solid rgba(61, 255, 122, 0.4);
+  border-radius: 10px;
+  background: rgba(5, 8, 10, 0.94);
+}
+.lab-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.lab-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.lab-field select {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid #3dff7a;
+  border-radius: 6px;
+  background: #05080a;
+  color: inherit;
+  font: inherit;
+}
+.lab-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.lab-check input {
+  width: 22px;
+  height: 22px;
+}
+.lab-note {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+.lab-error {
+  margin: 0 0 8px;
+  color: #ff8a8e;
+}
+.lab-fail {
+  position: fixed;
+  inset: 40% 16px auto;
+  z-index: 5;
+  text-align: center;
+}
+.lab-h {
+  margin: 12px 0 6px;
+  font-size: 16px;
+}
+.lab-log {
+  margin: 0;
+  padding-left: 22px;
+  font-family: var(--font-hb-mono);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.lab-gallery {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 24px 12px 48px;
+  background: rgba(5, 8, 10, 0.9);
+  color: #e6f0ea;
+}
+.lab-gallery .lab-h {
+  font-size: 20px;
+}
+.lab-share {
+  max-width: 520px;
+}

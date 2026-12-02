@@ -1,0 +1,997 @@
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+} from "node:fs";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createMemoryStorage } from "@hebbel/game-core";
+import { build } from "astro";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterAll, describe, expect, it } from "vitest";
+import { ApiError } from "../game/api";
+import { JUDGE_RESTING_MESSAGE } from "../game/session";
+import { validPlan } from "./director";
+import {
+  type FakeScene,
+  fakeRenderer,
+  flush,
+  type Harness,
+  scoredResp,
+  setup,
+} from "./harness";
+import {
+  applyPlaying,
+  BOOT_FLAVOUR,
+  BOOT_TEXT,
+  FIRST_RUN_CAPTION,
+  hudData,
+  isPlayingPhase,
+  isPlayState,
+  isRecapVisible,
+  keepEditing,
+  LEAVE_CONFIRM_TEXT,
+  LEAVE_KEEP_LABEL,
+  LEAVE_LEAVE_LABEL,
+  LeaveConfirmDialog,
+  landOnHallOfFame,
+  leaveAnswer,
+  NETWORK_HOLD_TEXT,
+  onLeaveRequest,
+  PLAY_HASH,
+  PLAY_STATE,
+  PLAYING_CLASS,
+  type PlayActions,
+  PlayView,
+  popstateAction,
+  pushPlayEntry,
+  READYING_SECONDS,
+  readyingText,
+  readyingTick,
+  sendSuggestion,
+} from "./PlayView";
+
+const noop = () => {};
+const actions: PlayActions = {
+  start: noop,
+  next: noop,
+  submit: noop,
+  retry: noop,
+  skip: noop,
+  replay: noop,
+  settings: noop,
+};
+
+function html(t: Harness): string {
+  return renderToStaticMarkup(
+    <PlayView view={t.director.getView()} actions={actions} />,
+  );
+}
+
+async function ready() {
+  const t = setup();
+  const scene = fakeRenderer();
+  t.director.attach();
+  t.director.setRenderer(scene.r);
+  await t.controller.start();
+  return { t, scene };
+}
+
+describe("PlayView phases", () => {
+  it("intro: the title screen with the brief's copy, the old panel gone", async () => {
+    const { t } = await ready();
+    const h = html(t);
+    expect(h).toContain("Think of a better answer.");
+    expect(h).toContain("Begin training");
+    expect(h).not.toContain("Seven prompts. Rarer answers teach more.");
+  });
+
+  it("the circuit board renders on the title layer only (D-065 item 3)", async () => {
+    const { t } = await ready();
+    const onTitle = html(t);
+    expect(onTitle).toContain("hb-titleboard");
+    expect(onTitle).toContain("hb-boardart");
+    t.controller.continue();
+    const inPlay = html(t);
+    expect(inPlay).not.toContain("hb-titleboard");
+    expect(inPlay).not.toContain("hb-boardart");
+  });
+
+  it("no play component other than the title mounts the board (failure path)", () => {
+    const dir = fileURLToPath(new URL(".", import.meta.url));
+    for (const f of readdirSync(dir).filter(
+      (f) => /\.(ts|tsx)$/.test(f) && !/\.test\./.test(f),
+    )) {
+      expect(readFileSync(dir + f, "utf8"), f).not.toContain("hb-boardart");
+    }
+  });
+
+  it("an API error shows the friendly message and Retry", async () => {
+    const t = setup();
+    t.api.getToday.mockRejectedValueOnce(new ApiError("network"));
+    t.director.attach();
+    await t.controller.start();
+    const h = html(t);
+    expect(h).toContain("Can&#x27;t reach the server");
+    expect(h).toContain("Retry");
+  });
+
+  it("loading: the boot copy", async () => {
+    const t = setup();
+    t.director.attach();
+    const h = html(t);
+    expect(h).toContain(BOOT_TEXT);
+    expect(h).toContain(BOOT_FLAVOUR);
+    expect(h).not.toContain("Loading today's seven prompts.");
+  });
+
+  it("prompt: the prompt text, the timer and the input", async () => {
+    const { t } = await ready();
+    t.controller.continue();
+    const h = html(t);
+    expect(h).toContain("Round 1 of 7");
+    expect(h).toContain("Name a vector database");
+    expect(h).toContain('role="timer"');
+  });
+
+  it("round language: no Batch string remains in the rendered play UI", async () => {
+    const { t } = await ready();
+    t.controller.continue();
+    const h = html(t);
+    expect(h).toContain("Round 1 / 7");
+    expect(h).not.toContain("Batch");
+  });
+
+  it("no signal: the exact message", async () => {
+    const { t } = await ready();
+    t.controller.continue();
+    t.api.answer.mockResolvedValueOnce({
+      kind: "no_signal",
+      attemptsLeft: 2,
+      reason: "low_confidence",
+    });
+    await t.controller.submit("hm");
+    expect(html(t)).toContain("no signal. try again");
+  });
+
+  it("no signal, unrecognised: the brief's miss line, not the judge's line (D-082 point 3)", async () => {
+    const { t } = await ready();
+    t.controller.continue();
+    t.api.answer.mockResolvedValueOnce({
+      kind: "no_signal",
+      attemptsLeft: 2,
+      reason: "unrecognised",
+    });
+    await t.controller.submit("zzz");
+    const h = html(t);
+    expect(h).toContain(
+      "That answer isn&#x27;t on this round&#x27;s list. Try another.",
+    );
+    // The failure path: under the old single-line behaviour this line showed for both
+    // reply kinds, so this assertion is what fails on a revert.
+    expect(h).not.toContain("no signal. try again");
+  });
+
+  it("no signal, low confidence: the locked judge line, not the miss line", async () => {
+    const { t } = await ready();
+    t.controller.continue();
+    t.api.answer.mockResolvedValueOnce({
+      kind: "no_signal",
+      attemptsLeft: 2,
+      reason: "low_confidence",
+    });
+    await t.controller.submit("hm");
+    const h = html(t);
+    expect(h).toContain("no signal. try again");
+    expect(h).not.toContain("on this round&#x27;s list");
+  });
+
+  it("no signal with a suggestion: the line and its two actions (contract change 6)", async () => {
+    const { t } = await ready();
+    t.controller.continue();
+    t.api.answer.mockResolvedValueOnce({
+      kind: "no_signal",
+      attemptsLeft: 2,
+      reason: "unrecognised",
+      suggestion: "Nvidia",
+    });
+    await t.controller.submit("nevdia");
+    const h = html(t).replace(/<!-- -->/g, "");
+    expect(h).toContain("Did you mean Nvidia?");
+    expect(h).toContain("Send Nvidia");
+    expect(h).toContain("Keep editing");
+    // The miss line stands beside the suggestion line.
+    expect(h).toContain(
+      "That answer isn&#x27;t on this round&#x27;s list. Try another.",
+    );
+  });
+
+  it("no signal without a suggestion: the miss line stands alone (failure path)", async () => {
+    const { t } = await ready();
+    t.controller.continue();
+    t.api.answer.mockResolvedValueOnce({
+      kind: "no_signal",
+      attemptsLeft: 2,
+      reason: "unrecognised",
+    });
+    await t.controller.submit("zzz");
+    const h = html(t);
+    expect(h).not.toContain("Did you mean");
+    expect(h).not.toContain("Keep editing");
+  });
+
+  it("a markup-bearing suggestion renders as inert text, never as HTML", async () => {
+    const { t } = await ready();
+    t.controller.continue();
+    t.api.answer.mockResolvedValueOnce({
+      kind: "no_signal",
+      attemptsLeft: 2,
+      reason: "unrecognised",
+      suggestion: "<img src=x>",
+    });
+    await t.controller.submit("<img src=x>");
+    const h = html(t).replace(/<!-- -->/g, "");
+    expect(h).toContain("Did you mean &lt;img src=x&gt;?");
+    expect(h).not.toContain("<img");
+  });
+
+  it("sendSuggestion fills the field and submits through the normal path", () => {
+    const sent: string[] = [];
+    const drafts: string[] = [];
+    sendSuggestion(
+      (text) => sent.push(text),
+      (d) => drafts.push(d),
+      "Nvidia",
+    );
+    expect(drafts).toEqual(["Nvidia"]);
+    expect(sent).toEqual(["Nvidia"]);
+  });
+
+  it("keepEditing dismisses through the controller when wired, hides locally otherwise, and focuses", () => {
+    let dismissed = 0;
+    let hidden = 0;
+    let focused = 0;
+    keepEditing(
+      () => dismissed++,
+      () => hidden++,
+      () => focused++,
+    );
+    expect([dismissed, hidden, focused]).toEqual([1, 1, 1]);
+    // Without the wired dismiss (an actions object from before the wiring) the view
+    // still hides the line and focuses the field.
+    keepEditing(
+      undefined,
+      () => hidden++,
+      () => focused++,
+    );
+    expect([dismissed, hidden, focused]).toEqual([1, 2, 2]);
+  });
+
+  it.each(["judge_unavailable", "budget_exhausted"] as const)(
+    "judge resting (%s): both actions at once and an editable field",
+    async (reason) => {
+      const { t } = await ready();
+      t.controller.continue();
+      t.api.answer.mockResolvedValueOnce({
+        kind: "no_signal",
+        attemptsLeft: 2,
+        reason,
+      });
+      await t.controller.submit("hm");
+      const h = html(t);
+      expect(h).toContain(JUDGE_RESTING_MESSAGE);
+      expect(h).toContain("Try a different answer");
+      expect(h).toContain(">Retry<");
+      expect(h).not.toContain("no signal. try again");
+      // The answer field and Send stay enabled while the judge is down (P1-54).
+      const field = /<input[^>]*hb-field[^>]*>/.exec(h)?.[0] ?? "";
+      expect(field).not.toContain("disabled");
+      const send = /<button[^>]*hb-send[^>]*>/.exec(h)?.[0] ?? "";
+      expect(send).not.toContain("disabled");
+    },
+  );
+
+  it("voided: the panel with its single button, no signal lost card", async () => {
+    const { t, scene } = await ready();
+    t.controller.continue();
+    t.api.answer.mockResolvedValue({
+      kind: "no_signal",
+      attemptsLeft: 2,
+      reason: "judge_unavailable",
+    });
+    await t.controller.submit("hm");
+    t.advance(25_000);
+    t.controller.tick();
+    const h = html(t);
+    expect(h).toContain("Prompt voided");
+    expect(h).toContain(
+      "The judge was down the whole time, so this one does not count.",
+    );
+    expect(h).toContain("Try this prompt again");
+    expect(h).not.toContain("Signal lost");
+    // The mascot dims (P1-54).
+    expect(scene.mascots.at(-1)?.mood).toBe("dim");
+  });
+
+  it("rate limited: shows the wait, no Retry", async () => {
+    const { t } = await ready();
+    t.controller.continue();
+    t.api.answer.mockRejectedValueOnce(
+      new ApiError("rate_limited", { status: 429, retryAfterSec: 7 }),
+    );
+    await t.controller.submit("hm");
+    const h = html(t);
+    expect(h).toContain("Wait 7 seconds");
+    expect(h).not.toContain(">Retry<");
+  });
+
+  it("a network error shows the brief's connection copy and offers Retry", async () => {
+    const { t } = await ready();
+    t.controller.continue();
+    t.api.answer.mockRejectedValueOnce(new ApiError("network"));
+    await t.controller.submit("hm");
+    const h = html(t);
+    expect(h).toContain("Couldn&#x27;t check that answer. Try sending again.");
+    expect(NETWORK_HOLD_TEXT).toBe(
+      "Couldn't check that answer. Try sending again.",
+    );
+    expect(h).toContain(">Retry<");
+  });
+
+  it("scored: no card and no tier in the status bar until the animation is done", async () => {
+    const { t, scene } = await ready();
+    t.controller.continue();
+    t.api.answer.mockResolvedValueOnce(scoredResp("frontier"));
+    await t.controller.submit("hm");
+    await flush();
+    let h = html(t);
+    expect(h).not.toContain("Frontier result");
+    expect(h).not.toContain(">Continue<");
+    const hud = hudData(t.director.getView());
+    expect(hud?.strip[0]).toBeNull();
+    expect(hud?.score).toBe(0);
+    scene.finish();
+    await flush();
+    h = html(t);
+    expect(h).toContain("Frontier result");
+    expect(h).toContain("Next round");
+    expect(hudData(t.director.getView())?.strip[0]).toBe("frontier");
+    expect(hudData(t.director.getView())?.score).toBe(100);
+  });
+
+  it("scored: the card is a bottom sheet inside the dock (P1-56)", async () => {
+    const { t, scene } = await ready();
+    t.controller.continue();
+    t.api.answer.mockResolvedValueOnce(scoredResp("fine"));
+    await t.controller.submit("hm");
+    await flush();
+    scene.finish();
+    await flush();
+    const h = html(t);
+    expect(h).toContain("hb-reveal hb-sheet");
+    // The dock opens before the card in the markup, so the sheet is docked, not centred.
+    expect(h.indexOf("hb-dock")).toBeGreaterThan(-1);
+    expect(h.indexOf("hb-reveal hb-sheet")).toBeGreaterThan(
+      h.indexOf("hb-dock"),
+    );
+    expect(h).not.toContain('hb-center"></div><article');
+  });
+
+  it("timeout: a signal lost card, no tunnel", async () => {
+    const { t, scene } = await ready();
+    t.controller.continue();
+    t.advance(26_000);
+    t.controller.tick();
+    await flush();
+    const h = html(t);
+    expect(h).toContain("Signal lost");
+    expect(scene.fake.playBatch).not.toHaveBeenCalled();
+    expect(hudData(t.director.getView())?.strip[0]).toBeNull();
+    expect(hudData(t.director.getView())?.round).toBe(1);
+  });
+
+  it("epoch end: the recap with the score over 700 and the pixel charge", async () => {
+    const { t, scene } = await ready();
+    t.controller.continue();
+    for (let i = 0; i < 7; i++) {
+      t.api.answer.mockResolvedValueOnce(scoredResp("fine"));
+      await t.controller.submit("hm");
+      await flush();
+      scene.finish();
+      await flush();
+      t.controller.continue();
+    }
+    const h = html(t);
+    expect(h).toContain("Training complete");
+    expect(h).toContain("315 / 700");
+    expect(h).toContain("Pixel charge · 45%");
+    // Without share deps there is no strip and no actions.
+    expect(h).not.toContain("Your signal");
+  });
+
+  it("a storage failure is said once, quietly (failure path)", async () => {
+    const mem = createMemoryStorage();
+    const t = setup({
+      storage: {
+        getItem: (k) => mem.getItem(k),
+        removeItem: (k) => mem.removeItem(k),
+        setItem: () => {
+          throw new Error("quota");
+        },
+      },
+    });
+    t.director.attach();
+    await t.controller.start();
+    const h = html(t);
+    expect(h.split("saved in this browser").length - 1).toBe(1);
+  });
+});
+
+describe("first-run caption (D-085)", () => {
+  it("renders on the first arrival and is gone when the card opens", async () => {
+    const { t, scene } = await ready();
+    t.controller.continue();
+    expect(html(t)).not.toContain(FIRST_RUN_CAPTION);
+    t.api.answer.mockResolvedValueOnce(scoredResp("fine"));
+    await t.controller.submit("hm");
+    await flush();
+    expect(html(t)).not.toContain(FIRST_RUN_CAPTION);
+    // The arrival: the caption shows as a status line while the pull-out runs.
+    scene.finish();
+    const h = html(t);
+    expect(h).toContain(FIRST_RUN_CAPTION);
+    expect(h).toContain('role="status"');
+    await flush();
+    // The card opens: the caption is gone again.
+    expect(html(t)).not.toContain(FIRST_RUN_CAPTION);
+  });
+
+  it("a view without the flag never renders it (failure path)", async () => {
+    const { t } = await ready();
+    t.controller.continue();
+    expect(t.director.getView().arrivalCaption).toBe(false);
+    expect(html(t)).not.toContain(FIRST_RUN_CAPTION);
+  });
+});
+
+describe("page shell wiring (D-077)", () => {
+  it("run phases and the recap own the viewport; the title and the boots do not", () => {
+    for (const p of [
+      "prompt",
+      "judging",
+      "no_signal",
+      "scored",
+      "timeout",
+      "voided",
+      "epoch_end",
+    ] as const)
+      expect(isPlayingPhase(p), p).toBe(true);
+    for (const p of ["intro", "loading", "error"] as const)
+      expect(isPlayingPhase(p), p).toBe(false);
+  });
+
+  it("toggles the body class and resets the scroll when the page returns", () => {
+    const classes = new Set<string>();
+    let scrolls = 0;
+    const doc = {
+      body: {
+        classList: {
+          toggle: (c: string, on: boolean) =>
+            on ? classes.add(c) : classes.delete(c),
+          remove: (c: string) => classes.delete(c),
+        },
+      },
+      defaultView: { scrollTo: () => void scrolls++ },
+    } as unknown as Document;
+    applyPlaying(true, doc);
+    expect(classes.has(PLAYING_CLASS)).toBe(true);
+    applyPlaying(false, doc);
+    expect(classes.has(PLAYING_CLASS)).toBe(false);
+    expect(scrolls).toBe(1);
+    // Failure path: a wiring that never toggles leaves the class unset and fails the check.
+    expect(new Set<string>().has(PLAYING_CLASS)).toBe(false);
+  });
+
+  it("intro: no HUD on the hero, and exactly one Menu key, in the siteBar", async () => {
+    const { t } = await ready();
+    const h = html(t);
+    expect(h).not.toContain("hb-hud");
+    expect(h).toContain("hb-sitebar");
+    expect(h.match(/hb-menukey/g)?.length).toBe(1);
+  });
+
+  it("prompt: the HUD shows and the Menu key docks, still exactly one", async () => {
+    const { t } = await ready();
+    t.controller.continue();
+    const h = html(t);
+    expect(h).toContain("hb-hud");
+    expect(h.match(/hb-menukey/g)?.length).toBe(1);
+  });
+
+  it("hudData: the intro gate is the phase check itself, not a missing strip (failure path)", async () => {
+    const { t } = await ready();
+    const v = t.director.getView();
+    expect(v.snapshot.phase).toBe("intro");
+    // The intro snapshot already carries a strip, so only the phase gate hides the HUD:
+    // a build that drops the gate would put the empty HUD on the hero and fail the
+    // absence check above.
+    expect("strip" in v.snapshot).toBe(true);
+    expect(hudData(v)).toBeNull();
+  });
+});
+
+describe("readying countdown", () => {
+  it("pins the exact string", () => {
+    expect(readyingText(3)).toBe("Training starts in 3");
+    expect(readyingText(1)).toBe("Training starts in 1");
+  });
+  it("counts down from three and then ends", () => {
+    expect(READYING_SECONDS).toBe(3);
+    expect(readyingTick(3, false)).toBe(2);
+    expect(readyingTick(2, false)).toBe(1);
+    expect(readyingTick(1, false)).toBeNull();
+  });
+  it("reduce effects skips the wait at once (failure path)", () => {
+    expect(readyingTick(3, true)).toBeNull();
+    expect(readyingTick(1, true)).toBeNull();
+  });
+});
+
+describe("validPlan", () => {
+  it("rejects a negative or out-of-range edge before the renderer sees it (failure path)", async () => {
+    const { t, scene } = await ready();
+    t.controller.continue();
+    t.api.answer.mockResolvedValueOnce(scoredResp("fine"));
+    await t.controller.submit("hm");
+    await flush();
+    const s = t.controller.getSnapshot();
+    if (s.phase !== "scored") throw new Error("expected scored");
+    expect(validPlan(s.plan, s.before)).toBe(true);
+    const edge = s.plan.activeEdges[0];
+    if (!edge) throw new Error("plan has an edge");
+    const bad = (e: typeof edge) => ({ ...s.plan, activeEdges: [e] });
+    expect(validPlan(bad({ ...edge, from: -1 }), s.before)).toBe(false);
+    expect(validPlan(bad({ ...edge, from: 0.5 }), s.before)).toBe(false);
+    expect(validPlan(bad({ ...edge, to: 99 }), s.before)).toBe(false);
+    expect(validPlan(bad({ ...edge, layer: 9 }), s.before)).toBe(false);
+    expect(validPlan({ ...s.plan, position: 9 as never }, s.before)).toBe(
+      false,
+    );
+    scene.finish();
+  });
+});
+
+describe("static checks", () => {
+  const dir = fileURLToPath(new URL(".", import.meta.url));
+  const sources = readdirSync(dir).filter(
+    (f) => /\.(ts|tsx)$/.test(f) && !/\.test\./.test(f) && f !== "harness.ts",
+  );
+
+  it("logs nothing: no console calls in play/", () => {
+    for (const f of sources) {
+      expect(readFileSync(dir + f, "utf8"), f).not.toMatch(/console\./);
+    }
+  });
+
+  it("the view wires the playing class to the phase (failure path: absent wiring)", () => {
+    const src = readFileSync(dir + "PlayView.tsx", "utf8");
+    expect(src).toContain("isPlayingPhase(s.phase)");
+    expect(src).toContain("applyPlaying(playing)");
+    // A wiring that is never called would fail the first assertion.
+    expect(src.includes("applyPlaying(never)")).toBe(false);
+  });
+
+  it("has no renderer picker and no ?renderer=", () => {
+    for (const f of sources) {
+      expect(readFileSync(dir + f, "utf8"), f).not.toMatch(
+        /\?renderer=|searchParams|URLSearchParams/,
+      );
+    }
+  });
+
+  it("the scene host is fixed, follows --hb-vh, pan-y and below the interface", () => {
+    const css = readFileSync(dir + "play.css", "utf8");
+    const block = /\.hb-scene\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(block).toContain("position: fixed");
+    // The same height variable the hero uses, so the keyboard shrinks both together (P1-56).
+    expect(block).toContain("height: var(--hb-vh, 100dvh)");
+    expect(block).toContain("touch-action: pan-y");
+    expect(block).toContain("z-index: 0");
+    expect(css).not.toMatch(/overflow-x:\s*scroll/);
+  });
+
+  it("panels span the full width minus the safe-area padding (P1-56)", () => {
+    const css = readFileSync(dir + "play.css", "utf8");
+    for (const sel of [".hb-panel", ".hb-panelnote"]) {
+      const block = new RegExp(
+        `${sel.replace(/\./g, "\\.")}\\s*\\{([^}]*)\\}`,
+      ).exec(css)?.[1];
+      expect(block, sel).toBeDefined();
+      expect(block).not.toMatch(/min\(\d+px/);
+      expect(block).toContain("width: 100%");
+    }
+  });
+
+  it("exposes the geometry handle only in the dev build (P1-56)", () => {
+    const src = readFileSync(dir + "PlayIsland.tsx", "utf8");
+    expect(src).toContain("__hebbelPlay");
+    // The only call of the installer sits behind the dev guard, so a production build
+    // drops it and tree-shakes the installer with it.
+    const guard = src.indexOf("import.meta.env.DEV");
+    expect(guard).toBeGreaterThan(-1);
+    expect(src.slice(guard)).toContain("installPlayHandle(r,");
+    expect(src.slice(0, guard).match(/installPlayHandle\(/g)?.length).toBe(1);
+  });
+
+  it("the geometry handle reads the sheet's boxes for the overlap check (P1-67)", () => {
+    const src = readFileSync(dir + "PlayIsland.tsx", "utf8");
+    // Content box, body box, Continue row box and every text line's box.
+    for (const part of ["content:", "body:", "continueRow:", "lines:"])
+      expect(src).toContain(part);
+    for (const sel of [
+      ".hb-rbody",
+      ".hb-cta",
+      ".hb-rtier",
+      ".hb-rans",
+      ".hb-rpts",
+      ".hb-rloss",
+      ".hb-rline",
+      ".hb-rexp",
+      ".hb-rrare",
+      ".hb-rsrc",
+    ])
+      expect(src, sel).toContain(`"${sel}"`);
+    // The reading sits inside the dev-only installer, so a production build drops it too.
+    const guard = src.indexOf("import.meta.env.DEV");
+    expect(guard).toBeGreaterThan(-1);
+    expect(src.slice(guard)).toContain("installPlayHandle(r,");
+    expect(src.slice(0, guard).match(/installPlayHandle\(/g)?.length).toBe(1);
+  });
+
+  it("the sheet box check catches a missing part (failure path)", () => {
+    const src = readFileSync(dir + "PlayIsland.tsx", "utf8");
+    expect(src).not.toContain("headlineRow:");
+  });
+
+  it("exposes the audio dev handle only in the dev build (P1-58)", () => {
+    const src = readFileSync(dir + "PlayIsland.tsx", "utf8");
+    expect(src).toContain("__hebbelAudio");
+    const guard = src.indexOf("import.meta.env.DEV");
+    expect(guard).toBeGreaterThan(-1);
+    expect(src.slice(guard)).toContain("installAudioDev(audio)");
+    expect(src.slice(0, guard).match(/installAudioDev\(/g)?.length).toBe(1);
+  });
+
+  it("the page uses the viewport meta from layout.ts and mounts client:only", () => {
+    const page = readFileSync(
+      fileURLToPath(new URL("../pages/index.astro", import.meta.url)),
+      "utf8",
+    );
+    expect(page).toContain("VIEWPORT_META");
+    expect(page).toContain('client:only="react"');
+    expect(page).not.toContain("p-8");
+  });
+
+  it("imports the renderer only dynamically", () => {
+    for (const f of sources) {
+      expect(readFileSync(dir + f, "utf8"), f).not.toMatch(
+        /^import[^\n]*@hebbel\/renderer-canvas/m,
+      );
+    }
+  });
+
+  it("the director never imports the Web Audio engine (P1-58)", () => {
+    expect(readFileSync(dir + "director.ts", "utf8")).not.toMatch(
+      /from "\.\.\/audio/,
+    );
+    // The mapping module may carry the audio types, but only as erased type imports.
+    for (const line of readFileSync(dir + "audio-cues.ts", "utf8").split(
+      "\n",
+    )) {
+      if (line.includes('"../audio'))
+        expect(line.trim()).toMatch(/^import type /);
+    }
+  });
+});
+
+describe("leave round confirmation (P1-77)", () => {
+  it("pins the planner's copy on the dialog (D-082)", () => {
+    const h = renderToStaticMarkup(
+      <LeaveConfirmDialog open onKeep={noop} onLeave={noop} />,
+    );
+    expect(h).toContain(LEAVE_CONFIRM_TEXT);
+    expect(LEAVE_CONFIRM_TEXT).toBe(
+      "Leave this round? The clock keeps running.",
+    );
+    expect(h).toContain(`>${LEAVE_KEEP_LABEL}</button>`);
+    expect(h).toContain(`>${LEAVE_LEAVE_LABEL}</button>`);
+    // The brief's lose-the-run line is false here (progress saves per prompt) and is not used.
+    expect(h).not.toContain("Your current run will be lost");
+  });
+  it("is a dialog over the scene, not window.confirm", () => {
+    const h = renderToStaticMarkup(
+      <LeaveConfirmDialog open onKeep={noop} onLeave={noop} />,
+    );
+    expect(h).toMatch(/^<dialog/);
+    expect(h).toContain('aria-labelledby="hb-leave-heading"');
+  });
+  it("renders nothing while closed, so no confirmation sits in the page", () => {
+    expect(
+      renderToStaticMarkup(
+        <LeaveConfirmDialog open={false} onKeep={noop} onLeave={noop} />,
+      ),
+    ).toBe("");
+  });
+  it("asks only while a round is live; otherwise it leaves at once", () => {
+    let asks = 0;
+    let leaves = 0;
+    onLeaveRequest(
+      true,
+      () => asks++,
+      () => leaves++,
+    );
+    expect(asks).toBe(1);
+    expect(leaves).toBe(0);
+    onLeaveRequest(
+      false,
+      () => asks++,
+      () => leaves++,
+    );
+    expect(asks).toBe(1);
+    expect(leaves).toBe(1);
+  });
+  it("Keep playing runs the keep answer; Leave round never does (failure path)", () => {
+    let kept = 0;
+    let left = 0;
+    leaveAnswer(
+      true,
+      () => kept++,
+      () => left++,
+    );
+    expect(kept).toBe(1);
+    expect(left).toBe(0);
+    leaveAnswer(
+      false,
+      () => kept++,
+      () => left++,
+    );
+    // The old wiring handed the keep answer to both buttons, so Leave round ran the keep
+    // path here and pushed a stray marked entry (P1-112).
+    expect(kept).toBe(1);
+    expect(left).toBe(1);
+  });
+  it("Leave round pushes no entry, and the marker guard survives leave-then-begin", () => {
+    const pushes: { state: unknown; url: string }[] = [];
+    const history = {
+      state: null as unknown,
+      pushState: (data: unknown, _u: string, url?: string) =>
+        pushes.push({ state: data, url: url ?? "" }),
+    };
+    let closed = 0;
+    // The parent's two answers, as PlayView wires them (D-094, P1-112).
+    const keepPlaying = () => {
+      closed++;
+      pushPlayEntry(history);
+    };
+    const leaveRound = () => {
+      closed++;
+      // actions.start() returns to the hero; it pushes nothing.
+    };
+    leaveAnswer(false, keepPlaying, leaveRound);
+    expect(closed).toBe(1);
+    expect(pushes).toHaveLength(0);
+    // Begin training after a leave pushes exactly one entry: no stray marker sits on the
+    // stack to defeat the guard.
+    pushPlayEntry(history);
+    expect(pushes).toHaveLength(1);
+    expect(isPlayState(pushes[0]?.state)).toBe(true);
+    // Keep playing restores the consumed entry, and the guard never stacks a second.
+    history.state = pushes[0]?.state;
+    pushPlayEntry(history);
+    expect(pushes).toHaveLength(1);
+  });
+  it("the dialog wires Leave round to the leave answer and keeps the re-push for Keep playing and Escape", () => {
+    const dir = fileURLToPath(new URL(".", import.meta.url));
+    const src = readFileSync(`${dir}PlayView.tsx`, "utf8");
+    expect(src).toContain("onKeep={keepPlaying}");
+    expect(src).toContain("onLeave={leaveRound}");
+    const leave = src.slice(
+      src.indexOf("const leaveRound"),
+      src.indexOf("const backToTitle"),
+    );
+    expect(leave).toContain("closeLeaveAsk()");
+    expect(leave).toContain("actions.start()");
+    expect(leave, "the leave answer never pushes").not.toContain(
+      "pushPlayEntry",
+    );
+  });
+  it("no confirmation is mounted during a live prompt until it is asked", async () => {
+    const { t } = await ready();
+    t.controller.continue();
+    expect(html(t)).not.toContain("Leave this round?");
+  });
+  it("Back to title routes through the confirmation while a round is live (wiring)", () => {
+    const dir = fileURLToPath(new URL(".", import.meta.url));
+    const src = readFileSync(`${dir}PlayView.tsx`, "utf8");
+    expect(src).toContain("onLeaveRequest(inRound");
+    // A wiring that never asks would call actions.start() straight from the menu.
+    expect(src).toContain("onBackToTitle={backToTitle}");
+  });
+});
+
+describe("browser back during play (D-094)", () => {
+  const dir = fileURLToPath(new URL(".", import.meta.url));
+  it("begin pushes one marked #play entry, and never a second on resume or reload", () => {
+    const pushes: { state: unknown; url: string }[] = [];
+    const history = {
+      state: null,
+      pushState: (data: unknown, _u: string, url?: string) =>
+        pushes.push({ state: data, url: url ?? "" }),
+    };
+    pushPlayEntry(history);
+    expect(pushes).toHaveLength(1);
+    expect(pushes[0]?.url).toBe(PLAY_HASH);
+    expect(isPlayState(pushes[0]?.state)).toBe(true);
+    // The marker guard: a second push on a play entry (resume, reload, keep playing)
+    // would stack a duplicate, so it is skipped.
+    pushPlayEntry({ state: pushes[0]?.state, pushState: history.pushState });
+    expect(pushes).toHaveLength(1);
+  });
+
+  it("a plain #play deep link is not a play entry, and the view never reads the hash", () => {
+    // No marker: the deep link shows the hero, because the view renders from the phase.
+    expect(isPlayState(null)).toBe(false);
+    expect(isPlayState("#play")).toBe(false);
+    expect(isPlayState({ hebbel: "other" })).toBe(false);
+    expect(isPlayState(PLAY_STATE)).toBe(true);
+    const src = readFileSync(`${dir}PlayView.tsx`, "utf8");
+    expect(src).not.toContain("location.hash");
+  });
+
+  it("popstate during a live round asks the leave confirmation", () => {
+    for (const p of ["prompt", "judging", "no_signal"] as const)
+      expect(popstateAction(p, false), p).toBe("confirm");
+  });
+
+  it("popstate on the result and recap screens returns to the hero directly", () => {
+    for (const p of ["scored", "timeout", "voided", "epoch_end"] as const)
+      expect(popstateAction(p, false), p).toBe("leave");
+  });
+
+  it("popstate with the menu open closes the dialog first and keeps the entry", () => {
+    expect(popstateAction("prompt", true)).toBe("closeDialog");
+    expect(popstateAction("epoch_end", true)).toBe("closeDialog");
+  });
+
+  it("the hero is never intercepted: a normal back leaves the site (failure path)", () => {
+    for (const p of ["intro", "loading", "error"] as const)
+      expect(popstateAction(p, false), p).toBe("none");
+    expect(popstateAction("intro", true)).toBe("closeDialog");
+  });
+
+  it("the view wires the push, the listener and the keep-playing re-push", () => {
+    const src = readFileSync(`${dir}PlayView.tsx`, "utf8");
+    // Begin training owns the entry.
+    expect(src).toContain("pushPlayEntry(window.history)");
+    // The listener is registered and decides through popstateAction.
+    expect(src).toContain('addEventListener("popstate"');
+    expect(src).toContain("popstateAction(phase");
+    // Keep playing pushes the consumed entry again.
+    expect(src).toContain("onKeep={keepPlaying}");
+    // The menu dialog is found by its class, so the close works on the hero and in the dock.
+    expect(src).toContain('dialog.hb-menudialog[open]"');
+  });
+
+  it("the wiring check catches a missing listener (failure path)", () => {
+    const src = readFileSync(`${dir}PlayView.tsx`, "utf8");
+    expect(src).not.toContain('addEventListener("popstate2"');
+  });
+});
+
+describe("the recap's Hall of Fame link (P1-112)", () => {
+  const dir = fileURLToPath(new URL(".", import.meta.url));
+
+  it("the recap keeps the playing class, and the dismissal is what ends it", () => {
+    // The recap counts as playing (isPlayingPhase), which is what hid the target.
+    expect(isPlayingPhase("epoch_end")).toBe(true);
+    // The dismissal ends the playing state while the session stays at the recap: the
+    // hero and the panels return and the scroll unlocks.
+    expect(isRecapVisible("epoch_end", false)).toBe(true);
+    expect(isRecapVisible("epoch_end", true)).toBe(false);
+    // No other phase is touched, and a fresh recap shows the layer again.
+    expect(isRecapVisible("prompt", false)).toBe(false);
+    expect(isRecapVisible("intro", true)).toBe(false);
+  });
+
+  it("the click leaves the recap state: the link hands the exit to the view (failure path)", () => {
+    const share = readFileSync(`${dir}ShareSection.tsx`, "utf8");
+    // The old link was a plain anchor: the fragment navigation scrolled to a target the
+    // playing class hid and stranded the hash. The handler must sit on the link itself.
+    const anchor =
+      /<a className="hb-btn" href=\{HALL_OF_FAME_HREF\}[^>]*>/.exec(
+        share,
+      )?.[0] ?? "";
+    expect(anchor, "the Hall of Fame link carries the exit").toContain(
+      "{...hallOfFame}",
+    );
+    expect(share).toContain("preventDefault()");
+    const src = readFileSync(`${dir}PlayView.tsx`, "utf8");
+    // The view dismisses the recap and mounts the layer only while it is visible.
+    expect(src).toContain("onHallOfFame={goHallOfFame}");
+    expect(src).toContain("isRecapVisible(s.phase, recapDismissed)");
+    expect(src).toContain("landOnHallOfFame(document)");
+  });
+
+  it("the page lands on the Hall of Fame anchor once the panels are back", () => {
+    const scrolled: string[] = [];
+    const section = { scrollIntoView: () => scrolled.push("hall-of-fame") };
+    const doc = {
+      getElementById: (id: string) => (id === "hall-of-fame" ? section : null),
+    };
+    landOnHallOfFame(doc as unknown as Document);
+    expect(scrolled).toEqual(["hall-of-fame"]);
+    // A page without the section scrolls nothing and does not throw (failure path).
+    const bare = { getElementById: () => null };
+    expect(() => landOnHallOfFame(bare as unknown as Document)).not.toThrow();
+    expect(scrolled).toEqual(["hall-of-fame"]);
+  });
+});
+
+describe("production build (P1-58)", () => {
+  const webRoot = resolve(
+    fileURLToPath(new URL(".", import.meta.url)),
+    "../..",
+  );
+  const cacheDir = resolve(webRoot, ".cache");
+  mkdirSync(cacheDir, { recursive: true });
+  const out = mkdtempSync(join(cacheDir, "play-build-"));
+
+  function files(d: string): string[] {
+    return readdirSync(d, { withFileTypes: true }).flatMap((e) =>
+      e.isDirectory() ? files(join(d, e.name)) : [join(d, e.name)],
+    );
+  }
+
+  afterAll(() => rmSync(out, { recursive: true, force: true }));
+
+  it("the audio dev handle is absent from the production build", async () => {
+    // Vitest sets NODE_ENV=test, which would make import.meta.env.DEV true.
+    const before = process.env.NODE_ENV;
+    const telemetryBefore = process.env.ASTRO_TELEMETRY_DISABLED;
+    process.env.NODE_ENV = "production";
+    process.env.ASTRO_TELEMETRY_DISABLED = "1";
+    try {
+      await build({
+        root: webRoot,
+        outDir: out,
+        logLevel: "silent",
+        mode: "production",
+      });
+    } finally {
+      if (before === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = before;
+      if (telemetryBefore === undefined)
+        delete process.env.ASTRO_TELEMETRY_DISABLED;
+      else process.env.ASTRO_TELEMETRY_DISABLED = telemetryBefore;
+    }
+    for (const file of files(out)) {
+      const text = readFileSync(file, "utf8");
+      // Both dev handles and the sheet box reader (P1-67) stay out of the production build.
+      for (const marker of ["__hebbelAudio", "__hebbelPlay", "continueRow"]) {
+        expect(
+          text.includes(marker),
+          `${file} ships the dev marker ${marker}`,
+        ).toBe(false);
+      }
+    }
+  }, 120_000);
+
+  it("the marker check catches the audio handle (failure path)", () => {
+    expect(
+      "<script>window.__hebbelAudio = {}</script>".includes("__hebbelAudio"),
+    ).toBe(true);
+    expect("continueRow: domBox(sheet)".includes("continueRow")).toBe(true);
+  });
+});

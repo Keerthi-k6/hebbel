@@ -28,6 +28,14 @@ The owner wants to compare several animation approaches in the real game (plain 
 - Art iterations are renderer-only changes and cannot break scoring or state.
 - Three renderers cost build time. Task P1-17 measures them so the owner can drop the losers.
 
+## Revision after D-030 to D-040 (accepted by the owner in D-040)
+
+- `three` is discarded (D-030). The v8 prototype is the visual base (D-039).
+- Accepted: one renderer, `canvas`. It is plain canvas 2D for the world, network and mascot, plus one raw WebGL fragment-shader pass for the warp tunnel. Why this is the simplest option: the scene is mostly one custom shader and 2D draws, so a scene-graph library adds a dependency without removing work; it adds no package to the lockfile; and the prototype's code ports almost directly. `pixi` is removed in P1-37 if the owner agrees.
+- The fallback changes meaning. Degrading happens inside the renderer: no WebGL, a lost context, "Reduce effects" or slow frames switch the tunnel to its 2D version. The app no longer swaps to a second renderer, and `mount` rejects only when 2D canvas is unavailable. The contract text for this is in `ops/reviews/contract-change-1.md`.
+- Selection order drops the `?renderer=` switch and the saved renderer setting for play. The dev lab page (P1-47) has its own knobs on the concrete renderer.
+- The interface contract is unchanged: game core still owns the network and the plan, the renderer still draws it, and the three hooks still fire in the D-032b order.
+
 ## Verify
 
 - Frame rate and memory per renderer on desktop and on a throttled phone profile (task P1-17).

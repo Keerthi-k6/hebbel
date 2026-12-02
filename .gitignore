@@ -24,3 +24,5 @@ __pycache__/
 .env*
 *.tsbuildinfo
 .claude/worktrees/
+# Copy of the prototype for the demo-only public page; remove with the line above.
+ops/demo-publish/

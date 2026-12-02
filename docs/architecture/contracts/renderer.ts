@@ -44,7 +44,17 @@ export interface NetworkVisualState {
   epoch: number;
 }
 
-export type MascotMood = "awake" | "meh" | "sad" | "sleep" | "happy";
+export type MascotMood =
+  | "awake" // idle
+  | "meh"
+  | "sad" // signal lost
+  | "sleep"
+  | "happy" // joy and excited; the renderer reads the strength from the plan tier
+  | "listen" // a prompt is open and the player is typing
+  | "think" // the answer is being judged
+  | "smug" // a confident answer, a common one
+  | "dizzy" // hallucination
+  | "dim"; // the dimmed signal-lost state
 
 export interface MascotVisual {
   stage: 0 | 1 | 2 | 3 | 4; // init, tiny, small, large, frontier
@@ -62,8 +72,31 @@ export interface EpochSummary {
 }
 
 export interface BatchHooks {
+  // Contract change 4. Once per route segment, in order, before onRouteLaid. step is 0 to steps - 1, steps is at least 1
+  // and equals the distinct layers with edges in plan.activeEdges. No spacing guarantee (reduced motion calls them together).
+  // No calls after a cancel. No answer, tier or neuron data. A throwing hook must not stop the batch.
+  onLayerLit?(step: number, steps: number): void;
   onRouteLaid?(): void; // forward pass step 1 finished
   onSignalArrived?(): void; // signal reached the mascot, or died at the dead neuron
+  // Contract change 5. The connect-back pulse reaches one point of its reverse path: from the
+  // mascot (a batch that reaches the output) or the dead neuron (a dead end) back to the input.
+  // count is the number of points on the reverse path, at least 2. index is an integer from 0 to
+  // count - 1, strictly increasing, at most once each; for a batch that reaches the output every
+  // index is called, for a dead end the calls stop at the fizzle, so the last index is never
+  // called. pan is a number from -1 to 1: the horizontal position of that point on screen, left
+  // to right. A presentation hint for stereo placement, no game data; a renderer with no position
+  // (no scene) passes 0. All calls come after onSignalArrived and before onBackwardDone. No
+  // spacing guarantee (reduced motion calls them together). No calls after a cancel. No answer,
+  // tier or neuron data. A throwing hook must not stop the batch.
+  onTraceNode?(index: number, count: number, pan: number): void;
+  // A dead end only: the pulse gives out. At most once, after the last onTraceNode and before
+  // onTraceDone; never called when the batch reaches the output. The other rules of onTraceNode
+  // apply (spacing, cancel, no data, throwing hook).
+  onTraceFizzle?(): void;
+  // The pulse has finished its run. Exactly once per batch that plays a trace, after every
+  // onTraceNode and after any onTraceFizzle, and before onBackwardDone. The other rules of
+  // onTraceNode apply (spacing, cancel, no data, throwing hook).
+  onTraceDone?(): void;
   onBackwardDone?(): void; // weights updated on screen
 }
 
@@ -75,8 +108,8 @@ export interface RendererOptions {
 }
 
 export interface SceneRenderer {
-  readonly id: "canvas" | "pixi" | "three";
-  mount(host: HTMLElement, options: RendererOptions): Promise<void>; // rejects if the backend cannot start (e.g. no WebGL)
+  readonly id: "canvas";
+  mount(host: HTMLElement, options: RendererOptions): Promise<void>; // degrades to its own 2D tunnel without WebGL; rejects only when 2D canvas is unavailable
   resize(width: number, height: number, dpr: number): void;
   setNetwork(state: NetworkVisualState): void; // instant, no animation
   setMascot(mascot: MascotVisual): void;
@@ -85,7 +118,9 @@ export interface SceneRenderer {
   setSpeed(multiplier: number): void; // 1 normal, about 3 fast, very large to skip
   setQuality(quality: "high" | "low"): void;
   snapshot(): Promise<Blob>; // PNG for the share card
-  onFrameStats?(callback: (stats: { fps: number; frameMs: number }) => void): void; // for the slow-frame fallback
+  onFrameStats?(
+    callback: (stats: { fps: number; frameMs: number }) => void,
+  ): void; // for the slow-frame fallback
   dispose(): void;
 }
 

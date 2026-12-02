@@ -1,0 +1,56 @@
+---
+// The panels below the hero (D-077): plain HTML in the normal flow, each section near opaque
+// so nothing shows through. The scene host stays fixed behind the whole page and shows
+// between the panels. Crawlers and no-JavaScript visitors get real content.
+import { STATIC_PAGES } from "../pages/_pages";
+import { demoBasePath, withBasePath } from "./demo";
+
+interface Props {
+  /** Wider column for the home page, so the card gallery and share card fit. */
+  wide?: boolean;
+}
+
+const { wide = false } = Astro.props;
+const base = demoBasePath(import.meta.env);
+---
+<main class:list={["site-copy", { "site-copy-wide": wide }]}>
+  <slot />
+  <footer class="site-footer">
+    <nav aria-label="Site">
+      <ul>
+        <li><a href={withBasePath(base, "/")}>Play</a></li>
+        {STATIC_PAGES.filter((p) => p.path !== "/").map((p) => <li><a href={withBasePath(base, p.path)}>{p.title}</a></li>)}
+      </ul>
+    </nav>
+  </footer>
+</main>
+<style is:global>
+  .site-copy {
+    position: relative;
+    z-index: 2;
+    max-width: 44rem;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 3rem;
+    color: #d7e3ff;
+    line-height: 1.55;
+  }
+  .site-copy-wide { max-width: 64rem; }
+  .site-copy a { color: #7cf5c4; }
+  .site-copy h1, .site-copy h2 { line-height: 1.2; }
+  .site-copy ul { padding-left: 1.2rem; }
+  /* Direct content sections (the guide and FAQ entries) are panels too: near opaque, so
+     nothing shows through them (D-077 point 3). */
+  .site-copy > section {
+    margin: 0 0 16px;
+    padding: 16px 14px;
+    border: 1px solid rgb(157 230 255 / 0.14);
+    border-radius: 10px;
+    background: rgb(6 12 13 / 0.92);
+  }
+  .site-footer {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #1d2a22;
+  }
+  body { background: #05080a; }
+</style>

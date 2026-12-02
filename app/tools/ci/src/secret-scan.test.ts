@@ -10,6 +10,10 @@ import {
   write,
 } from "./test-helpers";
 
+// Git-based tests spawn git and time out at the default 5000 ms when several agents
+// share the machine (D-020, D-047b).
+const GIT_TEST_TIMEOUT_MS = 30_000;
+
 // Fake secrets are assembled at run time so this file does not contain a real-looking key.
 const fake = {
   aws: `${"AKIA"}${"QRSTUVWX23456723"}`,
@@ -100,7 +104,9 @@ describe("secret scan: known false positives", () => {
   });
 });
 
-describe("secret scan: repository scan", () => {
+describe("secret scan: repository scan", {
+  timeout: GIT_TEST_TIMEOUT_MS,
+}, () => {
   const dirs: string[] = [];
   afterEach(() => {
     for (const d of dirs.splice(0)) removeScratch(d);
@@ -128,6 +134,18 @@ describe("secret scan: repository scan", () => {
     const findings = scanRepo({ root: dir }).findings;
     expect(findings.map((f) => `${f.path}:${f.rule}:${f.source}`)).toEqual([
       "src/a.ts:aws-access-key-id:staged",
+    ]);
+  });
+
+  it("finds a secret in a new file that is not added yet, and skips ignored folders", () => {
+    const dir = repo();
+    write(dir, ".gitignore", "ignored/\n");
+    commitAll(dir, "ignore rules");
+    write(dir, "src/new.ts", `export const k = "${fake.aws}";\n`);
+    write(dir, "ignored/cache.ts", `export const k = "${fake.aws}";\n`);
+    const findings = scanRepo({ root: dir }).findings;
+    expect(findings.map((f) => `${f.path}:${f.rule}`)).toEqual([
+      "src/new.ts:aws-access-key-id",
     ]);
   });
 

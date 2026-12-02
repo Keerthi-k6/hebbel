@@ -1,0 +1,1578 @@
+{
+  "schemaVersion": 1,
+  "dayId": "2026-12-03",
+  "number": 2,
+  "status": "published",
+  "contentVersion": "hd5e9a55fe8a3",
+  "prompts": [
+    {
+      "id": "2026-12-03-1",
+      "dayId": "2026-12-03",
+      "position": 1,
+      "text": "Name a milestone in AI history",
+      "category": "history",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "transformer-architecture-introduced-2017",
+          "display": "Transformer architecture introduced (2017)",
+          "aliases": [
+            "Transformer model",
+            "Vaswani et al. 2017"
+          ],
+          "tier": "emergent",
+          "estShare": 0.15,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Transformer_(machine_learning_model)",
+              "title": "Transformer (machine learning model)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bert-released-by-google-2018",
+          "display": "BERT released by Google (2018)",
+          "aliases": [
+            "BERT model"
+          ],
+          "tier": "emergent",
+          "estShare": 0.12,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/BERT_(language_model)",
+              "title": "BERT (language model)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "alphafold-predicts-protein-structures-2021",
+          "display": "AlphaFold predicts protein structures (2021)",
+          "aliases": [
+            "AlphaFold 2"
+          ],
+          "tier": "emergent",
+          "estShare": 0.1,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/AlphaFold",
+              "title": "AlphaFold"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "chatgpt-released-2022",
+          "display": "ChatGPT released (2022)",
+          "aliases": [
+            "ChatGPT",
+            "OpenAI ChatGPT"
+          ],
+          "tier": "frontier",
+          "estShare": 0.2,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ChatGPT",
+              "title": "ChatGPT"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "stable-diffusion-open-source-model-2022",
+          "display": "Stable Diffusion open‑source model (2022)",
+          "aliases": [
+            "Stable Diffusion"
+          ],
+          "tier": "frontier",
+          "estShare": 0.08,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Stable_Diffusion",
+              "title": "Stable Diffusion"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lenet-5-convolutional-network-1998",
+          "display": "LeNet-5 convolutional network (1998)",
+          "aliases": [
+            "LeNet"
+          ],
+          "tier": "baseline",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/AlexNet",
+              "title": "AlexNet"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "roberta-language-model-2019",
+          "display": "RoBERTa language model (2019)",
+          "aliases": [
+            "RoBERTa"
+          ],
+          "tier": "fine",
+          "estShare": 0.06,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/BERT_(language_model)",
+              "title": "BERT (language model)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "resnet-wins-imagenet-2015",
+          "display": "ResNet wins ImageNet (2015)",
+          "aliases": [
+            "ResNet"
+          ],
+          "tier": "fine",
+          "estShare": 0.06,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/AlexNet",
+              "title": "AlexNet"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dall-e-1-2021-first-text-to-image-model",
+          "display": "DALL·E 1 (2021) – first text‑to‑image model",
+          "aliases": [
+            "DALL·E"
+          ],
+          "tier": "baseline",
+          "estShare": 0.06,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/DALL%C2%B7E",
+              "title": "DALL·E"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "alphafold-s-casp14-win-2020",
+          "display": "AlphaFold’s CASP14 win (2020)",
+          "aliases": [
+            "CASP14"
+          ],
+          "tier": "frontier",
+          "estShare": 0.05,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/AlphaFold",
+              "title": "AlphaFold"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bert-s-masked-language-modeling-2018",
+          "display": "BERT’s masked language modeling (2018)",
+          "aliases": [
+            "MLM"
+          ],
+          "tier": "baseline",
+          "estShare": 0.03,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/BERT_(language_model)",
+              "title": "BERT (language model)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "stable-diffusion-xl-release-2023",
+          "display": "Stable Diffusion XL release (2023)",
+          "aliases": [
+            "SDXL"
+          ],
+          "tier": "frontier",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Stable_Diffusion",
+              "title": "Stable Diffusion"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "alphafold-s-2021-casp15-breakthrough",
+          "display": "AlphaFold’s 2021 CASP15 breakthrough",
+          "aliases": [
+            "CASP15"
+          ],
+          "tier": "frontier",
+          "estShare": 0.03,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/AlphaFold",
+              "title": "AlphaFold"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑documented breakthroughs and events in AI that newcomers can recognize."
+    },
+    {
+      "id": "2026-12-03-2",
+      "dayId": "2026-12-03",
+      "position": 2,
+      "text": "Which machine‑learning libraries are widely adopted for model development?",
+      "category": "ai",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "tensorflow",
+          "display": "TensorFlow",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.3,
+          "sources": [
+            {
+              "url": "https://www.tensorflow.org/",
+              "title": "TensorFlow"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pytorch",
+          "display": "PyTorch",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.35,
+          "sources": [
+            {
+              "url": "https://pytorch.org/",
+              "title": "PyTorch"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "keras",
+          "display": "Keras",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.15,
+          "sources": [
+            {
+              "url": "https://keras.io/",
+              "title": "Keras"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xgboost",
+          "display": "XGBoost",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.07,
+          "sources": [
+            {
+              "url": "https://xgboost.readthedocs.io/",
+              "title": "XGBoost"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lightgbm",
+          "display": "LightGBM",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.06,
+          "sources": [
+            {
+              "url": "https://lightgbm.readthedocs.io/",
+              "title": "LightGBM"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jax",
+          "display": "JAX",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://github.com/google/jax",
+              "title": "JAX"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mxnet",
+          "display": "MXNet",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.02,
+          "sources": [
+            {
+              "url": "https://mxnet.apache.org/",
+              "title": "Apache MXNet"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "chainer",
+          "display": "Chainer",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.01,
+          "sources": [
+            {
+              "url": "https://chainer.org/",
+              "title": "Chainer"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "onnx-runtime",
+          "display": "ONNX Runtime",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.03,
+          "sources": [
+            {
+              "url": "https://onnxruntime.ai/",
+              "title": "ONNX Runtime"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "catboost",
+          "display": "CatBoost",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.03,
+          "sources": [
+            {
+              "url": "https://catboost.ai/",
+              "title": "CatBoost"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fastai",
+          "display": "FastAI",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.015,
+          "sources": [
+            {
+              "url": "https://www.fast.ai/",
+              "title": "FastAI"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-cognitive-toolkit-cntk",
+          "display": "Microsoft Cognitive Toolkit (CNTK)",
+          "aliases": [
+            "CNTK",
+            "Microsoft Cognitive Toolkit"
+          ],
+          "tier": "emergent",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://learn.microsoft.com/en-us/cognitive-toolkit/",
+              "title": "Microsoft Cognitive Toolkit"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apache-spark-mllib",
+          "display": "Apache Spark MLlib",
+          "aliases": [
+            "Spark MLlib",
+            "MLlib"
+          ],
+          "tier": "baseline",
+          "estShare": 0.08,
+          "sources": [
+            {
+              "url": "https://spark.apache.org/mllib/",
+              "title": "Apache Spark MLlib"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hugging-face-transformers",
+          "display": "Hugging Face Transformers",
+          "aliases": [
+            "Transformers",
+            "HF Transformers"
+          ],
+          "tier": "frontier",
+          "estShare": 0.09,
+          "sources": [
+            {
+              "url": "https://huggingface.co/docs/transformers/",
+              "title": "Hugging Face Transformers"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "These libraries provide building blocks for training and inference."
+    },
+    {
+      "id": "2026-12-03-3",
+      "dayId": "2026-12-03",
+      "position": 3,
+      "text": "Name a command‑line tool used for manipulating JSON data",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "jq",
+          "display": "jq",
+          "aliases": [
+            "JQ"
+          ],
+          "tier": "frontier",
+          "estShare": 0.25,
+          "sources": [
+            {
+              "url": "https://stedolan.github.io/jq/",
+              "title": "jq – Command‑line JSON processor"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jsonlint",
+          "display": "jsonlint",
+          "aliases": [
+            "json lint",
+            "jsonlint-cli"
+          ],
+          "tier": "fine",
+          "estShare": 0.08,
+          "sources": [
+            {
+              "url": "https://github.com/zaach/jsonlint",
+              "title": "jsonlint – JSON validator and formatter"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jo",
+          "display": "jo",
+          "aliases": [
+            "jo (JSON output)"
+          ],
+          "tier": "emergent",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://github.com/jpmens/jo",
+              "title": "jo – A JSON output tool"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gron",
+          "display": "gron",
+          "aliases": [
+            "gron (JSON to grepable)"
+          ],
+          "tier": "emergent",
+          "estShare": 0.03,
+          "sources": [
+            {
+              "url": "https://github.com/tomnomnom/gron",
+              "title": "gron – Turn JSON into greppable flat lines"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jid",
+          "display": "jid",
+          "aliases": [
+            "jid (interactive jq)"
+          ],
+          "tier": "emergent",
+          "estShare": 0.02,
+          "sources": [
+            {
+              "url": "https://github.com/simeji/jid",
+              "title": "jid – Interactive JSON processor"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fx",
+          "display": "fx",
+          "aliases": [
+            "fx (json query)"
+          ],
+          "tier": "emergent",
+          "estShare": 0.02,
+          "sources": [
+            {
+              "url": "https://github.com/antonmedv/fx",
+              "title": "fx – Command‑line JSON processor"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jsonnet",
+          "display": "jsonnet",
+          "aliases": [
+            "jsonnet (data templating)"
+          ],
+          "tier": "frontier",
+          "estShare": 0.03,
+          "sources": [
+            {
+              "url": "https://jsonnet.org/",
+              "title": "Jsonnet – Data templating language"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jshon",
+          "display": "jshon",
+          "aliases": [
+            "jshon (JSON parser)"
+          ],
+          "tier": "baseline",
+          "estShare": 0.01,
+          "sources": [
+            {
+              "url": "https://github.com/keenerd/jshon",
+              "title": "jshon – JSON parser for shell"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jj",
+          "display": "jj",
+          "aliases": [
+            "jj (JSON JQ)"
+          ],
+          "tier": "emergent",
+          "estShare": 0.006,
+          "sources": [
+            {
+              "url": "https://github.com/tidwall/jj",
+              "title": "jj – Go implementation of jq"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jsawk",
+          "display": "jsawk",
+          "aliases": [
+            "jsawk (awk for JSON)"
+          ],
+          "tier": "baseline",
+          "estShare": 0.003,
+          "sources": [
+            {
+              "url": "https://github.com/micha/jsawk",
+              "title": "jsawk – awk‑like JSON processor"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "json2csv",
+          "display": "json2csv",
+          "aliases": [
+            "json2csv (convert)"
+          ],
+          "tier": "fine",
+          "estShare": 0.02,
+          "sources": [
+            {
+              "url": "https://github.com/zemirco/json2csv",
+              "title": "json2csv – Convert JSON to CSV"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jsondiff",
+          "display": "jsondiff",
+          "aliases": [
+            "jsondiff (diff tool)"
+          ],
+          "tier": "baseline",
+          "estShare": 0.004,
+          "sources": [
+            {
+              "url": "https://github.com/andreyvit/jsondiff",
+              "title": "jsondiff – JSON diff utility"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known CLI utilities for processing JSON, ranging from simple formatters to powerful query engines."
+    },
+    {
+      "id": "2026-12-03-4",
+      "dayId": "2026-12-03",
+      "position": 4,
+      "text": "Which database engines are popular in modern applications?",
+      "category": "software",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "postgresql",
+          "display": "PostgreSQL",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.25,
+          "sources": [
+            {
+              "url": "https://www.postgresql.org/",
+              "title": "PostgreSQL"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mysql",
+          "display": "MySQL",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.22,
+          "sources": [
+            {
+              "url": "https://www.mysql.com/",
+              "title": "MySQL"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mongodb",
+          "display": "MongoDB",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.18,
+          "sources": [
+            {
+              "url": "https://www.mongodb.com/",
+              "title": "MongoDB"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sqlite",
+          "display": "SQLite",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.12,
+          "sources": [
+            {
+              "url": "https://www.sqlite.org/",
+              "title": "SQLite"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "redis",
+          "display": "Redis",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.07,
+          "sources": [
+            {
+              "url": "https://redis.io/",
+              "title": "Redis"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mariadb",
+          "display": "MariaDB",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.05,
+          "sources": [
+            {
+              "url": "https://mariadb.org/",
+              "title": "MariaDB"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cassandra",
+          "display": "Cassandra",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://cassandra.apache.org/",
+              "title": "Apache Cassandra"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "elasticsearch",
+          "display": "Elasticsearch",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://www.elastic.co/elasticsearch/",
+              "title": "Elasticsearch"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cockroachdb",
+          "display": "CockroachDB",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.02,
+          "sources": [
+            {
+              "url": "https://www.cockroachlabs.com/product/cockroachdb/",
+              "title": "CockroachDB"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "timescaledb",
+          "display": "TimescaleDB",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.015,
+          "sources": [
+            {
+              "url": "https://www.timescale.com/",
+              "title": "TimescaleDB"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "clickhouse",
+          "display": "ClickHouse",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.015,
+          "sources": [
+            {
+              "url": "https://clickhouse.com/",
+              "title": "ClickHouse"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "amazon-dynamodb",
+          "display": "Amazon DynamoDB",
+          "aliases": [
+            "DynamoDB"
+          ],
+          "tier": "emergent",
+          "estShare": 0.07,
+          "sources": [
+            {
+              "url": "https://aws.amazon.com/dynamodb/",
+              "title": "Amazon DynamoDB"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "oracle-database",
+          "display": "Oracle Database",
+          "aliases": [
+            "Oracle DB",
+            "Oracle"
+          ],
+          "tier": "fine",
+          "estShare": 0.12,
+          "sources": [
+            {
+              "url": "https://www.oracle.com/database/",
+              "title": "Oracle Database"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-sql-server",
+          "display": "Microsoft SQL Server",
+          "aliases": [
+            "SQL Server",
+            "MS SQL"
+          ],
+          "tier": "fine",
+          "estShare": 0.15,
+          "sources": [
+            {
+              "url": "https://www.microsoft.com/en-us/sql-server/",
+              "title": "Microsoft SQL Server"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Engines differ by data model, scalability, and licensing."
+    },
+    {
+      "id": "2026-12-03-5",
+      "dayId": "2026-12-03",
+      "position": 5,
+      "text": "Name a social media platform",
+      "category": "companies",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "twitter",
+          "display": "Twitter",
+          "aliases": [
+            "X",
+            "Twitter.com"
+          ],
+          "tier": "slop",
+          "estShare": 0.22,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Twitter",
+              "title": "Twitter - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "facebook",
+          "display": "Facebook",
+          "aliases": [
+            "Meta",
+            "Facebook.com"
+          ],
+          "tier": "slop",
+          "estShare": 0.18,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Facebook",
+              "title": "Facebook - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "instagram",
+          "display": "Instagram",
+          "aliases": [
+            "Instagram.com"
+          ],
+          "tier": "slop",
+          "estShare": 0.15,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Instagram",
+              "title": "Instagram - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tiktok",
+          "display": "TikTok",
+          "aliases": [
+            "TikTok.com"
+          ],
+          "tier": "slop",
+          "estShare": 0.14,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/TikTok",
+              "title": "TikTok - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "linkedin",
+          "display": "LinkedIn",
+          "aliases": [
+            "LinkedIn.com"
+          ],
+          "tier": "baseline",
+          "estShare": 0.07,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/LinkedIn",
+              "title": "LinkedIn - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "snapchat",
+          "display": "Snapchat",
+          "aliases": [
+            "Snapchat.com"
+          ],
+          "tier": "baseline",
+          "estShare": 0.06,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Snapchat",
+              "title": "Snapchat - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pinterest",
+          "display": "Pinterest",
+          "aliases": [
+            "Pinterest.com"
+          ],
+          "tier": "baseline",
+          "estShare": 0.05,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Pinterest",
+              "title": "Pinterest - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "reddit",
+          "display": "Reddit",
+          "aliases": [
+            "Reddit.com"
+          ],
+          "tier": "baseline",
+          "estShare": 0.05,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Reddit",
+              "title": "Reddit - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "youtube",
+          "display": "YouTube",
+          "aliases": [
+            "YouTube.com"
+          ],
+          "tier": "fine",
+          "estShare": 0.12,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/YouTube",
+              "title": "YouTube - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "wechat",
+          "display": "WeChat",
+          "aliases": [
+            "WeChat.com"
+          ],
+          "tier": "fine",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/WeChat",
+              "title": "WeChat - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "telegram",
+          "display": "Telegram",
+          "aliases": [
+            "Telegram.org"
+          ],
+          "tier": "fine",
+          "estShare": 0.03,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Telegram_(software)",
+              "title": "Telegram (software) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "discord",
+          "display": "Discord",
+          "aliases": [
+            "Discord.com"
+          ],
+          "tier": "fine",
+          "estShare": 0.03,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Discord_(software)",
+              "title": "Discord (software) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "clubhouse",
+          "display": "Clubhouse",
+          "aliases": [
+            "Clubhouse.com"
+          ],
+          "tier": "emergent",
+          "estShare": 0.01,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Clubhouse_(app)",
+              "title": "Clubhouse (app) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mastodon",
+          "display": "Mastodon",
+          "aliases": [
+            "Mastodon.social"
+          ],
+          "tier": "emergent",
+          "estShare": 0.008,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Mastodon_(software)",
+              "title": "Mastodon (software) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "parler",
+          "display": "Parler",
+          "aliases": [
+            "Parler.com"
+          ],
+          "tier": "emergent",
+          "estShare": 0.006,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Parler",
+              "title": "Parler - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "threads",
+          "display": "Threads",
+          "aliases": [
+            "Threads.net"
+          ],
+          "tier": "emergent",
+          "estShare": 0.009,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Threads_(app)",
+              "title": "Threads (app) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vkontakte",
+          "display": "VKontakte",
+          "aliases": [
+            "VK",
+            "vk.com"
+          ],
+          "tier": "emergent",
+          "estShare": 0.02,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/VKontakte",
+              "title": "VKontakte - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bluesky",
+          "display": "Bluesky",
+          "aliases": [
+            "Bluesky Social"
+          ],
+          "tier": "frontier",
+          "estShare": 0.003,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Bluesky_(social_network)",
+              "title": "Bluesky (social network) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known platforms, from giants to niche services, each listed on their official sites or Wikipedia."
+    },
+    {
+      "id": "2026-12-03-6",
+      "dayId": "2026-12-03",
+      "position": 6,
+      "text": "Name an open‑source foundation that hosts projects",
+      "category": "companies",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "apache-software-foundation",
+          "display": "Apache Software Foundation",
+          "aliases": [
+            "ASF"
+          ],
+          "tier": "frontier",
+          "estShare": 0.12,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Apache_Software_Foundation",
+              "title": "Apache Software Foundation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "linux-foundation",
+          "display": "Linux Foundation",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.11,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Linux_Foundation",
+              "title": "Linux Foundation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "eclipse-foundation",
+          "display": "Eclipse Foundation",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.08,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Eclipse_Foundation",
+              "title": "Eclipse Foundation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mozilla-foundation",
+          "display": "Mozilla Foundation",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.07,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Mozilla_Foundation",
+              "title": "Mozilla Foundation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "free-software-foundation",
+          "display": "Free Software Foundation",
+          "aliases": [
+            "FSF"
+          ],
+          "tier": "fine",
+          "estShare": 0.07,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Free_Software_Foundation",
+              "title": "Free Software Foundation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "openstack-foundation",
+          "display": "OpenStack Foundation",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.05,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/OpenStack_Foundation",
+              "title": "OpenStack Foundation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cloud-native-computing-foundation",
+          "display": "Cloud Native Computing Foundation",
+          "aliases": [
+            "CNCF"
+          ],
+          "tier": "baseline",
+          "estShare": 0.06,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Cloud_Native_Computing_Foundation",
+              "title": "Cloud Native Computing Foundation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "openjs-foundation",
+          "display": "OpenJS Foundation",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.05,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/OpenJS_Foundation",
+              "title": "OpenJS Foundation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "python-software-foundation",
+          "display": "Python Software Foundation",
+          "aliases": [
+            "PSF"
+          ],
+          "tier": "baseline",
+          "estShare": 0.05,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Python_Software_Foundation",
+              "title": "Python Software Foundation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kde-edotvdot",
+          "display": "KDE e.V.",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/KDE_e.V.",
+              "title": "KDE e.V."
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gnome-foundation",
+          "display": "GNOME Foundation",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/GNOME_Foundation",
+              "title": "GNOME Foundation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "debian-project",
+          "display": "Debian Project",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Debian_Project",
+              "title": "Debian Project"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "open-source-initiative",
+          "display": "Open Source Initiative",
+          "aliases": [
+            "OSI"
+          ],
+          "tier": "baseline",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Open_Source_Initiative",
+              "title": "Open Source Initiative"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "perl-foundation",
+          "display": "Perl Foundation",
+          "aliases": [],
+          "tier": "slop",
+          "estShare": 0.03,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Perl_Foundation",
+              "title": "Perl Foundation"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known foundations that support open‑source software projects"
+    },
+    {
+      "id": "2026-12-03-7",
+      "dayId": "2026-12-03",
+      "position": 7,
+      "text": "Which text editors and IDEs are popular among developers?",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "visual-studio-code",
+          "display": "Visual Studio Code",
+          "aliases": [
+            "VS Code"
+          ],
+          "tier": "baseline",
+          "estShare": 0.35,
+          "sources": [
+            {
+              "url": "https://code.visualstudio.com/",
+              "title": "VS Code"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "intellij-idea",
+          "display": "IntelliJ IDEA",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.12,
+          "sources": [
+            {
+              "url": "https://www.jetbrains.com/idea/",
+              "title": "IntelliJ IDEA"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vim",
+          "display": "Vim",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.1,
+          "sources": [
+            {
+              "url": "https://www.vim.org/",
+              "title": "Vim"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "emacs",
+          "display": "Emacs",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.07,
+          "sources": [
+            {
+              "url": "https://www.gnu.org/software/emacs/",
+              "title": "Emacs"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sublime-text",
+          "display": "Sublime Text",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.06,
+          "sources": [
+            {
+              "url": "https://www.sublimetext.com/",
+              "title": "Sublime Text"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "atom",
+          "display": "Atom",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.02,
+          "sources": [
+            {
+              "url": "https://atom.io/",
+              "title": "Atom"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "eclipse",
+          "display": "Eclipse",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.05,
+          "sources": [
+            {
+              "url": "https://www.eclipse.org/",
+              "title": "Eclipse"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pycharm",
+          "display": "PyCharm",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.05,
+          "sources": [
+            {
+              "url": "https://www.jetbrains.com/pycharm/",
+              "title": "PyCharm"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "netbeans",
+          "display": "NetBeans",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.02,
+          "sources": [
+            {
+              "url": "https://netbeans.apache.org/",
+              "title": "Apache NetBeans"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xcode",
+          "display": "Xcode",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://developer.apple.com/xcode/",
+              "title": "Xcode"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "notepadplusplus",
+          "display": "Notepad++",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.03,
+          "sources": [
+            {
+              "url": "https://notepad-plus-plus.org/",
+              "title": "Notepad++"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "neovim",
+          "display": "Neovim",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.02,
+          "sources": [
+            {
+              "url": "https://neovim.io/",
+              "title": "Neovim"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "These tools are used for writing, navigating, and debugging code."
+    }
+  ],
+  "createdBy": {
+    "pipelineVersion": "content-v0",
+    "models": [
+      "groq:openai/gpt-oss-120b"
+    ]
+  }
+}

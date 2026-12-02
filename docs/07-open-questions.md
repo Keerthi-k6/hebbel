@@ -10,9 +10,9 @@ Settle these before handing the project to a planning model. Add your decision a
 - [x] **Timer length.** Working value is 25 seconds.
 - [x] **Daily reset time zone.** One global reset, or per-player local midnight? Provisional default (28 November 2026): one global reset at 00:00 UTC. Owner not yet confirmed.
 - [x] **Topic scope.** Decided 28 November 2026: AI and the whole software industry, so anyone in computing can play.
-- [x] **Visual world and progress metric.** Locked 28 November 2026: a neural network that trains on the player's answers (forward pass, backward pass, loss, epochs), with a pixel mascot that grows and shows faces, set inside a computer. Parameter count stays as the size meter. Full spec in `10-locked-theme.md`. Parameter scale and all weights are still working values.
-- [x] **Art direction for "inside a computer".** Circuit board, motherboard traces, chip, terminal chassis, or a mix. To explore in animation iterations.
-- [x] **Rendering library.** Decided 28 November 2026: build several interchangeable variants (plain canvas, a WebGL 2D renderer, a 3D renderer) and let the owner choose in the real game. See Phase 1 in `11-build-phases.md`.
+- [x] **Visual world and progress metric.** Locked 28 November 2026: a neural network that trains on the player's answers (forward pass, backward pass, loss, epochs), with a pixel mascot that grows and shows faces, set in deep space (D-035; first set inside a computer). Parameter count stays as the size meter. Full spec in `10-locked-theme.md`. Parameter scale and all weights are still working values.
+- [x] **Art direction for the setting.** Options were a circuit board, motherboard traces, chip, terminal chassis, or a mix. Settled by D-035: deep space (the v7 look), not a circuit board.
+- [x] **Rendering library.** Settled by D-030 and D-040: one renderer, plain canvas 2D plus one WebGL shader pass, no extra library (three dropped in D-030, pixi in D-040). See Phase 1 in `11-build-phases.md`.
 - [x] **Share card format.** Text only, image, or both.
 - [x] **Rarity reveal after each answer.** Decided 28 November 2026: show the tier, the share of players and the top three answers. Estimated until real data exists. See `02-gameplay-and-scoring.md`.
 - [x] **Challenge link.** Decided 28 November 2026: a no-account link carrying the day and the sender's tier strip and total, never answers. See `02-gameplay-and-scoring.md`.

@@ -1,6 +1,8 @@
 # Locked theme: a network that trains on your answers
 
-Status: locked on 28 November 2026. The base idea is fixed. Titles, art direction, animations and libraries are open and will be reworked in later iterations (see "Open for iteration").
+Status: locked on 28 November 2026. The base idea is fixed. Titles, art direction and animation details are open and will be reworked in later iterations (see "Open for iteration").
+
+Revised after the v8 prototype (decisions D-030 to D-039): the setting is deep space, not a circuit board; one answer plays as a fly-through in a fixed order; the whole page is the scene; the v8 prototype is the visual base. Libraries are settled: plain canvas with one WebGL tunnel pass.
 
 Where this file disagrees with `09-theme-and-visuals.md`, this file wins.
 
@@ -33,23 +35,24 @@ All weights, factors and loss values are working numbers for the demo, to be tun
 
 ## What happens after each answer
 
-1. The player types an answer and sends it. Unrecognised input shows "no signal. try again" above the input, shakes the field and allows a retry until the timer ends.
-2. The answer lights its input neuron and a tag with the answer follows the signal.
-3. Forward pass, step one: the route lights up layer by layer through the network. Rarer answers light wider routes.
-4. Forward pass, step two: only after the route is lit does the signal (the pixel) travel along it into the mascot.
-5. Backward pass: a wave runs back along the route. The connections it used get thicker and brighter and keep that look for good. Loss ticks down.
-6. A result card appears: the mascot with a mood, the tier name, the answer in quotes, the points, the weight, the loss change, a dry one-liner, the estimated rarity and a Continue button.
-7. Hallucination: the route lights up but ends at a dead neuron. The signal breaks apart, the mascot gets sad, the weights on the route decay and the loss goes up. The card is dashed, glitching, with the answer struck through.
-8. Timer runs out with no answer: a dim "Signal lost" card.
+1. The player types an answer and sends it. Unrecognised input shows "no signal. try again" above the input, shakes the field and allows a retry until the timer ends. No tunnel plays for it.
+2. Into the tunnel (D-032b). The view goes straight inside the input neuron, looking down a dark tunnel. There is no overview and no lit route beforehand. The tunnel is a polar warp-speed tunnel (D-034): bold wedges fanning out from a bright vanishing point, wall panels stretched into speed streaks, and a small traveller at the centre as the destination.
+3. The route lights up ahead of the camera, layer by layer. Rarer answers light wider, brighter routes, with a faster rush and bigger flares.
+4. Only after the route is lit do the signal and the camera rush down it. A tag with the answer rides along.
+5. Arrive: the view reaches the pixel mascot and feeds it. The mascot reacts to the tier.
+6. Pull-out: only now does the view pull out to the whole network, and the new connection is revealed. It draws itself in, thicker and brighter, with the backward wave running along it, and it keeps that look for good. Before this moment the overview does not show the new connection. Loss ticks down.
+7. A result card appears: the mascot with a mood, the tier name, the answer in quotes, the points, the weight, the loss change, a dry one-liner, the estimated rarity and a Continue button.
+8. Hallucination: it starts the same way, but the tunnel ends in a dead neuron. The signal breaks apart, the camera stalls and the mascot is dizzy (D-038). The pull-out shows the weakened connection: the weights on the route decay and the loss goes up. The card is dashed, glitching, with the answer struck through.
+9. Timer runs out with no answer: a dim "Signal lost" card and a sad mascot. No tunnel plays (the planner's default, pending the owner's confirmation).
 
-Rule that applies to every animation: the route is made first, then the signal moves. Never both at once.
+Rule that applies to every animation: the route is made first, then the signal moves. Never both at once. In the tunnel this means the lit route comes first, inside the tunnel, and only then the rush.
 
 ## The pixel mascot
 
 - It is the player's character and lives at the output of the network.
 - It has growth stages driven by total model size: init, tiny, small, large, frontier. It evolves at thresholds and keeps its form between days.
-- It shows faces. Current set: awake, meh (slop), sad with a tear (hallucination), sleeping. Later iterations should add more expressions and a clearer growth animation.
-- The signal arriving in the mascot should feel like feeding it. This is the moment to make cooler.
+- It shows faces that follow the game (D-038): idle, listening (while the player types), thinking (in the tunnel), happy, smug (frontier), meh (slop and baseline), dizzy (hallucination), sad (signal lost), plus sleeping and a dimmed state. Each has a small animation: blink, wobble, droop, sway, sparkle. A clearer growth animation is still open.
+- The signal arriving in the mascot is the feeding moment, and the tunnel exists to build up to it.
 
 ## Result cards and share card
 
@@ -59,7 +62,9 @@ Rule that applies to every animation: the route is made first, then the signal m
 
 ## Platform rules
 
-- Mobile first. It must work at 390 by 844 and at desktop sizes, with touch targets of at least 44 pixels and vertical page scroll working over the picture.
+- Mobile first. It must work at 390 by 844 and at desktop sizes, with touch targets of at least 44 pixels and vertical page scroll working over the picture. The game is mostly played on phones (D-039).
+- Full-bleed (D-036). One fixed full-viewport scene sits behind everything: the overview, the star and nebula backdrop, the warp tunnel and the pull-out all fill the screen, with no bordered stage. The interface floats over it as compact, translucent glass panels: the status bar docks to the top and the prompt and input dock to the bottom on a phone, result cards are opaque or frosted so the network never shows through text, and the middle of the screen stays free for the scene. The deep-space backdrop continues behind the sections below the first screen.
+- The world evolves with the model size in five stages, tiny to frontier (D-036): backdrop tint, dust density, nebula depth, how many nodes and filaments are alive, ambient glow motes, and the mascot growing, with a visible change when a threshold is crossed. Working rule: the world stage follows the mascot stage, so there is one set of thresholds (open question for the owner).
 - On phones the network grows top to bottom. On wide screens it grows left to right.
 - Respect reduced motion. Offer a reduce-effects switch and fall back automatically when frames are slow.
 - Offer skip and fast modes so a daily player is not made to watch the long animation every time.
@@ -68,11 +73,11 @@ Rule that applies to every animation: the route is made first, then the signal m
 
 These are deliberately not decided. Expect several rounds.
 
-- **Setting.** Change from deep space to inside a computer: circuit board, motherboard traces, chip, terminal chassis. The starfield in the v3 to v7 demos is a placeholder, not the locked look.
-- **Weight-travel animation.** Make the weights and signals travelling in towards the mascot much cooler (richer motion, trails, sound, camera moves).
-- **Mascot growth and expressions.** A real growth animation and a bigger set of faces.
+- **Setting (settled, D-035).** Deep space, as in the v7 demo: a near-black blue-green void with soft nebula glow, star dust at several depths, thin glowing filaments like synapses (soft links, not right-angled traces) and soft glowing nodes in teal, cyan and green. No circuit board, chips, pads or traces anywhere. This reverses the earlier "inside a computer" idea.
+- **Weight-travel animation (settled in shape, polish open).** The tunnel fly-through above. Further tunnel motion polish waits until v1 runs locally (D-039). Sound and trails are still open.
+- **Mascot growth.** A real growth animation. The expression set is in place (see "The pixel mascot").
 - **Titles and typography.**
-- **Libraries.** Rework the animation with stronger libraries (for example a GPU 2D renderer, a 3D renderer, a timeline library). Pick by a short comparison spike on this exact scene, measured on a mid-range phone.
+- **Libraries (settled, D-030).** Three.js is discarded. One renderer: plain canvas 2D plus one WebGL fragment-shader pass for the tunnel, with a 2D fallback inside it. Pixi is dropped in favour of this once the owner confirms (task P1-37). See ADR-003.
 - **Sound and haptics.**
 - **Epoch meaning in the real game.** The demo plays three epochs back to back. In the real game one epoch is one day.
 - **Collective network.** Decided 28 November 2026: networks stay personal; a shared "community network of the day" visual stays a later idea (ADR-013).
@@ -90,8 +95,9 @@ All demos are single HTML files. Open them in a browser. The current ones are in
 | `hebbel-v5a-stack.html`, `hebbel-v5b-map.html`, `hebbel-v5c-landscape.html` | Three character-in-a-world ideas (down the computer stack, an embedding map, a loss landscape) | Rejected: felt like Krillion, Minecraft and road games. v5a and v5c were stopped before they were finished and were never checked |
 | `hebbel-v6-neuron.html` | One artificial neuron with an activation plot | Rejected: too basic, looks like a textbook |
 | `hebbel-v7-network.html` | Multi-layer network that trains over several epochs | Locked as the base idea |
+| `hebbel-v8-fly-through.html` | Standalone prototype: WebGL warp tunnel plus canvas 2D overview and fallback, full-bleed scene with floating interface, world stages by model size, mascot expressions, tiers, a dead end, two cameras, Reduce effects | Owner-approved visual base (D-039). Next: integrate with the real backend and game logic, test on a phone |
 
-Reference for the locked idea: `docs/demo/hebbel-v7-network.html`.
+Reference for the locked idea: `docs/demo/hebbel-v7-network.html`. Reference for the look, layout and answer animation: `docs/demo/hebbel-v8-fly-through.html` (committed by P1-35).
 
 ## What this means for the build
 

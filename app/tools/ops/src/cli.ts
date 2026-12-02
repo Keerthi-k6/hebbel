@@ -4,6 +4,7 @@ import { finishTask } from "./finish.ts";
 import { OpsError } from "./lib.ts";
 import { writeMetrics } from "./metrics.ts";
 import { pruneWorktrees, worktreeWarning } from "./prune.ts";
+import { parseSmokeArgs, runSmoke } from "./smoke.ts";
 import { startTask } from "./start.ts";
 
 // app/tools/ops/src -> repository root
@@ -31,6 +32,23 @@ try {
       }))
         console.log(line);
       break;
+    case "smoke": {
+      const smokeArgs = parseSmokeArgs(args);
+      const result = await runSmoke({
+        origin: smokeArgs.origin,
+        mode: smokeArgs.mode,
+        play: smokeArgs.play,
+        // The cookie comes only from the environment, never from an argument.
+        cookie:
+          smokeArgs.mode === "private"
+            ? process.env.HEBBEL_SMOKE_COOKIE
+            : undefined,
+      });
+      for (const line of result.lines) console.log(line);
+      console.log(`summary: ${result.passed} passed, ${result.failed} failed`);
+      if (!result.ok) process.exitCode = 1;
+      break;
+    }
     case "worktrees-check": {
       const warning = worktreeWarning(root);
       if (warning) console.warn(warning);
@@ -38,7 +56,7 @@ try {
     }
     default:
       throw new OpsError(
-        "Usage: cli.ts start|finish <id> | metrics | prune [--dry-run] [--force] | worktrees-check",
+        "Usage: cli.ts start|finish <id> | metrics | prune [--dry-run] [--force] | worktrees-check | smoke --url <https-origin>",
       );
   }
 } catch (error) {

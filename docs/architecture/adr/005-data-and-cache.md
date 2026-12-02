@@ -45,6 +45,18 @@ Rarity:
 
 - Writes per answer are the first free-tier limit to watch (see `../03-cost-model.md`). Counts can be batched later if needed.
 
+## Revision 2026-11-29: the `bank` table (D-029)
+
+Task P1-08 added a `bank` table to `app/api/migrations/0001_init.sql`, and the owner approved it in D-029. It holds the curated, pre-scored answers for the answer bank (the bank stage of ADR-007).
+
+| Table | Key | Purpose |
+|---|---|---|
+| `bank` | `prompt_id, norm` | Pre-scored answer: `kind` (scored or no_signal), `tier`, `matched_answer_id` (null when the answer is valid but unlisted) |
+
+- The Worker only reads it. `AnswerBank` has `get` and no `put`. The content tools and the weekly review write it; player requests never do.
+- A matched bank hit is served at the lower of its stored bank tier and the answer's current curated tier (D-021), so a stale bank row cannot outscore the day's content. An unmatched hit is capped at the unlisted maximum tier, except a hallucination.
+- The same migration adds `written_by` to `score_cache`: `judge` for rows the judge chain wrote (the default) and `review` for rows the weekly review wrote. When the unlisted cap changes, the runbook flush deletes only `written_by = 'judge'` rows (D-021).
+
 ## Verify
 
 - D1 free-plan limits (rows read and written per day, storage) on the provider's page before Phase 2.

@@ -2,7 +2,13 @@
 // mergeDev() merges task/<id> into dev with --no-ff, only when every check passes.
 // It never merges into anything but dev. Every refusal throws a Refusal.
 import { spawnSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { dirtyFiles, git, repoRoot } from "./git.mjs";
@@ -12,12 +18,166 @@ import { globToRegExp } from "./secret-scan.mjs";
 export const REVIEWERS = ["reviewer", "security-reviewer"];
 export const MERGE_TARGET = "dev";
 const ALLOWED_RISK = new Set(["low", "medium"]);
+const REVIEW_DIR = "tasks/review";
+const DONE_DIR = "tasks/done";
 const TASK_DIRS = [
-  "tasks/review",
+  REVIEW_DIR,
   "tasks/doing",
   "tasks/todo",
   "docs/architecture/tasks",
 ];
+// Where the review gate reads a task's risk and allowed files (D-056): the queue
+// checkout only, never the branch and never the docs copy.
+export const QUEUE_TASK_DIRS = [REVIEW_DIR, "tasks/doing"];
+
+// The security surface of D-055 item 2: an allowed-file pattern that can touch one of
+// these areas needs both reviewers, whatever the task's risk. Each rule is a test on the
+// pattern text (catches shorthand and new paths) plus probe paths the pattern's glob must
+// not match (catches broad globs such as `app/**`). When in doubt the rule fires: an
+// unneeded security review costs a little, a missed one costs the gate.
+/** @typedef {{ category: string, re: RegExp, paths: string[] }} SurfaceRule */
+
+/** @type {SurfaceRule[]} */
+export const SECURITY_SURFACE = [
+  {
+    category: "the API",
+    re: /(?:^|\/)api(?:\/|$)/,
+    paths: ["app/api/src/index.ts"],
+  },
+  {
+    category: "the content tools",
+    re: /(?:^|\/)(?:tools\/content|content)(?:\/|$)/,
+    paths: ["app/tools/content/src/reader.ts", "content/golden/x.json"],
+  },
+  {
+    category: "network access",
+    re: /fetch|network|provider|webhook/,
+    paths: [
+      "app/web/src/game/api/client.ts",
+      "app/packages/scoring/src/providers/groq.ts",
+      "app/tools/eval/src/chain-spec.ts",
+      "app/tools/security/src/zap.ts",
+    ],
+  },
+  {
+    category: "dependencies",
+    re: /package\.json$|package-lock|shrinkwrap|pnpm-lock|yarn\.lock/,
+    paths: [
+      "package.json",
+      "app/package.json",
+      "app/packages/scoring/package.json",
+      "package-lock.json",
+      "app/package-lock.json",
+    ],
+  },
+  {
+    category: "secrets handling",
+    re: /secret|allowlist|\.dev\.vars|\.env\b|(?:^|\/)hooks(?:\/|$)|settings\.json/,
+    paths: [
+      ".dev.vars",
+      "ops/secret-scan-allowlist.txt",
+      "app/tools/ci/secret-scan.mjs",
+      ".claude/settings.json",
+      ".claude/hooks/pre-check.sh",
+    ],
+  },
+  {
+    // The gate itself (D-059): a task that can touch the review or merge tooling always
+    // gets both reviewers, whatever its risk label, so the rule cannot be edited away
+    // by a task the rule would have gated.
+    category: "the review and merge gate tooling",
+    re: /(?:^|\/)(?:tools\/ops(?:\/|$)|merge-dev)/,
+    paths: [
+      "app/tools/ops/review-lib.mjs",
+      "app/tools/ops/review.mjs",
+      "app/tools/ci/merge-dev-lib.mjs",
+      "app/tools/ci/merge-dev.mjs",
+    ],
+  },
+];
+
+/**
+ * The surface area one allowed-file pattern can touch, or null for none.
+ * @param {string} pattern
+ * @returns {{ category: string, pattern: string } | null}
+ */
+export function surfaceHit(pattern) {
+  const lower = pattern.toLowerCase();
+  const re = globToRegExp(pattern);
+  for (const rule of SECURITY_SURFACE) {
+    if (rule.re.test(lower) || rule.paths.some((path) => re.test(path)))
+      return { category: rule.category, pattern };
+  }
+  return null;
+}
+
+/**
+ * The required reviewer set for a task (D-055 item 2, D-056): both reviewers for high
+ * risk or a security-surface allowed file, the reviewer alone otherwise.
+ * @param {{ risk?: string, patterns: string[] }} task
+ * @returns {{ required: string[], reason: string }}
+ */
+export function requiredReviewers({ risk, patterns }) {
+  if (risk === "high")
+    return { required: [...REVIEWERS], reason: "risk: high" };
+  for (const pattern of patterns) {
+    const hit = surfaceHit(pattern);
+    if (hit)
+      return {
+        required: [...REVIEWERS],
+        reason: `allowed files touch ${hit.category} (${pattern})`,
+      };
+  }
+  return {
+    required: ["reviewer"],
+    reason: `risk: ${risk || "missing"}; allowed files touch none of the surfaces that need the security reviewer`,
+  };
+}
+
+/**
+ * Reads the task's risk and allowed files from the queue checkout and returns the
+ * required reviewer set. Returns null when no task file is found there.
+ * @param {{ root: string, id: string, dirs?: string[] }} options
+ * @returns {{ taskFile: string, required: string[], reason: string } | null}
+ */
+export function queueGate({ root, id, dirs = QUEUE_TASK_DIRS }) {
+  for (const dir of dirs) {
+    const abs = join(root, dir);
+    if (!existsSync(abs)) continue;
+    const name = readdirSync(abs).find(
+      (f) => f.startsWith(`${id}-`) || f === `${id}.md`,
+    );
+    if (!name) continue;
+    const taskFile = join(dir, name);
+    const text = readFileSync(join(root, taskFile), "utf8");
+    return {
+      taskFile,
+      ...requiredReviewers({
+        risk: parseFrontMatter(text).risk ?? "",
+        patterns: parseAllowedFiles(text).patterns,
+      }),
+    };
+  }
+  return null;
+}
+
+/**
+ * Sets `status: done` in an audit entry's front matter. An entry without front matter gets
+ * one, so `npm run metrics` can read it.
+ * @param {string} text
+ * @param {string} id
+ * @returns {string}
+ */
+export function markAuditDone(text, id) {
+  const match = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
+  if (!match)
+    return `---\nid: ${id}\nstatus: done\n---\n\n${text.replace(/^\n+/, "")}`;
+  const front = /** @type {string} */ (match[1]);
+  const next = /^status:/m.test(front)
+    ? front.replace(/^status:.*$/m, "status: done")
+    : `${front}\nstatus: done`;
+  return `---\n${next}\n---${text.slice(match[0].length)}`;
+}
 
 export class Refusal extends Error {
   /** @param {string} message */
@@ -138,12 +298,14 @@ export function parseReview(text) {
  * @param {string} text review file content
  * @param {string} id
  * @param {string} head full sha of the branch head
+ * @param {string[]} [required] reviewers that must have passed; records from other
+ *   reviewers are kept but not required (D-056)
  * @returns {string[]} problems, empty when the reviews pass
  */
-export function checkReviews(text, id, head) {
+export function checkReviews(text, id, head, required = REVIEWERS) {
   const problems = [];
   const records = parseReview(text);
-  for (const name of REVIEWERS) {
+  for (const name of required) {
     const mine = records.filter((r) => r.reviewer === name);
     if (mine.length === 0) {
       problems.push(`no review from ${name}`);
@@ -259,6 +421,15 @@ export async function mergeDev(options) {
       `refusing to merge into "${target}": merge:dev only merges into ${MERGE_TARGET}`,
     );
   }
+  const current = git(["rev-parse", "--abbrev-ref", "HEAD"], {
+    cwd: root,
+    allowFail: true,
+  });
+  if (current !== MERGE_TARGET) {
+    throw new Refusal(
+      `current branch is "${current ?? "unknown"}", not ${MERGE_TARGET}: run merge:dev from the checkout on ${MERGE_TARGET}`,
+    );
+  }
   const branch = `task/${id}`;
   if (!branchExists(root, branch))
     throw new Refusal(`branch ${branch} does not exist`);
@@ -269,14 +440,6 @@ export async function mergeDev(options) {
     );
   }
 
-  // Create dev if it is missing (from main when it exists, else from the current HEAD).
-  if (!branchExists(root, MERGE_TARGET)) {
-    git(
-      ["branch", MERGE_TARGET, branchExists(root, "main") ? "main" : "HEAD"],
-      { cwd: root },
-    );
-    log(`created branch ${MERGE_TARGET}`);
-  }
   const head = /** @type {string} */ (
     git(["rev-parse", branch], { cwd: root })
   );
@@ -296,6 +459,14 @@ export async function mergeDev(options) {
   })[0];
   if (!taskFile)
     throw new Refusal(`no task file for ${id} in ${TASK_DIRS.join(", ")}`);
+  // The task moves to tasks/done/ in the merge commit, so it must be in review first.
+  if (!taskFile.startsWith(`${REVIEW_DIR}/`))
+    throw new Refusal(
+      `task file ${taskFile} is not in ${REVIEW_DIR}/: run task:finish first`,
+    );
+  const doneRel = `${DONE_DIR}/${taskFile.slice(REVIEW_DIR.length + 1)}`;
+  if (existsSync(join(root, doneRel)))
+    throw new Refusal(`${doneRel} already exists`);
   const taskText = readFileSync(join(root, taskFile), "utf8");
   const risk = parseFrontMatter(taskText).risk ?? "";
   if (!ALLOWED_RISK.has(risk)) {
@@ -351,11 +522,19 @@ export async function mergeDev(options) {
     }
   }
 
-  // 3. Reviews: both reviewers, verdict pass, no blocking findings, for the branch head.
+  // 3. Reviews: the required reviewers (D-055 item 2, D-056) with verdict pass, no
+  // blocking findings, for the branch head. Reviews from other reviewers are extra and
+  // do not block.
+  const { required, reason } = requiredReviewers({ risk, patterns });
   const reviewFile = join(root, "ops", "reviews", `${id}.md`);
   if (!existsSync(reviewFile))
     throw new Refusal(`ops/reviews/${id}.md does not exist`);
-  const problems = checkReviews(readFileSync(reviewFile, "utf8"), id, head);
+  const problems = checkReviews(
+    readFileSync(reviewFile, "utf8"),
+    id,
+    head,
+    required,
+  );
   if (problems.length > 0)
     throw new Refusal(`review check failed: ${problems.join("; ")}`);
 
@@ -373,8 +552,6 @@ export async function mergeDev(options) {
   }
 
   // 5. Merge with --no-ff.
-  const current = git(["rev-parse", "--abbrev-ref", "HEAD"], { cwd: root });
-  if (current !== MERGE_TARGET) git(["checkout", MERGE_TARGET], { cwd: root });
   try {
     git(
       [
@@ -431,28 +608,46 @@ export async function mergeDev(options) {
     }
   }
 
-  // 7. Append the result to the audit entry and commit it on dev.
+  // 7. Mark the audit entry done, append the result, move the task file to tasks/done/,
+  // and commit all three together on dev.
   const auditRel = `ops/audit/${id}.md`;
   const auditFile = join(root, auditRel);
   mkdirSync(dirname(auditFile), { recursive: true });
   const entry = [
-    existsSync(auditFile) ? "" : `# Audit: ${id}\n`,
     "## Merge result",
     `- merged at: ${now().toISOString()}`,
     `- branch: ${branch} @ ${head}`,
     `- into: ${MERGE_TARGET}, merge commit ${mergeCommit}`,
     `- risk: ${risk}`,
     `- ci: passed (${ci})`,
-    `- reviews: ${REVIEWERS.map((r) => `${r} pass`).join(", ")}`,
+    `- reviews: ${required.map((r) => `${r} pass`).join(", ")} (${reason})`,
     `- files changed: ${files.length}`,
+    `- task file: moved to ${doneRel}`,
     ...warnings.map((w) => `- warning: ${w}`),
     "",
   ].join("\n");
-  appendFileSync(auditFile, `\n${entry}`);
+  const existing = existsSync(auditFile)
+    ? readFileSync(auditFile, "utf8")
+    : `---\nid: ${id}\n---\n\n# Audit: ${id}\n`;
+  writeFileSync(
+    auditFile,
+    `${markAuditDone(existing, id).trimEnd()}\n\n${entry}`,
+  );
+  mkdirSync(dirname(join(root, doneRel)), { recursive: true });
+  git(["mv", taskFile, doneRel], { cwd: root });
   git(["add", auditRel], { cwd: root });
-  git(["commit", "-m", `audit: merge result for ${id}`, "--", auditRel], {
-    cwd: root,
-  });
+  git(
+    [
+      "commit",
+      "-m",
+      `audit: merge result for ${id}`,
+      "--",
+      auditRel,
+      taskFile,
+      doneRel,
+    ],
+    { cwd: root },
+  );
 
   log(`merged ${branch} into ${MERGE_TARGET} (${mergeCommit.slice(0, 10)})`);
   for (const w of warnings) log(`warning: ${w}`);

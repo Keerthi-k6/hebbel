@@ -35,10 +35,6 @@ flowchart TD
   P105 --> P106["P1-06 judge chain and policy"]
   P106 --> P107["P1-07 judge providers"]
   P106 --> P108["P1-08 API worker"]
-  P102 --> P112["P1-12 pixi renderer"]
-  P102 --> P113["P1-13 three renderer"]
-  P111 --> P112
-  P111 --> P113
   P103 --> P114["P1-14 web app integration"]
   P104 --> P114
   P108 --> P114
@@ -46,8 +42,6 @@ flowchart TD
   P111 --> P114
   P107 --> P115
   P114 --> P116["P1-16 end-to-end tests"]
-  P112 --> P117["P1-17 performance pass"]
-  P113 --> P117
   P114 --> P117
   P110 --> P119["P1-19 SEO baseline"]
   P114 --> P119
@@ -65,7 +59,7 @@ flowchart TD
 
 1. Phase 0 runs mostly in sequence because each piece guards the next. P0-01 is the owner's (answers to Q1 to Q3 in `05-questions-for-owner.md`). P0-03, P0-04, P0-06 and P0-07 can run in parallel after the scaffold.
 2. P1-01 (contracts) runs alone and is frozen before anything else in Phase 1 starts.
-3. Then up to six lanes in parallel: game core (P1-02, then P1-03 and P1-04), scoring (P1-05, P1-06, P1-07), content (P1-09), interface (P1-10), canvas renderer (P1-11, then P1-12 and P1-13), evaluation (P1-15).
+3. Then up to six lanes in parallel: game core (P1-02, then P1-03 and P1-04), scoring (P1-05, P1-06, P1-07), content (P1-09), interface (P1-10), canvas renderer (P1-11, then nothing: the pixi and three.js renderers, P1-12 and P1-13, were dropped), evaluation (P1-15).
 4. The API (P1-08) waits for scoring only; it uses a fixture day until the seed days are approved. Integration (P1-14) waits for game core, API, interface and the canvas renderer. The 14 seed days (P1-09) are needed for the Phase 1 exit, not for integration.
 5. End-to-end tests, the SEO baseline (P1-19), the performance pass and the prototype security audit (P1-20) come before the exit review.
 
