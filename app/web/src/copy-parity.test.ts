@@ -39,7 +39,7 @@ const LEAVE_REASON =
 const RESTART_REASON =
   "D-082 point 5: dropped on purpose, one run per day with progress saved per prompt.";
 const SAMPLE_REASON =
-  "D-067 (D-082 point 6): the sample run stays later; its entry ships with it.";
+  "D-119: the owner removed the fly-through (sample run) from the game; the brief still lists it.";
 const HOF_REASON =
   "P1-81 (D-082 point 1): the Hall of Fame states that need public rankings (opt-in, posted, already posted, empty board, board error) are deliberately not built; the board ships with the personal best only.";
 

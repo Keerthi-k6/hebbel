@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { SAMPLE_WATCH_LABEL } from "../play/SampleRun";
 import { resolveVars } from "../styles/css-tokens";
 import { titleMascotCells } from "./Mascot";
 import {
@@ -137,22 +136,16 @@ describe("title copy (pinned to the brief)", () => {
   });
 });
 
-describe("the fly-through action (D-067)", () => {
-  it("offers Watch the fly-through as a plain action next to Begin training", () => {
-    expect(SAMPLE_WATCH_LABEL).toBe("Watch the fly-through");
+describe("the fly-through is gone (D-119)", () => {
+  it("the title offers no fly-through action and imports no sample run (failure path)", () => {
     const h = title();
-    expect(h).toContain(`>${SAMPLE_WATCH_LABEL}</button>`);
-    expect(h.indexOf("Begin training")).toBeLessThan(
-      h.indexOf(SAMPLE_WATCH_LABEL),
+    expect(h).not.toContain("fly-through");
+    expect(h).not.toContain("quiet board learns to light up");
+    const src = readFileSync(
+      fileURLToPath(new URL("./TitleScreen.tsx", import.meta.url)),
+      "utf8",
     );
-  });
-  it("the sample screen stays out of the title until the action runs", () => {
-    const h = title();
-    expect(h).not.toContain("See how a quiet board learns to light up.");
-    expect(h).not.toContain("Back to title");
-  });
-  it("a drifted label fails the check (failure path)", () => {
-    expect(title()).not.toContain(">Watch the flytrough</button>");
+    expect(src).not.toMatch(/SampleRun|sample-run|SAMPLE_WATCH_LABEL/);
   });
 });
 

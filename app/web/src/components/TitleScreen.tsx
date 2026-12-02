@@ -6,7 +6,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { SAMPLE_WATCH_LABEL, SampleRun } from "../play/SampleRun";
 import { titleMascotCells } from "./Mascot";
 import { RUN_MAX } from "./share-text";
 
@@ -108,10 +107,6 @@ export function TitleScreen({
   onBegin,
 }: TitleScreenProps) {
   const base = import.meta.env.BASE_URL;
-  // The fly-through (D-067): the brief's sample run, played from the title with no score
-  // entry. Its own mode, like the design page's mode === "watch": the intro swaps for the
-  // sample screen, and Back to title returns.
-  const [watch, setWatch] = useState(false);
   return (
     <div className="hb-title" data-starting={starting ? "true" : undefined}>
       <div className="hb-titleboard" aria-hidden="true" style={boardStyle()}>
@@ -140,69 +135,58 @@ export function TitleScreen({
           {menu}
         </nav>
       </header>
-      {watch ? (
-        <SampleRun onClose={() => setWatch(false)} />
-      ) : (
-        <div className="hb-titleintro">
-          <p className="hb-wordmark">{TITLE_WORDMARK}</p>
-          <h1 className="hb-titlehead">{TITLE_HEADLINE}</h1>
-          <p className="hb-titlebody">{TITLE_BODY}</p>
-          <div className="hb-titleactions">
-            {finished ? (
-              <>
-                <button
-                  type="button"
-                  className="hb-titleprimary hb-k-primary"
-                  onClick={finished.onViewResult}
-                >
-                  View result
-                </button>
-                {/* B-21: nothing to start today, so this is a plain note, not a button. */}
-                <p className="hb-k-note hb-titlecomeback">Come back tomorrow</p>
-              </>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  className="hb-titleprimary hb-k-primary"
-                  onClick={onBegin}
-                >
-                  {resumed ? "Resume" : "Begin training"}
-                </button>
-                <button
-                  type="button"
-                  className="hb-titleplain hb-k-secondary"
-                  onClick={() => setWatch(true)}
-                >
-                  {SAMPLE_WATCH_LABEL}
-                </button>
-              </>
-            )}
-            <div className="hb-titleparty">
+      <div className="hb-titleintro">
+        <p className="hb-wordmark">{TITLE_WORDMARK}</p>
+        <h1 className="hb-titlehead">{TITLE_HEADLINE}</h1>
+        <p className="hb-titlebody">{TITLE_BODY}</p>
+        <div className="hb-titleactions">
+          {finished ? (
+            <>
               <button
                 type="button"
-                className="hb-titleplain hb-k-secondary"
-                aria-disabled="true"
+                className="hb-titleprimary hb-k-primary"
+                onClick={finished.onViewResult}
               >
-                Training Party
+                View result
               </button>
-              <p className="hb-titlenote">{TITLE_PARTY_NOTE}</p>
-            </div>
+              {/* B-21: nothing to start today, so this is a plain note, not a button. */}
+              <p className="hb-k-note hb-titlecomeback">Come back tomorrow</p>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="hb-titleprimary hb-k-primary"
+                onClick={onBegin}
+              >
+                {resumed ? "Resume" : "Begin training"}
+              </button>
+            </>
+          )}
+          <div className="hb-titleparty">
+            <button
+              type="button"
+              className="hb-titleplain hb-k-secondary"
+              aria-disabled="true"
+            >
+              Training Party
+            </button>
+            <p className="hb-titlenote">{TITLE_PARTY_NOTE}</p>
           </div>
-          <p className="hb-titlefacts">{TITLE_FACTS}</p>
-          {finished ? (
-            <p className="hb-titlenote" role="status">
-              Today's run is complete: {finished.points} / {RUN_MAX}.
-            </p>
-          ) : null}
-          {notice ? (
-            <p className="hb-titlenote" role="status">
-              {notice}
-            </p>
-          ) : null}
-          {challenge}
         </div>
-      )}
+        <p className="hb-titlefacts">{TITLE_FACTS}</p>
+        {finished ? (
+          <p className="hb-titlenote" role="status">
+            Today's run is complete: {finished.points} / {RUN_MAX}.
+          </p>
+        ) : null}
+        {notice ? (
+          <p className="hb-titlenote" role="status">
+            {notice}
+          </p>
+        ) : null}
+        {challenge}
+      </div>
     </div>
   );
 }
