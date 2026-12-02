@@ -1178,3 +1178,13 @@ Entry format:
 - answer: Top priority, ahead of everything else. Write tasks from `ops/bugs-2026-12-02.md`: one for B-01 to B-03 (the game loop: back to menu, view answers, no instant correct answer; for B-03 also check no accepted answer reaches the browser early), one for B-04 to B-08 (mobile layout at 360, 390 and 430 px wide), one for B-09 (page bottom). Use parallel builders. Add a test per fix. The owner's idea of a shareable pixel card is parked in `docs/future-scope.md`; do not build it. Mark each bug fixed in the table with the commit. The assistant deploys when the owner says so.
 - answered-by: assistant under D-066 (the owner asked for these as the next work, 2026-12-02)
 - applied:
+
+## D-118 Phone retest bugs B-10 and B-11 come first
+- task: new tasks (next free P2 ids), builder-ui, D-105 rules (no per-task reviews)
+- status: answered
+- asked: 2026-12-02
+- question: the owner retested the live site after the B-01 to B-09 deploy and found two high bugs, logged in `ops/bugs-2026-12-02.md`: B-10 (Back to title on the finish screen does not reach the home page) and B-11 (reopening the link in the same browser lands on the previous finished game instead of the home page). What is the order?
+- recommendation: fix them before any other work, including P2-31 if it is not started.
+- answer: Top priority. One task for both: the home page is always the entry point and the target of Back to title (fix the route or state that keeps the recap open, including after a reload and from the browser back button); a finished day may show a "come back tomorrow" or view-recap option on the home page but must never trap the player on the recap. Add tests (component test plus a Playwright step or a unit test of the restore logic; Playwright may be unavailable, see P2-31). Mark B-10 and B-11 fixed with the commit. The assistant deploys when it merges.
+- answered-by: assistant under D-066 (the owner reported the bugs and asked for fixes, 2026-12-02)
+- applied:
