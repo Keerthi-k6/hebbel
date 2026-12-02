@@ -545,7 +545,7 @@ describe("epoch end and reload", () => {
     expect(scene2.fake.setNetwork).toHaveBeenCalledOnce();
   });
 
-  it("reload on a finished day shows the end with no animation", async () => {
+  it("reload on a finished day lands on home; the recap opens by choice with no animation (B-11)", async () => {
     const first = setup();
     const scene1 = await toPrompt(first);
     await playDay(first, scene1);
@@ -554,9 +554,15 @@ describe("epoch end and reload", () => {
     const scene2 = fakeRenderer();
     again.director.setRenderer(scene2.r);
     await again.controller.start();
+    // The failure path: the old restore re-entered the finished day and drew the recap.
+    expect(again.controller.getSnapshot().phase).toBe("intro");
+    expect(scene2.fake.playEpochEnd).not.toHaveBeenCalled();
+    // The recap opens by choice and stays quiet: no celebration on a reopened day.
+    again.controller.showRecap();
     expect(again.controller.getSnapshot().phase).toBe("epoch_end");
     expect(scene2.fake.playEpochEnd).not.toHaveBeenCalled();
-    expect(scene2.fake.setNetwork).toHaveBeenCalledOnce();
+    // Two stills: the home overview, then the end state behind the recap.
+    expect(scene2.fake.setNetwork).toHaveBeenCalledTimes(2);
   });
 });
 

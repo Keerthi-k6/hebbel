@@ -29,6 +29,9 @@ import { INITIAL_SHARE_STATE, ShareModel } from "./share-model";
 const noop = () => {};
 const actions: PlayActions = {
   start: noop,
+  title: noop,
+  result: noop,
+  recap: noop,
   next: noop,
   submit: noop,
   retry: noop,
