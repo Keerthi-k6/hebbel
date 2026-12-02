@@ -57,6 +57,10 @@ export default defineConfig({
   base: astroBase,
   integrations: [react()],
   devToolbar: { enabled: false },
+  // Stylesheets are always linked, never inlined into the HTML. Astro inlines any sheet under
+  // 4 kB, and a small inlined sheet put the word "cursor" (a CSS property) into index.html,
+  // where the answer-leak scan reads it as the answer "Cursor" (UI v2 stage 5).
+  build: { inlineStylesheets: "never" },
   vite: {
     cacheDir: viteCacheDir,
     // Pin the two demo variables so they are statically replaced: the stand-in
