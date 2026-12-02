@@ -1100,3 +1100,41 @@ describe("result card hierarchy", () => {
     expect(html).toContain("&lt;i&gt;");
   });
 });
+
+describe("a timed-out round is marked as signal lost (B-26)", () => {
+  const strip = ["fine", "timeout", null, "timeout", null, null, null] as const;
+  it("the HUD pips carry the lost mark and label, not the empty dot", () => {
+    const html = render(<Hud round={4} score={45} strip={strip} />);
+    expect(html).toContain('aria-label="Round 2: Signal lost"');
+    expect(html).toContain('data-lost="true"');
+    expect(html).toContain("~");
+    // An unanswered round still says so, and a timeout is not counted as one.
+    expect(html).toContain('aria-label="Round 3: not answered"');
+    expect(html).not.toContain('aria-label="Round 2: not answered"');
+    // The current step follows the answered count, timeouts included.
+    expect(html).toMatch(/aria-current="step"[^>]*aria-label="Round 4/);
+  });
+  it("a pip for a scored round is never marked lost (failure path)", () => {
+    const html = render(<Hud round={2} score={45} strip={["fine", null]} />);
+    expect(html).not.toContain("data-lost");
+    expect(html).not.toContain("Signal lost");
+  });
+  it("the end strip and the share card mark it too, and the share text scores it 0", () => {
+    const html = render(
+      <ShareCardView
+        input={{
+          score: 45,
+          tiers: ["fine", "hall", "hall", "hall", "hall", "hall", "hall"],
+        }}
+        strip={["fine", "timeout", "timeout", "hall", "hall", "hall", "hall"]}
+        state="idle"
+        onCopy={async () => {}}
+      />,
+    );
+    expect(html).toContain('aria-label="Round 2 · Signal lost · 0 pts"');
+    expect(html).toContain('data-lost="true"');
+    // The pasteable text is the brief's block: a timeout is a zero, written as the zero glyph.
+    expect(html).toContain("HEBBEL · 45 / 700");
+    expect(html).toContain("Pixel charge · 6%");
+  });
+});
