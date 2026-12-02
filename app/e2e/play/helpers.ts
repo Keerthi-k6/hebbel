@@ -23,7 +23,7 @@ export const HOME_PATH = "/";
 const PLAYER_STATE_KEY = "hebbel.state";
 
 /** The result card, a bottom sheet in the dock. Absent while the pull-out plays. */
-export const SHEET = ".hb-reveal.hb-sheet";
+export const SHEET = ".hb-verdict";
 
 /** The status bar above the scene. */
 export const STATUS_BAR = ".hb-hud";
@@ -135,9 +135,14 @@ export async function waitCard(page: Page): Promise<Locator> {
   return sheet;
 }
 
-/** Continues from a card: "Next round", or "See recap" on the seventh. */
+/**
+ * Continues from a verdict: "Next", or "See result" on the seventh. The verdict advances by
+ * itself after about 3 seconds (UI v2 stage 3), so a verdict that is already gone is fine.
+ */
 export async function continueRound(page: Page, touch: boolean): Promise<void> {
-  await activate(page.locator(`${SHEET} .hb-cta`), touch);
+  const next = page.locator(`${SHEET} .hb-vnext`);
+  if ((await next.count()) === 0) return;
+  await activate(next, touch);
 }
 
 /** The kicker line of the prompt on screen, "Round N of 7". */

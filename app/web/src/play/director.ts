@@ -47,8 +47,6 @@ import { type SavedTotals, sumPoints } from "./saved";
 type Stage = MascotVisual["stage"];
 
 export const FAST_SPEED = 2;
-/** Pause before a card moves on by itself when "wait for me" is off (estimate). */
-export const AUTO_CONTINUE_MS = 4000;
 /** How long the first-run caption stays when the card has not opened yet (estimate). */
 export const FIRST_RUN_CAPTION_MS = 2400;
 
@@ -116,7 +114,6 @@ export interface DirectorDeps {
   reducedMotion?: boolean;
   /** Runs `fn` after `ms`; returns the cancel function. Defaults to setTimeout. */
   timer?: (fn: () => void, ms: number) => () => void;
-  autoContinueMs?: number;
   /**
    * Sound, behind its interface (P1-58). Optional: without it the game plays in silence,
    * and a failing call never takes the page down.
@@ -162,7 +159,6 @@ function mascotOk(m: MascotVisual): boolean {
 export class PlayDirector {
   private readonly c: SessionController;
   private readonly timer: NonNullable<DirectorDeps["timer"]>;
-  private readonly autoMs: number;
   private readonly audio: DirectorAudio | null;
   private readonly listeners = new Set<() => void>();
   private readonly budget: FrameBudget;
@@ -176,13 +172,11 @@ export class PlayDirector {
   private netKey = "";
   private batchKey = "";
   private epochKey = "";
-  private autoKey = "";
   private cutKey = "";
   /** The last phase seen, so a cue fires when a phase is entered, not on every tick. */
   private lastPhase: SessionSnapshot["phase"] | "" = "";
   /** The last value the sound switch was applied as, so it is sent once. */
   private soundOn: boolean | null = null;
-  private cancelAuto: (() => void) | null = null;
   private runToken = 0;
   private playing: Promise<void> | null = null;
   /** The thinking bloops' next blip, or null while they are quiet (item 20). */
@@ -199,7 +193,6 @@ export class PlayDirector {
   constructor(private readonly deps: DirectorDeps) {
     this.c = deps.controller;
     this.timer = deps.timer ?? defaultTimer;
-    this.autoMs = deps.autoContinueMs ?? AUTO_CONTINUE_MS;
     this.audio = deps.audio ?? null;
     this.budget = createFrameBudget({ onSlow: () => this.switchToLow() });
     this.view = {
@@ -272,8 +265,6 @@ export class PlayDirector {
   dispose(): void {
     this.disposed = true;
     this.runToken++;
-    this.cancelAuto?.();
-    this.cancelAuto = null;
     this.cancelCaption?.();
     this.cancelCaption = null;
     this.stopBloops();
@@ -322,9 +313,6 @@ export class PlayDirector {
     if (!snap.after || !validPlan(snap.plan, snap.before)) return;
     const after = snap.after;
     const run = ++this.runToken;
-    this.cancelAuto?.();
-    this.cancelAuto = null;
-    this.autoKey = "";
     this.publish({ replaying: true });
     const flow = async () => {
       try {
@@ -342,7 +330,7 @@ export class PlayDirector {
         mood: TIER_MOOD[snap.plan.tier],
       });
       this.publish({ replaying: false });
-      // Starts the auto-continue pause again, if it is on.
+      // Shows the card again; the verdict panel owns the advance countdown.
       this.handle(this.c.getSnapshot());
     };
     this.playing = flow().finally(() => {
@@ -470,22 +458,6 @@ export class PlayDirector {
     this.publish({ notes: this.notesWith(LOW_QUALITY_NOTE) });
   }
 
-  private scheduleAuto(key: string, on: boolean): void {
-    if (!on) {
-      this.cancelAuto?.();
-      this.cancelAuto = null;
-      this.autoKey = "";
-      return;
-    }
-    if (key === this.autoKey) return;
-    this.cancelAuto?.();
-    this.autoKey = key;
-    this.cancelAuto = this.timer(() => {
-      this.cancelAuto = null;
-      if (!this.disposed) this.c.continue();
-    }, this.autoMs);
-  }
-
   private handle(s: SessionSnapshot): void {
     if (this.disposed) return;
     this.applySettings(s);
@@ -494,7 +466,6 @@ export class PlayDirector {
     this.lastPhase = s.phase;
     const patch: Partial<DirectorView> = { snapshot: s };
     const day = "dayId" in s ? s.dayId : "";
-    let auto: { key: string; on: boolean } = { key: "", on: false };
     switch (s.phase) {
       case "loading":
       case "error":
@@ -565,7 +536,6 @@ export class PlayDirector {
           if (grown !== null) patch.stage = grown;
           patch.loss = s.after.loss;
           patch.epoch = s.after.epoch;
-          auto = { key: `card:${key}`, on: s.autoContinue };
         }
         break;
       case "timeout":
@@ -575,7 +545,6 @@ export class PlayDirector {
         this.setMascot({ stage: this.view.stage, mood: "sad" });
         patch.loss = s.network.loss;
         patch.epoch = s.network.epoch;
-        auto = { key: `timeout:${day}:${s.position}`, on: s.autoContinue };
         break;
       case "voided":
         // Nothing was recorded and nothing trained: the mascot just dims (P1-54).
@@ -586,7 +555,6 @@ export class PlayDirector {
         this.endOfEpoch(s, patch);
         break;
     }
-    this.scheduleAuto(auto.key, auto.on);
     this.publish(patch);
   }
 

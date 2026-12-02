@@ -71,16 +71,17 @@ function pxFloor(value: string | undefined, source: string): number {
 
 describe("keyboard-open compact rules", () => {
   it("exist at the spec's short-viewport media query (max-height 660 px)", () => {
-    // The design page's max-height (D-092 step 2): the hint goes, then the drawer and
-    // the prompt card while the field has focus. The shipped 680 px and 560 px are gone.
+    // The design page's max-height (D-092 step 2): the hint goes, then the menu row (and with
+    // it the drawer) while the field has focus. The prompt card stays (UI v2 stage 3). The
+    // shipped 680 px and 560 px are gone.
     const block = mediaBlock(
       game,
       "(max-height: 660px) and (max-width: 760px)",
     );
     expect(block).toContain(".hb-hint");
-    expect(block).toContain(".hb-dock:has(.hb-field:focus) .hb-drawer");
-    expect(block).toContain(".hb-dock:has(.hb-field:focus) .hb-prompt");
-    expect(block.match(/display:\s*none/g)?.length).toBeGreaterThanOrEqual(3);
+    expect(block).toContain(".hb-dock:has(.hb-field:focus) .hb-menurow");
+    expect(block).not.toContain(".hb-dock:has(.hb-field:focus) .hb-prompt");
+    expect(block.match(/display:\s*none/g)?.length).toBeGreaterThanOrEqual(2);
     // Failure paths: the old thresholds must not come back.
     expect(mediaBlock(game, "(max-height: 680px) and (max-width: 760px)")).toBe(
       "",
@@ -93,8 +94,7 @@ describe("keyboard-open compact rules", () => {
   it("are mirrored by the data-compact attribute the page sets from the visual viewport", () => {
     for (const sel of [
       '.hb-hero[data-compact="true"] .hb-hint',
-      '.hb-hero[data-compact="true"] .hb-dock:has(.hb-field:focus) .hb-drawer',
-      '.hb-hero[data-compact="true"] .hb-dock:has(.hb-field:focus) .hb-prompt',
+      '.hb-hero[data-compact="true"] .hb-dock:has(.hb-field:focus) .hb-menurow',
     ]) {
       expect(decl(blocks(sel, game).join(";"), "display"), sel).toBe("none");
     }
@@ -159,7 +159,7 @@ describe("the field and Send stay in the first screen area", () => {
     // The field never drops below the 16 px that keeps mobile browsers from
     // zooming on focus.
     expect(
-      Number.parseFloat(decl(field, "font-size") ?? "0"),
+      Number.parseFloat(resolveVars(decl(field, "font-size") ?? "0", 360)),
     ).toBeGreaterThanOrEqual(16);
   });
 

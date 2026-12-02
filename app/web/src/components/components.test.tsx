@@ -473,9 +473,7 @@ describe("HUD, prompt and controls", () => {
         fast={false}
         onFastChange={noop}
         reduceEffects
-        waitForContinue={false}
         onReduceEffectsChange={noop}
-        onWaitForContinueChange={noop}
       />,
     );
     for (const t of [
@@ -483,7 +481,6 @@ describe("HUD, prompt and controls", () => {
       "Skip animation",
       "Fast mode",
       "Reduce effects",
-      "Wait for me to tap continue",
     ])
       expect(html).toContain(t);
   });
@@ -755,8 +752,6 @@ describe("controls drawer", () => {
     onFastChange: noop,
     reduceEffects: false,
     onReduceEffectsChange: noop,
-    waitForContinue: false,
-    onWaitForContinueChange: noop,
   };
   it("is a collapsed details element with a Controls summary", () => {
     const html = render(<Controls {...props} />);
@@ -777,8 +772,6 @@ describe("camera choice (D-068)", () => {
     onFastChange: noop,
     reduceEffects: false,
     onReduceEffectsChange: noop,
-    waitForContinue: false,
-    onWaitForContinueChange: noop,
   };
   /** A storage double for the Camera row, like the browser's localStorage. */
   function storage(initial: Record<string, string> = {}) {
@@ -835,8 +828,6 @@ describe("sound controls (P1-58)", () => {
     onFastChange: noop,
     reduceEffects: false,
     onReduceEffectsChange: noop,
-    waitForContinue: false,
-    onWaitForContinueChange: noop,
   };
   it("shows the Sound switch, the style choice and the speaker button", () => {
     const html = render(
@@ -884,8 +875,6 @@ describe("settings copy pinned to the brief (P1-77)", () => {
     onFastChange: noop,
     reduceEffects: false,
     onReduceEffectsChange: noop,
-    waitForContinue: false,
-    onWaitForContinueChange: noop,
   };
   /** A storage double for the Camera row, like the browser's localStorage. */
   const storage = () => {
@@ -914,7 +903,6 @@ describe("settings copy pinned to the brief (P1-77)", () => {
       "Reduce effects",
       "See the result with less movement. Your score stays the same.",
       "Fast mode",
-      "Wait for me to tap continue",
       "Sound style",
       "Kalimba",
       "Glass",

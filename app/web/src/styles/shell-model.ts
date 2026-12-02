@@ -363,24 +363,29 @@ export function checkShell(v: Viewport, sheets: Sheets): ShellReport {
   // ---- Play ----
   const hud = 2 * s4 + 18 * 1.1 + 2 * (12 * 1.4); // padding, value, two labels (estimate)
   const topPlay = safe.top + s8 + hud;
-  const qFont = Math.max(19, Math.min((w * 5.6) / 100, 26));
+  const qFont = 20; // --hb-text-20, the prompt line
   const compact = w <= 760 && h <= 660;
   const prompt =
-    2 * 10 +
+    2 * (w > 760 ? 16 : s12) +
     (12 * 1.5 + 4) +
-    (w <= 430 ? 2 : 1) * qFont * 1.25 +
-    (compact ? 0 : 13 * 1.5 + 6);
-  const inputRow = 6 + Math.max(52, touch) + 6;
-  const dockAnswer = prompt + inputRow + 1.4 * 15 + 3 * s8 + dock;
-  // The result sheet replaces the prompt and the input row: its cap plus the Controls row.
-  const cap = /calc\(\s*([\d.]+)dvh\s*\+\s*([\d.]+)px\s*\)/.exec(
-    declOf(sheets.game, ".hb-reveal.hb-sheet", "max-height") ?? "",
-  );
-  const sheet = cap ? (Number(cap[1]) * h) / 100 + Number(cap[2]) : Number.NaN;
-  const dockVerdict = sheet + s8 + dock;
+    (w <= 430 ? 3 : 1) * qFont * 1.25 + // a long prompt wraps to three lines on a phone
+    (compact ? 0 : 12 * 1.5 + s8);
+  const inputRow = 2 * s8 + touch; // row padding 8, field and Send at the touch floor
+  const dockAnswer = prompt + inputRow + 1.4 * 14 + 3 * s8 + dock;
+  // The verdict panel (stage 3) and the result sheet replace the prompt and the input row:
+  // each one's cap plus the Controls row. Both caps are checked against the free scene.
+  const capOf = (selector: string): number => {
+    const m = /calc\(\s*([\d.]+)dvh\s*\+\s*([\d.]+)px\s*\)/.exec(
+      declOf(sheets.game, selector, "max-height") ?? "",
+    );
+    return m ? (Number(m[1]) * h) / 100 + Number(m[2]) : Number.NaN;
+  };
+  const dockVerdict = capOf(".hb-verdict") + s8 + dock;
+  const dockSheet = capOf(".hb-reveal.hb-sheet") + s8 + dock;
   for (const [what, dockH] of [
     ["answering dock", dockAnswer],
     ["verdict sheet", dockVerdict],
+    ["result sheet", dockSheet],
   ] as const) {
     const free = h - topPlay - dockH;
     if (Number.isNaN(free) || free < SCENE_MIN)
@@ -395,4 +400,42 @@ export function checkShell(v: Viewport, sheets: Sheets): ShellReport {
   if (field < 120)
     add("play", "answer row", `the field would be ${field} px wide`);
   return { problems };
+}
+
+/** The keyboard heights the spec cares about: the visual viewport left above an open keyboard. */
+export const KEYBOARD_VIEWPORTS: readonly Viewport[] = [
+  { name: "360x340", width: 360, height: 340 },
+  { name: "390x450", width: 390, height: 450 },
+  { name: "430x480", width: 430, height: 480 },
+];
+
+/**
+ * With the keyboard open the visual viewport is short. The play screen keeps the HUD, the round
+ * card (a three-line prompt on a phone), the message line and the answer row, and nothing else:
+ * the hint and the menu row step aside. Reports a problem when those do not fit the visible
+ * height, so the keyboard would cover the field. Reads the declarations from `sheets`.
+ */
+export function checkKeyboard(v: Viewport, sheets: Sheets): ShellProblem[] {
+  const w = v.width;
+  const tok = (name: string): number =>
+    Number.parseFloat(resolveVars(`var(${name})`, w));
+  const s4 = tok("--hb-space-4");
+  const s8 = tok("--hb-space-8");
+  const s12 = tok("--hb-space-12");
+  const field = evalPx(declOf(sheets.game, ".hb-field", "min-height"), w);
+  const rowPad = evalPx(declOf(sheets.game, ".hb-inputrow", "padding"), w);
+  const hud = 2 * s4 + 18 * 1.1 + 2 * (12 * 1.4);
+  const prompt = 2 * s12 + (12 * 1.5 + s4) + (w <= 430 ? 3 : 2) * 20 * 1.25;
+  const row = 2 * (Number.isNaN(rowPad) ? 0 : rowPad) + field;
+  const total = s8 + hud + prompt + 1.4 * 14 + s4 + row + 2 * s8;
+  if (Number.isNaN(field) || total > v.height)
+    return [
+      {
+        screen: "play",
+        viewport: v.name,
+        rule: "keyboard fit",
+        detail: `HUD, round card and answer row need ${Math.round(total)} px, the keyboard leaves ${v.height}`,
+      },
+    ];
+  return [];
 }

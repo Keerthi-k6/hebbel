@@ -407,8 +407,8 @@ describe("phone input and touch targets", () => {
     for (const sel of [".hb-btn", ".hb-drawer-sum", ".hb-opt"])
       expect(blocks(sel).join(";")).toContain("min-height: var(--hb-touch)");
     for (const sel of [".hb-field", ".hb-send"]) {
-      const h = decl(blocks(sel).join(";"), "min-height") ?? "0";
-      expect(Number.parseFloat(h)).toBeGreaterThanOrEqual(44);
+      // The field and Send sit on the touch floor token (48).
+      expect(decl(blocks(sel).join(";"), "min-height")).toBe("var(--hb-touch)");
     }
   });
   it("body text on the card is at least 15px on a phone", () => {
@@ -755,10 +755,12 @@ describe("full-width panels css (P1-56)", () => {
       expect(v, sel).toContain("ch");
     }
   });
-  it("hides the prompt with the drawer while the keyboard is open", () => {
+  it("keeps the prompt card visible while the keyboard is open and hides the menu row instead", () => {
     expect(css).toMatch(
-      /\[data-compact="true"\] \.hb-dock:has\(\.hb-field:focus\) \.hb-prompt \{[^}]*display: none/,
+      /\[data-compact="true"\] \.hb-dock:has\(\.hb-field:focus\) \.hb-menurow \{[^}]*display: none/,
     );
+    // Failure path: no rule hides the prompt card on focus any more.
+    expect(css).not.toMatch(/:has\(\.hb-field:focus\) \.hb-prompt\b/);
   });
 });
 

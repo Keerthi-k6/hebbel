@@ -210,26 +210,26 @@ body.hb-playing .hb-scene {
 /* Prompt card. Full width; the text inside keeps a readable measure. */
 .hb-prompt {
   width: 100%;
-  padding: 10px 14px;
+  padding: var(--hb-space-12) var(--hb-space-16);
 }
 .hb-kicker {
-  font-size: clamp(11px, calc(var(--hb-u) * 3.2), 13px);
+  font-size: var(--hb-text-12);
   color: var(--color-hb-green);
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  margin-bottom: 4px;
+  margin-bottom: var(--hb-space-4);
 }
 .hb-pq {
   margin: 0 auto;
-  max-width: 72ch;
-  font-size: clamp(19px, calc(var(--hb-u) * 5.6), 26px);
+  max-width: 60ch;
+  font-size: var(--hb-text-20);
   line-height: 1.25;
   font-weight: 400;
 }
 .hb-hint {
-  margin: 6px auto 0;
-  max-width: 72ch;
-  font-size: clamp(12px, calc(var(--hb-u) * 3.2), 13px);
+  margin: var(--hb-space-8) auto 0;
+  max-width: 60ch;
+  font-size: var(--hb-text-12);
   color: var(--color-hb-muted);
 }
 
@@ -238,12 +238,12 @@ body.hb-playing .hb-scene {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--hb-space-4);
 }
 .hb-msg {
   min-height: 1.4em;
   text-align: center;
-  font-size: 15px;
+  font-size: var(--hb-text-14);
   color: var(--color-hb-warn);
   text-shadow: 0 1px 3px #000;
   pointer-events: none;
@@ -261,20 +261,20 @@ body.hb-playing .hb-scene {
 .hb-suggest {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--hb-space-8);
   align-items: center;
   justify-content: center;
 }
 .hb-suggestline {
-  font-size: 15px;
+  font-size: var(--hb-text-14);
   color: var(--color-hb-warn);
   text-shadow: 0 1px 3px #000;
 }
 .hb-inputrow {
   display: flex;
-  gap: 8px;
+  gap: var(--hb-space-8);
   align-items: center;
-  padding: 6px;
+  padding: var(--hb-space-8);
 }
 .hb-timer {
   --p: 1;
@@ -320,14 +320,15 @@ body.hb-playing .hb-scene {
 .hb-field {
   flex: 1;
   min-width: 0;
-  min-height: 52px;
+  min-height: var(--hb-touch);
   border: 2px solid #2aa6c4;
-  border-radius: 6px;
+  border-radius: var(--hb-radius);
   background: rgb(5 12 16 / 0.92);
   color: var(--color-hb-fg);
-  padding: 0 12px;
+  padding: 0 var(--hb-space-12);
   font: inherit;
-  font-size: 18px;
+  /* 16 is the floor: smaller and iOS zooms the page on focus. */
+  font-size: var(--hb-text-16);
 }
 .hb-field[aria-invalid="true"] {
   border-color: var(--color-hb-warn);
@@ -337,15 +338,15 @@ body.hb-playing .hb-scene {
 }
 .hb-send {
   flex: none;
-  min-height: 52px;
+  min-height: var(--hb-touch);
   min-width: 64px;
-  padding: 0 14px;
+  padding: 0 var(--hb-space-16);
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--hb-radius);
   background: var(--color-hb-send);
   color: #fff;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--hb-text-14);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
@@ -608,6 +609,131 @@ body.hb-playing .hb-scene {
   opacity: 0.7;
 }
 
+/* The in-scene verdict (UI v2 stage 3, docs/ui-spec-v1.md "Play, verdict"). It replaces the
+   card-plus-button: the tier word large in its colour, the answer, the points, the rarity line
+   and the dry quip, every line wrapped in full. No line clamp, no ellipsis, no hidden overflow
+   on text. The panel sits in the dock, so the network and the mascot keep the free area above
+   it. If the text outruns the cap, only the body scrolls (spec principle 4); the Next row stays
+   outside it, so nothing hides behind the button. The cap is the old sheet's, which the css
+   test checks against the free scene height at the six sizes. */
+.hb-verdict {
+  --rc: var(--color-hb-green);
+  width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--hb-space-8);
+  max-height: calc(6dvh + 300px);
+  padding: var(--hb-space-12) var(--hb-space-16);
+  text-align: center;
+  background: rgb(6 11 13 / 0.88);
+  border: 1px solid color-mix(in srgb, var(--rc) 60%, transparent);
+  border-radius: var(--hb-radius);
+  box-shadow: 0 0 var(--hb-space-32)
+    color-mix(in srgb, var(--rc) 20%, transparent);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.hb-vbody {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--hb-space-4);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+.hb-vbody > * {
+  flex: none;
+  margin: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: var(--hb-leading-body);
+}
+.hb-vtier {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 var(--hb-space-8);
+  font-size: var(--hb-text-28);
+  font-weight: 400;
+  line-height: var(--hb-leading-large);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rc);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--rc) 55%, transparent);
+}
+.hb-vglyph {
+  font-size: 0.72em;
+  letter-spacing: 0;
+}
+.hb-vans {
+  font-size: var(--hb-text-20);
+  color: var(--color-hb-fg);
+}
+.hb-vpts {
+  font-size: var(--hb-text-16);
+  color: var(--rc);
+}
+.hb-vrare,
+.hb-vexp,
+.hb-vsrc {
+  font-size: var(--hb-text-14);
+  color: var(--color-hb-muted);
+}
+.hb-vquip {
+  font-size: var(--hb-text-16);
+  color: var(--color-hb-fg);
+}
+.hb-vsrc a {
+  color: var(--color-hb-cyan);
+  display: inline-block;
+  min-height: var(--hb-touch);
+  line-height: var(--hb-touch);
+}
+.hb-vfoot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hb-space-12);
+}
+.hb-vhint {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  font-size: var(--hb-text-14);
+  color: var(--color-hb-muted);
+}
+.hb-vfoot .hb-vnext {
+  flex: none;
+}
+.hb-vfoot .hb-k-primary.hb-vnext {
+  flex: 1 1 auto;
+}
+.hb-verdict[data-tier="hall"] {
+  border-style: dashed;
+}
+.hb-verdict[data-tier="hall"] .hb-vans {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+.hb-verdict[data-tier="hall"] .hb-vpts {
+  opacity: 0.55;
+}
+.hb-verdict[data-tier="lost"] {
+  --rc: var(--color-hb-muted);
+  border-style: dotted;
+}
+.hb-verdict[data-tier="lost"] .hb-vtier {
+  opacity: 0.8;
+}
+
 /* Mascot moods: one small animation each. Switched off with the rest of the motion below. */
 .hb-mascot[data-mood="idle"] {
   animation: hb-bob 3.4s ease-in-out infinite;
@@ -713,7 +839,7 @@ body.hb-playing .hb-scene {
 }
 .hb-note {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--hb-text-12);
   color: var(--color-hb-muted);
 }
 .hb-snap {
@@ -819,64 +945,61 @@ body.hb-playing .hb-scene {
   position: fixed;
   inset: 0;
   margin: auto;
-  width: min(340px, calc(100% - 26px));
-  padding: 18px;
+  width: min(340px, calc(100% - var(--hb-space-32)));
+  padding: var(--hb-space-16);
   color: var(--color-hb-fg);
   font: inherit;
 }
 .hb-leaveconfirm h2 {
-  margin: 0 0 14px;
-  font-size: 16px;
+  margin: 0 0 var(--hb-space-16);
+  font-size: var(--hb-text-16);
   font-weight: 400;
 }
 .hb-leaverow {
   display: flex;
-  gap: 8px;
+  gap: var(--hb-space-8);
 }
 .hb-leaverow .hb-btn {
   flex: 1;
 }
 
-/* Short screens (the spec's 660 px, D-092 step 2): drop the hint, and hide the drawer and
-   the prompt while typing so the question, the field and Send stay in view. The page sets
-   data-compact from the visual viewport; the media query covers browsers that resize the
-   layout viewport instead. */
+/* Short screens and the on-screen keyboard (UI v2 stage 3): the round card and the answer row
+   always stay visible. The hero follows the visual viewport (--hb-vh, --hb-vt), so the keyboard
+   never covers the field. While the field has focus on a short screen the hint, the menu row
+   and the controls drawer step aside; the prompt card never does. The page sets data-compact
+   from the visual viewport; the media query covers browsers that resize the layout viewport
+   instead. */
 @media (max-height: 660px) and (max-width: 760px) {
   .hb-hint {
     display: none;
   }
-  .hb-dock:has(.hb-field:focus) .hb-drawer {
-    display: none;
-  }
-  .hb-dock:has(.hb-field:focus) .hb-prompt {
+  .hb-dock:has(.hb-field:focus) .hb-menurow {
     display: none;
   }
   .hb-prompt {
-    padding: 6px 12px;
+    padding: var(--hb-space-8) var(--hb-space-12);
   }
 }
 .hb-hero[data-compact="true"] .hb-hint {
   display: none;
 }
-/* Keyboard open: the dock holds only the input row, so the network keeps its free area (P1-56). */
-.hb-hero[data-compact="true"] .hb-dock:has(.hb-field:focus) .hb-drawer {
-  display: none;
-}
-.hb-hero[data-compact="true"] .hb-dock:has(.hb-field:focus) .hb-prompt {
+.hb-hero[data-compact="true"] .hb-dock:has(.hb-field:focus) .hb-menurow {
   display: none;
 }
 .hb-hero[data-compact="true"] .hb-prompt {
-  padding: 6px 12px;
+  padding: var(--hb-space-8) var(--hb-space-12);
 }
 /* While a run is in progress the game screen fills the viewport, whatever the page scroll. */
 body.hb-playing .hb-hero {
   position: fixed;
-  inset: 0;
+  /* The visual viewport's top offset (iOS shifts it when the keyboard opens), so the hero
+     stays inside what the player can see. */
+  inset: var(--hb-vt, 0px) 0 auto 0;
 }
 
 @media (min-width: 761px) {
   .hb-prompt {
-    padding: 14px 18px;
+    padding: var(--hb-space-16) var(--hb-space-24);
   }
   .hb-cta {
     width: auto;

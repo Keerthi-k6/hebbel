@@ -23,7 +23,7 @@ test("a timeout shows the signal-lost card and plays no tunnel", async ({
   // with it) unmounts the moment the timeout lands, so the wait goes to the
   // card, not to a timer label.
   await expect(page.getByLabel(/seconds left/)).toBeVisible();
-  const sheet = page.locator(".hb-reveal.hb-sheet");
+  const sheet = page.locator(".hb-verdict");
   await expect(sheet).toBeVisible({ timeout: 40_000 });
   await expect(sheet.getByText("Signal lost")).toBeVisible();
   await expectNoTunnel(page);

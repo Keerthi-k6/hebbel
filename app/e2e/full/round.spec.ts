@@ -43,7 +43,7 @@ test.describe("a full round of seven prompts", () => {
       if (n === 1) {
         // The card names the tier and the matched answer (the fixture day's data).
         await expect(sheet.getByText("Slop")).toBeVisible();
-        await expect(sheet.locator(".hb-rans")).toHaveText(/Python/);
+        await expect(sheet.locator(".hb-vans")).toHaveText(/Python/);
       }
       await continueRound(page, hasTouch());
     }
@@ -56,6 +56,8 @@ test.describe("a full round of seven prompts", () => {
 });
 
 test.describe("accessibility smoke checks", () => {
+  // Reduced motion means tap only: the verdict waits while the test measures it.
+  test.use({ reducedMotion: "reduce" });
   // The checks run in the same run as the round, on a live prompt screen.
   test("the prompt screen has labels, a sane focus order and no clipped text", async ({
     page,
@@ -105,7 +107,7 @@ test.describe("accessibility smoke checks", () => {
     await send(page, hasTouch());
     const sheet = await waitCard(page);
     const clipped = await sheet.evaluate((el) => {
-      const body = el.querySelector(".hb-rbody");
+      const body = el.querySelector(".hb-vbody");
       return body ? body.scrollWidth - body.clientWidth : -1;
     });
     expect(clipped).toBeLessThanOrEqual(1);
@@ -128,6 +130,6 @@ test.describe("the on-screen keyboard stand-in", () => {
     await typeAnswer(page, "Python", hasTouch());
     await send(page, hasTouch());
     await expect(page.locator(SHEET)).toBeVisible();
-    await activate(page.locator(`${SHEET} .hb-cta`), hasTouch());
+    await activate(page.locator(`${SHEET} .hb-vnext`), hasTouch());
   });
 });

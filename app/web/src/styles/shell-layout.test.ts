@@ -3,9 +3,11 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { declaredTokens, resolveVars, tokenTable } from "./css-tokens";
 import {
+  checkKeyboard,
   checkShell,
   declOf,
   evalPx,
+  KEYBOARD_VIEWPORTS,
   loadSheets,
   type Sheets,
   VIEWPORTS,
@@ -315,8 +317,8 @@ describe("layout at the six viewports (css-level; no browser ran)", () => {
       const planted: Sheets = {
         ...sheets,
         game: sheets.game.replace(
-          "max-height: calc(6dvh + 300px);",
-          "max-height: calc(6dvh + 460px);",
+          /(\.hb-verdict\s*\{[^}]*max-height:\s*)calc\(6dvh \+ 300px\);/,
+          "$1calc(6dvh + 460px);",
         ),
       };
       expect(planted.game).not.toBe(sheets.game);
@@ -326,5 +328,86 @@ describe("layout at the six viewports (css-level; no browser ran)", () => {
       );
       expect(problems.map((p) => p.rule)).toContain("verdict sheet");
     });
+  });
+});
+
+describe("the play screen with the keyboard open (UI v2 stage 3; css-level)", () => {
+  for (const v of KEYBOARD_VIEWPORTS) {
+    it(`${v.name}: the HUD, the round card and the answer row fit the visible height`, () => {
+      expect(checkKeyboard(v, sheets)).toEqual([]);
+    });
+  }
+
+  it("a field grown too tall for the visible height is reported (failure path)", () => {
+    const planted: Sheets = {
+      ...sheets,
+      game: sheets.game.replace(
+        /(\.hb-field\s*\{[^}]*min-height:\s*)var\(--hb-touch\);/,
+        "$1200px;",
+      ),
+    };
+    expect(planted.game).not.toBe(sheets.game);
+    const first = KEYBOARD_VIEWPORTS[0] as (typeof KEYBOARD_VIEWPORTS)[number];
+    expect(checkKeyboard(first, planted).map((p) => p.rule)).toEqual([
+      "keyboard fit",
+    ]);
+  });
+});
+
+describe("the answering dock uses the spacing and type scale (UI v2 stage 3)", () => {
+  const scaled = (css: string, selector: string, props: string[]) => {
+    for (const prop of props) {
+      const value = declOf(css, selector, prop);
+      if (value === undefined) continue;
+      // Only tokens, zero, auto and percentages: no raw px in margins, padding or gaps.
+      const rest = value
+        .replace(/var\(--hb-[\w-]+\)/g, "")
+        .replace(/calc\([^)]*\)/g, "");
+      expect(rest, `${selector} ${prop}`).not.toMatch(/\d+px/);
+    }
+  };
+  it("margins, padding and gaps carry no raw pixel values", () => {
+    for (const sel of [
+      ".hb-prompt",
+      ".hb-kicker",
+      ".hb-hint",
+      ".hb-inputbar",
+      ".hb-inputrow",
+      ".hb-field",
+      ".hb-send",
+      ".hb-suggest",
+      ".hb-leaveconfirm",
+      ".hb-leaverow",
+    ])
+      scaled(sheets.game, sel, ["margin", "padding", "gap", "margin-bottom"]);
+    scaled(sheets.play, ".hb-panelnote", ["margin", "padding"]);
+    scaled(sheets.play, ".hb-judgeactions", ["gap"]);
+  });
+  it("text sizes are scale steps, and the field stays at 16 or more so iOS does not zoom", () => {
+    for (const sel of [
+      ".hb-msg",
+      ".hb-field",
+      ".hb-send",
+      ".hb-pq",
+      ".hb-hint",
+    ])
+      expect(declOf(sheets.game, sel, "font-size"), sel).toMatch(
+        /^var\(--hb-text-(12|14|16|20)\)$/,
+      );
+    expect(declOf(sheets.game, ".hb-field", "font-size")).not.toBe(
+      "var(--hb-text-14)",
+    );
+  });
+  it("the check can fail: a raw padding is caught (failure path)", () => {
+    expect(() =>
+      scaled(
+        sheets.game.replace(
+          /(\.hb-inputrow\s*\{[^}]*padding:\s*)var\(--hb-space-8\);/,
+          "$16px;",
+        ),
+        ".hb-inputrow",
+        ["padding"],
+      ),
+    ).toThrow();
   });
 });

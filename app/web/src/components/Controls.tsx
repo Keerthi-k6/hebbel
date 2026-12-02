@@ -13,8 +13,6 @@ export interface ControlsProps {
   onFastChange: (on: boolean) => void;
   reduceEffects: boolean;
   onReduceEffectsChange: (on: boolean) => void;
-  waitForContinue: boolean;
-  onWaitForContinueChange: (on: boolean) => void;
   /** Disable skip when nothing is animating. */
   canSkip?: boolean;
   /** Start with the drawer open (previews and tests). Closed by default. */
@@ -246,11 +244,6 @@ export function Controls(p: ControlsProps) {
           note={REDUCE_EFFECTS_NOTE}
           checked={p.reduceEffects}
           onChange={p.onReduceEffectsChange}
-        />
-        <Opt
-          label="Wait for me to tap continue"
-          checked={p.waitForContinue}
-          onChange={p.onWaitForContinueChange}
         />
       </fieldset>
     </details>
