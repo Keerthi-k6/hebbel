@@ -88,7 +88,13 @@ const personalStyle = {
  * The Hall of Fame section. Hydrated with client:visible; until then the personal
  * line shows the pending dash, so the served markup carries no value.
  */
-export default function HallOfFame() {
+export default function HallOfFame({
+  headingLevel = 2,
+}: {
+  /** 1 on its own page (UI v2 stage 2), 2 when it sits under another heading. */
+  headingLevel?: 1 | 2;
+}) {
+  const Heading = headingLevel === 1 ? "h1" : "h2";
   const [line, setLine] = useState(HALL_OF_FAME_PENDING);
   useEffect(() => {
     setLine(readPersonalBestLine(browserStorage()));
@@ -100,7 +106,7 @@ export default function HallOfFame() {
         id="hall-of-fame"
         aria-labelledby="hb-hof-heading"
       >
-        <h2 id="hb-hof-heading">{HALL_OF_FAME_HEADING}</h2>
+        <Heading id="hb-hof-heading">{HALL_OF_FAME_HEADING}</Heading>
         <p className="hb-landing-lede">{HALL_OF_FAME_LEDE}</p>
         <table style={boardStyle}>
           <thead style={headStyle}>

@@ -61,7 +61,7 @@ const SOUND_STYLES = [
 ] as const;
 
 /** A small speaker: waves when sound is on, a cross when it is off. */
-function SpeakerIcon({ on }: { on: boolean }) {
+export function SpeakerIcon({ on }: { on: boolean }) {
   return (
     <svg
       width="18"
@@ -88,6 +88,31 @@ function SpeakerIcon({ on }: { on: boolean }) {
         />
       )}
     </svg>
+  );
+}
+
+/**
+ * The standalone sound icon (UI v2 stage 2): the same speaker the Controls drawer shows, as
+ * one 48 square icon button for the home top bar, where there is no drawer.
+ */
+export function SoundButton({
+  on,
+  onChange,
+}: {
+  on: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  return (
+    <button
+      type="button"
+      className="hb-btn hb-soundbtn hb-k-icon"
+      aria-label={on ? "Sound on" : "Sound off"}
+      aria-pressed={on}
+      title={on ? "Sound on" : "Sound off"}
+      onClick={() => onChange(!on)}
+    >
+      <SpeakerIcon on={on} />
+    </button>
   );
 }
 

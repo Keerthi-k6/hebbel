@@ -2,17 +2,15 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { SAMPLE_WATCH_LABEL } from "../play/SampleRun";
-import { resolveVars } from "../styles/css-tokens";
 import { titleMascotCells } from "./Mascot";
 import {
   GameMenu,
   MENU_CLOCK_NOTE,
-  TITLE_BODY,
+  MENU_LINKS,
+  MENU_PARTY_NOTE,
   TITLE_FACTS,
   TITLE_HEADLINE,
   TITLE_MASCOT_SIZE,
-  TITLE_PARTY_NOTE,
   TITLE_WORDMARK,
   TitleBoardFade,
   TitleScreen,
@@ -21,20 +19,6 @@ import {
 /** Whitespace-normalised css, so the assertions do not depend on the formatter's wrapping. */
 const flat = (css: string): string =>
   css.replace(/\s+/g, " ").replace(/\( /g, "(").replace(/ \)/g, ")");
-
-/**
- * The phone station's bottom anchor in px, with the home indicator at 0: the rule's tokens
- * resolved, then its px terms summed (the anchor is a calc sum of tokens).
- */
-function stationBottom(css: string): number {
-  const media = css.slice(css.indexOf("@media (max-width: 680px)"));
-  const rule = /\.hb-titlestation\s*\{([^}]*)\}/.exec(media)?.[1] ?? "";
-  const value = /bottom:\s*([^;]+);/.exec(rule)?.[1] ?? "";
-  return [...resolveVars(value, 360).matchAll(/([\d.]+)px/g)].reduce(
-    (sum, m) => sum + Number(m[1]),
-    0,
-  );
-}
 
 function title(overrides: Partial<Parameters<typeof TitleScreen>[0]> = {}) {
   return renderToStaticMarkup(
@@ -80,7 +64,6 @@ function menu(props: Partial<Parameters<typeof GameMenu>[0]> = {}) {
     <GameMenu
       runActive={false}
       roundLive={false}
-      onBegin={() => {}}
       onBackToTitle={() => {}}
       onOpenSettings={() => {}}
       {...props}
@@ -100,59 +83,78 @@ describe("title copy (pinned to the brief)", () => {
     expect(h).toContain(">HEBBEL</p>");
     expect(h).not.toContain("<img");
   });
-  it("shows the headline, the body and the facts line exactly", () => {
+  it("shows the headline and one short line, and no intro paragraph (UI v2 stage 2)", () => {
     const h = title();
     expect(h).toContain(TITLE_HEADLINE);
-    expect(h).toContain(TITLE_BODY);
-    // No spaces around the slash beyond the brief's line itself: one text node, no spans.
-    expect(h).toContain("7 prompts / 25 seconds each");
-    expect(TITLE_FACTS).toBe("7 prompts / 25 seconds each");
+    // No spaces around the slash and no paragraph: one short line, one text node.
+    expect(TITLE_FACTS).toBe("7 prompts. 25 seconds each.");
+    expect(h).toContain(">7 prompts. 25 seconds each.</p>");
+    expect(h).not.toContain("hb-titlebody");
+    expect(h).not.toContain("The obvious one works");
+    // The home has one h1, one facts line and one primary.
+    expect(h.match(/<h1/g)?.length).toBe(1);
+    expect(h.match(/hb-titlefacts/g)?.length).toBe(1);
+    expect(h.match(/hb-k-primary/g)?.length).toBe(1);
   });
   it("the primary action is Begin training, and Resume when a run is unfinished", () => {
     expect(title()).toContain(">Begin training</button>");
     expect(title({ resumed: true })).toContain(">Resume</button>");
     expect(title({ resumed: true })).not.toContain(">Begin training</button>");
   });
-  it("shows the small links How to play and Hall of Fame", () => {
+  it("the quiet row holds View archive and How to play, in that order", () => {
     const h = title();
-    expect(h).toContain("How to play");
-    expect(h).toContain("Hall of Fame");
-    expect(h).toContain("how-to-play/");
+    expect(h).toContain('class="hb-titlequiet"');
+    const archive = h.indexOf(">View archive</a>");
+    const how = h.indexOf(">How to play</a>");
+    expect(archive).toBeGreaterThan(-1);
+    expect(how).toBeGreaterThan(archive);
+    expect(h).toContain('href="/archive/"');
+    expect(h).toContain('href="/how-to-play/"');
   });
-  it("the hero holds the siteBar: brand, the two links and the Menu key (D-077 point 2)", () => {
+  it("the top bar holds the mark, the Menu key and the sound icon, and no page links", () => {
     const h = title({
       menu: (
         <button type="button" className="hb-menukey">
           Menu
         </button>
       ),
+      sound: { on: true, onChange: () => {} },
     });
-    expect(h).toContain("hb-sitebar");
-    expect(h).toContain("hb-brand");
-    expect(h).toContain("hb-sitenav");
-    expect(h).toContain("hb-menukey");
-    // The links live in the bar now; the intro block has none of its own left.
-    expect(h.indexOf("hb-sitebar")).toBeGreaterThan(-1);
-    expect(h).not.toContain("hb-titlelinks");
+    const bar = h.slice(h.indexOf("hb-sitebar"), h.indexOf("hb-titleintro"));
+    expect(bar).toContain("hb-brand");
+    expect(bar).toContain("hb-menukey");
+    expect(bar).toContain('aria-label="Sound on"');
+    expect(bar.indexOf("hb-brand")).toBeLessThan(bar.indexOf("hb-menukey"));
+    expect(bar.indexOf("hb-menukey")).toBeLessThan(bar.indexOf("Sound on"));
+    // Failure path: How to play and Hall of Fame are in the Menu, not in the bar.
+    expect(bar).not.toContain("How to play");
+    expect(bar).not.toContain("Hall of Fame");
+    // Without a sound switch the bar shows no sound icon.
+    expect(title()).not.toContain("Sound o");
+  });
+  it("shows load notes under the title, never as another action", () => {
+    const h = title({
+      notice: "Saved state reset.",
+      notes: ["Storage is full."],
+    });
+    expect(h).toContain("Saved state reset.");
+    expect(h).toContain("Storage is full.");
+    expect(h.indexOf("Storage is full.")).toBeLessThan(
+      h.indexOf("hb-titleactions"),
+    );
   });
 });
 
-describe("the fly-through action (D-067)", () => {
-  it("offers Watch the fly-through as a plain action next to Begin training", () => {
-    expect(SAMPLE_WATCH_LABEL).toBe("Watch the fly-through");
+describe("the fly-through is gone (D-119)", () => {
+  it("the title offers no fly-through action and imports no sample run (failure path)", () => {
     const h = title();
-    expect(h).toContain(`>${SAMPLE_WATCH_LABEL}</button>`);
-    expect(h.indexOf("Begin training")).toBeLessThan(
-      h.indexOf(SAMPLE_WATCH_LABEL),
+    expect(h).not.toContain("fly-through");
+    expect(h).not.toContain("quiet board learns to light up");
+    const src = readFileSync(
+      fileURLToPath(new URL("./TitleScreen.tsx", import.meta.url)),
+      "utf8",
     );
-  });
-  it("the sample screen stays out of the title until the action runs", () => {
-    const h = title();
-    expect(h).not.toContain("See how a quiet board learns to light up.");
-    expect(h).not.toContain("Back to title");
-  });
-  it("a drifted label fails the check (failure path)", () => {
-    expect(title()).not.toContain(">Watch the flytrough</button>");
+    expect(src).not.toMatch(/SampleRun|sample-run|SAMPLE_WATCH_LABEL/);
   });
 });
 
@@ -182,23 +184,25 @@ describe("the finished day on home (D-118, B-12)", () => {
   });
 });
 
-describe("Training Party is an unavailable entry only (D-065 item 6)", () => {
-  it("is visible, marked unavailable, with a short note", () => {
+describe("Training party is in the Menu, inactive (D-065 item 6, D-119)", () => {
+  it("is not on home", () => {
     const h = title();
-    expect(h).toContain("Training Party");
-    expect(h).toContain('aria-disabled="true"');
-    expect(h).toContain(TITLE_PARTY_NOTE);
+    expect(h).not.toMatch(/training party/i);
+    expect(h).not.toContain("aria-disabled");
+    expect(h).not.toContain("hb-titleparty");
+  });
+  it("is listed in the menu as inactive with the note", () => {
+    expect(MENU_PARTY_NOTE).toBe("Not available yet");
+    const h = menu();
+    expect(h).toMatch(
+      /<button[^>]*aria-disabled="true"[^>]*>Training party<span[^>]*>Not available yet<\/span><\/button>/,
+    );
   });
   it("the note says what is true on the live site (D-117 bug B-05)", () => {
-    // The site is not a preview and the game server is there: the note only
-    // marks the feature as not available yet, with no preview or server claim.
-    expect(TITLE_PARTY_NOTE).toBe("Not available yet.");
-    const h = title();
+    const h = title() + menu();
     expect(h).not.toContain("preview");
     expect(h).not.toContain("game server");
-  });
-  it("the copy check catches the old wrong claim (failure path)", () => {
-    expect(title()).not.toContain("Unavailable in this preview");
+    expect(h).not.toContain("Unavailable in this preview");
   });
   it("opens no room, no code, no lobby (failure path)", () => {
     const h = title() + menu({ runActive: true });
@@ -285,34 +289,56 @@ describe("menu dialog", () => {
     // Failure path: the old 38 px key missed the 44 px touch target.
     expect(key).not.toContain("width: 38px");
   });
-  it("lists the items in the brief's order, Resume only with an active run", () => {
-    const withRun = menu({ runActive: true, roundLive: true });
+  it("lists Home, How to play, Hall of Fame, Archive, About, Privacy, Training party and Sound", () => {
+    const m = menu({ sound: { on: false, onChange: () => {} } });
     const labels = [
-      "Resume",
-      "Begin training",
-      "Training Party",
+      "Home",
       "How to play",
       "Hall of Fame",
-      "Settings",
-      "FAQ",
-      "Back to title",
+      "Archive",
+      "About",
+      "Privacy",
+      "Training party",
+      "Sound",
     ];
     let at = -1;
     for (const label of labels) {
-      const next = orderIn(withRun, label);
+      const next = orderIn(m, label);
       expect(next, label).toBeGreaterThan(at);
       at = next;
     }
-    // Without an active run there is nothing to resume.
-    expect(orderIn(menu(), "Resume")).toBe(-1);
+    expect(MENU_LINKS.map((l) => l.label)).toEqual([
+      "How to play",
+      "Hall of Fame",
+      "Archive",
+      "About",
+      "Privacy",
+    ]);
+    expect(m).toContain('href="/hall-of-fame/"');
+    expect(m).toContain('href="/archive/"');
+    expect(m).toContain('aria-pressed="false"');
+  });
+  it("Resume and Settings show only during a run, and the dropped items stay gone (failure path)", () => {
+    const home = menu();
+    for (const gone of [
+      "Resume",
+      "Settings",
+      "Begin training",
+      "FAQ",
+      "Back to title",
+    ])
+      expect(orderIn(home, gone), gone).toBe(-1);
+    const run = menu({
+      runActive: true,
+      sound: { on: true, onChange: () => {} },
+    });
+    expect(orderIn(run, "Resume")).toBeGreaterThan(-1);
+    expect(orderIn(run, "Resume")).toBeLessThan(orderIn(run, "Home"));
+    expect(orderIn(run, "Settings")).toBeGreaterThan(orderIn(run, "Sound"));
+    expect(run).not.toContain("Begin training");
   });
   it("the order check notices a missing item (failure path)", () => {
     expect(orderIn("<div>Menu</div>", "Resume")).toBe(-1);
-  });
-  it("marks Training Party unavailable in the menu too", () => {
-    const h = menu();
-    expect(h).toContain('aria-disabled="true"');
-    expect(h).toContain("Unavailable");
   });
   it("shows the clock note only while a round is live, word for word", () => {
     expect(MENU_CLOCK_NOTE).toBe(
@@ -388,114 +414,46 @@ describe("title css", () => {
     // Every board rule is scoped: no bare .hb-boardart outside .hb-title's subtree.
     expect(css.match(/\.hb-boardart/g)?.length).toBe(2);
   });
-  it("phones: the intro joins the flow and the station anchors to the bottom (B-05)", () => {
+  it("phones: the intro joins the flow, holds the title and the actions, and the mascot sits between (UI v2 stage 2)", () => {
     const media = css.slice(css.indexOf("@media (max-width: 680px)"));
-    // The intro is in flow (relative, offsets cleared) under the sitebar, so it can
-    // never slide under the mascot; it paints above the absolute board layer.
     expect(media).toContain("position: relative");
     expect(media).toContain("inset: auto");
     expect(media).toContain("transform: none");
-    // The station sits above the dock's Controls row, and the intro reserves its band.
+    const intro = /\.hb-titleintro\s*\{([^}]*)\}/.exec(media)?.[1] ?? "";
+    expect(intro).toContain("justify-content: space-between");
+    // Nothing on home scrolls: no internal scroll box on the intro, at any size.
+    expect(intro).not.toMatch(/overflow(-y)?:\s*(auto|scroll)/);
+    expect(block(".hb-titleintro")).not.toMatch(/overflow/);
     expect(flat(media)).toContain(
-      "bottom: calc(var(--hb-space-48) + var(--hb-space-32) + var(--hb-safe-bottom))",
-    );
-    expect(flat(media)).toContain(
-      "calc(var(--hb-space-48) * 4 + var(--hb-space-24) + var(--hb-safe-bottom))",
+      "bottom: calc(var(--hb-space-48) * 4 + var(--hb-space-8) + var(--hb-safe-bottom))",
     );
     expect(media).toContain("var(--hb-board-mobile");
-    // The pulse moves to the phone position near the bottom-right pad.
     expect(media).toContain("left: 70%");
     expect(media).toContain("top: 86%");
-  });
-  it("phones: the three actions stack as one aligned column (B-04)", () => {
-    const media = css.slice(css.indexOf("@media (max-width: 680px)"));
-    const actions = /\.hb-titleactions\s*\{([^}]*)\}/.exec(media)?.[1] ?? "";
-    expect(actions).toContain("display: grid");
-    // Full-width buttons share a left edge and wrap evenly, the party note included.
-    expect(media).toContain("width: 100%");
-    const party = /\.hb-titleparty\s*\{([^}]*)\}/.exec(media)?.[1] ?? "";
-    expect(party).toContain("justify-items: stretch");
-  });
-  it("the sitebar wraps as a whole, so the nav stays one aligned row (B-04)", () => {
-    const bar = block(".hb-sitebar");
-    expect(bar).toContain("flex-wrap: wrap");
-    // The nav itself never wraps its links mid-row on a phone.
-    const media = css.slice(css.indexOf("@media (max-width: 680px)"));
-    const nav = /\.hb-sitenav\s*\{([^}]*)\}/.exec(media)?.[1] ?? "";
-    expect(nav).toContain("flex-wrap: nowrap");
-  });
-  it("the header links take the site's link style, not the browser default (B-18)", () => {
-    const link = block(".hb-sitenav a");
-    // No default blue underline at rest; the underline appears on interaction only,
-    // like the site footer's links.
-    expect(link).not.toContain("text-decoration: underline");
-    expect(link).toContain("text-decoration: none");
-    expect(css).toMatch(
-      /\.hb-sitenav a:hover,\s*\n\.hb-sitenav a:focus-visible\s*\{[^}]*text-decoration: underline/,
-    );
-    // The touch target survives the restyle.
-    expect(link).toContain("min-height: var(--hb-touch, 48px)");
-  });
-  it("the link style check catches a default underline (failure path)", () => {
-    const planted = ".hb-sitenav a { text-decoration: underline }";
-    expect(planted).toContain("text-decoration: underline");
-    expect(block(".hb-sitenav a")).not.toContain("text-decoration: underline");
-  });
-  it("the three actions align on one row with the party note contained (B-18)", () => {
-    // Top-aligned items: the party wrapper's note cannot lift its button above the
-    // other two, so the three buttons share one row on a laptop.
-    const actions = block(".hb-titleactions");
-    expect(actions).toContain("align-items: flex-start");
-    expect(actions).not.toContain("align-items: center");
-  });
-  it("the actions check catches a center-aligned row (failure path)", () => {
-    const planted = ".hb-titleactions { align-items: center }";
-    expect(planted).toContain("align-items: center");
-    expect(block(".hb-titleactions")).not.toContain("align-items: center");
-  });
-  it("phones: the hero is one viewport tall and the intro scrolls inside (B-15)", () => {
-    const media = css.slice(css.indexOf("@media (max-width: 680px)"));
-    // The station anchors 64 px above the title's bottom edge; capping the title to the
-    // viewport makes that edge the viewport's bottom, so at 360x640 the mascot stays
-    // fully above the dock's Controls row instead of half hiding behind it.
     const title = /\.hb-title\s*\{([^}]*)\}/.exec(media)?.[1] ?? "";
     expect(title).toContain("height: var(--hb-vh, 100dvh)");
-    // The intro takes the space between the sitebar and the mascot's band and scrolls
-    // inside itself, so nothing overlaps whatever the copy's length.
-    const intro = /\.hb-titleintro\s*\{([^}]*)\}/.exec(media)?.[1] ?? "";
-    expect(intro).toContain("overflow-y: auto");
-    expect(intro).toContain("min-height: 0");
-    // The reserved band and the station's anchor stay as the B-05 fix left them.
-    expect(flat(intro)).toContain(
-      "calc(var(--hb-space-48) * 4 + var(--hb-space-24) + var(--hb-safe-bottom))",
-    );
-    expect(flat(media)).toContain("var(--hb-space-48) + var(--hb-space-32)");
   });
-  it("the station's clearance covers the dock row at the smallest width (B-15)", () => {
-    const game = readFileSync(
-      fileURLToPath(new URL("../styles/game.css", import.meta.url)),
-      "utf8",
-    );
-    const theme = readFileSync(
-      fileURLToPath(new URL("../styles/theme.css", import.meta.url)),
-      "utf8",
-    );
-    const touch = Number.parseFloat(
-      /--hb-touch:\s*([\d.]+)px/.exec(theme)?.[1] ?? "0",
-    );
-    const drawerPad = Number.parseFloat(
-      /\.hb-drawer\s*\{[^}]*padding:\s*([\d.]+)px/.exec(game)?.[1] ?? "0",
-    );
-    // The dock row is one touch row; the drawer's vertical padding (B-16) adds to it.
-    const dockRow = touch + 2 * drawerPad;
-    expect(stationBottom(css)).toBeGreaterThanOrEqual(dockRow + 8);
+  it("the actions are one aligned column: facts, one primary, a quiet row", () => {
+    const actions = block(".hb-titleactions");
+    expect(actions).toContain("flex-direction: column");
+    expect(block(".hb-titlequiet")).toContain("display: flex");
+    expect(block(".hb-titlequiet > a")).toContain("flex: 1 1 0");
   });
-  it("the clearance check catches a station anchored under the dock row (failure path)", () => {
-    // A planted 30 px anchor (the dock row is 52 px with the B-16 padding) would sit
-    // the mascot behind the Controls row, so it fails the same bound.
-    const planted = 30;
-    expect(planted).toBeLessThan(52 + 8);
-    expect(stationBottom(css)).toBeGreaterThanOrEqual(60);
+  it("the sitebar is one row: mark left, Menu and sound right", () => {
+    const bar = block(".hb-sitebar");
+    expect(bar).toContain("flex-wrap: nowrap");
+    expect(bar).toContain("justify-content: space-between");
+    expect(block(".hb-sitenav")).toContain("flex-wrap: nowrap");
+    expect(bar).not.toContain("flex-wrap: wrap");
+  });
+  it("the intro column is capped at 480 from 768 up (spec Layout)", () => {
+    expect(block(".hb-titleintro")).toContain("min(480px, 48%)");
+    expect(block(".hb-titleintro")).not.toContain("530px");
+  });
+  it("a challenge block owns its scroll box, so the actions never move", () => {
+    const box = block(".hb-titleintro .hb-challenge");
+    expect(box).toContain("overflow-y: auto");
+    expect(box).toContain("max-height");
   });
   it("the layout checks catch a regressed phone block (failure path)", () => {
     const media = css.slice(css.indexOf("@media (max-width: 680px)"));
@@ -505,7 +463,6 @@ describe("title css", () => {
     expect(media).not.toContain("position: static");
   });
   it("no horizontal scroll: the intro never exceeds the viewport width", () => {
-    expect(block(".hb-titleintro")).toContain("min(530px, 48%)");
     expect(css).not.toMatch(/width:\s*1\d\dvw/);
   });
   it("the wordmark and the numerals use the monospace stack", () => {

@@ -159,8 +159,6 @@ export interface ShellProblem {
 
 export interface ShellReport {
   readonly problems: ShellProblem[];
-  /** Notes, not problems: the home intro scrolls inside its own panel at this size. */
-  readonly scrolls: string[];
 }
 
 /** Notch and home-indicator estimates for a tall phone with browser chrome; none elsewhere. */
@@ -178,7 +176,6 @@ const textWidth = (chars: number, fontPx: number): number =>
  */
 export function checkShell(v: Viewport, sheets: Sheets): ShellReport {
   const problems: ShellProblem[] = [];
-  const scrolls: string[] = [];
   const add = (screen: "home" | "play", rule: string, detail: string) => {
     problems.push({ screen, viewport: v.name, rule, detail });
   };
@@ -218,8 +215,8 @@ export function checkShell(v: Viewport, sheets: Sheets): ShellReport {
   if (content < 280)
     add("home", "width", `content ${content} cannot hold a button label`);
 
-  // The dock (bottom bar): the 48 touch row inside the Controls pill's own vertical padding,
-  // the dock's 8 padding and the home indicator.
+  // The dock (bottom bar) of the play screens: the 48 touch row inside the Controls pill's own
+  // vertical padding, the dock's 8 padding and the home indicator.
   const pillPad = evalPx(
     declOf(sheets.game, ".hb-drawer", "padding")?.split(" ")[0],
     w,
@@ -227,72 +224,123 @@ export function checkShell(v: Viewport, sheets: Sheets): ShellReport {
   const dockRow = touch + 2 * (Number.isNaN(pillPad) ? 0 : pillPad);
   const dock = dockRow + s8 + safe.bottom;
 
-  // ---- Home ----
+  // ---- Home (UI v2 stage 2): one screen, no scroll, no dock ----
+  // The top bar is one row: the mark on the left, the Menu key and the sound icon on the right.
   const brandW = textWidth(6, 16) + 14 + 8;
-  const navW =
-    textWidth(11, 14) + // How to play (quiet, 8 side padding, 14 px in the nav)
-    16 +
-    textWidth(12, 14) + // Hall of Fame
-    16 +
-    textWidth(4, 14) + // Menu (icon kind, 12 side padding)
-    24 +
-    2 * s8;
-  if (navW > content)
+  const navW = textWidth(4, 14) + 24 + 48 + s8; // Menu (icon kind, 12 side padding) + sound
+  if (brandW + navW + s8 > content)
     add(
       "home",
       "top bar",
-      `the nav needs ${Math.round(navW)} px, the row has ${content}`,
+      `the mark and the nav need ${Math.round(brandW + navW + s8)} px, the row has ${content}`,
     );
-  const barRows = brandW + navW + s8 <= content ? 1 : 2;
-  const topBar = safe.top + s8 + barRows * touch + (barRows - 1) * s4;
-  const bodyChars = 107; // TITLE_BODY, estimate
+  const topBar = safe.top + s8 + touch;
+  // The tallest actions stack, read from the kinds and the sheet: the facts line (or the
+  // finished day's score line), the primary, the "Come back tomorrow" note and the quiet row.
+  const comeBack = evalPx(
+    declOf(
+      sheets.title,
+      ".hb-root .hb-titleactions .hb-titlecomeback",
+      "min-height",
+    ),
+    w,
+  );
+  const factsH = 12 * 1.4;
+  const actionsH =
+    factsH + primary + (Number.isNaN(comeBack) ? 0 : comeBack) + quiet + 3 * s8;
+  // The title group: wordmark and headline sizes come from the sheet, so a planted bigger one
+  // is caught. Two note lines of allowance (a load notice and a storage note).
+  const wordmark = evalPx(declOf(sheets.title, ".hb-wordmark", "font-size"), w);
+  const headline = evalPx(
+    declOf(sheets.title, ".hb-titlehead", "font-size"),
+    w,
+  );
+  const heroH =
+    (Number.isNaN(wordmark) ? 0 : wordmark) * 1.2 +
+    s8 +
+    (Number.isNaN(headline) ? 0 : headline) * 1.2 +
+    s8 +
+    2 * (12 * 1.4);
+  const challengeCap = evalPx(
+    declOf(sheets.title, ".hb-titleintro .hb-challenge", "max-height"),
+    w,
+  );
+  const intro = declOf(sheets.title, ".hb-titleintro", "overflow");
+  const introY = declOf(sheets.title, ".hb-titleintro", "overflow-y");
+  const phoneIntroY = mediaDecl(
+    sheets.title,
+    "(max-width: 680px)",
+    ".hb-titleintro",
+    "overflow-y",
+  );
+  for (const o of [intro, introY, phoneIntroY])
+    if (o && /auto|scroll/.test(o))
+      add("home", "home scrolls", `the home intro has overflow ${o}`);
 
   if (w <= PHONE_MAX) {
     const phone = "(max-width: 680px)";
-    const reserve = evalPx(
-      mediaDecl(sheets.title, phone, ".hb-titleintro", "margin")
-        ?.split(/\s+(?=calc\()/)
-        .find((t) => t.includes("*")),
-      w,
-      safe.bottom,
-    );
+    const margin = mediaDecl(sheets.title, phone, ".hb-titleintro", "margin")
+      ?.split(/\s+(?=calc\()/)
+      .map((t) => t.trim());
+    // top, right, bottom, left: the bottom term is the gap under the actions.
+    const bottomGap = evalPx(margin?.[2], w, safe.bottom);
     const stationBottom = evalPx(
       mediaDecl(sheets.title, phone, ".hb-titlestation", "bottom"),
       w,
       safe.bottom,
     );
-    if (Number.isNaN(stationBottom) || stationBottom < dock + s8)
+    if (Number.isNaN(bottomGap))
+      add("home", "intro margin", "the intro's bottom margin is unreadable");
+    // The mascot stands above the actions stack, its pad bottom 8 clear of it.
+    const actionsTop = bottomGap + actionsH;
+    if (Number.isNaN(stationBottom) || stationBottom < actionsTop + s8)
       add(
         "home",
-        "mascot clears the dock",
-        `station bottom ${stationBottom} < dock ${dock} + 8`,
+        "mascot clears the actions",
+        `station bottom ${stationBottom} < actions ${Math.round(actionsTop)} + 8`,
       );
-    if (Number.isNaN(reserve) || reserve < stationBottom + MASCOT_BAND)
+    // The title group ends above the mascot's band, even with a challenge block.
+    const titleEnd = topBar + s12 + heroH;
+    const mascotTop =
+      h - (Number.isNaN(stationBottom) ? 0 : stationBottom) - MASCOT_BAND;
+    if (titleEnd > mascotTop)
       add(
         "home",
-        "intro clears the mascot",
-        `reserve ${reserve} < station ${stationBottom} + band ${MASCOT_BAND}`,
+        "title clears the mascot",
+        `title group ends at ${Math.round(titleEnd)}, the mascot band starts at ${Math.round(mascotTop)}`,
       );
-    const room = h - topBar - s12 - (Number.isNaN(reserve) ? 0 : reserve);
-    // The wordmark, the headline and the primary must show without scrolling.
-    const head = 40 * 1.2 + s8 + 20 * 1.2 + s8;
-    if (room < head + primary)
+    const withChallenge =
+      titleEnd + s8 + (Number.isNaN(challengeCap) ? 0 : challengeCap);
+    if (withChallenge > mascotTop)
       add(
         "home",
-        "primary in view",
-        `intro room ${Math.round(room)} < title block ${Math.round(head + primary)}`,
+        "challenge clears the mascot",
+        `with a challenge block the title group ends at ${Math.round(withChallenge)}, the mascot band starts at ${Math.round(mascotTop)}`,
       );
-    const body = Math.ceil(textWidth(bodyChars, 14) / content) * 14 * 1.4;
-    const needed =
-      head + body + s12 + primary + 2 * (s8 + secondary) + 16 + 12 * 1.4;
-    if (needed > room)
-      scrolls.push(
-        `${v.name}: the home intro scrolls inside its own panel (${Math.round(needed)} > ${Math.round(room)})`,
+    // Nothing scrolls: the title group and the actions must both fit in the viewport.
+    if (titleEnd > h - actionsTop)
+      add(
+        "home",
+        "home scrolls",
+        `title group ends at ${Math.round(titleEnd)}, the actions start at ${Math.round(h - actionsTop)}`,
       );
   } else {
-    // Absolute intro, centred between the bars, in the left column; the mascot sits at 75.2%.
+    // Absolute intro, centred between the bars, in the left column (no wider than 480); the
+    // mascot sits at 75.2%.
     const introLeft = Math.max(28, (w - 1160) / 2);
-    const introW = Math.min(530, w * 0.48);
+    const cap = /min\(\s*(\d+)px,\s*(\d+)%\s*\)/.exec(
+      // The base rule only: the phone media block resets the width to auto.
+      declOf(
+        sheets.title.split("@media")[0] ?? "",
+        ".hb-titleintro",
+        "width",
+      ) ?? "",
+    );
+    const introW = cap
+      ? Math.min(Number(cap[1]), (w * Number(cap[2])) / 100)
+      : Number.POSITIVE_INFINITY;
+    if (!cap || Number(cap[1]) > 480)
+      add("home", "intro width", "the intro column is not capped at 480 px");
     const mascotLeft = w * 0.752 - 54;
     if (introLeft + introW > mascotLeft - s8)
       add(
@@ -300,26 +348,15 @@ export function checkShell(v: Viewport, sheets: Sheets): ShellReport {
         "intro clears the mascot",
         `intro right ${Math.round(introLeft + introW)} reaches the mascot at ${Math.round(mascotLeft)}`,
       );
-    const lineW = Math.min(introW, textWidth(44, 14));
-    const body = Math.ceil(textWidth(bodyChars, 14) / lineW) * 14 * 1.4;
-    const needed =
-      40 * 1.2 +
-      s8 +
-      20 * 1.2 +
-      s8 +
-      body +
-      s24 +
-      primary +
-      s8 +
-      secondary +
-      16 +
-      12 * 1.4;
-    const room = h - topBar - dock;
-    if (needed > room)
+    // heroH counts two note lines; the intro's own 24 gap sits between the groups.
+    const needed = heroH + s24 + actionsH;
+    const top = h / 2 - 0.45 * needed;
+    const bottom = h / 2 + 0.55 * needed;
+    if (top < topBar || bottom > h - s8)
       add(
         "home",
         "intro fits",
-        `intro ${Math.round(needed)} is taller than the ${Math.round(room)} between the bars`,
+        `intro ${Math.round(needed)} high runs from ${Math.round(top)} to ${Math.round(bottom)}; the bars leave ${Math.round(topBar)} to ${Math.round(h - s8)}`,
       );
   }
 
@@ -357,5 +394,5 @@ export function checkShell(v: Viewport, sheets: Sheets): ShellReport {
   const field = content - (48 + 64 + 2 * s8 + s12);
   if (field < 120)
     add("play", "answer row", `the field would be ${field} px wide`);
-  return { problems, scrolls };
+  return { problems };
 }

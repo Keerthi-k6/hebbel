@@ -60,7 +60,7 @@ describe("the whole run: title to recap", () => {
     expect(intro).toContain("HEBBEL");
     expect(intro).toContain("Think of a better answer.");
     expect(intro).toContain("Begin training");
-    expect(intro).toContain("7 prompts / 25 seconds each");
+    expect(intro).toContain("7 prompts. 25 seconds each.");
     expect(intro).toContain("hb-titleboard");
 
     t.controller.continue(); // Begin training
@@ -597,26 +597,27 @@ describe("menu, settings and leaving", () => {
 });
 
 describe("anchors and help pages", () => {
-  it("the recap's Hall of Fame link lands on the landing section's anchor", async () => {
+  it("the recap's Hall of Fame link goes to the Hall of Fame page", async () => {
     const t = demoHarness();
     await startGame(t);
     await finishRun(t);
-    expect(t.markup()).toContain('href="#hall-of-fame"');
-    // The landing section the link points at renders the same id, and the title's
-    // nav link points at it too.
+    expect(t.markup()).toContain('href="/hall-of-fame/"');
+    expect(t.markup()).not.toContain('href="#hall-of-fame"');
+    // The page renders the section, and the menu links to the same page.
     expect(readSrc("../components/HallOfFame.tsx")).toContain(
       'id="hall-of-fame"',
     );
-    expect(titleSrc()).toContain("#hall-of-fame");
+    expect(readSrc("../pages/hall-of-fame.astro")).toContain("HallOfFame");
+    expect(titleSrc()).toContain("hall-of-fame/");
   }, 60_000);
 
-  it("the FAQ panel renders the shared questions and the menu's FAQ link lands on them", () => {
+  it("the FAQ panel renders the shared questions and How to play shows them", () => {
     const faq = textOf(renderToStaticMarkup(createElement(FaqPanel)));
     expect(faq).toContain('id="faq"');
     expect(faq).toContain("What kind of trivia is Hebbel?");
-    // The menu's FAQ entry goes to the guide page, which renders the same list.
+    // The menu's How to play entry goes to the guide page, which renders the same list.
     expect(titleSrc()).toContain("how-to-play/");
-    expect(readSrc("../pages/how-to-play.astro")).toContain("HOW_TO_PLAY_FAQ");
+    expect(readSrc("../pages/how-to-play.astro")).toContain("FaqPanel");
   });
 
   it("the guide page teaches the run: the brief's intro, steps and example", () => {

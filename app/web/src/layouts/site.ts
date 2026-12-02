@@ -135,7 +135,7 @@ export const HOW_TO_PLAY_FAQ: readonly Faq[] = [
   {
     question: "How do I get into the Hall of Fame?",
     answer:
-      "Finish all seven rounds to set a personal best. When public rankings are available, choose Post score and give your run a display name. The board ranks completed runs on the same prompt set. A sample run doesn’t count.",
+      "Finish all seven rounds to set a personal best. When public rankings are available, choose Post score and give your run a display name. The board ranks completed runs on the same prompt set.",
   },
   {
     question: "Can I play without the tunnel?",

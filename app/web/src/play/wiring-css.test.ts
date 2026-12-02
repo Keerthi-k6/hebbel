@@ -191,7 +191,6 @@ describe("touch targets of every button the run uses", () => {
       [".hb-judgeactions .hb-btn", play],
       [".hb-shareactions .hb-btn", play],
       [".hb-menuitem", title],
-      [".hb-sitenav a", title],
       [".hb-brand", title],
     ];
     for (const [sel, src] of checks) {

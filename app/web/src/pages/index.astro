@@ -1,30 +1,32 @@
 ---
 import Base from "../layouts/Base.astro";
 import { VIEWPORT_META } from "../components/layout";
-import FaqPanel from "../components/FaqPanel";
-import HallOfFame from "../components/HallOfFame";
-import Landing from "../components/Landing";
-import LandingRecap from "../components/LandingRecap";
-import SiteCopy from "../layouts/SiteCopy.astro";
-import { faqLd, HOW_TO_PLAY_FAQ, readSiteEnv, webApplicationLd } from "../layouts/site";
+import { demoBasePath, withBasePath } from "../layouts/demo";
+import { readSiteEnv, webApplicationLd } from "../layouts/site";
 import PlayIsland from "../play/PlayIsland";
-import { HOME_PAGE } from "./_pages";
+import { HOME_PAGE, STATIC_PAGES } from "./_pages";
 
 const env = readSiteEnv(import.meta.env);
+const base = demoBasePath(import.meta.env);
 ---
 <Base
   title={HOME_PAGE.title}
   description={HOME_PAGE.description}
   path={HOME_PAGE.path}
   viewport={VIEWPORT_META}
-  jsonLd={[webApplicationLd(env), faqLd(HOW_TO_PLAY_FAQ)]}
+  jsonLd={[webApplicationLd(env)]}
 >
   <PlayIsland client:only="react" />
-  <SiteCopy wide>
-    <Landing />
-    <LandingRecap client:visible />
-    <HallOfFame client:visible />
-    <FaqPanel />
-    <noscript><p>The game needs scripts turned on. The rest of this site works without it.</p></noscript>
-  </SiteCopy>
+  <!-- Home is one screen (UI v2 stage 2): the island draws everything. Without scripts the
+       page says what Hebbel is and links to the rest. -->
+  <noscript>
+    <main class="site-copy">
+      <h1>Hebbel</h1>
+      <p>{HOME_PAGE.description}</p>
+      <p>The game needs scripts turned on. The rest of this site works without it.</p>
+      <ul>
+        {STATIC_PAGES.filter((p) => p.path !== "/").map((p) => <li><a href={withBasePath(base, p.path)}>{p.title}</a></li>)}
+      </ul>
+    </main>
+  </noscript>
 </Base>

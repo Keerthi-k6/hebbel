@@ -87,31 +87,6 @@ const GUIDE_PANEL_ALLOWLIST = [
   "Both fit. Qdrant leaves a stronger trace. The mascot has already formed an opinion.",
 ];
 
-/**
- * The fly-through's sample prompts (D-067): the owner pulled the sample run forward on
- * 2026-11-30. These are the brief's public example prompts (ops/design-brief-v9.md,
- * first playable set), shown only in the fly-through, never day content — but the
- * first one equals the fixture day's first prompt, so the normal build's client
- * bundles carry it too (found in the P2-03 build:live run). The same list lives in
- * src/layouts/seo-build.test.ts; no shared export exists, so it is repeated here on
- * purpose. Client bundles are stripped before the demo-marker scan; HTML pages keep
- * the full guard.
- */
-const SAMPLE_RUN_PROMPTS = [
-  "Name a programming language.",
-  "Name a vector database.",
-  "Name an AI benchmark.",
-  "Name a company that makes AI chips.",
-  "Name an open-weight model family.",
-  "Name a developer tool that uses AI.",
-  "Name a GPU programming framework.",
-];
-
-/** Removes the sample-run prompts; exact strings only, so near misses still fail. */
-function stripSampleRunPrompts(text: string): string {
-  return SAMPLE_RUN_PROMPTS.reduce((t, p) => t.replaceAll(p, ""), text);
-}
-
 export interface LeakFailure {
   /** The file below dist, with forward slashes. */
   file: string;
@@ -224,12 +199,8 @@ export function checkLiveDist(
       if (text.includes(needle)) add(file, rule);
     }
     if (KEY_SHAPE.test(text)) add(file, "api-key-shape");
-    // The sample-run strip applies to client bundles only: the prompts are fly-through
-    // copy that ships in the bundles, while the HTML pages keep the full demo guard.
-    const isBundle = /\.(js|css)$/.test(file);
-    const bundleText = isBundle ? stripSampleRunPrompts(text) : text;
     for (const marker of DEMO_MARKERS) {
-      if (bundleText.includes(marker)) add(file, "static-demo-client");
+      if (text.includes(marker)) add(file, "static-demo-client");
     }
     // The guide-panel allowlist applies to the bundled content only: the panel is
     // site copy, while the dev strings above must fail wherever they appear.

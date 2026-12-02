@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { SAMPLE_WATCH_LABEL, SampleRun } from "../play/SampleRun";
+import { SoundButton } from "./Controls";
 import { titleMascotCells } from "./Mascot";
 import { RUN_MAX } from "./share-text";
 
@@ -17,13 +17,10 @@ import { RUN_MAX } from "./share-text";
  */
 export const TITLE_WORDMARK = "HEBBEL";
 export const TITLE_HEADLINE = "Think of a better answer.";
-export const TITLE_BODY =
-  "Name a vector database. The obvious one works. The one you almost forgot might light up half the network.";
-export const TITLE_FACTS = "7 prompts / 25 seconds each";
-/** Training Party needs live rooms on the Worker (D-065 item 6): an unavailable entry only.
- *  The copy states what is true on the live site (D-117 bug B-05): the feature is not there
- *  yet, and there is no preview and no missing server to blame. */
-export const TITLE_PARTY_NOTE = "Not available yet.";
+/** The one short line under the title (UI v2 stage 2): the intro paragraph moved to How to play. */
+export const TITLE_FACTS = "7 prompts. 25 seconds each.";
+/** Training party is not built yet, so the menu lists it as inactive (D-119, stage 2). */
+export const MENU_PARTY_NOTE = "Not available yet";
 /** Shown in the menu while a round clock is live (the brief's menu note). */
 export const MENU_CLOCK_NOTE =
   "The round clock keeps running while the menu is open.";
@@ -80,38 +77,45 @@ export interface TitleScreenProps {
   resumed: boolean;
   /** A load warning (a saved state that couldn't be read), empty most days. */
   notice: string;
+  /** Other short notes for the day, such as a storage warning. Rendered under the title, never over the actions. */
+  notes?: readonly string[];
   /** The challenge intro when a challenge link was opened (its copy is P1-79's). */
   challenge?: ReactNode;
   /** True from the tap on Begin training until the first prompt docks: the start transition. */
   starting: boolean;
   /**
-   * The menu dialog for the siteBar's Menu key (D-077 point 2). PlayView renders it here
+   * The menu dialog for the top bar's Menu key (D-077 point 2). PlayView renders it here
    * on the hero only; during a run the same element docks to the game screen instead.
    */
   menu?: ReactNode;
+  /** The sound icon in the top bar. Left out, the bar shows the menu alone. */
+  sound?: { on: boolean; onChange(on: boolean): void };
   /**
-   * The active day is already complete (D-118, B-12): the primary action yields to
-   * "Come back tomorrow", the day's score shows, and View result opens the result
-   * screen by choice. Left out, the day is playable as usual.
+   * The active day is already complete (D-118, B-12): View result is the one primary,
+   * "Come back tomorrow" is a plain note and the day's score shows. Left out, the day is
+   * playable as usual.
    */
   finished?: { points: number; onViewResult(): void };
   onBegin(): void;
 }
 
+/**
+ * Home (UI v2 stage 2, docs/ui-spec-v1.md "Screens"): the scene, the title, one line, one
+ * primary action and a quiet row. Nothing here scrolls the page. The rules, the guides and
+ * the FAQ live on How to play; Training party lives under the Menu.
+ */
 export function TitleScreen({
   resumed,
   notice,
+  notes = [],
   challenge,
   starting,
   menu,
+  sound,
   finished,
   onBegin,
 }: TitleScreenProps) {
   const base = import.meta.env.BASE_URL;
-  // The fly-through (D-067): the brief's sample run, played from the title with no score
-  // entry. Its own mode, like the design page's mode === "watch": the intro swaps for the
-  // sample screen, and Back to title returns.
-  const [watch, setWatch] = useState(false);
   return (
     <div className="hb-title" data-starting={starting ? "true" : undefined}>
       <div className="hb-titleboard" aria-hidden="true" style={boardStyle()}>
@@ -131,78 +135,67 @@ export function TitleScreen({
           Hebbel
         </a>
         <nav className="hb-sitenav" aria-label="Game">
-          <a className="hb-k-quiet" href={`${base}how-to-play/`}>
-            How to play
-          </a>
-          <a className="hb-k-quiet" href={`${base}#hall-of-fame`}>
-            Hall of Fame
-          </a>
           {menu}
+          {sound ? (
+            <SoundButton on={sound.on} onChange={sound.onChange} />
+          ) : null}
         </nav>
       </header>
-      {watch ? (
-        <SampleRun onClose={() => setWatch(false)} />
-      ) : (
-        <div className="hb-titleintro">
+      <div className="hb-titleintro">
+        <div className="hb-titlehero">
           <p className="hb-wordmark">{TITLE_WORDMARK}</p>
           <h1 className="hb-titlehead">{TITLE_HEADLINE}</h1>
-          <p className="hb-titlebody">{TITLE_BODY}</p>
-          <div className="hb-titleactions">
-            {finished ? (
-              <>
-                <button
-                  type="button"
-                  className="hb-titleprimary hb-k-primary"
-                  onClick={finished.onViewResult}
-                >
-                  View result
-                </button>
-                {/* B-21: nothing to start today, so this is a plain note, not a button. */}
-                <p className="hb-k-note hb-titlecomeback">Come back tomorrow</p>
-              </>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  className="hb-titleprimary hb-k-primary"
-                  onClick={onBegin}
-                >
-                  {resumed ? "Resume" : "Begin training"}
-                </button>
-                <button
-                  type="button"
-                  className="hb-titleplain hb-k-secondary"
-                  onClick={() => setWatch(true)}
-                >
-                  {SAMPLE_WATCH_LABEL}
-                </button>
-              </>
-            )}
-            <div className="hb-titleparty">
-              <button
-                type="button"
-                className="hb-titleplain hb-k-secondary"
-                aria-disabled="true"
-              >
-                Training Party
-              </button>
-              <p className="hb-titlenote">{TITLE_PARTY_NOTE}</p>
-            </div>
-          </div>
-          <p className="hb-titlefacts">{TITLE_FACTS}</p>
-          {finished ? (
-            <p className="hb-titlenote" role="status">
-              Today's run is complete: {finished.points} / {RUN_MAX}.
-            </p>
-          ) : null}
           {notice ? (
             <p className="hb-titlenote" role="status">
               {notice}
             </p>
           ) : null}
+          {notes.map((n) => (
+            <p key={n} className="hb-titlenote" role="status">
+              {n}
+            </p>
+          ))}
           {challenge}
         </div>
-      )}
+        <div className="hb-titleactions">
+          {finished ? (
+            <p className="hb-titlefacts" role="status">
+              Today's run is complete: {finished.points} / {RUN_MAX}.
+            </p>
+          ) : (
+            <p className="hb-titlefacts">{TITLE_FACTS}</p>
+          )}
+          {finished ? (
+            <>
+              <button
+                type="button"
+                className="hb-titleprimary hb-k-primary"
+                onClick={finished.onViewResult}
+              >
+                View result
+              </button>
+              {/* B-21: nothing to start today, so this is a plain note, not a button. */}
+              <p className="hb-k-note hb-titlecomeback">Come back tomorrow</p>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="hb-titleprimary hb-k-primary"
+              onClick={onBegin}
+            >
+              {resumed ? "Resume" : "Begin training"}
+            </button>
+          )}
+          <nav className="hb-titlequiet" aria-label="More">
+            <a className="hb-k-quiet" href={`${base}archive/`}>
+              View archive
+            </a>
+            <a className="hb-k-quiet" href={`${base}how-to-play/`}>
+              How to play
+            </a>
+          </nav>
+        </div>
+      </div>
     </div>
   );
 }
@@ -223,31 +216,42 @@ export function TitleBoardFade() {
 }
 
 export interface GameMenuProps {
-  /** A run is under way: the menu shows Resume, and Back to title leaves the run. */
+  /** A run is under way: the menu shows Resume and Settings, and Home leaves the run. */
   runActive: boolean;
   /** A round clock is live: the menu shows the clock note. */
   roundLive: boolean;
-  /** From the title: the begin flow, readying countdown included. */
-  onBegin(): void;
   /**
-   * During a run: back to the title. The leave confirmation is P1-77's; until then the
-   * existing behaviour stands (progress saves per prompt, the title shows Resume).
+   * During a run: Home leaves the run through the leave confirmation (P1-77); progress saves
+   * per prompt and the title shows Resume. On the title, Home only closes the menu.
    */
   onBackToTitle(): void;
-  /** Opens the existing controls drawer: the settings surface until P1-77 lands. */
+  /** Opens the existing controls drawer, the settings surface during a run. */
   onOpenSettings(): void;
+  /** The sound switch. Left out, the menu has no Sound row. */
+  sound?: { on: boolean; onChange(on: boolean): void };
 }
+
+/** The pages the menu links to, in order (UI v2 stage 2). Paths are relative to the base URL. */
+export const MENU_LINKS: readonly { label: string; path: string }[] = [
+  { label: "How to play", path: "how-to-play/" },
+  { label: "Hall of Fame", path: "hall-of-fame/" },
+  { label: "Archive", path: "archive/" },
+  { label: "About", path: "about/" },
+  { label: "Privacy", path: "privacy/" },
+];
 
 /**
  * The menu dialog, reachable from the title and during play. A native dialog: showModal
- * keeps focus inside, Escape closes, and the close event syncs the state back.
+ * keeps focus inside, Escape closes, and the close event syncs the state back. The list is
+ * Home, How to play, Hall of Fame, Archive, About, Privacy, Training party (inactive) and
+ * Sound; Resume and Settings join it only during a run.
  */
 export function GameMenu({
   runActive,
   roundLive,
-  onBegin,
   onBackToTitle,
   onOpenSettings,
+  sound,
 }: GameMenuProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDialogElement>(null);
@@ -293,55 +297,51 @@ export function GameMenu({
           ) : null}
           <button
             type="button"
-            className="hb-menuitem hb-menuprimary"
+            className="hb-menuitem"
             onClick={() => {
               close();
-              // A run is already under way and live play has no restart (one run per day),
-              // so from a run this only closes the menu.
-              if (!runActive) onBegin();
+              if (runActive) onBackToTitle();
             }}
           >
-            Begin training
+            Home
           </button>
+          {MENU_LINKS.map((l) => (
+            <a
+              key={l.path}
+              className="hb-menuitem"
+              href={`${base}${l.path}`}
+              onClick={close}
+            >
+              {l.label}
+            </a>
+          ))}
           <button type="button" className="hb-menuitem" aria-disabled="true">
-            Training Party
-            <span className="hb-menutag">Unavailable</span>
+            Training party
+            <span className="hb-menutag">{MENU_PARTY_NOTE}</span>
           </button>
-          <a
-            className="hb-menuitem"
-            href={`${base}how-to-play/`}
-            onClick={close}
-          >
-            How to play
-          </a>
-          <a
-            className="hb-menuitem"
-            href={`${base}#hall-of-fame`}
-            onClick={close}
-          >
-            Hall of Fame
-          </a>
-          <button
-            type="button"
-            className="hb-menuitem"
-            onClick={() => {
-              close();
-              onOpenSettings();
-            }}
-          >
-            Settings
-          </button>
-          {/* The FAQ answers live on the how-to-play page until P1-75 splits them out. */}
-          <a
-            className="hb-menuitem"
-            href={`${base}how-to-play/`}
-            onClick={close}
-          >
-            FAQ
-          </a>
-          <button type="button" className="hb-menuitem" onClick={onBackToTitle}>
-            Back to title
-          </button>
+          {sound ? (
+            <button
+              type="button"
+              className="hb-menuitem"
+              aria-pressed={sound.on}
+              onClick={() => sound.onChange(!sound.on)}
+            >
+              Sound
+              <span className="hb-menutag">{sound.on ? "On" : "Off"}</span>
+            </button>
+          ) : null}
+          {runActive ? (
+            <button
+              type="button"
+              className="hb-menuitem"
+              onClick={() => {
+                close();
+                onOpenSettings();
+              }}
+            >
+              Settings
+            </button>
+          ) : null}
         </div>
         {roundLive ? <p className="hb-menunote">{MENU_CLOCK_NOTE}</p> : null}
       </dialog>
