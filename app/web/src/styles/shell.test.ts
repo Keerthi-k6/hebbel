@@ -440,3 +440,91 @@ describe("shell test failure paths", () => {
     expect(heroLayerViolation(pinned)).toMatch(/fixed/);
   });
 });
+
+/*
+ * The page bottom (B-09, P2-29): the FAQ end and the footer links close the page
+ * instead of trailing off. The checks run on the shell css at each width, in the
+ * style of the blocks above.
+ */
+
+/** The footer's links are one quiet wrapping row: no bullets, no indent, real gaps. */
+function footerRowViolation(css: string): string | null {
+  const hits = blocksOf(css, ".site-footer nav ul");
+  if (hits.length === 0) return "no rule for the footer's list";
+  // Every block must agree, so a planted override cannot hide behind the real rule.
+  const vals = (prop: string) => declAll(hits, prop);
+  if (!vals("list-style").every((v) => v === "none"))
+    return "the footer's list keeps its bullets";
+  if (!vals("display").every((v) => v === "flex"))
+    return "the footer's links are not a flex row";
+  if (!vals("flex-wrap").every((v) => v === "wrap"))
+    return "the footer's row cannot wrap";
+  if (!vals("row-gap").every((v) => Number.parseFloat(v) > 0))
+    return "the footer's wrapped rows have no gap";
+  return null;
+}
+
+/** The footer closes the page: a visible top rule, muted links, a hover state. */
+function footerCloseViolation(css: string): string | null {
+  const footer = blocksOf(css, ".site-footer").filter((b) => b.media === null);
+  const borders = declAll(footer, "border-top");
+  if (borders.length === 0 || !borders.every((v) => !/none|0(px)?\s*$/.test(v)))
+    return "the footer has no top rule";
+  const links = blocksOf(css, ".site-footer a");
+  if (links.length === 0) return "no rule for the footer's links";
+  const colours = declAll(links, "color");
+  if (
+    colours.length === 0 ||
+    !colours.every((c) => c.includes("--color-hb-muted"))
+  )
+    return "the footer's links are not muted";
+  if (blocksOf(css, ".site-footer a:hover").length === 0)
+    return "the footer's links have no hover state";
+  return null;
+}
+
+/** The FAQ's list ends inside its panel: the last question drops its bottom rule. */
+function faqEndViolation(css: string): string | null {
+  const hits = blocksOf(css, ".hb-faq details:last-of-type");
+  if (hits.length === 0) return "no rule for the FAQ's last question";
+  // Every block must agree, so a planted rule cannot hide behind the real one.
+  const bottoms = declAll(hits, "border-bottom");
+  if (!bottoms.every((v) => v === "none"))
+    return "the FAQ's last question keeps its rule";
+  return null;
+}
+
+describe("page bottom css (B-09)", () => {
+  for (const width of [360, 412, 1148, 1440]) {
+    it(`the FAQ end and the footer row close the page at ${width} wide`, () => {
+      const css = shellAt(width);
+      expect(faqEndViolation(css), "faq end").toBeNull();
+      expect(footerRowViolation(css), "footer row").toBeNull();
+      expect(footerCloseViolation(css), "footer close").toBeNull();
+    });
+  }
+
+  it("failure paths: a bulleted list, a bare footer and a ruled last question fail", () => {
+    expect(footerRowViolation(siteCopyCss)).toBeNull();
+    const bulleted = `${siteCopyCss}\n.site-footer nav ul { list-style: disc; padding-left: 1.2rem; display: block; }`;
+    expect(footerRowViolation(bulleted)).toMatch(/bullets/);
+    const noWrap = `${siteCopyCss}\n.site-footer nav ul { flex-wrap: nowrap; row-gap: 0; }`;
+    expect(footerRowViolation(noWrap)).toMatch(/wrap/);
+
+    expect(footerCloseViolation("body { margin: 0 }")).toMatch(
+      /top rule|links/,
+    );
+    const loud = `${siteCopyCss}\n.site-footer a { color: #7cf5c4; }`;
+    expect(footerCloseViolation(loud)).toMatch(/muted/);
+    const flat = siteCopyCss.replace(
+      ".site-footer a:hover,",
+      ".site-footer a:focus-visible,",
+    );
+    expect(flat).not.toBe(siteCopyCss);
+    expect(footerCloseViolation(flat)).toMatch(/hover/);
+
+    expect(faqEndViolation(globalCss)).toBeNull();
+    const ruled = `${globalCss}\n.hb-faq details:last-of-type { border-bottom: 1px solid #1d2a22; }`;
+    expect(faqEndViolation(ruled)).toMatch(/keeps its rule/);
+  });
+});
