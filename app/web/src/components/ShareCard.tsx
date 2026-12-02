@@ -51,6 +51,7 @@ export function ShareCardView({
   onCopy,
   snapshotSrc,
   strip,
+  copyKind = "secondary",
 }: {
   input: ShareInput;
   state: CopyState;
@@ -58,6 +59,8 @@ export function ShareCardView({
   onCopy: (text: string) => Promise<void>;
   snapshotSrc?: string;
   strip?: readonly StripEntry[];
+  /** Copy result is the one primary only on the recap (UI v2 stage 4); elsewhere it is secondary. */
+  copyKind?: "primary" | "secondary";
 }) {
   const text = buildShareText(input);
   const glyphs = tierGlyphs(input.tiers);
@@ -100,7 +103,7 @@ export function ShareCardView({
       <div className="hb-copyrow">
         <button
           type="button"
-          className="hb-btn hb-k-primary"
+          className={`hb-btn hb-k-${copyKind}`}
           onClick={() => void onCopy(text)}
         >
           Copy result

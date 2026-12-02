@@ -236,6 +236,27 @@ export interface GameMenuProps {
   sound?: { on: boolean; onChange(on: boolean): void };
 }
 
+/**
+ * What the menu's Home row runs: the end screens' own Home when given, else the leave path
+ * during a run, else nothing (on the title Home only closes the menu). Exported for the test:
+ * the static markup cannot click.
+ */
+export function runHome(o: {
+  runActive: boolean;
+  onBackToTitle(): void;
+  onHome?: () => void;
+}): "home" | "title" | "none" {
+  if (o.onHome) {
+    o.onHome();
+    return "home";
+  }
+  if (o.runActive) {
+    o.onBackToTitle();
+    return "title";
+  }
+  return "none";
+}
+
 /** The pages the menu links to, in order (UI v2 stage 2). Paths are relative to the base URL. */
 export const MENU_LINKS: readonly { label: string; path: string }[] = [
   { label: "How to play", path: "how-to-play/" },
@@ -306,8 +327,11 @@ export function GameMenu({
             className="hb-menuitem"
             onClick={() => {
               close();
-              if (onHome) onHome();
-              else if (runActive) onBackToTitle();
+              runHome({
+                runActive,
+                onBackToTitle,
+                ...(onHome ? { onHome } : {}),
+              });
             }}
           >
             Home

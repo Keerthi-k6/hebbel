@@ -273,6 +273,7 @@ export function ShareSectionView({
         state={copyState}
         onCopy={onCopyText}
         strip={input.strip}
+        copyKind="primary"
         {...(src ? { snapshotSrc: src } : {})}
       />
       {notes.length > 0 ? (
