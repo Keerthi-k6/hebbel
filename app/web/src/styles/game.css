@@ -139,8 +139,8 @@ body.hb-playing .hb-scene {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
+  gap: var(--hb-space-8);
+  padding: var(--hb-space-4) var(--hb-space-12);
 }
 .hb-hbox {
   flex: 0 1 auto;

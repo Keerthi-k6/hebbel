@@ -71,6 +71,11 @@
      The browser's default blue underline read as unstyled chrome (B-18). */
   text-decoration: none;
 }
+/* Nav controls sit at the body size, so the nav fits one row at 360 wide. */
+.hb-root .hb-sitenav .hb-k-quiet,
+.hb-root .hb-sitenav .hb-k-icon {
+  font-size: var(--hb-text-14);
+}
 .hb-sitenav a:hover,
 .hb-sitenav a:focus-visible {
   text-decoration: underline;
