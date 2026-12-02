@@ -12,7 +12,9 @@
   display: flex;
   flex-direction: column;
   height: var(--hb-vh, 100dvh);
-  background: rgb(2 6 8 / 0.84);
+  /* B-28: solid, so the scene's mascot behind the layer cannot be cut off by the buttons or
+     peek out below the panel. The network drawing still shows on every other screen. */
+  background: var(--color-hb-bg);
   pointer-events: auto;
 }
 .hb-endbarleft {

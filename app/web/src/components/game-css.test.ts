@@ -865,16 +865,18 @@ describe("result and recap css (UI v2 stage 4)", () => {
   const layer = blocks(".hb-endlayer", endCss).join(";");
   const main = blocks(".hb-endmain", endCss).join(";");
   const panel = blocks(".hb-endpanel", endCss).join(";");
-  const alpha = (background: string): number =>
-    Number.parseFloat(background.match(/\/\s*([\d.]+)\)/)?.[1] ?? "0");
 
-  it("the layer covers the viewport, follows the visible height and dims the scene", () => {
+  it("the layer is solid, so the scene's mascot cannot peek out under the panel (B-28)", () => {
+    const bg = decl(layer, "background") ?? "";
+    // Solid: the theme background token or an opaque colour, never a translucent rgb.
+    expect(bg).toContain("--color-hb-bg");
+    expect(bg).not.toMatch(/\/\s*[\d.]+\)/);
+  });
+
+  it("the layer covers the viewport and follows the visible height", () => {
     expect(decl(layer, "position")).toBe("fixed");
     expect(layer).toContain("inset: 0");
     expect(decl(layer, "height")).toContain("100dvh");
-    const dim = decl(layer, "background") ?? "";
-    expect(alpha(dim)).toBeGreaterThan(0.5);
-    expect(alpha(dim)).toBeLessThan(1);
     expect(Number.parseInt(decl(layer, "z-index") ?? "0", 10)).toBeGreaterThan(
       1,
     );
