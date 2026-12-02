@@ -17,6 +17,8 @@ export const INSET_TOP_VAR = "--hb-inset-top";
 export const INSET_BOTTOM_VAR = "--hb-inset-bottom";
 export const VIEWPORT_W_VAR = "--hb-vw";
 export const VIEWPORT_H_VAR = "--hb-vh";
+/** The visual viewport's top offset: iOS shifts it when the keyboard opens (UI v2 stage 3). */
+export const VIEWPORT_T_VAR = "--hb-vt";
 
 /** At or below this visual height on a phone-width screen, the layout switches to its compact form. */
 export const COMPACT_MAX_HEIGHT = 560;
@@ -53,8 +55,10 @@ export interface VisualViewportLike {
   width: number;
   height: number;
   scale: number;
-  addEventListener(type: "resize", listener: () => void): void;
-  removeEventListener(type: "resize", listener: () => void): void;
+  /** Top offset of the visual viewport inside the layout viewport; absent in old fakes. */
+  offsetTop?: number;
+  addEventListener(type: "resize" | "scroll", listener: () => void): void;
+  removeEventListener(type: "resize" | "scroll", listener: () => void): void;
 }
 export interface LayoutEnv<T extends Measurable> {
   ResizeObserver?: new (callback: () => void) => ObserverLike<T>;
@@ -104,6 +108,7 @@ export function watchLayout<T extends Measurable>(
     if (w === 0 || h === 0) return;
     set(VIEWPORT_W_VAR, `${w}px`);
     set(VIEWPORT_H_VAR, `${h}px`);
+    set(VIEWPORT_T_VAR, `${wholePx(vv.offsetTop ?? 0)}px`);
     opts.onViewport?.(w, h);
   };
   const update = () => {
@@ -118,9 +123,11 @@ export function watchLayout<T extends Measurable>(
     if (bottom) observer.observe(bottom);
   }
   vv?.addEventListener("resize", update);
+  vv?.addEventListener("scroll", update);
   return () => {
     observer?.disconnect();
     vv?.removeEventListener("resize", update);
+    vv?.removeEventListener("scroll", update);
     for (const name of last.keys()) host.style.removeProperty(name);
     last.clear();
   };
