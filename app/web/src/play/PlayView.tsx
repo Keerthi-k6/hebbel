@@ -49,6 +49,15 @@ import "./title.css";
 
 export interface PlayActions {
   start(): void;
+  /**
+   * Home (D-118): the title screen, the target of every way out of the recap.
+   * Wired to controller.toTitle.
+   */
+  title(): void;
+  /** The finished day's result screen (B-12). Wired to controller.showResult. */
+  result(): void;
+  /** Opens the finished day's recap by choice (D-118). Wired to controller.showRecap. */
+  recap(): void;
   next(): void;
   submit(text: string): void;
   retry(): void;
@@ -157,6 +166,7 @@ export function isPlayState(state: unknown): boolean {
 export interface PlayHistory {
   readonly state: unknown;
   pushState(data: unknown, unused: string, url?: string | null): void;
+  replaceState(data: unknown, unused: string, url?: string | null): void;
 }
 
 /** Pushes the game entry unless the current entry already carries the marker. */
@@ -165,16 +175,46 @@ export function pushPlayEntry(history: PlayHistory): void {
   history.pushState(PLAY_STATE, "", PLAY_HASH);
 }
 
+/** The URL hashes of the screens a finished day offers by choice (B-12). */
+export const RESULT_HASH = "#result";
+export const RECAP_HASH = "#recap";
+
+/**
+ * Pushes a game entry for a screen reached by choice — the result screen or the recap
+ * (B-12) — unless the current entry already carries the game marker. The push is what
+ * lets the browser back step recap to result to home: each screen sits on its own
+ * entry, and the popstate handler renders the screen the chain asks for.
+ */
+export function pushScreenEntry(history: PlayHistory, hash: string): void {
+  if (isPlayState(history.state)) return;
+  history.pushState(PLAY_STATE, "", hash);
+}
+
+/**
+ * Clears the game entry when the view goes home by choice (D-118): the Home button
+ * rewrites the current entry to the plain page, so the URL stops claiming a run is on
+ * screen. The browser back needs no call: its popstate already consumed the entry.
+ */
+export function clearPlayEntry(history: PlayHistory, url: string): void {
+  history.replaceState(null, "", url);
+}
+
 /** What a popstate does, from the phase and whether a menu dialog is open (D-094). */
-export type PopAction = "closeDialog" | "confirm" | "leave" | "recap" | "none";
+export type PopAction =
+  | "closeDialog"
+  | "confirm"
+  | "leave"
+  | "result"
+  | "home"
+  | "none";
 
 /**
  * The popstate decision. An open menu dialog closes first (and the entry is pushed again,
  * so the game keeps its place). A live round asks the leave confirmation (P1-77's copy);
- * the result screens return to the hero directly; the recap dismisses its layer, which
- * returns to the hero too (B-01: re-entering the finished day only drew the recap again,
- * so back looked dead). On the hero a normal back leaves the site as usual, so the intro
- * is never intercepted.
+ * the mid-run result screens return to the hero directly. The end screens step the chain
+ * of B-12: back on the recap shows the result screen, back on the result screen goes
+ * home — the title screen is always the chain's end, never a re-entered finished day.
+ * On the hero a normal back leaves the site as usual, so the intro is never intercepted.
  */
 export function popstateAction(
   phase: SessionSnapshot["phase"],
@@ -191,7 +231,9 @@ export function popstateAction(
     case "voided":
       return "leave";
     case "epoch_end":
-      return "recap";
+      return "result";
+    case "result":
+      return "home";
     default:
       return "none";
   }
@@ -199,19 +241,20 @@ export function popstateAction(
 
 /** What the popstate handler can do, decided by runPopAction. */
 export interface PopHandlers {
-  /** True when the recap layer is already off screen: the player is on the hero. */
-  recapGone: boolean;
   closeDialog(): void;
   ask(): void;
   leave(): void;
-  dismissRecap(): void;
+  /** The recap's back (B-12): the finished day's result screen. */
+  showResult(): void;
+  /** Home (D-118): the title screen, the end of the back chain. */
+  goHome(): void;
 }
 
 /**
- * Runs the popstate decision (D-094, B-01). On the recap the first back dismisses the
- * layer and the hero returns; once the hero shows, a normal back leaves the site as
- * usual, so nothing is pushed or intercepted there. Exported for the component test:
- * the static markup cannot fire popstate.
+ * Runs the popstate decision (D-094, D-118). From the recap the first back shows the
+ * result screen and the second goes home; once the hero shows, a normal back leaves the
+ * site as usual, so nothing is pushed or intercepted there. Exported for the component
+ * test: the static markup cannot fire popstate.
  */
 export function runPopAction(action: PopAction, h: PopHandlers): void {
   switch (action) {
@@ -224,8 +267,11 @@ export function runPopAction(action: PopAction, h: PopHandlers): void {
     case "leave":
       h.leave();
       break;
-    case "recap":
-      if (!h.recapGone) h.dismissRecap();
+    case "result":
+      h.showResult();
+      break;
+    case "home":
+      h.goHome();
       break;
     default:
       break;
@@ -317,24 +363,13 @@ export function LeaveConfirmDialog({
 export const PLAYING_CLASS = "hb-playing";
 
 /**
- * True while the game screen fills the viewport: every run phase, the recap included. The
- * title (intro) and the boot and error states leave the page to the hero and the panels.
+ * True while the game screen fills the viewport: every run phase, the recap included.
+ * The title (intro) and the boot and error states leave the page to the hero and the
+ * panels. The recap ends the playing state by going home (D-118): the session returns
+ * to the intro, so no dismissal state exists.
  */
 export function isPlayingPhase(phase: SessionSnapshot["phase"]): boolean {
   return phase !== "intro" && phase !== "loading" && phase !== "error";
-}
-
-/**
- * True while the recap layer is on screen (P1-112). The recap is the last screen of a
- * finished day — the controller re-enters a finished day on start, so no phase past it
- * exists — so the Hall of Fame link dismisses the layer in the view while the session
- * stays at the recap. A fresh recap (a reload, a new day) shows the layer again.
- */
-export function isRecapVisible(
-  phase: SessionSnapshot["phase"],
-  dismissed: boolean,
-): boolean {
-  return phase === "epoch_end" && !dismissed;
 }
 
 /**
@@ -438,6 +473,23 @@ function cardData(
   };
 }
 
+/**
+ * The finished day's rebuilt result card (B-12). The stored round carries the tier, the
+ * display name and the points, but never the typed answer or the judge's reveal, so
+ * those lines are absent here.
+ */
+function resultCardData(
+  s: Extract<SessionSnapshot, { phase: "result" }>,
+): ResultCardData {
+  const c = s.card;
+  if (c.kind === "lost") return { kind: "lost" };
+  return {
+    kind: "scored",
+    tier: c.tier,
+    display: c.display,
+  };
+}
+
 function Center({ view, a }: { view: DirectorView; a: PlayActions }) {
   const s = view.snapshot;
   switch (s.phase) {
@@ -495,39 +547,51 @@ function Center({ view, a }: { view: DirectorView; a: PlayActions }) {
  * viewport and dims the scene behind it, so no drawn icon or the mascot can collide with
  * the card's text or peek below it, and the card fits the viewport with the actions in the
  * first screen (the css test computes the fit at 360x640, 412x915 and 1440x900). The copy
- * is the P1-79 recap's, unchanged.
+ * is the P1-79 recap's, unchanged. The top row carries the back arrow to the result
+ * screen and the header logo (B-12); the exits row carries Home beside Hall of Fame.
  */
 function RecapLayer({
   s,
   share,
   stored,
-  onBackToTitle,
+  onBackToResult,
+  onHome,
   onHallOfFame,
 }: {
   s: Extract<SessionSnapshot, { phase: "epoch_end" }>;
   share?: ShareDeps | undefined;
   stored?: PlayerStateV1 | null | undefined;
-  /**
-   * The visible way back to the menu (B-01): ends the playing state and returns to the
-   * hero, where the site menu lives. The browser back does the same (runPopAction).
-   */
-  onBackToTitle?: () => void;
-  /** The Hall of Fame exit (P1-112): ends the playing state, then lands on the anchor. */
+  /** The back arrow (B-12): the finished day's result screen. The browser back does the same. */
+  onBackToResult?: () => void;
+  /** The Home button (B-12): the title screen, the end of every chain out of the recap. */
+  onHome?: () => void;
+  /** The Hall of Fame exit (P1-112): goes home, then lands on the anchor. */
   onHallOfFame?: () => void;
 }) {
+  const base = import.meta.env.BASE_URL;
   const score = s.share.points;
   const line = recordLine(score, personalBest(stored));
-  // The visible way back to the menu (B-01): ends the playing state and returns to the
-  // hero, where the site menu lives. The browser back does the same (runPopAction). It
-  // shares the Hall of Fame row, so the fitted card keeps every action in one screen.
-  const exit = onBackToTitle ? (
-    <button type="button" className="hb-btn" onClick={onBackToTitle}>
-      Back to title
+  // The Home button (B-12) shares the Hall of Fame row, so the fitted card keeps every
+  // action in one screen; the back arrow and the logo link sit in the top row.
+  const home = onHome ? (
+    <button type="button" className="hb-btn" onClick={onHome}>
+      Home
     </button>
   ) : undefined;
   return (
     <div className="hb-recaplayer">
       <section className="hb-recap" aria-label="Run recap">
+        <div className="hb-recaptop">
+          {onBackToResult ? (
+            <button type="button" className="hb-btn" onClick={onBackToResult}>
+              ← Back to result
+            </button>
+          ) : null}
+          <a className="hb-brand" href={base} aria-label="Hebbel home">
+            <span className="hb-brandmark" aria-hidden="true" />
+            Hebbel
+          </a>
+        </div>
         <div className="hb-kicker">Training complete</div>
         <p className="hb-pq">
           {score} / {RUN_MAX}
@@ -555,11 +619,11 @@ function RecapLayer({
               }}
               answers={recapAnswers(stored?.today?.results)}
               onHallOfFame={onHallOfFame}
-              exit={exit}
+              exit={home}
             />
           </>
-        ) : exit ? (
-          <div className="hb-shareactions">{exit}</div>
+        ) : home ? (
+          <div className="hb-shareactions">{home}</div>
         ) : null}
       </section>
     </div>
@@ -693,6 +757,9 @@ export function PlayView({
     return () => clearTimeout(id);
   }, [readying]);
   const begin = () => {
+    // A finished day has no round to begin (D-118): its title offers come back
+    // tomorrow, so neither the menu's Begin training nor a stray call starts one.
+    if (s.phase === "intro" && s.finished) return;
     // Begin training owns a history entry, so the browser back returns into the game
     // instead of leaving the site (D-094). The marker guard keeps a resume or a reload
     // from stacking a second entry.
@@ -747,33 +814,59 @@ export function PlayView({
   };
   const backToTitle = () =>
     onLeaveRequest(inRound, () => setLeaveAsk(true), actions.start);
-  // The recap layer's dismissal (P1-112, B-01): declared before the popstate wiring,
-  // which dismisses the layer on back from the recap.
-  const [recapDismissed, setRecapDismissed] = useState(false);
-  // The popstate wiring (D-094, B-01): the decision is popstateAction, run through
-  // runPopAction from the latest phase, whether the menu dialog is open and whether the
-  // recap layer is already off screen. The ref keeps the listener reading the latest
-  // values without re-subscribing on every phase change.
+  // The finished day's screens, reached by choice (B-12): the result screen from the
+  // home's View result, the recap from the result screen's View recap. Each push owns
+  // its history entry, so the browser back steps recap to result to home.
+  const viewResult = () => {
+    pushScreenEntry(window.history, RESULT_HASH);
+    actions.result();
+  };
+  const viewRecap = () => {
+    pushScreenEntry(window.history, RECAP_HASH);
+    actions.recap();
+  };
+  // The recap's and the result screen's Home (D-118): the session returns to the title
+  // screen and the game entry is cleared from the URL. The browser back needs no call:
+  // its popstate consumed the entry, and the handler walks the same chain home.
+  const [landHall, setLandHall] = useState(false);
+  const goHomeFromCard = () => {
+    clearPlayEntry(window.history, window.location.pathname);
+    actions.title();
+  };
+  const hallOfFameExit = () => {
+    setLandHall(true);
+    goHomeFromCard();
+  };
+  // The popstate wiring (D-094, D-118): the decision is popstateAction, run through
+  // runPopAction from the latest phase and whether the menu dialog is open. The ref
+  // keeps the listener reading the latest values without re-subscribing on every
+  // phase change.
   const popRef = useRef({
     phase: s.phase,
     start: actions.start,
-    recapGone: false,
+    home: actions.title,
+    result: actions.result,
   });
   useEffect(() => {
     const onPop = () => {
-      const { phase, start, recapGone } = popRef.current;
+      const { phase, start, home, result } = popRef.current;
       const menu = document.querySelector<HTMLDialogElement>(
         "dialog.hb-menudialog[open]",
       );
       runPopAction(popstateAction(phase, menu !== null), {
-        recapGone,
         closeDialog: () => {
           menu?.close();
           pushPlayEntry(window.history);
         },
         ask: () => setLeaveAsk(true),
         leave: start,
-        dismissRecap: () => setRecapDismissed(true),
+        // The pop consumed an entry, so the result screen pushes its own: the next
+        // back then lands on the home entry and the chain ends there (B-12).
+        showResult: () => {
+          pushScreenEntry(window.history, RESULT_HASH);
+          result();
+        },
+        goHome: home,
       });
     };
     window.addEventListener("popstate", onPop);
@@ -793,37 +886,28 @@ export function PlayView({
   }
   const hasControls = s.phase !== "loading" && s.phase !== "error";
   // The shell wiring (D-077): while a run is in progress the body carries the playing class,
-  // so the hero and the panels hide and the page does not scroll; on the way back to the
-  // title the class drops and the scroll resets to the top. A dismissed recap ends the
-  // playing state too, although the session stays at the recap (P1-112).
-  useEffect(() => {
-    if (s.phase !== "epoch_end") setRecapDismissed(false);
-  }, [s.phase]);
-  const recapVisible = isRecapVisible(s.phase, recapDismissed);
-  const pageMode = s.phase === "epoch_end" && !recapVisible;
-  // The popstate ref reads the latest render's phase, leave action and recap state.
-  popRef.current = {
-    phase: s.phase,
-    start: actions.start,
-    recapGone: pageMode,
-  };
-  // The recap's exits (P1-112, B-01): the Hall of Fame link and Back to title both
-  // dismiss the layer; the landing on the anchor runs in the effect above, once the
-  // playing class has dropped (only the Hall of Fame link lands there).
-  const exitRecap = () => setRecapDismissed(true);
-  const playing =
-    isPlayingPhase(s.phase) && (s.phase !== "epoch_end" || recapVisible);
+  // so the hero and the panels hide and the page does not scroll; on the way home the class
+  // drops and the scroll resets to the top. The recap ends it by going home (D-118).
+  const playing = isPlayingPhase(s.phase);
   useEffect(() => {
     applyPlaying(playing);
     return () => document.body.classList.remove(PLAYING_CLASS);
   }, [playing]);
-  // The Hall of Fame landing (P1-112): the class drop above has returned the hero and the
-  // panels and unlocked the scroll; the same pass then lands the page on the section, over
-  // the scroll-to-top of the drop. Declared after it, so it runs second.
+  // The Hall of Fame landing (P1-112): the class drop above has returned the page and
+  // unlocked the scroll; the same pass then lands the page on the section, over the
+  // scroll-to-top of the drop. Declared after it, so it runs second.
   useEffect(() => {
-    if (!pageMode) return;
+    if (!landHall || s.phase !== "intro") return;
+    setLandHall(false);
     landOnHallOfFame(document);
-  }, [pageMode]);
+  }, [landHall, s.phase]);
+  // The popstate ref reads the latest render's phase and actions.
+  popRef.current = {
+    phase: s.phase,
+    start: actions.start,
+    home: actions.title,
+    result: actions.result,
+  };
   // The menu dialog: on the hero it sits in the siteBar (D-077 point 2); during a run it
   // docks to the game screen. The same element, mounted in one place at a time.
   const menu = (
@@ -847,6 +931,20 @@ export function PlayView({
     s.phase === "timeout"
       ? cardData(view, s)
       : null;
+  // The final card is the run's result screen (B-12): View recap continues to the
+  // recap, and the row under the card carries the header logo and Home.
+  const base = import.meta.env.BASE_URL;
+  const homeRow = (
+    <div className="hb-shareactions">
+      <a className="hb-brand" href={base} aria-label="Hebbel home">
+        <span className="hb-brandmark" aria-hidden="true" />
+        Hebbel
+      </a>
+      <button type="button" className="hb-btn" onClick={goHomeFromCard}>
+        Home
+      </button>
+    </div>
+  );
   return (
     <HebbelRoot reduceEffects={view.reduceEffects}>
       {s.phase === "intro" ? (
@@ -865,12 +963,20 @@ export function PlayView({
           starting={readying !== null}
           menu={menu}
           onBegin={begin}
+          {...(s.finished
+            ? {
+                finished: {
+                  points: s.finished.points,
+                  onViewResult: viewResult,
+                },
+              }
+            : {})}
         />
       ) : boardLeaving ? (
         <TitleBoardFade />
       ) : null}
       <FloatingLayout
-        top={hud && !pageMode ? <Hud {...hud} /> : null}
+        top={hud ? <Hud {...hud} /> : null}
         center={
           readying === null ? (
             <Center view={view} a={actions} />
@@ -883,87 +989,95 @@ export function PlayView({
           )
         }
         bottom={
-          pageMode ? null : (
-            <>
-              {card ? (
-                <>
-                  <ResultCard
-                    sheet
-                    result={card}
-                    mascotStage={view.stage}
-                    onContinue={actions.next}
-                    continueLabel={
-                      "position" in s && s.position >= 7
-                        ? "See recap"
-                        : undefined
-                    }
-                  />
-                  <ResultAnnouncer result={card} />
-                </>
-              ) : null}
-              {inRound ? (
-                <PromptDock
-                  key={`${s.dayId}:${s.position}`}
-                  s={s}
-                  a={actions}
+          <>
+            {card ? (
+              <>
+                <ResultCard
+                  sheet
+                  result={card}
+                  mascotStage={view.stage}
+                  onContinue={actions.next}
+                  continueLabel={
+                    "position" in s && s.position >= 7
+                      ? "View recap"
+                      : undefined
+                  }
                 />
-              ) : null}
-              {view.arrivalCaption ? (
-                <p className="hb-note hb-glass hb-panelnote" role="status">
-                  {FIRST_RUN_CAPTION}
-                </p>
-              ) : null}
-              {notes.map((n) => (
-                <p
-                  key={n}
-                  className="hb-note hb-glass hb-panelnote"
-                  role="status"
-                >
-                  {n}
-                </p>
-              ))}
-              {hasControls ? (
-                <div className="hb-menurow">
-                  {s.phase !== "intro" ? menu : null}
-                  <div className="hb-drawerhost" ref={controlsHost}>
-                    <Controls
-                      onReplay={actions.replay}
-                      onSkip={actions.skip}
-                      canSkip={s.phase === "scored" && s.step === "animating"}
-                      fast={settings.fastMode}
-                      onFastChange={(on) => actions.settings({ fastMode: on })}
-                      reduceEffects={settings.reduceEffects}
-                      onReduceEffectsChange={(on) =>
-                        actions.settings({ reduceEffects: on })
-                      }
-                      waitForContinue={settings.waitForContinue}
-                      onWaitForContinueChange={(on) =>
-                        actions.settings({ waitForContinue: on })
-                      }
-                      {...(sound
-                        ? {
-                            sound: settings.sound,
-                            onSoundChange: (on: boolean) =>
-                              actions.settings({ sound: on }),
-                            soundStyle: sound.style,
-                            onSoundStyleChange: sound.onStyleChange,
-                          }
-                        : {})}
-                    />
-                  </div>
+                <ResultAnnouncer result={card} />
+                {"position" in s && s.position >= 7 ? homeRow : null}
+              </>
+            ) : null}
+            {s.phase === "result" ? (
+              <>
+                <ResultCard
+                  sheet
+                  result={resultCardData(s)}
+                  mascotStage={view.stage}
+                  onContinue={viewRecap}
+                  continueLabel="View recap"
+                />
+                {homeRow}
+              </>
+            ) : null}
+            {inRound ? (
+              <PromptDock key={`${s.dayId}:${s.position}`} s={s} a={actions} />
+            ) : null}
+            {view.arrivalCaption ? (
+              <p className="hb-note hb-glass hb-panelnote" role="status">
+                {FIRST_RUN_CAPTION}
+              </p>
+            ) : null}
+            {notes.map((n) => (
+              <p
+                key={n}
+                className="hb-note hb-glass hb-panelnote"
+                role="status"
+              >
+                {n}
+              </p>
+            ))}
+            {hasControls ? (
+              <div className="hb-menurow">
+                {s.phase !== "intro" ? menu : null}
+                <div className="hb-drawerhost" ref={controlsHost}>
+                  <Controls
+                    onReplay={actions.replay}
+                    onSkip={actions.skip}
+                    canSkip={s.phase === "scored" && s.step === "animating"}
+                    fast={settings.fastMode}
+                    onFastChange={(on) => actions.settings({ fastMode: on })}
+                    reduceEffects={settings.reduceEffects}
+                    onReduceEffectsChange={(on) =>
+                      actions.settings({ reduceEffects: on })
+                    }
+                    waitForContinue={settings.waitForContinue}
+                    onWaitForContinueChange={(on) =>
+                      actions.settings({ waitForContinue: on })
+                    }
+                    {...(sound
+                      ? {
+                          sound: settings.sound,
+                          onSoundChange: (on: boolean) =>
+                            actions.settings({ sound: on }),
+                          soundStyle: sound.style,
+                          onSoundStyleChange: sound.onStyleChange,
+                        }
+                      : {})}
+                  />
                 </div>
-              ) : null}
-            </>
-          )
+              </div>
+            ) : null}
+          </>
         }
       />
-      {s.phase === "epoch_end" && recapVisible ? (
+      {s.phase === "epoch_end" ? (
         <RecapLayer
           s={s}
           share={share}
           stored={stored}
-          onBackToTitle={exitRecap}
-          onHallOfFame={exitRecap}
+          onBackToResult={actions.result}
+          onHome={goHomeFromCard}
+          onHallOfFame={hallOfFameExit}
         />
       ) : null}
       <LeaveConfirmDialog

@@ -1,18 +1,46 @@
-import path from "node:path";
+import { existsSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig, devices } from "@playwright/test";
+import {
+  chromiumBuildDirNames,
+  e2eGuard,
+  findBrowsersJson,
+  readBrowsersJson,
+  resolveBrowsersDir,
+} from "./tools/ops/src/e2e-check.ts";
 
-// Browsers live inside the repository (ADR-011), at app/.cache/ms-playwright. An absolute
-// value, such as the dev container's ~/.cache/ms-playwright volume, stands. A relative one
-// (the shell profile sets "app/.cache/ms-playwright") is repo-root-relative, but Playwright
-// resolves it against its own working directory, so it is re-anchored here at the root.
+// Browsers live inside the repository (ADR-011), at app/.cache/ms-playwright. The
+// directory is resolved here from this config file's own location, so every caller
+// and checkout gets the same answer: an absolute PLAYWRIGHT_BROWSERS_PATH stands
+// (the dev container's volume), a relative one (the shell profile sets
+// "app/.cache/ms-playwright") is re-anchored at the repository root because
+// Playwright would resolve it against its own working directory, and an unset one
+// falls back to the in-repository default instead of an empty worktree cache
+// (P2-31). If the pinned browser build is not in the resolved directory, the run
+// stops here with one line instead of wedging in a webServer or failing per test.
 {
-  const configured = process.env.PLAYWRIGHT_BROWSERS_PATH;
-  const repoRoot = path.dirname(fileURLToPath(new URL(".", import.meta.url)));
-  process.env.PLAYWRIGHT_BROWSERS_PATH =
-    configured && path.isAbsolute(configured)
-      ? configured
-      : path.resolve(repoRoot, configured ?? "app/.cache/ms-playwright");
+  const configDir = fileURLToPath(new URL(".", import.meta.url));
+  const browsersDir = resolveBrowsersDir(
+    configDir,
+    process.env.PLAYWRIGHT_BROWSERS_PATH,
+  );
+  process.env.PLAYWRIGHT_BROWSERS_PATH = browsersDir;
+  const browsersJson = findBrowsersJson(configDir);
+  const entries = browsersJson ? readBrowsersJson(browsersJson) : null;
+  const present = existsSync(browsersDir) ? readdirSync(browsersDir) : [];
+  const verdict = e2eGuard({
+    // @playwright/test is imported above, so the package is present by construction;
+    // its absence is the CLI hook's line, printed before Playwright even starts.
+    packagePresent: true,
+    browsersJsonReadable: entries !== null && entries.length > 0,
+    browsersDir,
+    expectedBuilds: entries ? chromiumBuildDirNames(entries) : [],
+    presentBuilds: present,
+  });
+  if (!verdict.ok) {
+    console.error(verdict.line);
+    process.exit(1);
+  }
 }
 
 export default defineConfig({

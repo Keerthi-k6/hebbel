@@ -217,6 +217,44 @@ describe("submit checks", () => {
 });
 
 describe("scored answers", () => {
+  it("stores the typed text when the judge names no display form (B-13)", async () => {
+    const t = setup();
+    await toPrompt(t);
+    // The fixture judge and every dead end reply with display: null.
+    t.api.answer.mockResolvedValueOnce({
+      kind: "scored",
+      tier: "hall",
+      points: 0,
+      weight: 0.3,
+      lossFactor: 1,
+      display: null,
+      rarity: RARITY,
+      scoredBy: "bank",
+      contentVersion: "v1",
+    });
+    await t.c.submit("my weird guess");
+    t.c.animationDone();
+    const stored = JSON.parse(t.storage.getItem(PLAYER_STATE_KEY) ?? "{}") as {
+      today?: { results: { display: string | null }[] };
+    };
+    // The failure path: the old code stored null, so the recap's answers list
+    // showed an empty line from this round on.
+    expect(stored.today?.results[0]).toEqual({
+      display: "my weird guess",
+      points: 0,
+      tier: "hall",
+    });
+    // A named display is kept exactly as the judge sent it.
+    t.c.continue();
+    t.api.answer.mockResolvedValueOnce(scoredResp("fine"));
+    await t.c.submit("qdrant");
+    t.c.animationDone();
+    const again = JSON.parse(t.storage.getItem(PLAYER_STATE_KEY) ?? "{}") as {
+      today?: { results: { display: string | null }[] };
+    };
+    expect(again.today?.results[1]?.display).toBe("Shown name");
+  });
+
   it("passes judging, then holds before, plan and after as separate fields", async () => {
     const t = setup();
     await toPrompt(t);
@@ -821,18 +859,99 @@ describe("reload and the epoch end", () => {
     expect(e.strip[0]).toBe("timeout");
   });
 
-  it("goes straight to the epoch end when the day was already played", async () => {
+  it("reopening a finished day lands on the title screen, never the recap (B-11)", async () => {
     const first = setup();
     await toPrompt(first);
     for (let i = 0; i < 7; i++) await playPrompt(first, "fine");
     const done = phase(first.snap(), "epoch_end");
     const second = setup({ storage: first.storage });
     await second.c.start();
+    // The failure path: the old restore re-entered the finished day and drew the recap.
+    expect(second.snap().phase).toBe("intro");
+    const intro = phase(second.snap(), "intro");
+    expect(intro.finished?.points).toBe(done.summary.points);
+    expect(intro.resumed).toBe(false);
+    // The recap opens by choice, with the same data the live end produced.
+    second.c.showRecap();
     const e = phase(second.snap(), "epoch_end");
     expect(e.summary.points).toBe(done.summary.points);
     expect(e.summary.lossStart).toBeCloseTo(done.summary.lossStart, 2);
     expect(e.summary.lossEnd).toBeCloseTo(done.summary.lossEnd, 2);
     expect(e.share.tiers).toEqual(done.share.tiers);
+  });
+
+  it("the finished day's result screen rebuilds the last round's card (B-12)", async () => {
+    const first = setup();
+    await toPrompt(first);
+    for (let i = 0; i < 6; i++) await playPrompt(first, "fine");
+    first.api.answer.mockResolvedValueOnce(scoredResp("frontier"));
+    await first.c.submit("last guess");
+    first.c.animationDone();
+    first.c.continue();
+    phase(first.snap(), "epoch_end");
+    const second = setup({ storage: first.storage });
+    await second.c.start();
+    second.c.showResult();
+    const r = phase(second.snap(), "result");
+    expect(r.card).toEqual({
+      kind: "scored",
+      tier: "frontier",
+      display: "Shown name",
+      points: POINTS.frontier,
+    });
+    expect(r.position).toBe(7);
+    // The recap opens from the result screen, and the back arrow returns to it.
+    second.c.showRecap();
+    expect(second.snap().phase).toBe("epoch_end");
+    second.c.showResult();
+    expect(second.snap().phase).toBe("result");
+  });
+
+  it("a finished timeout round rebuilds a lost card (B-12)", async () => {
+    const t = setup();
+    await toPrompt(t);
+    for (let i = 0; i < 6; i++) await playPrompt(t, "fine");
+    // The seventh round times out: the run's last result is the lost card.
+    t.advance(25_000);
+    t.c.tick();
+    await vi.waitFor(() => expect(t.snap().phase).toBe("timeout"));
+    t.c.continue();
+    phase(t.snap(), "epoch_end");
+    t.c.showResult();
+    const r = phase(t.snap(), "result");
+    expect(r.card).toEqual({ kind: "lost" });
+  });
+
+  it("toTitle returns home from the recap, and a finished day never begins a round (B-10)", async () => {
+    const t = setup();
+    await toPrompt(t);
+    for (let i = 0; i < 7; i++) await playPrompt(t, "fine");
+    const done = phase(t.snap(), "epoch_end");
+    t.c.toTitle();
+    const intro = phase(t.snap(), "intro");
+    expect(intro.finished?.points).toBe(done.summary.points);
+    // Begin training is a no-op on a finished day: no round, no prompt.
+    t.c.continue();
+    expect(t.snap().phase).toBe("intro");
+    // The recap opens by choice from home and the way back works again.
+    t.c.showRecap();
+    expect(t.snap().phase).toBe("epoch_end");
+    t.c.toTitle();
+    expect(t.snap().phase).toBe("intro");
+  });
+
+  it("toTitle from a run under way offers Resume, without a network call", async () => {
+    const t = setup();
+    await toPrompt(t);
+    await t.c.submit("guess");
+    t.c.animationDone();
+    t.c.continue();
+    const calls = t.api.getToday.mock.calls.length;
+    t.c.toTitle();
+    const intro = phase(t.snap(), "intro");
+    expect(intro.resumed).toBe(true);
+    expect(intro.finished).toBeUndefined();
+    expect(t.api.getToday.mock.calls.length).toBe(calls);
   });
 });
 

@@ -137,6 +137,27 @@ describe("the fly-through action (D-067)", () => {
   });
 });
 
+describe("the finished day on home (D-118, B-12)", () => {
+  it("shows the score, View result and Come back tomorrow, never Begin training", () => {
+    const h = title({ finished: { points: 315, onViewResult: () => {} } });
+    expect(h).toContain("Come back tomorrow");
+    expect(h).toContain('aria-disabled="true"');
+    expect(h).toContain(">View result</button>");
+    expect(h).toContain("Today&#x27;s run is complete: 315 / 700.");
+    // The failure path: the old title offered a replay of a finished day.
+    expect(h).not.toContain("Begin training");
+    expect(h).not.toContain(">Resume</button>");
+  });
+
+  it("a playable day keeps Begin training and no finished-day copy (failure path)", () => {
+    const h = title();
+    expect(h).toContain("Begin training");
+    expect(h).not.toContain("Come back tomorrow");
+    expect(h).not.toContain("View result");
+    expect(h).not.toContain("Today&#x27;s run is complete");
+  });
+});
+
 describe("Training Party is an unavailable entry only (D-065 item 6)", () => {
   it("is visible, marked unavailable, with a short note", () => {
     const h = title();
