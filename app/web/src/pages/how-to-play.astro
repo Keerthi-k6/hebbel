@@ -1,5 +1,8 @@
 ---
 import Base from "../layouts/Base.astro";
+import FaqPanel from "../components/FaqPanel";
+import Landing from "../components/Landing";
+import LandingRecap from "../components/LandingRecap";
 import SiteCopy from "../layouts/SiteCopy.astro";
 import {
   BACK_TO_TITLE_LABEL,
@@ -16,7 +19,7 @@ const page = STATIC_PAGES.find((p) => p.path === "/how-to-play/");
 if (!page) throw new Error("page missing from _pages.ts: /how-to-play/");
 ---
 <Base title={page.title} description={page.description} path={page.path} jsonLd={[faqLd(HOW_TO_PLAY_FAQ)]}>
-  <SiteCopy>
+  <SiteCopy wide>
     <p class="site-backlink"><a href={backToTitleHref(import.meta.env)}>{BACK_TO_TITLE_LABEL}</a></p>
     <h1>How to play</h1>
     <p>{HOW_TO_PLAY_INTRO}</p>
@@ -31,13 +34,9 @@ if (!page) throw new Error("page missing from _pages.ts: /how-to-play/");
       </ul>
       <p><small>{HOW_TO_PLAY_EXAMPLE.closing}</small></p>
     </section>
-    <h2>FAQ</h2>
-    {HOW_TO_PLAY_FAQ.map((f) => (
-      <details>
-        <summary>{f.question}</summary>
-        <p>{f.answer}</p>
-      </details>
-    ))}
+    <Landing />
+    <LandingRecap client:visible />
+    <FaqPanel />
     <p><a href="/">Play today's seven.</a></p>
   </SiteCopy>
 </Base>

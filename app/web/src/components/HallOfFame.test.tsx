@@ -70,9 +70,9 @@ describe("HallOfFame static render (the served markup)", () => {
     expect(html).not.toContain(HALL_OF_FAME_NO_RUN);
   });
 
-  it("is the anchor the recap link and the siteBar link point at", () => {
-    expect(HALL_OF_FAME_HREF).toBe("#hall-of-fame");
-    expect(html).toContain(`id="${HALL_OF_FAME_HREF.slice(1)}"`);
+  it("sits on its own page, and keeps the section id", () => {
+    expect(HALL_OF_FAME_HREF).toBe("/hall-of-fame/");
+    expect(html).toContain('id="hall-of-fame"');
   });
 
   it("makes no network call (failure path: a stubbed fetch would record it)", () => {

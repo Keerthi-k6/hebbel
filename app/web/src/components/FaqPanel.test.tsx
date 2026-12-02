@@ -77,11 +77,18 @@ describe("FaqPanel wiring", () => {
     }
   });
 
-  it("sits after the Hall of Fame on the home page", () => {
-    const src = readFileSync(resolve(here, "../pages/index.astro"), "utf8");
-    const hof = src.indexOf("HallOfFame");
-    const faq = src.indexOf("<FaqPanel />");
-    expect(hof).toBeGreaterThan(-1);
-    expect(faq).toBeGreaterThan(hof);
+  it("sits at the end of How to play, not on home (UI v2 stage 2)", () => {
+    const how = readFileSync(
+      resolve(here, "../pages/how-to-play.astro"),
+      "utf8",
+    );
+    const recap = how.indexOf("<LandingRecap");
+    const faq = how.indexOf("<FaqPanel />");
+    expect(recap).toBeGreaterThan(-1);
+    expect(faq).toBeGreaterThan(recap);
+    // Failure path: the home page carries no FAQ and no FAQPage data.
+    const home = readFileSync(resolve(here, "../pages/index.astro"), "utf8");
+    expect(home).not.toContain("FaqPanel");
+    expect(home).not.toContain("faqLd");
   });
 });

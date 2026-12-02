@@ -157,35 +157,25 @@ describe("check-live-dist", () => {
     }
   });
 
-  it("strips the D-067 sample-run prompts from client bundles, not from HTML pages", () => {
-    // The normal build's bundles carry the fly-through's sample prompts (P1-86);
-    // the first one equals the fixture day's first prompt, so the raw marker
-    // scan would fail every live build.
-    const bundle =
-      'const p="Name a programming language.";const q="Name a vector database.";const r="Name a GPU programming framework.";';
-    const pass = dist("sample-bundle", { "_astro/PlayIsland.js": bundle });
-    expect(checkLiveDist(pass)).toEqual([]);
-    // Failure path: a real demo marker in the same bundle still fails.
-    const marked = dist("sample-bundle-marker", {
-      "_astro/PlayIsland.js": `${bundle}const k="__HEBBEL_STATIC_DEMO__";`,
+  it("no longer strips the old sample-run prompts: the fly-through is gone (D-119)", () => {
+    // Failure path: the fixture day's first prompt in a client bundle fails the demo rule
+    // everywhere, bundles and HTML pages alike.
+    const bundle = dist("sample-bundle", {
+      "_astro/PlayIsland.js": 'const p="Name a programming language.";',
     });
-    expect(checkLiveDist(marked)).toEqual([
+    expect(checkLiveDist(bundle)).toEqual([
       { file: "_astro/PlayIsland.js", rule: "static-demo-client" },
     ]);
-    // A near miss that is not one of the exact prompts still fails.
-    const near = dist("sample-bundle-near", {
-      "_astro/app.js": 'const p="Name a programming language";',
-    });
-    expect(checkLiveDist(near)).toEqual([
-      { file: "_astro/app.js", rule: "static-demo-client" },
-    ]);
-    // HTML pages keep the full guard: the marker fails there unstripped.
     const html = dist("sample-html", {
       "index.html": "<p>Name a programming language</p>",
     });
     expect(checkLiveDist(html)).toEqual([
       { file: "index.html", rule: "static-demo-client" },
     ]);
+    const clean = dist("sample-clean", {
+      "_astro/PlayIsland.js": 'const p="Seven prompts a day.";',
+    });
+    expect(checkLiveDist(clean)).toEqual([]);
   });
 
   it("fails on the lab page when it is more than the production stub", () => {

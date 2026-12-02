@@ -9,10 +9,8 @@ import { CHECKING_MESSAGE } from "../components/InputBar";
 import { ShareCardView } from "../components/ShareCard";
 import { buildShareText } from "../components/share-text";
 import {
-  TITLE_BODY,
   TITLE_FACTS,
   TITLE_HEADLINE,
-  TITLE_PARTY_NOTE,
   TITLE_WORDMARK,
 } from "../components/TitleScreen";
 import { SIGNAL_LOST_LINE, TIER_LINES } from "../components/tiers";
@@ -296,13 +294,10 @@ const KEYS: readonly CopyKey[] = [
     strings: [
       TITLE_WORDMARK,
       TITLE_HEADLINE,
-      TITLE_BODY,
       "Begin training",
-      "Training Party",
-      TITLE_PARTY_NOTE,
       TITLE_FACTS,
+      "View archive",
       "How to play",
-      "Hall of Fame",
       "Menu",
     ],
     reach: async () => {

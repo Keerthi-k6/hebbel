@@ -36,7 +36,6 @@ import {
   LEAVE_KEEP_LABEL,
   LEAVE_LEAVE_LABEL,
   LeaveConfirmDialog,
-  landOnHallOfFame,
   leaveAnswer,
   NETWORK_HOLD_TEXT,
   onLeaveRequest,
@@ -960,9 +959,8 @@ describe("the recap's Hall of Fame link (P1-112)", () => {
     );
     expect(share).toContain("preventDefault()");
     const src = readFileSync(`${dir}PlayView.tsx`, "utf8");
-    // The view goes home through the session and lands the page on the anchor.
+    // The view leaves for the Hall of Fame page.
     expect(src).toContain("onHallOfFame={hallOfFameExit}");
-    expect(src).toContain("landOnHallOfFame(document)");
   });
 
   it("the recap offers the back arrow and Home, wired to the session (B-12)", async () => {
@@ -987,18 +985,13 @@ describe("the recap's Hall of Fame link (P1-112)", () => {
     expect(src).toContain("onHome={goHomeFromCard}");
   });
 
-  it("the page lands on the Hall of Fame anchor once the panels are back", () => {
-    const scrolled: string[] = [];
-    const section = { scrollIntoView: () => scrolled.push("hall-of-fame") };
-    const doc = {
-      getElementById: (id: string) => (id === "hall-of-fame" ? section : null),
-    };
-    landOnHallOfFame(doc as unknown as Document);
-    expect(scrolled).toEqual(["hall-of-fame"]);
-    // A page without the section scrolls nothing and does not throw (failure path).
-    const bare = { getElementById: () => null };
-    expect(() => landOnHallOfFame(bare as unknown as Document)).not.toThrow();
-    expect(scrolled).toEqual(["hall-of-fame"]);
+  it("the exit leaves the game for the Hall of Fame page, and no anchor landing is left (UI v2 stage 2)", () => {
+    const src = readFileSync(`${dir}PlayView.tsx`, "utf8");
+    expect(src).toContain("window.location.assign(");
+    expect(src).toContain("HALL_OF_FAME_PAGE");
+    // Failure path: the anchor landing is gone with the section it scrolled to.
+    expect(src).not.toContain("landOnHallOfFame");
+    expect(src).not.toContain("landHall");
   });
 });
 

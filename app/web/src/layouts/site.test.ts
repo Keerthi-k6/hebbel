@@ -122,6 +122,15 @@ describe("how to play copy", () => {
     ]);
   });
 
+  it("no FAQ question or answer mentions the removed fly-through or sample run (D-119)", () => {
+    for (const f of HOW_TO_PLAY_FAQ)
+      expect(`${f.question} ${f.answer}`, f.question).not.toMatch(
+        /sample run|fly-through|flythrough/i,
+      );
+    // The guard itself notices the old sentence (failure path).
+    expect("A sample run doesn’t count.").toMatch(/sample run/i);
+  });
+
   it("answers every question and pins the rarity answer to the score model", () => {
     for (const f of HOW_TO_PLAY_FAQ) {
       expect(f.answer.length, f.question).toBeGreaterThan(20);

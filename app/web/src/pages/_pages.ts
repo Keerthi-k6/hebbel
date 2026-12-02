@@ -21,6 +21,12 @@ export const STATIC_PAGES: readonly PageInfo[] = [
       "Seven open-ended prompts about AI and computing, 25 seconds each. How rarity tiers, the pixel and sharing work, plus the FAQ.",
   },
   {
+    path: "/hall-of-fame/",
+    title: "Hebbel Hall of Fame",
+    description:
+      "Your personal best on this device and the public board for the daily set of seven prompts. Public rankings are not available yet.",
+  },
+  {
     path: "/about/",
     title: "About Hebbel and how to say it",
     description: "What Hebbel is and how to pronounce the name.",

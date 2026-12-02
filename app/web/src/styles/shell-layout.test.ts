@@ -213,16 +213,14 @@ describe("layout at the six viewports (css-level; no browser ran)", () => {
     });
   }
 
-  it("at 360x640 the home intro scrolls inside its own panel instead of the page", () => {
-    const { scrolls } = checkShell(
-      VIEWPORTS[0] as (typeof VIEWPORTS)[number],
-      sheets,
+  it("home does not scroll at any of the six sizes: no internal scroll box, no page scroll (stage 2)", () => {
+    expect(sheets.title).not.toMatch(
+      /\.hb-titleintro\s*\{[^}]*overflow(-y)?:\s*(auto|scroll)/,
     );
-    // Allowed: the intro owns an overflow-y: auto box and the page never scrolls (B-15);
-    // stage 2 cuts home to one action, which removes the scroll.
-    expect(sheets.title).toMatch(/\.hb-titleintro\s*\{[^}]*overflow-y:\s*auto/);
-    expect(scrolls).toHaveLength(1);
-    expect(scrolls[0]).toContain("360x640");
+    for (const v of VIEWPORTS) {
+      const rules = checkShell(v, sheets).problems.map((p) => p.rule);
+      expect(rules, v.name).not.toContain("home scrolls");
+    }
   });
 
   describe("failure paths: the check catches what it should", () => {
@@ -250,7 +248,7 @@ describe("layout at the six viewports (css-level; no browser ran)", () => {
         ).toContain("primary");
     });
 
-    it("a mascot station anchored under the dock is reported", () => {
+    it("a mascot station anchored under the actions is reported", () => {
       const planted: Sheets = {
         ...sheets,
         title: sheets.title.replace(
@@ -263,20 +261,51 @@ describe("layout at the six viewports (css-level; no browser ran)", () => {
         VIEWPORTS[0] as (typeof VIEWPORTS)[number],
         planted,
       );
-      expect(problems.map((p) => p.rule)).toContain("mascot clears the dock");
+      expect(problems.map((p) => p.rule)).toContain(
+        "mascot clears the actions",
+      );
     });
 
-    it("an intro reserve smaller than the mascot band is reported", () => {
+    it("a title group grown past the mascot band is reported", () => {
       const planted: Sheets = {
         ...sheets,
         title: sheets.title.replace(
-          /calc\(var\(--hb-space-48\) \* 4 \+ var\(--hb-space-24\) \+ var\(--hb-safe-bottom\)\)/,
-          "calc(var(--hb-space-48) * 2 + var(--hb-space-8) + var(--hb-safe-bottom))",
+          /(\.hb-wordmark\s*\{[^}]*font-size:\s*)var\(--hb-text-40\);/,
+          "$1 160px;",
         ),
       };
       expect(planted.title).not.toBe(sheets.title);
       const { problems } = checkShell(
-        VIEWPORTS[1] as (typeof VIEWPORTS)[number],
+        VIEWPORTS[0] as (typeof VIEWPORTS)[number],
+        planted,
+      );
+      expect(problems.map((p) => p.rule)).toContain("title clears the mascot");
+    });
+
+    it("an internal scroll box on the home intro is reported at every size", () => {
+      const planted: Sheets = {
+        ...sheets,
+        title: sheets.title.replace(
+          /(\.hb-titleintro\s*\{)/,
+          "$1\n  overflow-y: auto;",
+        ),
+      };
+      expect(planted.title).not.toBe(sheets.title);
+      for (const v of VIEWPORTS)
+        expect(
+          checkShell(v, planted).problems.map((p) => p.rule),
+          v.name,
+        ).toContain("home scrolls");
+    });
+
+    it("an intro wider than 480 reaches the mascot at 768 and is reported", () => {
+      const planted: Sheets = {
+        ...sheets,
+        title: sheets.title.replace("min(480px, 48%)", "min(530px, 70%)"),
+      };
+      expect(planted.title).not.toBe(sheets.title);
+      const { problems } = checkShell(
+        VIEWPORTS[3] as (typeof VIEWPORTS)[number],
         planted,
       );
       expect(problems.map((p) => p.rule)).toContain("intro clears the mascot");
