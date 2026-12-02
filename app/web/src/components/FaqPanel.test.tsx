@@ -33,6 +33,27 @@ describe("FaqPanel static render (the served markup)", () => {
     expect(html).toContain(`id="${FAQ_PANEL_HREF.slice(1)}"`);
   });
 
+  it("ends the panel on a question, so the last-question rule lands on a question (B-09)", () => {
+    // The page bottom's css closes the list with .hb-faq details:last-of-type;
+    // that rule only lands on a question if nothing but the heading and the
+    // details elements sit inside the section.
+    const section = /<section[^>]*id="faq"[^>]*>([\s\S]*?)<\/section>/.exec(
+      html,
+    )?.[1];
+    expect(section).toBeTruthy();
+    const tags = [...(section ?? "").matchAll(/<(h2|details)\b/g)].map(
+      (m) => m[1],
+    );
+    expect(tags[0]).toBe("h2");
+    expect(tags.length).toBe(9);
+    expect(tags.slice(1).every((t) => t === "details")).toBe(true);
+    expect((section ?? "").trimEnd().endsWith("</details>")).toBe(true);
+    // Failure path: a trailing element after the last question would take the
+    // closing rule's place and leave the real last question ruled off.
+    const withTrailer = `${section ?? ""}<p class="hb-trailer">planted</p>`;
+    expect(withTrailer.trimEnd().endsWith("</details>")).toBe(false);
+  });
+
   it("renders from the shared constant: a drifted list changes the markup (failure path)", () => {
     const drifted = HOW_TO_PLAY_FAQ.map((f, i) =>
       i === 0 ? { ...f, answer: "drifted copy" } : f,

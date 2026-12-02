@@ -10,6 +10,18 @@ interface Props {
   wide?: boolean;
 }
 
+/**
+ * Short footer labels (B-09): the header nav's words, not the full page titles,
+ * so the page ends on the same hierarchy it started on. A page missing from the
+ * map falls back to its title, so a new static page never renders an empty link.
+ */
+const FOOTER_LABELS: Record<string, string> = {
+  "/how-to-play/": "How to play",
+  "/about/": "About",
+  "/privacy/": "Privacy",
+  "/archive/": "Archive",
+};
+
 const { wide = false } = Astro.props;
 const base = demoBasePath(import.meta.env);
 ---
@@ -19,7 +31,7 @@ const base = demoBasePath(import.meta.env);
     <nav aria-label="Site">
       <ul>
         <li><a href={withBasePath(base, "/")}>Play</a></li>
-        {STATIC_PAGES.filter((p) => p.path !== "/").map((p) => <li><a href={withBasePath(base, p.path)}>{p.title}</a></li>)}
+        {STATIC_PAGES.filter((p) => p.path !== "/").map((p) => <li><a href={withBasePath(base, p.path)}>{FOOTER_LABELS[p.path] ?? p.title}</a></li>)}
       </ul>
     </nav>
   </footer>
@@ -30,7 +42,9 @@ const base = demoBasePath(import.meta.env);
     z-index: 2;
     max-width: 44rem;
     margin: 0 auto;
-    padding: 2rem 1.25rem 3rem;
+    /* The bottom padding clears the phone home bar (B-09): at least the page's
+       3rem of air, or the safe-area inset plus a normal block of air. */
+    padding: 2rem 1.25rem max(3rem, calc(env(safe-area-inset-bottom) + 1.5rem));
     color: #d7e3ff;
     line-height: 1.55;
   }
@@ -47,10 +61,33 @@ const base = demoBasePath(import.meta.env);
     border-radius: 10px;
     background: rgb(6 12 13 / 0.92);
   }
+  /* The page's close (B-09): a quiet rule across the column, then the links as one
+     wrapping row that shares the panels' edges. Muted, small, and green only on
+     hover or focus, so the ending never competes with the content above it. */
   .site-footer {
-    margin-top: 2rem;
-    padding-top: 1rem;
-    border-top: 1px solid #1d2a22;
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-hb-line);
+  }
+  .site-footer nav ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 1.75rem;
+    row-gap: 0.75rem;
+  }
+  .site-footer a {
+    color: var(--color-hb-muted);
+    font-size: 0.85rem;
+    text-decoration: none;
+  }
+  .site-footer a:hover,
+  .site-footer a:focus-visible {
+    color: #7cf5c4;
+    text-decoration: underline;
   }
   body { background: #05080a; }
 </style>

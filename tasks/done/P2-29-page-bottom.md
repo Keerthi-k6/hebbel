@@ -29,6 +29,7 @@ The page closes well: the FAQ end and the footer links read as a designed ending
 - the footer component or layout section and its test
 - `app/web/src/pages/index.astro`
 - `app/web/src/styles/**`
+- `app/e2e/play/mobile-layout.spec.ts` (the page-bottom step only, granted by the queue session under the D-063/D-066 standing permission: the acceptance criteria require extending the e2e layout pass P2-28 established with a page-bottom step, and that step lives in this spec — the builder's reading is confirmed)
 
 ## Acceptance criteria
 

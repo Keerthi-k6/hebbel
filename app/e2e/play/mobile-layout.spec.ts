@@ -8,8 +8,8 @@ skipOutsidePlay();
  * 430 px wide on a phone and 1280 and 1440 px wide on a laptop. The play
  * geometry suite owns the in-run fit at its own size list (430 included); this
  * spec owns the page around the game: the title screen's header and actions,
- * the grey note against the mascot, the signal cards' text containment, and
- * the dock never over content.
+ * the grey note against the mascot, the signal cards' text containment, the
+ * dock never over content, and the page bottom's close (B-09).
  */
 const WIDTHS = [
   { width: 360, height: 740, touch: true },
@@ -194,6 +194,97 @@ for (const size of WIDTHS) {
         return sb.bottom <= fb.bottom - 2 ? "clear" : "over";
       });
       expect(recap, "the recap strip stays inside its frame").not.toBe("over");
+    });
+
+    test("the page bottom closes clean (B-09)", async ({ page }) => {
+      await openHome(page);
+      await page.locator(".site-footer").scrollIntoViewIfNeeded();
+      await page.waitForTimeout(400);
+      expect(await noHorizontalScroll(page)).toBe(true);
+
+      // The FAQ end and the footer: the last question drops its rule so the
+      // panel's edge closes the list, the footer's rule spans the panels'
+      // width with air above it, and the links sit as one quiet wrapping row
+      // inside the column — no bullets, no indent, no overlapping boxes.
+      const bottom = await page.evaluate(() => {
+        const faq = document.querySelector(".hb-faq");
+        const footer = document.querySelector(".site-footer");
+        const column = document.querySelector(".site-copy");
+        if (!faq || !footer || !column) return null;
+        const fb = faq.getBoundingClientRect();
+        const tb = footer.getBoundingClientRect();
+        const cb = column.getBoundingClientRect();
+        const list = footer.querySelector("ul");
+        const listStyle = list ? getComputedStyle(list) : null;
+        const last = faq.querySelector("details:last-of-type");
+        const answer = last?.querySelector("p");
+        const links = [...footer.querySelectorAll("a")].map((a) => ({
+          text: a.textContent ?? "",
+          box: a.getBoundingClientRect(),
+        }));
+        const overlap = links.some(({ box: a }, i) =>
+          links.some(
+            ({ box: b }, j) =>
+              j > i &&
+              a.left < b.right - 1 &&
+              b.left < a.right - 1 &&
+              a.top < b.bottom - 1 &&
+              b.top < a.bottom - 1,
+          ),
+        );
+        return {
+          rule: getComputedStyle(footer).borderTopWidth,
+          gap: tb.top - fb.bottom,
+          spansColumn: Math.abs(tb.width - fb.width),
+          lastRule: last ? getComputedStyle(last).borderBottomWidth : null,
+          answerInside: (() => {
+            if (!last || !answer) return false;
+            const a = answer.getBoundingClientRect();
+            const l = last.getBoundingClientRect();
+            return a.top >= l.top - 1 && a.bottom <= l.bottom + 1;
+          })(),
+          bulleted: listStyle ? listStyle.listStyleType !== "none" : true,
+          indent: listStyle?.paddingLeft ?? "1px",
+          overlap,
+          insideColumn: links.every(
+            ({ box }) => box.left >= cb.left - 1 && box.right <= cb.right + 1,
+          ),
+          texts: links.map(({ text }) => text),
+        };
+      });
+      expect(bottom, "the FAQ panel and the footer are on the page").not.toBe(
+        null,
+      );
+      if (!bottom) return;
+      expect(
+        bottom.texts,
+        "the footer carries the site's short labels",
+      ).toEqual(["Play", "How to play", "About", "Privacy", "Archive"]);
+      expect(bottom.rule, "the footer closes with a visible rule").toBe("1px");
+      expect(
+        bottom.gap,
+        "air sits between the FAQ panel and the footer's rule",
+      ).toBeGreaterThanOrEqual(16);
+      expect(
+        bottom.spansColumn,
+        "the footer's rule spans the panels' width",
+      ).toBeLessThanOrEqual(2);
+      expect(bottom.lastRule, "the last FAQ question drops its rule").toBe(
+        "0px",
+      );
+      expect(
+        bottom.answerInside,
+        "the last answer sits inside its question",
+      ).toBe(true);
+      expect(bottom.bulleted, "the footer's links have no bullets").toBe(false);
+      expect(bottom.indent, "the footer's links carry no list indent").toBe(
+        "0px",
+      );
+      expect(bottom.overlap, "the footer's links never overlap").toBe(false);
+      expect(
+        bottom.insideColumn,
+        "every footer link sits inside the column",
+      ).toBe(true);
     });
   });
 }
