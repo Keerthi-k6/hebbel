@@ -1,6 +1,6 @@
 /*
- * The result and recap screens (UI v2 stage 4, docs/ui-spec-v1.md). One layer over the dimmed
- * scene: the same top bar as home (.hb-sitebar, title.css), then a panel in a centred column no
+ * The result and recap screens (UI v2 stage 4, docs/ui-spec-v1.md). One solid layer over the
+ * scene (B-28): the same top bar as home (.hb-sitebar, title.css), then a panel in a centred column no
  * wider than 480. The panel's own box scrolls when the content is taller than the screen, so
  * the page behind never moves (overscroll-behavior: contain, and the playing class locks the
  * page). Spacing and type use the stage 1 tokens only.

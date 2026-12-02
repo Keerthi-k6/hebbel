@@ -63,6 +63,12 @@ function offScale(css: string): string[] {
   return bad;
 }
 
+/** The global.css rules the reading pages render: the landing panels, the recap frame, the FAQ. */
+const pageRules = [...strip(globalCss).matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+  .filter((m) => /\.hb-(landing|rec|faq)/.test(m[1] ?? ""))
+  .map((m) => `${m[1]}{${m[2]}}`)
+  .join("\n");
+
 const px = (n: number) => `${n}px`;
 
 describe("reading pages use the stage 1 spacing scale (css-level)", () => {
@@ -71,6 +77,12 @@ describe("reading pages use the stage 1 spacing scale (css-level)", () => {
       expect(offScale(css)).toEqual([]);
     });
   }
+
+  it("so do the landing panels, the recap frame and the FAQ rules in global.css", () => {
+    expect(pageRules).toContain(".hb-rec-frame");
+    expect(pageRules).toContain(".hb-faq summary");
+    expect(offScale(pageRules)).toEqual([]);
+  });
 
   it("the scale check catches an off-scale number (failure path)", () => {
     expect(offScale(".a { padding: 14px; }")).toEqual(["padding: 14px"]);

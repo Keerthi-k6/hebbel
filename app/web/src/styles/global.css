@@ -49,14 +49,14 @@ body {
   line-height: var(--hb-leading-large);
 }
 .hb-landing-eyebrow {
-  margin: 0 0 6px;
+  margin: 0 0 var(--hb-space-8);
   font-size: 0.75rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--color-hb-muted);
 }
 .hb-landing-hero h1 {
-  margin: 0 0 10px;
+  margin: 0 0 var(--hb-space-12);
   font-size: clamp(1.6rem, 4.5vw, 2.4rem);
   line-height: 1.15;
 }
@@ -66,7 +66,7 @@ body {
   color: var(--color-hb-muted);
 }
 .hb-landing-more {
-  margin: 14px 0 0;
+  margin: var(--hb-space-16) 0 0;
 }
 .hb-landing-steps {
   counter-reset: hb-step;
@@ -154,7 +154,7 @@ body {
   --hb-u: calc(100vw / 100);
   position: relative;
   isolation: isolate;
-  padding: clamp(18px, 4vw, 36px);
+  padding: var(--hb-space-24);
   min-height: 270px;
   border: 1px solid #244449;
   background: #0b151c;
@@ -171,7 +171,7 @@ body {
   max-width: 570px;
 }
 .hb-rec-run-label {
-  margin: 0 0 6px;
+  margin: 0 0 var(--hb-space-8);
   color: var(--color-hb-cyan);
   font-size: 11px;
   letter-spacing: 0.13em;
@@ -191,16 +191,16 @@ body {
   letter-spacing: 0;
 }
 .hb-rec-chg {
-  margin: 2px 0 16px;
+  margin: var(--hb-space-4) 0 var(--hb-space-16);
   color: var(--color-hb-phosphor);
 }
 .hb-rec-label {
-  margin: 16px 0 8px;
+  margin: var(--hb-space-16) 0 var(--hb-space-8);
   font-size: 12px;
   color: var(--color-hb-muted);
 }
 .hb-rec-frame .hb-strip {
-  gap: 5px;
+  gap: var(--hb-space-4);
   flex-wrap: wrap;
 }
 .hb-rec-frame .hb-sq {

@@ -1136,5 +1136,8 @@ describe("a timed-out round is marked as signal lost (B-26)", () => {
     // The pasteable text is the brief's block: a timeout is a zero, written as the zero glyph.
     expect(html).toContain("HEBBEL · 45 / 700");
     expect(html).toContain("Pixel charge · 6%");
+    // A choice, pinned: the pasteable text writes a timeout as the zero glyph (the same
+    // glyph as a Hallucination, 0 points either way), never as an empty slot.
+    expect(html).toContain("▨ × × × × × ×");
   });
 });
