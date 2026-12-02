@@ -51,6 +51,7 @@ export function ShareCardView({
   onCopy,
   snapshotSrc,
   strip,
+  copyKind = "secondary",
 }: {
   input: ShareInput;
   state: CopyState;
@@ -58,6 +59,8 @@ export function ShareCardView({
   onCopy: (text: string) => Promise<void>;
   snapshotSrc?: string;
   strip?: readonly StripEntry[];
+  /** Copy result is the one primary only on the recap (UI v2 stage 4); elsewhere it is secondary. */
+  copyKind?: "primary" | "secondary";
 }) {
   const text = buildShareText(input);
   const glyphs = tierGlyphs(input.tiers);
@@ -84,23 +87,29 @@ export function ShareCardView({
           );
         })}
       </ol>
-      <pre className="hb-sharetext">{text}</pre>
       {img ? (
-        <img className="hb-snap" src={img} alt="Snapshot of your network" />
+        <img
+          className="hb-snap"
+          src={img}
+          width={480}
+          height={270}
+          alt="Your pixel mascot after the run"
+        />
       ) : null}
+      <pre className="hb-sharetext">{text}</pre>
       <p className="hb-note">
         The share version shows the score and the tiers, never your answers.
       </p>
-      <div>
+      <div className="hb-copyrow">
         <button
           type="button"
-          className="hb-btn hb-k-secondary"
+          className={`hb-btn hb-k-${copyKind}`}
           onClick={() => void onCopy(text)}
         >
           Copy result
         </button>
         <span className="hb-note" role="status" aria-live="polite">
-          {copyStatus(state) ? ` ${copyStatus(state)}` : ""}
+          {copyStatus(state)}
         </span>
       </div>
       {state === "failed" ? (

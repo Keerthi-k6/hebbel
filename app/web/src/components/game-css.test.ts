@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { RarityReveal } from "@hebbel/contracts";
 import { describe, expect, it } from "vitest";
+import { PICTURE_HEIGHT, PICTURE_WIDTH } from "../play/share-picture";
 import { resolveVars } from "../styles/css-tokens";
 import { rarityLine } from "./ResultCard";
 import { SIGNAL_LOST_LINE, TIER_LINES } from "./tiers";
@@ -22,6 +23,8 @@ function blocks(sel: string, source = css): string[] {
   }
   return out;
 }
+const strip = (source: string): string =>
+  source.replace(/\/\*[\s\S]*?\*\//g, "");
 const decl = (body: string, prop: string) =>
   body.match(new RegExp(`(?:^|[;\\s])${prop}:\\s*([^;]+)`))?.[1]?.trim();
 
@@ -852,177 +855,94 @@ describe("reduced motion css", () => {
   });
 });
 
-describe("recap card css (D-093 bug 1)", () => {
-  const layer = blocks(".hb-recaplayer", playCss).join(";");
-  const card = blocks(".hb-recap", playCss).join(";");
+/** The end screens' stylesheet (UI v2 stage 4). */
+const endCss = readFileSync(
+  fileURLToPath(new URL("../play/end.css", import.meta.url)),
+  "utf8",
+);
 
+describe("result and recap css (UI v2 stage 4)", () => {
+  const layer = blocks(".hb-endlayer", endCss).join(";");
+  const main = blocks(".hb-endmain", endCss).join(";");
+  const panel = blocks(".hb-endpanel", endCss).join(";");
   const alpha = (background: string): number =>
     Number.parseFloat(background.match(/\/\s*([\d.]+)\)/)?.[1] ?? "0");
 
-  it("the card is opaque, so no drawn icon shows through its text", () => {
-    const bg = decl(card, "background") ?? "";
-    expect(alpha(bg)).toBeGreaterThanOrEqual(0.95);
-  });
-
-  it("the alpha check catches a translucent recap card (failure path)", () => {
-    // The bug as D-093 measured it: the glass panel's 0.64 alpha let the tier icons
-    // collide with the text.
-    const planted = "background: rgb(6 13 14 / 0.64)";
-    expect(alpha(planted)).toBeLessThan(0.95);
-    expect(alpha(decl(card, "background") ?? "")).not.toBe(alpha(planted));
-  });
-
-  it("the layer covers the viewport and dims the scene behind the card", () => {
+  it("the layer covers the viewport, follows the visible height and dims the scene", () => {
     expect(decl(layer, "position")).toBe("fixed");
     expect(layer).toContain("inset: 0");
+    expect(decl(layer, "height")).toContain("100dvh");
     const dim = decl(layer, "background") ?? "";
-    expect(alpha(dim)).toBeGreaterThan(0.3);
+    expect(alpha(dim)).toBeGreaterThan(0.5);
     expect(alpha(dim)).toBeLessThan(1);
     expect(Number.parseInt(decl(layer, "z-index") ?? "0", 10)).toBeGreaterThan(
       1,
     );
   });
 
-  it("the share image preview is sized to the card width, with a height cap", () => {
-    const snap = blocks(".hb-recap .hb-snap", playCss).join(";");
+  it("the panel scrolls inside itself and never hands the scroll to the page", () => {
+    expect(decl(main, "overflow-y")).toBe("auto");
+    expect(decl(main, "overscroll-behavior")).toBe("contain");
+    expect(decl(main, "min-height")).toBe("0");
+    expect(decl(main, "flex")).toBe("1 1 0");
+  });
+
+  it("the check catches a panel that would grow past the screen (failure path)", () => {
+    const planted = main.replace("overflow-y: auto", "overflow-y: visible");
+    expect(decl(planted, "overflow-y")).not.toBe("auto");
+  });
+
+  it("the column is no wider than 480", () => {
+    expect(decl(panel, "max-width")).toBe("480px");
+  });
+
+  it("the share picture is shown whole: its ratio, contained, never cropped (B-20)", () => {
+    const snap = blocks(".hb-snap").join(";");
+    expect(decl(snap, "aspect-ratio")?.replace(/\s/g, "")).toBe("16/9");
+    expect(decl(snap, "object-fit")).toBe("contain");
     expect(decl(snap, "width")).toBe("100%");
-    expect(decl(snap, "max-width")).toBe("100%");
-    expect(snap).toContain("object-fit: cover");
-    expect(decl(snap, "max-height")).toBeDefined();
+    // The old preview cropped the live scene with cover inside a 96 px cap.
+    expect(snap).not.toContain("cover");
+    expect(snap).not.toContain("max-height");
+    expect(playCss).not.toContain("object-fit: cover");
+    expect(playCss).not.toContain(".hb-recap .hb-snap");
   });
 
-  it("the snap check catches the old fixed 260px preview (failure path)", () => {
-    expect(decl("width: 260px; max-width: 100%", "width")).not.toBe("100%");
+  it("the snap check catches the old cropped preview (failure path)", () => {
+    expect("object-fit: cover; max-height: 96px").toContain("cover");
+    expect(decl("object-fit: cover", "object-fit")).not.toBe("contain");
   });
 
-  /**
-   * The recap card's content height at a viewport, modelled from the declarations (the same
-   * approach as the sheet's model): the card padding, the kicker, the score, the two hint
-   * lines (hidden by the compact rule on short phone screens), and the share box with the
-   * strip, the three-line share text, the capped preview, the notes at their wrapped worst
-   * case and the three actions. The actions are part of the model, so a fit below the
-   * available height puts Copy result, Challenge a friend and View answers in the first
-   * screen without scrolling. Estimates throughout; the browser check is the corp run.
-   */
-  function recapContentHeight(w: number, h: number): number {
-    const pad = (decl(card, "padding") ?? "")
-      .split(" ")
-      .map((v) => evalLen(v ?? "0", w));
-    const padTop = pad[0] ?? 0;
-    const padX = pad[1] ?? 0;
-    const padBottom = pad.length >= 3 ? (pad[2] ?? 0) : (pad[0] ?? 0);
-    // The layer pads 8px a side (the env safe-area insets are 0 on the checked viewports).
-    const cardW = Math.min(560, w - 16);
-    const inner = cardW - 2 * padX;
-    const compact =
-      w <= 760 &&
-      h <= 660 &&
-      mediaBlock(css, "(max-height: 660px) and (max-width: 760px)").includes(
-        ".hb-hint",
-      );
-    const kicker =
-      evalLen(decl(blocks(".hb-kicker").join(";"), "font-size") ?? "0", w) *
-        1.5 +
-      4;
-    const pq =
-      evalLen(decl(blocks(".hb-pq").join(";"), "font-size") ?? "0", w) * 1.25;
-    const hintFont = evalLen(
-      decl(blocks(".hb-hint").join(";"), "font-size") ?? "0",
-      w,
-    );
-    const hints = compact ? 0 : 2 * (hintFont * 1.5 + 6);
-    const noteFont = evalLen(
-      decl(blocks(".hb-note").join(";"), "font-size") ?? "0",
-      w,
-    );
-    const noteLines = (chars: number) =>
-      Math.max(1, Math.ceil((chars * noteFont * MONO_EM) / inner));
-    const shareGap = evalLen(
-      decl(blocks(".hb-recap .hb-share", playCss).join(";"), "gap") ?? "0",
-      w,
-    );
-    const sharePad = evalLen(
-      decl(blocks(".hb-recap .hb-share", playCss).join(";"), "padding") ?? "0",
-      w,
-    );
-    const strip = evalLen(
-      decl(blocks(".hb-share .hb-sq").join(";"), "height") ?? "0",
-      w,
-    );
-    const pre =
-      evalLen(decl(blocks(".hb-sharetext").join(";"), "font-size") ?? "0", w) *
-      1.5 *
-      3;
-    const snap = evalLen(
-      decl(blocks(".hb-recap .hb-snap", playCss).join(";"), "max-height") ??
-        "0",
-      w,
-    );
-    const btn = evalLen(
-      decl(blocks(".hb-sharebox .hb-btn", playCss).join(";"), "min-height") ??
-        "0",
-      w,
-    );
-    const share =
-      2 * sharePad +
-      noteFont * 1.5 + // "Your signal"
-      strip +
-      pre +
-      snap +
-      noteLines(
-        "The share version shows the score and the tiers, never your answers."
-          .length,
-      ) *
-        noteFont *
-        1.5 +
-      btn +
-      shareGap * 5;
-    const boxGap = evalLen(
-      decl(blocks(".hb-recap .hb-sharebox", playCss).join(";"), "gap") ?? "0",
-      w,
-    );
-    // The B-17 gap between the score lines and the share box's top border.
-    const boxMargin = evalLen(
-      decl(blocks(".hb-recap .hb-sharebox", playCss).join(";"), "margin-top") ??
-        "0",
-      w,
-    );
-    const box =
-      boxMargin +
-      share +
-      noteLines(
-        "Set a score to beat · 315 pts. Your friend gets the same seven prompts."
-          .length,
-      ) *
-        noteFont *
-        1.5 +
-      btn + // Challenge a friend
-      noteFont * 1.5 + // the status line, conservatively non-empty
-      24 + // the collapsed View answers summary (unstyled; estimate)
-      btn + // the exits row: View Hall of Fame and Back to title (B-01) share one row
-      boxGap * 5;
-    return padTop + padBottom + kicker + pq + hints + box;
-  }
+  it("the picture's ratio matches what the canvas draws", () => {
+    expect(PICTURE_WIDTH / PICTURE_HEIGHT).toBeCloseTo(16 / 9, 2);
+  });
 
-  it("the card fits the viewport with all actions in the first screen at 360, 412 and 1440", () => {
-    for (const [w, h] of [
-      [360, 640],
-      [412, 915],
-      [1440, 900],
-    ] as const) {
-      const available = h - 16; // the layer's 8px padding a side
-      const content = recapContentHeight(w, h);
-      expect(
-        content,
-        `${w}x${h}: content ${content.toFixed(1)} exceeds ${available}`,
-      ).toBeLessThanOrEqual(available);
+  it("the end screens use the spacing and type scale only", () => {
+    const allowed = new Set(["0", "auto"]);
+    for (const m of strip(endCss).matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      for (const d of (m[2] ?? "").split(";")) {
+        const [prop, ...rest] = d.split(":");
+        const name = (prop ?? "").trim();
+        if (!/^(margin|padding|gap|font-size)/.test(name)) continue;
+        const value = rest.join(":");
+        const raw = value
+          .replace(/var\([^)]*\)/g, "")
+          .replace(/calc\(|\)/g, "")
+          .match(/-?\d+(\.\d+)?px/g);
+        expect(
+          raw ?? [],
+          `${(m[1] ?? "").trim()} ${name}: ${value.trim()}`,
+        ).toEqual([]);
+        for (const word of value.trim().split(/\s+/)) {
+          if (/^\d/.test(word)) expect(allowed.has(word), word).toBe(true);
+        }
+      }
     }
   });
 
-  it("the fit check catches an oversized preview cap (failure path)", () => {
-    // A planted 600px preview cap pushes the actions out of the first screen at 360x640.
-    const planted = recapContentHeight(360, 640) - 96 + 600;
-    expect(planted).toBeGreaterThan(640 - 16);
+  it("the scale check catches a raw padding (failure path)", () => {
+    const raw = "padding: 10px".match(/-?\d+(\.\d+)?px/g);
+    expect(raw).toEqual(["10px"]);
   });
 });
 

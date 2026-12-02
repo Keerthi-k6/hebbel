@@ -1,0 +1,140 @@
+/*
+ * The result and recap screens (UI v2 stage 4, docs/ui-spec-v1.md). One layer over the dimmed
+ * scene: the same top bar as home (.hb-sitebar, title.css), then a panel in a centred column no
+ * wider than 480. The panel's own box scrolls when the content is taller than the screen, so
+ * the page behind never moves (overscroll-behavior: contain, and the playing class locks the
+ * page). Spacing and type use the stage 1 tokens only.
+ */
+.hb-endlayer {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  height: var(--hb-vh, 100dvh);
+  background: rgb(2 6 8 / 0.84);
+  pointer-events: auto;
+}
+.hb-endbarleft {
+  display: flex;
+  align-items: center;
+  gap: var(--hb-space-8);
+  min-width: 0;
+}
+.hb-endmain {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--hb-space-16) calc(var(--hb-gutter) + var(--hb-safe-right))
+    calc(var(--hb-space-16) + var(--hb-safe-bottom))
+    calc(var(--hb-gutter) + var(--hb-safe-left));
+}
+.hb-endpanel {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 480px;
+  min-height: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--hb-space-16);
+}
+/* The result: the score block centred in the free space, the actions low where the thumb is. */
+.hb-endbody {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--hb-space-24);
+  text-align: center;
+}
+.hb-endactions {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--hb-space-8);
+}
+.hb-endactions .hb-btn {
+  width: 100%;
+}
+
+/* The score block, shared by both screens. */
+.hb-scoreblock {
+  text-align: center;
+}
+.hb-scoreblock .hb-kicker {
+  margin: 0 0 var(--hb-space-8);
+}
+.hb-score {
+  margin: 0;
+  font-size: var(--hb-text-40);
+  line-height: var(--hb-leading-large);
+  font-weight: 700;
+  color: var(--color-hb-fg);
+}
+.hb-score small {
+  font-size: var(--hb-text-20);
+  font-weight: 400;
+  color: var(--color-hb-muted);
+}
+.hb-charge {
+  margin: var(--hb-space-8) 0 0;
+  font-size: var(--hb-text-14);
+  line-height: var(--hb-leading-body);
+  color: var(--color-hb-cyan);
+}
+.hb-chargebar {
+  width: min(240px, 100%);
+  height: 8px;
+  margin: var(--hb-space-8) auto 0;
+  border-radius: var(--hb-radius-pill);
+  background: var(--color-hb-line);
+  overflow: hidden;
+}
+.hb-chargebar > span {
+  display: block;
+  height: 100%;
+  background: var(--color-hb-green);
+}
+/* "Personal best set." sits in its own line with room below it (B-17): the panel's gap
+   separates it from the share box, and the block adds its own space under the line. */
+.hb-recordline {
+  margin: var(--hb-space-12) 0 0;
+  font-size: var(--hb-text-14);
+  line-height: var(--hb-leading-body);
+  color: var(--color-hb-phosphor);
+}
+.hb-recap .hb-scoreblock {
+  padding-bottom: var(--hb-space-8);
+}
+
+/* The tier strip on the end screens: bigger squares than the HUD's, centred. */
+.hb-endlayer .hb-strip {
+  justify-content: center;
+  gap: var(--hb-space-8);
+}
+.hb-endlayer .hb-sq {
+  width: 36px;
+  height: 36px;
+  font-size: var(--hb-text-16);
+  border-radius: var(--hb-radius);
+}
+.hb-endlayer .hb-share .hb-strip {
+  justify-content: flex-start;
+}
+
+/* The recap's share box: the picture whole, Copy result, then the rest. */
+.hb-endpanel .hb-sharebox {
+  gap: var(--hb-space-16);
+}
+.hb-sharechallenge {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hb-space-8);
+}
+.hb-halllink {
+  align-self: center;
+}

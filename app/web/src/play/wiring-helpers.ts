@@ -253,17 +253,22 @@ export async function playRound(
   }
 }
 
-/** Plays a whole run from the intro to the recap, advancing with Next round. */
+/**
+ * Plays a whole run from the intro to the recap, advancing with Next round. The last verdict
+ * leads to the result screen (UI v2 stage 4); the recap opens by choice, so this helper
+ * takes that step too. `toResult` stops on the result screen instead.
+ */
 export async function finishRun(
   t: DemoHarness,
   script: readonly (readonly string[] | "timeout")[] = AUDIT_RUN,
-  opts: { skip?: boolean } = {},
+  opts: { skip?: boolean; toResult?: boolean } = {},
 ): Promise<void> {
   t.controller.continue();
   for (const round of script) {
     await playRound(t, round, opts);
     t.controller.continue();
   }
+  if (!opts.toResult) t.controller.showRecap();
 }
 
 /** The run score recomputed from the contracts, never typed (the acceptance rule). */

@@ -488,7 +488,14 @@ describe("epoch end and reload", () => {
     const t = setup();
     const scene = await toPrompt(t);
     await playDay(t, scene);
-    expect(t.controller.getSnapshot().phase).toBe("epoch_end");
+    // The result screen is the first end screen, and the celebration plays under it.
+    expect(t.controller.getSnapshot().phase).toBe("result");
+    await flush();
+    expect(scene.fake.playEpochEnd).toHaveBeenCalledOnce();
+    // Opening the recap from the result screen must not play it a second time.
+    t.controller.showRecap();
+    await flush();
+    t.controller.showResult();
     await flush();
     expect(scene.fake.playEpochEnd).toHaveBeenCalledOnce();
     expect(scene.playing).toBe(true);

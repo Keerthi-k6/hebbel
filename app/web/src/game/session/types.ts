@@ -192,12 +192,19 @@ export interface EpochEndSnapshot extends Common {
 }
 
 /**
- * The finished day's last result, shown on its own (B-12): the screen between the
- * recap and home. The card is rebuilt from the stored round, so a typed answer with
- * no display name and the judge's reveal extras are absent here.
+ * The finished day's result screen (B-12, UI v2 stage 4): the score, the pixel charge and
+ * the seven tiers, between the last verdict and the recap, and between the recap and home.
+ * It carries the epoch-end inputs, so the scene celebrates here and the recap never replays
+ * it. The last round's card is rebuilt from the stored round, so a typed answer with no
+ * display name and the judge's reveal extras are absent.
  */
 export interface ResultSnapshot extends Common {
   phase: "result";
+  /** For `playEpochEnd`. */
+  summary: EpochSummary;
+  /** The run's score and tiers, tiers only, never answers. */
+  share: EpochEndSnapshot["share"];
+  network: NetworkVisualState;
   card:
     | { kind: "scored"; tier: TierId; display: string | null; points: number }
     | { kind: "lost" };

@@ -8,6 +8,7 @@ import {
   INVALID_CHALLENGE_NOTE,
   readChallenge,
 } from "./challenge";
+import { finalPicture } from "./EndScreens";
 import {
   fakeRenderer,
   flush,
@@ -20,6 +21,7 @@ import {
   answerLine,
   HALL_OF_FAME_HREF,
   MANUAL_HINT,
+  PICTURE_FAILED_NOTE,
   type ShareDeps,
   ShareSectionView,
 } from "./ShareSection";
@@ -27,6 +29,8 @@ import { browserShareEnv, copyWithFallback, type ShareEnv } from "./share-env";
 import { INITIAL_SHARE_STATE, ShareModel } from "./share-model";
 
 const noop = () => {};
+/** The visible text of a markup string: tags dropped, entities left alone. */
+const textOf = (markup: string) => markup.replace(/<[^>]+>/g, "");
 const actions: PlayActions = {
   start: noop,
   title: noop,
@@ -85,6 +89,8 @@ async function finishDay(tier: TierId = "fine") {
     await flush();
     t.controller.continue();
   }
+  // The last verdict leads to the result screen; the recap opens by choice (UI v2 stage 4).
+  t.controller.showRecap();
   return { t, scene };
 }
 
@@ -96,6 +102,7 @@ function inputOf(t: Harness) {
     points: s.share.points,
     tiers: s.share.tiers,
     strip: s.strip,
+    picture: finalPicture(s.share),
   };
 }
 
@@ -295,7 +302,7 @@ describe("snapshot picture", () => {
     expect(await model.copyText("x")).toBe(true);
     const out = viewOf(t, deps(), model.getState());
     expect(out).not.toContain("<img");
-    expect(out).toContain("The snapshot did not load.");
+    expect(out).toContain(PICTURE_FAILED_NOTE);
     expect(out).toContain("HEBBEL · 315 / 700");
   });
 
@@ -304,6 +311,8 @@ describe("snapshot picture", () => {
       undefined,
       "data:text/html,<script>",
       new Blob(["x"], { type: "text/html" }),
+      // An empty picture is never shown (B-20).
+      new Blob([], { type: "image/png" }),
     ];
     for (const j of junk) {
       const model = new ShareModel({
@@ -525,7 +534,7 @@ describe("the run recap", () => {
     const { t } = await finishDay("fine");
     const out = html(t, deps());
     expect(out).toContain("Training complete");
-    expect(out).toContain("315 / 700");
+    expect(textOf(out)).toContain("315 / 700");
     expect(out).toContain("Pixel charge · 45%");
     expect(out).toContain("Your signal");
     expect(out).toContain("Copy result");
@@ -548,10 +557,12 @@ describe("the run recap", () => {
     expect(out).toContain('aria-label="Round 7 · Fine-tuned · 45 pts"');
   });
 
-  it("the private answers list is collapsed by default and holds the round's answers", async () => {
+  it("the private answers list is open by default and holds the round's answers (UI v2 stage 4)", async () => {
     const { t } = await finishDay("fine");
     const out = html(t, deps());
-    expect(out).toMatch(/<details class="hb-private"(?![^>]*\sopen)/);
+    expect(out).toMatch(/<details class="hb-private" open/);
+    // One line per round, seven in all, each with the typed text, the tier and the points.
+    expect(out.match(/Shown name · Fine-tuned · 45 pts/g)?.length).toBe(7);
     expect(out).toContain("Shown name · Fine-tuned · 45 pts");
     // A timeout row reads as signal lost, a missing one as not answered.
     expect(answerLine({ kind: "timeout" })).toBe("Signal lost · 0 pts");
@@ -570,7 +581,7 @@ describe("the run recap", () => {
     const { t } = await finishDay("fine");
     const out = html(t, undefined);
     expect(out).toContain("Training complete");
-    expect(out).toContain("315 / 700");
+    expect(textOf(out)).toContain("315 / 700");
     expect(out).not.toContain("Your signal");
     expect(out).not.toContain("View answers");
   });
@@ -608,19 +619,56 @@ describe("the run recap", () => {
     expect(out).not.toContain("View answers");
   });
 
-  it("the recap is a fitted card on its own layer over the dimmed scene (D-093 bug 1)", async () => {
+  it("the recap is one layer with its own scrolling panel and the shared top bar (UI v2 stage 4)", async () => {
     const { t } = await finishDay("fine");
     const out = html(t, deps());
-    // The layer and the opaque card wrap the recap; the old scrolling centre panel is gone.
-    expect(out).toContain('class="hb-recaplayer"');
-    expect(out).toContain('class="hb-recap" aria-label="Run recap"');
-    expect(out).not.toContain("hb-panelscroll");
+    expect(out).toContain('class="hb-endlayer" data-screen="recap"');
+    expect(out).toContain(
+      'class="hb-endpanel hb-recap" aria-label="Run recap"',
+    );
+    // The top bar: back arrow, the mark linking home, Menu and sound.
+    expect(out).toContain('aria-label="Back to result"');
+    expect(out).toContain('aria-label="Hebbel home"');
+    expect(out).toContain(">Menu</button>");
+    // Home and Hall of Fame: Home is a button, Hall of Fame a quiet link.
+    expect(out).toContain('hb-k-secondary">Home</button>');
+    expect(out).toMatch(
+      /class="hb-k-quiet hb-halllink"[^>]*>View Hall of Fame/,
+    );
+    // One primary on the screen: Copy result.
+    expect(out.match(/hb-k-primary/g)?.length).toBe(1);
+    expect(out).not.toContain("hb-recaplayer");
     // Failure path: a phase that is not the recap mounts no layer.
     const t2 = setup();
     t2.director.attach();
     await t2.controller.start();
     t2.controller.continue();
-    expect(html(t2, deps())).not.toContain("hb-recaplayer");
+    expect(html(t2, deps())).not.toContain("hb-endlayer");
+  });
+
+  it("the picture slot is empty until the picture is ready, and a failed picture says what still works (B-17, B-20)", async () => {
+    const { t } = await finishDay("fine");
+    const loading = viewOf(t, deps());
+    expect(loading).not.toContain("hb-snap");
+    const none = viewOf(t, deps(), { picture: { status: "none" } });
+    expect(none).not.toContain("hb-snap");
+    expect(none).toContain(PICTURE_FAILED_NOTE);
+    expect(none).not.toContain("did not load");
+    const ready = viewOf(t, deps(), {
+      picture: { status: "ready", src: "blob:http://x/1" },
+    });
+    expect(ready).toContain('class="hb-snap"');
+    expect(ready).toContain('width="480" height="270"');
+  });
+
+  it("the share text carries no answers even with a picture (failure path)", async () => {
+    const { t } = await finishDay("fine");
+    const ready = viewOf(t, deps(), {
+      picture: { status: "ready", src: "blob:http://x/1" },
+    });
+    // The alt text names the mascot, never an answer.
+    expect(ready).toContain('alt="Your pixel mascot after the run"');
+    expect(ready).not.toContain(ANSWER);
   });
 });
 
