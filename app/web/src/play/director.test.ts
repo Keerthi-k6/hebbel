@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import { JUDGE_RESTING_MESSAGE } from "../game/session";
 import type { DirectorAudio } from "./audio-cues";
 import {
-  AUTO_CONTINUE_MS,
   FAST_SPEED,
   FIRST_RUN_CAPTION_MS,
   LOW_QUALITY_NOTE,
@@ -370,19 +369,18 @@ describe("settings", () => {
     expect(t.director.getView().reduceEffects).toBe(true);
   });
 
-  it("wait for continue off: the card moves on by itself after a pause, and Continue cancels it", async () => {
+  it("wait for continue off: the director never moves a card on by itself (the verdict owns the wait)", async () => {
     const t = setup();
     const scene = await toPrompt(t);
     t.controller.setSettings({ waitForContinue: false });
     await answer(t, "fine");
     scene.finish();
     await flush();
-    expect(liveTimers(t)).toHaveLength(1);
-    expect(liveTimers(t)[0]?.ms).toBe(AUTO_CONTINUE_MS);
-    t.controller.tick();
-    expect(liveTimers(t)).toHaveLength(1);
-    liveTimers(t)[0]?.fn();
-    expect(t.controller.getSnapshot().phase).toBe("prompt");
+    expect(liveTimers(t)).toHaveLength(0);
+    expect(t.controller.getSnapshot()).toMatchObject({
+      phase: "scored",
+      step: "card",
+    });
   });
 
   it("wait for continue on: no timer", async () => {
@@ -456,25 +454,6 @@ describe("replay", () => {
       phase: "scored",
       step: "card",
     });
-  });
-
-  it("pauses the auto-continue timer and starts it again afterwards", async () => {
-    const t = setup();
-    const scene = await toPrompt(t);
-    t.controller.setSettings({ waitForContinue: false });
-    await answer(t, "fine");
-    scene.finish();
-    await flush();
-    // The replay's own think bloops (item 20) run on their own timers; the auto-continue
-    // is what pauses here.
-    const autoTimers = () =>
-      liveTimers(t).filter((x) => x.ms === AUTO_CONTINUE_MS);
-    expect(autoTimers()).toHaveLength(1);
-    t.director.replay();
-    expect(autoTimers()).toHaveLength(0);
-    scene.finish();
-    await flush();
-    expect(autoTimers()).toHaveLength(1);
   });
 });
 
