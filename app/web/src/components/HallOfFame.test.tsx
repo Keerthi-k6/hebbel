@@ -58,7 +58,10 @@ describe("HallOfFame static render (the served markup)", () => {
 
   it("carries the exact unavailable row string", () => {
     expect(html).toContain(HALL_OF_FAME_BOARD_UNAVAILABLE);
-    expect(html).toContain("Public rankings are unavailable in this preview.");
+    // B-19, the B-05 class: the live site is not a preview, so the row says what is
+    // true — the rankings are not available yet.
+    expect(html).toContain("Public rankings are not available yet.");
+    expect(html).not.toContain("in this preview");
   });
 
   it("carries no value before hydration: no score and no empty-state line", () => {

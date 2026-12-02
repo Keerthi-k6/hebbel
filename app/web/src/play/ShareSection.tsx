@@ -277,7 +277,7 @@ export function ShareSectionView({
       ) : null}
       <p className="hb-note" role="status" aria-live="polite">
         {state.picture.status === "loading" ? "Taking a picture. " : ""}
-        {state.picture.status === "none" ? "No picture this time. " : ""}
+        {state.picture.status === "none" ? "The snapshot did not load. " : ""}
         {state.link === "copied" ? "Challenge link copied. " : ""}
       </p>
       {state.link === "manual" && link ? (

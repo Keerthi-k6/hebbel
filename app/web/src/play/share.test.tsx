@@ -295,7 +295,7 @@ describe("snapshot picture", () => {
     expect(await model.copyText("x")).toBe(true);
     const out = viewOf(t, deps(), model.getState());
     expect(out).not.toContain("<img");
-    expect(out).toContain("No picture this time.");
+    expect(out).toContain("The snapshot did not load.");
     expect(out).toContain("HEBBEL · 315 / 700");
   });
 

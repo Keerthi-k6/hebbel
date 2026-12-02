@@ -132,10 +132,13 @@ body {
   min-height: 44px;
 }
 /* The recap's tighter share box and its preview (D-093 bug 1): the overrides sit after the
-   base rules they refine. The share image preview is sized to the card width; the height
-   stays capped so the preview can never push the actions out of the first screen. */
+   base rules they refine. The box keeps a gap below the score lines, so "Personal best
+   set." no longer touches the box's top border (B-17). The share image preview is sized to
+   the card width; the height stays capped so the preview can never push the actions out of
+   the first screen. */
 .hb-recap .hb-sharebox {
   gap: 6px;
+  margin-top: 8px;
 }
 .hb-recap .hb-share {
   gap: 8px;
