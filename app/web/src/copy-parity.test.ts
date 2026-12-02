@@ -76,7 +76,7 @@ const DEVIATIONS: readonly Deviation[] = [
   {
     match: "Public rankings are unavailable right now",
     reason:
-      "P1-81 (D-082 point 1): the fallback pins 'Public rankings are unavailable in this preview.' instead of the brief's 'right now'.",
+      "P1-81 (D-082 point 1), reworded by P2-33 (B-19, the B-05 class): the board row pins 'Public rankings are not available yet.' instead of the brief's 'right now'.",
   },
   {
     match: "Your best",

@@ -65,6 +65,12 @@
   align-items: center;
   min-height: var(--hb-touch, 44px);
   color: var(--color-hb-cyan);
+  /* The site's own link style (the footer's): quiet at rest, underline on interaction.
+     The browser's default blue underline read as unstyled chrome (B-18). */
+  text-decoration: none;
+}
+.hb-sitenav a:hover,
+.hb-sitenav a:focus-visible {
   text-decoration: underline;
 }
 
@@ -193,7 +199,9 @@
 }
 .hb-titleactions {
   display: flex;
-  align-items: center;
+  /* Top-aligned, so the party wrapper's note cannot lift its button above the other
+     two (B-18): the three buttons share one row and the note stays under its own. */
+  align-items: flex-start;
   flex-wrap: wrap;
   gap: 10px;
 }
@@ -378,17 +386,25 @@
 }
 
 /* Phones (D-117 bugs B-04 and B-05): the intro joins the flow under the sitebar, so it
-   can never slide under the mascot whatever it grows to; the hero grows with it instead.
-   It stays positioned (relative, offsets cleared) so it paints above the board layer,
-   which is absolute and would otherwise cover it. The station anchors to the hero's
-   bottom edge, above the dock's Controls row, and the intro reserves its band with a
-   bottom margin, so the two never overlap at 360, 390 or 430 wide. The three actions
-   stack as one full-width column, so they wrap evenly and share a left edge. */
+   can never slide under the mascot whatever it grows to; it paints above the board layer,
+   which is absolute and would otherwise cover it. The hero is exactly one viewport tall
+   (B-15): the station anchors 64 px above its bottom edge, which is the viewport's bottom,
+   so the mascot stays fully above the dock's Controls row instead of half hiding behind
+   it on a 640-high screen. The intro takes the space between the sitebar and the mascot's
+   band and scrolls inside itself when the copy runs longer, so nothing overlaps at 360,
+   390 or 430 wide. The three actions stack as one full-width column, so they wrap evenly
+   and share a left edge. */
 @media (max-width: 680px) {
+  .hb-title {
+    height: var(--hb-vh, 100dvh);
+  }
   .hb-titleintro {
     position: relative;
     inset: auto;
     width: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
     margin: 12px 18px 200px;
     transform: none;
   }

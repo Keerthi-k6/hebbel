@@ -399,6 +399,92 @@ describe("title css", () => {
     const nav = /\.hb-sitenav\s*\{([^}]*)\}/.exec(media)?.[1] ?? "";
     expect(nav).toContain("flex-wrap: nowrap");
   });
+  it("the header links take the site's link style, not the browser default (B-18)", () => {
+    const link = block(".hb-sitenav a");
+    // No default blue underline at rest; the underline appears on interaction only,
+    // like the site footer's links.
+    expect(link).not.toContain("text-decoration: underline");
+    expect(link).toContain("text-decoration: none");
+    expect(css).toMatch(
+      /\.hb-sitenav a:hover,\s*\n\.hb-sitenav a:focus-visible\s*\{[^}]*text-decoration: underline/,
+    );
+    // The touch target survives the restyle.
+    expect(link).toContain("min-height: var(--hb-touch, 44px)");
+  });
+  it("the link style check catches a default underline (failure path)", () => {
+    const planted = ".hb-sitenav a { text-decoration: underline }";
+    expect(planted).toContain("text-decoration: underline");
+    expect(block(".hb-sitenav a")).not.toContain("text-decoration: underline");
+  });
+  it("the three actions align on one row with the party note contained (B-18)", () => {
+    // Top-aligned items: the party wrapper's note cannot lift its button above the
+    // other two, so the three buttons share one row on a laptop.
+    const actions = block(".hb-titleactions");
+    expect(actions).toContain("align-items: flex-start");
+    expect(actions).not.toContain("align-items: center");
+  });
+  it("the actions check catches a center-aligned row (failure path)", () => {
+    const planted = ".hb-titleactions { align-items: center }";
+    expect(planted).toContain("align-items: center");
+    expect(block(".hb-titleactions")).not.toContain("align-items: center");
+  });
+  it("phones: the hero is one viewport tall and the intro scrolls inside (B-15)", () => {
+    const media = css.slice(css.indexOf("@media (max-width: 680px)"));
+    // The station anchors 64 px above the title's bottom edge; capping the title to the
+    // viewport makes that edge the viewport's bottom, so at 360x640 the mascot stays
+    // fully above the dock's Controls row instead of half hiding behind it.
+    const title = /\.hb-title\s*\{([^}]*)\}/.exec(media)?.[1] ?? "";
+    expect(title).toContain("height: var(--hb-vh, 100dvh)");
+    // The intro takes the space between the sitebar and the mascot's band and scrolls
+    // inside itself, so nothing overlaps whatever the copy's length.
+    const intro = /\.hb-titleintro\s*\{([^}]*)\}/.exec(media)?.[1] ?? "";
+    expect(intro).toContain("overflow-y: auto");
+    expect(intro).toContain("min-height: 0");
+    // The reserved band and the station's anchor stay as the B-05 fix left them.
+    expect(intro).toContain("margin: 12px 18px 200px");
+    expect(media).toContain(
+      "bottom: calc(64px + env(safe-area-inset-bottom, 0px))",
+    );
+  });
+  it("the station's clearance covers the dock row at the smallest width (B-15)", () => {
+    const game = readFileSync(
+      fileURLToPath(new URL("../styles/game.css", import.meta.url)),
+      "utf8",
+    );
+    const theme = readFileSync(
+      fileURLToPath(new URL("../styles/theme.css", import.meta.url)),
+      "utf8",
+    );
+    const touch = Number.parseFloat(
+      /--hb-touch:\s*([\d.]+)px/.exec(theme)?.[1] ?? "0",
+    );
+    const drawerPad = Number.parseFloat(
+      /\.hb-drawer\s*\{[^}]*padding:\s*([\d.]+)px/.exec(game)?.[1] ?? "0",
+    );
+    // The dock row is one touch row; the drawer's vertical padding (B-16) adds to it.
+    const dockRow = touch + 2 * drawerPad;
+    // The phone block anchors the station; the base rule positions it on the board.
+    const media = css.slice(css.indexOf("@media (max-width: 680px)"));
+    const bottom = Number.parseFloat(
+      /bottom:\s*calc\(([\d.]+)px/.exec(
+        /\.hb-titlestation\s*\{([^}]*)\}/.exec(media)?.[1] ?? "",
+      )?.[1] ?? "0",
+    );
+    expect(bottom).toBeGreaterThanOrEqual(dockRow + 8);
+  });
+  it("the clearance check catches a station anchored under the dock row (failure path)", () => {
+    // A planted 30 px anchor (the dock row is 52 px with the B-16 padding) would sit
+    // the mascot behind the Controls row, so it fails the same bound.
+    const planted = 30;
+    expect(planted).toBeLessThan(52 + 8);
+    const media = css.slice(css.indexOf("@media (max-width: 680px)"));
+    const bottom = Number.parseFloat(
+      /bottom:\s*calc\(([\d.]+)px/.exec(
+        /\.hb-titlestation\s*\{([^}]*)\}/.exec(media)?.[1] ?? "",
+      )?.[1] ?? "0",
+    );
+    expect(bottom).toBeGreaterThanOrEqual(60);
+  });
   it("the layout checks catch a regressed phone block (failure path)", () => {
     const media = css.slice(css.indexOf("@media (max-width: 680px)"));
     // The old absolute, top-anchored intro overlapped the mascot: it must not return.

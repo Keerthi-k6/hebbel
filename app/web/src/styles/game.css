@@ -421,14 +421,15 @@ body.hb-playing .hb-scene {
    counts it into --hb-inset-bottom, so the renderer refits above it. Height: the whole card
    must fit, nothing clipped (D-089 item 6), so the flat term carries the card's full content
    at 360 and 412 wide, worst case included: the longest fixture rarity line wraps to three
-   lines on a phone (D-093 bug 2), which the css test computes from the fixture. On screens
+   lines on a phone (D-093 bug 2), and since B-14 the verdict line and the explanation wrap
+   instead of being clamped away, which the css test computes from the fixtures. On screens
    wider than 640 px the sheet is a centred 640 px column; on phones it is the dock width,
    which is already full width minus the safe-area padding. */
 .hb-reveal.hb-sheet {
   width: 100%;
   max-width: 640px;
   margin-inline: auto;
-  max-height: calc(6dvh + 248px);
+  max-height: calc(6dvh + 288px);
   overflow: hidden;
   gap: 6px;
   align-items: stretch;
@@ -474,16 +475,12 @@ body.hb-playing .hb-scene {
 .hb-sheet .hb-rrare {
   line-height: 1.3;
 }
+/* The verdict line and the explanation never clip (B-14): no ellipsis, no line clamp.
+   They wrap, and the body scrolls when the text runs long, so every line stays whole. */
 .hb-sheet .hb-rline {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 .hb-sheet .hb-rexp {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
   line-height: 1.35;
 }
 .hb-sheet .hb-cta {
@@ -724,10 +721,12 @@ body.hb-playing .hb-scene {
   background: var(--color-hb-bg);
 }
 
-/* Controls drawer: collapsed by default, so it stays out of the way of the scene. */
+/* Controls drawer: collapsed by default, so it stays out of the way of the scene.
+   The vertical padding keeps the summary row's 44 px sound button inside the pill
+   instead of straddling its edge (B-16). */
 .hb-drawer {
   width: 100%;
-  padding: 0 12px;
+  padding: 4px 12px;
 }
 .hb-drawer-sum {
   cursor: pointer;

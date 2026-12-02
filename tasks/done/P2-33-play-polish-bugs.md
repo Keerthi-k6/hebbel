@@ -29,6 +29,7 @@ The six polish bugs close: no clipped verdict text, no mascot over the Controls 
 - `app/web/src/styles/**` and the style tests
 - `app/web/src/components/**` and their tests (the result card, the sound button, the recap components, the Hall of Fame panel)
 - `app/web/src/play/**` and its tests (only what the recap spacing needs)
+- `app/web/src/copy-parity.test.ts` (the one stale deviation-reason line only, granted by the queue session under the D-063/D-066 standing permission: the B-19 rewording changed the Hall of Fame line the reason documents, so the comment now names the old wording; refresh the reason text to the new line — the test's match key is the brief's own string and is unaffected)
 
 ## Acceptance criteria
 

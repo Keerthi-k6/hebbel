@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import type { RarityReveal } from "@hebbel/contracts";
 import { describe, expect, it } from "vitest";
 import { rarityLine } from "./ResultCard";
+import { SIGNAL_LOST_LINE, TIER_LINES } from "./tiers";
 
 const css = readFileSync(
   fileURLToPath(new URL("../styles/game.css", import.meta.url)),
@@ -142,10 +143,12 @@ const lastDecl = (sel: string, prop: string) => {
 /**
  * The sheet's whole content height at a viewport width, modelled from the css declarations
  * (D-089 item 6): padding, the head row (the 66px mascot or the tier plus answer), the points
- * row, the one dry line, a two-line clamped explanation, the rarity line at its worst case,
- * the body gaps, the sheet gap and the Continue row. Every rendered line stays whole only
- * while this fits the cap; the dev handle's per-line boxes (P1-67) check the same boxes
- * in a real browser, which this environment does not lay out.
+ * row, the one dry line, the explanation, the rarity line at its worst case, the body gaps,
+ * the sheet gap and the Continue row. Since B-14 no line is clamped or ellipsised, so the
+ * model wraps the dry line and the explanation like every other line: the verdict line at
+ * its longest (the tier lines plus signal lost) and the fixture's explanation. Every
+ * rendered line stays whole only while this fits the cap; the dev handle's per-line boxes
+ * (P1-67) check the same boxes in a real browser, which this environment does not lay out.
  */
 function sheetContentHeight(w: number): number {
   const sheet = blocks(".hb-reveal.hb-sheet").join(";");
@@ -179,13 +182,16 @@ function sheetContentHeight(w: number): number {
     ) * 1.5;
   const pts =
     evalLen(decl(blocks(".hb-rpts").join(";"), "font-size") ?? "0", w) * 1.35;
-  const line =
-    evalLen(decl(blocks(".hb-rline").join(";"), "font-size") ?? "0", w) * 1.4;
+  const lineFont = evalLen(
+    decl(blocks(".hb-rline").join(";"), "font-size") ?? "0",
+    w,
+  );
+  const line = lineFont * 1.4 * verdictLines(lineFont, w);
   const expFont = evalLen(lastDecl(".hb-rexp", "font-size") ?? "0", w);
   const expLh = Number.parseFloat(
     decl(blocks(".hb-sheet .hb-rexp").join(";"), "line-height") ?? "1.35",
   );
-  const exp = expFont * expLh * 2;
+  const exp = expFont * expLh * explanationLines(expFont, w);
   const rareFont = evalLen(
     decl(blocks(".hb-rrare").join(";"), "font-size") ?? "0",
     w,
@@ -228,6 +234,55 @@ function rarityLines(w: number): number {
   );
   const chars = worstFixtureRarityLine().length;
   return Math.max(1, Math.ceil((chars * font * MONO_EM) / sheetInnerWidth(w)));
+}
+
+/** The longest verdict line the card can show: the six tier lines plus signal lost (B-14). */
+function worstVerdictLine(): string {
+  return [...Object.values(TIER_LINES), SIGNAL_LOST_LINE].reduce((a, b) =>
+    b.length > a.length ? b : a,
+  );
+}
+
+/** The wrapped line count of the verdict line at a viewport width (B-14: it wraps, never clips). */
+function verdictLines(font: number, w: number): number {
+  return Math.max(
+    1,
+    Math.ceil(
+      (worstVerdictLine().length * font * MONO_EM) / sheetInnerWidth(w),
+    ),
+  );
+}
+
+let fixtureExplanation: string | null = null;
+
+/** The explanation the fixture day's judge replies with (the demo's own line). */
+function worstFixtureExplanation(): string {
+  if (fixtureExplanation) return fixtureExplanation;
+  const day = JSON.parse(
+    readFileSync(
+      fileURLToPath(
+        new URL(
+          "../../../../content/fixtures/day-fixture.json",
+          import.meta.url,
+        ),
+      ),
+      "utf8",
+    ),
+  ) as { prompts: { explanation?: string }[] };
+  fixtureExplanation = day.prompts
+    .map((p) => p.explanation ?? "")
+    .reduce((a, b) => (b.length > a.length ? b : a));
+  return fixtureExplanation;
+}
+
+/** The wrapped line count of the explanation at a viewport width (B-14: it wraps, never clips). */
+function explanationLines(font: number, w: number): number {
+  return Math.max(
+    1,
+    Math.ceil(
+      (worstFixtureExplanation().length * font * MONO_EM) / sheetInnerWidth(w),
+    ),
+  );
 }
 
 let worstLine: string | null = null;
@@ -367,6 +422,33 @@ describe("phone input and touch targets", () => {
     expect(c).toContain("max-height");
     expect(decl(c, "overflow-y")).toBe("auto");
   });
+  it("keeps the sound button inside the Controls pill (B-16)", () => {
+    // The pill is the drawer's own glass box; with no vertical padding the summary row's
+    // 44 px sound button sat exactly on its edge and straddled it on every screen.
+    const pad = (decl(blocks(".hb-drawer").join(";"), "padding") ?? "")
+      .split(" ")
+      .map((v) => Number.parseFloat(v));
+    const vertical =
+      pad.length >= 3 ? (pad[0] ?? 0) + (pad[2] ?? 0) : 2 * (pad[0] ?? 0);
+    expect(vertical).toBeGreaterThanOrEqual(4);
+    // The button keeps the full touch target; no rule shrinks it to fit the pill.
+    for (const r of rules(css).filter((r) =>
+      r.selectors.includes(".hb-soundbtn"),
+    ))
+      expect(
+        Number.parseFloat(decl(r.body, "min-height") ?? "44"),
+        r.selectors.join(","),
+      ).toBeGreaterThanOrEqual(44);
+  });
+  it("the pill containment check catches the unpadded drawer (failure path)", () => {
+    const planted = ".hb-drawer { padding: 0 12px }";
+    const pad = (decl(planted, "padding") ?? "")
+      .split(" ")
+      .map((v) => Number.parseFloat(v));
+    const vertical = 2 * (pad[0] ?? 0);
+    expect(vertical).toBe(0);
+    expect(vertical).not.toBeGreaterThanOrEqual(4);
+  });
 });
 
 describe("result card css", () => {
@@ -476,19 +558,21 @@ describe("bottom sheet css (P1-56)", () => {
     // which the fit test below computes from the declarations.
     expect(mh).toMatch(/calc\(([\d.]+)dvh\s*\+\s*([\d.]+)px\)/);
   });
-  it("keeps the sheet compact: mascot left of the title, one meta row, clamped text", () => {
+  it("keeps the sheet compact: mascot left of the title, one meta row, wrapping text", () => {
     expect(
       decl(blocks(".hb-sheet .hb-rhead").join(";"), "flex-direction"),
     ).toBe("row");
     expect(
       decl(blocks(".hb-sheet .hb-rmeta").join(";"), "flex-direction"),
     ).toBe("row");
+    // B-14: the verdict line wraps, it is never ellipsised.
     const line = blocks(".hb-sheet .hb-rline").join(";");
-    expect(decl(line, "white-space")).toBe("nowrap");
-    expect(decl(line, "text-overflow")).toBe("ellipsis");
+    expect(line).not.toContain("nowrap");
+    expect(line).not.toContain("text-overflow");
+    // B-14: the explanation wraps too, no line clamp.
     const exp = blocks(".hb-sheet .hb-rexp").join(";");
-    expect(exp).toContain("-webkit-line-clamp: 2");
-    expect(decl(exp, "overflow")).toBe("hidden");
+    expect(exp).not.toContain("line-clamp");
+    expect(exp).not.toContain("overflow: hidden");
     const cta = blocks(".hb-sheet .hb-cta").join(";");
     expect(
       Number.parseFloat(decl(cta, "min-height") ?? "0"),
@@ -583,7 +667,33 @@ describe("result sheet geometry: nothing clipped (D-089 item 6)", () => {
   });
 
   it("the cap still leaves most of a short screen to the network", () => {
-    expect(capAt(640)).toBeLessThanOrEqual(0.45 * 640);
+    // B-14 unwrapped the verdict line and the explanation, which costs about 40 px of
+    // worst-case content on a phone; the cap's share of a 640-high screen grows past
+    // 45 percent but stays a minority, and the body still scrolls for longer text.
+    expect(capAt(640)).toBeLessThanOrEqual(0.55 * 640);
+  });
+
+  it("the verdict line and the explanation never clip (B-14)", () => {
+    // No ellipsis, no clamp, no nowrap on the card's text lines: they wrap and the
+    // body scrolls, so every line stays whole.
+    for (const sel of [".hb-sheet .hb-rline", ".hb-sheet .hb-rexp"]) {
+      const body = blocks(sel).join(";");
+      expect(body, sel).not.toContain("text-overflow");
+      expect(body, sel).not.toContain("line-clamp");
+      expect(body, sel).not.toContain("nowrap");
+    }
+    // The no-clip rule covers the whole card, the gallery cards included.
+    expect(css).not.toMatch(/\.hb-reveal[^{]*\{[^}]*text-overflow/);
+    expect(css).not.toMatch(/\.hb-reveal[^{]*\{[^}]*line-clamp/);
+  });
+
+  it("the no-clip check catches a planted ellipsis on the verdict line (failure path)", () => {
+    const planted =
+      ".hb-sheet .hb-rline { white-space: nowrap; text-overflow: ellipsis }";
+    expect(planted).toContain("text-overflow");
+    expect(blocks(".hb-sheet .hb-rline").join(";")).not.toContain(
+      "text-overflow",
+    );
   });
 
   it("the fit check catches the pre-D-089 cap, which clipped the card (failure path)", () => {
@@ -853,7 +963,14 @@ describe("recap card css (D-093 bug 1)", () => {
       decl(blocks(".hb-recap .hb-sharebox", playCss).join(";"), "gap") ?? "0",
       w,
     );
+    // The B-17 gap between the score lines and the share box's top border.
+    const boxMargin = evalLen(
+      decl(blocks(".hb-recap .hb-sharebox", playCss).join(";"), "margin-top") ??
+        "0",
+      w,
+    );
     const box =
+      boxMargin +
       share +
       noteLines(
         "Set a score to beat · 315 pts. Your friend gets the same seven prompts."

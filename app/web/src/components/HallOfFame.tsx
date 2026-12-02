@@ -26,9 +26,10 @@ export const HALL_OF_FAME_COLUMNS: readonly string[] = [
   "Score",
 ];
 
-/** The board's only row while public rankings are unwired. */
+/** The board's only row while public rankings are unwired (B-19, the B-05 class: the live
+ *  site is not a preview, so the line says what is true — the rankings are not there yet). */
 export const HALL_OF_FAME_BOARD_UNAVAILABLE =
-  "Public rankings are unavailable in this preview.";
+  "Public rankings are not available yet.";
 
 export const HALL_OF_FAME_PERSONAL_LABEL = "Personal best on this device";
 
