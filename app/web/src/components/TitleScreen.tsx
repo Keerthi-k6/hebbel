@@ -8,6 +8,7 @@ import {
 } from "react";
 import { SAMPLE_WATCH_LABEL, SampleRun } from "../play/SampleRun";
 import { titleMascotCells } from "./Mascot";
+import { RUN_MAX } from "./share-text";
 
 /**
  * The v9 title screen (D-065): board, wordmark, intro copy, actions and the mascot on its
@@ -88,6 +89,12 @@ export interface TitleScreenProps {
    * on the hero only; during a run the same element docks to the game screen instead.
    */
   menu?: ReactNode;
+  /**
+   * The active day is already complete (D-118, B-12): the primary action yields to
+   * "Come back tomorrow", the day's score shows, and View result opens the result
+   * screen by choice. Left out, the day is playable as usual.
+   */
+  finished?: { points: number; onViewResult(): void };
   onBegin(): void;
 }
 
@@ -97,6 +104,7 @@ export function TitleScreen({
   challenge,
   starting,
   menu,
+  finished,
   onBegin,
 }: TitleScreenProps) {
   const base = import.meta.env.BASE_URL;
@@ -136,16 +144,41 @@ export function TitleScreen({
           <h1 className="hb-titlehead">{TITLE_HEADLINE}</h1>
           <p className="hb-titlebody">{TITLE_BODY}</p>
           <div className="hb-titleactions">
-            <button type="button" className="hb-titleprimary" onClick={onBegin}>
-              {resumed ? "Resume" : "Begin training"}
-            </button>
-            <button
-              type="button"
-              className="hb-titleplain"
-              onClick={() => setWatch(true)}
-            >
-              {SAMPLE_WATCH_LABEL}
-            </button>
+            {finished ? (
+              <>
+                <button
+                  type="button"
+                  className="hb-titleprimary"
+                  aria-disabled="true"
+                >
+                  Come back tomorrow
+                </button>
+                <button
+                  type="button"
+                  className="hb-titleplain"
+                  onClick={finished.onViewResult}
+                >
+                  View result
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="hb-titleprimary"
+                  onClick={onBegin}
+                >
+                  {resumed ? "Resume" : "Begin training"}
+                </button>
+                <button
+                  type="button"
+                  className="hb-titleplain"
+                  onClick={() => setWatch(true)}
+                >
+                  {SAMPLE_WATCH_LABEL}
+                </button>
+              </>
+            )}
             <div className="hb-titleparty">
               <button
                 type="button"
@@ -158,6 +191,11 @@ export function TitleScreen({
             </div>
           </div>
           <p className="hb-titlefacts">{TITLE_FACTS}</p>
+          {finished ? (
+            <p className="hb-titlenote" role="status">
+              Today's run is complete: {finished.points} / {RUN_MAX}.
+            </p>
+          ) : null}
           {notice ? (
             <p className="hb-titlenote" role="status">
               {notice}

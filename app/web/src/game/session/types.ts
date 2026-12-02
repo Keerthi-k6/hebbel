@@ -91,6 +91,11 @@ export interface IntroSnapshot extends Common {
   notice: LoadNotice;
   /** True when a round was already under way: the next prompt starts with a full timer. */
   resumed: boolean;
+  /**
+   * The active day is already complete (D-118): the title shows its "come back
+   * tomorrow" state and the recap opens by choice. Left out, the day is playable.
+   */
+  finished?: { points: number };
   streak: number;
   /** The overview as it stands, drawn with no animation. */
   network: NetworkVisualState;
@@ -186,6 +191,18 @@ export interface EpochEndSnapshot extends Common {
   network: NetworkVisualState;
 }
 
+/**
+ * The finished day's last result, shown on its own (B-12): the screen between the
+ * recap and home. The card is rebuilt from the stored round, so a typed answer with
+ * no display name and the judge's reveal extras are absent here.
+ */
+export interface ResultSnapshot extends Common {
+  phase: "result";
+  card:
+    | { kind: "scored"; tier: TierId; display: string | null; points: number }
+    | { kind: "lost" };
+}
+
 export type SessionSnapshot =
   | LoadingSnapshot
   | ErrorSnapshot
@@ -196,6 +213,7 @@ export type SessionSnapshot =
   | ScoredSnapshot
   | TimeoutSnapshot
   | VoidedSnapshot
+  | ResultSnapshot
   | EpochEndSnapshot;
 
 export interface SessionController {
@@ -203,6 +221,19 @@ export interface SessionController {
   getSnapshot(): SessionSnapshot;
   /** Loads state and today's day. Also the retry from the `error` phase. */
   start(): Promise<void>;
+  /**
+   * Home is always the Back to title target (D-118): returns to the title screen from
+   * the recap without a network call. A finished day keeps its "come back tomorrow"
+   * state there; an unfinished one offers Resume.
+   */
+  toTitle(): void;
+  /**
+   * The finished day's last result, on its own (B-12): from the recap's back arrow or
+   * the home screen's View result. Rebuilt from the stored round, no network call.
+   */
+  showResult(): void;
+  /** Opens the finished day's recap by choice, from the home or result screen (D-118). */
+  showRecap(): void;
   /** Sends the answer. Trims and checks 1 to 60 characters first. */
   submit(text: string): Promise<void>;
   /** Sends the held text again after a network error or the judge resting. */

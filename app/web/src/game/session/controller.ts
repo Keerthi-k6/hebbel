@@ -46,6 +46,7 @@ import {
   NO_SIGNAL_MESSAGE,
   type NoSignalReason,
   type PromptView,
+  type ResultSnapshot,
   type ScoredSnapshot,
   type SessionController,
   type SessionSnapshot,
@@ -86,7 +87,7 @@ type InternalHold =
 type Ui =
   | { k: "loading" }
   | { k: "error"; message: string }
-  | { k: "intro"; notice: LoadNotice; resumed: boolean }
+  | { k: "intro"; notice: LoadNotice; resumed: boolean; finished: boolean }
   | { k: "round" }
   | {
       k: "scored";
@@ -104,6 +105,7 @@ type Ui =
       failed: boolean;
     }
   | { k: "voided" }
+  | { k: "result"; card: ResultSnapshot["card"] }
   | { k: "epoch_end"; summary: EpochSummary; share: EpochEndSnapshot["share"] };
 
 function cardFrom(scored: ScoredAnswer, locked: boolean): CardData {
@@ -156,6 +158,12 @@ export function createSessionController(
   let savesAllowed = true;
   let lossStart = 1;
   let stageBefore: 0 | 1 | 2 | 3 | 4 = 0;
+  /**
+   * The record of the finished day the session is on, or null. Set whenever a day is
+   * entered or the view goes home; showRecap renders it by choice from the title
+   * screen (D-118).
+   */
+  let finishedRec: PlayerStateV1["history"][number] | null = null;
   /** Bumps on start and dispose, so a late reply from an old run is dropped. */
   let gen = 0;
   /** Bumps on every send, so a late reply cannot overwrite a newer send. */
@@ -241,6 +249,9 @@ export function createSessionController(
           ...common(),
           notice: ui.notice,
           resumed: ui.resumed,
+          ...(ui.finished && finishedRec
+            ? { finished: { points: finishedRec.points } }
+            : {}),
           streak: effectiveStreak(state, day?.dayId ?? ""),
           network: toVisualState(networkFor(state)),
         };
@@ -300,6 +311,8 @@ export function createSessionController(
         };
       case "voided":
         return { phase: "voided", ...common() };
+      case "result":
+        return { phase: "result", ...common(), card: ui.card };
       case "epoch_end": {
         if (!state) throw new Error("session not started");
         return {
@@ -345,6 +358,7 @@ export function createSessionController(
 
   async function start(): Promise<void> {
     const run = ++gen;
+    finishedRec = null;
     stopRound();
     ui = { k: "loading" };
     emit();
@@ -378,10 +392,16 @@ export function createSessionController(
 
   function enterDay(notice: LoadNotice): void {
     if (!state || !day) return;
-    const played = state.history.find((h) => h.dayId === day?.dayId);
+    const played = state.history.find((h) => h.dayId === day?.dayId) ?? null;
     state = beginDay(state, day.dayId);
+    finishedRec = played;
     if (played) {
-      enterFinished(played);
+      // B-11: home is always the entry point (D-118). A finished day opens on the
+      // title screen with its "come back tomorrow" state; the recap opens by choice
+      // (showRecap), never on its own.
+      prepareFinished(played);
+      ui = { k: "intro", notice, resumed: false, finished: true };
+      emit();
       return;
     }
     const today = state.today;
@@ -395,13 +415,21 @@ export function createSessionController(
     stageBefore = state.totals.stage;
     machine = initialMachine(today.currentPosition);
     save();
-    ui = { k: "intro", notice, resumed: today.currentPosition > 1 };
+    ui = {
+      k: "intro",
+      notice,
+      resumed: today.currentPosition > 1,
+      finished: false,
+    };
     emit();
   }
 
-  /** The day is already done: show the end with its summary, no round. */
-  function enterFinished(rec: PlayerStateV1["history"][number]): void {
-    if (!state || !day) return;
+  /**
+   * Sets the epoch-end inputs for a finished day, so showRecap can render its recap
+   * without a replay and without a network call.
+   */
+  function prepareFinished(rec: PlayerStateV1["history"][number]): void {
+    if (!state) return;
     const before = {
       ...state,
       history: state.history.filter((h) => h.dayId !== rec.dayId),
@@ -411,8 +439,6 @@ export function createSessionController(
     lossStart = rebuildNetwork(before).loss;
     stageBefore = stageFor(state.totals.pointsAllTime - rec.points);
     machine = initialMachine(8);
-    ui = epochEnd(rec);
-    emit();
   }
 
   function epochEnd(rec: PlayerStateV1["history"][number]): Ui {
@@ -453,7 +479,9 @@ export function createSessionController(
   // ---- round ----
 
   function beginPrompt(): void {
-    if (!day) return;
+    // A finished day has no round to begin (D-118): its title offers come back
+    // tomorrow, so a stray begin command is a no-op.
+    if (!day || finishedRec) return;
     pendingText = "";
     inputError = null;
     hold = null;
@@ -592,10 +620,19 @@ export function createSessionController(
     promptReplies.push(
       res.kind === "locked" ? { kind: "locked" } : { kind: "scored" },
     );
-    scored(res.kind === "locked" ? res.previous : res, res.kind === "locked");
+    scored(
+      res.kind === "locked" ? res.previous : res,
+      res.kind === "locked",
+      text,
+    );
   }
 
-  function scored(answer: ScoredAnswer, locked: boolean): void {
+  /**
+   * Records a scored answer. When the judge names no display form (null on the fixture
+   * judge and on a dead end, B-13), the player's own typed text is stored in its place:
+   * the recap's private answers list then has a line to show, on this device only.
+   */
+  function scored(answer: ScoredAnswer, locked: boolean, text: string): void {
     if (!state || !day) return;
     const position = machine.position;
     const tier: TierId = answer.tier;
@@ -609,7 +646,7 @@ export function createSessionController(
     );
     state = recordAnswer(state, position, {
       tier,
-      display: answer.display,
+      display: answer.display || text,
       points: answer.points,
     });
     save();
@@ -767,6 +804,84 @@ export function createSessionController(
     emit();
   }
 
+  /**
+   * Home is always the Back to title target (D-118): the title screen, with the
+   * finished day's "come back tomorrow" state when the day is done, Resume when a
+   * round is still under way. It works from the session in memory, so no network
+   * call and no re-entry of the day.
+   */
+  function toTitle(): void {
+    if (!state || !day) return;
+    stopRound();
+    const played = state.history.find((h) => h.dayId === day?.dayId) ?? null;
+    finishedRec = played;
+    if (played) {
+      prepareFinished(played);
+      ui = { k: "intro", notice: "none", resumed: false, finished: true };
+    } else {
+      const finished = readCache(state) ?? rebuildNetwork(state);
+      lossStart = finished.loss;
+      stageBefore = state.totals.stage;
+      const today = state.today;
+      const position =
+        today && today.dayId === day.dayId ? today.currentPosition : 1;
+      machine = initialMachine(position);
+      ui = {
+        k: "intro",
+        notice: "none",
+        resumed: position > 1,
+        finished: false,
+      };
+    }
+    emit();
+  }
+
+  /**
+   * The record of the day the session is on when it is finished, from the stash or
+   * the history. The stash is empty on a day that finished live in this session, so
+   * the history is the fallback.
+   */
+  function finishedRecord(): PlayerStateV1["history"][number] | null {
+    if (!state || !day) return null;
+    return (
+      finishedRec ?? state.history.find((h) => h.dayId === day?.dayId) ?? null
+    );
+  }
+
+  /**
+   * The finished day's last result, on its own (B-12): the screen between the recap
+   * and home. The card is rebuilt from the stored round, so it works the same after a
+   * reload and straight after the live end; no network call and no reveal extras.
+   */
+  function showResult(): void {
+    if (!state || !day) return;
+    if (!finishedRecord()) return;
+    const today = state.today;
+    const results = today && today.dayId === day?.dayId ? today.results : null;
+    const last = results?.[results.length - 1] ?? null;
+    if (!last) return;
+    const card: ResultSnapshot["card"] =
+      "timedOut" in last
+        ? { kind: "lost" }
+        : {
+            kind: "scored",
+            tier: last.tier,
+            display: last.display ?? null,
+            points: last.points,
+          };
+    ui = { k: "result", card };
+    emit();
+  }
+
+  /** Opens the finished day's recap by choice, from the home or result screen (D-118). */
+  function showRecap(): void {
+    if (ui.k !== "intro" && ui.k !== "result") return;
+    const rec = finishedRecord();
+    if (!rec) return;
+    ui = epochEnd(rec);
+    emit();
+  }
+
   function setSettings(patch: Partial<Settings>): void {
     if (!state) return;
     // Drop undefined keys, then check the whole object with the contract schema.
@@ -802,6 +917,9 @@ export function createSessionController(
     },
     getSnapshot: () => snapshot,
     start,
+    toTitle,
+    showResult,
+    showRecap,
     submit,
     retry,
     dismissSuggestion,

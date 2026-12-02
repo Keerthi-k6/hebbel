@@ -84,6 +84,17 @@ body {
     inset 0 1px 0 rgb(216 255 230 / 0.06),
     0 10px 30px rgb(0 0 0 / 0.35);
 }
+/* The recap's top row (B-12): the back arrow to the result screen and the header logo
+   linking home. The row wraps as a whole on a narrow card. */
+.hb-recaptop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  text-align: left;
+}
 .hb-sharebox,
 .hb-challenge {
   display: flex;

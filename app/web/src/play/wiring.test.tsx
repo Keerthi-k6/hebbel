@@ -78,7 +78,7 @@ describe("the whole run: title to recap", () => {
         throw new Error(`round ${i + 1}: expected a card, got ${s.phase}`);
       const card = t.markup();
       if (i === AUDIT_RUN.length - 1) {
-        sawSeeRecap = card.includes("See recap");
+        sawSeeRecap = card.includes("View recap");
       } else {
         expect(buttonTag(card, "Next round"), `round ${i + 1}`).not.toBeNull();
       }

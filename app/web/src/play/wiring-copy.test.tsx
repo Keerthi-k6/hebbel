@@ -543,8 +543,8 @@ const KEYS: readonly CopyKey[] = [
     },
   },
   {
-    key: "see recap",
-    strings: ["See recap"],
+    key: "view recap",
+    strings: ["View recap"],
     reach: async () => {
       const t = demoHarness();
       await startGame(t);
@@ -763,7 +763,7 @@ describe("copy states reachable", () => {
       "result line",
       "signal lost",
       "next round",
-      "see recap",
+      "view recap",
       "recap",
       "share text",
       "personal best",

@@ -143,6 +143,9 @@ export function demoHarness(opts: DemoHarnessOptions = {}): DemoHarness {
   });
   const actions: PlayActions = {
     start: () => void controller.start(),
+    title: () => controller.toTitle(),
+    result: () => controller.showResult(),
+    recap: () => controller.showRecap(),
     next: () => controller.continue(),
     submit: (text) => void director.submit(text),
     retry: () => void controller.retry(),

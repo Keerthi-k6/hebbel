@@ -26,11 +26,11 @@ import {
   applyPlaying,
   BOOT_FLAVOUR,
   BOOT_TEXT,
+  clearPlayEntry,
   FIRST_RUN_CAPTION,
   hudData,
   isPlayingPhase,
   isPlayState,
-  isRecapVisible,
   keepEditing,
   LEAVE_CONFIRM_TEXT,
   LEAVE_KEEP_LABEL,
@@ -47,7 +47,10 @@ import {
   PlayView,
   popstateAction,
   pushPlayEntry,
+  pushScreenEntry,
   READYING_SECONDS,
+  RECAP_HASH,
+  RESULT_HASH,
   readyingText,
   readyingTick,
   runPopAction,
@@ -57,6 +60,9 @@ import {
 const noop = () => {};
 const actions: PlayActions = {
   start: noop,
+  title: noop,
+  result: noop,
+  recap: noop,
   next: noop,
   submit: noop,
   retry: noop,
@@ -769,6 +775,7 @@ describe("leave round confirmation (P1-77)", () => {
       state: null as unknown,
       pushState: (data: unknown, _u: string, url?: string) =>
         pushes.push({ state: data, url: url ?? "" }),
+      replaceState: () => {},
     };
     let closed = 0;
     // The parent's two answers, as PlayView wires them (D-094, P1-112).
@@ -830,6 +837,7 @@ describe("browser back during play (D-094)", () => {
       state: null,
       pushState: (data: unknown, _u: string, url?: string) =>
         pushes.push({ state: data, url: url ?? "" }),
+      replaceState: () => {},
     };
     pushPlayEntry(history);
     expect(pushes).toHaveLength(1);
@@ -837,7 +845,11 @@ describe("browser back during play (D-094)", () => {
     expect(isPlayState(pushes[0]?.state)).toBe(true);
     // The marker guard: a second push on a play entry (resume, reload, keep playing)
     // would stack a duplicate, so it is skipped.
-    pushPlayEntry({ state: pushes[0]?.state, pushState: history.pushState });
+    pushPlayEntry({
+      state: pushes[0]?.state,
+      pushState: history.pushState,
+      replaceState: () => {},
+    });
     expect(pushes).toHaveLength(1);
   });
 
@@ -861,33 +873,38 @@ describe("browser back during play (D-094)", () => {
       expect(popstateAction(p, false), p).toBe("leave");
   });
 
-  it("popstate on the recap dismisses the layer instead of re-entering the day (B-01)", () => {
+  it("popstate on the recap shows the result screen, and back on it goes home (B-12)", () => {
     // The old decision sent the recap to "leave": start() re-entered the finished day,
-    // which drew the recap again, so the browser back looked dead.
-    expect(popstateAction("epoch_end", false)).toBe("recap");
+    // which drew the recap again, so the browser back looked dead. The chain of B-12
+    // steps recap to result to home instead.
+    expect(popstateAction("epoch_end", false)).toBe("result");
+    expect(popstateAction("result", false)).toBe("home");
   });
 
-  it("runPopAction dismisses the recap on the first back, and never twice (B-01)", () => {
+  it("runPopAction walks the chain: recap to result to home (B-12)", () => {
     const calls: string[] = [];
     const h = {
-      recapGone: false,
       closeDialog: () => calls.push("closeDialog"),
       ask: () => calls.push("ask"),
       leave: () => calls.push("leave"),
-      dismissRecap: () => calls.push("dismissRecap"),
+      showResult: () => calls.push("showResult"),
+      goHome: () => calls.push("goHome"),
     };
-    runPopAction("recap", h);
-    expect(calls).toEqual(["dismissRecap"]);
-    // The layer is gone: the player is on the hero, so a normal back leaves the site
-    // as usual — nothing is pushed or intercepted (D-094 point 3).
-    runPopAction("recap", { ...h, recapGone: true });
-    expect(calls).toEqual(["dismissRecap"]);
+    runPopAction("result", h);
+    runPopAction("home", h);
+    expect(calls).toEqual(["showResult", "goHome"]);
     // The other decisions pass through (failure path: a lost decision does nothing).
     runPopAction("confirm", h);
     runPopAction("leave", h);
     runPopAction("closeDialog", h);
     runPopAction("none", h);
-    expect(calls).toEqual(["dismissRecap", "ask", "leave", "closeDialog"]);
+    expect(calls).toEqual([
+      "showResult",
+      "goHome",
+      "ask",
+      "leave",
+      "closeDialog",
+    ]);
   });
 
   it("popstate with the menu open closes the dialog first and keeps the entry", () => {
@@ -923,16 +940,13 @@ describe("browser back during play (D-094)", () => {
 describe("the recap's Hall of Fame link (P1-112)", () => {
   const dir = fileURLToPath(new URL(".", import.meta.url));
 
-  it("the recap keeps the playing class, and the dismissal is what ends it", () => {
+  it("the recap and the result screen own the viewport; home does not", () => {
     // The recap counts as playing (isPlayingPhase), which is what hid the target.
     expect(isPlayingPhase("epoch_end")).toBe(true);
-    // The dismissal ends the playing state while the session stays at the recap: the
-    // hero and the panels return and the scroll unlocks.
-    expect(isRecapVisible("epoch_end", false)).toBe(true);
-    expect(isRecapVisible("epoch_end", true)).toBe(false);
-    // No other phase is touched, and a fresh recap shows the layer again.
-    expect(isRecapVisible("prompt", false)).toBe(false);
-    expect(isRecapVisible("intro", true)).toBe(false);
+    expect(isPlayingPhase("result")).toBe(true);
+    // Going home ends the playing state: the session returns to the intro, the hero
+    // and the panels come back and the scroll unlocks.
+    expect(isPlayingPhase("intro")).toBe(false);
   });
 
   it("the click leaves the recap state: the link hands the exit to the view (failure path)", () => {
@@ -948,13 +962,12 @@ describe("the recap's Hall of Fame link (P1-112)", () => {
     );
     expect(share).toContain("preventDefault()");
     const src = readFileSync(`${dir}PlayView.tsx`, "utf8");
-    // The view dismisses the recap and mounts the layer only while it is visible.
-    expect(src).toContain("onHallOfFame={exitRecap}");
-    expect(src).toContain("isRecapVisible(s.phase, recapDismissed)");
+    // The view goes home through the session and lands the page on the anchor.
+    expect(src).toContain("onHallOfFame={hallOfFameExit}");
     expect(src).toContain("landOnHallOfFame(document)");
   });
 
-  it("the recap offers a visible way back to the menu, wired to the dismissal (B-01)", async () => {
+  it("the recap offers the back arrow and Home, wired to the session (B-12)", async () => {
     const { t, scene } = await ready();
     t.controller.continue();
     for (let i = 0; i < 7; i++) {
@@ -966,12 +979,14 @@ describe("the recap's Hall of Fame link (P1-112)", () => {
       t.controller.continue();
     }
     const h = html(t);
-    // The action is on the recap card itself, not only the browser back button.
-    expect(h).toContain(">Back to title</button>");
+    // The actions are on the recap card itself, not only the browser back button.
+    expect(h).toContain(">← Back to result</button>");
+    expect(h).toContain(">Home</button>");
+    // The header logo links home on the recap too (B-12).
+    expect(h).toContain('aria-label="Hebbel home"');
     const src = readFileSync(`${dir}PlayView.tsx`, "utf8");
-    expect(src).toContain("onBackToTitle={exitRecap}");
-    // The popstate path dismisses the same layer, so back and the action agree.
-    expect(src).toContain("dismissRecap: () => setRecapDismissed(true)");
+    expect(src).toContain("onBackToResult={actions.result}");
+    expect(src).toContain("onHome={goHomeFromCard}");
   });
 
   it("the page lands on the Hall of Fame anchor once the panels are back", () => {
@@ -986,6 +1001,137 @@ describe("the recap's Hall of Fame link (P1-112)", () => {
     const bare = { getElementById: () => null };
     expect(() => landOnHallOfFame(bare as unknown as Document)).not.toThrow();
     expect(scrolled).toEqual(["hall-of-fame"]);
+  });
+});
+
+describe("the finished day's flow (B-10, B-11, B-12)", () => {
+  /** Plays a full run to the recap. */
+  async function toRecap() {
+    const { t, scene } = await ready();
+    t.controller.continue();
+    for (let i = 0; i < 7; i++) {
+      t.api.answer.mockResolvedValueOnce(scoredResp("fine"));
+      await t.controller.submit("hm");
+      await flush();
+      scene.finish();
+      await flush();
+      t.controller.continue();
+    }
+    return { t, scene };
+  }
+
+  it("the final card is the result screen: View recap and Home (B-12)", async () => {
+    const { t, scene } = await ready();
+    t.controller.continue();
+    for (let i = 0; i < 6; i++) {
+      t.api.answer.mockResolvedValueOnce(scoredResp("fine"));
+      await t.controller.submit("hm");
+      await flush();
+      scene.finish();
+      await flush();
+      t.controller.continue();
+    }
+    t.api.answer.mockResolvedValueOnce(scoredResp("fine"));
+    await t.controller.submit("hm");
+    await flush();
+    scene.finish();
+    await flush();
+    const h = html(t);
+    expect(h).toContain(">View recap</button>");
+    expect(h).toContain(">Home</button>");
+    expect(h).toContain('aria-label="Hebbel home"');
+    // The failure path: the old copy said See recap.
+    expect(h).not.toContain(">See recap</button>");
+    expect(h).not.toContain(">Next round</button>");
+  });
+
+  it("Home on the recap reaches the title screen with the finished-day state (B-10)", async () => {
+    const { t } = await toRecap();
+    t.controller.toTitle();
+    const h = html(t);
+    expect(t.controller.getSnapshot().phase).toBe("intro");
+    // The failure path: the old Back to title only dismissed the layer, and a start()
+    // re-entered the finished day — the recap again.
+    expect(h).not.toContain("Training complete");
+    expect(h).toContain("Come back tomorrow");
+    expect(h).toContain("View result");
+    expect(h).toContain("Today&#x27;s run is complete: 315 / 700.");
+    expect(h).not.toContain(">Resume</button>");
+  });
+
+  it("the chain walks recap to result to home, and the recap reopens by choice (B-12)", async () => {
+    const { t } = await toRecap();
+    // Back from the recap: the result screen.
+    t.controller.showResult();
+    expect(t.controller.getSnapshot().phase).toBe("result");
+    const result = html(t);
+    expect(result).toContain("View recap");
+    expect(result).toContain("Home");
+    // Back again: home.
+    t.controller.toTitle();
+    expect(t.controller.getSnapshot().phase).toBe("intro");
+    // By choice: the result screen reopens the recap, and its back arrow returns.
+    t.controller.showResult();
+    t.controller.showRecap();
+    expect(t.controller.getSnapshot().phase).toBe("epoch_end");
+    t.controller.showResult();
+    expect(t.controller.getSnapshot().phase).toBe("result");
+  });
+
+  it("reopening the site lands on home with the finished-day state, never the recap (B-11)", async () => {
+    const { t } = await toRecap();
+    const second = setup({ storage: t.storage });
+    second.director.attach();
+    second.director.setRenderer(fakeRenderer().r);
+    await second.controller.start();
+    expect(second.controller.getSnapshot().phase).toBe("intro");
+    const h = html(second);
+    expect(h).not.toContain("Training complete");
+    expect(h).toContain("Come back tomorrow");
+    expect(h).toContain("View result");
+  });
+
+  it("the screens reached by choice own a history entry, so back can step the chain", () => {
+    const pushes: { state: unknown; url: string }[] = [];
+    const history = {
+      state: null,
+      pushState: (data: unknown, _u: string, url?: string) =>
+        pushes.push({ state: data, url: url ?? "" }),
+      replaceState: () => {},
+    };
+    pushScreenEntry(history, RESULT_HASH);
+    expect(pushes).toHaveLength(1);
+    expect(pushes[0]?.url).toBe(RESULT_HASH);
+    expect(isPlayState(pushes[0]?.state)).toBe(true);
+    // The marker guard: a screen pushed over a marked entry would stack a duplicate,
+    // so it is skipped.
+    pushScreenEntry(
+      {
+        state: pushes[0]?.state,
+        pushState: history.pushState,
+        replaceState: () => {},
+      },
+      RECAP_HASH,
+    );
+    expect(pushes).toHaveLength(1);
+    // The failure path: an unmarked entry always pushes.
+    pushScreenEntry(history, RECAP_HASH);
+    expect(pushes).toHaveLength(2);
+    expect(pushes[1]?.url).toBe(RECAP_HASH);
+  });
+
+  it("the Home button clears the game entry from the URL", () => {
+    const replaced: { state: unknown; url: string }[] = [];
+    clearPlayEntry(
+      {
+        state: PLAY_STATE,
+        pushState: () => {},
+        replaceState: (data: unknown, _u: string, url?: string) =>
+          replaced.push({ state: data, url: url ?? "" }),
+      },
+      "/index.html",
+    );
+    expect(replaced).toEqual([{ state: null, url: "/index.html" }]);
   });
 });
 
