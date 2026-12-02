@@ -1,0 +1,1593 @@
+{
+  "schemaVersion": 1,
+  "dayId": "2026-12-04",
+  "number": 3,
+  "status": "published",
+  "contentVersion": "hf270985ff595",
+  "prompts": [
+    {
+      "id": "2026-12-04-1",
+      "dayId": "2026-12-04",
+      "position": 1,
+      "text": "Name a famous AI benchmark or dataset",
+      "category": "ai",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "imagenet",
+          "display": "ImageNet",
+          "aliases": [
+            "ImageNet"
+          ],
+          "tier": "baseline",
+          "estShare": 0.25,
+          "sources": [
+            {
+              "url": "https://www.image-net.org/",
+              "title": "ImageNet"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "glue",
+          "display": "GLUE",
+          "aliases": [
+            "GLUE"
+          ],
+          "tier": "baseline",
+          "estShare": 0.15,
+          "sources": [
+            {
+              "url": "https://gluebenchmark.com/",
+              "title": "GLUE Benchmark"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "squad",
+          "display": "SQuAD",
+          "aliases": [
+            "SQuAD"
+          ],
+          "tier": "baseline",
+          "estShare": 0.12,
+          "sources": [
+            {
+              "url": "https://rajpurkar.github.io/SQuAD-explorer/",
+              "title": "SQuAD"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "coco",
+          "display": "COCO",
+          "aliases": [
+            "MS COCO"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1,
+          "sources": [
+            {
+              "url": "https://cocodataset.org/",
+              "title": "COCO Dataset"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mnist",
+          "display": "MNIST",
+          "aliases": [
+            "MNIST"
+          ],
+          "tier": "slop",
+          "estShare": 0.08,
+          "sources": [
+            {
+              "url": "http://yann.lecun.com/exdb/mnist/",
+              "title": "MNIST"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ms-marco",
+          "display": "MS MARCO",
+          "aliases": [
+            "MARCO"
+          ],
+          "tier": "fine",
+          "estShare": 0.05,
+          "sources": [
+            {
+              "url": "https://microsoft.github.io/msmarco/",
+              "title": "MS MARCO"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "common-crawl",
+          "display": "Common Crawl",
+          "aliases": [
+            "Common Crawl"
+          ],
+          "tier": "fine",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://commoncrawl.org/",
+              "title": "Common Crawl"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "wmt-machine-translation",
+          "display": "WMT Machine Translation",
+          "aliases": [
+            "WMT"
+          ],
+          "tier": "fine",
+          "estShare": 0.03,
+          "sources": [
+            {
+              "url": "http://statmt.org/wmt20/",
+              "title": "WMT"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lambada",
+          "display": "LAMBADA",
+          "aliases": [
+            "LAMBADA"
+          ],
+          "tier": "emergent",
+          "estShare": 0.02,
+          "sources": [
+            {
+              "url": "https://github.com/facebookresearch/LAMBADA",
+              "title": "LAMBADA"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cifar-10",
+          "display": "CIFAR-10",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.15,
+          "sources": [
+            {
+              "url": "https://www.cs.toronto.edu/~kriz/cifar.html",
+              "title": "CIFAR-10 and CIFAR-100 Datasets"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cifar-100",
+          "display": "CIFAR-100",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.1,
+          "sources": [
+            {
+              "url": "https://www.cs.toronto.edu/~kriz/cifar.html",
+              "title": "CIFAR-10 and CIFAR-100 Datasets"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vqa-visual-question-answering",
+          "display": "VQA (Visual Question Answering)",
+          "aliases": [
+            "VQA"
+          ],
+          "tier": "fine",
+          "estShare": 0.09,
+          "sources": [
+            {
+              "url": "https://visualqa.org/",
+              "title": "Visual Question Answering"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "librispeech",
+          "display": "LibriSpeech",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.07,
+          "sources": [
+            {
+              "url": "https://www.openslr.org/12/",
+              "title": "LibriSpeech ASR Corpus"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "common-voice",
+          "display": "Common Voice",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.05,
+          "sources": [
+            {
+              "url": "https://commonvoice.mozilla.org/",
+              "title": "Mozilla Common Voice"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cityscapes",
+          "display": "Cityscapes",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://www.cityscapes-dataset.com/",
+              "title": "Cityscapes Dataset"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pascal-voc",
+          "display": "Pascal VOC",
+          "aliases": [
+            "PASCAL Visual Object Classes"
+          ],
+          "tier": "baseline",
+          "estShare": 0.05,
+          "sources": [
+            {
+              "url": "http://host.robots.ox.ac.uk/pascal/VOC/",
+              "title": "Pascal Visual Object Classes"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "open-images-dataset",
+          "display": "Open Images Dataset",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.06,
+          "sources": [
+            {
+              "url": "https://storage.googleapis.com/openimages/web/index.html",
+              "title": "Open Images Dataset"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "the-pile",
+          "display": "The Pile",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.02,
+          "sources": [
+            {
+              "url": "https://pile.eleuther.ai/",
+              "title": "The Pile – An 800GB Dataset of Diverse Text for Language Modeling"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Widely cited for model evaluation"
+    },
+    {
+      "id": "2026-12-04-2",
+      "dayId": "2026-12-04",
+      "position": 2,
+      "text": "Name a container or orchestration tool",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "docker",
+          "display": "Docker",
+          "aliases": [
+            "Docker"
+          ],
+          "tier": "baseline",
+          "estShare": 0.3,
+          "sources": [
+            {
+              "url": "https://www.docker.com/",
+              "title": "Docker"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kubernetes",
+          "display": "Kubernetes",
+          "aliases": [
+            "K8s"
+          ],
+          "tier": "baseline",
+          "estShare": 0.28,
+          "sources": [
+            {
+              "url": "https://kubernetes.io/",
+              "title": "Kubernetes"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "podman",
+          "display": "Podman",
+          "aliases": [
+            "Podman"
+          ],
+          "tier": "slop",
+          "estShare": 0.07,
+          "sources": [
+            {
+              "url": "https://podman.io/",
+              "title": "Podman"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "openshift",
+          "display": "OpenShift",
+          "aliases": [
+            "OpenShift"
+          ],
+          "tier": "slop",
+          "estShare": 0.06,
+          "sources": [
+            {
+              "url": "https://www.openshift.com/",
+              "title": "OpenShift"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rancher",
+          "display": "Rancher",
+          "aliases": [
+            "Rancher"
+          ],
+          "tier": "slop",
+          "estShare": 0.05,
+          "sources": [
+            {
+              "url": "https://rancher.com/",
+              "title": "Rancher"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nomad",
+          "display": "Nomad",
+          "aliases": [
+            "Nomad"
+          ],
+          "tier": "fine",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://www.nomadproject.io/",
+              "title": "Nomad"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "docker-swarm",
+          "display": "Docker Swarm",
+          "aliases": [
+            "Swarm"
+          ],
+          "tier": "fine",
+          "estShare": 0.03,
+          "sources": [
+            {
+              "url": "https://docs.docker.com/engine/swarm/",
+              "title": "Docker Swarm"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lxc",
+          "display": "LXC",
+          "aliases": [
+            "LXC"
+          ],
+          "tier": "fine",
+          "estShare": 0.02,
+          "sources": [
+            {
+              "url": "https://linuxcontainers.org/",
+              "title": "LXC"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cri-o",
+          "display": "CRI-O",
+          "aliases": [
+            "CRI-O"
+          ],
+          "tier": "emergent",
+          "estShare": 0.015,
+          "sources": [
+            {
+              "url": "https://cri-o.io/",
+              "title": "CRI-O"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "k3s",
+          "display": "K3s",
+          "aliases": [
+            "K3s"
+          ],
+          "tier": "emergent",
+          "estShare": 0.012,
+          "sources": [
+            {
+              "url": "https://k3s.io/",
+              "title": "K3s"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "docker-compose",
+          "display": "Docker Compose",
+          "aliases": [
+            "Compose"
+          ],
+          "tier": "slop",
+          "estShare": 0.025,
+          "sources": [
+            {
+              "url": "https://docs.docker.com/compose/",
+              "title": "Docker Compose"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mesos",
+          "display": "Mesos",
+          "aliases": [
+            "Apache Mesos"
+          ],
+          "tier": "frontier",
+          "estShare": 0.005,
+          "sources": [
+            {
+              "url": "https://mesos.apache.org/",
+              "title": "Apache Mesos"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Software for packaging and managing services"
+    },
+    {
+      "id": "2026-12-04-3",
+      "dayId": "2026-12-04",
+      "position": 3,
+      "text": "Name a message queue or streaming system",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "apache-kafka",
+          "display": "Apache Kafka",
+          "aliases": [
+            "Kafka"
+          ],
+          "tier": "baseline",
+          "estShare": 0.27,
+          "sources": [
+            {
+              "url": "https://kafka.apache.org/",
+              "title": "Apache Kafka"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rabbitmq",
+          "display": "RabbitMQ",
+          "aliases": [
+            "RabbitMQ"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2,
+          "sources": [
+            {
+              "url": "https://www.rabbitmq.com/",
+              "title": "RabbitMQ"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "amazon-sqs",
+          "display": "Amazon SQS",
+          "aliases": [
+            "SQS"
+          ],
+          "tier": "slop",
+          "estShare": 0.1,
+          "sources": [
+            {
+              "url": "https://aws.amazon.com/sqs/",
+              "title": "Amazon SQS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-pub-sub",
+          "display": "Google Pub/Sub",
+          "aliases": [
+            "Pub/Sub"
+          ],
+          "tier": "slop",
+          "estShare": 0.08,
+          "sources": [
+            {
+              "url": "https://cloud.google.com/pubsub",
+              "title": "Google Pub/Sub"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apache-pulsar",
+          "display": "Apache Pulsar",
+          "aliases": [
+            "Pulsar"
+          ],
+          "tier": "fine",
+          "estShare": 0.06,
+          "sources": [
+            {
+              "url": "https://pulsar.apache.org/",
+              "title": "Apache Pulsar"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nats",
+          "display": "NATS",
+          "aliases": [
+            "NATS"
+          ],
+          "tier": "fine",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://nats.io/",
+              "title": "NATS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "azure-service-bus",
+          "display": "Azure Service Bus",
+          "aliases": [
+            "Service Bus"
+          ],
+          "tier": "fine",
+          "estShare": 0.03,
+          "sources": [
+            {
+              "url": "https://azure.microsoft.com/en-us/services/service-bus/",
+              "title": "Azure Service Bus"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "activemq",
+          "display": "ActiveMQ",
+          "aliases": [
+            "ActiveMQ"
+          ],
+          "tier": "emergent",
+          "estShare": 0.02,
+          "sources": [
+            {
+              "url": "https://activemq.apache.org/",
+              "title": "ActiveMQ"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "zeromq",
+          "display": "ZeroMQ",
+          "aliases": [
+            "ØMQ"
+          ],
+          "tier": "emergent",
+          "estShare": 0.015,
+          "sources": [
+            {
+              "url": "https://zeromq.org/",
+              "title": "ZeroMQ"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kinesis-data-streams",
+          "display": "Kinesis Data Streams",
+          "aliases": [
+            "Kinesis"
+          ],
+          "tier": "fine",
+          "estShare": 0.025,
+          "sources": [
+            {
+              "url": "https://aws.amazon.com/kinesis/data-streams/",
+              "title": "Kinesis"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rocketmq",
+          "display": "RocketMQ",
+          "aliases": [
+            "RocketMQ"
+          ],
+          "tier": "frontier",
+          "estShare": 0.005,
+          "sources": [
+            {
+              "url": "https://rocketmq.apache.org/",
+              "title": "RocketMQ"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apache-qpid",
+          "display": "Apache Qpid",
+          "aliases": [
+            "Qpid"
+          ],
+          "tier": "fine",
+          "estShare": 0.03,
+          "sources": [
+            {
+              "url": "https://qpid.apache.org/",
+              "title": "Apache Qpid – Messaging"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "beanstalkd",
+          "display": "Beanstalkd",
+          "aliases": [
+            "Beanstalk"
+          ],
+          "tier": "slop",
+          "estShare": 0.02,
+          "sources": [
+            {
+              "url": "https://beanstalkd.github.io/",
+              "title": "Beanstalkd – Simple, fast work queue"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Infrastructure for async data flow"
+    },
+    {
+      "id": "2026-12-04-4",
+      "dayId": "2026-12-04",
+      "position": 4,
+      "text": "Name a classic software engineering book or paper",
+      "category": "history",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "structure-and-interpretation-of-computer-programs",
+          "display": "Structure and Interpretation of Computer Programs",
+          "aliases": [
+            "SICP"
+          ],
+          "tier": "baseline",
+          "estShare": 0.12,
+          "sources": [
+            {
+              "url": "https://mitpress.mit.edu/9780262510875/sicp/",
+              "title": "SICP"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "clean-code",
+          "display": "Clean Code",
+          "aliases": [
+            "Clean Code: A Handbook of Agile Software Craftsmanship"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1,
+          "sources": [
+            {
+              "url": "https://www.informit.com/store/clean-code-a-handbook-of-agile-software-craftsmanship-9780132350884",
+              "title": "Clean Code"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "peopleware",
+          "display": "Peopleware",
+          "aliases": [
+            "Peopleware: Productive Projects and Teams"
+          ],
+          "tier": "slop",
+          "estShare": 0.07,
+          "sources": [
+            {
+              "url": "https://www.pearson.com/us/higher-education/program/DeMarco-Peopleware/PGM332540.html",
+              "title": "Peopleware"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "the-pragmatic-programmer",
+          "display": "The Pragmatic Programmer",
+          "aliases": [
+            "Pragmatic Programmer"
+          ],
+          "tier": "slop",
+          "estShare": 0.06,
+          "sources": [
+            {
+              "url": "https://pragprog.com/titles/tpp20/the-pragmatic-programmer-20th-anniversary-edition/",
+              "title": "Pragmatic Programmer"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "the-art-of-computer-programming",
+          "display": "The Art of Computer Programming",
+          "aliases": [
+            "TAOCP"
+          ],
+          "tier": "emergent",
+          "estShare": 0.02,
+          "sources": [
+            {
+              "url": "https://www.pearson.com/store/p/the-art-of-computer-programming-volume-1/",
+              "title": "TAOCP"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "the-art-of-unix-programming",
+          "display": "The Art of Unix Programming",
+          "aliases": [
+            "Art of Unix Programming"
+          ],
+          "tier": "baseline",
+          "estShare": 0.07,
+          "sources": [
+            {
+              "url": "https://www.pearson.com/store/p/the-art-of-unix-programming/",
+              "title": "The Art of Unix Programming"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "code-complete",
+          "display": "Code Complete",
+          "aliases": [
+            "Code Complete 2"
+          ],
+          "tier": "fine",
+          "estShare": 0.09,
+          "sources": [
+            {
+              "url": "https://www.pearson.com/store/p/code-complete/",
+              "title": "Code Complete"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "the-c-programming-language",
+          "display": "The C Programming Language",
+          "aliases": [
+            "K&R"
+          ],
+          "tier": "baseline",
+          "estShare": 0.08,
+          "sources": [
+            {
+              "url": "https://www.pearson.com/store/p/the-c-programming-language/",
+              "title": "The C Programming Language"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "the-design-of-the-unix-operating-system",
+          "display": "The Design of the Unix Operating System",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://www.pearson.com/store/p/the-design-of-the-unix-operating-system/",
+              "title": "The Design of the Unix Operating System"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "software-architecture-in-practice",
+          "display": "Software Architecture in Practice",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.05,
+          "sources": [
+            {
+              "url": "https://www.pearson.com/store/p/software-architecture-in-practice/",
+              "title": "Software Architecture in Practice"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "the-clean-coder",
+          "display": "The Clean Coder",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.07,
+          "sources": [
+            {
+              "url": "https://www.pearson.com/store/p/the-clean-coder/",
+              "title": "The Clean Coder"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "working-effectively-with-legacy-code",
+          "display": "Working Effectively with Legacy Code",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.06,
+          "sources": [
+            {
+              "url": "https://www.pearson.com/store/p/working-effectively-with-legacy-code/",
+              "title": "Working Effectively with Legacy Code"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "patterns-of-enterprise-application-architecture",
+          "display": "Patterns of Enterprise Application Architecture",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.05,
+          "sources": [
+            {
+              "url": "https://www.pearson.com/store/p/patterns-of-enterprise-application-architecture/",
+              "title": "Patterns of Enterprise Application Architecture"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "software-engineering-at-google",
+          "display": "Software Engineering at Google",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.01,
+          "sources": [
+            {
+              "url": "https://www.pearson.com/store/p/software-engineering-at-google/",
+              "title": "Software Engineering at Google"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Foundational reading for developers"
+    },
+    {
+      "id": "2026-12-04-5",
+      "dayId": "2026-12-04",
+      "position": 5,
+      "text": "Name a programming language that a newcomer could learn",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "python",
+          "display": "Python",
+          "aliases": [
+            "Python"
+          ],
+          "tier": "baseline",
+          "estShare": 0.35,
+          "sources": [
+            {
+              "url": "https://www.python.org/",
+              "title": "Python"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "javascript",
+          "display": "JavaScript",
+          "aliases": [
+            "JS"
+          ],
+          "tier": "baseline",
+          "estShare": 0.3,
+          "sources": [
+            {
+              "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
+              "title": "JavaScript"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ruby",
+          "display": "Ruby",
+          "aliases": [
+            "Ruby"
+          ],
+          "tier": "slop",
+          "estShare": 0.08,
+          "sources": [
+            {
+              "url": "https://www.ruby-lang.org/",
+              "title": "Ruby"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "go",
+          "display": "Go",
+          "aliases": [
+            "Golang"
+          ],
+          "tier": "slop",
+          "estShare": 0.07,
+          "sources": [
+            {
+              "url": "https://golang.org/",
+              "title": "Go"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "java",
+          "display": "Java",
+          "aliases": [
+            "Java"
+          ],
+          "tier": "baseline",
+          "estShare": 0.06,
+          "sources": [
+            {
+              "url": "https://www.oracle.com/java/",
+              "title": "Java"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rust",
+          "display": "Rust",
+          "aliases": [
+            "Rust"
+          ],
+          "tier": "fine",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://www.rust-lang.org/",
+              "title": "Rust"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kotlin",
+          "display": "Kotlin",
+          "aliases": [
+            "Kotlin"
+          ],
+          "tier": "fine",
+          "estShare": 0.03,
+          "sources": [
+            {
+              "url": "https://kotlinlang.org/",
+              "title": "Kotlin"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "swift",
+          "display": "Swift",
+          "aliases": [
+            "Swift"
+          ],
+          "tier": "fine",
+          "estShare": 0.025,
+          "sources": [
+            {
+              "url": "https://developer.apple.com/swift/",
+              "title": "Swift"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "php",
+          "display": "PHP",
+          "aliases": [
+            "PHP"
+          ],
+          "tier": "slop",
+          "estShare": 0.02,
+          "sources": [
+            {
+              "url": "https://www.php.net/",
+              "title": "PHP"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "csharp",
+          "display": "C#",
+          "aliases": [
+            "C#"
+          ],
+          "tier": "slop",
+          "estShare": 0.018,
+          "sources": [
+            {
+              "url": "https://dotnet.microsoft.com/en-us/languages/csharp",
+              "title": "C#"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "typescript",
+          "display": "TypeScript",
+          "aliases": [
+            "TS"
+          ],
+          "tier": "fine",
+          "estShare": 0.015,
+          "sources": [
+            {
+              "url": "https://www.typescriptlang.org/",
+              "title": "TypeScript"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dart",
+          "display": "Dart",
+          "aliases": [
+            "Dart"
+          ],
+          "tier": "emergent",
+          "estShare": 0.008,
+          "sources": [
+            {
+              "url": "https://dart.dev/",
+              "title": "Dart"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Popular entry‑level language"
+    },
+    {
+      "id": "2026-12-04-6",
+      "dayId": "2026-12-04",
+      "position": 6,
+      "text": "Name an AI assistant or chatbot that a beginner might have used",
+      "category": "ai",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "chatgpt",
+          "display": "ChatGPT",
+          "aliases": [
+            "ChatGPT"
+          ],
+          "tier": "baseline",
+          "estShare": 0.4,
+          "sources": [
+            {
+              "url": "https://chat.openai.com/",
+              "title": "ChatGPT"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "siri",
+          "display": "Siri",
+          "aliases": [
+            "Siri"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2,
+          "sources": [
+            {
+              "url": "https://www.apple.com/siri/",
+              "title": "Siri"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-assistant",
+          "display": "Google Assistant",
+          "aliases": [
+            "Google Assistant"
+          ],
+          "tier": "baseline",
+          "estShare": 0.15,
+          "sources": [
+            {
+              "url": "https://assistant.google.com/",
+              "title": "Google Assistant"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "alexa",
+          "display": "Alexa",
+          "aliases": [
+            "Amazon Alexa"
+          ],
+          "tier": "baseline",
+          "estShare": 0.12,
+          "sources": [
+            {
+              "url": "https://developer.amazon.com/en-US/alexa",
+              "title": "Alexa"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cortana",
+          "display": "Cortana",
+          "aliases": [
+            "Cortana"
+          ],
+          "tier": "slop",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://www.microsoft.com/en-us/cortana",
+              "title": "Cortana"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bing-chat",
+          "display": "Bing Chat",
+          "aliases": [
+            "Bing Chat"
+          ],
+          "tier": "slop",
+          "estShare": 0.03,
+          "sources": [
+            {
+              "url": "https://www.bing.com/chat",
+              "title": "Bing Chat"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "claude",
+          "display": "Claude",
+          "aliases": [
+            "Claude"
+          ],
+          "tier": "fine",
+          "estShare": 0.025,
+          "sources": [
+            {
+              "url": "https://www.anthropic.com/claude",
+              "title": "Claude"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gemini",
+          "display": "Gemini",
+          "aliases": [
+            "Google Gemini"
+          ],
+          "tier": "fine",
+          "estShare": 0.02,
+          "sources": [
+            {
+              "url": "https://gemini.google.com/",
+              "title": "Gemini"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "copilot",
+          "display": "CoPilot",
+          "aliases": [
+            "GitHub CoPilot"
+          ],
+          "tier": "frontier",
+          "estShare": 0.004,
+          "sources": [
+            {
+              "url": "https://github.com/features/copilot",
+              "title": "GitHub CoPilot"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "replika",
+          "display": "Replika",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.05,
+          "sources": [
+            {
+              "url": "https://replika.ai/",
+              "title": "Replika – AI Companion"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jasper-chat",
+          "display": "Jasper Chat",
+          "aliases": [
+            "Jasper AI"
+          ],
+          "tier": "baseline",
+          "estShare": 0.03,
+          "sources": [
+            {
+              "url": "https://www.jasper.ai/",
+              "title": "Jasper – AI Writing Assistant"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "chatsonic",
+          "display": "ChatSonic",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.03,
+          "sources": [
+            {
+              "url": "https://writesonic.com/chatsonic",
+              "title": "ChatSonic – Writesonic"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "huggingchat",
+          "display": "HuggingChat",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.03,
+          "sources": [
+            {
+              "url": "https://huggingface.co/chat/",
+              "title": "HuggingChat – Hugging Face"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Consumer‑facing conversational AI"
+    },
+    {
+      "id": "2026-12-04-7",
+      "dayId": "2026-12-04",
+      "position": 7,
+      "text": "Name a large language model family",
+      "category": "research",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "gpt",
+          "display": "GPT",
+          "aliases": [
+            "GPT",
+            "GPT‑3",
+            "GPT‑4"
+          ],
+          "tier": "baseline",
+          "estShare": 0.3,
+          "sources": [
+            {
+              "url": "https://openai.com/api/",
+              "title": "OpenAI API"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bert",
+          "display": "BERT",
+          "aliases": [
+            "BERT"
+          ],
+          "tier": "baseline",
+          "estShare": 0.15,
+          "sources": [
+            {
+              "url": "https://arxiv.org/abs/1810.04805",
+              "title": "BERT Paper"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "claude",
+          "display": "Claude",
+          "aliases": [
+            "Claude"
+          ],
+          "tier": "fine",
+          "estShare": 0.1,
+          "sources": [
+            {
+              "url": "https://www.anthropic.com/claude",
+              "title": "Claude"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mistral",
+          "display": "Mistral",
+          "aliases": [
+            "Mistral"
+          ],
+          "tier": "fine",
+          "estShare": 0.07,
+          "sources": [
+            {
+              "url": "https://mistral.ai/",
+              "title": "Mistral"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "opt",
+          "display": "OPT",
+          "aliases": [
+            "OPT"
+          ],
+          "tier": "fine",
+          "estShare": 0.05,
+          "sources": [
+            {
+              "url": "https://github.com/facebookresearch/metaseq/tree/main/projects/OPT",
+              "title": "OPT"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bloom",
+          "display": "Bloom",
+          "aliases": [
+            "Bloom"
+          ],
+          "tier": "slop",
+          "estShare": 0.035,
+          "sources": [
+            {
+              "url": "https://bigscience.huggingface.co/blog/bloom",
+              "title": "Bloom"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xlnet",
+          "display": "XLNet",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.09,
+          "sources": [
+            {
+              "url": "https://arxiv.org/abs/1906.08237",
+              "title": "XLNet: Generalized Autoregressive Pretraining for Language Understanding"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ernie",
+          "display": "ERNIE",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.07,
+          "sources": [
+            {
+              "url": "https://arxiv.org/abs/1904.09223",
+              "title": "ERNIE: Enhanced Representation through Knowledge Integration"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "deberta",
+          "display": "DeBERTa",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.06,
+          "sources": [
+            {
+              "url": "https://arxiv.org/abs/2006.03654",
+              "title": "DeBERTa: Decoding-enhanced BERT with Disentangled Attention"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "megatron-lm",
+          "display": "Megatron‑LM",
+          "aliases": [
+            "Megatron"
+          ],
+          "tier": "fine",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://arxiv.org/abs/2104.04473",
+              "title": "Megatron‑LM: Training Multi‑Billion Parameter Language Models Using Model Parallelism"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "falcon",
+          "display": "Falcon",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.05,
+          "sources": [
+            {
+              "url": "https://huggingface.co/tiiuae/falcon-40b",
+              "title": "Falcon 40B – TII"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mpt",
+          "display": "MPT",
+          "aliases": [
+            "MosaicML Pretrained Transformer"
+          ],
+          "tier": "fine",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://github.com/mosaicml/llm-foundation-models",
+              "title": "MosaicML Foundation Models"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "codex",
+          "display": "Codex",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.06,
+          "sources": [
+            {
+              "url": "https://openai.com/blog/openai-codex",
+              "title": "OpenAI Codex"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bloomz",
+          "display": "BLOOMZ",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.03,
+          "sources": [
+            {
+              "url": "https://huggingface.co/bigscience/bloomz",
+              "title": "BLOOMZ – BigScience"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Series of related LLM releases"
+    }
+  ],
+  "createdBy": {
+    "pipelineVersion": "content-v0",
+    "models": [
+      "groq:openai/gpt-oss-120b"
+    ]
+  }
+}
