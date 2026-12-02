@@ -12,8 +12,8 @@
  * length leaks, and it is never logged, echoed or stored. The cookie holds an expiry and
  * an HMAC-SHA256 signature keyed from SESSION_SALT_SEED through a distinct purpose
  * string, so it shares no key material with the session hashes. Every gate response
- * carries no-store and noindex, and the page needs no inline script, so a strict CSP
- * holds without a hash.
+ * carries no-store and noindex. The page needs no script, and its one inline style block
+ * is allowed by hash, so the CSP has no 'unsafe-inline'.
  */
 import { logEvent, routePattern } from "./obs";
 
@@ -222,18 +222,60 @@ export function createGatePacer(
   };
 }
 
-/** The gate page: plain HTML, no inline script or style, so a strict CSP needs no hash. */
+/**
+ * The gate page's stylesheet (B-25): the pixel look of the site on a phone-first page. The
+ * theme's tokens written out (dark #05080a, theme green, the system monospace stack): no web
+ * font, no image, no external request, no script. It sits in one style element, and the
+ * page's CSP allows exactly that block by its SHA-256 hash (GATE_STYLE_HASH), so the policy
+ * still has no 'unsafe-inline'. Edit the CSS and the hash test fails until the hash is
+ * recomputed.
+ */
+export const GATE_CSS = `*{box-sizing:border-box}
+html{background:#05080a;color-scheme:dark}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:#05080a;color:#d8ffe6;font:16px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace}
+main{width:100%;max-width:360px}
+.brand{display:flex;align-items:center;gap:8px;margin:0 0 24px;color:#8df7af;font-weight:700;letter-spacing:.12em}
+.mark{width:14px;height:14px;background:#8df7af;box-shadow:0 0 10px rgba(68,245,145,.4)}
+h1{margin:0 0 8px;font-size:28px;line-height:1.2;letter-spacing:.08em;color:#8df7af}
+p{margin:0 0 16px;color:#9db8a6}
+label{display:block;margin:0 0 8px;font-size:14px;color:#d8ffe6}
+input{display:block;width:100%;min-height:48px;margin:0 0 16px;padding:0 12px;border:1px solid #3a5546;border-radius:8px;background:#0d1511;color:#d8ffe6;font:inherit;font-size:16px}
+input:focus-visible,button:focus-visible{outline:2px solid #3dff7a;outline-offset:2px}
+button{display:block;width:100%;min-height:56px;padding:0 16px;border:1px solid #8df7af;border-radius:8px;background:#8df7af;color:#07190d;font:inherit;font-size:16px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;cursor:pointer}
+button:hover{background:#b8ffca;border-color:#b8ffca}
+.error{margin:0 0 16px;padding:8px 12px;border-left:4px solid #ffb347;background:#0d1511;color:#ffb347;font-size:14px}`;
+
+/**
+ * The SHA-256 of GATE_CSS in CSP source form ('sha256-' plus base64). A test recomputes it
+ * from GATE_CSS with Web Crypto and fails on any drift.
+ */
+export const GATE_STYLE_HASH = "sha256-Tzvkg5BbENmkbPaME3FqxmQHpkSbyQRx6j2hLEiNujE=";
+
+/** The gate page's CSP: nothing allowed but the form post and the one hashed style block. */
+export const GATE_CSP = `default-src 'none'; style-src '${GATE_STYLE_HASH}'; form-action 'self'`;
+
+/**
+ * The gate page: the pixel look, no script, no external URL. The message is one of this
+ * module's fixed strings, never player input.
+ */
 export function gatePage(message?: string): string {
-  const note = message === undefined ? "" : `<p role="alert">${message}</p>`;
+  const note =
+    message === undefined
+      ? ""
+      : `<p class="error" role="alert">${message}</p>\n`;
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#05080a">
 <title>Hebbel</title>
+<style>${GATE_CSS}</style>
 </head>
 <body>
+<main>
+<p class="brand"><span class="mark" aria-hidden="true"></span>HEBBEL</p>
 <h1>Hebbel</h1>
 <p>This site is private. Enter the passphrase to continue.</p>
 ${note}<form method="post" action="${GATE_PATH}">
@@ -241,6 +283,7 @@ ${note}<form method="post" action="${GATE_PATH}">
 <input id="passphrase" name="passphrase" type="password" autocomplete="current-password" required>
 <button type="submit">Continue</button>
 </form>
+</main>
 </body>
 </html>
 `;
@@ -255,7 +298,7 @@ function pageResponse(status: 403, message?: string): Response {
     status,
     headers: {
       "cache-control": "no-store",
-      "content-security-policy": "default-src 'none'; form-action 'self'",
+      "content-security-policy": GATE_CSP,
       "content-type": "text/html; charset=utf-8",
       "x-content-type-options": "nosniff",
       "x-robots-tag": "noindex",
