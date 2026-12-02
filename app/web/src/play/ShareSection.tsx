@@ -1,6 +1,7 @@
 import { type RoundInProgress, TIERS, type TierId } from "@hebbel/contracts";
 import {
   type MouseEvent as ReactMouseEvent,
+  type ReactNode,
   useEffect,
   useState,
   useSyncExternalStore,
@@ -215,6 +216,7 @@ export function ShareSectionView({
   onCopyText,
   onCopyLink,
   onHallOfFame,
+  exit,
 }: {
   input: ShareSectionInput;
   deps: ShareDeps;
@@ -227,6 +229,12 @@ export function ShareSectionView({
    * anchor. Left out, the link stays a plain anchor, as on the design page.
    */
   onHallOfFame?: () => void;
+  /**
+   * The recap's Back to title action (B-01), rendered beside the Hall of Fame link so
+   * the two exits share one row and the fitted card keeps every action in the first
+   * screen. Left out, the link stands alone.
+   */
+  exit?: ReactNode;
 }) {
   const link = buildChallengeLink(deps.linkBase, input.dayId, input.tiers);
   const src = state.picture.status === "ready" ? state.picture.src : undefined;
@@ -276,7 +284,16 @@ export function ShareSectionView({
         <ManualField value={link} label="Copy didn't work here." />
       ) : null}
       {answers.length > 0 ? (
-        <details className="hb-private">
+        <details
+          className="hb-private"
+          onToggle={(e) => {
+            // B-02: the recap card is fitted to the viewport, so the opened list starts
+            // below the fold and the tap looked like it did nothing. Bring the reveal
+            // into view inside the card's own scroll area.
+            if (e.currentTarget.open)
+              e.currentTarget.scrollIntoView({ block: "nearest" });
+          }}
+        >
           <summary>View answers</summary>
           <ol>
             {answers.map((a, i) => (
@@ -286,9 +303,12 @@ export function ShareSectionView({
           </ol>
         </details>
       ) : null}
-      <a className="hb-btn" href={HALL_OF_FAME_HREF} {...hallOfFame}>
-        View Hall of Fame
-      </a>
+      <div className="hb-shareactions">
+        <a className="hb-btn" href={HALL_OF_FAME_HREF} {...hallOfFame}>
+          View Hall of Fame
+        </a>
+        {exit}
+      </div>
     </div>
   );
 }
@@ -299,12 +319,15 @@ export function ShareSection({
   deps,
   answers,
   onHallOfFame,
+  exit,
 }: {
   input: ShareSectionInput;
   deps: ShareDeps;
   answers: readonly RecapAnswer[];
   /** The Hall of Fame exit (P1-112), handed to the link. Left out, it is a plain anchor. */
   onHallOfFame?: () => void;
+  /** The recap's Back to title action (B-01), rendered beside the link. */
+  exit?: ReactNode;
 }) {
   const [model, setModel] = useState<ShareModel | null>(null);
   useEffect(() => {
@@ -336,6 +359,7 @@ export function ShareSection({
         if (model && link) void model.copyLink(link);
       }}
       onHallOfFame={onHallOfFame}
+      exit={exit}
     />
   );
 }

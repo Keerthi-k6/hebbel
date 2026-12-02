@@ -78,6 +78,34 @@ describe("ResultCard per tier", () => {
     expect(html).toContain("bananas");
     expect(html).not.toContain("Next round");
   });
+  it("a wrong answer never names the accepted answers, even in the rarity (B-03)", () => {
+    const html = render(
+      <ResultCard
+        result={{
+          kind: "scored",
+          tier: "hall",
+          display: null,
+          answer: "bananas",
+          rarity,
+        }}
+        mascotStage={2}
+      />,
+    );
+    // The card shows the tier and the player's own share line, never the top list.
+    expect(html).toContain("Hallucination");
+    expect(html).toContain("bananas");
+    expect(html).not.toContain("nvidia");
+    expect(html).not.toContain("amd");
+    expect(html).not.toContain("top:");
+    // The failure path: the same rarity on a matched card keeps the reveal.
+    const hit = render(
+      <ResultCard
+        result={{ kind: "scored", tier: "slop", display: "Cerebras", rarity }}
+        mascotStage={3}
+      />,
+    );
+    expect(hit).toContain("top:");
+  });
   it("shows the signal lost card", () => {
     const html = render(
       <ResultCard

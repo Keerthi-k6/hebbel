@@ -716,6 +716,40 @@ describe("POST answer", () => {
     expect(await count("score_cache")).toBe(0);
   });
 
+  it("B-03: a wrong answer carries no accepted answer, on the reply or on its locked repeat", async () => {
+    const h = harness();
+    const wrong = await json(await answer(h, 1, "bananas"));
+    expect(wrong).toMatchObject({ kind: "scored", tier: "hall" });
+    // The reveal list is the accepted answers by share, so a wrong answer carries none:
+    // the browser gets what the card draws (tier, points, share line, explanation).
+    expect((wrong.rarity as { top: unknown[] }).top).toEqual([]);
+    // The fixture explanation names no answer, so the whole body can be scanned.
+    const body = JSON.stringify(wrong);
+    for (const accepted of ["Python", "JavaScript", "Rust", "Nim"]) {
+      expect(body, accepted).not.toContain(accepted);
+    }
+    // The locked repeat of the same wrong answer (a second send on a scored prompt)
+    // carries the stored result: it strips the list the same way.
+    const again = await json(await answer(h, 1, "rust"));
+    expect(again).toMatchObject({ kind: "locked" });
+    const previous = again.previous as {
+      tier: string;
+      rarity: { top: unknown[] };
+    };
+    expect(previous.tier).toBe("hall");
+    expect(previous.rarity.top).toEqual([]);
+    expect(JSON.stringify(again)).not.toContain("Python");
+  });
+
+  it("B-03: a matched answer keeps the reveal list (the design-allowed reveal on a hit)", async () => {
+    const h = harness();
+    const hit = await json(await answer(h, 1, "Python"));
+    expect(hit).toMatchObject({ kind: "scored", tier: "slop" });
+    const top = (hit.rarity as { top: { display: string }[] }).top;
+    expect(top.length).toBeGreaterThan(0);
+    expect(top[0]?.display).toBe("Python");
+  });
+
   it("D-021: a stale bank hit above the curated tier is served at the curated tier", async () => {
     const h = harness();
     // Stored as frontier, but the curated tier for Python is slop.
