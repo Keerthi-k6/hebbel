@@ -41,7 +41,7 @@ body {
   text-align: center;
 }
 .hb-dock > .hb-btn {
-  min-height: var(--hb-touch, 44px);
+  min-height: var(--hb-touch, 48px);
 }
 /* The judge-down actions (P1-54): two buttons side by side, each a full touch target. */
 .hb-judgeactions {
@@ -51,7 +51,7 @@ body {
 }
 .hb-judgeactions .hb-btn {
   flex: 1;
-  min-height: var(--hb-touch, 44px);
+  min-height: var(--hb-touch, 48px);
 }
 /* The run recap (D-093 bug 1): a fitted card on its own layer. The layer covers the viewport
    and dims whatever is behind (the scene, the network icons, the mascot, the HUD), so no
@@ -118,8 +118,8 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
-  min-width: 44px;
+  min-height: var(--hb-touch, 48px);
+  min-width: var(--hb-touch, 48px);
   text-decoration: none;
 }
 .hb-sharebox .hb-snap {
@@ -129,7 +129,7 @@ body {
 }
 .hb-sharebox .hb-btn,
 .hb-share .hb-btn {
-  min-height: 44px;
+  min-height: var(--hb-touch, 48px);
 }
 /* The recap's tighter share box and its preview (D-093 bug 1): the overrides sit after the
    base rules they refine. The box keeps a gap below the score lines, so "Personal best
@@ -148,7 +148,7 @@ body {
   width: 100%;
   max-width: 100%;
   height: auto;
-  max-height: 96px;
+  max-height: 80px;
   object-fit: cover;
 }
 /* The recap's private answers reveal (B-02): the summary stays the browser's own compact

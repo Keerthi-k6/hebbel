@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { resolveVars } from "../styles/css-tokens";
 
 /**
  * The static layout rules of the run (P1-85): the keyboard-open compact rules, the
@@ -52,7 +53,8 @@ function mediaBlock(source: string, condition: string): string {
 /** The smallest px floor in a min-height value (a var resolves to the theme token). */
 function pxFloor(value: string | undefined, source: string): number {
   if (!value) return 0;
-  const px = Number.parseFloat(value);
+  const resolved = resolveVars(value, 360);
+  const px = Number.parseFloat(resolved);
   if (!Number.isNaN(px)) return px;
   if (value.includes("--hb-touch")) {
     const token = theme.match(/--hb-touch:\s*([\d.]+)px/)?.[1];
@@ -137,7 +139,7 @@ describe("the field and Send stay in the first screen area", () => {
     expect(decl(dock, "flex")).toBe("none");
     expect(decl(dock, "height")).toBeUndefined();
     expect(decl(dock, "min-height")).toBeUndefined();
-    expect(dock).toContain("safe-area-inset-bottom");
+    expect(dock).toContain("var(--hb-safe-bottom)");
     // Nothing in the play sheets pins a layout-viewport height over the dock.
     for (const [name, src] of [
       ["game.css", game],
@@ -170,13 +172,14 @@ describe("the field and Send stay in the first screen area", () => {
 });
 
 describe("touch targets of every button the run uses", () => {
-  const TOUCH = 44;
+  // The tap target floor is 48 since UI v2 stage 1 (docs/ui-spec-v1.md "Tokens").
+  const TOUCH = 48;
 
-  it("the theme token is at least 44 px", () => {
+  it("the theme token is at least 48 px", () => {
     expect(pxFloor("var(--hb-touch)", theme)).toBeGreaterThanOrEqual(TOUCH);
   });
 
-  it("gives the run's buttons, rows and the field at least a 44 px target", () => {
+  it("gives the run's buttons, rows and the field at least a 48 px target", () => {
     const checks: readonly [string, string][] = [
       [".hb-btn", game],
       [".hb-drawer-sum", game],
@@ -199,24 +202,34 @@ describe("touch targets of every button the run uses", () => {
     }
   });
 
-  it("gives the title actions 53 px on desktop and 44 px on phones", () => {
-    for (const sel of [".hb-titleprimary", ".hb-titleplain"]) {
-      expect(
-        pxFloor(decl(blocks(sel, title).join(";"), "min-height"), title),
-        sel,
-      ).toBe(53);
-      const phone = mediaBlock(title, "(max-width: 680px)");
-      const block = blocks(sel, phone).join(";");
-      expect(pxFloor(decl(block, "min-height"), title), sel).toBe(44);
+  it("gives the title actions their button kind's height: primary 56, secondary 48", () => {
+    const buttons = read("../styles/buttons.css");
+    const kinds: readonly [string, number][] = [
+      [".hb-root .hb-k-primary", 56],
+      [".hb-root .hb-k-secondary", 48],
+      [".hb-root .hb-k-quiet", 48],
+      [".hb-root .hb-k-icon", 48],
+    ];
+    for (const [sel, height] of kinds) {
+      const value = decl(blocks(sel, buttons).join(";"), "min-height");
+      expect(pxFloor(value, buttons), sel).toBe(height);
     }
+    // The old per-sheet title button sizes are gone: the kind classes own the height.
+    expect(
+      decl(blocks(".hb-titleprimary", title).join(";"), "min-height"),
+    ).toBe(undefined);
+    expect(decl(blocks(".hb-titleplain", title).join(";"), "min-height")).toBe(
+      undefined,
+    );
   });
 
-  it("gives the menu close key the 44 px target like every other button (D-092 step 2)", () => {
+  it("gives the menu close key the 48 px target like every other button (D-092 step 2)", () => {
     const close = blocks(".hb-menuclose", title).join(";");
-    expect(decl(close, "width")).toBe("44px");
-    expect(decl(close, "height")).toBe("44px");
+    expect(pxFloor(decl(close, "width"), title)).toBeGreaterThanOrEqual(TOUCH);
+    expect(pxFloor(decl(close, "height"), title)).toBeGreaterThanOrEqual(TOUCH);
     // Failure path: the old 38 px key missed the touch target.
     expect(pxFloor("38px", title)).toBeLessThan(TOUCH);
+    expect(pxFloor("44px", title)).toBeLessThan(TOUCH);
   });
 
   it("the target check can fail (failure path)", () => {

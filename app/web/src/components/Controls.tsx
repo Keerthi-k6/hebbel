@@ -143,7 +143,7 @@ export function Controls(p: ControlsProps) {
         {sound ? (
           <button
             type="button"
-            className="hb-btn hb-soundbtn"
+            className="hb-btn hb-soundbtn hb-k-icon"
             aria-label={sound.on ? "Sound on" : "Sound off"}
             aria-pressed={sound.on}
             title={sound.on ? "Sound on" : "Sound off"}

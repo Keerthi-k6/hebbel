@@ -63,6 +63,8 @@ body.hb-playing .hb-scene {
   background-image: var(--hb-scanlines);
 }
 .hb-root button:focus-visible,
+.hb-root a:focus-visible,
+.hb-root summary:focus-visible,
 .hb-root input:focus-visible {
   outline: 2px solid var(--color-hb-green);
   outline-offset: 2px;
@@ -99,9 +101,9 @@ body.hb-playing .hb-scene {
 }
 .hb-top {
   flex: none;
-  padding: calc(8px + env(safe-area-inset-top, 0px))
-    calc(8px + env(safe-area-inset-right, 0px)) 0
-    calc(8px + env(safe-area-inset-left, 0px));
+  padding: calc(var(--hb-space-8) + var(--hb-safe-top))
+    calc(var(--hb-gutter) + var(--hb-safe-right)) 0
+    calc(var(--hb-gutter) + var(--hb-safe-left));
   pointer-events: none;
 }
 .hb-center {
@@ -110,8 +112,8 @@ body.hb-playing .hb-scene {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8px calc(8px + env(safe-area-inset-right, 0px)) 8px
-    calc(8px + env(safe-area-inset-left, 0px));
+  padding: var(--hb-space-8) calc(var(--hb-gutter) + var(--hb-safe-right))
+    var(--hb-space-8) calc(var(--hb-gutter) + var(--hb-safe-left));
   overflow: hidden;
   pointer-events: none;
   /* cqi below follows this box, which is the screen width. */
@@ -122,10 +124,10 @@ body.hb-playing .hb-scene {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 0 calc(8px + env(safe-area-inset-right, 0px))
-    calc(8px + env(safe-area-inset-bottom, 0px))
-    calc(8px + env(safe-area-inset-left, 0px));
+  gap: var(--hb-space-8);
+  padding: 0 calc(var(--hb-gutter) + var(--hb-safe-right))
+    calc(var(--hb-space-8) + var(--hb-safe-bottom))
+    calc(var(--hb-gutter) + var(--hb-safe-left));
   pointer-events: none;
   /* cqi inside the dock (the sheet title) follows this box, which is the screen width. */
   container-type: inline-size;
@@ -429,7 +431,7 @@ body.hb-playing .hb-scene {
   width: 100%;
   max-width: 640px;
   margin-inline: auto;
-  max-height: calc(6dvh + 288px);
+  max-height: calc(6dvh + 300px);
   overflow: hidden;
   gap: 6px;
   align-items: stretch;
@@ -487,7 +489,7 @@ body.hb-playing .hb-scene {
   width: 100%;
   max-width: none;
   flex: none;
-  min-height: 44px;
+  min-height: var(--hb-button-primary);
   margin-top: 0;
 }
 .hb-reveal .hb-mascot {
@@ -565,7 +567,7 @@ body.hb-playing .hb-scene {
 }
 .hb-cta {
   margin-top: 6px;
-  min-height: 48px;
+  min-height: var(--hb-button-primary);
   min-width: var(--hb-touch);
   width: 100%;
   max-width: 320px;

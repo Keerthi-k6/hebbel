@@ -1,0 +1,136 @@
+/*
+ * The four button kinds (docs/ui-spec-v1.md "Buttons", UI v2 stage 1). Every control on every
+ * screen is one of these, added as a class next to the element's own hook class:
+ *   hb-k-primary    filled green, 56 high, full width in its panel: the one next action.
+ *   hb-k-secondary  outlined cyan, 48 high: other real actions.
+ *   hb-k-quiet      text only, underline on focus, 48 high hit area: links.
+ *   hb-k-icon       48 square or wider, outlined: menu, sound, back, close.
+ * Rules: one primary per screen; a disabled or aria-disabled control is never styled as primary
+ * (it falls back to the inactive look below, so "Come back tomorrow" can never read as the
+ * action); buttons in a row share a height; every kind shows a focus ring, anchors included.
+ * The selectors carry .hb-root, so they win over the older .hb-btn rule whatever the sheet
+ * order. Tokens come from tokens.css.
+ */
+.hb-root .hb-k-primary,
+.hb-root .hb-k-secondary,
+.hb-root .hb-k-quiet,
+.hb-root .hb-k-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--hb-space-8);
+  min-width: var(--hb-touch);
+  padding: 0 var(--hb-space-16);
+  border: 1px solid transparent;
+  border-radius: var(--hb-radius);
+  font: inherit;
+  font-size: var(--hb-text-16);
+  line-height: var(--hb-leading-body);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  /* The dock is pointer-events: none; a button must catch its own taps. */
+  pointer-events: auto;
+}
+
+.hb-root .hb-k-primary {
+  width: 100%;
+  min-height: var(--hb-button-primary);
+  color: #07190d;
+  background: var(--color-hb-phosphor);
+  border-color: var(--color-hb-phosphor);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.hb-root .hb-k-primary:hover {
+  background: #b8ffca;
+  border-color: #b8ffca;
+}
+
+.hb-root .hb-k-secondary {
+  min-height: var(--hb-button-secondary);
+  color: var(--color-hb-cyan);
+  background: rgb(10 20 20 / 0.7);
+  border-color: var(--color-hb-cyan);
+}
+.hb-root .hb-k-secondary:hover {
+  background: #102732;
+  border-color: #93f6ff;
+}
+
+.hb-root .hb-k-quiet {
+  min-height: var(--hb-button-secondary);
+  padding: 0 var(--hb-space-8);
+  color: var(--color-hb-cyan);
+  background: transparent;
+  border-color: transparent;
+}
+.hb-root .hb-k-quiet:hover,
+.hb-root .hb-k-quiet:focus-visible {
+  text-decoration: underline;
+}
+
+.hb-root .hb-k-icon {
+  min-height: var(--hb-button-secondary);
+  padding: 0 var(--hb-space-12);
+  color: var(--color-hb-fg);
+  background: rgb(10 20 20 / 0.7);
+  border-color: rgb(157 230 255 / 0.4);
+}
+.hb-root .hb-k-icon:hover {
+  border-color: var(--color-hb-green);
+}
+
+/* Visible focus ring on every kind, buttons and anchors alike. */
+.hb-root .hb-k-primary:focus-visible,
+.hb-root .hb-k-secondary:focus-visible,
+.hb-root .hb-k-quiet:focus-visible,
+.hb-root .hb-k-icon:focus-visible {
+  outline: 2px solid var(--color-hb-green);
+  outline-offset: 2px;
+}
+
+/* Inactive: a disabled thing is never primary. Same shape, no fill, muted, dashed, inert. */
+.hb-root .hb-k-primary:disabled,
+.hb-root .hb-k-primary[aria-disabled="true"],
+.hb-root .hb-k-secondary:disabled,
+.hb-root .hb-k-secondary[aria-disabled="true"],
+.hb-root .hb-k-icon:disabled,
+.hb-root .hb-k-icon[aria-disabled="true"] {
+  color: var(--color-hb-muted);
+  background: transparent;
+  border-color: var(--color-hb-line);
+  border-style: dashed;
+  box-shadow: none;
+  opacity: 0.7;
+  cursor: default;
+  animation: none;
+}
+.hb-root .hb-k-primary:disabled:hover,
+.hb-root .hb-k-primary[aria-disabled="true"]:hover,
+.hb-root .hb-k-secondary:disabled:hover,
+.hb-root .hb-k-secondary[aria-disabled="true"]:hover {
+  background: transparent;
+  border-color: var(--color-hb-line);
+}
+.hb-root .hb-k-quiet:disabled,
+.hb-root .hb-k-quiet[aria-disabled="true"] {
+  color: var(--color-hb-muted);
+  cursor: default;
+  text-decoration: none;
+}
+
+/* A plain note where an action cannot happen (the finished day's "Come back tomorrow"):
+   not a control, so it carries no button box and takes no tap. */
+.hb-root .hb-k-note {
+  margin: 0;
+  min-height: var(--hb-button-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-hb-muted);
+  font-size: var(--hb-text-14);
+  line-height: var(--hb-leading-body);
+  text-align: center;
+}
