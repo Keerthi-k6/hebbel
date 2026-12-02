@@ -35,7 +35,10 @@ The home page is always the entry point and the target of Back to title — incl
 
 ## Acceptance criteria
 
-- B-10: "Back to title" on the finish screen reaches the home page (the title screen), not a stale recap or a re-entered finished day. The browser back button from the finish screen also reaches home. A component test covers both paths.
+(Spec expanded by the queue session per the owner's B-12 entry in ops/bugs-2026-12-02.md, the named root cause of B-10 and B-11: the result and recap screens are a dead end. B-12 folds into this task as the required flow.)
+
+- The required flow, as the spec: home is the only entry and every reload lands there; the result screen has View recap and Home; the recap has a back arrow to result and a Home button; the header logo links home on every screen; the browser back button steps recap to result to home; home after a finished day shows today's score, View result and Come back tomorrow (never forcing a replay); a run in progress shows Resume.
+- B-10: "Back to title" (now Home) on the finish screen reaches the home page, not a stale recap or a re-entered finished day. The browser back button from the finish screen also reaches home. A component test covers both paths.
 - B-11: opening the site in a browser with a finished day in storage lands on the home page, never the recap. The restore logic (resolveActiveDay or its caller) is fixed so a finished day resolves to home with its "come back tomorrow" / view-recap options offered there. A unit test of the restore logic covers the finished-day case (Playwright may be unavailable — a unit test is acceptable per D-118).
 - The recap stays reachable by choice: from home, a view-recap option can open the finished day's recap, and leaving it returns to home. The player is never trapped: every path out of the recap reaches home.
 - No contract change: the player-state schema is untouched; if the restore shape must change, it changes in the caller, not the frozen contract.
