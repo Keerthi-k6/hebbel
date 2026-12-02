@@ -682,10 +682,11 @@ body.hb-playing .hb-scene {
     flex: 0 0 82%;
     scroll-snap-align: center;
   }
+  /* No height cap here (D-117 bug B-06): a capped card drew its border through the last
+     line. The cards size to their content, so every line sits inside with breathing room. */
   .hb-gallery .hb-reveal {
     height: auto;
     min-height: 0;
-    max-height: 30dvh;
   }
 }
 

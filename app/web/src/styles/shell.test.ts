@@ -260,13 +260,19 @@ const HERO_LAYERS = [
   ".hb-titlestation",
 ];
 
-/** The vertical placement one layer block declares: inset 0, or a top at or above the hero's
-   top edge and no further down than its bottom edge (100 percent). */
+/** The vertical placement one layer block declares: inset 0, a top at or above the hero's
+   top edge and no further down than its bottom edge (100 percent), or a bottom offset that
+   cannot go negative (D-117 bug B-05 anchors the phone station to the hero's bottom edge;
+   env(safe-area-inset-bottom) is never negative, so the layer stays inside the hero). */
 function layerBelowHero(body: string): string | null {
   const inset = decl(body, "inset");
   if (inset !== undefined) return inset === "0" ? null : `inset is ${inset}`;
   const bottom = decl(body, "bottom");
-  if (bottom !== undefined && bottom !== "auto") return `bottom is ${bottom}`;
+  if (bottom !== undefined && bottom !== "auto") {
+    const negative = /^-|[^+\w]-\d/.test(bottom.replace(/^calc\(/, ""));
+    if (negative) return `bottom is ${bottom}`;
+    return null;
+  }
   const top = decl(body, "top");
   const pct = top === undefined ? Number.NaN : Number.parseFloat(top);
   if (top === undefined || !top.endsWith("%") || Number.isNaN(pct) || pct > 100)
