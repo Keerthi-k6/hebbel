@@ -315,8 +315,8 @@ describe("layout at the six viewports (css-level; no browser ran)", () => {
       const planted: Sheets = {
         ...sheets,
         game: sheets.game.replace(
-          "max-height: calc(6dvh + 300px);",
-          "max-height: calc(6dvh + 460px);",
+          /(\.hb-verdict\s*\{[^}]*max-height:\s*)calc\(6dvh \+ 300px\);/,
+          "$1calc(6dvh + 460px);",
         ),
       };
       expect(planted.game).not.toBe(sheets.game);

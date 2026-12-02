@@ -366,21 +366,26 @@ export function checkShell(v: Viewport, sheets: Sheets): ShellReport {
   const qFont = Math.max(19, Math.min((w * 5.6) / 100, 26));
   const compact = w <= 760 && h <= 660;
   const prompt =
-    2 * 10 +
+    2 * (w > 760 ? 16 : s12) +
     (12 * 1.5 + 4) +
     (w <= 430 ? 2 : 1) * qFont * 1.25 +
     (compact ? 0 : 13 * 1.5 + 6);
   const inputRow = 6 + Math.max(52, touch) + 6;
   const dockAnswer = prompt + inputRow + 1.4 * 15 + 3 * s8 + dock;
-  // The result sheet replaces the prompt and the input row: its cap plus the Controls row.
-  const cap = /calc\(\s*([\d.]+)dvh\s*\+\s*([\d.]+)px\s*\)/.exec(
-    declOf(sheets.game, ".hb-reveal.hb-sheet", "max-height") ?? "",
-  );
-  const sheet = cap ? (Number(cap[1]) * h) / 100 + Number(cap[2]) : Number.NaN;
-  const dockVerdict = sheet + s8 + dock;
+  // The verdict panel (stage 3) and the result sheet replace the prompt and the input row:
+  // each one's cap plus the Controls row. Both caps are checked against the free scene.
+  const capOf = (selector: string): number => {
+    const m = /calc\(\s*([\d.]+)dvh\s*\+\s*([\d.]+)px\s*\)/.exec(
+      declOf(sheets.game, selector, "max-height") ?? "",
+    );
+    return m ? (Number(m[1]) * h) / 100 + Number(m[2]) : Number.NaN;
+  };
+  const dockVerdict = capOf(".hb-verdict") + s8 + dock;
+  const dockSheet = capOf(".hb-reveal.hb-sheet") + s8 + dock;
   for (const [what, dockH] of [
     ["answering dock", dockAnswer],
     ["verdict sheet", dockVerdict],
+    ["result sheet", dockSheet],
   ] as const) {
     const free = h - topPlay - dockH;
     if (Number.isNaN(free) || free < SCENE_MIN)

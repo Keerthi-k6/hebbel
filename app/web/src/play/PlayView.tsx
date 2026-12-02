@@ -23,9 +23,10 @@ import {
   type ResultCardData,
   TitleBoardFade,
   TitleScreen,
+  Verdict,
 } from "../components";
 import { chargePercent } from "../components/Hud";
-import { RUN_MAX } from "../components/share-text";
+import { BATCH_COUNT, RUN_MAX } from "../components/share-text";
 import type {
   JudgingSnapshot,
   NoSignalSnapshot,
@@ -1011,19 +1012,14 @@ export function PlayView({
           <>
             {card ? (
               <>
-                <ResultCard
-                  sheet
+                <Verdict
+                  key={`${"dayId" in s ? s.dayId : ""}:${"position" in s ? s.position : 0}`}
                   result={card}
-                  mascotStage={view.stage}
-                  onContinue={actions.next}
-                  continueLabel={
-                    "position" in s && s.position >= 7
-                      ? "View recap"
-                      : undefined
-                  }
+                  last={"position" in s && s.position >= BATCH_COUNT}
+                  onNext={actions.next}
                 />
                 <ResultAnnouncer result={card} />
-                {"position" in s && s.position >= 7 ? homeRow : null}
+                {"position" in s && s.position >= BATCH_COUNT ? homeRow : null}
               </>
             ) : null}
             {s.phase === "result" ? (
@@ -1070,10 +1066,6 @@ export function PlayView({
                     reduceEffects={settings.reduceEffects}
                     onReduceEffectsChange={(on) =>
                       actions.settings({ reduceEffects: on })
-                    }
-                    waitForContinue={settings.waitForContinue}
-                    onWaitForContinueChange={(on) =>
-                      actions.settings({ waitForContinue: on })
                     }
                     {...(sound
                       ? {

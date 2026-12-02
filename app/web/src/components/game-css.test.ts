@@ -755,10 +755,12 @@ describe("full-width panels css (P1-56)", () => {
       expect(v, sel).toContain("ch");
     }
   });
-  it("hides the prompt with the drawer while the keyboard is open", () => {
+  it("keeps the prompt card visible while the keyboard is open and hides the menu row instead", () => {
     expect(css).toMatch(
-      /\[data-compact="true"\] \.hb-dock:has\(\.hb-field:focus\) \.hb-prompt \{[^}]*display: none/,
+      /\[data-compact="true"\] \.hb-dock:has\(\.hb-field:focus\) \.hb-menurow \{[^}]*display: none/,
     );
+    // Failure path: no rule hides the prompt card on focus any more.
+    expect(css).not.toMatch(/:has\(\.hb-field:focus\) \.hb-prompt\b/);
   });
 });
 
