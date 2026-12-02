@@ -420,10 +420,12 @@ describe("the ALLOW_FIXTURE_DAY dev-only flag (D-100 item 3, D-099b)", () => {
   });
 
   /** The leak check under test: null when the text is clean, a reason when it is not. */
-  const flagLeak = (text: string): string | null =>
-    text.includes("ALLOW_FIXTURE_DAY")
-      ? "ALLOW_FIXTURE_DAY must never appear here"
-      : null;
+  const flagLeak = (text: string): string | null => {
+    for (const flag of ["ALLOW_FIXTURE_DAY", "PIN_FIXTURE_DAY"]) {
+      if (text.includes(flag)) return `${flag} must never appear here`;
+    }
+    return null;
+  };
 
   it("the flag never appears in wrangler.toml or any deploy script, and the dev script keeps JUDGE_MODE", () => {
     const here = dirname(fileURLToPath(import.meta.url));
@@ -439,15 +441,88 @@ describe("the ALLOW_FIXTURE_DAY dev-only flag (D-100 item 3, D-099b)", () => {
       if (name === "dev") continue;
       expect(flagLeak(script), `scripts.${name}`).toBeNull();
     }
-    // The dev script is the one place the flag may live, via --var, and it keeps the
+    // The dev script is the one place the flags may live, via --var, and it keeps the
     // JUDGE_MODE stub signal (D-100: not yet dropped).
     expect(pkg.scripts.dev).toContain("--var ALLOW_FIXTURE_DAY:1");
     expect(pkg.scripts.dev).toContain("--var JUDGE_MODE:dev-stub");
+    expect(pkg.scripts.dev).toContain("--var PIN_FIXTURE_DAY:1");
   });
 
   it("failure path: a planted flag in the deploy config is caught", () => {
     const planted = '[env.production.vars]\nALLOW_FIXTURE_DAY = "1"\n';
     expect(flagLeak(planted)).not.toBeNull();
+  });
+});
+
+describe("the PIN_FIXTURE_DAY dev-only day pin (P2-30)", () => {
+  /** A published day for today, so the pin has something to override. */
+  const publishedToday = () =>
+    loadContent([asB64(publishedDay(FIXTURE_DAY, 1))], BUNDLED_FIXTURES_B64);
+
+  it("serves the fixture day as today even when a day is published, and the day plays", async () => {
+    const h = harness(
+      { JUDGE_MODE: "dev-stub", PIN_FIXTURE_DAY: "1" },
+      publishedToday(),
+    );
+    const today = await json(
+      await h.call(new Request("http://local/api/v1/day/today")),
+    );
+    expect(today.dayId).toBe(FIXTURE_DAY);
+    expect(today.contentVersion).toBe(fixtureDay().contentVersion);
+    // The pinned day is open by id and playable end to end.
+    expect(
+      (await h.call(new Request(`http://local/api/v1/day/${FIXTURE_DAY}`)))
+        .status,
+    ).toBe(200);
+    const scored = await json(await answer(h, 1, "Python"));
+    expect(scored).toMatchObject({ kind: "scored" });
+  });
+
+  it("without the pin the published day still wins", async () => {
+    const h = harness({ JUDGE_MODE: "dev-stub" }, publishedToday());
+    const today = await json(
+      await h.call(new Request("http://local/api/v1/day/today")),
+    );
+    expect(today.contentVersion).toBe(`v-${FIXTURE_DAY}`);
+  });
+
+  it("the pin alone is not a local-play signal: no published day means the empty-day path", async () => {
+    const h = harness(
+      { PIN_FIXTURE_DAY: "1" },
+      loadContent([], BUNDLED_FIXTURES_B64),
+    );
+    const today = await h.call(new Request("http://local/api/v1/day/today"));
+    expect(today.status).toBe(404);
+    expect(JSON.stringify(await json(today))).not.toContain(FIXTURE_DAY);
+  });
+
+  it("production closes the pin: a planted flag changes nothing there", async () => {
+    // The production env from the P2-07 tests, with the pin planted on top.
+    const env = {
+      ENVIRONMENT: "production",
+      JUDGE_CHAIN: "groq:openai/gpt-oss-20b",
+      SESSION_SALT_SEED: "f".repeat(64),
+      GROQ_API_KEY: "test-key-not-real",
+      CONTENT_SOURCE: "bundled",
+      ACCESS_PASSPHRASE: "test-passphrase-not-a-secret",
+      GATE_ENABLED: "0",
+      PIN_FIXTURE_DAY: "1",
+    };
+    // With a published day for today, that day serves, never the fixture.
+    const published = harness(env, publishedToday());
+    const today = await json(
+      await published.call(new Request("http://local/api/v1/day/today")),
+    );
+    expect(today.contentVersion).toBe(`v-${FIXTURE_DAY}`);
+    // With no published day, the empty-day path holds and the fixture stays closed.
+    const empty = harness(env, loadContent([], BUNDLED_FIXTURES_B64));
+    const missing = await empty.call(
+      new Request("http://local/api/v1/day/today"),
+    );
+    expect(missing.status).toBe(404);
+    expect(JSON.stringify(await json(missing))).not.toContain(FIXTURE_DAY);
+    const ans = await answer(empty, 1, "Python");
+    expect(ans.status).toBe(404);
   });
 });
 
