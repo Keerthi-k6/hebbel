@@ -5,6 +5,7 @@ import {
   continueRound,
   hasTouch,
   openHome,
+  openRecap,
   roundHeading,
   seedState,
   send,
@@ -70,8 +71,8 @@ test("with WebGL disabled the 2D tunnel plays and the round completes", async ({
       await continueRound(page, hasTouch());
     }
 
-    // The round completes: the recap closes it.
-    await expect(page.locator(".hb-recap")).toBeVisible();
+    // The round completes: the result screen, then the recap.
+    await openRecap(page, hasTouch());
   } finally {
     await fallback.close();
   }

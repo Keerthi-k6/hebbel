@@ -6,6 +6,7 @@ import {
   continueRound,
   hasTouch,
   openHome,
+  openRecap,
   roundHeading,
   SHEET,
   seedState,
@@ -48,8 +49,14 @@ test.describe("a full round of seven prompts", () => {
       await continueRound(page, hasTouch());
     }
 
-    // The recap closes the round: the score, the strip and the share section.
-    await expect(page.locator(".hb-recap")).toBeVisible();
+    // The result screen: the score, the pixel charge, the strip, View recap and Home.
+    const result = page.locator('[data-screen="result"]');
+    await expect(result).toBeVisible();
+    await expect(result.getByText("Pixel charge")).toBeVisible();
+    await expect(result.getByLabel("Your signal").locator("li")).toHaveCount(7);
+    await expect(result.getByRole("button", { name: "Home" })).toBeVisible();
+    // View recap opens the recap: the score, the strip and the share section.
+    await openRecap(page, hasTouch());
     await expect(page.getByText("Training complete")).toBeVisible();
     expect(errors).toEqual([]);
   });

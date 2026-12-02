@@ -1026,6 +1026,62 @@ describe("browser back during play (D-094)", () => {
     ]);
   });
 
+  it("the live sequence on a real history stack: See result, View recap, back to result, back to home (UI v2 s4)", () => {
+    // A minimal browser history: entries, an index, push and back.
+    const entries: { state: unknown; url: string }[] = [
+      { state: null, url: "/" },
+    ];
+    let at = 0;
+    const history = {
+      get state() {
+        return entries[at]?.state ?? null;
+      },
+      pushState(state: unknown, _unused: string, url?: string | null) {
+        entries.splice(at + 1);
+        entries.push({ state, url: url ?? "/" });
+        at++;
+      },
+      replaceState(state: unknown, _unused: string, url?: string | null) {
+        entries[at] = { state, url: url ?? "/" };
+      },
+    };
+    const back = () => {
+      at--;
+    };
+    let phase: "result" | "epoch_end" | "intro" = "result";
+    const handlers = {
+      closeDialog: noop,
+      ask: noop,
+      leave: noop,
+      showResult: () => {
+        pushScreenEntry(history, RESULT_HASH);
+        phase = "result";
+      },
+      goHome: () => {
+        phase = "intro";
+      },
+    };
+    // Begin training pushes the game entry; See result changes no entry.
+    pushPlayEntry(history);
+    expect(entries).toHaveLength(2);
+    // View recap: the game entry is already marked, so no second entry is stacked.
+    pushScreenEntry(history, RECAP_HASH);
+    phase = "epoch_end";
+    expect(entries).toHaveLength(2);
+    // Back: the recap steps to the result screen, which owns an entry again.
+    back();
+    runPopAction(popstateAction(phase, false), handlers);
+    expect(phase).toBe("result");
+    expect(history.state).toEqual(PLAY_STATE);
+    // Back again: home, and the chain ends there.
+    back();
+    runPopAction(popstateAction(phase, false), handlers);
+    expect(phase).toBe("intro");
+    expect(at).toBe(0);
+    // Failure path: a further back on home is left to the browser, never intercepted.
+    expect(popstateAction(phase, false)).toBe("none");
+  });
+
   it("popstate with the menu open closes the dialog first and keeps the entry", () => {
     expect(popstateAction("prompt", true)).toBe("closeDialog");
     expect(popstateAction("epoch_end", true)).toBe("closeDialog");

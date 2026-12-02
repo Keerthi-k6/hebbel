@@ -5,6 +5,7 @@ import {
   beginRound,
   continueRound,
   hasTouch,
+  openRecap,
   roundHeading,
   seedState,
   send,
@@ -60,7 +61,8 @@ test("a challenge link shows the challenger's strip and compares at the end", as
     await continueRound(page, hasTouch());
   }
 
-  // The recap compares: a rarer run beats the challenger's 35.
+  // The result screen comes first; the recap compares: a rarer run beats the challenger's 35.
+  await openRecap(page, hasTouch());
   const compare = page.getByLabel("Challenge result");
   await expect(compare).toBeVisible();
   await expect(compare.getByText(/You beat the challenge/)).toBeVisible();
