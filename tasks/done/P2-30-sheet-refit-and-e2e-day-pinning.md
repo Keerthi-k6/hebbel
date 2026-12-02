@@ -34,6 +34,7 @@ At 360x640 the network no longer overlaps the sheet after a scored answer, and t
 - `app/e2e/play/**` (the helpers, dev-server and specs)
 - `app/api/src/app.ts`, `app/api/src/app.test.ts` (the dev-only e2e-day pin flag, read from the raw env like ALLOW_FIXTURE_DAY; only when local play is on and ENVIRONMENT is not production)
 - `app/api/src/content/days.ts`, `app/api/src/content/days.test.ts` (serving the fixture as today under the pin, even when a published day exists; no production behaviour change — P2-07's production closure stays upstream)
+- `app/api/package.json` (the one dev-script line only, granted by the queue session under the D-063/D-066 standing permission: the PIN_FIXTURE_DAY flag needs a carrier to reach the local Worker and the dev script is the only allowed path — the same shape as ALLOW_FIXTURE_DAY beside it; the leak test covers the new flag and asserts the dev script carries it, so no guard is weakened)
 
 ## Acceptance criteria
 

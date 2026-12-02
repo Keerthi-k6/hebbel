@@ -26,3 +26,5 @@ __pycache__/
 .claude/worktrees/
 # Copy of the prototype for the demo-only public page; remove with the line above.
 ops/demo-publish/
+# The owner's local config-scripts clone; never part of the project.
+CodingAgentConfigScripts/
