@@ -210,6 +210,11 @@ body {
 .hb-faq details {
   border-bottom: 1px solid var(--color-hb-line);
 }
+/* The list's close (B-09): the last question drops its rule, so the panel's own
+   edge ends the list instead of a double line above the padding. */
+.hb-faq details:last-of-type {
+  border-bottom: none;
+}
 .hb-faq summary {
   padding: 13px 0;
   cursor: pointer;
