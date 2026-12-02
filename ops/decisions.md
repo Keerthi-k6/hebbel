@@ -1198,3 +1198,13 @@ Entry format:
 - answer: Go. Start with stage 1 (tokens, the four button kinds, the page shell with `100dvh` and safe areas, and a layout test at 360, 390, 430, 768, 1280 and 1440 px that fails on clipped or overlapping elements). Then stage 2 (home and menu, with the rules, tiers and FAQ moved to How to play, Training party under Menu, and the fly-through removed everywhere: button, code, copy, tests, FAQ text), stage 3 (play: answering and the verdict with the 3-second auto-advance and tap to skip), stage 4 (result and recap, including B-20), stage 5 (other pages and the passphrase gate page, B-25). Fold the open bugs B-20 to B-25 into these stages where they touch the same screen; B-22, B-23 and B-24 (judge and rarity) stay separate tasks. Keep the theme and colour tokens; do not copy another game's art, wording or name. Parallel builders only where the files do not overlap. After each stage merges, the corp session deploys and plays the live site.
 - answered-by: owner (relayed by the assistant), 2026-12-03
 - applied:
+
+## D-120 The corp session builds the UI spec stages itself while the queue session is idle
+- task: docs/ui-spec-v1.md stages 1 to 5 (D-119)
+- status: answered
+- asked: 2026-12-03
+- question: D-119 was written and messaged at about 00:25 and the queue session had not started by 01:03 (its status was a running shell and the log was unchanged). The owner is asleep and wants the polished UI by morning.
+- recommendation: the corp session builds the stages with a builder subagent on branch task/ui-v2 in the main checkout, one stage at a time, merges to dev on green CI, deploys and plays the live site.
+- answer: Done that way. The queue session must not start UI stage work on its own, and must not touch app/web or branch task/ui-v2, until the owner or the corp session says so. It may still do the judge and rarity bugs (B-22, B-24; B-23 stops at L0 for the owner) in worktrees if the files do not overlap app/web. If it has already started a UI stage, tell the corp session at once.
+- answered-by: assistant under D-066 (the owner asked for the polished UI by morning, 2026-12-03)
+- applied:
