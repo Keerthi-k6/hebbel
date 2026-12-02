@@ -67,6 +67,18 @@ const fixtureFlagOn = (env: object): boolean =>
   (env as Record<string, unknown>).ALLOW_FIXTURE_DAY === "1";
 
 /**
+ * P2-30: the dev-only day pin. Read from the raw env like fixtureFlagOn, because the config
+ * schema strips unknown keys. The local dev script alone sets it, with `wrangler dev --var
+ * PIN_FIXTURE_DAY:1`; it must never appear in wrangler.toml or a deploy script (the app
+ * tests fail if it leaks). Only the exact value "1" turns it on. When on, the fixture day
+ * is today whatever is published, so the local e2e suite plays a day it controls. It is
+ * gated on the local-play signal below, which production closes (P2-07), so a planted flag
+ * in a production deploy changes nothing.
+ */
+const dayPinOn = (env: object): boolean =>
+  (env as Record<string, unknown>).PIN_FIXTURE_DAY === "1";
+
+/**
  * P2-07: read from the raw env like fixtureFlagOn, because the config schema strips unknown
  * keys. When this is true the fixture day never stands in, whatever the local-play signals
  * say (D-029): even a planted dev flag in a production deploy cannot reopen it.
@@ -99,6 +111,12 @@ interface Runtime {
    * on the flag staying out of a deploy config.
    */
   localPlay: boolean;
+  /**
+   * P2-30: the dev-only day pin, on only when the raw env carries PIN_FIXTURE_DAY=1 and
+   * local play is on (which production closes). openDays and findDay then serve the fixture
+   * day as today whatever is published, so the local e2e suite plays a day it controls.
+   */
+  pinFixture: boolean;
 }
 
 // biome-ignore lint/suspicious/noExplicitAny: the route path type differs per handler; the helpers do not use it
@@ -133,12 +151,14 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
     const hit = runtimes.get(env);
     if (hit) return hit;
     const cfg = readConfig(env);
+    const localPlay =
+      (devStubEnabled(env, cfg.config.JUDGE_CHAIN) || fixtureFlagOn(env)) &&
+      !isProductionEnv(env);
     const rt: Runtime = {
       cfg,
       judge: (opts.judge ?? buildJudge)(env, cfg),
-      localPlay:
-        (devStubEnabled(env, cfg.config.JUDGE_CHAIN) || fixtureFlagOn(env)) &&
-        !isProductionEnv(env),
+      localPlay,
+      pinFixture: dayPinOn(env) && localPlay,
       sessionLimiter: new FixedWindowLimiter(
         cfg.config.RATE_LIMIT_SESSION_PER_MIN,
         60_000,
@@ -154,7 +174,10 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
     // P2-07: one no_day_open line per isolate start when nothing is open, so an empty
     // production deploy is visible in the log even with no request to /day/today. No
     // request produced this line, so the route field marks the source instead.
-    if (openDays(getContent(), clockOf(rt), rt.localPlay).today === null) {
+    if (
+      openDays(getContent(), clockOf(rt), rt.localPlay, rt.pinFixture).today ===
+      null
+    ) {
       logEvent({ event: "no_day_open", route: "startup", status: 404, ms: 0 });
     }
     return rt;
@@ -254,7 +277,12 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
   api.get("/day/today", (c) => {
     const rt = c.get("rt");
     const started = performance.now();
-    const { today } = openDays(getContent(), clockOf(rt), rt.localPlay);
+    const { today } = openDays(
+      getContent(),
+      clockOf(rt),
+      rt.localPlay,
+      rt.pinFixture,
+    );
     if (!today) {
       logEvent({
         event: "no_day_open",
@@ -276,7 +304,13 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
     const started = performance.now();
     const id = DayIdSchema.safeParse(c.req.param("dayId"));
     if (!id.success) return fail(c, 400, "bad_request", "Invalid day id.");
-    const found = findDay(getContent(), id.data, clockOf(rt), rt.localPlay);
+    const found = findDay(
+      getContent(),
+      id.data,
+      clockOf(rt),
+      rt.localPlay,
+      rt.pinFixture,
+    );
     if (found.kind === "not_found")
       return fail(c, 404, "not_found", "No such day.");
     if (found.kind === "not_open") {
@@ -339,7 +373,13 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
     dayId: string,
     promptId: string,
   ): { day: Day; prompt: Prompt } | { res: Response } => {
-    const found = findDay(getContent(), dayId, clockOf(rt), rt.localPlay);
+    const found = findDay(
+      getContent(),
+      dayId,
+      clockOf(rt),
+      rt.localPlay,
+      rt.pinFixture,
+    );
     if (found.kind === "not_found")
       return { res: fail(c, 404, "not_found", "No such day.") };
     if (found.kind === "not_open") {
@@ -645,7 +685,12 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
 
   api.get("/health", async (c) => {
     const rt = c.get("rt");
-    const { today } = openDays(getContent(), clockOf(rt), rt.localPlay);
+    const { today } = openDays(
+      getContent(),
+      clockOf(rt),
+      rt.localPlay,
+      rt.pinFixture,
+    );
     let dbOk = true;
     try {
       await c.env.DB.prepare("SELECT 1").first();

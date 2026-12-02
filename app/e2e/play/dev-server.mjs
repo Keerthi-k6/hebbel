@@ -42,6 +42,10 @@ const child = spawn(
     "4327",
     "--host",
     "127.0.0.1",
+    // Astro 7 runs one daemon per worktree; the smoke suite's server (4325) is
+    // up first in the same worktree and holds the lock, so this suite's own
+    // port needs the lock bypassed (P2-30).
+    "--ignore-lock",
   ],
   {
     cwd: fileURLToPath(new URL("../../", import.meta.url)),

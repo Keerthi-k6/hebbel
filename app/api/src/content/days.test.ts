@@ -4,7 +4,13 @@ import { fileURLToPath } from "node:url";
 import { DaySchema } from "@hebbel/contracts";
 import { describe, expect, it } from "vitest";
 import { BUNDLED_FIXTURES_B64 } from "./bundled.generated";
-import { dayIdAt, loadContent, openDays, secondsToReset } from "./days";
+import {
+  dayIdAt,
+  findDay,
+  loadContent,
+  openDays,
+  secondsToReset,
+} from "./days";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -59,6 +65,43 @@ describe("bundled content", () => {
         "2027-03-04",
       );
     }
+  });
+
+  it("the pin serves the fixture day as today whatever is published (P2-30)", () => {
+    const day = DaySchema.parse(
+      JSON.parse(atob(BUNDLED_FIXTURES_B64[0] ?? "")),
+    );
+    const published = btoa(
+      JSON.stringify({
+        ...day,
+        status: "published",
+        dayId: "2027-03-04",
+        prompts: day.prompts.map((p) => ({
+          ...p,
+          dayId: "2027-03-04",
+          id: `2027-03-04-${p.position}`,
+        })),
+      }),
+    );
+    const set = loadContent([published], BUNDLED_FIXTURES_B64);
+    const clock = {
+      now: new Date("2027-03-04T10:00:00Z"),
+      resetUtcOffsetMinutes: 0,
+      graceMinutes: 10,
+    };
+    // Pinned: the fixture day is today, the published day for the date is not open.
+    const pinned = openDays(set, clock, true, true);
+    expect(pinned.today?.dayId).toBe("2026-12-01");
+    expect(pinned.open.map((d) => d.dayId)).toEqual(["2026-12-01"]);
+    expect(findDay(set, "2027-03-04", clock, true, true).kind).toBe("not_open");
+    expect(findDay(set, "2026-12-01", clock, true, true).kind).toBe("open");
+    // Without the pin the published day still wins.
+    expect(openDays(set, clock, true).today?.dayId).toBe("2027-03-04");
+    // And with no fixture bundled the pin changes nothing (the published day serves).
+    const noFixture = loadContent([published], []);
+    expect(openDays(noFixture, clock, true, true).today?.dayId).toBe(
+      "2027-03-04",
+    );
   });
 
   it("rejects a day that fails the contract schema", () => {

@@ -109,6 +109,23 @@ describe("insets", () => {
     const tiny = clampInsets(100, 100, 100);
     expect(tiny.top + tiny.bottom).toBeLessThanOrEqual(1e-9);
   });
+
+  it("keeps the bottom inset true while the top can absorb the clamp (P2-30)", () => {
+    // The sheet-open dock at 360x640 exceeds the clamp room. The old proportional
+    // clamp shrank the bottom inset too, so the fitted free area extended under the
+    // sheet and the network overlapped it. The dock keeps its true size instead.
+    const sheet = clampInsets(56, 348, 640);
+    expect(sheet.bottom).toBe(348);
+    expect(640 - sheet.bottom).toBe(292);
+    expect(640 - sheet.top - sheet.bottom).toBeGreaterThanOrEqual(256 - 0.001);
+    // A host smaller than its panels still keeps the floor: the top is exhausted
+    // first, only then may the bottom shrink.
+    const extreme = clampInsets(500, 600, 700);
+    expect(extreme).toEqual({ top: 0, bottom: 420 });
+    expect(700 - extreme.top - extreme.bottom).toBeGreaterThanOrEqual(
+      280 - 0.001,
+    );
+  });
 });
 
 describe("frame fit", () => {
@@ -126,6 +143,23 @@ describe("frame fit", () => {
       expect((b.y1 - b.y0) / (area.y1 - area.y0)).toBeGreaterThan(0.6);
       expect((b.x1 - b.x0) / (area.x1 - area.x0)).toBeGreaterThan(0.6);
     }
+  });
+
+  it("shrinks the network into the free area above the sheet at 360x640 (P2-30)", () => {
+    // The sheet-open dock (the shipped cap plus the dock's own chrome) and the
+    // status bar exceed the clamp room at the smallest width. The refit must fit
+    // the true free area above the dock: the picture shrinks, the free area's
+    // bottom stays at the dock top, and the network never reaches the sheet.
+    const { frame, input } = fit(360, 640, 56, 348);
+    expect(frame.portrait).toBe(true);
+    expect(input.insets.bottom).toBe(348);
+    const area = freeArea(input);
+    expect(area.y1).toBe(640 - 348);
+    const b = measure(frame, input);
+    expect(b.y1).toBeLessThanOrEqual(area.y1 + 1);
+    expect(b.y0).toBeGreaterThanOrEqual(area.y0 - 1);
+    expect(b.x0).toBeGreaterThanOrEqual(area.x0 - 1);
+    expect(b.x1).toBeLessThanOrEqual(area.x1 + 1);
   });
 
   it("keeps nodes inside the free area at rest and across the idle sway", () => {
