@@ -94,7 +94,7 @@ export function ShareCardView({
       <div>
         <button
           type="button"
-          className="hb-btn"
+          className="hb-btn hb-k-secondary"
           onClick={() => void onCopy(text)}
         >
           Copy result

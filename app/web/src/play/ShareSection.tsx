@@ -132,7 +132,7 @@ export function ChallengeIntro({
         <p className="hb-note" role="status">
           {INVALID_CHALLENGE_NOTE}
         </p>
-        <a className="hb-btn" href={linkBase}>
+        <a className="hb-btn hb-k-secondary" href={linkBase}>
           Back to title
         </a>
       </div>
@@ -265,11 +265,19 @@ export function ShareSectionView({
       </p>
       {link ? (
         <>
-          <button type="button" className="hb-btn" onClick={onCopyLink}>
+          <button
+            type="button"
+            className="hb-btn hb-k-secondary"
+            onClick={onCopyLink}
+          >
             Challenge a friend
           </button>
           {state.link !== "idle" ? (
-            <button type="button" className="hb-btn" onClick={onCopyLink}>
+            <button
+              type="button"
+              className="hb-btn hb-k-secondary"
+              onClick={onCopyLink}
+            >
               Copy challenge link
             </button>
           ) : null}
@@ -304,7 +312,11 @@ export function ShareSectionView({
         </details>
       ) : null}
       <div className="hb-shareactions">
-        <a className="hb-btn" href={HALL_OF_FAME_HREF} {...hallOfFame}>
+        <a
+          className="hb-btn hb-k-secondary"
+          href={HALL_OF_FAME_HREF}
+          {...hallOfFame}
+        >
           View Hall of Fame
         </a>
         {exit}

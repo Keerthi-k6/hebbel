@@ -172,13 +172,17 @@ export function SampleRun({
         <div className="hb-samplerunactions" style={ACTIONS}>
           <button
             type="button"
-            className="hb-btn"
+            className="hb-btn hb-k-secondary"
             onClick={skip}
             disabled={skipped}
           >
             {SAMPLE_SKIP_LABEL}
           </button>
-          <button type="button" className="hb-btn" onClick={onClose}>
+          <button
+            type="button"
+            className="hb-btn hb-k-secondary"
+            onClick={onClose}
+          >
             {SAMPLE_BACK_LABEL}
           </button>
         </div>

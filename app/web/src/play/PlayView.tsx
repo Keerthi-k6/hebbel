@@ -348,10 +348,10 @@ export function LeaveConfirmDialog({
     >
       <h2 id="hb-leave-heading">{LEAVE_CONFIRM_TEXT}</h2>
       <div className="hb-leaverow">
-        <button type="button" className="hb-btn" onClick={keep}>
+        <button type="button" className="hb-btn hb-k-secondary" onClick={keep}>
           {LEAVE_KEEP_LABEL}
         </button>
-        <button type="button" className="hb-btn" onClick={go}>
+        <button type="button" className="hb-btn hb-k-secondary" onClick={go}>
           {LEAVE_LEAVE_LABEL}
         </button>
       </div>
@@ -506,7 +506,11 @@ function Center({ view, a }: { view: DirectorView; a: PlayActions }) {
       return (
         <Panel>
           <p role="alert">{s.message}</p>
-          <button type="button" className="hb-cta" onClick={a.start}>
+          <button
+            type="button"
+            className="hb-cta hb-k-primary"
+            onClick={a.start}
+          >
             Retry
           </button>
         </Panel>
@@ -528,7 +532,11 @@ function Center({ view, a }: { view: DirectorView; a: PlayActions }) {
           <p className="hb-hint">
             The judge was down the whole time, so this one does not count.
           </p>
-          <button type="button" className="hb-cta" onClick={a.replay}>
+          <button
+            type="button"
+            className="hb-cta hb-k-primary"
+            onClick={a.replay}
+          >
             Try this prompt again
           </button>
         </Panel>
@@ -574,7 +582,7 @@ function RecapLayer({
   // The Home button (B-12) shares the Hall of Fame row, so the fitted card keeps every
   // action in one screen; the back arrow and the logo link sit in the top row.
   const home = onHome ? (
-    <button type="button" className="hb-btn" onClick={onHome}>
+    <button type="button" className="hb-btn hb-k-secondary" onClick={onHome}>
       Home
     </button>
   ) : undefined;
@@ -583,7 +591,11 @@ function RecapLayer({
       <section className="hb-recap" aria-label="Run recap">
         <div className="hb-recaptop">
           {onBackToResult ? (
-            <button type="button" className="hb-btn" onClick={onBackToResult}>
+            <button
+              type="button"
+              className="hb-btn hb-k-icon"
+              onClick={onBackToResult}
+            >
               ← Back to result
             </button>
           ) : null}
@@ -704,15 +716,27 @@ function PromptDock({ s, a }: { s: RoundSnapshot; a: PlayActions }) {
       ) : null}
       {hold?.kind === "judge_resting" ? (
         <div className="hb-judgeactions">
-          <button type="button" className="hb-btn" onClick={focusAnswer}>
+          <button
+            type="button"
+            className="hb-btn hb-k-secondary"
+            onClick={focusAnswer}
+          >
             Try a different answer
           </button>
-          <button type="button" className="hb-btn" onClick={a.retry}>
+          <button
+            type="button"
+            className="hb-btn hb-k-secondary"
+            onClick={a.retry}
+          >
             Retry
           </button>
         </div>
       ) : retryable ? (
-        <button type="button" className="hb-btn" onClick={a.retry}>
+        <button
+          type="button"
+          className="hb-btn hb-k-secondary"
+          onClick={a.retry}
+        >
           Retry
         </button>
       ) : null}
@@ -940,7 +964,11 @@ export function PlayView({
         <span className="hb-brandmark" aria-hidden="true" />
         Hebbel
       </a>
-      <button type="button" className="hb-btn" onClick={goHomeFromCard}>
+      <button
+        type="button"
+        className="hb-btn hb-k-secondary"
+        onClick={goHomeFromCard}
+      >
         Home
       </button>
     </div>

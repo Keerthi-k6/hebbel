@@ -954,9 +954,7 @@ describe("the recap's Hall of Fame link (P1-112)", () => {
     // The old link was a plain anchor: the fragment navigation scrolled to a target the
     // playing class hid and stranded the hash. The handler must sit on the link itself.
     const anchor =
-      /<a className="hb-btn" href=\{HALL_OF_FAME_HREF\}[^>]*>/.exec(
-        share,
-      )?.[0] ?? "";
+      /<a[^>]*href=\{HALL_OF_FAME_HREF\}[^>]*>/.exec(share)?.[0] ?? "";
     expect(anchor, "the Hall of Fame link carries the exit").toContain(
       "{...hallOfFame}",
     );
