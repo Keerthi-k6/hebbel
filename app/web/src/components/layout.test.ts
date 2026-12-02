@@ -8,6 +8,7 @@ import {
   measureHeight,
   VIEWPORT_H_VAR,
   VIEWPORT_META,
+  VIEWPORT_T_VAR,
   VIEWPORT_W_VAR,
   type VisualViewportLike,
   watchLayout,
@@ -146,6 +147,49 @@ describe("watchLayout", () => {
     f.vv.height = 420;
     f.fire();
     expect(host.props.get(VIEWPORT_H_VAR)).toBe("420px");
+  });
+
+  it("publishes the visual viewport's top offset and follows its scroll (iOS keyboard)", () => {
+    const host = fakeHost();
+    const f = fakeVv(390, 844);
+    const stop = watchLayout({
+      host,
+      top: box(60),
+      bottom: box(200),
+      env: { visualViewport: f.vv },
+    });
+    expect(host.props.get(VIEWPORT_T_VAR)).toBe("0px");
+    f.vv.offsetTop = 128.4;
+    f.fire();
+    expect(host.props.get(VIEWPORT_T_VAR)).toBe("128px");
+    stop();
+    expect(host.props.has(VIEWPORT_T_VAR)).toBe(false);
+  });
+
+  it("pinch zoom publishes no offset, so the hero stays on screen (failure path)", () => {
+    const host = fakeHost();
+    const f = fakeVv(195, 422, 2);
+    f.vv.offsetTop = 90;
+    watchLayout({
+      host,
+      top: null,
+      bottom: null,
+      env: { visualViewport: f.vv },
+    });
+    expect(host.props.get(VIEWPORT_T_VAR)).toBe("0px");
+  });
+
+  it("a negative or missing offset reads as zero (failure path)", () => {
+    const host = fakeHost();
+    const f = fakeVv(390, 844);
+    f.vv.offsetTop = -20;
+    watchLayout({
+      host,
+      top: null,
+      bottom: null,
+      env: { visualViewport: f.vv },
+    });
+    expect(host.props.get(VIEWPORT_T_VAR)).toBe("0px");
   });
 
   it("multiplies by the pinch scale so zoom does not shrink the sizes", () => {

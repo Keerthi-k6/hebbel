@@ -90,14 +90,14 @@ interface HandleHost {
 
 /** The sheet's text lines, in reading order, with the selectors that find them (P1-67). */
 const SHEET_PARTS = [
-  ["tier", ".hb-rtier"],
-  ["answer", ".hb-rans"],
-  ["points", ".hb-rpts"],
+  ["tier", ".hb-rtier, .hb-vtier"],
+  ["answer", ".hb-rans, .hb-vans"],
+  ["points", ".hb-rpts, .hb-vpts"],
   ["loss", ".hb-rloss"],
-  ["line", ".hb-rline"],
-  ["explanation", ".hb-rexp"],
-  ["rarity", ".hb-rrare"],
-  ["source", ".hb-rsrc"],
+  ["line", ".hb-rline, .hb-vquip"],
+  ["explanation", ".hb-rexp, .hb-vexp"],
+  ["rarity", ".hb-rrare, .hb-vrare"],
+  ["source", ".hb-rsrc, .hb-vsrc"],
 ] as const;
 
 function domBox(el: Element | null): DevBox | null {
@@ -114,8 +114,8 @@ function sheetGeometry(sheet: HTMLElement): SheetGeometry {
   }
   return {
     content: domBox(sheet),
-    body: domBox(sheet.querySelector(".hb-rbody")),
-    continueRow: domBox(sheet.querySelector(".hb-cta")),
+    body: domBox(sheet.querySelector(".hb-rbody, .hb-vbody")),
+    continueRow: domBox(sheet.querySelector(".hb-cta, .hb-vnext")),
     lines,
   };
 }
@@ -299,7 +299,9 @@ export default function PlayIsland() {
       // Dev only: the geometry handle for the Playwright checks (P1-56). Dead code in production.
       if (import.meta.env.DEV) {
         removeHandle = installPlayHandle(r, () =>
-          document.querySelector<HTMLElement>(".hb-reveal.hb-sheet"),
+          document.querySelector<HTMLElement>(
+            ".hb-verdict, .hb-reveal.hb-sheet",
+          ),
         );
         // Dev only: the audio cue log for the Playwright checks (P1-58). Dead code in production.
         removeAudioDev = installAudioDev(audio);

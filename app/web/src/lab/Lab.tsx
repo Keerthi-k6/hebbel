@@ -254,8 +254,6 @@ function Running(p: RunningProps) {
                 onReduceEffectsChange={(reduceEffects) =>
                   c.setOptions({ reduceEffects })
                 }
-                waitForContinue
-                onWaitForContinueChange={() => {}}
               />
             </>
           }

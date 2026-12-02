@@ -99,7 +99,7 @@ test.describe("growth during the day", () => {
       "CUDA",
     ];
     for (const [i, answer] of lowAnswers.entries()) {
-      await activate(page.locator(".hb-reveal.hb-sheet .hb-cta"), true);
+      await activate(page.locator(".hb-verdict .hb-vnext"), true);
       await expect(roundHeading(page, i + 2)).toBeVisible();
       await typeAnswer(page, answer, true);
       await send(page, true);
@@ -110,7 +110,7 @@ test.describe("growth during the day", () => {
     // already: no second stage rise (no cyan flash) and no frontier chord with
     // a second happy voice after the last card.
     await startCyanWatch(page);
-    await activate(page.locator(".hb-reveal.hb-sheet .hb-cta"), true);
+    await activate(page.locator(".hb-verdict .hb-vnext"), true);
     await expect(page.locator(".hb-recap")).toBeVisible();
     await page.waitForTimeout(2_500);
     const end = await stopCyanWatch(page);

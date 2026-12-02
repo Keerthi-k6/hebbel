@@ -57,6 +57,11 @@ import {
 } from "./PlayView";
 
 const noop = () => {};
+/** A scored reply with some fields replaced (rarity, explanation). */
+const scoredWith = (
+  tier: Parameters<typeof scoredResp>[0],
+  extra: Record<string, unknown>,
+) => ({ ...scoredResp(tier), ...extra }) as ReturnType<typeof scoredResp>;
 const actions: PlayActions = {
   start: noop,
   title: noop,
@@ -353,7 +358,7 @@ describe("PlayView phases", () => {
     await t.controller.submit("hm");
     await flush();
     let h = html(t);
-    expect(h).not.toContain("Frontier result");
+    expect(h).not.toContain("Frontier verdict");
     expect(h).not.toContain(">Continue<");
     const hud = hudData(t.director.getView());
     expect(hud?.strip[0]).toBeNull();
@@ -361,13 +366,13 @@ describe("PlayView phases", () => {
     scene.finish();
     await flush();
     h = html(t);
-    expect(h).toContain("Frontier result");
-    expect(h).toContain("Next round");
+    expect(h).toContain("Frontier verdict");
+    expect(h).toContain(">Next</button>");
     expect(hudData(t.director.getView())?.strip[0]).toBe("frontier");
     expect(hudData(t.director.getView())?.score).toBe(100);
   });
 
-  it("scored: the card is a bottom sheet inside the dock (P1-56)", async () => {
+  it("scored: the verdict sits inside the dock, with the scene above it (UI v2 s3)", async () => {
     const { t, scene } = await ready();
     t.controller.continue();
     t.api.answer.mockResolvedValueOnce(scoredResp("fine"));
@@ -376,13 +381,98 @@ describe("PlayView phases", () => {
     scene.finish();
     await flush();
     const h = html(t);
-    expect(h).toContain("hb-reveal hb-sheet");
-    // The dock opens before the card in the markup, so the sheet is docked, not centred.
+    expect(h).toContain("hb-verdict");
+    // The old card and its heavy button are gone from the play screen.
+    expect(h).not.toContain("hb-reveal");
+    // The dock opens before the verdict in the markup, so it is docked, not centred.
     expect(h.indexOf("hb-dock")).toBeGreaterThan(-1);
-    expect(h.indexOf("hb-reveal hb-sheet")).toBeGreaterThan(
-      h.indexOf("hb-dock"),
-    );
+    expect(h.indexOf("hb-verdict")).toBeGreaterThan(h.indexOf("hb-dock"));
     expect(h).not.toContain('hb-center"></div><article');
+  });
+
+  it("a miss shows no match and never the accepted answers (B-03, UI v2 s3)", async () => {
+    const { t, scene } = await ready();
+    t.controller.continue();
+    t.api.answer.mockResolvedValueOnce(
+      scoredWith("hall", {
+        rarity: {
+          estimated: true,
+          sharePct: null,
+          top: [{ display: "Accepted One", pct: 60 }],
+        },
+      }),
+    );
+    await t.controller.submit("zzz");
+    await flush();
+    scene.finish();
+    await flush();
+    const h = html(t);
+    expect(h).toContain("hb-verdict");
+    expect(h).toContain("no match");
+    expect(h).not.toContain("Accepted One");
+    expect(h).not.toContain("top:");
+  });
+
+  it("a long explanation is wrapped in full inside the verdict, not cut (UI v2 s3)", async () => {
+    const { t, scene } = await ready();
+    t.controller.continue();
+    const long = `${"A long judge note that keeps going. ".repeat(8)}The end.`;
+    t.api.answer.mockResolvedValueOnce(
+      scoredWith("fine", { explanation: long }),
+    );
+    await t.controller.submit("hm");
+    await flush();
+    scene.finish();
+    await flush();
+    const h = html(t);
+    expect(h).toContain(long);
+    expect(h).not.toContain("…</p>");
+  });
+
+  it("the round timer does not run during the verdict, and the next round starts fresh (UI v2 s3)", async () => {
+    const { t, scene } = await ready();
+    t.controller.continue();
+    t.api.answer.mockResolvedValueOnce(scoredResp("fine"));
+    await t.controller.submit("hm");
+    await flush();
+    scene.finish();
+    await flush();
+    expect(t.controller.getSnapshot().phase).toBe("scored");
+    // A long wait on the verdict (far past the 25 s round): nothing times out.
+    t.advance(60_000);
+    t.controller.tick();
+    await flush();
+    expect(t.controller.getSnapshot().phase).toBe("scored");
+    t.controller.continue();
+    const s = t.controller.getSnapshot();
+    expect(s.phase).toBe("prompt");
+    if (s.phase === "prompt") expect(s.remainingMs).toBe(s.durationMs);
+  });
+
+  it("the director never moves a verdict on by itself, whatever the saved setting (UI v2 s3)", async () => {
+    const { t, scene } = await ready();
+    t.controller.setSettings({ waitForContinue: false });
+    t.controller.continue();
+    t.api.answer.mockResolvedValueOnce(scoredResp("fine"));
+    await t.controller.submit("hm");
+    await flush();
+    scene.finish();
+    await flush();
+    t.advance(10_000);
+    t.controller.tick();
+    await flush();
+    expect(t.controller.getSnapshot().phase).toBe("scored");
+  });
+
+  it("timeout: the lost verdict counts down to the next round (UI v2 s3)", async () => {
+    const { t } = await ready();
+    t.controller.continue();
+    t.advance(26_000);
+    t.controller.tick();
+    await flush();
+    const h = html(t);
+    expect(h).toContain("hb-verdict");
+    expect(h).toContain("Next round in 3");
   });
 
   it("timeout: a signal lost card, no tunnel", async () => {
@@ -648,7 +738,21 @@ describe("static checks", () => {
       ".hb-rrare",
       ".hb-rsrc",
     ])
-      expect(src, sel).toContain(`"${sel}"`);
+      expect(src, sel).toContain(sel);
+    // The in-scene verdict's own parts are read too (UI v2 stage 3).
+    for (const sel of [
+      ".hb-verdict",
+      ".hb-vbody",
+      ".hb-vnext",
+      ".hb-vtier",
+      ".hb-vans",
+      ".hb-vpts",
+      ".hb-vquip",
+      ".hb-vexp",
+      ".hb-vrare",
+      ".hb-vsrc",
+    ])
+      expect(src, sel).toContain(sel);
     // The reading sits inside the dev-only installer, so a production build drops it too.
     const guard = src.indexOf("import.meta.env.DEV");
     expect(guard).toBeGreaterThan(-1);
@@ -1011,7 +1115,7 @@ describe("the finished day's flow (B-10, B-11, B-12)", () => {
     return { t, scene };
   }
 
-  it("the final card is the result screen: View recap and Home (B-12)", async () => {
+  it("the final verdict is the result step: See result, Home, and no auto-advance (B-12, UI v2 s3)", async () => {
     const { t, scene } = await ready();
     t.controller.continue();
     for (let i = 0; i < 6; i++) {
@@ -1028,12 +1132,13 @@ describe("the finished day's flow (B-10, B-11, B-12)", () => {
     scene.finish();
     await flush();
     const h = html(t);
-    expect(h).toContain(">View recap</button>");
+    expect(h).toContain(">See result</button>");
+    expect(h).not.toContain("Next round in");
     expect(h).toContain(">Home</button>");
     expect(h).toContain('aria-label="Hebbel home"');
     // The failure path: the old copy said See recap.
     expect(h).not.toContain(">See recap</button>");
-    expect(h).not.toContain(">Next round</button>");
+    expect(h).not.toContain(">Next</button>");
   });
 
   it("Home on the recap reaches the title screen with the finished-day state (B-10)", async () => {

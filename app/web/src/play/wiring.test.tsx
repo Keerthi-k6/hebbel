@@ -78,9 +78,9 @@ describe("the whole run: title to recap", () => {
         throw new Error(`round ${i + 1}: expected a card, got ${s.phase}`);
       const card = t.markup();
       if (i === AUDIT_RUN.length - 1) {
-        sawSeeRecap = card.includes("View recap");
+        sawSeeRecap = card.includes("See result");
       } else {
-        expect(buttonTag(card, "Next round"), `round ${i + 1}`).not.toBeNull();
+        expect(buttonTag(card, "Next"), `round ${i + 1}`).not.toBeNull();
       }
       // The HUD total is the contracts' sum over the strip so far, never typed.
       const running = s.strip.reduce(
@@ -368,7 +368,7 @@ describe("no dead ends", () => {
         return t.markup();
       },
       check: (_t, h) => {
-        const tag = buttonTag(h, "Next round");
+        const tag = buttonTag(h, "Next");
         expect(tag).not.toBeNull();
         expect(tag).not.toContain("disabled");
       },
@@ -389,7 +389,7 @@ describe("no dead ends", () => {
         return t.markup();
       },
       check: (_t, h) => {
-        const tag = buttonTag(h, "Next round");
+        const tag = buttonTag(h, "Next");
         expect(tag).not.toBeNull();
         expect(tag).not.toContain("disabled");
       },
@@ -560,7 +560,6 @@ describe("menu, settings and leaving", () => {
       "Camera",
       "Fast mode",
       "Reduce effects",
-      "Wait for me to tap continue",
     ]) {
       expect(h, row).toContain(row);
     }
