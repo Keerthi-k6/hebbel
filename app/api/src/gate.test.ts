@@ -8,7 +8,10 @@ import {
   createGatePacer,
   GATE_COOKIE,
   GATE_COOKIE_TTL_MS,
+  GATE_CSP,
+  GATE_CSS,
   GATE_PATH,
+  GATE_STYLE_HASH,
   gateActive,
   gateCookieValue,
   gatePage,
@@ -339,6 +342,90 @@ describe("the gate handler", () => {
       expect(line).not.toContain(value);
       expect(line).not.toContain("wrong-guess-xyz");
     }
+  });
+});
+
+describe("the gate page look (B-25)", () => {
+  const pages = [
+    ["the first visit", gatePage()],
+    ["a wrong passphrase", gatePage("That passphrase was not accepted.")],
+  ] as const;
+
+  it("has no external URL and no script tag, on every variant", () => {
+    for (const [name, html] of pages) {
+      expect(html, name).not.toMatch(/<script/i);
+      expect(html, name).not.toMatch(/https?:|\/\/[a-z]/i);
+      expect(html, name).not.toMatch(/<link|<img|@import|url\(|@font-face/i);
+      expect(html, name).not.toMatch(/\son[a-z]+=/i);
+      // The only absolute path in the page is the form post.
+      expect(html.match(/(?:href|src|action)="[^"]*"/g), name).toEqual([
+        `action="${GATE_PATH}"`,
+      ]);
+    }
+  });
+
+  it("is dark with the theme green, the system monospace stack and a hidden-from-search flag", () => {
+    const html = gatePage();
+    expect(GATE_CSS).toContain("#05080a");
+    expect(GATE_CSS).toContain("#8df7af");
+    expect(GATE_CSS).toContain("ui-monospace");
+    expect(GATE_CSS).toContain("monospace");
+    expect(html).toContain('name="robots" content="noindex"');
+    expect(html).toContain("HEBBEL");
+  });
+
+  it("has a 16 px input, a 56 px primary button and a visible focus ring", () => {
+    expect(GATE_CSS).toMatch(/input\{[^}]*font-size:16px/);
+    expect(GATE_CSS).toMatch(/button\{[^}]*min-height:56px/);
+    expect(GATE_CSS).toMatch(/focus-visible[^}]*outline:2px solid #3dff7a/);
+  });
+
+  it("shows a plain error line only after a wrong passphrase", () => {
+    expect(pages[0][1]).not.toContain('role="alert"');
+    expect(pages[1][1]).toContain('role="alert"');
+    expect(pages[1][1]).toContain("not accepted");
+  });
+
+  it("the CSP allows the one style block by its hash and nothing inline otherwise", async () => {
+    const digest = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(GATE_CSS),
+    );
+    const b64 = btoa(String.fromCharCode(...new Uint8Array(digest)));
+    expect(GATE_STYLE_HASH).toBe(`sha256-${b64}`);
+    expect(GATE_CSP).toContain(`style-src '${GATE_STYLE_HASH}'`);
+    expect(GATE_CSP).toContain("default-src 'none'");
+    expect(GATE_CSP).not.toContain("unsafe-inline");
+    expect(GATE_CSP).not.toContain("script-src");
+    expect(gatePage()).toContain(`<style>${GATE_CSS}</style>`);
+  });
+
+  it("a stale hash would be caught: edited CSS no longer matches (failure path)", async () => {
+    const digest = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(`${GATE_CSS} `),
+    );
+    const b64 = btoa(String.fromCharCode(...new Uint8Array(digest)));
+    expect(GATE_STYLE_HASH).not.toBe(`sha256-${b64}`);
+  });
+
+  it("the 403 response still carries the same hardened headers", async () => {
+    const handler = createGate({ now: () => new Date(NOW), failDelayMs: 1 });
+    const res = await handler(
+      {
+        ENVIRONMENT: "production",
+        SESSION_SALT_SEED: "f".repeat(64),
+        ACCESS_PASSPHRASE: TEST_PASSPHRASE,
+      },
+      new Request("https://site/"),
+      async () => {},
+    );
+    expect(res?.status).toBe(403);
+    expect(res?.headers.get("cache-control")).toBe("no-store");
+    expect(res?.headers.get("content-security-policy")).toBe(GATE_CSP);
+    expect(res?.headers.get("x-robots-tag")).toBe("noindex");
+    expect(res?.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(res?.headers.get("set-cookie")).toBeNull();
   });
 });
 

@@ -400,15 +400,31 @@ export function readyingTick(
   return secondsLeft - 1;
 }
 
-const tierOf = (t: TierId | "timeout" | null): TierId | null =>
-  t && t !== "timeout" ? t : null;
+/**
+ * The round on screen. The machine's position moves on as soon as a round ends, so during a
+ * verdict (the scored card, the timeout card) it already names the next round (B-26). Those
+ * phases show the round just answered: the last filled slot of the strip.
+ */
+function roundOnScreen(
+  s: Extract<SessionSnapshot, { strip: unknown }>,
+): number {
+  if (s.phase !== "timeout" && !(s.phase === "scored" && s.step === "card")) {
+    return s.position;
+  }
+  let last = -1;
+  s.strip.forEach((t, i) => {
+    if (t !== null) last = i;
+  });
+  return last >= 0 ? last + 1 : s.position;
+}
 
 export interface HudData {
   /** The round on screen, 1 to 7. */
   round: number;
   /** The run score: the display-only points total (D-067b). */
   score: number;
-  strip: (TierId | null)[];
+  /** "timeout" marks a round that ran out of time (B-26). */
+  strip: (TierId | "timeout" | null)[];
 }
 
 /**
@@ -423,12 +439,12 @@ export function hudData(view: DirectorView): HudData | null {
   const hidden =
     s.phase === "scored" && s.step === "animating" ? s.position - 1 : -1;
   const shown = s.strip.map((t, i) => (i === hidden ? null : t));
-  const strip = shown.map(tierOf);
+  const strip = shown;
   const score =
     s.phase === "epoch_end" || s.phase === "result"
       ? s.share.points
       : sumPoints(strip, (t) => TIERS[t].points);
-  return { round: s.position, score, strip };
+  return { round: roundOnScreen(s), score, strip };
 }
 
 function Panel({ children }: { children: ReactNode }) {

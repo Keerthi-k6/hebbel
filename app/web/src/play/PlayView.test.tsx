@@ -489,8 +489,45 @@ describe("PlayView phases", () => {
     const h = html(t);
     expect(h).toContain("Signal lost");
     expect(scene.fake.playBatch).not.toHaveBeenCalled();
-    expect(hudData(t.director.getView())?.strip[0]).toBeNull();
+    // B-26: the timed-out round carries its own mark, not an empty slot.
+    expect(hudData(t.director.getView())?.strip[0]).toBe("timeout");
+    expect(hudData(t.director.getView())?.score).toBe(0);
     expect(hudData(t.director.getView())?.round).toBe(1);
+    expect(h).toContain("Round 1: Signal lost");
+  });
+
+  it("the HUD counter names the round on screen during every verdict (B-26)", async () => {
+    const { t, scene } = await ready();
+    t.controller.continue();
+    for (let round = 1; round <= 3; round++) {
+      t.api.answer.mockResolvedValueOnce(scoredResp("fine"));
+      await t.controller.submit("hm");
+      await flush();
+      scene.finish();
+      await flush();
+      const s = t.controller.getSnapshot();
+      expect(s.phase).toBe("scored");
+      // The verdict for round N must not say round N + 1.
+      expect(hudData(t.director.getView())?.round).toBe(round);
+      expect(html(t)).toContain(`Round ${round} / 7`);
+      t.controller.continue();
+      expect(hudData(t.director.getView())?.round).toBe(round + 1);
+    }
+  });
+
+  it("after a timeout the next prompt counts on and the lost round stays marked (B-26)", async () => {
+    const { t } = await ready();
+    t.controller.continue();
+    t.advance(26_000);
+    t.controller.tick();
+    await flush();
+    t.controller.continue();
+    const hud = hudData(t.director.getView());
+    expect(hud?.round).toBe(2);
+    expect(hud?.strip[0]).toBe("timeout");
+    expect(hud?.strip[1]).toBeNull();
+    expect(html(t)).toContain("Round 1: Signal lost");
+    expect(html(t)).toContain("Round 2: not answered");
   });
 
   it("epoch end: the recap with the score over 700 and the pixel charge", async () => {

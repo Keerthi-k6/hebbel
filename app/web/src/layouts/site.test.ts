@@ -11,13 +11,13 @@ import { buildRobots } from "../pages/robots.txt";
 import { buildSitemap, escapeXml } from "../pages/sitemap.xml";
 import {
   absoluteUrl,
-  BACK_TO_TITLE_LABEL,
-  backToTitleHref,
   faqLd,
+  HOME_LINK_LABEL,
   HOW_TO_PLAY_EXAMPLE,
   HOW_TO_PLAY_FAQ,
   HOW_TO_PLAY_INTRO,
   HOW_TO_PLAY_STEPS,
+  homeHref,
   isIndexable,
   PLACEHOLDER_SITE_URL,
   readSiteEnv,
@@ -232,35 +232,52 @@ describe("archive selection", () => {
   });
 });
 
-describe("back to title link (D-094)", () => {
+describe("the Home link on the reading pages (D-094, UI v2 stage 5)", () => {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const page = (rel: string) => readFileSync(resolve(here, rel), "utf8");
+  const PAGES = [
+    "../pages/how-to-play.astro",
+    "../pages/about.astro",
+    "../pages/privacy.astro",
+    "../pages/hall-of-fame.astro",
+    "../pages/archive/index.astro",
+    "../pages/archive/[day].astro",
+  ];
+
   it("points at the home page, base-path aware", () => {
-    expect(backToTitleHref({})).toBe("/");
-    expect(backToTitleHref({ PUBLIC_BASE_PATH: "fly-through-demo" })).toBe(
+    expect(homeHref({})).toBe("/");
+    expect(homeHref({ PUBLIC_BASE_PATH: "fly-through-demo" })).toBe(
       "/fly-through-demo/",
     );
-    expect(backToTitleHref({ PUBLIC_BASE_PATH: "/demo/" })).toBe("/demo/");
+    expect(homeHref({ PUBLIC_BASE_PATH: "/demo/" })).toBe("/demo/");
   });
-  it("the label is pinned and the four subpages render the link at the top", () => {
-    expect(BACK_TO_TITLE_LABEL).toBe("Back to title");
-    for (const page of [
-      "how-to-play.astro",
-      "about.astro",
-      "privacy.astro",
-      "archive/index.astro",
-    ]) {
-      const src = readFileSync(
-        resolve(dirname(fileURLToPath(import.meta.url)), "../pages", page),
-        "utf8",
-      );
-      expect(src, page).toContain("BACK_TO_TITLE_LABEL");
-      expect(src, page).toContain('class="site-backlink"');
+
+  it("the label is Home, the same word as the game screens", () => {
+    expect(HOME_LINK_LABEL).toBe("Home");
+  });
+
+  it("every reading page sits in the one shell, which draws the bar and the Home link", () => {
+    for (const rel of PAGES) {
+      expect(page(rel), rel).toContain("<SiteCopy");
+    }
+    const shell = page("./SiteCopy.astro");
+    expect(shell).toContain("<PageBar");
+    expect(shell).toContain("HOME_LINK_LABEL");
+    expect(shell).toContain('class="hb-pagecrumbs"');
+    expect(shell).toContain('class="hb-root hb-page"');
+  });
+
+  it("no page keeps the old Back to title or Back to the archive link (failure path)", () => {
+    for (const rel of [...PAGES, "./SiteCopy.astro"]) {
+      const src = page(rel);
+      expect(src, rel).not.toContain("Back to title");
+      expect(src, rel).not.toContain("BACK_TO_TITLE");
+      expect(src, rel).not.toContain("Back to the archive");
+      expect(src, rel).not.toContain("site-backlink");
     }
   });
-  it("the check catches a page without the link (failure path)", () => {
-    const src = readFileSync(
-      resolve(dirname(fileURLToPath(import.meta.url)), "../pages/_pages.ts"),
-      "utf8",
-    );
-    expect(src).not.toContain("site-backlink");
+
+  it("the archive day page adds an Archive link next to Home", () => {
+    expect(page("../pages/archive/[day].astro")).toContain("up={{");
   });
 });

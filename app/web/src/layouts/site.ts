@@ -50,13 +50,14 @@ export function isIndexable(env: SiteEnv): boolean {
 }
 
 /**
- * The visible back link at the top of the subpages (D-094): the browser back returns to
- * the home page at its scroll position, and the link gives the same way back in the page.
+ * The visible way home at the top of every reading page (D-094, UI v2 stage 5): the same word
+ * as the Home button on the game screens. The browser back still returns to the home page at
+ * its scroll position; the link gives the same way back in the page.
  */
-export const BACK_TO_TITLE_LABEL = "Back to title";
+export const HOME_LINK_LABEL = "Home";
 
-/** The back link's href: the home page, base-path aware. */
-export function backToTitleHref(env: { PUBLIC_BASE_PATH?: unknown }): string {
+/** The Home link's href: the home page, base-path aware. */
+export function homeHref(env: { PUBLIC_BASE_PATH?: unknown }): string {
   return withBasePath(demoBasePath(env), "/");
 }
 

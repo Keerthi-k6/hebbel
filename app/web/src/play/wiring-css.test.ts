@@ -236,3 +236,20 @@ describe("touch targets of every button the run uses", () => {
     expect(pxFloor(undefined, theme)).toBe(0);
   });
 });
+
+describe("menu tiles (B-27)", () => {
+  const titleCss = readFileSync(
+    fileURLToPath(new URL("./title.css", import.meta.url)),
+    "utf8",
+  );
+  it("the label is centred vertically in a tile taller than its text", () => {
+    const tile = blocks(".hb-menuitem", titleCss).join(";");
+    expect(decl(tile, "align-content")).toBe("center");
+  });
+  it("the check catches a tile without it (failure path)", () => {
+    const planted = titleCss.replace("align-content: center;", "");
+    expect(
+      decl(blocks(".hb-menuitem", planted).join(";"), "align-content"),
+    ).toBeUndefined();
+  });
+});

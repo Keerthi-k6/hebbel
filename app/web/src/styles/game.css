@@ -196,6 +196,12 @@ body.hb-playing .hb-scene {
 .hb-sq[data-filled="true"] {
   border-color: transparent;
 }
+/* A round that ran out of time (B-26): its own mark, a dashed amber box and a tilde, so it never
+   reads as an empty slot or as a Hallucination. */
+.hb-sq[data-lost="true"] {
+  border: 1px dashed var(--color-hb-warn);
+  color: var(--color-hb-warn);
+}
 .hb-sq[aria-current="step"] {
   border-color: var(--color-hb-green);
 }
