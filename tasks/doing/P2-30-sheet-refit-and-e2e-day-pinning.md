@@ -27,9 +27,13 @@ At 360x640 the network no longer overlaps the sheet after a scored answer, and t
 
 ## Allowed files
 
-- `app/web/src/play/layout.ts` and its test
+(Amended by the queue session after the builder's L0 stop: the original list named app/web/src/play/layout.ts, which P1-68/P1-70 moved into the canvas renderer package, and devstub.ts, which nothing in the day-serving path consults. The correct file map, per the builder's verified diagnosis:)
+
+- `app/packages/renderers/canvas/src/layout.ts`, `layout.test.ts` (the refit arithmetic: clampInsets, computeFrame, freeArea)
+- `app/packages/renderers/canvas/src/renderer.ts`, `renderer.test.ts` (only if the refit signature needs touching)
 - `app/e2e/play/**` (the helpers, dev-server and specs)
-- `app/api/src/devstub.ts`, `app/api/src/devstub.test.ts` (only if the deterministic-day pin needs a dev-only hook; no production behaviour change)
+- `app/api/src/app.ts`, `app/api/src/app.test.ts` (the dev-only e2e-day pin flag, read from the raw env like ALLOW_FIXTURE_DAY; only when local play is on and ENVIRONMENT is not production)
+- `app/api/src/content/days.ts`, `app/api/src/content/days.test.ts` (serving the fixture as today under the pin, even when a published day exists; no production behaviour change — P2-07's production closure stays upstream)
 
 ## Acceptance criteria
 
