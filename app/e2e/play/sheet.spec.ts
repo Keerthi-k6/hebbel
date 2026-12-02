@@ -38,6 +38,8 @@ for (const size of PHONE_SIZES) {
       viewport: { width: size.width, height: size.height },
       hasTouch: true,
       isMobile: true,
+      // Reduced motion means tap only: the verdict waits while the test measures it.
+      reducedMotion: "reduce",
     });
 
     test(`the sheet stays small and leaves the network visible`, async ({

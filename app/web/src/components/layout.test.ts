@@ -166,6 +166,19 @@ describe("watchLayout", () => {
     expect(host.props.has(VIEWPORT_T_VAR)).toBe(false);
   });
 
+  it("pinch zoom publishes no offset, so the hero stays on screen (failure path)", () => {
+    const host = fakeHost();
+    const f = fakeVv(195, 422, 2);
+    f.vv.offsetTop = 90;
+    watchLayout({
+      host,
+      top: null,
+      bottom: null,
+      env: { visualViewport: f.vv },
+    });
+    expect(host.props.get(VIEWPORT_T_VAR)).toBe("0px");
+  });
+
   it("a negative or missing offset reads as zero (failure path)", () => {
     const host = fakeHost();
     const f = fakeVv(390, 844);

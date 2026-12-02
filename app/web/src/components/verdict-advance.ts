@@ -38,6 +38,11 @@ export interface AdvanceDeps {
 export interface Advance {
   /** A tap or the Next button: cancels the wait and advances now. */
   skip(): void;
+  /**
+   * The player went elsewhere (the menu, the controls, another tab): the countdown stops and
+   * the hint goes, so the next round never starts under a dialog. A skip still works, once.
+   */
+  hold(): void;
   /** Stops the countdown without advancing (the verdict is gone). */
   cancel(): void;
 }
@@ -79,6 +84,11 @@ export function startAdvance(deps: AdvanceDeps): Advance {
   else deps.onTick(null);
   return {
     skip: fire,
+    hold: () => {
+      if (done || cancelTimer === null) return;
+      stop();
+      deps.onTick(null);
+    },
     cancel: () => {
       done = true;
       stop();

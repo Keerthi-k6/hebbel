@@ -159,7 +159,7 @@ describe("the field and Send stay in the first screen area", () => {
     // The field never drops below the 16 px that keeps mobile browsers from
     // zooming on focus.
     expect(
-      Number.parseFloat(decl(field, "font-size") ?? "0"),
+      Number.parseFloat(resolveVars(decl(field, "font-size") ?? "0", 360)),
     ).toBeGreaterThanOrEqual(16);
   });
 

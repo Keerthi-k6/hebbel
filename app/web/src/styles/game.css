@@ -213,23 +213,23 @@ body.hb-playing .hb-scene {
   padding: var(--hb-space-12) var(--hb-space-16);
 }
 .hb-kicker {
-  font-size: clamp(11px, calc(var(--hb-u) * 3.2), 13px);
+  font-size: var(--hb-text-12);
   color: var(--color-hb-green);
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  margin-bottom: 4px;
+  margin-bottom: var(--hb-space-4);
 }
 .hb-pq {
   margin: 0 auto;
   max-width: 60ch;
-  font-size: clamp(19px, calc(var(--hb-u) * 5.6), 26px);
+  font-size: var(--hb-text-20);
   line-height: 1.25;
   font-weight: 400;
 }
 .hb-hint {
-  margin: 6px auto 0;
-  max-width: 72ch;
-  font-size: clamp(12px, calc(var(--hb-u) * 3.2), 13px);
+  margin: var(--hb-space-8) auto 0;
+  max-width: 60ch;
+  font-size: var(--hb-text-12);
   color: var(--color-hb-muted);
 }
 
@@ -238,12 +238,12 @@ body.hb-playing .hb-scene {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--hb-space-4);
 }
 .hb-msg {
   min-height: 1.4em;
   text-align: center;
-  font-size: 15px;
+  font-size: var(--hb-text-14);
   color: var(--color-hb-warn);
   text-shadow: 0 1px 3px #000;
   pointer-events: none;
@@ -261,20 +261,20 @@ body.hb-playing .hb-scene {
 .hb-suggest {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--hb-space-8);
   align-items: center;
   justify-content: center;
 }
 .hb-suggestline {
-  font-size: 15px;
+  font-size: var(--hb-text-14);
   color: var(--color-hb-warn);
   text-shadow: 0 1px 3px #000;
 }
 .hb-inputrow {
   display: flex;
-  gap: 8px;
+  gap: var(--hb-space-8);
   align-items: center;
-  padding: 6px;
+  padding: var(--hb-space-8);
 }
 .hb-timer {
   --p: 1;
@@ -320,14 +320,15 @@ body.hb-playing .hb-scene {
 .hb-field {
   flex: 1;
   min-width: 0;
-  min-height: 52px;
+  min-height: var(--hb-touch);
   border: 2px solid #2aa6c4;
-  border-radius: 6px;
+  border-radius: var(--hb-radius);
   background: rgb(5 12 16 / 0.92);
   color: var(--color-hb-fg);
-  padding: 0 12px;
+  padding: 0 var(--hb-space-12);
   font: inherit;
-  font-size: 18px;
+  /* 16 is the floor: smaller and iOS zooms the page on focus. */
+  font-size: var(--hb-text-16);
 }
 .hb-field[aria-invalid="true"] {
   border-color: var(--color-hb-warn);
@@ -337,15 +338,15 @@ body.hb-playing .hb-scene {
 }
 .hb-send {
   flex: none;
-  min-height: 52px;
+  min-height: var(--hb-touch);
   min-width: 64px;
-  padding: 0 14px;
+  padding: 0 var(--hb-space-16);
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--hb-radius);
   background: var(--color-hb-send);
   color: #fff;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--hb-text-14);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
@@ -838,7 +839,7 @@ body.hb-playing .hb-scene {
 }
 .hb-note {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--hb-text-12);
   color: var(--color-hb-muted);
 }
 .hb-snap {
@@ -944,19 +945,19 @@ body.hb-playing .hb-scene {
   position: fixed;
   inset: 0;
   margin: auto;
-  width: min(340px, calc(100% - 26px));
-  padding: 18px;
+  width: min(340px, calc(100% - var(--hb-space-32)));
+  padding: var(--hb-space-16);
   color: var(--color-hb-fg);
   font: inherit;
 }
 .hb-leaveconfirm h2 {
-  margin: 0 0 14px;
-  font-size: 16px;
+  margin: 0 0 var(--hb-space-16);
+  font-size: var(--hb-text-16);
   font-weight: 400;
 }
 .hb-leaverow {
   display: flex;
-  gap: 8px;
+  gap: var(--hb-space-8);
 }
 .hb-leaverow .hb-btn {
   flex: 1;

@@ -108,7 +108,8 @@ export function watchLayout<T extends Measurable>(
     if (w === 0 || h === 0) return;
     set(VIEWPORT_W_VAR, `${w}px`);
     set(VIEWPORT_H_VAR, `${h}px`);
-    set(VIEWPORT_T_VAR, `${wholePx(vv.offsetTop ?? 0)}px`);
+    // Pinch zoom: the hero keeps the top of the layout viewport, as the size does above.
+    set(VIEWPORT_T_VAR, `${scale > 1.01 ? 0 : wholePx(vv.offsetTop ?? 0)}px`);
     opts.onViewport?.(w, h);
   };
   const update = () => {

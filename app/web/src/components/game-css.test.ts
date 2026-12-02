@@ -407,8 +407,8 @@ describe("phone input and touch targets", () => {
     for (const sel of [".hb-btn", ".hb-drawer-sum", ".hb-opt"])
       expect(blocks(sel).join(";")).toContain("min-height: var(--hb-touch)");
     for (const sel of [".hb-field", ".hb-send"]) {
-      const h = decl(blocks(sel).join(";"), "min-height") ?? "0";
-      expect(Number.parseFloat(h)).toBeGreaterThanOrEqual(44);
+      // The field and Send sit on the touch floor token (48).
+      expect(decl(blocks(sel).join(";"), "min-height")).toBe("var(--hb-touch)");
     }
   });
   it("body text on the card is at least 15px on a phone", () => {

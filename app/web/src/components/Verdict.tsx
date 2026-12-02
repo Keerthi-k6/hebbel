@@ -67,10 +67,36 @@ export function Verdict({ result, last = false, onNext }: VerdictProps) {
       advance.current = null;
     };
   }, [auto]);
+  const panel = useRef<HTMLElement>(null);
+  // Any touch or focus outside the panel (Menu, Controls, the scene) or leaving the tab holds
+  // the countdown: the next round's clock must not start under an open dialog or drawer.
+  useEffect(() => {
+    if (!auto) return;
+    const hold = () => advance.current?.hold();
+    const outside = (e: Event) => {
+      if (!panel.current?.contains(e.target as Node)) hold();
+    };
+    const hidden = () => {
+      if (document.visibilityState === "hidden") hold();
+    };
+    document.addEventListener("pointerdown", outside, true);
+    document.addEventListener("focusin", outside, true);
+    document.addEventListener("visibilitychange", hidden);
+    return () => {
+      document.removeEventListener("pointerdown", outside, true);
+      document.removeEventListener("focusin", outside, true);
+      document.removeEventListener("visibilitychange", hidden);
+    };
+  }, [auto]);
   const skip = () => advance.current?.skip();
   const onPanelClick = (e: MouseEvent<HTMLElement>) => {
     // The source link and the button have their own jobs.
-    if ((e.target as Element).closest("a, button")) return;
+    const target = e.target as Element;
+    if (target.closest("a")) {
+      advance.current?.hold();
+      return;
+    }
+    if (target.closest("button")) return;
     skip();
   };
 
@@ -97,6 +123,7 @@ export function Verdict({ result, last = false, onNext }: VerdictProps) {
   return (
     // biome-ignore lint/a11y/noNoninteractiveElementInteractions: the tap-anywhere skip is a convenience; the Next button is the keyboard and screen reader path.
     <motion.article
+      ref={panel}
       className="hb-verdict"
       data-tier={lost ? "lost" : tierId}
       style={lost ? undefined : ({ "--rc": tier.color } as CSSProperties)}

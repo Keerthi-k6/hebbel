@@ -79,6 +79,29 @@ describe("the verdict delay", () => {
     expect(t.advanced()).toBe(0);
   });
 
+  it("hold (the player went to the menu) stops the countdown; a skip still advances once", () => {
+    const t = setup(true);
+    t.c.run();
+    t.a.hold();
+    expect(t.ticks.at(-1)).toBeNull();
+    expect(t.c.live()).toHaveLength(0);
+    expect(t.c.run()).toBe(false);
+    expect(t.advanced()).toBe(0);
+    t.a.skip();
+    t.a.skip();
+    expect(t.advanced()).toBe(1);
+  });
+
+  it("hold after the advance, or on a tap-only verdict, changes nothing", () => {
+    const t = setup(false);
+    t.a.hold();
+    expect(t.ticks).toEqual([null]);
+    const u = setup(true);
+    u.a.skip();
+    u.a.hold();
+    expect(u.ticks).toEqual([3]);
+  });
+
   it("tap only: no countdown, no timer, and the skip still works once", () => {
     const t = setup(false);
     expect(t.ticks).toEqual([null]);

@@ -56,6 +56,8 @@ test.describe("a full round of seven prompts", () => {
 });
 
 test.describe("accessibility smoke checks", () => {
+  // Reduced motion means tap only: the verdict waits while the test measures it.
+  test.use({ reducedMotion: "reduce" });
   // The checks run in the same run as the round, on a live prompt screen.
   test("the prompt screen has labels, a sane focus order and no clipped text", async ({
     page,
