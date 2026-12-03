@@ -1,7 +1,8 @@
+import type { JudgeOutput } from "@hebbel/contracts";
 import { describe, expect, it } from "vitest";
 import { ans, judgeOut } from "../testing";
 import { DEFAULT_POLICY_CONFIG as P } from "./config";
-import { applyJudgePolicy } from "./policy";
+import { applyJudgePolicy, isNoSignalVerdict } from "./policy";
 
 const list = [ans("py", "Python", "baseline"), ans("zig", "Zig", "frontier")];
 
@@ -96,5 +97,47 @@ describe("applyJudgePolicy", () => {
         "no_signal",
       );
     }
+  });
+});
+
+describe("isNoSignalVerdict", () => {
+  // The retry (B-24) decides on this predicate, the score on applyJudgePolicy. They must
+  // agree on every verdict shape, or the retry would re-ask a verdict the policy would score,
+  // or give up on one the policy would send to no_signal.
+  const displays = list.map((a) => a.display);
+  const shapes: JudgeOutput[] = [
+    judgeOut({ confidence: 0.59 }),
+    judgeOut({ confidence: 0.6 }),
+    judgeOut({ valid: false, tier: null, confidence: 0.79 }),
+    judgeOut({ valid: false, tier: null, confidence: 0.8 }),
+    judgeOut({ valid: false, tier: "hall", confidence: 0.9 }),
+    judgeOut({ matchedDisplay: "Zig", tier: null }),
+    judgeOut({ matchedDisplay: "zig", tier: "frontier" }),
+    judgeOut({ matchedDisplay: "Zig", tier: "frontier" }),
+    judgeOut({ tier: null }),
+    judgeOut({ tier: "hall" }),
+    judgeOut({ tier: "frontier" }),
+    judgeOut({ tier: "slop", confidence: 0.6 }),
+  ];
+  it.each(shapes)("agrees with applyJudgePolicy for $confidence/$tier", (o) => {
+    expect(isNoSignalVerdict(o, displays, P)).toBe(
+      applyJudgePolicy(o, list, P).status === "no_signal",
+    );
+  });
+  it("is true for the unsure invalid verdict and false for a confident hall", () => {
+    expect(
+      isNoSignalVerdict(
+        judgeOut({ valid: false, tier: null, confidence: 0.4 }),
+        displays,
+        P,
+      ),
+    ).toBe(true);
+    expect(
+      isNoSignalVerdict(
+        judgeOut({ valid: false, tier: null, confidence: 0.95 }),
+        displays,
+        P,
+      ),
+    ).toBe(false);
   });
 });
