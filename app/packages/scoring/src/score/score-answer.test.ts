@@ -575,7 +575,9 @@ describe("cache hardening (D-012)", () => {
         },
       },
     });
-    deps.normalise = () => ({ ok: true, norm: "a".repeat(61) });
+    // 61 characters of mixed-row text: over the request's 60 limit, and not mash
+    // (P2-37's guard would otherwise catch a single repeated character first).
+    deps.normalise = () => ({ ok: true, norm: `${"a".repeat(60)}b` });
     deps.policy = { ...deps.policy, maxAnswerLength: 100 };
     expect(await run("x", deps)).toMatchObject({
       status: "no_signal",
@@ -583,6 +585,89 @@ describe("cache hardening (D-012)", () => {
     });
     expect(n).toBe(0);
     expect(deps.provider.calls).toHaveLength(0);
+  });
+});
+
+describe("the deterministic mash guard (P2-37, B-24 follow-up 2)", () => {
+  it("routes keyboard mash to no_signal with zero judge calls and zero budget", async () => {
+    let spent = 0;
+    const deps = makeDeps({
+      script: { asdfgh: judgeOut({ valid: false, confidence: 0.95 }) },
+      budget: {
+        tryConsume: async () => {
+          spent++;
+          return true;
+        },
+      },
+    });
+    for (const mash of ["asdfgh", "qwerty", "zzzz", "qqqqq", "asdfghjkl"]) {
+      expect(await run(mash, deps)).toEqual({
+        status: "no_signal",
+        normalised: mash,
+        reason: "low_confidence",
+      });
+    }
+    expect(deps.provider.calls).toHaveLength(0);
+    expect(spent).toBe(0);
+  });
+
+  it("a listed single-row answer is matched before the guard", async () => {
+    const keyboard = testPrompt([ans("qwerty", "QWERTY", "fine")]);
+    const o = await scoreAnswer(
+      { prompt: keyboard, rawAnswer: "qwerty" },
+      makeDeps({}),
+    );
+    expect(o).toMatchObject({
+      status: "scored",
+      tier: "fine",
+      provenance: { scoredBy: "exact" },
+    });
+  });
+
+  it("a bank-listed single-row answer is matched before the guard", async () => {
+    const deps = makeDeps({
+      bank: {
+        get: async () => ({
+          promptId: "p1",
+          norm: "qwerty",
+          outcome: { kind: "scored", tier: "fine", matchedAnswerId: null },
+        }),
+      },
+    });
+    expect(await run("qwerty", deps)).toMatchObject({
+      status: "scored",
+      provenance: { scoredBy: "bank" },
+    });
+  });
+
+  it("failure path: a near-mash string with one off-row letter still reaches the judge", async () => {
+    const deps = makeDeps({
+      script: { asdfgx: judgeOut({ valid: false, confidence: 0.95 }) },
+    });
+    expect(await run("asdfgx", deps)).toMatchObject({
+      status: "scored",
+      tier: "hall",
+      provenance: { scoredBy: "judge" },
+    });
+    expect(deps.provider.calls).toHaveLength(1);
+  });
+
+  it("failure path: real answers are never guarded and still reach the judge", async () => {
+    const deps = makeDeps({
+      script: {
+        npm: judgeOut({ tier: "slop" }),
+        btrfs: judgeOut({ tier: "fine" }),
+      },
+    });
+    expect(await run("npm", deps)).toMatchObject({
+      tier: "slop",
+      provenance: { scoredBy: "judge" },
+    });
+    expect(await run("btrfs", deps)).toMatchObject({
+      tier: "fine",
+      provenance: { scoredBy: "judge" },
+    });
+    expect(deps.provider.calls).toHaveLength(2);
   });
 });
 

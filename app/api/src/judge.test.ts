@@ -144,7 +144,27 @@ describe("buildJudge", () => {
 });
 
 describe("full chain: gibberish in, retries observed, no_signal out", () => {
-  it("asdfgh is retried to the budget and comes out no_signal, never hall", async () => {
+  // P2-37: "asdfgh" itself never reaches the judge any more (the mash guard catches it),
+  // so the retry path is probed with a near-mash string the guard leaves alone.
+  it("an unsure verdict is retried to the budget and comes out no_signal, never hall", async () => {
+    const provider = createFixtureProvider({ script: { asdfgu: unsure } });
+    const chain = withNoSignalRetry(
+      createJudgeChain({ providers: [provider] }),
+      cfg().policy,
+      cfg().config.NO_SIGNAL_ATTEMPTS,
+    );
+    const deps = makeDeps({ judge: chain });
+    const prompt = testPrompt([ans("py", "Python", "baseline")]);
+    const outcome = await scoreAnswer({ prompt, rawAnswer: "asdfgu" }, deps);
+    expect(outcome).toEqual({
+      status: "no_signal",
+      normalised: "asdfgu",
+      reason: "low_confidence",
+    });
+    expect(provider.calls).toHaveLength(3);
+  });
+
+  it("P2-37: asdfgh is guarded before the judge — no_signal, zero judge calls", async () => {
     const provider = createFixtureProvider({ script: { asdfgh: unsure } });
     const chain = withNoSignalRetry(
       createJudgeChain({ providers: [provider] }),
@@ -159,12 +179,12 @@ describe("full chain: gibberish in, retries observed, no_signal out", () => {
       normalised: "asdfgh",
       reason: "low_confidence",
     });
-    expect(provider.calls).toHaveLength(3);
+    expect(provider.calls).toHaveLength(0);
   });
 
   it("a confident hallucination still scores hall on the first judge call", async () => {
     const provider = createFixtureProvider({
-      script: { asdfgh: confidentHall },
+      script: { asdfgu: confidentHall },
     });
     const chain = withNoSignalRetry(
       createJudgeChain({ providers: [provider] }),
@@ -173,7 +193,7 @@ describe("full chain: gibberish in, retries observed, no_signal out", () => {
     );
     const deps = makeDeps({ judge: chain });
     const prompt = testPrompt([ans("py", "Python", "baseline")]);
-    const outcome = await scoreAnswer({ prompt, rawAnswer: "asdfgh" }, deps);
+    const outcome = await scoreAnswer({ prompt, rawAnswer: "asdfgu" }, deps);
     expect(outcome).toMatchObject({
       status: "scored",
       tier: "hall",
@@ -187,6 +207,8 @@ describe("P2-36: the gibberish reconciliation is prompt-side", () => {
   // The live judge's OLD behaviour under the pre-P2-36 prompt: it read the old
   // "invented or gibberish" evidence line and returned a SURE hallucination for
   // keyboard mash, so the P2-35 retry never ran and the player saw a zero.
+  // P2-37 guards "asdfgh" itself before the judge, so the probe here is the
+  // near-mash "asdfgu", which the guard leaves to the chain.
   const oldLiveBehaviour: FixtureEntry = {
     valid: false,
     matchedDisplay: null,
@@ -197,7 +219,7 @@ describe("P2-36: the gibberish reconciliation is prompt-side", () => {
 
   it("the policy is not weakened: a confident hall for gibberish is still sure first try", async () => {
     const provider = createFixtureProvider({
-      script: { asdfgh: oldLiveBehaviour },
+      script: { asdfgu: oldLiveBehaviour },
     });
     const chain = withNoSignalRetry(
       createJudgeChain({ providers: [provider] }),
@@ -206,7 +228,7 @@ describe("P2-36: the gibberish reconciliation is prompt-side", () => {
     );
     const deps = makeDeps({ judge: chain });
     const prompt = testPrompt([ans("py", "Python", "baseline")]);
-    const outcome = await scoreAnswer({ prompt, rawAnswer: "asdfgh" }, deps);
+    const outcome = await scoreAnswer({ prompt, rawAnswer: "asdfgu" }, deps);
     expect(outcome).toMatchObject({ status: "scored", tier: "hall" });
     expect(provider.calls).toHaveLength(1);
   });
@@ -214,7 +236,7 @@ describe("P2-36: the gibberish reconciliation is prompt-side", () => {
   it("the new prompt's path: an unsure invalid verdict for gibberish is retried to no_signal", async () => {
     // What the reconciled prompt asks for: gibberish comes back invalid at low
     // confidence, the policy maps it to no_signal and the retry applies.
-    const provider = createFixtureProvider({ script: { asdfgh: unsure } });
+    const provider = createFixtureProvider({ script: { asdfgu: unsure } });
     const chain = withNoSignalRetry(
       createJudgeChain({ providers: [provider] }),
       cfg().policy,
@@ -222,10 +244,10 @@ describe("P2-36: the gibberish reconciliation is prompt-side", () => {
     );
     const deps = makeDeps({ judge: chain });
     const prompt = testPrompt([ans("py", "Python", "baseline")]);
-    const outcome = await scoreAnswer({ prompt, rawAnswer: "asdfgh" }, deps);
+    const outcome = await scoreAnswer({ prompt, rawAnswer: "asdfgu" }, deps);
     expect(outcome).toEqual({
       status: "no_signal",
-      normalised: "asdfgh",
+      normalised: "asdfgu",
       reason: "low_confidence",
     });
     expect(provider.calls).toHaveLength(cfg().config.NO_SIGNAL_ATTEMPTS);
