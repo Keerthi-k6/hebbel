@@ -59,6 +59,10 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
   { topic: "image classifier", category: "ai" },
   { topic: "ai note taker", category: "ai" },
   { topic: "machine learning framework", category: "ai" },
+  { topic: "ai meeting assistant", category: "ai" },
+  { topic: "ai translation service", category: "ai" },
+  { topic: "ai voice cloning", category: "ai" },
+  { topic: "ai customer support agent", category: "ai" },
   // software
   { topic: "programming language", category: "software" },
   { topic: "web framework", category: "software" },
@@ -86,6 +90,12 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
   { topic: "encryption library", category: "software" },
   { topic: "javascript library", category: "software" },
   { topic: "web browser", category: "software" },
+  { topic: "javascript framework", category: "software" },
+  { topic: "markup language", category: "software" },
+  { topic: "serialization format", category: "software" },
+  { topic: "instruction set architecture", category: "software" },
+  { topic: "programming paradigm", category: "software" },
+  { topic: "file system", category: "software" },
   // tools
   { topic: "vector database", category: "tools" },
   { topic: "database engine", category: "tools" },
@@ -122,6 +132,12 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
   { topic: "ci cd platform", category: "tools", match: "ci cd" },
   { topic: "static analysis tool", category: "tools" },
   { topic: "web analytics tool", category: "tools" },
+  { topic: "linter", category: "tools" },
+  { topic: "documentation generator", category: "tools" },
+  { topic: "compression tool", category: "tools" },
+  { topic: "media player", category: "tools" },
+  { topic: "image editor", category: "tools" },
+  { topic: "video editor", category: "tools" },
   // companies
   { topic: "cloud provider", category: "companies" },
   {
@@ -150,6 +166,10 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
   { topic: "social media platform", category: "companies" },
   { topic: "ecommerce company", category: "companies" },
   { topic: "video streaming service", category: "companies" },
+  { topic: "smartphone maker", category: "companies" },
+  { topic: "laptop maker", category: "companies" },
+  { topic: "fintech company", category: "companies" },
+  { topic: "tech news site", category: "companies" },
   // research
   {
     topic: "large language model",
@@ -175,6 +195,10 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
   { topic: "ai ethics", category: "research" },
   { topic: "machine learning algorithm", category: "research" },
   { topic: "neural network architecture", category: "research" },
+  { topic: "clustering algorithm", category: "research" },
+  { topic: "optimization algorithm", category: "research" },
+  { topic: "cryptographic primitive", category: "research" },
+  { topic: "data structure", category: "research" },
   // history
   { topic: "open source licence", category: "history", match: "licen" },
   {
@@ -204,6 +228,10 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
   { topic: "milestone in ai history", category: "history", match: "milestone" },
   { topic: "retro game console", category: "history", match: "console" },
   { topic: "historic programming language", category: "history" },
+  { topic: "classic arcade game", category: "history" },
+  { topic: "home computer", category: "history" },
+  { topic: "famous computer virus", category: "history" },
+  { topic: "video game franchise", category: "history" },
   // news
   { topic: "notable model release", category: "news", match: "model release" },
   { topic: "ai acquisition", category: "news", match: "acquisition" },
@@ -227,6 +255,14 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
     match: "popularity",
   },
   { topic: "smartphone release", category: "news", match: "smartphone" },
+  {
+    topic: "major security vulnerability",
+    category: "news",
+    match: "security vulnerability",
+  },
+  { topic: "major tech merger", category: "news", match: "merger" },
+  { topic: "notable tech ipo", category: "news", match: "ipo" },
+  { topic: "notable tech layoff", category: "news", match: "layoff" },
 ];
 
 /** Prompt slots per day; one assigned topic each (D-110). */
