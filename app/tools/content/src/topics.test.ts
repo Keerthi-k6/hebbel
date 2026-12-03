@@ -28,9 +28,9 @@ const contentRoots = (): string[] => {
 };
 
 describe("topic pool (D-110)", () => {
-  it("holds about 120 concrete topics across the allowed categories", () => {
-    expect(TOPIC_POOL.length).toBeGreaterThanOrEqual(120);
-    expect(TOPIC_POOL.length).toBeLessThanOrEqual(140);
+  it("holds about 160 concrete topics across the allowed categories", () => {
+    expect(TOPIC_POOL.length).toBeGreaterThanOrEqual(150);
+    expect(TOPIC_POOL.length).toBeLessThanOrEqual(180);
     const topics = new Set(TOPIC_POOL.map((t) => t.topic));
     expect(topics.size).toBe(TOPIC_POOL.length);
     for (const t of TOPIC_POOL) {
