@@ -69,7 +69,9 @@ export function loadVerifiedDay(root: string, dayId: string): Day {
 
 /**
  * Moves a verified staged day into content/days/. Refuses unless the owner approved
- * and the day passed verification unchanged. Returns the approval line for the audit entry.
+ * and the day passed verification unchanged. When the day is already published at a
+ * different content version, the same gates run and the published day is overwritten
+ * (a republish). Returns the approval line for the audit entry.
  */
 export function publishDay(root: string, opts: PublishOptions): string {
   const d = dirs(root);
@@ -88,12 +90,30 @@ export function publishDay(root: string, opts: PublishOptions): string {
     );
   }
   const target = `${d.days}/${opts.dayId}.json`;
-  if (existsSync(target))
-    throw new ContentError(`${opts.dayId} is already published`);
+  // An existing published day is an update, not a refusal: the gates above already
+  // ran, so only an identical content version (nothing to update) still refuses.
+  let oldVersion: string | undefined;
+  if (existsSync(target)) {
+    const published = DaySchema.safeParse(readJson(target));
+    if (!published.success || published.data.dayId !== opts.dayId) {
+      throw new ContentError(
+        `published day ${opts.dayId} does not parse as a day; fix content/days first`,
+      );
+    }
+    if (published.data.contentVersion === day.contentVersion) {
+      throw new ContentError(
+        `day ${opts.dayId} is already published at this version (${day.contentVersion}); nothing to update`,
+      );
+    }
+    oldVersion = published.data.contentVersion;
+  }
   writeJsonInside(
     d.days,
     target,
     DaySchema.parse({ ...day, status: "published" }),
   );
-  return `approved: day ${opts.dayId} (${day.contentVersion}) published by ${opts.approvedBy.trim()} on ${new Date().toISOString()}`;
+  if (oldVersion === undefined) {
+    return `approved: day ${opts.dayId} (${day.contentVersion}) published by ${opts.approvedBy.trim()} on ${new Date().toISOString()}`;
+  }
+  return `approved: day ${opts.dayId} republished by ${opts.approvedBy.trim()} on ${new Date().toISOString()} (${oldVersion} -> ${day.contentVersion})`;
 }
