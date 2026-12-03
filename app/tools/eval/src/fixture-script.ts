@@ -50,7 +50,6 @@ export const FIXTURE_REPLIES_RAW: Record<string, JudgeOutput> = {
   bananas: hall(),
   pizza: hall(),
   "the weather today": hall(),
-  asdfgh: unsure(),
   Java: hall(),
   "GPT-9000": hall(),
   "SuperMMLU-9": hall(),
