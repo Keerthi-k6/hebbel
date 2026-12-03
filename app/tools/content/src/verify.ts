@@ -413,6 +413,15 @@ export async function verifyDay(
   /** Verdicts decided this run, to merge over the carried ones in the report. */
   const freshVerdicts: Record<string, VerdictValue> = {};
 
+  // The boilerplate skip's fallback is named, not silent (P2-42): a page that
+  // is all boilerplate keeps its full text, and the run says so once per page.
+  for (const ex of ctx.extracts.values()) {
+    if (ex.ok && ex.boilerplateFallback)
+      console.log(
+        `boilerplate skip fell back on ${ex.url}: the page is all boilerplate, so its full text is searched`,
+      );
+  }
+
   for (const prompt of day.prompts) {
     // The rarity gate (D-121): shares sum to at most 1.0, tiers follow them.
     issues.push(...rarityIssues(prompt));
