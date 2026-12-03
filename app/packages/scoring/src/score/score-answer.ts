@@ -16,6 +16,7 @@ import { JUDGE_PROMPT_VERSION } from "../judge/prompt";
 import { matchExact } from "../match";
 import { DEFAULT_SCORE_OPTIONS, type ScoreOptions } from "../policy/config";
 import { matchFuzzyGuarded } from "../policy/fuzzy-guard";
+import { isKeyboardMash } from "../policy/mash-guard";
 import { applyJudgePolicy } from "../policy/policy";
 
 const capTier = (tier: TierId, cap: TierId): TierId =>
@@ -151,6 +152,14 @@ export async function scoreAnswerWith(
   } catch {
     // treat as a miss
   }
+
+  // 5.5 the deterministic mash guard (P2-37, B-24 live follow-up 2). It runs only after the
+  // exact, alias, fuzzy, cache and bank steps have all missed, so a listed or aliased answer
+  // is never guarded. Provably keyboard mash routes straight to no_signal — the same counted
+  // path a judge no_signal takes — with zero judge calls and zero judge budget. The reason is
+  // `low_confidence` so the player sees the same "no signal. try again" line a judge
+  // no_signal renders; the guard simply declines to score, like an unsure judge.
+  if (isKeyboardMash(norm)) return noSignal(norm, "low_confidence");
 
   // 6. judge, behind the daily budget. Validate the request first so a bad one spends nothing.
   const request = JudgeRequestSchema.safeParse({

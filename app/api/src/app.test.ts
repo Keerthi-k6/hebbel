@@ -982,7 +982,9 @@ describe("POST answer", () => {
     const h = harness({ ...LOCAL_PLAY, DAILY_JUDGE_BUDGET: "2" });
     await answer(h, 1, "elixir");
     await answer(h, 2, "bananas");
-    const third = await json(await answer(h, 3, "asdfgh"));
+    // P2-37: "asdfgh" is guarded before the judge and spends nothing, so the probe
+    // here is the near-mash "asdfgu", which still reaches the budget gate.
+    const third = await json(await answer(h, 3, "asdfgu"));
     expect(third.reason).toBe("budget_exhausted");
     const row = await kit.db
       .prepare("SELECT used FROM judge_budget")
