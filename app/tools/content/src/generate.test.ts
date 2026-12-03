@@ -1393,3 +1393,117 @@ describe("redraft subject exclusions (P2-40)", () => {
     expect(run.requests).toHaveLength(0);
   });
 });
+
+describe("redraft subject drift (P2-41)", () => {
+  it("repairs a redraft that drifts onto a used subject, naming the collision", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    const day = await stageFixtureDay(root);
+    // The fixture provider's prompt texts name no pool subject, so stage one
+    // that does: "vector database" must be in the used set the check works
+    // against.
+    const extra = testDay();
+    extra.dayId = "2026-11-30";
+    for (const p of extra.prompts) p.dayId = "2026-11-30";
+    writeJsonInside(
+      dirs(root).staging,
+      `${dirs(root).stagingDays}/2026-11-30.json`,
+      extra,
+    );
+    const topic = drawTopics(day.dayId, usedSubjects(root))[0];
+    if (topic === undefined) throw new Error("fixture");
+    // A prompt phrased off-stem about a subject the fixture day already uses
+    // ("vector database"): not a text duplicate, so only the subject check
+    // can catch it — the 12-08 shape, where the model drifted onto a subject
+    // the exclusion list should have kept out.
+    const drift = chatBody(
+      JSON.stringify({
+        prompts: [
+          {
+            text: "Name a database built for vector search workloads",
+            category: topic.category,
+            evergreen: true,
+            accessible: true,
+          },
+        ],
+      }),
+    );
+    const good = chatBody(
+      JSON.stringify({
+        prompts: [
+          {
+            text: "Name a fixture redraft prompt",
+            category: topic.category,
+            evergreen: true,
+            accessible: true,
+          },
+        ],
+      }),
+    );
+    const answers = await goodAnswersReply(
+      "Name a fixture redraft prompt",
+    ).then(chatBody);
+    const run = fakeGroq([drift, good, answers]);
+    const updated = await redraftPrompt(root, {
+      provider: run.provider,
+      dayId: day.dayId,
+      position: 5,
+    });
+    expect(run.requests).toHaveLength(3);
+    const feedback = userText(run.requests[1] as Record<string, unknown>);
+    expect(feedback).toContain("which another prompt already uses");
+    expect(feedback).toContain("Stay on the assigned subject");
+    expect(updated.prompts[4]?.text).toBe("Name a fixture redraft prompt");
+  });
+
+  it("rejects a redraft that returns its own slot's old prompt", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    const day = await stageFixtureDay(root);
+    const topic = drawTopics(day.dayId, usedSubjects(root))[0];
+    if (topic === undefined) throw new Error("fixture");
+    // The slot's own old text is not in the avoid list (the slot is being
+    // replaced), so the duplicate check passes it; the subject check must
+    // still refuse it, because the staged day still names that subject.
+    const oldText = day.prompts[4]?.text;
+    if (oldText === undefined) throw new Error("fixture");
+    const self = chatBody(
+      JSON.stringify({
+        prompts: [
+          {
+            text: oldText,
+            category: topic.category,
+            evergreen: true,
+            accessible: true,
+          },
+        ],
+      }),
+    );
+    const good = chatBody(
+      JSON.stringify({
+        prompts: [
+          {
+            text: "Name a fixture redraft prompt",
+            category: topic.category,
+            evergreen: true,
+            accessible: true,
+          },
+        ],
+      }),
+    );
+    const answers = await goodAnswersReply(
+      "Name a fixture redraft prompt",
+    ).then(chatBody);
+    const run = fakeGroq([self, good, answers]);
+    const updated = await redraftPrompt(root, {
+      provider: run.provider,
+      dayId: day.dayId,
+      position: 5,
+    });
+    expect(run.requests).toHaveLength(3);
+    expect(userText(run.requests[1] as Record<string, unknown>)).toContain(
+      "which another prompt already uses",
+    );
+    expect(updated.prompts[4]?.text).toBe("Name a fixture redraft prompt");
+  });
+});

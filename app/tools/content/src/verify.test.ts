@@ -135,7 +135,7 @@ describe("verifyDay", () => {
     expect(report.validAnswers["2026-12-01-1"]).toBe(0);
   });
 
-  it("retries an unparsable reply once per batch, then reports recheck_unparsable", async () => {
+  it("retries an unparsable reply once per batch, then reports recheck_unparsable with the cause", async () => {
     let calls = 0;
     const recheck = {
       name: "bad",
@@ -148,10 +148,61 @@ describe("verifyDay", () => {
     // every batch is unparsable, so each prompt stops after its first batch's
     // one retry: 7 prompts x 2 calls (12 answers in two batches of 6)
     expect(calls).toBe(14);
-    expect(report.issues.some((i) => i.code === "recheck_unparsable")).toBe(
-      true,
+    const issue = report.issues.find((i) => i.code === "recheck_unparsable");
+    expect(issue).toBeDefined();
+    // the real cause is named, so the next occurrence is diagnosable from the
+    // report alone (P2-41)
+    expect(issue?.message).toMatch(
+      /\(the reply was not JSON and held no JSON object\)/,
     );
     expect(report.passed).toBe(false);
+  });
+
+  it("accepts a reply whose JSON is wrapped in prose (P2-41)", async () => {
+    let calls = 0;
+    const recheck = {
+      name: "chatty",
+      complete: async (req: { user: string }) => {
+        calls++;
+        const ids = [...req.user.matchAll(/^id=(\S+) /gm)].map((m) => m[1]);
+        return `Judging each item now.\n${JSON.stringify({ supported: ids })}\nDone.`;
+      },
+    };
+    const report = await verifyDay(testDay(), ctx({ recheck }));
+    expect(calls).toBe(14);
+    expect(report.issues.some((i) => i.code === "recheck_unparsable")).toBe(
+      false,
+    );
+    expect(report.passed).toBe(true);
+  });
+
+  it("reports the empty-reply cause when the model returns no text (P2-41)", async () => {
+    const recheck = {
+      name: "silent",
+      complete: async () => "",
+    };
+    const report = await verifyDay(testDay(), ctx({ recheck }));
+    const issue = report.issues.find((i) => i.code === "recheck_unparsable");
+    expect(issue).toBeDefined();
+    expect(issue?.message).toMatch(/carried no text/);
+  });
+
+  it("keeps the batch verdicts when one stray id rides along (P2-41)", async () => {
+    const recheck = {
+      name: "stray",
+      complete: async (req: { user: string }) => {
+        const ids = [...req.user.matchAll(/^id=(\S+) /gm)].map((m) => m[1]);
+        // the first id of the batch is supported, plus one id that belongs to
+        // no batch; the stray must not fail the whole batch
+        return JSON.stringify({ supported: [ids[0], "not-an-id"] });
+      },
+    };
+    const report = await verifyDay(testDay(), ctx({ recheck }));
+    expect(report.issues.some((i) => i.code === "recheck_unparsable")).toBe(
+      false,
+    );
+    // one supported answer per batch: the stray id is dropped, the rest stand
+    expect(report.validAnswers["2026-12-01-1"]).toBe(2);
   });
 
   it("accepts the retry when only the first reply is unparsable", async () => {
@@ -341,14 +392,60 @@ describe("verifyDay", () => {
 });
 
 describe("helpers", () => {
-  it("parseRecheck is strict", () => {
+  it("parseRecheck accepts the documented shapes and names the cause when it cannot", () => {
     const asked = ["a", "b"];
-    expect(parseRecheck('{"supported":["a"]}', asked)).toEqual(["a"]);
-    expect(parseRecheck('{"supported":[]}', asked)).toEqual([]);
-    expect(parseRecheck('{"supported":["zzz"]}', asked)).toBeNull();
-    expect(parseRecheck('{"supported":true}', asked)).toBeNull();
-    expect(parseRecheck('{"supported":["a"],"x":1}', asked)).toBeNull();
-    expect(parseRecheck("nope", asked)).toBeNull();
+    // plain JSON
+    expect(parseRecheck('{"supported":["a"]}', asked)).toEqual({
+      ok: true,
+      supported: ["a"],
+    });
+    expect(parseRecheck('{"supported":[]}', asked)).toEqual({
+      ok: true,
+      supported: [],
+    });
+    // JSON wrapped in prose or reasoning text the strip missed (P2-41)
+    expect(
+      parseRecheck(
+        'Let me check each one. {"supported":["a","b"]} done',
+        asked,
+      ),
+    ).toEqual({ ok: true, supported: ["a", "b"] });
+    // an object carrying extra fields beside "supported" (a reasoning shape
+    // the strip does not know): they are ignored, not fatal (P2-41)
+    expect(
+      parseRecheck('{"reasoning":"checked all","supported":["b"]}', asked),
+    ).toEqual({ ok: true, supported: ["b"] });
+    // ids outside this batch are dropped, the rest stand (P2-41)
+    expect(parseRecheck('{"supported":["a","zzz"]}', asked)).toEqual({
+      ok: true,
+      supported: ["a"],
+    });
+    // unusable, with the real cause named
+    expect(parseRecheck('{"supported":["zzz"]}', asked)).toEqual({
+      ok: false,
+      reason:
+        "the reply listed 1 id(s) and none of them is an id of this batch",
+    });
+    expect(parseRecheck('{"supported":true}', asked).ok).toBe(false);
+    expect(parseRecheck("nope", asked).ok).toBe(false);
+    expect(parseRecheck('{"supported":["a"],"x":1}', asked)).toEqual({
+      ok: true,
+      supported: ["a"],
+    });
+  });
+
+  it("parseRecheck names the empty-reply cause (P2-41)", () => {
+    for (const raw of ["", "   ", "\n"]) {
+      const r = parseRecheck(raw, ["a"]);
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.reason).toMatch(/carried no text/);
+    }
+  });
+
+  it("parseRecheck names the no-JSON cause (P2-41)", () => {
+    const r = parseRecheck("sure, looks fine", ["a"]);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.reason).toMatch(/not JSON and held no JSON object/);
   });
   it("jaccard measures overlap", () => {
     expect(jaccard("Name a vector database", "name a vector database")).toBe(1);
