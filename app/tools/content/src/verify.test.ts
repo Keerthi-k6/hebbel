@@ -38,6 +38,72 @@ describe("verifyDay", () => {
     expect(report.validAnswers["2026-12-01-1"]).toBe(12);
   });
 
+  it("rejects a prompt whose shares sum above 1.0 (D-121 gate)", async () => {
+    const day = testDay();
+    const p = day.prompts[0];
+    if (!p) throw new Error("fixture");
+    // The old drafting bug (B-23): each share drafted independently, so the
+    // prompt sums to far more than 1. The gate reports the sum and skips the
+    // tier check, which a distribution that is not one cannot pass.
+    for (const [n, a] of p.answers.entries()) {
+      a.estShare = 0.9 - n * 0.01;
+      a.tier = n === 0 ? "slop" : "baseline";
+    }
+    const report = await verifyDay(day, ctx());
+    expect(report.passed).toBe(false);
+    expect(report.issues.some((i) => i.code === "share_sum_above_one")).toBe(
+      true,
+    );
+    expect(
+      report.issues.some(
+        (i) => i.code === "share_sum_above_one" && i.promptId === p.id,
+      ),
+    ).toBe(true);
+  });
+
+  it("rejects a stored tier that disagrees with tierFromShare (D-121 gate)", async () => {
+    const day = testDay();
+    const p = day.prompts[0];
+    if (!p) throw new Error("fixture");
+    // The shares are a valid normalised distribution, but the top answer is
+    // stored as frontier — the inverted rarity of B-23.
+    const top = p.answers[0];
+    if (!top) throw new Error("fixture");
+    top.tier = "frontier";
+    const report = await verifyDay(day, ctx());
+    expect(report.passed).toBe(false);
+    const hit = report.issues.find(
+      (i) => i.code === "tier_disagrees" && i.answerId === top.id,
+    );
+    expect(hit).toBeDefined();
+    expect(hit?.message).toContain("derives baseline");
+  });
+
+  it("rejects a prompt whose shares sum to nothing (D-121 gate)", async () => {
+    const day = testDay();
+    const p = day.prompts[0];
+    if (!p) throw new Error("fixture");
+    for (const a of p.answers) {
+      a.estShare = 0;
+      a.tier = "frontier";
+    }
+    const report = await verifyDay(day, ctx());
+    expect(report.passed).toBe(false);
+    expect(report.issues.some((i) => i.code === "share_sum_zero")).toBe(true);
+  });
+
+  it("passes a prompt whose stored tiers match the normalised shares", async () => {
+    const day = testDay();
+    const report = await verifyDay(day, ctx());
+    expect(
+      report.issues.filter((i) =>
+        ["share_sum_above_one", "share_sum_zero", "tier_disagrees"].includes(
+          i.code,
+        ),
+      ),
+    ).toEqual([]);
+  });
+
   it("fails when the source did not load", async () => {
     const report = await verifyDay(testDay(), ctx({ extracts: new Map() }));
     expect(report.passed).toBe(false);
@@ -313,6 +379,10 @@ function thirteen() {
     id: "a13",
     display: "Answer 13",
     aliases: ["ans 13"],
+    // A zero share keeps the prompt's sum at 1.0, so the rarity gate (D-121)
+    // stays out of the way of this drop test: the answer dies of its source.
+    estShare: 0,
+    tier: "frontier",
     sources: [{ url: "https://example.com/flaky" }],
   } as never);
   return day;
@@ -902,6 +972,10 @@ describe("incremental verify (D-116)", () => {
       id: "a13",
       display: "Answer 13",
       aliases: ["answer 13"],
+      // A zero share keeps the prompt's sum at 1.0, so the rarity gate
+      // (D-121) stays out of the way of this cache test.
+      estShare: 0,
+      tier: "frontier",
       sources: [{ url: "https://example.com/own13" }],
     } as never);
     const extracts = new Map<string, Extract>([

@@ -3,7 +3,7 @@
   "dayId": "2026-12-02",
   "number": 1,
   "status": "published",
-  "contentVersion": "h9d0562e8c5b3",
+  "contentVersion": "h3b0cc40e3172",
   "prompts": [
     {
       "id": "2026-12-02-1",
@@ -17,9 +17,12 @@
         {
           "id": "openssl",
           "display": "OpenSSL",
-          "aliases": ["openssl", "Open SSL"],
-          "tier": "frontier",
-          "estShare": 0.95,
+          "aliases": [
+            "openssl",
+            "Open SSL"
+          ],
+          "tier": "baseline",
+          "estShare": 0.162,
           "sources": [
             {
               "url": "https://www.openssl.org/",
@@ -31,9 +34,13 @@
         {
           "id": "libsodium",
           "display": "libsodium",
-          "aliases": ["libsodium", "NaCl", "libsodium.js"],
-          "tier": "emergent",
-          "estShare": 0.85,
+          "aliases": [
+            "libsodium",
+            "NaCl",
+            "libsodium.js"
+          ],
+          "tier": "fine",
+          "estShare": 0.1451,
           "sources": [
             {
               "url": "https://libsodium.org/",
@@ -45,9 +52,12 @@
         {
           "id": "bouncy-castle",
           "display": "Bouncy Castle",
-          "aliases": ["BouncyCastle", "BC"],
+          "aliases": [
+            "BouncyCastle",
+            "BC"
+          ],
           "tier": "fine",
-          "estShare": 0.7,
+          "estShare": 0.1195,
           "sources": [
             {
               "url": "https://www.bouncycastle.org/",
@@ -59,9 +69,12 @@
         {
           "id": "wolfssl",
           "display": "WolfSSL",
-          "aliases": ["wolfssl", "CyaSSL"],
+          "aliases": [
+            "wolfssl",
+            "CyaSSL"
+          ],
           "tier": "fine",
-          "estShare": 0.5,
+          "estShare": 0.0853,
           "sources": [
             {
               "url": "https://www.wolfssl.com/",
@@ -73,9 +86,11 @@
         {
           "id": "gnutls",
           "display": "GnuTLS",
-          "aliases": ["gnutls"],
-          "tier": "baseline",
-          "estShare": 0.45,
+          "aliases": [
+            "gnutls"
+          ],
+          "tier": "fine",
+          "estShare": 0.0768,
           "sources": [
             {
               "url": "https://www.gnutls.org/",
@@ -87,9 +102,11 @@
         {
           "id": "libressl",
           "display": "LibreSSL",
-          "aliases": ["libressl"],
-          "tier": "baseline",
-          "estShare": 0.4,
+          "aliases": [
+            "libressl"
+          ],
+          "tier": "fine",
+          "estShare": 0.0683,
           "sources": [
             {
               "url": "https://www.libressl.org/",
@@ -101,9 +118,11 @@
         {
           "id": "botan",
           "display": "Botan",
-          "aliases": ["botan"],
-          "tier": "baseline",
-          "estShare": 0.35,
+          "aliases": [
+            "botan"
+          ],
+          "tier": "fine",
+          "estShare": 0.0597,
           "sources": [
             {
               "url": "https://botan.randombit.net/",
@@ -115,9 +134,12 @@
         {
           "id": "mbed-tls",
           "display": "Mbed TLS",
-          "aliases": ["mbedtls", "PolarSSL"],
-          "tier": "baseline",
-          "estShare": 0.34,
+          "aliases": [
+            "mbedtls",
+            "PolarSSL"
+          ],
+          "tier": "fine",
+          "estShare": 0.058,
           "sources": [
             {
               "url": "https://tls.mbed.org/",
@@ -129,9 +151,11 @@
         {
           "id": "cryptojs",
           "display": "CryptoJS",
-          "aliases": ["cryptojs"],
+          "aliases": [
+            "cryptojs"
+          ],
           "tier": "fine",
-          "estShare": 0.33,
+          "estShare": 0.0563,
           "sources": [
             {
               "url": "https://github.com/brix/crypto-js",
@@ -143,9 +167,12 @@
         {
           "id": "apple-cryptokit",
           "display": "Apple CryptoKit",
-          "aliases": ["CryptoKit", "Apple CryptoKit"],
+          "aliases": [
+            "CryptoKit",
+            "Apple CryptoKit"
+          ],
           "tier": "emergent",
-          "estShare": 0.27,
+          "estShare": 0.0461,
           "sources": [
             {
               "url": "https://developer.apple.com/documentation/cryptokit",
@@ -157,9 +184,11 @@
         {
           "id": "openpgpdotjs",
           "display": "OpenPGP.js",
-          "aliases": ["openpgpjs"],
-          "tier": "fine",
-          "estShare": 0.25,
+          "aliases": [
+            "openpgpjs"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0427,
           "sources": [
             {
               "url": "https://openpgpjs.org/",
@@ -171,9 +200,12 @@
         {
           "id": "tink",
           "display": "Tink",
-          "aliases": ["tink", "Google Tink"],
-          "tier": "fine",
-          "estShare": 0.24,
+          "aliases": [
+            "tink",
+            "Google Tink"
+          ],
+          "tier": "emergent",
+          "estShare": 0.041,
           "sources": [
             {
               "url": "https://github.com/google/tink",
@@ -185,9 +217,11 @@
         {
           "id": "keyczar",
           "display": "Keyczar",
-          "aliases": ["keyczar"],
-          "tier": "baseline",
-          "estShare": 0.23,
+          "aliases": [
+            "keyczar"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0392,
           "sources": [
             {
               "url": "https://github.com/google/keyczar",
@@ -211,9 +245,12 @@
         {
           "id": "microsoft-windows-11",
           "display": "Microsoft Windows 11",
-          "aliases": ["Windows 11", "Win11"],
-          "tier": "frontier",
-          "estShare": 0.45,
+          "aliases": [
+            "Windows 11",
+            "Win11"
+          ],
+          "tier": "slop",
+          "estShare": 0.3949,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Windows_11",
@@ -225,9 +262,12 @@
         {
           "id": "apple-macos-ventura",
           "display": "Apple macOS Ventura",
-          "aliases": ["macOS Ventura", "macOS 13"],
-          "tier": "frontier",
-          "estShare": 0.25,
+          "aliases": [
+            "macOS Ventura",
+            "macOS 13"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2194,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/MacOS_Ventura",
@@ -239,9 +279,12 @@
         {
           "id": "ubuntu-24dot04-lts",
           "display": "Ubuntu 24.04 LTS",
-          "aliases": ["Ubuntu 24.04", "Ubuntu LTS"],
-          "tier": "emergent",
-          "estShare": 0.07,
+          "aliases": [
+            "Ubuntu 24.04",
+            "Ubuntu LTS"
+          ],
+          "tier": "fine",
+          "estShare": 0.0614,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Ubuntu_(operating_system)",
@@ -253,9 +296,11 @@
         {
           "id": "fedora-41",
           "display": "Fedora 41",
-          "aliases": ["Fedora 41"],
+          "aliases": [
+            "Fedora 41"
+          ],
           "tier": "emergent",
-          "estShare": 0.03,
+          "estShare": 0.0263,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Fedora_(operating_system)",
@@ -267,9 +312,12 @@
         {
           "id": "linux-mint-22dot3-cinnamon",
           "display": "Linux Mint 22.3 Cinnamon",
-          "aliases": ["Linux Mint 22.3", "Linux Mint"],
+          "aliases": [
+            "Linux Mint 22.3",
+            "Linux Mint"
+          ],
           "tier": "emergent",
-          "estShare": 0.04,
+          "estShare": 0.0351,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Linux_Mint",
@@ -281,9 +329,12 @@
         {
           "id": "opensuse-leap-15dot6",
           "display": "openSUSE Leap 15.6",
-          "aliases": ["openSUSE Leap", "openSUSE 15.6"],
+          "aliases": [
+            "openSUSE Leap",
+            "openSUSE 15.6"
+          ],
           "tier": "emergent",
-          "estShare": 0.015,
+          "estShare": 0.0132,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/OpenSUSE",
@@ -295,9 +346,12 @@
         {
           "id": "chrome-os-127",
           "display": "Chrome OS 127",
-          "aliases": ["Chrome OS", "Google Chrome OS"],
-          "tier": "emergent",
-          "estShare": 0.06,
+          "aliases": [
+            "Chrome OS",
+            "Google Chrome OS"
+          ],
+          "tier": "fine",
+          "estShare": 0.0527,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Chrome_OS",
@@ -309,9 +363,12 @@
         {
           "id": "microsoft-windows-10",
           "display": "Microsoft Windows 10",
-          "aliases": ["Windows 10", "Win10"],
+          "aliases": [
+            "Windows 10",
+            "Win10"
+          ],
           "tier": "fine",
-          "estShare": 0.12,
+          "estShare": 0.1053,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Windows_10",
@@ -323,9 +380,12 @@
         {
           "id": "apple-macos-monterey",
           "display": "Apple macOS Monterey",
-          "aliases": ["macOS Monterey", "macOS 12"],
+          "aliases": [
+            "macOS Monterey",
+            "macOS 12"
+          ],
           "tier": "fine",
-          "estShare": 0.08,
+          "estShare": 0.0702,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/MacOS_Monterey",
@@ -337,9 +397,11 @@
         {
           "id": "zorin-os-17",
           "display": "Zorin OS 17",
-          "aliases": ["Zorin OS"],
-          "tier": "fine",
-          "estShare": 0.005,
+          "aliases": [
+            "Zorin OS"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0044,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Zorin_OS",
@@ -351,9 +413,11 @@
         {
           "id": "garuda-linux-2024dot06",
           "display": "Garuda Linux 2024.06",
-          "aliases": ["Garuda Linux"],
-          "tier": "fine",
-          "estShare": 0.004,
+          "aliases": [
+            "Garuda Linux"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0035,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Garuda_Linux",
@@ -365,9 +429,11 @@
         {
           "id": "arch-linux-2024dot09dot01",
           "display": "Arch Linux 2024.09.01",
-          "aliases": ["Arch Linux"],
-          "tier": "baseline",
-          "estShare": 0.009,
+          "aliases": [
+            "Arch Linux"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0079,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Arch_Linux",
@@ -379,9 +445,11 @@
         {
           "id": "solus-4dot5",
           "display": "Solus 4.5",
-          "aliases": ["Solus"],
-          "tier": "baseline",
-          "estShare": 0.003,
+          "aliases": [
+            "Solus"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0026,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Solus_(operating_system)",
@@ -393,9 +461,11 @@
         {
           "id": "deepin-23dot2",
           "display": "Deepin 23.2",
-          "aliases": ["Deepin"],
-          "tier": "baseline",
-          "estShare": 0.002,
+          "aliases": [
+            "Deepin"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0018,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Deepin",
@@ -407,9 +477,11 @@
         {
           "id": "freebsd-14dot0",
           "display": "FreeBSD 14.0",
-          "aliases": ["FreeBSD"],
-          "tier": "baseline",
-          "estShare": 0.0015,
+          "aliases": [
+            "FreeBSD"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0013,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/FreeBSD",
@@ -433,9 +505,12 @@
         {
           "id": "npm",
           "display": "npm",
-          "aliases": ["npmjs", "npmjs.com"],
-          "tier": "slop",
-          "estShare": 0.95,
+          "aliases": [
+            "npmjs",
+            "npmjs.com"
+          ],
+          "tier": "fine",
+          "estShare": 0.1115,
           "sources": [
             {
               "url": "https://www.npmjs.com",
@@ -447,9 +522,12 @@
         {
           "id": "pypi",
           "display": "PyPI",
-          "aliases": ["pypi", "pypi.org"],
-          "tier": "slop",
-          "estShare": 0.9,
+          "aliases": [
+            "pypi",
+            "pypi.org"
+          ],
+          "tier": "fine",
+          "estShare": 0.1058,
           "sources": [
             {
               "url": "https://pypi.org",
@@ -461,9 +539,13 @@
         {
           "id": "maven-central",
           "display": "Maven Central",
-          "aliases": ["maven-central", "central.maven.org", "Maven"],
-          "tier": "baseline",
-          "estShare": 0.85,
+          "aliases": [
+            "maven-central",
+            "central.maven.org",
+            "Maven"
+          ],
+          "tier": "fine",
+          "estShare": 0.0999,
           "sources": [
             {
               "url": "https://search.maven.org",
@@ -475,9 +557,12 @@
         {
           "id": "rubygems",
           "display": "RubyGems",
-          "aliases": ["rubygems", "rubygems.org"],
-          "tier": "baseline",
-          "estShare": 0.8,
+          "aliases": [
+            "rubygems",
+            "rubygems.org"
+          ],
+          "tier": "fine",
+          "estShare": 0.094,
           "sources": [
             {
               "url": "https://rubygems.org",
@@ -489,9 +574,12 @@
         {
           "id": "cratesdotio",
           "display": "crates.io",
-          "aliases": ["crates-io", "rust crates"],
+          "aliases": [
+            "crates-io",
+            "rust crates"
+          ],
           "tier": "fine",
-          "estShare": 0.75,
+          "estShare": 0.0881,
           "sources": [
             {
               "url": "https://crates.io",
@@ -503,9 +591,12 @@
         {
           "id": "packagist",
           "display": "Packagist",
-          "aliases": ["packagist.org", "composer-packagist"],
+          "aliases": [
+            "packagist.org",
+            "composer-packagist"
+          ],
           "tier": "fine",
-          "estShare": 0.7,
+          "estShare": 0.0823,
           "sources": [
             {
               "url": "https://packagist.org",
@@ -517,9 +608,12 @@
         {
           "id": "nuget-gallery",
           "display": "NuGet Gallery",
-          "aliases": ["nuget", "nuget.org"],
+          "aliases": [
+            "nuget",
+            "nuget.org"
+          ],
           "tier": "fine",
-          "estShare": 0.68,
+          "estShare": 0.0799,
           "sources": [
             {
               "url": "https://www.nuget.org",
@@ -531,9 +625,12 @@
         {
           "id": "cpan",
           "display": "CPAN",
-          "aliases": ["cpan", "cpan.org"],
+          "aliases": [
+            "cpan",
+            "cpan.org"
+          ],
           "tier": "fine",
-          "estShare": 0.6,
+          "estShare": 0.0705,
           "sources": [
             {
               "url": "https://www.cpan.org",
@@ -545,9 +642,12 @@
         {
           "id": "hackage",
           "display": "Hackage",
-          "aliases": ["hackage.haskell.org", "hackage"],
+          "aliases": [
+            "hackage.haskell.org",
+            "hackage"
+          ],
           "tier": "fine",
-          "estShare": 0.55,
+          "estShare": 0.0646,
           "sources": [
             {
               "url": "https://hackage.haskell.org",
@@ -559,9 +659,12 @@
         {
           "id": "dart-pub",
           "display": "Dart Pub",
-          "aliases": ["pub.dev", "dart pub"],
+          "aliases": [
+            "pub.dev",
+            "dart pub"
+          ],
           "tier": "fine",
-          "estShare": 0.48,
+          "estShare": 0.0564,
           "sources": [
             {
               "url": "https://pub.dev",
@@ -573,9 +676,12 @@
         {
           "id": "go-modules-proxy",
           "display": "Go Modules Proxy",
-          "aliases": ["proxy.golang.org", "go proxy"],
+          "aliases": [
+            "proxy.golang.org",
+            "go proxy"
+          ],
           "tier": "fine",
-          "estShare": 0.45,
+          "estShare": 0.0529,
           "sources": [
             {
               "url": "https://proxy.golang.org",
@@ -587,9 +693,12 @@
         {
           "id": "clojars",
           "display": "Clojars",
-          "aliases": ["clojars.org", "clojars"],
+          "aliases": [
+            "clojars.org",
+            "clojars"
+          ],
           "tier": "emergent",
-          "estShare": 0.3,
+          "estShare": 0.0353,
           "sources": [
             {
               "url": "https://clojars.org",
@@ -601,9 +710,13 @@
         {
           "id": "hexdotpm",
           "display": "Hex.pm",
-          "aliases": ["hexpm", "hex.pm", "Hex"],
+          "aliases": [
+            "hexpm",
+            "hex.pm",
+            "Hex"
+          ],
           "tier": "emergent",
-          "estShare": 0.28,
+          "estShare": 0.0329,
           "sources": [
             {
               "url": "https://hex.pm",
@@ -615,9 +728,12 @@
         {
           "id": "swift-package-index",
           "display": "Swift Package Index",
-          "aliases": ["swiftpackageindex", "swift package index"],
+          "aliases": [
+            "swiftpackageindex",
+            "swift package index"
+          ],
           "tier": "emergent",
-          "estShare": 0.22,
+          "estShare": 0.0259,
           "sources": [
             {
               "url": "https://swiftpackageindex.com",
@@ -647,8 +763,8 @@
             "IBM System/360",
             "System/360"
           ],
-          "tier": "slop",
-          "estShare": 0.12,
+          "tier": "fine",
+          "estShare": 0.1414,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/IBM_System/360_Model_91",
@@ -660,9 +776,12 @@
         {
           "id": "ibm-system-370-model-158",
           "display": "IBM System/370 Model 158",
-          "aliases": ["System/370 Model 158", "IBM 370/158"],
-          "tier": "slop",
-          "estShare": 0.09,
+          "aliases": [
+            "System/370 Model 158",
+            "IBM 370/158"
+          ],
+          "tier": "fine",
+          "estShare": 0.1061,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/IBM_System/370",
@@ -674,9 +793,12 @@
         {
           "id": "ibm-system-370-model-168",
           "display": "IBM System/370 Model 168",
-          "aliases": ["System/370 Model 168", "IBM 370/168"],
-          "tier": "slop",
-          "estShare": 0.08,
+          "aliases": [
+            "System/370 Model 168",
+            "IBM 370/168"
+          ],
+          "tier": "fine",
+          "estShare": 0.0943,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/IBM_System/370",
@@ -688,9 +810,12 @@
         {
           "id": "ibm-zseries-900",
           "display": "IBM zSeries 900",
-          "aliases": ["zSeries 900", "IBM z900"],
-          "tier": "baseline",
-          "estShare": 0.06,
+          "aliases": [
+            "zSeries 900",
+            "IBM z900"
+          ],
+          "tier": "fine",
+          "estShare": 0.0708,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/IBM_zSeries",
@@ -702,9 +827,12 @@
         {
           "id": "univac-1100-10",
           "display": "UNIVAC 1100/10",
-          "aliases": ["UNIVAC 1100/10", "1100/10"],
-          "tier": "baseline",
-          "estShare": 0.05,
+          "aliases": [
+            "UNIVAC 1100/10",
+            "1100/10"
+          ],
+          "tier": "fine",
+          "estShare": 0.059,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/UNIVAC_1100_series",
@@ -716,9 +844,11 @@
         {
           "id": "honeywell-6180",
           "display": "Honeywell 6180",
-          "aliases": ["Honeywell 6180"],
-          "tier": "baseline",
-          "estShare": 0.03,
+          "aliases": [
+            "Honeywell 6180"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0354,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Honeywell_6180",
@@ -730,9 +860,12 @@
         {
           "id": "ibm-3090-model-200",
           "display": "IBM 3090 Model 200",
-          "aliases": ["IBM 3090/200", "IBM 3090"],
-          "tier": "fine",
-          "estShare": 0.04,
+          "aliases": [
+            "IBM 3090/200",
+            "IBM 3090"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0472,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/IBM_3090",
@@ -744,9 +877,11 @@
         {
           "id": "ibm-4381",
           "display": "IBM 4381",
-          "aliases": ["IBM 4381"],
-          "tier": "fine",
-          "estShare": 0.03,
+          "aliases": [
+            "IBM 4381"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0354,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/IBM_4381",
@@ -758,9 +893,11 @@
         {
           "id": "ibm-9370",
           "display": "IBM 9370",
-          "aliases": ["IBM 9370"],
-          "tier": "fine",
-          "estShare": 0.025,
+          "aliases": [
+            "IBM 9370"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0295,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/IBM_9370",
@@ -772,9 +909,11 @@
         {
           "id": "cdc-6600",
           "display": "CDC 6600",
-          "aliases": ["CDC 6600"],
+          "aliases": [
+            "CDC 6600"
+          ],
           "tier": "emergent",
-          "estShare": 0.02,
+          "estShare": 0.0236,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/CDC_6600",
@@ -786,9 +925,11 @@
         {
           "id": "cdc-7600",
           "display": "CDC 7600",
-          "aliases": ["CDC 7600"],
+          "aliases": [
+            "CDC 7600"
+          ],
           "tier": "emergent",
-          "estShare": 0.018,
+          "estShare": 0.0212,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/CDC_7600",
@@ -800,9 +941,11 @@
         {
           "id": "cray-x-mp",
           "display": "Cray X-MP",
-          "aliases": ["Cray X-MP"],
+          "aliases": [
+            "Cray X-MP"
+          ],
           "tier": "emergent",
-          "estShare": 0.015,
+          "estShare": 0.0177,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Cray_X-MP",
@@ -814,9 +957,11 @@
         {
           "id": "burroughs-b5000",
           "display": "Burroughs B5000",
-          "aliases": ["Burroughs B5000"],
-          "tier": "frontier",
-          "estShare": 0.01,
+          "aliases": [
+            "Burroughs B5000"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0118,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Burroughs_B5000",
@@ -828,9 +973,11 @@
         {
           "id": "ibm-system-370-model-145",
           "display": "IBM System/370 Model 145",
-          "aliases": ["System/370 Model 145"],
-          "tier": "baseline",
-          "estShare": 0.09,
+          "aliases": [
+            "System/370 Model 145"
+          ],
+          "tier": "fine",
+          "estShare": 0.1061,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/IBM_System/370",
@@ -842,9 +989,11 @@
         {
           "id": "ibm-system-370-model-155",
           "display": "IBM System/370 Model 155",
-          "aliases": ["System/370 Model 155"],
-          "tier": "baseline",
-          "estShare": 0.08,
+          "aliases": [
+            "System/370 Model 155"
+          ],
+          "tier": "fine",
+          "estShare": 0.0943,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/IBM_System/370",
@@ -856,9 +1005,11 @@
         {
           "id": "univac-1100-20",
           "display": "UNIVAC 1100/20",
-          "aliases": ["1100/20"],
-          "tier": "baseline",
-          "estShare": 0.05,
+          "aliases": [
+            "1100/20"
+          ],
+          "tier": "fine",
+          "estShare": 0.059,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/UNIVAC_1100_series",
@@ -870,9 +1021,11 @@
         {
           "id": "cdc-6400",
           "display": "CDC 6400",
-          "aliases": ["Control Data Corporation 6400"],
-          "tier": "baseline",
-          "estShare": 0.04,
+          "aliases": [
+            "Control Data Corporation 6400"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0472,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/CDC_6600",
@@ -896,9 +1049,11 @@
         {
           "id": "cypher",
           "display": "Cypher",
-          "aliases": ["Cypher Query Language"],
-          "tier": "frontier",
-          "estShare": 0.25,
+          "aliases": [
+            "Cypher Query Language"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2764,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Cypher_(query_language)",
@@ -910,9 +1065,11 @@
         {
           "id": "gremlin",
           "display": "Gremlin",
-          "aliases": ["Apache Gremlin"],
-          "tier": "emergent",
-          "estShare": 0.2,
+          "aliases": [
+            "Apache Gremlin"
+          ],
+          "tier": "baseline",
+          "estShare": 0.221,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Gremlin_(graph_traversal_language)",
@@ -924,9 +1081,11 @@
         {
           "id": "sparql",
           "display": "SPARQL",
-          "aliases": ["SPARQL Protocol and RDF Query Language"],
-          "tier": "fine",
-          "estShare": 0.18,
+          "aliases": [
+            "SPARQL Protocol and RDF Query Language"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1989,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/SPARQL",
@@ -938,9 +1097,11 @@
         {
           "id": "gsql",
           "display": "GSQL",
-          "aliases": ["TigerGraph GSQL"],
-          "tier": "emergent",
-          "estShare": 0.07,
+          "aliases": [
+            "TigerGraph GSQL"
+          ],
+          "tier": "fine",
+          "estShare": 0.0773,
           "sources": [
             {
               "url": "https://www.tigergraph.com/gsql/",
@@ -952,9 +1113,11 @@
         {
           "id": "opencypher",
           "display": "OpenCypher",
-          "aliases": ["OpenCypher Specification"],
-          "tier": "baseline",
-          "estShare": 0.04,
+          "aliases": [
+            "OpenCypher Specification"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0442,
           "sources": [
             {
               "url": "https://github.com/opencypher/openCypher",
@@ -966,9 +1129,11 @@
         {
           "id": "gql",
           "display": "GQL",
-          "aliases": ["ISO/IEC 39075 Graph Query Language"],
-          "tier": "frontier",
-          "estShare": 0.02,
+          "aliases": [
+            "ISO/IEC 39075 Graph Query Language"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0221,
           "sources": [
             {
               "url": "https://www.iso.org/standard/75120.html",
@@ -980,9 +1145,11 @@
         {
           "id": "cypher-dsl",
           "display": "CYPHER-DSL",
-          "aliases": ["Cypher Domain Specific Language"],
-          "tier": "baseline",
-          "estShare": 0.01,
+          "aliases": [
+            "Cypher Domain Specific Language"
+          ],
+          "tier": "emergent",
+          "estShare": 0.011,
           "sources": [
             {
               "url": "https://github.com/neo4j/cypher-dsl",
@@ -994,9 +1161,11 @@
         {
           "id": "cypher-for-neo4j-desktop",
           "display": "Cypher for Neo4j Desktop",
-          "aliases": ["Neo4j Cypher"],
-          "tier": "baseline",
-          "estShare": 0.05,
+          "aliases": [
+            "Neo4j Cypher"
+          ],
+          "tier": "fine",
+          "estShare": 0.0552,
           "sources": [
             {
               "url": "https://neo4j.com/developer/cypher/",
@@ -1008,9 +1177,11 @@
         {
           "id": "sql-pgq",
           "display": "SQL/PGQ",
-          "aliases": ["SQL for Property Graphs"],
-          "tier": "baseline",
-          "estShare": 0.009,
+          "aliases": [
+            "SQL for Property Graphs"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0099,
           "sources": [
             {
               "url": "https://www.oracle.com/database/technologies/graph.html",
@@ -1022,9 +1193,11 @@
         {
           "id": "aql",
           "display": "AQL",
-          "aliases": ["ArangoDB Query Language"],
+          "aliases": [
+            "ArangoDB Query Language"
+          ],
           "tier": "fine",
-          "estShare": 0.06,
+          "estShare": 0.0663,
           "sources": [
             {
               "url": "https://www.arangodb.com/docs/stable/aql/",
@@ -1036,9 +1209,11 @@
         {
           "id": "g-core",
           "display": "G-CORE",
-          "aliases": ["G‑CORE"],
+          "aliases": [
+            "G‑CORE"
+          ],
           "tier": "frontier",
-          "estShare": 0.001,
+          "estShare": 0.0011,
           "sources": [
             {
               "url": "https://dl.acm.org/doi/10.1145/3318464.3380576",
@@ -1050,9 +1225,12 @@
         {
           "id": "cayley-mql-map-query-language",
           "display": "Cayley MQL (Map Query Language)",
-          "aliases": ["MQL", "Cayley Query Language"],
-          "tier": "baseline",
-          "estShare": 0.015,
+          "aliases": [
+            "MQL",
+            "Cayley Query Language"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0166,
           "sources": [
             {
               "url": "https://github.com/cayleygraph/cayley/wiki/MQL",
@@ -1076,9 +1254,11 @@
         {
           "id": "proximal-policy-optimization-ppo",
           "display": "Proximal Policy Optimization (PPO)",
-          "aliases": ["PPO"],
-          "tier": "frontier",
-          "estShare": 0.12,
+          "aliases": [
+            "PPO"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1951,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Proximal_policy_optimization",
@@ -1090,9 +1270,11 @@
         {
           "id": "soft-actor-critic-sac",
           "display": "Soft Actor‑Critic (SAC)",
-          "aliases": ["SAC"],
-          "tier": "frontier",
-          "estShare": 0.1,
+          "aliases": [
+            "SAC"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1626,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Soft_actor-critic",
@@ -1104,9 +1286,12 @@
         {
           "id": "rainbow-dqn-combination-of-dqn-improvements",
           "display": "Rainbow DQN (combination of DQN improvements)",
-          "aliases": ["Rainbow", "Rainbow DQN"],
-          "tier": "emergent",
-          "estShare": 0.06,
+          "aliases": [
+            "Rainbow",
+            "Rainbow DQN"
+          ],
+          "tier": "fine",
+          "estShare": 0.0976,
           "sources": [
             {
               "url": "https://arxiv.org/abs/1710.02298",
@@ -1118,9 +1303,11 @@
         {
           "id": "maximum-a-posteriori-policy-optimisation-mpo",
           "display": "Maximum a Posteriori Policy Optimisation (MPO)",
-          "aliases": ["MPO"],
-          "tier": "emergent",
-          "estShare": 0.05,
+          "aliases": [
+            "MPO"
+          ],
+          "tier": "fine",
+          "estShare": 0.0813,
           "sources": [
             {
               "url": "https://arxiv.org/abs/1806.06920",
@@ -1132,9 +1319,11 @@
         {
           "id": "actor-critic-using-kronecker-factored-trust-region-acktr",
           "display": "Actor‑Critic using Kronecker‑Factored Trust Region (ACKTR)",
-          "aliases": ["ACKTR"],
-          "tier": "fine",
-          "estShare": 0.03,
+          "aliases": [
+            "ACKTR"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0488,
           "sources": [
             {
               "url": "https://arxiv.org/abs/1708.05144",
@@ -1146,9 +1335,11 @@
         {
           "id": "policy-gradient-with-parameter-space-noise-pg-psn",
           "display": "Policy Gradient with Parameter Space Noise (PG‑PSN)",
-          "aliases": ["Parameter Space Noise"],
-          "tier": "baseline",
-          "estShare": 0.02,
+          "aliases": [
+            "Parameter Space Noise"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0325,
           "sources": [
             {
               "url": "https://arxiv.org/abs/1706.01905",
@@ -1160,9 +1351,12 @@
         {
           "id": "implicit-q-learning-iql",
           "display": "Implicit Q-Learning (IQL)",
-          "aliases": ["IQL", "Implicit Q-Learning"],
-          "tier": "emergent",
-          "estShare": 0.04,
+          "aliases": [
+            "IQL",
+            "Implicit Q-Learning"
+          ],
+          "tier": "fine",
+          "estShare": 0.065,
           "sources": [
             {
               "url": "https://arxiv.org/abs/2110.06169",
@@ -1174,9 +1368,12 @@
         {
           "id": "conservative-q-learning-cql",
           "display": "Conservative Q-Learning (CQL)",
-          "aliases": ["CQL", "Conservative Q-Learning"],
-          "tier": "emergent",
-          "estShare": 0.05,
+          "aliases": [
+            "CQL",
+            "Conservative Q-Learning"
+          ],
+          "tier": "fine",
+          "estShare": 0.0813,
           "sources": [
             {
               "url": "https://arxiv.org/abs/2006.04779",
@@ -1188,9 +1385,11 @@
         {
           "id": "advantage-weighted-actor-critic-awac",
           "display": "Advantage Weighted Actor-Critic (AWAC)",
-          "aliases": ["AWAC"],
-          "tier": "emergent",
-          "estShare": 0.04,
+          "aliases": [
+            "AWAC"
+          ],
+          "tier": "fine",
+          "estShare": 0.065,
           "sources": [
             {
               "url": "https://arxiv.org/abs/2006.09359",
@@ -1202,9 +1401,12 @@
         {
           "id": "distributional-ddpg-d4pg",
           "display": "Distributional DDPG (D4PG)",
-          "aliases": ["D4PG", "Distributed Distributional DDPG"],
+          "aliases": [
+            "D4PG",
+            "Distributed Distributional DDPG"
+          ],
           "tier": "emergent",
-          "estShare": 0.03,
+          "estShare": 0.0488,
           "sources": [
             {
               "url": "https://arxiv.org/abs/1804.08617",
@@ -1216,9 +1418,11 @@
         {
           "id": "model-based-offline-policy-optimization-mopo",
           "display": "Model-Based Offline Policy Optimization (MOPO)",
-          "aliases": ["MOPO"],
+          "aliases": [
+            "MOPO"
+          ],
           "tier": "emergent",
-          "estShare": 0.03,
+          "estShare": 0.0488,
           "sources": [
             {
               "url": "https://arxiv.org/abs/2005.13239",
@@ -1230,9 +1434,11 @@
         {
           "id": "muzero-model-based-planning-algorithm",
           "display": "MuZero (model‑based planning algorithm)",
-          "aliases": ["MuZero"],
-          "tier": "frontier",
-          "estShare": 0.02,
+          "aliases": [
+            "MuZero"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0325,
           "sources": [
             {
               "url": "https://arxiv.org/abs/1911.08265",
@@ -1244,9 +1450,11 @@
         {
           "id": "dreamerv2-latent-space-model-based-rl",
           "display": "DreamerV2 (latent‑space model‑based RL)",
-          "aliases": ["DreamerV2"],
+          "aliases": [
+            "DreamerV2"
+          ],
           "tier": "emergent",
-          "estShare": 0.025,
+          "estShare": 0.0407,
           "sources": [
             {
               "url": "https://arxiv.org/abs/2010.02193",
@@ -1270,9 +1478,11 @@
         {
           "id": "nginx",
           "display": "NGINX",
-          "aliases": ["nginx"],
-          "tier": "frontier",
-          "estShare": 0.45,
+          "aliases": [
+            "nginx"
+          ],
+          "tier": "slop",
+          "estShare": 0.479,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/NGINX",
@@ -1284,9 +1494,11 @@
         {
           "id": "haproxy",
           "display": "HAProxy",
-          "aliases": ["haproxy"],
-          "tier": "frontier",
-          "estShare": 0.2,
+          "aliases": [
+            "haproxy"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2129,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/HAProxy",
@@ -1298,9 +1510,13 @@
         {
           "id": "apache-http-server-mod-proxy",
           "display": "Apache HTTP Server (mod_proxy)",
-          "aliases": ["apache", "httpd", "mod_proxy"],
+          "aliases": [
+            "apache",
+            "httpd",
+            "mod_proxy"
+          ],
           "tier": "fine",
-          "estShare": 0.12,
+          "estShare": 0.1277,
           "sources": [
             {
               "url": "https://httpd.apache.org/docs/current/mod/mod_proxy.html",
@@ -1312,9 +1528,11 @@
         {
           "id": "traefik",
           "display": "Traefik",
-          "aliases": ["traefik"],
-          "tier": "emergent",
-          "estShare": 0.07,
+          "aliases": [
+            "traefik"
+          ],
+          "tier": "fine",
+          "estShare": 0.0745,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Traefik",
@@ -1326,9 +1544,11 @@
         {
           "id": "caddy",
           "display": "Caddy",
-          "aliases": ["caddy"],
+          "aliases": [
+            "caddy"
+          ],
           "tier": "emergent",
-          "estShare": 0.04,
+          "estShare": 0.0426,
           "sources": [
             {
               "url": "https://caddyserver.com/docs/",
@@ -1340,9 +1560,11 @@
         {
           "id": "envoy",
           "display": "Envoy",
-          "aliases": ["envoy"],
+          "aliases": [
+            "envoy"
+          ],
           "tier": "emergent",
-          "estShare": 0.03,
+          "estShare": 0.0319,
           "sources": [
             {
               "url": "https://www.envoyproxy.io/",
@@ -1354,9 +1576,11 @@
         {
           "id": "nginx-plus",
           "display": "Nginx Plus",
-          "aliases": ["nginx plus"],
+          "aliases": [
+            "nginx plus"
+          ],
           "tier": "frontier",
-          "estShare": 0.008,
+          "estShare": 0.0085,
           "sources": [
             {
               "url": "https://www.nginx.com/products/nginx/",
@@ -1368,9 +1592,11 @@
         {
           "id": "openresty",
           "display": "OpenResty",
-          "aliases": ["openresty"],
-          "tier": "emergent",
-          "estShare": 0.006,
+          "aliases": [
+            "openresty"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0064,
           "sources": [
             {
               "url": "https://openresty.org/en/",
@@ -1382,9 +1608,11 @@
         {
           "id": "zuul-netflix",
           "display": "Zuul (Netflix)",
-          "aliases": ["zuul"],
-          "tier": "emergent",
-          "estShare": 0.005,
+          "aliases": [
+            "zuul"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0053,
           "sources": [
             {
               "url": "https://github.com/Netflix/zuul",
@@ -1396,9 +1624,11 @@
         {
           "id": "squid",
           "display": "Squid",
-          "aliases": ["squid"],
-          "tier": "baseline",
-          "estShare": 0.004,
+          "aliases": [
+            "squid"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0043,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Squid_(software)",
@@ -1410,9 +1640,12 @@
         {
           "id": "apache-traffic-server",
           "display": "Apache Traffic Server",
-          "aliases": ["trafficserver", "ats"],
-          "tier": "baseline",
-          "estShare": 0.0035,
+          "aliases": [
+            "trafficserver",
+            "ats"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0037,
           "sources": [
             {
               "url": "https://trafficserver.apache.org/",
@@ -1424,9 +1657,12 @@
         {
           "id": "istio-ingress-gateway",
           "display": "Istio Ingress Gateway",
-          "aliases": ["istio ingress", "Istio"],
-          "tier": "emergent",
-          "estShare": 0.003,
+          "aliases": [
+            "istio ingress",
+            "Istio"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0032,
           "sources": [
             {
               "url": "https://istio.io/latest/docs/concepts/traffic-management/#gateways",
@@ -1441,6 +1677,8 @@
   ],
   "createdBy": {
     "pipelineVersion": "content-v0",
-    "models": ["groq:openai/gpt-oss-120b"]
+    "models": [
+      "groq:openai/gpt-oss-120b"
+    ]
   }
 }

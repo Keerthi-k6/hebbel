@@ -3,7 +3,7 @@
   "dayId": "2026-12-04",
   "number": 3,
   "status": "published",
-  "contentVersion": "hf270985ff595",
+  "contentVersion": "h0ccaeb764fe6",
   "prompts": [
     {
       "id": "2026-12-04-1",
@@ -21,7 +21,7 @@
             "ImageNet"
           ],
           "tier": "baseline",
-          "estShare": 0.25,
+          "estShare": 0.1704,
           "sources": [
             {
               "url": "https://www.image-net.org/",
@@ -36,8 +36,8 @@
           "aliases": [
             "GLUE"
           ],
-          "tier": "baseline",
-          "estShare": 0.15,
+          "tier": "fine",
+          "estShare": 0.102,
           "sources": [
             {
               "url": "https://gluebenchmark.com/",
@@ -52,8 +52,8 @@
           "aliases": [
             "SQuAD"
           ],
-          "tier": "baseline",
-          "estShare": 0.12,
+          "tier": "fine",
+          "estShare": 0.0816,
           "sources": [
             {
               "url": "https://rajpurkar.github.io/SQuAD-explorer/",
@@ -68,8 +68,8 @@
           "aliases": [
             "MS COCO"
           ],
-          "tier": "baseline",
-          "estShare": 0.1,
+          "tier": "fine",
+          "estShare": 0.068,
           "sources": [
             {
               "url": "https://cocodataset.org/",
@@ -84,8 +84,8 @@
           "aliases": [
             "MNIST"
           ],
-          "tier": "slop",
-          "estShare": 0.08,
+          "tier": "fine",
+          "estShare": 0.0544,
           "sources": [
             {
               "url": "http://yann.lecun.com/exdb/mnist/",
@@ -100,8 +100,8 @@
           "aliases": [
             "MARCO"
           ],
-          "tier": "fine",
-          "estShare": 0.05,
+          "tier": "emergent",
+          "estShare": 0.034,
           "sources": [
             {
               "url": "https://microsoft.github.io/msmarco/",
@@ -116,8 +116,8 @@
           "aliases": [
             "Common Crawl"
           ],
-          "tier": "fine",
-          "estShare": 0.04,
+          "tier": "emergent",
+          "estShare": 0.0272,
           "sources": [
             {
               "url": "https://commoncrawl.org/",
@@ -132,8 +132,8 @@
           "aliases": [
             "WMT"
           ],
-          "tier": "fine",
-          "estShare": 0.03,
+          "tier": "emergent",
+          "estShare": 0.0204,
           "sources": [
             {
               "url": "http://statmt.org/wmt20/",
@@ -149,7 +149,7 @@
             "LAMBADA"
           ],
           "tier": "emergent",
-          "estShare": 0.02,
+          "estShare": 0.0136,
           "sources": [
             {
               "url": "https://github.com/facebookresearch/LAMBADA",
@@ -162,8 +162,8 @@
           "id": "cifar-10",
           "display": "CIFAR-10",
           "aliases": [],
-          "tier": "baseline",
-          "estShare": 0.15,
+          "tier": "fine",
+          "estShare": 0.102,
           "sources": [
             {
               "url": "https://www.cs.toronto.edu/~kriz/cifar.html",
@@ -176,8 +176,8 @@
           "id": "cifar-100",
           "display": "CIFAR-100",
           "aliases": [],
-          "tier": "baseline",
-          "estShare": 0.1,
+          "tier": "fine",
+          "estShare": 0.068,
           "sources": [
             {
               "url": "https://www.cs.toronto.edu/~kriz/cifar.html",
@@ -193,7 +193,7 @@
             "VQA"
           ],
           "tier": "fine",
-          "estShare": 0.09,
+          "estShare": 0.0612,
           "sources": [
             {
               "url": "https://visualqa.org/",
@@ -206,8 +206,8 @@
           "id": "librispeech",
           "display": "LibriSpeech",
           "aliases": [],
-          "tier": "baseline",
-          "estShare": 0.07,
+          "tier": "emergent",
+          "estShare": 0.0476,
           "sources": [
             {
               "url": "https://www.openslr.org/12/",
@@ -220,8 +220,8 @@
           "id": "common-voice",
           "display": "Common Voice",
           "aliases": [],
-          "tier": "baseline",
-          "estShare": 0.05,
+          "tier": "emergent",
+          "estShare": 0.034,
           "sources": [
             {
               "url": "https://commonvoice.mozilla.org/",
@@ -234,8 +234,8 @@
           "id": "cityscapes",
           "display": "Cityscapes",
           "aliases": [],
-          "tier": "fine",
-          "estShare": 0.04,
+          "tier": "emergent",
+          "estShare": 0.0272,
           "sources": [
             {
               "url": "https://www.cityscapes-dataset.com/",
@@ -250,8 +250,8 @@
           "aliases": [
             "PASCAL Visual Object Classes"
           ],
-          "tier": "baseline",
-          "estShare": 0.05,
+          "tier": "emergent",
+          "estShare": 0.034,
           "sources": [
             {
               "url": "http://host.robots.ox.ac.uk/pascal/VOC/",
@@ -264,8 +264,8 @@
           "id": "open-images-dataset",
           "display": "Open Images Dataset",
           "aliases": [],
-          "tier": "fine",
-          "estShare": 0.06,
+          "tier": "emergent",
+          "estShare": 0.0408,
           "sources": [
             {
               "url": "https://storage.googleapis.com/openimages/web/index.html",
@@ -279,7 +279,7 @@
           "display": "The Pile",
           "aliases": [],
           "tier": "emergent",
-          "estShare": 0.02,
+          "estShare": 0.0136,
           "sources": [
             {
               "url": "https://pile.eleuther.ai/",
@@ -306,8 +306,8 @@
           "aliases": [
             "Docker"
           ],
-          "tier": "baseline",
-          "estShare": 0.3,
+          "tier": "slop",
+          "estShare": 0.3307,
           "sources": [
             {
               "url": "https://www.docker.com/",
@@ -322,8 +322,8 @@
           "aliases": [
             "K8s"
           ],
-          "tier": "baseline",
-          "estShare": 0.28,
+          "tier": "slop",
+          "estShare": 0.3087,
           "sources": [
             {
               "url": "https://kubernetes.io/",
@@ -338,8 +338,8 @@
           "aliases": [
             "Podman"
           ],
-          "tier": "slop",
-          "estShare": 0.07,
+          "tier": "fine",
+          "estShare": 0.0772,
           "sources": [
             {
               "url": "https://podman.io/",
@@ -354,8 +354,8 @@
           "aliases": [
             "OpenShift"
           ],
-          "tier": "slop",
-          "estShare": 0.06,
+          "tier": "fine",
+          "estShare": 0.0662,
           "sources": [
             {
               "url": "https://www.openshift.com/",
@@ -370,8 +370,8 @@
           "aliases": [
             "Rancher"
           ],
-          "tier": "slop",
-          "estShare": 0.05,
+          "tier": "fine",
+          "estShare": 0.0551,
           "sources": [
             {
               "url": "https://rancher.com/",
@@ -386,8 +386,8 @@
           "aliases": [
             "Nomad"
           ],
-          "tier": "fine",
-          "estShare": 0.04,
+          "tier": "emergent",
+          "estShare": 0.0441,
           "sources": [
             {
               "url": "https://www.nomadproject.io/",
@@ -402,8 +402,8 @@
           "aliases": [
             "Swarm"
           ],
-          "tier": "fine",
-          "estShare": 0.03,
+          "tier": "emergent",
+          "estShare": 0.0331,
           "sources": [
             {
               "url": "https://docs.docker.com/engine/swarm/",
@@ -418,8 +418,8 @@
           "aliases": [
             "LXC"
           ],
-          "tier": "fine",
-          "estShare": 0.02,
+          "tier": "emergent",
+          "estShare": 0.0221,
           "sources": [
             {
               "url": "https://linuxcontainers.org/",
@@ -435,7 +435,7 @@
             "CRI-O"
           ],
           "tier": "emergent",
-          "estShare": 0.015,
+          "estShare": 0.0165,
           "sources": [
             {
               "url": "https://cri-o.io/",
@@ -451,7 +451,7 @@
             "K3s"
           ],
           "tier": "emergent",
-          "estShare": 0.012,
+          "estShare": 0.0132,
           "sources": [
             {
               "url": "https://k3s.io/",
@@ -466,8 +466,8 @@
           "aliases": [
             "Compose"
           ],
-          "tier": "slop",
-          "estShare": 0.025,
+          "tier": "emergent",
+          "estShare": 0.0276,
           "sources": [
             {
               "url": "https://docs.docker.com/compose/",
@@ -483,7 +483,7 @@
             "Apache Mesos"
           ],
           "tier": "frontier",
-          "estShare": 0.005,
+          "estShare": 0.0055,
           "sources": [
             {
               "url": "https://mesos.apache.org/",
@@ -510,8 +510,8 @@
           "aliases": [
             "Kafka"
           ],
-          "tier": "baseline",
-          "estShare": 0.27,
+          "tier": "slop",
+          "estShare": 0.3018,
           "sources": [
             {
               "url": "https://kafka.apache.org/",
@@ -527,7 +527,7 @@
             "RabbitMQ"
           ],
           "tier": "baseline",
-          "estShare": 0.2,
+          "estShare": 0.2235,
           "sources": [
             {
               "url": "https://www.rabbitmq.com/",
@@ -542,8 +542,8 @@
           "aliases": [
             "SQS"
           ],
-          "tier": "slop",
-          "estShare": 0.1,
+          "tier": "fine",
+          "estShare": 0.1117,
           "sources": [
             {
               "url": "https://aws.amazon.com/sqs/",
@@ -558,8 +558,8 @@
           "aliases": [
             "Pub/Sub"
           ],
-          "tier": "slop",
-          "estShare": 0.08,
+          "tier": "fine",
+          "estShare": 0.0894,
           "sources": [
             {
               "url": "https://cloud.google.com/pubsub",
@@ -575,7 +575,7 @@
             "Pulsar"
           ],
           "tier": "fine",
-          "estShare": 0.06,
+          "estShare": 0.067,
           "sources": [
             {
               "url": "https://pulsar.apache.org/",
@@ -590,8 +590,8 @@
           "aliases": [
             "NATS"
           ],
-          "tier": "fine",
-          "estShare": 0.04,
+          "tier": "emergent",
+          "estShare": 0.0447,
           "sources": [
             {
               "url": "https://nats.io/",
@@ -606,8 +606,8 @@
           "aliases": [
             "Service Bus"
           ],
-          "tier": "fine",
-          "estShare": 0.03,
+          "tier": "emergent",
+          "estShare": 0.0335,
           "sources": [
             {
               "url": "https://azure.microsoft.com/en-us/services/service-bus/",
@@ -623,7 +623,7 @@
             "ActiveMQ"
           ],
           "tier": "emergent",
-          "estShare": 0.02,
+          "estShare": 0.0223,
           "sources": [
             {
               "url": "https://activemq.apache.org/",
@@ -639,7 +639,7 @@
             "ØMQ"
           ],
           "tier": "emergent",
-          "estShare": 0.015,
+          "estShare": 0.0168,
           "sources": [
             {
               "url": "https://zeromq.org/",
@@ -654,8 +654,8 @@
           "aliases": [
             "Kinesis"
           ],
-          "tier": "fine",
-          "estShare": 0.025,
+          "tier": "emergent",
+          "estShare": 0.0279,
           "sources": [
             {
               "url": "https://aws.amazon.com/kinesis/data-streams/",
@@ -671,7 +671,7 @@
             "RocketMQ"
           ],
           "tier": "frontier",
-          "estShare": 0.005,
+          "estShare": 0.0056,
           "sources": [
             {
               "url": "https://rocketmq.apache.org/",
@@ -686,8 +686,8 @@
           "aliases": [
             "Qpid"
           ],
-          "tier": "fine",
-          "estShare": 0.03,
+          "tier": "emergent",
+          "estShare": 0.0335,
           "sources": [
             {
               "url": "https://qpid.apache.org/",
@@ -702,8 +702,8 @@
           "aliases": [
             "Beanstalk"
           ],
-          "tier": "slop",
-          "estShare": 0.02,
+          "tier": "emergent",
+          "estShare": 0.0223,
           "sources": [
             {
               "url": "https://beanstalkd.github.io/",
@@ -730,8 +730,8 @@
           "aliases": [
             "SICP"
           ],
-          "tier": "baseline",
-          "estShare": 0.12,
+          "tier": "fine",
+          "estShare": 0.1347,
           "sources": [
             {
               "url": "https://mitpress.mit.edu/9780262510875/sicp/",
@@ -746,8 +746,8 @@
           "aliases": [
             "Clean Code: A Handbook of Agile Software Craftsmanship"
           ],
-          "tier": "baseline",
-          "estShare": 0.1,
+          "tier": "fine",
+          "estShare": 0.1124,
           "sources": [
             {
               "url": "https://www.informit.com/store/clean-code-a-handbook-of-agile-software-craftsmanship-9780132350884",
@@ -762,8 +762,8 @@
           "aliases": [
             "Peopleware: Productive Projects and Teams"
           ],
-          "tier": "slop",
-          "estShare": 0.07,
+          "tier": "fine",
+          "estShare": 0.0787,
           "sources": [
             {
               "url": "https://www.pearson.com/us/higher-education/program/DeMarco-Peopleware/PGM332540.html",
@@ -778,8 +778,8 @@
           "aliases": [
             "Pragmatic Programmer"
           ],
-          "tier": "slop",
-          "estShare": 0.06,
+          "tier": "fine",
+          "estShare": 0.0674,
           "sources": [
             {
               "url": "https://pragprog.com/titles/tpp20/the-pragmatic-programmer-20th-anniversary-edition/",
@@ -795,7 +795,7 @@
             "TAOCP"
           ],
           "tier": "emergent",
-          "estShare": 0.02,
+          "estShare": 0.0225,
           "sources": [
             {
               "url": "https://www.pearson.com/store/p/the-art-of-computer-programming-volume-1/",
@@ -810,8 +810,8 @@
           "aliases": [
             "Art of Unix Programming"
           ],
-          "tier": "baseline",
-          "estShare": 0.07,
+          "tier": "fine",
+          "estShare": 0.0787,
           "sources": [
             {
               "url": "https://www.pearson.com/store/p/the-art-of-unix-programming/",
@@ -827,7 +827,7 @@
             "Code Complete 2"
           ],
           "tier": "fine",
-          "estShare": 0.09,
+          "estShare": 0.1011,
           "sources": [
             {
               "url": "https://www.pearson.com/store/p/code-complete/",
@@ -842,8 +842,8 @@
           "aliases": [
             "K&R"
           ],
-          "tier": "baseline",
-          "estShare": 0.08,
+          "tier": "fine",
+          "estShare": 0.0899,
           "sources": [
             {
               "url": "https://www.pearson.com/store/p/the-c-programming-language/",
@@ -857,7 +857,7 @@
           "display": "The Design of the Unix Operating System",
           "aliases": [],
           "tier": "emergent",
-          "estShare": 0.04,
+          "estShare": 0.0449,
           "sources": [
             {
               "url": "https://www.pearson.com/store/p/the-design-of-the-unix-operating-system/",
@@ -871,7 +871,7 @@
           "display": "Software Architecture in Practice",
           "aliases": [],
           "tier": "fine",
-          "estShare": 0.05,
+          "estShare": 0.0562,
           "sources": [
             {
               "url": "https://www.pearson.com/store/p/software-architecture-in-practice/",
@@ -885,7 +885,7 @@
           "display": "The Clean Coder",
           "aliases": [],
           "tier": "fine",
-          "estShare": 0.07,
+          "estShare": 0.0787,
           "sources": [
             {
               "url": "https://www.pearson.com/store/p/the-clean-coder/",
@@ -899,7 +899,7 @@
           "display": "Working Effectively with Legacy Code",
           "aliases": [],
           "tier": "fine",
-          "estShare": 0.06,
+          "estShare": 0.0674,
           "sources": [
             {
               "url": "https://www.pearson.com/store/p/working-effectively-with-legacy-code/",
@@ -913,7 +913,7 @@
           "display": "Patterns of Enterprise Application Architecture",
           "aliases": [],
           "tier": "fine",
-          "estShare": 0.05,
+          "estShare": 0.0562,
           "sources": [
             {
               "url": "https://www.pearson.com/store/p/patterns-of-enterprise-application-architecture/",
@@ -926,8 +926,8 @@
           "id": "software-engineering-at-google",
           "display": "Software Engineering at Google",
           "aliases": [],
-          "tier": "frontier",
-          "estShare": 0.01,
+          "tier": "emergent",
+          "estShare": 0.0112,
           "sources": [
             {
               "url": "https://www.pearson.com/store/p/software-engineering-at-google/",
@@ -954,8 +954,8 @@
           "aliases": [
             "Python"
           ],
-          "tier": "baseline",
-          "estShare": 0.35,
+          "tier": "slop",
+          "estShare": 0.3444,
           "sources": [
             {
               "url": "https://www.python.org/",
@@ -971,7 +971,7 @@
             "JS"
           ],
           "tier": "baseline",
-          "estShare": 0.3,
+          "estShare": 0.2953,
           "sources": [
             {
               "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
@@ -986,8 +986,8 @@
           "aliases": [
             "Ruby"
           ],
-          "tier": "slop",
-          "estShare": 0.08,
+          "tier": "fine",
+          "estShare": 0.0787,
           "sources": [
             {
               "url": "https://www.ruby-lang.org/",
@@ -1002,8 +1002,8 @@
           "aliases": [
             "Golang"
           ],
-          "tier": "slop",
-          "estShare": 0.07,
+          "tier": "fine",
+          "estShare": 0.0689,
           "sources": [
             {
               "url": "https://golang.org/",
@@ -1018,8 +1018,8 @@
           "aliases": [
             "Java"
           ],
-          "tier": "baseline",
-          "estShare": 0.06,
+          "tier": "fine",
+          "estShare": 0.0591,
           "sources": [
             {
               "url": "https://www.oracle.com/java/",
@@ -1034,8 +1034,8 @@
           "aliases": [
             "Rust"
           ],
-          "tier": "fine",
-          "estShare": 0.04,
+          "tier": "emergent",
+          "estShare": 0.0394,
           "sources": [
             {
               "url": "https://www.rust-lang.org/",
@@ -1050,8 +1050,8 @@
           "aliases": [
             "Kotlin"
           ],
-          "tier": "fine",
-          "estShare": 0.03,
+          "tier": "emergent",
+          "estShare": 0.0295,
           "sources": [
             {
               "url": "https://kotlinlang.org/",
@@ -1066,8 +1066,8 @@
           "aliases": [
             "Swift"
           ],
-          "tier": "fine",
-          "estShare": 0.025,
+          "tier": "emergent",
+          "estShare": 0.0246,
           "sources": [
             {
               "url": "https://developer.apple.com/swift/",
@@ -1082,8 +1082,8 @@
           "aliases": [
             "PHP"
           ],
-          "tier": "slop",
-          "estShare": 0.02,
+          "tier": "emergent",
+          "estShare": 0.0197,
           "sources": [
             {
               "url": "https://www.php.net/",
@@ -1098,8 +1098,8 @@
           "aliases": [
             "C#"
           ],
-          "tier": "slop",
-          "estShare": 0.018,
+          "tier": "emergent",
+          "estShare": 0.0177,
           "sources": [
             {
               "url": "https://dotnet.microsoft.com/en-us/languages/csharp",
@@ -1114,8 +1114,8 @@
           "aliases": [
             "TS"
           ],
-          "tier": "fine",
-          "estShare": 0.015,
+          "tier": "emergent",
+          "estShare": 0.0148,
           "sources": [
             {
               "url": "https://www.typescriptlang.org/",
@@ -1130,8 +1130,8 @@
           "aliases": [
             "Dart"
           ],
-          "tier": "emergent",
-          "estShare": 0.008,
+          "tier": "frontier",
+          "estShare": 0.0079,
           "sources": [
             {
               "url": "https://dart.dev/",
@@ -1158,8 +1158,8 @@
           "aliases": [
             "ChatGPT"
           ],
-          "tier": "baseline",
-          "estShare": 0.4,
+          "tier": "slop",
+          "estShare": 0.3543,
           "sources": [
             {
               "url": "https://chat.openai.com/",
@@ -1175,7 +1175,7 @@
             "Siri"
           ],
           "tier": "baseline",
-          "estShare": 0.2,
+          "estShare": 0.1771,
           "sources": [
             {
               "url": "https://www.apple.com/siri/",
@@ -1190,8 +1190,8 @@
           "aliases": [
             "Google Assistant"
           ],
-          "tier": "baseline",
-          "estShare": 0.15,
+          "tier": "fine",
+          "estShare": 0.1329,
           "sources": [
             {
               "url": "https://assistant.google.com/",
@@ -1206,8 +1206,8 @@
           "aliases": [
             "Amazon Alexa"
           ],
-          "tier": "baseline",
-          "estShare": 0.12,
+          "tier": "fine",
+          "estShare": 0.1063,
           "sources": [
             {
               "url": "https://developer.amazon.com/en-US/alexa",
@@ -1222,8 +1222,8 @@
           "aliases": [
             "Cortana"
           ],
-          "tier": "slop",
-          "estShare": 0.04,
+          "tier": "emergent",
+          "estShare": 0.0354,
           "sources": [
             {
               "url": "https://www.microsoft.com/en-us/cortana",
@@ -1238,8 +1238,8 @@
           "aliases": [
             "Bing Chat"
           ],
-          "tier": "slop",
-          "estShare": 0.03,
+          "tier": "emergent",
+          "estShare": 0.0266,
           "sources": [
             {
               "url": "https://www.bing.com/chat",
@@ -1254,8 +1254,8 @@
           "aliases": [
             "Claude"
           ],
-          "tier": "fine",
-          "estShare": 0.025,
+          "tier": "emergent",
+          "estShare": 0.0221,
           "sources": [
             {
               "url": "https://www.anthropic.com/claude",
@@ -1270,8 +1270,8 @@
           "aliases": [
             "Google Gemini"
           ],
-          "tier": "fine",
-          "estShare": 0.02,
+          "tier": "emergent",
+          "estShare": 0.0177,
           "sources": [
             {
               "url": "https://gemini.google.com/",
@@ -1287,7 +1287,7 @@
             "GitHub CoPilot"
           ],
           "tier": "frontier",
-          "estShare": 0.004,
+          "estShare": 0.0035,
           "sources": [
             {
               "url": "https://github.com/features/copilot",
@@ -1300,8 +1300,8 @@
           "id": "replika",
           "display": "Replika",
           "aliases": [],
-          "tier": "baseline",
-          "estShare": 0.05,
+          "tier": "emergent",
+          "estShare": 0.0443,
           "sources": [
             {
               "url": "https://replika.ai/",
@@ -1316,8 +1316,8 @@
           "aliases": [
             "Jasper AI"
           ],
-          "tier": "baseline",
-          "estShare": 0.03,
+          "tier": "emergent",
+          "estShare": 0.0266,
           "sources": [
             {
               "url": "https://www.jasper.ai/",
@@ -1330,8 +1330,8 @@
           "id": "chatsonic",
           "display": "ChatSonic",
           "aliases": [],
-          "tier": "baseline",
-          "estShare": 0.03,
+          "tier": "emergent",
+          "estShare": 0.0266,
           "sources": [
             {
               "url": "https://writesonic.com/chatsonic",
@@ -1344,8 +1344,8 @@
           "id": "huggingchat",
           "display": "HuggingChat",
           "aliases": [],
-          "tier": "baseline",
-          "estShare": 0.03,
+          "tier": "emergent",
+          "estShare": 0.0266,
           "sources": [
             {
               "url": "https://huggingface.co/chat/",
@@ -1375,7 +1375,7 @@
             "GPT‑4"
           ],
           "tier": "baseline",
-          "estShare": 0.3,
+          "estShare": 0.2621,
           "sources": [
             {
               "url": "https://openai.com/api/",
@@ -1390,8 +1390,8 @@
           "aliases": [
             "BERT"
           ],
-          "tier": "baseline",
-          "estShare": 0.15,
+          "tier": "fine",
+          "estShare": 0.131,
           "sources": [
             {
               "url": "https://arxiv.org/abs/1810.04805",
@@ -1407,7 +1407,7 @@
             "Claude"
           ],
           "tier": "fine",
-          "estShare": 0.1,
+          "estShare": 0.0873,
           "sources": [
             {
               "url": "https://www.anthropic.com/claude",
@@ -1423,7 +1423,7 @@
             "Mistral"
           ],
           "tier": "fine",
-          "estShare": 0.07,
+          "estShare": 0.0611,
           "sources": [
             {
               "url": "https://mistral.ai/",
@@ -1438,8 +1438,8 @@
           "aliases": [
             "OPT"
           ],
-          "tier": "fine",
-          "estShare": 0.05,
+          "tier": "emergent",
+          "estShare": 0.0437,
           "sources": [
             {
               "url": "https://github.com/facebookresearch/metaseq/tree/main/projects/OPT",
@@ -1454,8 +1454,8 @@
           "aliases": [
             "Bloom"
           ],
-          "tier": "slop",
-          "estShare": 0.035,
+          "tier": "emergent",
+          "estShare": 0.0306,
           "sources": [
             {
               "url": "https://bigscience.huggingface.co/blog/bloom",
@@ -1468,8 +1468,8 @@
           "id": "xlnet",
           "display": "XLNet",
           "aliases": [],
-          "tier": "baseline",
-          "estShare": 0.09,
+          "tier": "fine",
+          "estShare": 0.0786,
           "sources": [
             {
               "url": "https://arxiv.org/abs/1906.08237",
@@ -1482,8 +1482,8 @@
           "id": "ernie",
           "display": "ERNIE",
           "aliases": [],
-          "tier": "baseline",
-          "estShare": 0.07,
+          "tier": "fine",
+          "estShare": 0.0611,
           "sources": [
             {
               "url": "https://arxiv.org/abs/1904.09223",
@@ -1496,8 +1496,8 @@
           "id": "deberta",
           "display": "DeBERTa",
           "aliases": [],
-          "tier": "baseline",
-          "estShare": 0.06,
+          "tier": "fine",
+          "estShare": 0.0524,
           "sources": [
             {
               "url": "https://arxiv.org/abs/2006.03654",
@@ -1512,8 +1512,8 @@
           "aliases": [
             "Megatron"
           ],
-          "tier": "fine",
-          "estShare": 0.04,
+          "tier": "emergent",
+          "estShare": 0.0349,
           "sources": [
             {
               "url": "https://arxiv.org/abs/2104.04473",
@@ -1526,8 +1526,8 @@
           "id": "falcon",
           "display": "Falcon",
           "aliases": [],
-          "tier": "fine",
-          "estShare": 0.05,
+          "tier": "emergent",
+          "estShare": 0.0437,
           "sources": [
             {
               "url": "https://huggingface.co/tiiuae/falcon-40b",
@@ -1542,8 +1542,8 @@
           "aliases": [
             "MosaicML Pretrained Transformer"
           ],
-          "tier": "fine",
-          "estShare": 0.04,
+          "tier": "emergent",
+          "estShare": 0.0349,
           "sources": [
             {
               "url": "https://github.com/mosaicml/llm-foundation-models",
@@ -1556,8 +1556,8 @@
           "id": "codex",
           "display": "Codex",
           "aliases": [],
-          "tier": "baseline",
-          "estShare": 0.06,
+          "tier": "fine",
+          "estShare": 0.0524,
           "sources": [
             {
               "url": "https://openai.com/blog/openai-codex",
@@ -1570,8 +1570,8 @@
           "id": "bloomz",
           "display": "BLOOMZ",
           "aliases": [],
-          "tier": "baseline",
-          "estShare": 0.03,
+          "tier": "emergent",
+          "estShare": 0.0262,
           "sources": [
             {
               "url": "https://huggingface.co/bigscience/bloomz",
