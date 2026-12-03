@@ -3,7 +3,9 @@ import { type Day, DayIdSchema, DaySchema } from "@hebbel/contracts";
 import { findGuideExampleClash } from "./guide-examples.ts";
 import { contentHash } from "./hash.ts";
 import { ContentError, dirs, readJson, writeJsonInside } from "./paths.ts";
+import { deriveRarity } from "./rarity.ts";
 import { parseReport } from "./report.ts";
+import { rarityIssues } from "./verify.ts";
 
 export interface PublishOptions {
   dayId: string;
@@ -52,14 +54,38 @@ export function loadVerifiedDay(root: string, dayId: string): Day {
     if (!known)
       throw new ContentError("report drops an answer that does not exist");
   }
+  // The D-121 rarity gate on the staged day itself (P2-40): a sealed report
+  // can predate the gate, so a stale day (hand-drafted tiers, unnormalised
+  // shares) would otherwise publish its stale tiers. Refused here with the
+  // mechanical fix: re-derive the staged tiers, re-verify, publish again.
+  const stale = day.prompts.flatMap((p) => rarityIssues(p));
+  if (stale.length > 0) {
+    const first = stale[0];
+    throw new ContentError(
+      `day ${dayId} fails the D-121 rarity gate (${stale.length} issue(s), first: [${first?.code}] ${first?.message}); re-derive the staged tiers with npm run content:verify -- --rederive-tiers --only ${dayId}, then run content:verify --only ${dayId} --force, then publish again`,
+    );
+  }
   // strip the answers verify dropped; the schema re-checks the 12-answer minimum
   const drop = new Set(
     report.dropped.map((i) => `${i.promptId}/${i.answerId}`),
   );
-  const prompts = day.prompts.map((p) => ({
-    ...p,
-    answers: p.answers.filter((a) => !drop.has(`${p.id}/${a.id}`)),
-  }));
+  const prompts = day.prompts.map((p) => {
+    const kept = p.answers.filter((a) => !drop.has(`${p.id}/${a.id}`));
+    // The strip changes each kept answer's slice of the prompt, so the tiers
+    // re-derive from the kept shares (the same mechanical rule): the published
+    // day is born consistent with the gate instead of shipping tiers that only
+    // fit the pre-strip set.
+    const rarity = deriveRarity(kept);
+    return {
+      ...p,
+      answers: kept.map((a, n) => {
+        const r = rarity[n];
+        if (r === undefined)
+          throw new ContentError("rarity and answers diverged");
+        return { ...a, tier: r.tier, estShare: r.estShare };
+      }),
+    };
+  });
   return DaySchema.parse({
     ...day,
     prompts,
@@ -81,6 +107,16 @@ export function publishDay(root: string, opts: PublishOptions): string {
     );
   }
   const day = loadVerifiedDay(root, opts.dayId);
+  // The D-121 rarity gate on the day about to be written (P2-40), on the
+  // fresh-publish and the update path alike: a day whose shares do not sum to
+  // at most 1.0 or whose tiers do not derive can never publish again.
+  const rarity = day.prompts.flatMap((p) => rarityIssues(p));
+  if (rarity.length > 0) {
+    const first = rarity[0];
+    throw new ContentError(
+      `day ${opts.dayId} fails the D-121 rarity gate ([${first?.code}] ${first?.message}); the day stays in staging`,
+    );
+  }
   // D-071: the guide example panel names Pinecone and Qdrant, so a live day that
   // accepts either would leak the answer on the guide page. No bypass flag.
   const clash = findGuideExampleClash(day)[0];

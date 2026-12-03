@@ -5,12 +5,15 @@ import { describe, expect, it } from "vitest";
 import { defaultRoot, dirs, writeJsonInside } from "./paths.ts";
 import { testDay, tmpRoot } from "./testkit.ts";
 import {
+  assertFreshTopic,
   drawTopics,
   loadFailedSubjects,
+  type PoolTopic,
   PROMPT_SLOTS,
   recordFailedSubject,
   subjectOfPrompt,
   TOPIC_POOL,
+  usedSubjects,
   usedTopics,
 } from "./topics.ts";
 
@@ -181,6 +184,23 @@ describe("failed subjects (D-116)", () => {
     expect(subjectOfPrompt("Name a fixture topic number 15")).toBeNull();
   });
 
+  it("maps a prompt phrased around its subject, not just the exact stem (P2-40)", () => {
+    // The live collisions: the old substring match missed both, so a redraft
+    // offered the subject again and the day drifted.
+    expect(subjectOfPrompt("Name a diagramming tool")).toBe("diagram tool");
+    expect(
+      subjectOfPrompt(
+        "Name a software tool used for creating flowcharts and diagrams",
+      ),
+    ).toBe("diagram tool");
+    expect(subjectOfPrompt("Name a password manager")).toBe("password manager");
+    // Morphological variants match by prefix; short stem words must be exact.
+    expect(subjectOfPrompt("Name a text editors roundup")).toBe("text editor");
+    expect(subjectOfPrompt("Name a package manager")).not.toBe(
+      "password manager",
+    );
+  });
+
   it("drawTopics never offers a failed subject", () => {
     const failed = new Set(["query language", "compiler"]);
     for (let i = 0; i < 5; i++) {
@@ -238,5 +258,71 @@ describe("pool size (D-110)", () => {
       }
     }
     expect(drawn.size - used.size).toBe(98);
+  });
+});
+
+describe("usedSubjects (P2-40)", () => {
+  it("unions the exact stems, the broad per-prompt subjects and the failed list", () => {
+    const root = tmpRoot();
+    const d = dirs(root);
+    // The fixture day names its seven topics with the exact stems.
+    writeJsonInside(d.staging, `${d.stagingDays}/2026-12-01.json`, testDay());
+    // A second staged day phrases its subject off-stem: the broad match must
+    // still mark the subject used.
+    const off = testDay();
+    const p = off.prompts[0];
+    if (!p) throw new Error("fixture");
+    p.text = "Name a software tool used for creating flowcharts and diagrams";
+    writeJsonInside(d.staging, `${d.stagingDays}/2026-12-02.json`, off);
+    recordFailedSubject(root, "query language", "2026-12-02", new Date(0));
+    const used = usedSubjects(root);
+    // exact stems from the fixture day
+    expect(used.has("vector database")).toBe(true);
+    // the off-stem phrasing marks its subject used
+    expect(used.has("diagram tool")).toBe(true);
+    // the failed list is in the set
+    expect(used.has("query language")).toBe(true);
+    // an untouched topic is not
+    expect(used.has("game engine")).toBe(false);
+  });
+
+  it("feeds the draw: a used subject is never drawn", () => {
+    const root = tmpRoot();
+    const d = dirs(root);
+    writeJsonInside(d.staging, `${d.stagingDays}/2026-12-01.json`, testDay());
+    const used = usedSubjects(root);
+    const drawn = drawTopics("2026-12-05", used, TOPIC_POOL, new Set());
+    expect(drawn).toHaveLength(PROMPT_SLOTS);
+    for (const t of drawn) expect(used.has(t.topic)).toBe(false);
+    // the diagram collision specifically: used, so never drawn
+    expect(used.has("diagram tool")).toBe(false); // not staged here
+    const withDiagram = new Set([...used, "diagram tool"]);
+    for (let i = 0; i < 5; i++) {
+      const more = drawTopics(
+        `2026-12-1${i}`,
+        withDiagram,
+        TOPIC_POOL,
+        new Set(),
+      );
+      expect(more.some((t) => t.topic === "diagram tool")).toBe(false);
+    }
+  });
+});
+
+describe("assertFreshTopic (P2-40)", () => {
+  it("refuses a subject the staged or published days already use", () => {
+    const topic: PoolTopic = { topic: "diagram tool", category: "tools" };
+    expect(() => assertFreshTopic(topic, new Set(["diagram tool"]))).toThrow(
+      /already used by a staged or published prompt/,
+    );
+  });
+
+  it("passes a fresh subject", () => {
+    expect(() =>
+      assertFreshTopic(
+        { topic: "game engine", category: "software" },
+        new Set(["diagram tool"]),
+      ),
+    ).not.toThrow();
   });
 });

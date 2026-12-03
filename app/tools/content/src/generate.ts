@@ -22,12 +22,13 @@ import {
 import { deriveRarity } from "./rarity.ts";
 import { parseReport } from "./report.ts";
 import {
+  assertFreshTopic,
   drawTopics,
   loadFailedSubjects,
   type PoolTopic,
   PROMPT_SLOTS,
   TOPIC_POOL,
-  usedTopics,
+  usedSubjects,
 } from "./topics.ts";
 import { wrapUntrusted } from "./untrusted.ts";
 import {
@@ -743,10 +744,11 @@ export async function generate(
     // being (re)drafted — its own old prompts are being replaced.
     const avoid = avoidTexts(root, dayId);
     // Topic seeding (D-110): seven concrete assigned subjects drawn from the
-    // curated pool, skipping the topics the staged and published days already
-    // use and the ones drawn earlier in this run. The draw is seeded by the
-    // day id, so the same day always gets the same topics.
-    const used = new Set<string>([...usedTopics(root), ...drawnUsed]);
+    // curated pool, skipping every subject the staged and published days
+    // already use (P2-40: the full used-subject set, not just the exact stem
+    // matches) and the ones drawn earlier in this run. The draw is seeded by
+    // the day id, so the same day always gets the same topics.
+    const used = new Set<string>([...usedSubjects(root), ...drawnUsed]);
     const topics = drawTopics(dayId, used, TOPIC_POOL, failed);
     for (const t of topics) drawnUsed.add(t.topic);
     const baseUser = [
@@ -1232,7 +1234,9 @@ export async function topUp(
 /**
  * One single-prompt redraft call (D-111): the prompt text for one slot, about
  * its assigned subject, duplicate-gated against the other days' prompts and
- * the day's own six kept prompts, repaired with feedback. Throws when the
+ * the day's own six kept prompts, with the used-subject exclusion list in the
+ * request (P2-40: the model must not paraphrase its way back onto a subject
+ * another prompt already uses), repaired with feedback. Throws when the
  * attempts run out.
  */
 const redraftPromptTextWithRepair = async (
@@ -1241,6 +1245,7 @@ const redraftPromptTextWithRepair = async (
   position: number,
   topic: PoolTopic,
   avoid: string[],
+  usedSubjectList: readonly string[],
   mustBeAccessible: boolean,
 ): Promise<DraftPromptText> => {
   const label = `redraft ${dayId} prompt ${position}`;
@@ -1258,6 +1263,12 @@ const redraftPromptTextWithRepair = async (
       `Assigned subject: ${topic.topic} (category: ${topic.category}). Write the prompt about this subject and give it this category.`,
       ...(mustBeAccessible
         ? ["This slot's prompt must be accessible: a newcomer can answer it."]
+        : []),
+      ...(usedSubjectList.length > 0
+        ? [
+            "Subjects already used by prompts on other days. Do not write about any of these subjects, not even from a new angle:",
+            ...usedSubjectList.map((s, i) => `${i + 1}. ${s}`),
+          ]
         : []),
       ...(avoid.length > 0
         ? [
@@ -1340,16 +1351,25 @@ export async function redraftPrompt(
   }
   const d = dirs(root);
   const day = loadStagedDay(root, opts.dayId);
+  // The used-subject set (P2-40): every pool topic the staged and published
+  // days use, the broad subject of every prompt in them, and the failed
+  // subjects (D-116). The draw never offers one of these, so a redraft always
+  // lands on a subject no other prompt uses — including the slot's own old
+  // subject, which the day's own staged prompts still name.
+  const used = usedSubjects(root);
   // The draw needs seven unused topics in the pool even though one slot is
   // being redrafted; that is the draw's own guard (D-110). Failed subjects
   // (D-116) are never offered, so a redraft always lands on a fresh subject.
   const failed = new Set(loadFailedSubjects(root).map((f) => f.topic));
-  const topic = drawTopics(opts.dayId, usedTopics(root), TOPIC_POOL, failed)[0];
+  const topic = drawTopics(opts.dayId, used, TOPIC_POOL, failed)[0];
   if (topic === undefined) {
     throw new ContentError(
       "the topic pool drew no topic; extend it in app/tools/content/src/topics.ts",
     );
   }
+  // The duplicate-subject guard (P2-40): rejected here, before any model call
+  // is spent, so a drifted draw can never cost a call.
+  assertFreshTopic(topic, used);
   const others = day.prompts.filter((p) => p.position !== opts.position);
   const avoid = [...avoidTexts(root, day.dayId), ...others.map((p) => p.text)];
   // If the kept prompts leave the day under the accessible minimum, the
@@ -1367,6 +1387,7 @@ export async function redraftPrompt(
     opts.position,
     topic,
     avoid,
+    [...used].sort(),
     mustBeAccessible,
   );
   // Stage two machinery unchanged (D-109): the answers call with its repair

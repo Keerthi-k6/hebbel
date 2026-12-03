@@ -338,13 +338,22 @@ export function recordFailedSubject(
 /**
  * The pool topic a prompt text is about, or null when no pool stem matches
  * (a prompt the generator wrote off-pool has no pool entry to fail).
+ *
+ * Since P2-40 the match is over whole words, not substrings, so a prompt
+ * phrased around its subject still maps to it: "Name a diagramming tool" and
+ * "Name a software tool used for creating flowcharts and diagrams" both map
+ * to the pool topic "diagram tool", which the old substring match missed and
+ * a redraft then offered again. Every stem word must appear in the text, so a
+ * prompt about one subject never marks a whole family of topics used; a stem
+ * word of four letters or more also matches a longer word it starts
+ * ("diagram" matches "diagramming"), shorter ones must match exactly.
  */
 export function subjectOfPrompt(
   text: string,
   pool: readonly PoolTopic[] = TOPIC_POOL,
 ): string | null {
-  const n = norm(text);
-  for (const t of pool) if (n.includes(stemOf(t))) return t.topic;
+  const toks = norm(text).split(" ").filter(Boolean);
+  for (const t of pool) if (stemHits(stemOf(t), toks)) return t.topic;
   return null;
 }
 
@@ -357,12 +366,23 @@ const norm = (s: string): string =>
 
 const stemOf = (t: PoolTopic): string => norm(t.match ?? t.topic);
 
-/**
- * The topics of the pool already used by staged or published days (D-110): a
- * pool topic counts as used when its stem appears in any schema-valid prompt
- * text. Files that fail the schema are skipped, like the avoid list.
- */
-export function usedTopics(root: string): Set<string> {
+/** A stem word this long also matches a longer word it starts (an estimate). */
+const PREFIX_TOKEN_MIN = 4;
+
+const tokenHits = (stemTok: string, toks: readonly string[]): boolean =>
+  toks.some(
+    (t) =>
+      t === stemTok ||
+      (stemTok.length >= PREFIX_TOKEN_MIN && t.startsWith(stemTok)),
+  );
+
+const stemHits = (stem: string, toks: readonly string[]): boolean => {
+  const stems = stem.split(" ").filter(Boolean);
+  return stems.length > 0 && stems.every((s) => tokenHits(s, toks));
+};
+
+/** The normalised prompt texts of every schema-valid staged or published day. */
+const promptTexts = (root: string): string[] => {
   const d = dirs(root);
   const texts: string[] = [];
   for (const dir of [d.stagingDays, d.days]) {
@@ -375,6 +395,16 @@ export function usedTopics(root: string): Set<string> {
       for (const p of parsed.data.prompts) texts.push(norm(p.text));
     }
   }
+  return texts;
+};
+
+/**
+ * The topics of the pool already used by staged or published days (D-110): a
+ * pool topic counts as used when its stem appears in any schema-valid prompt
+ * text. Files that fail the schema are skipped, like the avoid list.
+ */
+export function usedTopics(root: string): Set<string> {
+  const texts = promptTexts(root);
   const used = new Set<string>();
   if (texts.length === 0) return used;
   for (const t of TOPIC_POOL) {
@@ -382,6 +412,54 @@ export function usedTopics(root: string): Set<string> {
     if (texts.some((text) => text.includes(stem))) used.add(t.topic);
   }
   return used;
+}
+
+/**
+ * The pool subject of every prompt in the staged and published days (P2-40):
+ * the broad word match of subjectOfPrompt over every schema-valid prompt
+ * text, so a prompt phrased around its subject marks that subject used even
+ * when the exact stem never appears ("diagramming tool" marks "diagram
+ * tool"). Files that fail the schema are skipped, like the avoid list.
+ */
+export function promptSubjects(root: string): Set<string> {
+  const used = new Set<string>();
+  for (const text of promptTexts(root)) {
+    const subject = subjectOfPrompt(text);
+    if (subject !== null) used.add(subject);
+  }
+  return used;
+}
+
+/**
+ * The used-subject set the redraft draws and writes against (P2-40): every
+ * pool topic usedTopics finds, plus the subject of every prompt in the staged
+ * and published days (the broad match, so an off-stem phrasing still counts),
+ * plus the failed-subject list (D-116). A subject on this set is never drawn
+ * again and is named in the redraft request's exclusion list, so a redraft
+ * cannot spend a model call on a subject another prompt already uses.
+ */
+export function usedSubjects(root: string): Set<string> {
+  const used = usedTopics(root);
+  for (const s of promptSubjects(root)) used.add(s);
+  for (const f of loadFailedSubjects(root)) used.add(f.topic);
+  return used;
+}
+
+/**
+ * Refuses a subject a staged or published prompt already uses (P2-40), before
+ * any model call is spent on it: the draw filters the used set, so this guard
+ * only fires when the draw and the exclusion list have drifted apart, and the
+ * run stops with the reason instead of drafting a prompt that repeats another.
+ */
+export function assertFreshTopic(
+  topic: PoolTopic,
+  used: ReadonlySet<string>,
+): void {
+  if (used.has(topic.topic)) {
+    throw new ContentError(
+      `subject "${topic.topic}" is already used by a staged or published prompt; drawing it again would repeat it (P2-40)`,
+    );
+  }
 }
 
 /** A deterministic 32-bit seed from the day id, so a day always draws the same topics. */

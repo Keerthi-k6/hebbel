@@ -165,6 +165,51 @@ describe("scoreAnswer order and provenance", () => {
       provenance: { scoredBy: "judge" },
     });
   });
+  it("a stale bank row stored above the day's current tier cannot lift the score (P2-40)", async () => {
+    // The bank stores "frontier" for py, whose current tier is baseline: the
+    // served tier is the lower of the two, the same cap the cache path applies.
+    const deps = makeDeps({
+      bank: {
+        get: async () => ({
+          promptId: "p1",
+          norm: "odin",
+          outcome: {
+            kind: "scored" as const,
+            tier: "frontier" as const,
+            matchedAnswerId: "py",
+          },
+        }),
+      },
+    });
+    expect(await run("odin", deps)).toMatchObject({
+      tier: "baseline",
+      matched: { id: "py" },
+      provenance: { scoredBy: "bank" },
+    });
+    expect(deps.provider.calls).toHaveLength(0);
+  });
+  it("a bank row stored under the current tier still serves the stored tier", async () => {
+    // The bank stores "fine" for zig, whose current tier is frontier: the
+    // served tier is the lower of the two, so the stored one stands.
+    const deps = makeDeps({
+      bank: {
+        get: async () => ({
+          promptId: "p1",
+          norm: "odin",
+          outcome: {
+            kind: "scored" as const,
+            tier: "fine" as const,
+            matchedAnswerId: "zig",
+          },
+        }),
+      },
+    });
+    expect(await run("odin", deps)).toMatchObject({
+      tier: "fine",
+      matched: { id: "zig" },
+      provenance: { scoredBy: "bank" },
+    });
+  });
   it("a no_signal bank entry is no_signal 'unrecognised'", async () => {
     const deps = makeDeps({
       bank: {
