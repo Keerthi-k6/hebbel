@@ -182,3 +182,52 @@ describe("full chain: gibberish in, retries observed, no_signal out", () => {
     expect(provider.calls).toHaveLength(1);
   });
 });
+
+describe("P2-36: the gibberish reconciliation is prompt-side", () => {
+  // The live judge's OLD behaviour under the pre-P2-36 prompt: it read the old
+  // "invented or gibberish" evidence line and returned a SURE hallucination for
+  // keyboard mash, so the P2-35 retry never ran and the player saw a zero.
+  const oldLiveBehaviour: FixtureEntry = {
+    valid: false,
+    matchedDisplay: null,
+    tier: "hall",
+    confidence: 0.95,
+    reason: "keyboard mash, invented",
+  };
+
+  it("the policy is not weakened: a confident hall for gibberish is still sure first try", async () => {
+    const provider = createFixtureProvider({
+      script: { asdfgh: oldLiveBehaviour },
+    });
+    const chain = withNoSignalRetry(
+      createJudgeChain({ providers: [provider] }),
+      cfg().policy,
+      cfg().config.NO_SIGNAL_ATTEMPTS,
+    );
+    const deps = makeDeps({ judge: chain });
+    const prompt = testPrompt([ans("py", "Python", "baseline")]);
+    const outcome = await scoreAnswer({ prompt, rawAnswer: "asdfgh" }, deps);
+    expect(outcome).toMatchObject({ status: "scored", tier: "hall" });
+    expect(provider.calls).toHaveLength(1);
+  });
+
+  it("the new prompt's path: an unsure invalid verdict for gibberish is retried to no_signal", async () => {
+    // What the reconciled prompt asks for: gibberish comes back invalid at low
+    // confidence, the policy maps it to no_signal and the retry applies.
+    const provider = createFixtureProvider({ script: { asdfgh: unsure } });
+    const chain = withNoSignalRetry(
+      createJudgeChain({ providers: [provider] }),
+      cfg().policy,
+      cfg().config.NO_SIGNAL_ATTEMPTS,
+    );
+    const deps = makeDeps({ judge: chain });
+    const prompt = testPrompt([ans("py", "Python", "baseline")]);
+    const outcome = await scoreAnswer({ prompt, rawAnswer: "asdfgh" }, deps);
+    expect(outcome).toEqual({
+      status: "no_signal",
+      normalised: "asdfgh",
+      reason: "low_confidence",
+    });
+    expect(provider.calls).toHaveLength(cfg().config.NO_SIGNAL_ATTEMPTS);
+  });
+});
