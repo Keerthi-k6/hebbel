@@ -30,6 +30,33 @@ describe("applyJudgePolicy", () => {
     expect(applyJudgePolicy(inv(0.6), list, P).status).toBe("no_signal");
     expect(applyJudgePolicy(inv(0.59), list, P).status).toBe("no_signal");
   });
+  it("B-22: a plausible but unlisted answer is no_signal unless the judge has positive evidence", () => {
+    // What judge-v2 returns for a real thing the judge is unsure about: an unsure
+    // invalid verdict. It is never a hallucination.
+    const unsure = judgeOut({
+      valid: false,
+      tier: null,
+      confidence: 0.7,
+      reason: "a real thing, but not in the accepted list",
+    });
+    expect(applyJudgePolicy(unsure, list, P)).toEqual({
+      status: "no_signal",
+      reason: "low_confidence",
+    });
+    // Positive evidence (invented, gibberish, off topic, an instruction) at 0.8 or
+    // more stays a hallucination.
+    const invented = judgeOut({
+      valid: false,
+      tier: null,
+      confidence: 0.9,
+      reason: "an invented model",
+    });
+    expect(applyJudgePolicy(invented, list, P)).toEqual({
+      status: "scored",
+      tier: "hall",
+      matched: null,
+    });
+  });
   it("matched answers take the curated tier, not the judge's", () => {
     const d = applyJudgePolicy(
       judgeOut({ matchedDisplay: "Zig", tier: "slop" }),
