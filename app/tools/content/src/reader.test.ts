@@ -4,7 +4,13 @@ import type { AddressInfo } from "node:net";
 import { describe, expect, it } from "vitest";
 import { checkHost, isBlockedAddress } from "./netguard.ts";
 import { ContentError, dirs, insideOrThrow, writeJsonInside } from "./paths.ts";
-import { fetchSource, readerEnv, runReader, stripHtml } from "./reader.ts";
+import {
+  fetchSource,
+  readerEnv,
+  runReader,
+  stripBoilerplate,
+  stripHtml,
+} from "./reader.ts";
 import { tmpRoot } from "./testkit.ts";
 
 const publicLookup = async () => [{ address: "93.184.216.34" }];
@@ -276,5 +282,110 @@ describe("content types", () => {
         }),
     });
     expect(html.ok).toBe(true);
+  });
+});
+
+describe("boilerplate skip (P2-42)", () => {
+  /** A Wikipedia-style page: site chrome, a TOC, and the real content below. */
+  const wikiHtml = `<!doctype html>
+    <html><head><title>Wikitest - Wikipedia</title></head><body>
+    <header class="vector-header"><nav class="vector-menu">Main page Contents Current events Random article</nav></header>
+    <nav id="toc" class="toc">Contents 1 History 2 Design Toggle the table of contents</nav>
+    <div id="content"><h1>Wikitest</h1><p>Wikitest is a machine learning library released in 2015.</p></div>
+    <footer class="site-footer">About Wikitest Disclaimers Privacy policy</footer>
+    </body></html>`;
+
+  it("removes nav, toc and footer chrome and keeps the real content", () => {
+    const r = stripHtml(wikiHtml);
+    expect(r.text).toContain("machine learning library");
+    expect(r.text).not.toContain("Main page");
+    expect(r.text).not.toContain("Toggle the table of contents");
+    expect(r.text).not.toContain("Disclaimers");
+    expect(r.boilerplateFallback).toBeUndefined();
+  });
+
+  it("keeps a page with no boilerplate byte for byte", () => {
+    const r = stripHtml(
+      "<html><title>T</title><body><p>Qdrant &amp; friends</p></body></html>",
+    );
+    expect(r.text).toBe("T Qdrant & friends");
+    expect(r.boilerplateFallback).toBeUndefined();
+  });
+
+  it("falls back to the full text and names it when the page is all boilerplate", () => {
+    const r = stripHtml(
+      '<html><head><title>Nav only</title></head><body><nav class="vector-menu">Main page Answer 1 Contents</nav><footer class="site-footer">About Answer 1 Disclaimers</footer></body></html>',
+    );
+    expect(r.boilerplateFallback).toBe(true);
+    // the full text is kept, so the current behaviour (matching in the
+    // boilerplate) is preserved
+    expect(r.text).toContain("Main page");
+    expect(r.text).toContain("Answer 1");
+  });
+
+  it("reads chrome tokens as whole words in class, id and role only", () => {
+    // "toc" inside "stockphoto" is not a token boundary; a data attribute is
+    // not a chrome declaration
+    expect(stripHtml('<p class="stockphoto" data-menu="x">kept</p>').text).toBe(
+      "kept",
+    );
+    expect(
+      stripHtml('<div class="toc">contents</div><p>kept</p>').text,
+    ).toContain("kept");
+    expect(
+      stripHtml('<div class="toc">contents</div><p>kept</p>').text,
+    ).not.toContain("contents");
+  });
+
+  it("leaves an element with no balanced close in place", () => {
+    const r = stripHtml("<nav>unclosed menu <p>kept</p>");
+    expect(r.text).toContain("kept");
+    expect(r.text).toContain("unclosed menu");
+  });
+
+  it("removes a nested element whole, and never past its close", () => {
+    const r = stripHtml(
+      '<div class="sidebar"><div>inner</div>tail</div><p>kept</p>',
+    );
+    // the nesting-aware close keeps the removal inside the element: the whole
+    // sidebar goes, the paragraph after it stays
+    expect(r.text).not.toContain("inner");
+    expect(r.text).not.toContain("tail");
+    expect(r.text).toContain("kept");
+  });
+
+  it("leaves an element whose nested child never closes in place", () => {
+    const r = stripHtml('<div class="sidebar"><div>inner</div>tail<p>kept</p>');
+    // no balanced close for the sidebar: nothing is removed
+    expect(r.text).toContain("inner");
+    expect(r.text).toContain("tail");
+    expect(r.text).toContain("kept");
+  });
+
+  it("never treats a commented-out tag as live markup", () => {
+    // without the comment skip, the <nav> inside the comment would pair with
+    // the stray close and remove the real content between them
+    const r = stripHtml("<!-- <nav> --><p>kept</p> </nav>");
+    expect(r.text).toContain("kept");
+  });
+
+  it("strips a whole nav element with its nested children", () => {
+    const out = stripBoilerplate("<nav><div>menu item</div></nav><p>kept</p>");
+    expect(out).not.toContain("menu item");
+    expect(out).toContain("kept");
+  });
+
+  it("marks a fetched all-boilerplate page as a fallback", async () => {
+    const r = await fetchSource("https://example.com/nav", {
+      lookup: publicLookup,
+      fetchImpl: async () =>
+        new Response(
+          '<html><title>N</title><nav class="menu">Main page</nav></html>',
+          { headers: { "content-type": "text/html" } },
+        ),
+    });
+    expect(r.ok).toBe(true);
+    expect(r.boilerplateFallback).toBe(true);
+    expect(r.text).toContain("Main page");
   });
 });

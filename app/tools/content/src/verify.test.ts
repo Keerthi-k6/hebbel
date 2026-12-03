@@ -6,7 +6,7 @@ import {
   HttpError,
   RequestTooLargeError,
 } from "./provider.ts";
-import type { Extract } from "./reader.ts";
+import { type Extract, stripHtml } from "./reader.ts";
 import { allAnswersPage, pageMentioning, testDay, tmpRoot } from "./testkit.ts";
 import {
   excerptAround,
@@ -1150,5 +1150,202 @@ describe("incremental verify (D-116)", () => {
     for (const k of keys) {
       expect(live.has(`${k.slice(0, k.lastIndexOf("/"))}/`)).toBe(true);
     }
+  });
+});
+
+describe("boilerplate skip (P2-42)", () => {
+  const WIKI_URL = "https://en.wikipedia.example/wiki/Wikitest";
+
+  /**
+   * A Wikipedia-style page: site chrome first, then the TOC, then the real
+   * content. The nav and the TOC both name the answer, so the old centring
+   * landed on the first boilerplate hit; the real-content mention sits past
+   * 250 characters of prose so the centred window cannot reach the page start.
+   */
+  const wikiHtml = (fill = "x".repeat(300)) => `<!doctype html>
+<html><head><title>Wikitest - Wikipedia</title></head><body>
+<header class="vector-header"><nav class="vector-menu">Main page Answer 1 Contents Current events Random article</nav></header>
+<nav id="toc" class="toc">Contents 1 Answer 1 2 Design Toggle the table of contents</nav>
+<div id="content"><h1>Wikitest</h1><p>${fill} Answer 1 is a vector database. Its 10-year anniversary fell in 2025. ${"y".repeat(300)}</p></div>
+<footer class="site-footer">About Wikitest Disclaimers Privacy policy</footer>
+</body></html>`;
+
+  const wikiExtract = (fill?: string): Extract => {
+    const { text, boilerplateFallback } = stripHtml(wikiHtml(fill));
+    return {
+      url: WIKI_URL,
+      fetchedAt: "2026-11-28T00:00:00.000Z",
+      ok: true,
+      status: 200,
+      text,
+      injection_suspected: false,
+      boilerplateFallback,
+    };
+  };
+
+  /** A day whose first answer is sourced from the Wikipedia-style page. */
+  const wikiDay = () => {
+    const day = testDay();
+    const p = day.prompts[0];
+    if (!p?.answers[0]) throw new Error("fixture");
+    p.answers[0].sources = [{ url: WIKI_URL }];
+    return day;
+  };
+
+  const spyRecheck = (seen: string[]) => ({
+    name: "spy",
+    complete: async (req: { user: string }) => {
+      seen.push(req.user);
+      const ids = [...req.user.matchAll(/^id=(\S+) /gm)].map((m) => m[1]);
+      return JSON.stringify({ supported: ids });
+    },
+  });
+
+  const excerptFor = (seen: string[], id: string): string => {
+    const call = seen.find((u) => u.includes(`id=${id} `));
+    const segment = call?.slice(call.indexOf(`id=${id} `)) ?? "";
+    const excerpt = /<untrusted>([\s\S]*?)<\/untrusted>/.exec(segment)?.[1];
+    if (!excerpt) throw new Error(`no excerpt was sent for ${id}`);
+    return excerpt;
+  };
+
+  it("centres the excerpt on the real-content mention, not the first boilerplate hit", async () => {
+    const extracts = new Map<string, Extract>([
+      [WIKI_URL, wikiExtract()],
+      ["https://example.com/source", allAnswersPage()],
+    ]);
+    const seen: string[] = [];
+    const report = await verifyDay(
+      wikiDay(),
+      ctx({ extracts, recheck: spyRecheck(seen) }),
+    );
+    expect(report.passed).toBe(true);
+    const excerpt = excerptFor(seen, "a1");
+    // the nav and the toc are gone, so the first mention is the real-content
+    // one and the window holds its sentence, not the chrome
+    expect(excerpt).toContain("answer 1 is a vector database");
+    expect(excerpt).not.toContain("main page");
+    expect(excerpt).not.toContain("toggle the table of contents");
+    expect(excerpt).not.toContain("disclaimers");
+    // centred: the mention sits at 251 inside the 500-character window
+    expect(excerpt.indexOf("answer 1")).toBe(251);
+    expect(excerpt).toHaveLength(500);
+  });
+
+  it("falls back to the full text on an all-boilerplate page, and names it", async () => {
+    const spy = vi.spyOn(console, "log").mockImplementation(() => {});
+    const { text, boilerplateFallback } = stripHtml(
+      '<html><head><title>Nav only</title></head><body><nav class="vector-menu">Main page Answer 1 Contents</nav><footer class="site-footer">About Answer 1 Disclaimers</footer></body></html>',
+    );
+    expect(boilerplateFallback).toBe(true);
+    const extracts = new Map<string, Extract>([
+      [
+        "https://example.com/nav-only",
+        {
+          url: "https://example.com/nav-only",
+          fetchedAt: "2026-11-28T00:00:00.000Z",
+          ok: true,
+          status: 200,
+          text,
+          injection_suspected: false,
+          boilerplateFallback,
+        },
+      ],
+      ["https://example.com/source", allAnswersPage()],
+    ]);
+    const day = testDay();
+    const p = day.prompts[0];
+    if (!p?.answers[0]) throw new Error("fixture");
+    p.answers[0].sources = [{ url: "https://example.com/nav-only" }];
+    const report = await verifyDay(day, ctx({ extracts }));
+    // current behaviour: the answer is found in the boilerplate, not dropped
+    expect(
+      report.dropped.some(
+        (i) => i.code === "source_missing_answer" && i.answerId === "a1",
+      ),
+    ).toBe(false);
+    expect(report.passed).toBe(true);
+    const printed = spy.mock.calls.map((c) => c.join(" ")).join("\n");
+    expect(printed).toContain(
+      "boilerplate skip fell back on https://example.com/nav-only",
+    );
+    spy.mockRestore();
+  });
+
+  it("leaves a page with no boilerplate exactly as before", async () => {
+    const spy = vi.spyOn(console, "log").mockImplementation(() => {});
+    const pad = "x".repeat(2000);
+    const { text, boilerplateFallback } = stripHtml(
+      `<html><title>Plain</title><body><p>${pad} Answer 1 ${pad}</p></body></html>`,
+    );
+    expect(boilerplateFallback).toBeUndefined();
+    const extracts = new Map<string, Extract>([
+      [
+        "https://example.com/plain",
+        {
+          url: "https://example.com/plain",
+          fetchedAt: "2026-11-28T00:00:00.000Z",
+          ok: true,
+          status: 200,
+          text,
+          injection_suspected: false,
+        },
+      ],
+      ["https://example.com/source", allAnswersPage()],
+    ]);
+    const day = testDay();
+    const p = day.prompts[0];
+    if (!p?.answers[0]) throw new Error("fixture");
+    p.answers[0].sources = [{ url: "https://example.com/plain" }];
+    const seen: string[] = [];
+    const report = await verifyDay(
+      day,
+      ctx({ extracts, recheck: spyRecheck(seen) }),
+    );
+    expect(report.passed).toBe(true);
+    const excerpt = excerptFor(seen, "a1");
+    expect(excerpt.indexOf("answer 1")).toBe(251);
+    expect(excerpt).toHaveLength(500);
+    const printed = spy.mock.calls.map((c) => c.join(" ")).join("\n");
+    expect(printed).not.toContain("boilerplate skip fell back");
+    spy.mockRestore();
+  });
+
+  it("an unchanged excerpt never re-verifies, a moved centring is re-judged", async () => {
+    const extracts = new Map<string, Extract>([
+      [WIKI_URL, wikiExtract()],
+      ["https://example.com/source", allAnswersPage()],
+    ]);
+    let calls = 0;
+    const counting = {
+      name: "count",
+      complete: async (req: { user: string }) => {
+        calls++;
+        const ids = [...req.user.matchAll(/^id=(\S+) /gm)].map((m) => m[1]);
+        return JSON.stringify({ supported: ids });
+      },
+    };
+    const first = await verifyDay(
+      wikiDay(),
+      ctx({ extracts, recheck: counting }),
+    );
+    expect(first.passed).toBe(true);
+    const callsAfterFirst = calls;
+    expect(callsAfterFirst).toBeGreaterThan(0);
+    // the same extracts again: every excerpt is unchanged, so nothing is sent
+    const second = await verifyDay(wikiDay(), {
+      ...ctx({ extracts, recheck: counting }),
+      previous: first,
+    });
+    expect(calls).toBe(callsAfterFirst);
+    // the page's real content moves: the centring moves with it, so a1 is
+    // re-judged while every other answer stays cached
+    extracts.set(WIKI_URL, wikiExtract("x".repeat(200)));
+    const third = await verifyDay(wikiDay(), {
+      ...ctx({ extracts, recheck: counting }),
+      previous: second,
+    });
+    expect(third.passed).toBe(true);
+    expect(calls).toBe(callsAfterFirst + 1);
   });
 });

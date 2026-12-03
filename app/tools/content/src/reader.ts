@@ -28,6 +28,11 @@ export interface Extract {
   title?: string;
   text: string;
   injection_suspected: boolean;
+  /**
+   * The page was all boilerplate, so the boilerplate skip (P2-42) fell back to
+   * the full text. The verify run logs this by url; it is never set silently.
+   */
+  boilerplateFallback?: boolean;
 }
 
 /** Only text-like pages are read. */
@@ -54,10 +59,83 @@ async function readCapped(res: Response): Promise<string> {
   return out.slice(0, MAX_BYTES);
 }
 
-export function stripHtml(html: string): { title?: string; text: string } {
-  const title = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1]?.trim();
-  const text = html
-    .replace(/<(script|style|noscript)[\s\S]*?<\/\1>/gi, " ")
+/** Elements that are site chrome by tag alone (P2-42). */
+const BOILERPLATE_TAGS = /^(?:nav|header|footer|aside)$/i;
+
+/**
+ * Class, id or role tokens that declare an element as chrome (P2-42): nav
+ * menus, TOC link lists, sidebars, breadcrumbs, banners and site footers.
+ * Whole tokens only, so "stockphoto" is never read as "toc". The list is
+ * conservative: it names chrome shapes and never judges content.
+ */
+const BOILERPLATE_TOKENS =
+  /\b(?:nav|navbar|navigation|navbox|menu|toc|sidebar|breadcrumb|breadcrumbs|footer|banner)\b/i;
+
+/** The class, id and role values of one opening tag, joined for one token test. */
+function chromeAttrs(open: string): string {
+  const values: string[] = [];
+  const re = /\b(?:class|id|role)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi;
+  for (let m = re.exec(open); m !== null; m = re.exec(open))
+    values.push(m[1] ?? "");
+  return values.join(" ");
+}
+
+/**
+ * Finds the close that balances an opening tag at `from`, honouring nesting of
+ * the same tag, and skipping comments so a commented-out tag is never live
+ * markup. -1 when the element never closes; the caller leaves it in place.
+ */
+function matchingClose(html: string, from: number, tag: string): number {
+  const re = new RegExp(`<!--|</${tag}\\s*>|<${tag}(?:\\s[^>]*)?>`, "gi");
+  re.lastIndex = from;
+  let depth = 1;
+  for (let m = re.exec(html); m !== null; m = re.exec(html)) {
+    if (m[0] === "<!--") {
+      const end = html.indexOf("-->", re.lastIndex);
+      re.lastIndex = end < 0 ? html.length : end + 3;
+      continue;
+    }
+    if (m[0][1] === "/") {
+      depth--;
+      if (depth === 0) return m.index;
+    } else {
+      depth++;
+    }
+  }
+  return -1;
+}
+
+/**
+ * Removes clear boilerplate elements from the page HTML (P2-42): nav menus,
+ * TOC link lists and repeated site chrome, by tag (nav, header, footer, aside)
+ * or by a chrome token in class, id or role. Removal is conservative: an
+ * element with no balanced close is left in place, and a nested same-tag close
+ * can only make a removal stop early, never reach past the element.
+ */
+export function stripBoilerplate(html: string): string {
+  let out = "";
+  let pos = 0;
+  const scanner = /<([a-z][a-z0-9]*)(?:\s[^>]*)?>/gi;
+  for (let m = scanner.exec(html); m !== null; m = scanner.exec(html)) {
+    const tag = m[1];
+    if (!tag) continue;
+    if (
+      !(
+        BOILERPLATE_TAGS.test(tag) || BOILERPLATE_TOKENS.test(chromeAttrs(m[0]))
+      )
+    )
+      continue;
+    const close = matchingClose(html, scanner.lastIndex, tag);
+    if (close < 0) continue;
+    out += `${html.slice(pos, m.index)} `;
+    pos = close;
+    scanner.lastIndex = close;
+  }
+  return out + html.slice(pos);
+}
+
+function flatten(html: string): string {
+  return html
     .replace(/<[^>]+>/g, " ")
     .replace(/&amp;/g, "&")
     .replace(/&nbsp;/g, " ")
@@ -65,7 +143,26 @@ export function stripHtml(html: string): { title?: string; text: string } {
     .replace(/&quot;/g, '"')
     .replace(/\s+/g, " ")
     .trim();
-  return { title, text: text.slice(0, MAX_TEXT) };
+}
+
+export function stripHtml(html: string): {
+  title?: string;
+  text: string;
+  boilerplateFallback?: boolean;
+} {
+  const title = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1]?.trim();
+  const base = html.replace(/<(script|style|noscript)[\s\S]*?<\/\1>/gi, " ");
+  const text = flatten(base);
+  const stripped = flatten(stripBoilerplate(base));
+  // A page that is all boilerplate keeps its full text (P2-42): the skip never
+  // empties a page. The <title> text is browser chrome, not content, so it
+  // does not count as what is left; it stays in the kept text either way, so
+  // pages without chrome keep the exact text they always had.
+  const bodyOnly = base.replace(/<title[^>]*>[\s\S]*?<\/title>/i, " ");
+  if (text !== "" && flatten(stripBoilerplate(bodyOnly)) === "") {
+    return { title, text: text.slice(0, MAX_TEXT), boilerplateFallback: true };
+  }
+  return { title, text: stripped.slice(0, MAX_TEXT) };
 }
 
 function fail(
@@ -139,7 +236,7 @@ export async function fetchSource(
       return fail(url, `content type not allowed: ${type || "none"}`);
     }
     const body = await readCapped(res);
-    const { title, text } = stripHtml(body);
+    const { title, text, boilerplateFallback } = stripHtml(body);
     return {
       url,
       fetchedAt: new Date().toISOString(),
@@ -148,6 +245,7 @@ export async function fetchSource(
       title,
       text,
       injection_suspected: INJECTION.test(text),
+      boilerplateFallback,
     };
   } catch (e) {
     return fail(url, e instanceof Error ? e.message : "fetch failed");
