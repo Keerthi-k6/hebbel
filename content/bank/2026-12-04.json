@@ -13,7 +13,7 @@
     "norm": "glue",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "glue"
     }
   },
@@ -22,7 +22,7 @@
     "norm": "squad",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "squad"
     }
   },
@@ -31,7 +31,7 @@
     "norm": "coco",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "coco"
     }
   },
@@ -40,7 +40,7 @@
     "norm": "ms coco",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "coco"
     }
   },
@@ -49,7 +49,7 @@
     "norm": "mnist",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "mnist"
     }
   },
@@ -58,7 +58,7 @@
     "norm": "ms marco",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "ms-marco"
     }
   },
@@ -67,7 +67,7 @@
     "norm": "marco",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "ms-marco"
     }
   },
@@ -76,7 +76,7 @@
     "norm": "common crawl",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "common-crawl"
     }
   },
@@ -85,7 +85,7 @@
     "norm": "wmt machine translation",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "wmt-machine-translation"
     }
   },
@@ -94,7 +94,7 @@
     "norm": "wmt",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "wmt-machine-translation"
     }
   },
@@ -112,7 +112,7 @@
     "norm": "cifar-10",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "cifar-10"
     }
   },
@@ -121,7 +121,7 @@
     "norm": "cifar-100",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "cifar-100"
     }
   },
@@ -148,7 +148,7 @@
     "norm": "librispeech",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "librispeech"
     }
   },
@@ -157,7 +157,7 @@
     "norm": "common voice",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "common-voice"
     }
   },
@@ -166,7 +166,7 @@
     "norm": "cityscapes",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "cityscapes"
     }
   },
@@ -175,7 +175,7 @@
     "norm": "pascal voc",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "pascal-voc"
     }
   },
@@ -184,7 +184,7 @@
     "norm": "pascal visual object classes",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "pascal-voc"
     }
   },
@@ -193,7 +193,7 @@
     "norm": "open images dataset",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "open-images-dataset"
     }
   },
@@ -247,7 +247,7 @@
     "norm": "ms occo",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "coco"
     }
   },
@@ -256,7 +256,7 @@
     "norm": "m scoco",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "coco"
     }
   },
@@ -265,7 +265,7 @@
     "norm": "ms ccoo",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "coco"
     }
   },
@@ -274,7 +274,7 @@
     "norm": "ms oco",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "coco"
     }
   },
@@ -283,7 +283,7 @@
     "norm": "ms mraco",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "ms-marco"
     }
   },
@@ -292,7 +292,7 @@
     "norm": "m smarco",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "ms-marco"
     }
   },
@@ -301,7 +301,7 @@
     "norm": "ms macro",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "ms-marco"
     }
   },
@@ -310,7 +310,7 @@
     "norm": "ms mrco",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "ms-marco"
     }
   },
@@ -319,7 +319,7 @@
     "norm": "commonc rawl",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "common-crawl"
     }
   },
@@ -328,7 +328,7 @@
     "norm": "cmomon crawl",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "common-crawl"
     }
   },
@@ -337,7 +337,7 @@
     "norm": "common crwal",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "common-crawl"
     }
   },
@@ -346,7 +346,7 @@
     "norm": "commoncrawl",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "common-crawl"
     }
   },
@@ -355,7 +355,7 @@
     "norm": "wmt machinet ranslation",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "wmt-machine-translation"
     }
   },
@@ -364,7 +364,7 @@
     "norm": "wtm machine translation",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "wmt-machine-translation"
     }
   },
@@ -373,7 +373,7 @@
     "norm": "wmt machine translatoin",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "wmt-machine-translation"
     }
   },
@@ -382,7 +382,7 @@
     "norm": "wmt machinetranslation",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "wmt-machine-translation"
     }
   },
@@ -427,7 +427,7 @@
     "norm": "cifa-r10",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "cifar-10"
     }
   },
@@ -436,7 +436,7 @@
     "norm": "cfiar-10",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "cifar-10"
     }
   },
@@ -445,7 +445,7 @@
     "norm": "cifar1-0",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "cifar-10"
     }
   },
@@ -454,7 +454,7 @@
     "norm": "cifa-10",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "cifar-10"
     }
   },
@@ -463,7 +463,7 @@
     "norm": "cifa-r100",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "cifar-100"
     }
   },
@@ -472,7 +472,7 @@
     "norm": "cfiar-100",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "cifar-100"
     }
   },
@@ -481,7 +481,7 @@
     "norm": "cifar-010",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "cifar-100"
     }
   },
@@ -490,7 +490,7 @@
     "norm": "cifa-100",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "cifar-100"
     }
   },
@@ -535,7 +535,7 @@
     "norm": "libripseech",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "librispeech"
     }
   },
@@ -544,7 +544,7 @@
     "norm": "lbirispeech",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "librispeech"
     }
   },
@@ -553,7 +553,7 @@
     "norm": "librispeceh",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "librispeech"
     }
   },
@@ -562,7 +562,7 @@
     "norm": "libripeech",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "librispeech"
     }
   },
@@ -571,7 +571,7 @@
     "norm": "commonv oice",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "common-voice"
     }
   },
@@ -580,7 +580,7 @@
     "norm": "cmomon voice",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "common-voice"
     }
   },
@@ -589,7 +589,7 @@
     "norm": "common vocie",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "common-voice"
     }
   },
@@ -598,7 +598,7 @@
     "norm": "commonvoice",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "common-voice"
     }
   },
@@ -607,7 +607,7 @@
     "norm": "citysacpes",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "cityscapes"
     }
   },
@@ -616,7 +616,7 @@
     "norm": "ctiyscapes",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "cityscapes"
     }
   },
@@ -625,7 +625,7 @@
     "norm": "cityscaeps",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "cityscapes"
     }
   },
@@ -634,7 +634,7 @@
     "norm": "citysapes",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "cityscapes"
     }
   },
@@ -643,7 +643,7 @@
     "norm": "pasca lvoc",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "pascal-voc"
     }
   },
@@ -652,7 +652,7 @@
     "norm": "psacal voc",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "pascal-voc"
     }
   },
@@ -661,7 +661,7 @@
     "norm": "pascal ovc",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "pascal-voc"
     }
   },
@@ -670,7 +670,7 @@
     "norm": "pasca voc",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "pascal-voc"
     }
   },
@@ -679,7 +679,7 @@
     "norm": "pascal visual boject classes",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "pascal-voc"
     }
   },
@@ -688,7 +688,7 @@
     "norm": "psacal visual object classes",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "pascal-voc"
     }
   },
@@ -697,7 +697,7 @@
     "norm": "pascal visual object clasess",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "pascal-voc"
     }
   },
@@ -706,7 +706,7 @@
     "norm": "pascal visual bject classes",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "pascal-voc"
     }
   },
@@ -715,7 +715,7 @@
     "norm": "open imagse dataset",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "open-images-dataset"
     }
   },
@@ -724,7 +724,7 @@
     "norm": "oepn images dataset",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "open-images-dataset"
     }
   },
@@ -733,7 +733,7 @@
     "norm": "open images dataest",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "open-images-dataset"
     }
   },
@@ -742,7 +742,7 @@
     "norm": "open imags dataset",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "open-images-dataset"
     }
   },
@@ -787,7 +787,7 @@
     "norm": "docker",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "docker"
     }
   },
@@ -796,7 +796,7 @@
     "norm": "kubernetes",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "kubernetes"
     }
   },
@@ -805,7 +805,7 @@
     "norm": "k8s",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "kubernetes"
     }
   },
@@ -814,7 +814,7 @@
     "norm": "podman",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "podman"
     }
   },
@@ -823,7 +823,7 @@
     "norm": "openshift",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "openshift"
     }
   },
@@ -832,7 +832,7 @@
     "norm": "rancher",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "rancher"
     }
   },
@@ -841,7 +841,7 @@
     "norm": "nomad",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "nomad"
     }
   },
@@ -850,7 +850,7 @@
     "norm": "docker swarm",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "docker-swarm"
     }
   },
@@ -859,7 +859,7 @@
     "norm": "swarm",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "docker-swarm"
     }
   },
@@ -868,7 +868,7 @@
     "norm": "lxc",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "lxc"
     }
   },
@@ -895,7 +895,7 @@
     "norm": "docker compose",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "docker-compose"
     }
   },
@@ -904,7 +904,7 @@
     "norm": "compose",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "docker-compose"
     }
   },
@@ -931,7 +931,7 @@
     "norm": "docekr",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "docker"
     }
   },
@@ -940,7 +940,7 @@
     "norm": "dcoker",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "docker"
     }
   },
@@ -949,7 +949,7 @@
     "norm": "docer",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "docker"
     }
   },
@@ -958,7 +958,7 @@
     "norm": "kuberentes",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "kubernetes"
     }
   },
@@ -967,7 +967,7 @@
     "norm": "kbuernetes",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "kubernetes"
     }
   },
@@ -976,7 +976,7 @@
     "norm": "kuberneets",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "kubernetes"
     }
   },
@@ -985,7 +985,7 @@
     "norm": "kuberetes",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "kubernetes"
     }
   },
@@ -994,7 +994,7 @@
     "norm": "podamn",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "podman"
     }
   },
@@ -1003,7 +1003,7 @@
     "norm": "pdoman",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "podman"
     }
   },
@@ -1012,7 +1012,7 @@
     "norm": "podan",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "podman"
     }
   },
@@ -1021,7 +1021,7 @@
     "norm": "openhsift",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "openshift"
     }
   },
@@ -1030,7 +1030,7 @@
     "norm": "oepnshift",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "openshift"
     }
   },
@@ -1039,7 +1039,7 @@
     "norm": "openshfit",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "openshift"
     }
   },
@@ -1048,7 +1048,7 @@
     "norm": "openhift",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "openshift"
     }
   },
@@ -1057,7 +1057,7 @@
     "norm": "ranhcer",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "rancher"
     }
   },
@@ -1066,7 +1066,7 @@
     "norm": "rnacher",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "rancher"
     }
   },
@@ -1075,7 +1075,7 @@
     "norm": "rancehr",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "rancher"
     }
   },
@@ -1084,7 +1084,7 @@
     "norm": "ranher",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "rancher"
     }
   },
@@ -1093,7 +1093,7 @@
     "norm": "dockers warm",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "docker-swarm"
     }
   },
@@ -1102,7 +1102,7 @@
     "norm": "dcoker swarm",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "docker-swarm"
     }
   },
@@ -1111,7 +1111,7 @@
     "norm": "docker swram",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "docker-swarm"
     }
   },
@@ -1120,7 +1120,7 @@
     "norm": "dockerswarm",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "docker-swarm"
     }
   },
@@ -1129,7 +1129,7 @@
     "norm": "docker ocmpose",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "docker-compose"
     }
   },
@@ -1138,7 +1138,7 @@
     "norm": "dcoker compose",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "docker-compose"
     }
   },
@@ -1147,7 +1147,7 @@
     "norm": "docker compsoe",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "docker-compose"
     }
   },
@@ -1156,7 +1156,7 @@
     "norm": "docker ompose",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "docker-compose"
     }
   },
@@ -1165,7 +1165,7 @@
     "norm": "comopse",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "docker-compose"
     }
   },
@@ -1174,7 +1174,7 @@
     "norm": "cmopose",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "docker-compose"
     }
   },
@@ -1183,7 +1183,7 @@
     "norm": "compsoe",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "docker-compose"
     }
   },
@@ -1192,7 +1192,7 @@
     "norm": "comose",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "docker-compose"
     }
   },
@@ -1237,7 +1237,7 @@
     "norm": "apache kafka",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "apache-kafka"
     }
   },
@@ -1246,7 +1246,7 @@
     "norm": "kafka",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "apache-kafka"
     }
   },
@@ -1264,7 +1264,7 @@
     "norm": "amazon sqs",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "amazon-sqs"
     }
   },
@@ -1273,7 +1273,7 @@
     "norm": "sqs",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "amazon-sqs"
     }
   },
@@ -1282,7 +1282,7 @@
     "norm": "google pub/sub",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "google-pub-sub"
     }
   },
@@ -1291,7 +1291,7 @@
     "norm": "pub/sub",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "google-pub-sub"
     }
   },
@@ -1318,7 +1318,7 @@
     "norm": "nats",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "nats"
     }
   },
@@ -1327,7 +1327,7 @@
     "norm": "azure service bus",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "azure-service-bus"
     }
   },
@@ -1336,7 +1336,7 @@
     "norm": "service bus",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "azure-service-bus"
     }
   },
@@ -1372,7 +1372,7 @@
     "norm": "kinesis data streams",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "kinesis-data-streams"
     }
   },
@@ -1381,7 +1381,7 @@
     "norm": "kinesis",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "kinesis-data-streams"
     }
   },
@@ -1399,7 +1399,7 @@
     "norm": "apache qpid",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "apache-qpid"
     }
   },
@@ -1408,7 +1408,7 @@
     "norm": "qpid",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "apache-qpid"
     }
   },
@@ -1417,7 +1417,7 @@
     "norm": "beanstalkd",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "beanstalkd"
     }
   },
@@ -1426,7 +1426,7 @@
     "norm": "beanstalk",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "beanstalkd"
     }
   },
@@ -1435,7 +1435,7 @@
     "norm": "apachek afka",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "apache-kafka"
     }
   },
@@ -1444,7 +1444,7 @@
     "norm": "aapche kafka",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "apache-kafka"
     }
   },
@@ -1453,7 +1453,7 @@
     "norm": "apache kakfa",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "apache-kafka"
     }
   },
@@ -1462,7 +1462,7 @@
     "norm": "apachekafka",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "apache-kafka"
     }
   },
@@ -1507,7 +1507,7 @@
     "norm": "amazo nsqs",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "amazon-sqs"
     }
   },
@@ -1516,7 +1516,7 @@
     "norm": "aamzon sqs",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "amazon-sqs"
     }
   },
@@ -1525,7 +1525,7 @@
     "norm": "amazon qss",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "amazon-sqs"
     }
   },
@@ -1534,7 +1534,7 @@
     "norm": "amazo sqs",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "amazon-sqs"
     }
   },
@@ -1543,7 +1543,7 @@
     "norm": "google upb/sub",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "google-pub-sub"
     }
   },
@@ -1552,7 +1552,7 @@
     "norm": "google pub/usb",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "google-pub-sub"
     }
   },
@@ -1561,7 +1561,7 @@
     "norm": "google ub/sub",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "google-pub-sub"
     }
   },
@@ -1570,7 +1570,7 @@
     "norm": "pubs/ub",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "google-pub-sub"
     }
   },
@@ -1579,7 +1579,7 @@
     "norm": "pbu/sub",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "google-pub-sub"
     }
   },
@@ -1588,7 +1588,7 @@
     "norm": "pub/usb",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "google-pub-sub"
     }
   },
@@ -1597,7 +1597,7 @@
     "norm": "pubsub",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "google-pub-sub"
     }
   },
@@ -1669,7 +1669,7 @@
     "norm": "azure sevrice bus",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "azure-service-bus"
     }
   },
@@ -1678,7 +1678,7 @@
     "norm": "auzre service bus",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "azure-service-bus"
     }
   },
@@ -1687,7 +1687,7 @@
     "norm": "azure service ubs",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "azure-service-bus"
     }
   },
@@ -1696,7 +1696,7 @@
     "norm": "azure sevice bus",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "azure-service-bus"
     }
   },
@@ -1705,7 +1705,7 @@
     "norm": "serviec bus",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "azure-service-bus"
     }
   },
@@ -1714,7 +1714,7 @@
     "norm": "srevice bus",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "azure-service-bus"
     }
   },
@@ -1723,7 +1723,7 @@
     "norm": "service ubs",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "azure-service-bus"
     }
   },
@@ -1732,7 +1732,7 @@
     "norm": "servie bus",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "azure-service-bus"
     }
   },
@@ -1804,7 +1804,7 @@
     "norm": "kinesis daat streams",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "kinesis-data-streams"
     }
   },
@@ -1813,7 +1813,7 @@
     "norm": "kniesis data streams",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "kinesis-data-streams"
     }
   },
@@ -1822,7 +1822,7 @@
     "norm": "kinesis data stremas",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "kinesis-data-streams"
     }
   },
@@ -1831,7 +1831,7 @@
     "norm": "kinesis daa streams",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "kinesis-data-streams"
     }
   },
@@ -1840,7 +1840,7 @@
     "norm": "kinseis",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "kinesis-data-streams"
     }
   },
@@ -1849,7 +1849,7 @@
     "norm": "kniesis",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "kinesis-data-streams"
     }
   },
@@ -1858,7 +1858,7 @@
     "norm": "kineiss",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "kinesis-data-streams"
     }
   },
@@ -1867,7 +1867,7 @@
     "norm": "kinsis",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "kinesis-data-streams"
     }
   },
@@ -1912,7 +1912,7 @@
     "norm": "apach eqpid",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "apache-qpid"
     }
   },
@@ -1921,7 +1921,7 @@
     "norm": "aapche qpid",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "apache-qpid"
     }
   },
@@ -1930,7 +1930,7 @@
     "norm": "apache qipd",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "apache-qpid"
     }
   },
@@ -1939,7 +1939,7 @@
     "norm": "apach qpid",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "apache-qpid"
     }
   },
@@ -1948,7 +1948,7 @@
     "norm": "beansatlkd",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "beanstalkd"
     }
   },
@@ -1957,7 +1957,7 @@
     "norm": "baenstalkd",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "beanstalkd"
     }
   },
@@ -1966,7 +1966,7 @@
     "norm": "beanstakld",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "beanstalkd"
     }
   },
@@ -1975,7 +1975,7 @@
     "norm": "beansalkd",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "beanstalkd"
     }
   },
@@ -1984,7 +1984,7 @@
     "norm": "beantsalk",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "beanstalkd"
     }
   },
@@ -1993,7 +1993,7 @@
     "norm": "baenstalk",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "beanstalkd"
     }
   },
@@ -2002,7 +2002,7 @@
     "norm": "beanstlak",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "beanstalkd"
     }
   },
@@ -2011,7 +2011,7 @@
     "norm": "beantalk",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "beanstalkd"
     }
   },
@@ -2020,7 +2020,7 @@
     "norm": "structure and interpretation of computer programs",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "structure-and-interpretation-of-computer-programs"
     }
   },
@@ -2029,7 +2029,7 @@
     "norm": "sicp",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "structure-and-interpretation-of-computer-programs"
     }
   },
@@ -2038,7 +2038,7 @@
     "norm": "clean code",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "clean-code"
     }
   },
@@ -2047,7 +2047,7 @@
     "norm": "clean code: a handbook of agile software craftsmanship",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "clean-code"
     }
   },
@@ -2056,7 +2056,7 @@
     "norm": "peopleware",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "peopleware"
     }
   },
@@ -2065,7 +2065,7 @@
     "norm": "peopleware: productive projects and teams",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "peopleware"
     }
   },
@@ -2074,7 +2074,7 @@
     "norm": "the pragmatic programmer",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "the-pragmatic-programmer"
     }
   },
@@ -2083,7 +2083,7 @@
     "norm": "pragmatic programmer",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "the-pragmatic-programmer"
     }
   },
@@ -2110,7 +2110,7 @@
     "norm": "the art of unix programming",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "the-art-of-unix-programming"
     }
   },
@@ -2119,7 +2119,7 @@
     "norm": "art of unix programming",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "the-art-of-unix-programming"
     }
   },
@@ -2146,7 +2146,7 @@
     "norm": "the c programming language",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "the-c-programming-language"
     }
   },
@@ -2155,7 +2155,7 @@
     "norm": "k and r",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "the-c-programming-language"
     }
   },
@@ -2209,7 +2209,7 @@
     "norm": "software engineering at google",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "software-engineering-at-google"
     }
   },
@@ -2218,7 +2218,7 @@
     "norm": "structure and interpretaiton of computer programs",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "structure-and-interpretation-of-computer-programs"
     }
   },
@@ -2227,7 +2227,7 @@
     "norm": "srtucture and interpretation of computer programs",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "structure-and-interpretation-of-computer-programs"
     }
   },
@@ -2236,7 +2236,7 @@
     "norm": "structure and interpretation of computer progrmas",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "structure-and-interpretation-of-computer-programs"
     }
   },
@@ -2245,7 +2245,7 @@
     "norm": "structure and interpretaion of computer programs",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "structure-and-interpretation-of-computer-programs"
     }
   },
@@ -2254,7 +2254,7 @@
     "norm": "cleanc ode",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "clean-code"
     }
   },
@@ -2263,7 +2263,7 @@
     "norm": "celan code",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "clean-code"
     }
   },
@@ -2272,7 +2272,7 @@
     "norm": "clean cdoe",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "clean-code"
     }
   },
@@ -2281,7 +2281,7 @@
     "norm": "cleancode",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "clean-code"
     }
   },
@@ -2290,7 +2290,7 @@
     "norm": "clean code: a handbook of aigle software craftsmanship",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "clean-code"
     }
   },
@@ -2299,7 +2299,7 @@
     "norm": "celan code: a handbook of agile software craftsmanship",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "clean-code"
     }
   },
@@ -2308,7 +2308,7 @@
     "norm": "clean code: a handbook of agile software craftsmansihp",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "clean-code"
     }
   },
@@ -2317,7 +2317,7 @@
     "norm": "clean code: a handbook of aile software craftsmanship",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "clean-code"
     }
   },
@@ -2326,7 +2326,7 @@
     "norm": "peoplweare",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "peopleware"
     }
   },
@@ -2335,7 +2335,7 @@
     "norm": "poepleware",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "peopleware"
     }
   },
@@ -2344,7 +2344,7 @@
     "norm": "peoplewrae",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "peopleware"
     }
   },
@@ -2353,7 +2353,7 @@
     "norm": "peoplware",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "peopleware"
     }
   },
@@ -2362,7 +2362,7 @@
     "norm": "peopleware: productiev projects and teams",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "peopleware"
     }
   },
@@ -2371,7 +2371,7 @@
     "norm": "poepleware: productive projects and teams",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "peopleware"
     }
   },
@@ -2380,7 +2380,7 @@
     "norm": "peopleware: productive projects and temas",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "peopleware"
     }
   },
@@ -2389,7 +2389,7 @@
     "norm": "peopleware: productie projects and teams",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "peopleware"
     }
   },
@@ -2398,7 +2398,7 @@
     "norm": "the pragmati cprogrammer",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "the-pragmatic-programmer"
     }
   },
@@ -2407,7 +2407,7 @@
     "norm": "teh pragmatic programmer",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "the-pragmatic-programmer"
     }
   },
@@ -2416,7 +2416,7 @@
     "norm": "the pragmatic programemr",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "the-pragmatic-programmer"
     }
   },
@@ -2425,7 +2425,7 @@
     "norm": "the pragmati programmer",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "the-pragmatic-programmer"
     }
   },
@@ -2434,7 +2434,7 @@
     "norm": "pragmatic rpogrammer",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "the-pragmatic-programmer"
     }
   },
@@ -2443,7 +2443,7 @@
     "norm": "pargmatic programmer",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "the-pragmatic-programmer"
     }
   },
@@ -2452,7 +2452,7 @@
     "norm": "pragmatic programemr",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "the-pragmatic-programmer"
     }
   },
@@ -2461,7 +2461,7 @@
     "norm": "pragmatic rogrammer",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "the-pragmatic-programmer"
     }
   },
@@ -2506,7 +2506,7 @@
     "norm": "the art of unxi programming",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "the-art-of-unix-programming"
     }
   },
@@ -2515,7 +2515,7 @@
     "norm": "teh art of unix programming",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "the-art-of-unix-programming"
     }
   },
@@ -2524,7 +2524,7 @@
     "norm": "the art of unix programmnig",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "the-art-of-unix-programming"
     }
   },
@@ -2533,7 +2533,7 @@
     "norm": "the art of unx programming",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "the-art-of-unix-programming"
     }
   },
@@ -2542,7 +2542,7 @@
     "norm": "art of unixp rogramming",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "the-art-of-unix-programming"
     }
   },
@@ -2551,7 +2551,7 @@
     "norm": "atr of unix programming",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "the-art-of-unix-programming"
     }
   },
@@ -2560,7 +2560,7 @@
     "norm": "art of unix programmnig",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "the-art-of-unix-programming"
     }
   },
@@ -2569,7 +2569,7 @@
     "norm": "art of unixprogramming",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "the-art-of-unix-programming"
     }
   },
@@ -2650,7 +2650,7 @@
     "norm": "the c programimng language",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "the-c-programming-language"
     }
   },
@@ -2659,7 +2659,7 @@
     "norm": "teh c programming language",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "the-c-programming-language"
     }
   },
@@ -2668,7 +2668,7 @@
     "norm": "the c programming langugae",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "the-c-programming-language"
     }
   },
@@ -2677,7 +2677,7 @@
     "norm": "the c programing language",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "the-c-programming-language"
     }
   },
@@ -2686,7 +2686,7 @@
     "norm": "k adn r",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "the-c-programming-language"
     }
   },
@@ -2695,7 +2695,7 @@
     "norm": "ka nd r",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "the-c-programming-language"
     }
   },
@@ -2704,7 +2704,7 @@
     "norm": "k an dr",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "the-c-programming-language"
     }
   },
@@ -2713,7 +2713,7 @@
     "norm": "k ad r",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "the-c-programming-language"
     }
   },
@@ -2902,7 +2902,7 @@
     "norm": "software enginereing at google",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "software-engineering-at-google"
     }
   },
@@ -2911,7 +2911,7 @@
     "norm": "sfotware engineering at google",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "software-engineering-at-google"
     }
   },
@@ -2920,7 +2920,7 @@
     "norm": "software engineering at goolge",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "software-engineering-at-google"
     }
   },
@@ -2929,7 +2929,7 @@
     "norm": "software enginering at google",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "software-engineering-at-google"
     }
   },
@@ -2938,7 +2938,7 @@
     "norm": "python",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "python"
     }
   },
@@ -2965,7 +2965,7 @@
     "norm": "ruby",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ruby"
     }
   },
@@ -2974,7 +2974,7 @@
     "norm": "go",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "go"
     }
   },
@@ -2983,7 +2983,7 @@
     "norm": "golang",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "go"
     }
   },
@@ -2992,7 +2992,7 @@
     "norm": "java",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "java"
     }
   },
@@ -3001,7 +3001,7 @@
     "norm": "rust",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "rust"
     }
   },
@@ -3010,7 +3010,7 @@
     "norm": "kotlin",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "kotlin"
     }
   },
@@ -3019,7 +3019,7 @@
     "norm": "swift",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "swift"
     }
   },
@@ -3028,7 +3028,7 @@
     "norm": "php",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "php"
     }
   },
@@ -3037,7 +3037,7 @@
     "norm": "c#",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "csharp"
     }
   },
@@ -3046,7 +3046,7 @@
     "norm": "typescript",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "typescript"
     }
   },
@@ -3055,7 +3055,7 @@
     "norm": "ts",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "typescript"
     }
   },
@@ -3064,7 +3064,7 @@
     "norm": "dart",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "dart"
     }
   },
@@ -3073,7 +3073,7 @@
     "norm": "pytohn",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "python"
     }
   },
@@ -3082,7 +3082,7 @@
     "norm": "ptyhon",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "python"
     }
   },
@@ -3091,7 +3091,7 @@
     "norm": "pyton",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "python"
     }
   },
@@ -3136,7 +3136,7 @@
     "norm": "golnag",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "go"
     }
   },
@@ -3145,7 +3145,7 @@
     "norm": "gloang",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "go"
     }
   },
@@ -3154,7 +3154,7 @@
     "norm": "golng",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "go"
     }
   },
@@ -3163,7 +3163,7 @@
     "norm": "kotiln",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "kotlin"
     }
   },
@@ -3172,7 +3172,7 @@
     "norm": "ktolin",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "kotlin"
     }
   },
@@ -3181,7 +3181,7 @@
     "norm": "kotin",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "kotlin"
     }
   },
@@ -3190,7 +3190,7 @@
     "norm": "typesrcipt",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "typescript"
     }
   },
@@ -3199,7 +3199,7 @@
     "norm": "tpyescript",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "typescript"
     }
   },
@@ -3208,7 +3208,7 @@
     "norm": "typescrpit",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "typescript"
     }
   },
@@ -3217,7 +3217,7 @@
     "norm": "typesript",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "typescript"
     }
   },
@@ -3226,7 +3226,7 @@
     "norm": "chatgpt",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "chatgpt"
     }
   },
@@ -3244,7 +3244,7 @@
     "norm": "google assistant",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "google-assistant"
     }
   },
@@ -3253,7 +3253,7 @@
     "norm": "alexa",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "alexa"
     }
   },
@@ -3262,7 +3262,7 @@
     "norm": "amazon alexa",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "alexa"
     }
   },
@@ -3271,7 +3271,7 @@
     "norm": "cortana",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "cortana"
     }
   },
@@ -3280,7 +3280,7 @@
     "norm": "bing chat",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "bing-chat"
     }
   },
@@ -3289,7 +3289,7 @@
     "norm": "claude",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "claude"
     }
   },
@@ -3298,7 +3298,7 @@
     "norm": "gemini",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "gemini"
     }
   },
@@ -3307,7 +3307,7 @@
     "norm": "google gemini",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "gemini"
     }
   },
@@ -3334,7 +3334,7 @@
     "norm": "replika",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "replika"
     }
   },
@@ -3343,7 +3343,7 @@
     "norm": "jasper chat",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "jasper-chat"
     }
   },
@@ -3352,7 +3352,7 @@
     "norm": "jasper ai",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "jasper-chat"
     }
   },
@@ -3361,7 +3361,7 @@
     "norm": "chatsonic",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "chatsonic"
     }
   },
@@ -3370,7 +3370,7 @@
     "norm": "huggingchat",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "huggingchat"
     }
   },
@@ -3379,7 +3379,7 @@
     "norm": "chagtpt",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "chatgpt"
     }
   },
@@ -3388,7 +3388,7 @@
     "norm": "cahtgpt",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "chatgpt"
     }
   },
@@ -3397,7 +3397,7 @@
     "norm": "chatpgt",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "chatgpt"
     }
   },
@@ -3406,7 +3406,7 @@
     "norm": "chagpt",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "chatgpt"
     }
   },
@@ -3415,7 +3415,7 @@
     "norm": "google assistnat",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "google-assistant"
     }
   },
@@ -3424,7 +3424,7 @@
     "norm": "google asistant",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "google-assistant"
     }
   },
@@ -3433,7 +3433,7 @@
     "norm": "amazona lexa",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "alexa"
     }
   },
@@ -3442,7 +3442,7 @@
     "norm": "aamzon alexa",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "alexa"
     }
   },
@@ -3451,7 +3451,7 @@
     "norm": "amazon alxea",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "alexa"
     }
   },
@@ -3460,7 +3460,7 @@
     "norm": "amazonalexa",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "alexa"
     }
   },
@@ -3469,7 +3469,7 @@
     "norm": "coratna",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "cortana"
     }
   },
@@ -3478,7 +3478,7 @@
     "norm": "crotana",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "cortana"
     }
   },
@@ -3487,7 +3487,7 @@
     "norm": "cortnaa",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "cortana"
     }
   },
@@ -3496,7 +3496,7 @@
     "norm": "corana",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "cortana"
     }
   },
@@ -3505,7 +3505,7 @@
     "norm": "bingc hat",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "bing-chat"
     }
   },
@@ -3514,7 +3514,7 @@
     "norm": "bnig chat",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "bing-chat"
     }
   },
@@ -3523,7 +3523,7 @@
     "norm": "bing caht",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "bing-chat"
     }
   },
@@ -3532,7 +3532,7 @@
     "norm": "bingchat",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "bing-chat"
     }
   },
@@ -3541,7 +3541,7 @@
     "norm": "cladue",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "claude"
     }
   },
@@ -3550,7 +3550,7 @@
     "norm": "calude",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "claude"
     }
   },
@@ -3559,7 +3559,7 @@
     "norm": "clade",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "claude"
     }
   },
@@ -3568,7 +3568,7 @@
     "norm": "gemnii",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "gemini"
     }
   },
@@ -3577,7 +3577,7 @@
     "norm": "gmeini",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "gemini"
     }
   },
@@ -3586,7 +3586,7 @@
     "norm": "gemni",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "gemini"
     }
   },
@@ -3595,7 +3595,7 @@
     "norm": "googleg emini",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "gemini"
     }
   },
@@ -3604,7 +3604,7 @@
     "norm": "google gemnii",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "gemini"
     }
   },
@@ -3613,7 +3613,7 @@
     "norm": "googlegemini",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "gemini"
     }
   },
@@ -3694,7 +3694,7 @@
     "norm": "repilka",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "replika"
     }
   },
@@ -3703,7 +3703,7 @@
     "norm": "rpelika",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "replika"
     }
   },
@@ -3712,7 +3712,7 @@
     "norm": "replkia",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "replika"
     }
   },
@@ -3721,7 +3721,7 @@
     "norm": "repika",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "replika"
     }
   },
@@ -3730,7 +3730,7 @@
     "norm": "jaspe rchat",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "jasper-chat"
     }
   },
@@ -3739,7 +3739,7 @@
     "norm": "jsaper chat",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "jasper-chat"
     }
   },
@@ -3748,7 +3748,7 @@
     "norm": "jasper caht",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "jasper-chat"
     }
   },
@@ -3757,7 +3757,7 @@
     "norm": "jaspe chat",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "jasper-chat"
     }
   },
@@ -3766,7 +3766,7 @@
     "norm": "jaspre ai",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "jasper-chat"
     }
   },
@@ -3775,7 +3775,7 @@
     "norm": "jsaper ai",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "jasper-chat"
     }
   },
@@ -3784,7 +3784,7 @@
     "norm": "jaspera i",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "jasper-chat"
     }
   },
@@ -3793,7 +3793,7 @@
     "norm": "jaspr ai",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "jasper-chat"
     }
   },
@@ -3802,7 +3802,7 @@
     "norm": "chatosnic",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "chatsonic"
     }
   },
@@ -3811,7 +3811,7 @@
     "norm": "cahtsonic",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "chatsonic"
     }
   },
@@ -3820,7 +3820,7 @@
     "norm": "chatsoinc",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "chatsonic"
     }
   },
@@ -3829,7 +3829,7 @@
     "norm": "chatonic",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "chatsonic"
     }
   },
@@ -3838,7 +3838,7 @@
     "norm": "huggignchat",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "huggingchat"
     }
   },
@@ -3847,7 +3847,7 @@
     "norm": "hgugingchat",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "huggingchat"
     }
   },
@@ -3856,7 +3856,7 @@
     "norm": "huggingcaht",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "huggingchat"
     }
   },
@@ -3865,7 +3865,7 @@
     "norm": "huggigchat",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "huggingchat"
     }
   },
@@ -3901,7 +3901,7 @@
     "norm": "bert",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "bert"
     }
   },
@@ -3928,7 +3928,7 @@
     "norm": "opt",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "opt"
     }
   },
@@ -3937,7 +3937,7 @@
     "norm": "bloom",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "bloom"
     }
   },
@@ -3946,7 +3946,7 @@
     "norm": "xlnet",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "xlnet"
     }
   },
@@ -3955,7 +3955,7 @@
     "norm": "ernie",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ernie"
     }
   },
@@ -3964,7 +3964,7 @@
     "norm": "deberta",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "deberta"
     }
   },
@@ -3973,7 +3973,7 @@
     "norm": "megatron‐lm",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "megatron-lm"
     }
   },
@@ -3982,7 +3982,7 @@
     "norm": "megatron",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "megatron-lm"
     }
   },
@@ -3991,7 +3991,7 @@
     "norm": "falcon",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "falcon"
     }
   },
@@ -4000,7 +4000,7 @@
     "norm": "mpt",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "mpt"
     }
   },
@@ -4009,7 +4009,7 @@
     "norm": "mosaicml pretrained transformer",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "mpt"
     }
   },
@@ -4018,7 +4018,7 @@
     "norm": "codex",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "codex"
     }
   },
@@ -4027,7 +4027,7 @@
     "norm": "bloomz",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "bloomz"
     }
   },
@@ -4099,7 +4099,7 @@
     "norm": "debreta",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "deberta"
     }
   },
@@ -4108,7 +4108,7 @@
     "norm": "dbeerta",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "deberta"
     }
   },
@@ -4117,7 +4117,7 @@
     "norm": "debetra",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "deberta"
     }
   },
@@ -4126,7 +4126,7 @@
     "norm": "debrta",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "deberta"
     }
   },
@@ -4135,7 +4135,7 @@
     "norm": "megatorn‐lm",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "megatron-lm"
     }
   },
@@ -4144,7 +4144,7 @@
     "norm": "mgeatron‐lm",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "megatron-lm"
     }
   },
@@ -4153,7 +4153,7 @@
     "norm": "megatronl‐m",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "megatron-lm"
     }
   },
@@ -4162,7 +4162,7 @@
     "norm": "megaton‐lm",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "megatron-lm"
     }
   },
@@ -4171,7 +4171,7 @@
     "norm": "megarton",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "megatron-lm"
     }
   },
@@ -4180,7 +4180,7 @@
     "norm": "mgeatron",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "megatron-lm"
     }
   },
@@ -4189,7 +4189,7 @@
     "norm": "megatorn",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "megatron-lm"
     }
   },
@@ -4198,7 +4198,7 @@
     "norm": "megaron",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "megatron-lm"
     }
   },
@@ -4207,7 +4207,7 @@
     "norm": "falocn",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "falcon"
     }
   },
@@ -4216,7 +4216,7 @@
     "norm": "flacon",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "falcon"
     }
   },
@@ -4225,7 +4225,7 @@
     "norm": "falon",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "falcon"
     }
   },
@@ -4234,7 +4234,7 @@
     "norm": "mosaicml pretranied transformer",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "mpt"
     }
   },
@@ -4243,7 +4243,7 @@
     "norm": "msoaicml pretrained transformer",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "mpt"
     }
   },
@@ -4252,7 +4252,7 @@
     "norm": "mosaicml pretrained transforemr",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "mpt"
     }
   },
@@ -4261,7 +4261,7 @@
     "norm": "mosaicml pretraned transformer",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "mpt"
     }
   },
@@ -4270,7 +4270,7 @@
     "norm": "blomoz",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "bloomz"
     }
   },
@@ -4279,7 +4279,7 @@
     "norm": "bolomz",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "bloomz"
     }
   },
@@ -4288,7 +4288,7 @@
     "norm": "blomz",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "bloomz"
     }
   }

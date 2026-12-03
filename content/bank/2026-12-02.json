@@ -4,7 +4,7 @@
     "norm": "openssl",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "openssl"
     }
   },
@@ -13,7 +13,7 @@
     "norm": "open ssl",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "openssl"
     }
   },
@@ -22,7 +22,7 @@
     "norm": "libsodium",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "libsodium"
     }
   },
@@ -31,7 +31,7 @@
     "norm": "nacl",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "libsodium"
     }
   },
@@ -40,7 +40,7 @@
     "norm": "libsodium.js",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "libsodium"
     }
   },
@@ -94,7 +94,7 @@
     "norm": "gnutls",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "gnutls"
     }
   },
@@ -103,7 +103,7 @@
     "norm": "libressl",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "libressl"
     }
   },
@@ -112,7 +112,7 @@
     "norm": "botan",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "botan"
     }
   },
@@ -121,7 +121,7 @@
     "norm": "mbed tls",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "mbed-tls"
     }
   },
@@ -130,7 +130,7 @@
     "norm": "mbedtls",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "mbed-tls"
     }
   },
@@ -139,7 +139,7 @@
     "norm": "polarssl",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "mbed-tls"
     }
   },
@@ -175,7 +175,7 @@
     "norm": "openpgp.js",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "openpgpdotjs"
     }
   },
@@ -184,7 +184,7 @@
     "norm": "openpgpjs",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "openpgpdotjs"
     }
   },
@@ -193,7 +193,7 @@
     "norm": "tink",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "tink"
     }
   },
@@ -202,7 +202,7 @@
     "norm": "google tink",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "tink"
     }
   },
@@ -211,7 +211,7 @@
     "norm": "keyczar",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "keyczar"
     }
   },
@@ -220,7 +220,7 @@
     "norm": "opesnsl",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "openssl"
     }
   },
@@ -229,7 +229,7 @@
     "norm": "oepnssl",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "openssl"
     }
   },
@@ -238,7 +238,7 @@
     "norm": "opessl",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "openssl"
     }
   },
@@ -247,7 +247,7 @@
     "norm": "opens sl",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "openssl"
     }
   },
@@ -256,7 +256,7 @@
     "norm": "oepn ssl",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "openssl"
     }
   },
@@ -265,7 +265,7 @@
     "norm": "libsdoium",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "libsodium"
     }
   },
@@ -274,7 +274,7 @@
     "norm": "lbisodium",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "libsodium"
     }
   },
@@ -283,7 +283,7 @@
     "norm": "libsoduim",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "libsodium"
     }
   },
@@ -292,7 +292,7 @@
     "norm": "libsdium",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "libsodium"
     }
   },
@@ -301,7 +301,7 @@
     "norm": "libsoduim.js",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "libsodium"
     }
   },
@@ -310,7 +310,7 @@
     "norm": "lbisodium.js",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "libsodium"
     }
   },
@@ -319,7 +319,7 @@
     "norm": "libsodiumj.s",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "libsodium"
     }
   },
@@ -328,7 +328,7 @@
     "norm": "libsodum.js",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "libsodium"
     }
   },
@@ -445,7 +445,7 @@
     "norm": "gnults",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "gnutls"
     }
   },
@@ -454,7 +454,7 @@
     "norm": "guntls",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "gnutls"
     }
   },
@@ -463,7 +463,7 @@
     "norm": "gnuls",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "gnutls"
     }
   },
@@ -472,7 +472,7 @@
     "norm": "librsesl",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "libressl"
     }
   },
@@ -481,7 +481,7 @@
     "norm": "lbiressl",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "libressl"
     }
   },
@@ -490,7 +490,7 @@
     "norm": "librssl",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "libressl"
     }
   },
@@ -499,7 +499,7 @@
     "norm": "mbedt ls",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "mbed-tls"
     }
   },
@@ -508,7 +508,7 @@
     "norm": "mebd tls",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "mbed-tls"
     }
   },
@@ -517,7 +517,7 @@
     "norm": "mbed lts",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "mbed-tls"
     }
   },
@@ -526,7 +526,7 @@
     "norm": "mbetdls",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "mbed-tls"
     }
   },
@@ -535,7 +535,7 @@
     "norm": "mebdtls",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "mbed-tls"
     }
   },
@@ -544,7 +544,7 @@
     "norm": "mbedlts",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "mbed-tls"
     }
   },
@@ -553,7 +553,7 @@
     "norm": "mbetls",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "mbed-tls"
     }
   },
@@ -562,7 +562,7 @@
     "norm": "polasrsl",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "mbed-tls"
     }
   },
@@ -571,7 +571,7 @@
     "norm": "ploarssl",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "mbed-tls"
     }
   },
@@ -580,7 +580,7 @@
     "norm": "polassl",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "mbed-tls"
     }
   },
@@ -688,7 +688,7 @@
     "norm": "openppg.js",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "openpgpdotjs"
     }
   },
@@ -697,7 +697,7 @@
     "norm": "oepnpgp.js",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "openpgpdotjs"
     }
   },
@@ -706,7 +706,7 @@
     "norm": "openpgpj.s",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "openpgpdotjs"
     }
   },
@@ -715,7 +715,7 @@
     "norm": "openpp.js",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "openpgpdotjs"
     }
   },
@@ -724,7 +724,7 @@
     "norm": "opengppjs",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "openpgpdotjs"
     }
   },
@@ -733,7 +733,7 @@
     "norm": "oepnpgpjs",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "openpgpdotjs"
     }
   },
@@ -742,7 +742,7 @@
     "norm": "openpgjps",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "openpgpdotjs"
     }
   },
@@ -751,7 +751,7 @@
     "norm": "opengpjs",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "openpgpdotjs"
     }
   },
@@ -760,7 +760,7 @@
     "norm": "googl etink",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "tink"
     }
   },
@@ -769,7 +769,7 @@
     "norm": "google tnik",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "tink"
     }
   },
@@ -778,7 +778,7 @@
     "norm": "googl tink",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "tink"
     }
   },
@@ -787,7 +787,7 @@
     "norm": "keyzcar",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "keyczar"
     }
   },
@@ -796,7 +796,7 @@
     "norm": "kyeczar",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "keyczar"
     }
   },
@@ -805,7 +805,7 @@
     "norm": "keycazr",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "keyczar"
     }
   },
@@ -814,7 +814,7 @@
     "norm": "keyzar",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "keyczar"
     }
   },
@@ -823,7 +823,7 @@
     "norm": "microsoft windows 11",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "slop",
       "matchedAnswerId": "microsoft-windows-11"
     }
   },
@@ -832,7 +832,7 @@
     "norm": "windows 11",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "slop",
       "matchedAnswerId": "microsoft-windows-11"
     }
   },
@@ -841,7 +841,7 @@
     "norm": "win11",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "slop",
       "matchedAnswerId": "microsoft-windows-11"
     }
   },
@@ -850,7 +850,7 @@
     "norm": "apple macos ventura",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "apple-macos-ventura"
     }
   },
@@ -859,7 +859,7 @@
     "norm": "macos ventura",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "apple-macos-ventura"
     }
   },
@@ -868,7 +868,7 @@
     "norm": "macos 13",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "apple-macos-ventura"
     }
   },
@@ -877,7 +877,7 @@
     "norm": "ubuntu 24.04 lts",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "ubuntu-24dot04-lts"
     }
   },
@@ -886,7 +886,7 @@
     "norm": "ubuntu 24.04",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "ubuntu-24dot04-lts"
     }
   },
@@ -895,7 +895,7 @@
     "norm": "ubuntu lts",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "ubuntu-24dot04-lts"
     }
   },
@@ -967,7 +967,7 @@
     "norm": "chrome os 127",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "chrome-os-127"
     }
   },
@@ -976,7 +976,7 @@
     "norm": "chrome os",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "chrome-os-127"
     }
   },
@@ -985,7 +985,7 @@
     "norm": "google chrome os",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "chrome-os-127"
     }
   },
@@ -1048,7 +1048,7 @@
     "norm": "zorin os 17",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "frontier",
       "matchedAnswerId": "zorin-os-17"
     }
   },
@@ -1057,7 +1057,7 @@
     "norm": "zorin os",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "frontier",
       "matchedAnswerId": "zorin-os-17"
     }
   },
@@ -1066,7 +1066,7 @@
     "norm": "garuda linux 2024.06",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "frontier",
       "matchedAnswerId": "garuda-linux-2024dot06"
     }
   },
@@ -1075,7 +1075,7 @@
     "norm": "garuda linux",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "frontier",
       "matchedAnswerId": "garuda-linux-2024dot06"
     }
   },
@@ -1084,7 +1084,7 @@
     "norm": "arch linux 2024.09.01",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "arch-linux-2024dot09dot01"
     }
   },
@@ -1093,7 +1093,7 @@
     "norm": "arch linux",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "arch-linux-2024dot09dot01"
     }
   },
@@ -1102,7 +1102,7 @@
     "norm": "solus 4.5",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "solus-4dot5"
     }
   },
@@ -1111,7 +1111,7 @@
     "norm": "solus",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "solus-4dot5"
     }
   },
@@ -1120,7 +1120,7 @@
     "norm": "deepin 23.2",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "deepin-23dot2"
     }
   },
@@ -1129,7 +1129,7 @@
     "norm": "deepin",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "deepin-23dot2"
     }
   },
@@ -1138,7 +1138,7 @@
     "norm": "freebsd 14.0",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "freebsd-14dot0"
     }
   },
@@ -1147,7 +1147,7 @@
     "norm": "freebsd",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "freebsd-14dot0"
     }
   },
@@ -1156,7 +1156,7 @@
     "norm": "microsoft iwndows 11",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "slop",
       "matchedAnswerId": "microsoft-windows-11"
     }
   },
@@ -1165,7 +1165,7 @@
     "norm": "mcirosoft windows 11",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "slop",
       "matchedAnswerId": "microsoft-windows-11"
     }
   },
@@ -1174,7 +1174,7 @@
     "norm": "microsoft windows1 1",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "slop",
       "matchedAnswerId": "microsoft-windows-11"
     }
   },
@@ -1183,7 +1183,7 @@
     "norm": "microsoft indows 11",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "slop",
       "matchedAnswerId": "microsoft-windows-11"
     }
   },
@@ -1192,7 +1192,7 @@
     "norm": "windosw 11",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "slop",
       "matchedAnswerId": "microsoft-windows-11"
     }
   },
@@ -1201,7 +1201,7 @@
     "norm": "wnidows 11",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "slop",
       "matchedAnswerId": "microsoft-windows-11"
     }
   },
@@ -1210,7 +1210,7 @@
     "norm": "windows1 1",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "slop",
       "matchedAnswerId": "microsoft-windows-11"
     }
   },
@@ -1219,7 +1219,7 @@
     "norm": "windos 11",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "slop",
       "matchedAnswerId": "microsoft-windows-11"
     }
   },
@@ -1228,7 +1228,7 @@
     "norm": "apple macso ventura",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "apple-macos-ventura"
     }
   },
@@ -1237,7 +1237,7 @@
     "norm": "apple macos ventrua",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "apple-macos-ventura"
     }
   },
@@ -1246,7 +1246,7 @@
     "norm": "apple macs ventura",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "apple-macos-ventura"
     }
   },
@@ -1255,7 +1255,7 @@
     "norm": "macos evntura",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "apple-macos-ventura"
     }
   },
@@ -1264,7 +1264,7 @@
     "norm": "mcaos ventura",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "apple-macos-ventura"
     }
   },
@@ -1273,7 +1273,7 @@
     "norm": "macos ventrua",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "apple-macos-ventura"
     }
   },
@@ -1282,7 +1282,7 @@
     "norm": "macos entura",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "apple-macos-ventura"
     }
   },
@@ -1291,7 +1291,7 @@
     "norm": "maco s13",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "apple-macos-ventura"
     }
   },
@@ -1300,7 +1300,7 @@
     "norm": "mcaos 13",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "apple-macos-ventura"
     }
   },
@@ -1309,7 +1309,7 @@
     "norm": "macos1 3",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "apple-macos-ventura"
     }
   },
@@ -1318,7 +1318,7 @@
     "norm": "maco 13",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "apple-macos-ventura"
     }
   },
@@ -1327,7 +1327,7 @@
     "norm": "ubuntu 2.404 lts",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "ubuntu-24dot04-lts"
     }
   },
@@ -1336,7 +1336,7 @@
     "norm": "uubntu 24.04 lts",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "ubuntu-24dot04-lts"
     }
   },
@@ -1345,7 +1345,7 @@
     "norm": "ubuntu 24.04 tls",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "ubuntu-24dot04-lts"
     }
   },
@@ -1354,7 +1354,7 @@
     "norm": "ubuntu 2.04 lts",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "ubuntu-24dot04-lts"
     }
   },
@@ -1363,7 +1363,7 @@
     "norm": "ubuntu2 4.04",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "ubuntu-24dot04-lts"
     }
   },
@@ -1372,7 +1372,7 @@
     "norm": "uubntu 24.04",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "ubuntu-24dot04-lts"
     }
   },
@@ -1381,7 +1381,7 @@
     "norm": "ubuntu 240.4",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "ubuntu-24dot04-lts"
     }
   },
@@ -1390,7 +1390,7 @@
     "norm": "ubuntu24.04",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "ubuntu-24dot04-lts"
     }
   },
@@ -1399,7 +1399,7 @@
     "norm": "ubunt ults",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "ubuntu-24dot04-lts"
     }
   },
@@ -1408,7 +1408,7 @@
     "norm": "uubntu lts",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "ubuntu-24dot04-lts"
     }
   },
@@ -1417,7 +1417,7 @@
     "norm": "ubuntu tls",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "ubuntu-24dot04-lts"
     }
   },
@@ -1426,7 +1426,7 @@
     "norm": "ubunt lts",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "ubuntu-24dot04-lts"
     }
   },
@@ -1687,7 +1687,7 @@
     "norm": "chromeo s 127",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "chrome-os-127"
     }
   },
@@ -1696,7 +1696,7 @@
     "norm": "crhome os 127",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "chrome-os-127"
     }
   },
@@ -1705,7 +1705,7 @@
     "norm": "chrome os 217",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "chrome-os-127"
     }
   },
@@ -1714,7 +1714,7 @@
     "norm": "chromeos 127",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "chrome-os-127"
     }
   },
@@ -1723,7 +1723,7 @@
     "norm": "chroem os",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "chrome-os-127"
     }
   },
@@ -1732,7 +1732,7 @@
     "norm": "crhome os",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "chrome-os-127"
     }
   },
@@ -1741,7 +1741,7 @@
     "norm": "chromeo s",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "chrome-os-127"
     }
   },
@@ -1750,7 +1750,7 @@
     "norm": "chroe os",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "chrome-os-127"
     }
   },
@@ -1759,7 +1759,7 @@
     "norm": "google crhome os",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "chrome-os-127"
     }
   },
@@ -1768,7 +1768,7 @@
     "norm": "google chromeo s",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "chrome-os-127"
     }
   },
@@ -1777,7 +1777,7 @@
     "norm": "google crome os",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "chrome-os-127"
     }
   },
@@ -1957,7 +1957,7 @@
     "norm": "zorino s 17",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "frontier",
       "matchedAnswerId": "zorin-os-17"
     }
   },
@@ -1966,7 +1966,7 @@
     "norm": "zroin os 17",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "frontier",
       "matchedAnswerId": "zorin-os-17"
     }
   },
@@ -1975,7 +1975,7 @@
     "norm": "zorin os1 7",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "frontier",
       "matchedAnswerId": "zorin-os-17"
     }
   },
@@ -1984,7 +1984,7 @@
     "norm": "zorinos 17",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "frontier",
       "matchedAnswerId": "zorin-os-17"
     }
   },
@@ -1993,7 +1993,7 @@
     "norm": "zori nos",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "frontier",
       "matchedAnswerId": "zorin-os-17"
     }
   },
@@ -2002,7 +2002,7 @@
     "norm": "zroin os",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "frontier",
       "matchedAnswerId": "zorin-os-17"
     }
   },
@@ -2011,7 +2011,7 @@
     "norm": "zorino s",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "frontier",
       "matchedAnswerId": "zorin-os-17"
     }
   },
@@ -2020,7 +2020,7 @@
     "norm": "zori os",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "frontier",
       "matchedAnswerId": "zorin-os-17"
     }
   },
@@ -2029,7 +2029,7 @@
     "norm": "garuda linxu 2024.06",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "frontier",
       "matchedAnswerId": "garuda-linux-2024dot06"
     }
   },
@@ -2038,7 +2038,7 @@
     "norm": "grauda linux 2024.06",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "frontier",
       "matchedAnswerId": "garuda-linux-2024dot06"
     }
   },
@@ -2047,7 +2047,7 @@
     "norm": "garuda linux 20240.6",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "frontier",
       "matchedAnswerId": "garuda-linux-2024dot06"
     }
   },
@@ -2056,7 +2056,7 @@
     "norm": "garuda linx 2024.06",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "frontier",
       "matchedAnswerId": "garuda-linux-2024dot06"
     }
   },
@@ -2065,7 +2065,7 @@
     "norm": "garudal inux",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "frontier",
       "matchedAnswerId": "garuda-linux-2024dot06"
     }
   },
@@ -2074,7 +2074,7 @@
     "norm": "grauda linux",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "frontier",
       "matchedAnswerId": "garuda-linux-2024dot06"
     }
   },
@@ -2083,7 +2083,7 @@
     "norm": "garuda liunx",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "frontier",
       "matchedAnswerId": "garuda-linux-2024dot06"
     }
   },
@@ -2092,7 +2092,7 @@
     "norm": "garudalinux",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "frontier",
       "matchedAnswerId": "garuda-linux-2024dot06"
     }
   },
@@ -2101,7 +2101,7 @@
     "norm": "arch linux2 024.09.01",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "arch-linux-2024dot09dot01"
     }
   },
@@ -2110,7 +2110,7 @@
     "norm": "acrh linux 2024.09.01",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "arch-linux-2024dot09dot01"
     }
   },
@@ -2119,7 +2119,7 @@
     "norm": "arch linux 2024.090.1",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "arch-linux-2024dot09dot01"
     }
   },
@@ -2128,7 +2128,7 @@
     "norm": "arch linux2024.09.01",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "arch-linux-2024dot09dot01"
     }
   },
@@ -2137,7 +2137,7 @@
     "norm": "arch ilnux",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "arch-linux-2024dot09dot01"
     }
   },
@@ -2146,7 +2146,7 @@
     "norm": "acrh linux",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "arch-linux-2024dot09dot01"
     }
   },
@@ -2155,7 +2155,7 @@
     "norm": "arch liunx",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "arch-linux-2024dot09dot01"
     }
   },
@@ -2164,7 +2164,7 @@
     "norm": "arch inux",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "arch-linux-2024dot09dot01"
     }
   },
@@ -2173,7 +2173,7 @@
     "norm": "solu s4.5",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "solus-4dot5"
     }
   },
@@ -2182,7 +2182,7 @@
     "norm": "slous 4.5",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "solus-4dot5"
     }
   },
@@ -2191,7 +2191,7 @@
     "norm": "solus .45",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "solus-4dot5"
     }
   },
@@ -2200,7 +2200,7 @@
     "norm": "solu 4.5",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "solus-4dot5"
     }
   },
@@ -2209,7 +2209,7 @@
     "norm": "deepi n23.2",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "deepin-23dot2"
     }
   },
@@ -2218,7 +2218,7 @@
     "norm": "deepin 2.32",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "deepin-23dot2"
     }
   },
@@ -2227,7 +2227,7 @@
     "norm": "deepi 23.2",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "deepin-23dot2"
     }
   },
@@ -2236,7 +2236,7 @@
     "norm": "deeipn",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "deepin-23dot2"
     }
   },
@@ -2245,7 +2245,7 @@
     "norm": "deein",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "deepin-23dot2"
     }
   },
@@ -2254,7 +2254,7 @@
     "norm": "freebs d14.0",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "freebsd-14dot0"
     }
   },
@@ -2263,7 +2263,7 @@
     "norm": "ferebsd 14.0",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "freebsd-14dot0"
     }
   },
@@ -2272,7 +2272,7 @@
     "norm": "freebsd 1.40",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "freebsd-14dot0"
     }
   },
@@ -2281,7 +2281,7 @@
     "norm": "freebs 14.0",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "freebsd-14dot0"
     }
   },
@@ -2290,7 +2290,7 @@
     "norm": "frebesd",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "freebsd-14dot0"
     }
   },
@@ -2299,7 +2299,7 @@
     "norm": "ferebsd",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "freebsd-14dot0"
     }
   },
@@ -2308,7 +2308,7 @@
     "norm": "freesbd",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "freebsd-14dot0"
     }
   },
@@ -2317,7 +2317,7 @@
     "norm": "frebsd",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "freebsd-14dot0"
     }
   },
@@ -2326,7 +2326,7 @@
     "norm": "npm",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "npm"
     }
   },
@@ -2335,7 +2335,7 @@
     "norm": "npmjs",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "npm"
     }
   },
@@ -2344,7 +2344,7 @@
     "norm": "npmjs.com",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "npm"
     }
   },
@@ -2353,7 +2353,7 @@
     "norm": "pypi",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "pypi"
     }
   },
@@ -2362,7 +2362,7 @@
     "norm": "pypi.org",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "pypi"
     }
   },
@@ -2371,7 +2371,7 @@
     "norm": "maven central",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "maven-central"
     }
   },
@@ -2380,7 +2380,7 @@
     "norm": "maven-central",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "maven-central"
     }
   },
@@ -2389,7 +2389,7 @@
     "norm": "central.maven.org",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "maven-central"
     }
   },
@@ -2398,7 +2398,7 @@
     "norm": "maven",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "maven-central"
     }
   },
@@ -2407,7 +2407,7 @@
     "norm": "rubygems",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "rubygems"
     }
   },
@@ -2416,7 +2416,7 @@
     "norm": "rubygems.org",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "rubygems"
     }
   },
@@ -2650,7 +2650,7 @@
     "norm": "npmj.scom",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "npm"
     }
   },
@@ -2659,7 +2659,7 @@
     "norm": "nmpjs.com",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "npm"
     }
   },
@@ -2668,7 +2668,7 @@
     "norm": "npmjs.ocm",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "npm"
     }
   },
@@ -2677,7 +2677,7 @@
     "norm": "npmj.com",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "npm"
     }
   },
@@ -2686,7 +2686,7 @@
     "norm": "pypio.rg",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "pypi"
     }
   },
@@ -2695,7 +2695,7 @@
     "norm": "ppyi.org",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "pypi"
     }
   },
@@ -2704,7 +2704,7 @@
     "norm": "pypi.rog",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "pypi"
     }
   },
@@ -2713,7 +2713,7 @@
     "norm": "pypiorg",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "pypi"
     }
   },
@@ -2722,7 +2722,7 @@
     "norm": "maven ecntral",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "maven-central"
     }
   },
@@ -2731,7 +2731,7 @@
     "norm": "mvaen central",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "maven-central"
     }
   },
@@ -2740,7 +2740,7 @@
     "norm": "maven centarl",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "maven-central"
     }
   },
@@ -2749,7 +2749,7 @@
     "norm": "maven entral",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "maven-central"
     }
   },
@@ -2758,7 +2758,7 @@
     "norm": "maven-ecntral",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "maven-central"
     }
   },
@@ -2767,7 +2767,7 @@
     "norm": "mvaen-central",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "maven-central"
     }
   },
@@ -2776,7 +2776,7 @@
     "norm": "maven-centarl",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "maven-central"
     }
   },
@@ -2785,7 +2785,7 @@
     "norm": "maven-entral",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "maven-central"
     }
   },
@@ -2794,7 +2794,7 @@
     "norm": "central.amven.org",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "maven-central"
     }
   },
@@ -2803,7 +2803,7 @@
     "norm": "cnetral.maven.org",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "maven-central"
     }
   },
@@ -2812,7 +2812,7 @@
     "norm": "central.maven.rog",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "maven-central"
     }
   },
@@ -2821,7 +2821,7 @@
     "norm": "central.aven.org",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "maven-central"
     }
   },
@@ -2830,7 +2830,7 @@
     "norm": "rubyegms",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "rubygems"
     }
   },
@@ -2839,7 +2839,7 @@
     "norm": "rbuygems",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "rubygems"
     }
   },
@@ -2848,7 +2848,7 @@
     "norm": "rubygmes",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "rubygems"
     }
   },
@@ -2857,7 +2857,7 @@
     "norm": "rubyems",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "rubygems"
     }
   },
@@ -2866,7 +2866,7 @@
     "norm": "rubygesm.org",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "rubygems"
     }
   },
@@ -2875,7 +2875,7 @@
     "norm": "rbuygems.org",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "rubygems"
     }
   },
@@ -2884,7 +2884,7 @@
     "norm": "rubygems.rog",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "rubygems"
     }
   },
@@ -2893,7 +2893,7 @@
     "norm": "rubyges.org",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "rubygems"
     }
   },
@@ -3640,7 +3640,7 @@
     "norm": "ibm system/360 model 91",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-360-model-91"
     }
   },
@@ -3649,7 +3649,7 @@
     "norm": "system/360 model 91",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-360-model-91"
     }
   },
@@ -3658,7 +3658,7 @@
     "norm": "ibm 360/91",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-360-model-91"
     }
   },
@@ -3667,7 +3667,7 @@
     "norm": "ibm system/360",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-360-model-91"
     }
   },
@@ -3676,7 +3676,7 @@
     "norm": "system/360",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-360-model-91"
     }
   },
@@ -3685,7 +3685,7 @@
     "norm": "ibm system/370 model 158",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-158"
     }
   },
@@ -3694,7 +3694,7 @@
     "norm": "system/370 model 158",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-158"
     }
   },
@@ -3703,7 +3703,7 @@
     "norm": "ibm 370/158",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-158"
     }
   },
@@ -3712,7 +3712,7 @@
     "norm": "ibm system/370 model 168",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-168"
     }
   },
@@ -3721,7 +3721,7 @@
     "norm": "system/370 model 168",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-168"
     }
   },
@@ -3730,7 +3730,7 @@
     "norm": "ibm 370/168",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-168"
     }
   },
@@ -3739,7 +3739,7 @@
     "norm": "ibm zseries 900",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-zseries-900"
     }
   },
@@ -3748,7 +3748,7 @@
     "norm": "zseries 900",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-zseries-900"
     }
   },
@@ -3757,7 +3757,7 @@
     "norm": "ibm z900",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-zseries-900"
     }
   },
@@ -3766,7 +3766,7 @@
     "norm": "univac 1100/10",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "univac-1100-10"
     }
   },
@@ -3775,7 +3775,7 @@
     "norm": "1100/10",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "univac-1100-10"
     }
   },
@@ -3784,7 +3784,7 @@
     "norm": "honeywell 6180",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "honeywell-6180"
     }
   },
@@ -3793,7 +3793,7 @@
     "norm": "ibm 3090 model 200",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "ibm-3090-model-200"
     }
   },
@@ -3802,7 +3802,7 @@
     "norm": "ibm 3090/200",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "ibm-3090-model-200"
     }
   },
@@ -3811,7 +3811,7 @@
     "norm": "ibm 3090",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "ibm-3090-model-200"
     }
   },
@@ -3820,7 +3820,7 @@
     "norm": "ibm 4381",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "ibm-4381"
     }
   },
@@ -3829,7 +3829,7 @@
     "norm": "ibm 9370",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "ibm-9370"
     }
   },
@@ -3865,7 +3865,7 @@
     "norm": "burroughs b5000",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "burroughs-b5000"
     }
   },
@@ -3874,7 +3874,7 @@
     "norm": "ibm system/370 model 145",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-145"
     }
   },
@@ -3883,7 +3883,7 @@
     "norm": "system/370 model 145",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-145"
     }
   },
@@ -3892,7 +3892,7 @@
     "norm": "ibm system/370 model 155",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-155"
     }
   },
@@ -3901,7 +3901,7 @@
     "norm": "system/370 model 155",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-155"
     }
   },
@@ -3910,7 +3910,7 @@
     "norm": "univac 1100/20",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "univac-1100-20"
     }
   },
@@ -3919,7 +3919,7 @@
     "norm": "1100/20",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "univac-1100-20"
     }
   },
@@ -3928,7 +3928,7 @@
     "norm": "cdc 6400",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "cdc-6400"
     }
   },
@@ -3937,7 +3937,7 @@
     "norm": "control data corporation 6400",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "cdc-6400"
     }
   },
@@ -3946,7 +3946,7 @@
     "norm": "ibm system/630 model 91",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-360-model-91"
     }
   },
@@ -3955,7 +3955,7 @@
     "norm": "imb system/360 model 91",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-360-model-91"
     }
   },
@@ -3964,7 +3964,7 @@
     "norm": "ibm system/360 model9 1",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-360-model-91"
     }
   },
@@ -3973,7 +3973,7 @@
     "norm": "ibm system/60 model 91",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-360-model-91"
     }
   },
@@ -3982,7 +3982,7 @@
     "norm": "system/36 0model 91",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-360-model-91"
     }
   },
@@ -3991,7 +3991,7 @@
     "norm": "ssytem/360 model 91",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-360-model-91"
     }
   },
@@ -4000,7 +4000,7 @@
     "norm": "system/360 model9 1",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-360-model-91"
     }
   },
@@ -4009,7 +4009,7 @@
     "norm": "system/36 model 91",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-360-model-91"
     }
   },
@@ -4018,7 +4018,7 @@
     "norm": "ibm 306/91",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-360-model-91"
     }
   },
@@ -4027,7 +4027,7 @@
     "norm": "imb 360/91",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-360-model-91"
     }
   },
@@ -4036,7 +4036,7 @@
     "norm": "ibm 3609/1",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-360-model-91"
     }
   },
@@ -4045,7 +4045,7 @@
     "norm": "ibm 30/91",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-360-model-91"
     }
   },
@@ -4054,7 +4054,7 @@
     "norm": "ibm sysetm/360",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-360-model-91"
     }
   },
@@ -4063,7 +4063,7 @@
     "norm": "imb system/360",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-360-model-91"
     }
   },
@@ -4072,7 +4072,7 @@
     "norm": "ibm system/630",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-360-model-91"
     }
   },
@@ -4081,7 +4081,7 @@
     "norm": "ibm sysem/360",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-360-model-91"
     }
   },
@@ -4090,7 +4090,7 @@
     "norm": "syste/m360",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-360-model-91"
     }
   },
@@ -4099,7 +4099,7 @@
     "norm": "ssytem/360",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-360-model-91"
     }
   },
@@ -4108,7 +4108,7 @@
     "norm": "system/630",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-360-model-91"
     }
   },
@@ -4117,7 +4117,7 @@
     "norm": "syste/360",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-360-model-91"
     }
   },
@@ -4126,7 +4126,7 @@
     "norm": "ibm system/307 model 158",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-158"
     }
   },
@@ -4135,7 +4135,7 @@
     "norm": "imb system/370 model 158",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-158"
     }
   },
@@ -4144,7 +4144,7 @@
     "norm": "ibm system/370 model 518",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-158"
     }
   },
@@ -4153,7 +4153,7 @@
     "norm": "ibm system/30 model 158",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-158"
     }
   },
@@ -4162,7 +4162,7 @@
     "norm": "system/370m odel 158",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-158"
     }
   },
@@ -4171,7 +4171,7 @@
     "norm": "ssytem/370 model 158",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-158"
     }
   },
@@ -4180,7 +4180,7 @@
     "norm": "system/370 model 518",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-158"
     }
   },
@@ -4189,7 +4189,7 @@
     "norm": "system/370model 158",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-158"
     }
   },
@@ -4198,7 +4198,7 @@
     "norm": "ibm 307/158",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-158"
     }
   },
@@ -4207,7 +4207,7 @@
     "norm": "imb 370/158",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-158"
     }
   },
@@ -4216,7 +4216,7 @@
     "norm": "ibm 370/518",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-158"
     }
   },
@@ -4225,7 +4225,7 @@
     "norm": "ibm 30/158",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-158"
     }
   },
@@ -4234,7 +4234,7 @@
     "norm": "ibm system/307 model 168",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-168"
     }
   },
@@ -4243,7 +4243,7 @@
     "norm": "imb system/370 model 168",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-168"
     }
   },
@@ -4252,7 +4252,7 @@
     "norm": "ibm system/370 model 618",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-168"
     }
   },
@@ -4261,7 +4261,7 @@
     "norm": "ibm system/30 model 168",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-168"
     }
   },
@@ -4270,7 +4270,7 @@
     "norm": "system/370m odel 168",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-168"
     }
   },
@@ -4279,7 +4279,7 @@
     "norm": "ssytem/370 model 168",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-168"
     }
   },
@@ -4288,7 +4288,7 @@
     "norm": "system/370 model 618",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-168"
     }
   },
@@ -4297,7 +4297,7 @@
     "norm": "system/370model 168",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-168"
     }
   },
@@ -4306,7 +4306,7 @@
     "norm": "ibm 307/168",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-168"
     }
   },
@@ -4315,7 +4315,7 @@
     "norm": "imb 370/168",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-168"
     }
   },
@@ -4324,7 +4324,7 @@
     "norm": "ibm 370/618",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-168"
     }
   },
@@ -4333,7 +4333,7 @@
     "norm": "ibm 30/168",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-168"
     }
   },
@@ -4342,7 +4342,7 @@
     "norm": "ibm zseires 900",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-zseries-900"
     }
   },
@@ -4351,7 +4351,7 @@
     "norm": "imb zseries 900",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-zseries-900"
     }
   },
@@ -4360,7 +4360,7 @@
     "norm": "ibm zseries 090",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-zseries-900"
     }
   },
@@ -4369,7 +4369,7 @@
     "norm": "ibm zseies 900",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-zseries-900"
     }
   },
@@ -4378,7 +4378,7 @@
     "norm": "zserise 900",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-zseries-900"
     }
   },
@@ -4387,7 +4387,7 @@
     "norm": "zesries 900",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-zseries-900"
     }
   },
@@ -4396,7 +4396,7 @@
     "norm": "zseries 090",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-zseries-900"
     }
   },
@@ -4405,7 +4405,7 @@
     "norm": "zseris 900",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-zseries-900"
     }
   },
@@ -4414,7 +4414,7 @@
     "norm": "ibm 9z00",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-zseries-900"
     }
   },
@@ -4423,7 +4423,7 @@
     "norm": "imb z900",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-zseries-900"
     }
   },
@@ -4432,7 +4432,7 @@
     "norm": "ibm z090",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-zseries-900"
     }
   },
@@ -4441,7 +4441,7 @@
     "norm": "ibm 900",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-zseries-900"
     }
   },
@@ -4450,7 +4450,7 @@
     "norm": "uinvac 1100/10",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "univac-1100-10"
     }
   },
@@ -4459,7 +4459,7 @@
     "norm": "univac 11001/0",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "univac-1100-10"
     }
   },
@@ -4468,7 +4468,7 @@
     "norm": "univac 100/10",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "univac-1100-10"
     }
   },
@@ -4477,7 +4477,7 @@
     "norm": "110/010",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "univac-1100-10"
     }
   },
@@ -4486,7 +4486,7 @@
     "norm": "1010/10",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "univac-1100-10"
     }
   },
@@ -4495,7 +4495,7 @@
     "norm": "11001/0",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "univac-1100-10"
     }
   },
@@ -4504,7 +4504,7 @@
     "norm": "110/10",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "univac-1100-10"
     }
   },
@@ -4513,7 +4513,7 @@
     "norm": "hnoeywell 6180",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "honeywell-6180"
     }
   },
@@ -4522,7 +4522,7 @@
     "norm": "honeywell 6810",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "honeywell-6180"
     }
   },
@@ -4531,7 +4531,7 @@
     "norm": "honeywel 6180",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "honeywell-6180"
     }
   },
@@ -4540,7 +4540,7 @@
     "norm": "ibm 3090 omdel 200",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "ibm-3090-model-200"
     }
   },
@@ -4549,7 +4549,7 @@
     "norm": "imb 3090 model 200",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "ibm-3090-model-200"
     }
   },
@@ -4558,7 +4558,7 @@
     "norm": "ibm 3090 model 020",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "ibm-3090-model-200"
     }
   },
@@ -4567,7 +4567,7 @@
     "norm": "ibm 3090 odel 200",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "ibm-3090-model-200"
     }
   },
@@ -4576,7 +4576,7 @@
     "norm": "ibm 3009/200",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "ibm-3090-model-200"
     }
   },
@@ -4585,7 +4585,7 @@
     "norm": "imb 3090/200",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "ibm-3090-model-200"
     }
   },
@@ -4594,7 +4594,7 @@
     "norm": "ibm 3090/020",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "ibm-3090-model-200"
     }
   },
@@ -4603,7 +4603,7 @@
     "norm": "ibm 300/200",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "ibm-3090-model-200"
     }
   },
@@ -4612,7 +4612,7 @@
     "norm": "ibm 0390",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "ibm-3090-model-200"
     }
   },
@@ -4621,7 +4621,7 @@
     "norm": "imb 3090",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "ibm-3090-model-200"
     }
   },
@@ -4630,7 +4630,7 @@
     "norm": "ibm 3900",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "ibm-3090-model-200"
     }
   },
@@ -4639,7 +4639,7 @@
     "norm": "ibm 090",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "ibm-3090-model-200"
     }
   },
@@ -4648,7 +4648,7 @@
     "norm": "ibm 3481",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "ibm-4381"
     }
   },
@@ -4657,7 +4657,7 @@
     "norm": "imb 4381",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "ibm-4381"
     }
   },
@@ -4666,7 +4666,7 @@
     "norm": "ibm 4831",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "ibm-4381"
     }
   },
@@ -4675,7 +4675,7 @@
     "norm": "ibm 381",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "ibm-4381"
     }
   },
@@ -4684,7 +4684,7 @@
     "norm": "ibm 3970",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "ibm-9370"
     }
   },
@@ -4693,7 +4693,7 @@
     "norm": "imb 9370",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "ibm-9370"
     }
   },
@@ -4702,7 +4702,7 @@
     "norm": "ibm 9730",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "ibm-9370"
     }
   },
@@ -4711,7 +4711,7 @@
     "norm": "ibm 370",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "ibm-9370"
     }
   },
@@ -4810,7 +4810,7 @@
     "norm": "burrougsh b5000",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "burroughs-b5000"
     }
   },
@@ -4819,7 +4819,7 @@
     "norm": "bruroughs b5000",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "burroughs-b5000"
     }
   },
@@ -4828,7 +4828,7 @@
     "norm": "burrougs b5000",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "burroughs-b5000"
     }
   },
@@ -4837,7 +4837,7 @@
     "norm": "ibm system/307 model 145",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-145"
     }
   },
@@ -4846,7 +4846,7 @@
     "norm": "imb system/370 model 145",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-145"
     }
   },
@@ -4855,7 +4855,7 @@
     "norm": "ibm system/370 model 415",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-145"
     }
   },
@@ -4864,7 +4864,7 @@
     "norm": "ibm system/30 model 145",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-145"
     }
   },
@@ -4873,7 +4873,7 @@
     "norm": "system/370m odel 145",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-145"
     }
   },
@@ -4882,7 +4882,7 @@
     "norm": "ssytem/370 model 145",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-145"
     }
   },
@@ -4891,7 +4891,7 @@
     "norm": "system/370 model 415",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-145"
     }
   },
@@ -4900,7 +4900,7 @@
     "norm": "system/370model 145",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-145"
     }
   },
@@ -4909,7 +4909,7 @@
     "norm": "ibm system/307 model 155",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-155"
     }
   },
@@ -4918,7 +4918,7 @@
     "norm": "imb system/370 model 155",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-155"
     }
   },
@@ -4927,7 +4927,7 @@
     "norm": "ibm system/370 model 515",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-155"
     }
   },
@@ -4936,7 +4936,7 @@
     "norm": "ibm system/30 model 155",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-155"
     }
   },
@@ -4945,7 +4945,7 @@
     "norm": "system/370m odel 155",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-155"
     }
   },
@@ -4954,7 +4954,7 @@
     "norm": "ssytem/370 model 155",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-155"
     }
   },
@@ -4963,7 +4963,7 @@
     "norm": "system/370 model 515",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-155"
     }
   },
@@ -4972,7 +4972,7 @@
     "norm": "system/370model 155",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "ibm-system-370-model-155"
     }
   },
@@ -4981,7 +4981,7 @@
     "norm": "uinvac 1100/20",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "univac-1100-20"
     }
   },
@@ -4990,7 +4990,7 @@
     "norm": "univac 11002/0",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "univac-1100-20"
     }
   },
@@ -4999,7 +4999,7 @@
     "norm": "univac 100/20",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "univac-1100-20"
     }
   },
@@ -5008,7 +5008,7 @@
     "norm": "110/020",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "univac-1100-20"
     }
   },
@@ -5017,7 +5017,7 @@
     "norm": "1010/20",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "univac-1100-20"
     }
   },
@@ -5026,7 +5026,7 @@
     "norm": "11002/0",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "univac-1100-20"
     }
   },
@@ -5035,7 +5035,7 @@
     "norm": "110/20",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "univac-1100-20"
     }
   },
@@ -5044,7 +5044,7 @@
     "norm": "cdc 4600",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "cdc-6400"
     }
   },
@@ -5053,7 +5053,7 @@
     "norm": "ccd 6400",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "cdc-6400"
     }
   },
@@ -5062,7 +5062,7 @@
     "norm": "cdc 6040",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "cdc-6400"
     }
   },
@@ -5071,7 +5071,7 @@
     "norm": "cdc 400",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "cdc-6400"
     }
   },
@@ -5080,7 +5080,7 @@
     "norm": "control data croporation 6400",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "cdc-6400"
     }
   },
@@ -5089,7 +5089,7 @@
     "norm": "cnotrol data corporation 6400",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "cdc-6400"
     }
   },
@@ -5098,7 +5098,7 @@
     "norm": "control data corporation 6040",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "cdc-6400"
     }
   },
@@ -5107,7 +5107,7 @@
     "norm": "control data crporation 6400",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "cdc-6400"
     }
   },
@@ -5116,7 +5116,7 @@
     "norm": "cypher",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "cypher"
     }
   },
@@ -5125,7 +5125,7 @@
     "norm": "cypher query language",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "cypher"
     }
   },
@@ -5134,7 +5134,7 @@
     "norm": "gremlin",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "baseline",
       "matchedAnswerId": "gremlin"
     }
   },
@@ -5143,7 +5143,7 @@
     "norm": "apache gremlin",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "baseline",
       "matchedAnswerId": "gremlin"
     }
   },
@@ -5152,7 +5152,7 @@
     "norm": "sparql",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "baseline",
       "matchedAnswerId": "sparql"
     }
   },
@@ -5161,7 +5161,7 @@
     "norm": "sparql protocol and rdf query language",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "baseline",
       "matchedAnswerId": "sparql"
     }
   },
@@ -5170,7 +5170,7 @@
     "norm": "gsql",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "gsql"
     }
   },
@@ -5179,7 +5179,7 @@
     "norm": "tigergraph gsql",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "gsql"
     }
   },
@@ -5188,7 +5188,7 @@
     "norm": "opencypher",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "opencypher"
     }
   },
@@ -5197,7 +5197,7 @@
     "norm": "opencypher specification",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "opencypher"
     }
   },
@@ -5206,7 +5206,7 @@
     "norm": "gql",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "gql"
     }
   },
@@ -5215,7 +5215,7 @@
     "norm": "iso/iec 39075 graph query language",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "gql"
     }
   },
@@ -5224,7 +5224,7 @@
     "norm": "cypher-dsl",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "cypher-dsl"
     }
   },
@@ -5233,7 +5233,7 @@
     "norm": "cypher domain specific language",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "cypher-dsl"
     }
   },
@@ -5242,7 +5242,7 @@
     "norm": "cypher for neo4j desktop",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "cypher-for-neo4j-desktop"
     }
   },
@@ -5251,7 +5251,7 @@
     "norm": "neo4j cypher",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "cypher-for-neo4j-desktop"
     }
   },
@@ -5260,7 +5260,7 @@
     "norm": "sql/pgq",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "sql-pgq"
     }
   },
@@ -5269,7 +5269,7 @@
     "norm": "sql for property graphs",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "sql-pgq"
     }
   },
@@ -5314,7 +5314,7 @@
     "norm": "cayley mql (map query language",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "cayley-mql-map-query-language"
     }
   },
@@ -5323,7 +5323,7 @@
     "norm": "mql",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "cayley-mql-map-query-language"
     }
   },
@@ -5332,7 +5332,7 @@
     "norm": "cayley query language",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "cayley-mql-map-query-language"
     }
   },
@@ -5341,7 +5341,7 @@
     "norm": "cypehr",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "cypher"
     }
   },
@@ -5350,7 +5350,7 @@
     "norm": "cpyher",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "cypher"
     }
   },
@@ -5359,7 +5359,7 @@
     "norm": "cyper",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "cypher"
     }
   },
@@ -5368,7 +5368,7 @@
     "norm": "cypher queyr language",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "cypher"
     }
   },
@@ -5377,7 +5377,7 @@
     "norm": "cpyher query language",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "cypher"
     }
   },
@@ -5386,7 +5386,7 @@
     "norm": "cypher query langugae",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "cypher"
     }
   },
@@ -5395,7 +5395,7 @@
     "norm": "cypher quey language",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "cypher"
     }
   },
@@ -5404,7 +5404,7 @@
     "norm": "grelmin",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "baseline",
       "matchedAnswerId": "gremlin"
     }
   },
@@ -5413,7 +5413,7 @@
     "norm": "germlin",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "baseline",
       "matchedAnswerId": "gremlin"
     }
   },
@@ -5422,7 +5422,7 @@
     "norm": "gremiln",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "baseline",
       "matchedAnswerId": "gremlin"
     }
   },
@@ -5431,7 +5431,7 @@
     "norm": "grelin",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "baseline",
       "matchedAnswerId": "gremlin"
     }
   },
@@ -5440,7 +5440,7 @@
     "norm": "apache rgemlin",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "baseline",
       "matchedAnswerId": "gremlin"
     }
   },
@@ -5449,7 +5449,7 @@
     "norm": "aapche gremlin",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "baseline",
       "matchedAnswerId": "gremlin"
     }
   },
@@ -5458,7 +5458,7 @@
     "norm": "apache gremiln",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "baseline",
       "matchedAnswerId": "gremlin"
     }
   },
@@ -5467,7 +5467,7 @@
     "norm": "apache remlin",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "baseline",
       "matchedAnswerId": "gremlin"
     }
   },
@@ -5476,7 +5476,7 @@
     "norm": "spaqrl",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "baseline",
       "matchedAnswerId": "sparql"
     }
   },
@@ -5485,7 +5485,7 @@
     "norm": "saprql",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "baseline",
       "matchedAnswerId": "sparql"
     }
   },
@@ -5494,7 +5494,7 @@
     "norm": "spaql",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "baseline",
       "matchedAnswerId": "sparql"
     }
   },
@@ -5503,7 +5503,7 @@
     "norm": "sparql protocol andr df query language",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "baseline",
       "matchedAnswerId": "sparql"
     }
   },
@@ -5512,7 +5512,7 @@
     "norm": "saprql protocol and rdf query language",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "baseline",
       "matchedAnswerId": "sparql"
     }
   },
@@ -5521,7 +5521,7 @@
     "norm": "sparql protocol and rdf query langugae",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "baseline",
       "matchedAnswerId": "sparql"
     }
   },
@@ -5530,7 +5530,7 @@
     "norm": "sparql protocol andrdf query language",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "baseline",
       "matchedAnswerId": "sparql"
     }
   },
@@ -5539,7 +5539,7 @@
     "norm": "tigergrpah gsql",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "gsql"
     }
   },
@@ -5548,7 +5548,7 @@
     "norm": "tgiergraph gsql",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "gsql"
     }
   },
@@ -5557,7 +5557,7 @@
     "norm": "tigergraph gqsl",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "gsql"
     }
   },
@@ -5566,7 +5566,7 @@
     "norm": "tigergrph gsql",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "gsql"
     }
   },
@@ -5575,7 +5575,7 @@
     "norm": "opencpyher",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "opencypher"
     }
   },
@@ -5584,7 +5584,7 @@
     "norm": "oepncypher",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "opencypher"
     }
   },
@@ -5593,7 +5593,7 @@
     "norm": "opencypehr",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "opencypher"
     }
   },
@@ -5602,7 +5602,7 @@
     "norm": "opencpher",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "opencypher"
     }
   },
@@ -5611,7 +5611,7 @@
     "norm": "opencypher sepcification",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "opencypher"
     }
   },
@@ -5620,7 +5620,7 @@
     "norm": "oepncypher specification",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "opencypher"
     }
   },
@@ -5629,7 +5629,7 @@
     "norm": "opencypher specificatoin",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "opencypher"
     }
   },
@@ -5638,7 +5638,7 @@
     "norm": "opencypher secification",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "opencypher"
     }
   },
@@ -5647,7 +5647,7 @@
     "norm": "iso/iec 39075 grahp query language",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "gql"
     }
   },
@@ -5656,7 +5656,7 @@
     "norm": "ios/iec 39075 graph query language",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "gql"
     }
   },
@@ -5665,7 +5665,7 @@
     "norm": "iso/iec 39075 graph query langugae",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "gql"
     }
   },
@@ -5674,7 +5674,7 @@
     "norm": "iso/iec 39075 grah query language",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "gql"
     }
   },
@@ -5683,7 +5683,7 @@
     "norm": "cyphe-rdsl",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "cypher-dsl"
     }
   },
@@ -5692,7 +5692,7 @@
     "norm": "cpyher-dsl",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "cypher-dsl"
     }
   },
@@ -5701,7 +5701,7 @@
     "norm": "cypher-sdl",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "cypher-dsl"
     }
   },
@@ -5710,7 +5710,7 @@
     "norm": "cyphe-dsl",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "cypher-dsl"
     }
   },
@@ -5719,7 +5719,7 @@
     "norm": "cypher domain sepcific language",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "cypher-dsl"
     }
   },
@@ -5728,7 +5728,7 @@
     "norm": "cpyher domain specific language",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "cypher-dsl"
     }
   },
@@ -5737,7 +5737,7 @@
     "norm": "cypher domain specific langugae",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "cypher-dsl"
     }
   },
@@ -5746,7 +5746,7 @@
     "norm": "cypher domain secific language",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "cypher-dsl"
     }
   },
@@ -5755,7 +5755,7 @@
     "norm": "cypher for noe4j desktop",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "cypher-for-neo4j-desktop"
     }
   },
@@ -5764,7 +5764,7 @@
     "norm": "cpyher for neo4j desktop",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "cypher-for-neo4j-desktop"
     }
   },
@@ -5773,7 +5773,7 @@
     "norm": "cypher for neo4j deskotp",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "cypher-for-neo4j-desktop"
     }
   },
@@ -5782,7 +5782,7 @@
     "norm": "cypher for no4j desktop",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "cypher-for-neo4j-desktop"
     }
   },
@@ -5791,7 +5791,7 @@
     "norm": "neo4j ycpher",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "cypher-for-neo4j-desktop"
     }
   },
@@ -5800,7 +5800,7 @@
     "norm": "noe4j cypher",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "cypher-for-neo4j-desktop"
     }
   },
@@ -5809,7 +5809,7 @@
     "norm": "neo4j cypehr",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "cypher-for-neo4j-desktop"
     }
   },
@@ -5818,7 +5818,7 @@
     "norm": "neo4j ypher",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "cypher-for-neo4j-desktop"
     }
   },
@@ -5827,7 +5827,7 @@
     "norm": "sqlp/gq",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "sql-pgq"
     }
   },
@@ -5836,7 +5836,7 @@
     "norm": "slq/pgq",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "sql-pgq"
     }
   },
@@ -5845,7 +5845,7 @@
     "norm": "sql/gpq",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "sql-pgq"
     }
   },
@@ -5854,7 +5854,7 @@
     "norm": "sqlpgq",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "sql-pgq"
     }
   },
@@ -5863,7 +5863,7 @@
     "norm": "sql for proeprty graphs",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "sql-pgq"
     }
   },
@@ -5872,7 +5872,7 @@
     "norm": "slq for property graphs",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "sql-pgq"
     }
   },
@@ -5881,7 +5881,7 @@
     "norm": "sql for property grahps",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "sql-pgq"
     }
   },
@@ -5890,7 +5890,7 @@
     "norm": "sql for proerty graphs",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "sql-pgq"
     }
   },
@@ -5989,7 +5989,7 @@
     "norm": "cayley mql (mapq uery language",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "cayley-mql-map-query-language"
     }
   },
@@ -5998,7 +5998,7 @@
     "norm": "cyaley mql (map query language",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "cayley-mql-map-query-language"
     }
   },
@@ -6007,7 +6007,7 @@
     "norm": "cayley mql (map query langugae",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "cayley-mql-map-query-language"
     }
   },
@@ -6016,7 +6016,7 @@
     "norm": "cayley mql (mapquery language",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "cayley-mql-map-query-language"
     }
   },
@@ -6025,7 +6025,7 @@
     "norm": "cayley queyr language",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "cayley-mql-map-query-language"
     }
   },
@@ -6034,7 +6034,7 @@
     "norm": "cyaley query language",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "cayley-mql-map-query-language"
     }
   },
@@ -6043,7 +6043,7 @@
     "norm": "cayley query langugae",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "cayley-mql-map-query-language"
     }
   },
@@ -6052,7 +6052,7 @@
     "norm": "cayley quey language",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "cayley-mql-map-query-language"
     }
   },
@@ -6061,7 +6061,7 @@
     "norm": "proximal policy optimization (ppo",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "proximal-policy-optimization-ppo"
     }
   },
@@ -6070,7 +6070,7 @@
     "norm": "ppo",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "proximal-policy-optimization-ppo"
     }
   },
@@ -6079,7 +6079,7 @@
     "norm": "soft actor‐critic (sac",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "soft-actor-critic-sac"
     }
   },
@@ -6088,7 +6088,7 @@
     "norm": "sac",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "soft-actor-critic-sac"
     }
   },
@@ -6097,7 +6097,7 @@
     "norm": "rainbow dqn (combination of dqn improvements",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "rainbow-dqn-combination-of-dqn-improvements"
     }
   },
@@ -6106,7 +6106,7 @@
     "norm": "rainbow",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "rainbow-dqn-combination-of-dqn-improvements"
     }
   },
@@ -6115,7 +6115,7 @@
     "norm": "rainbow dqn",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "rainbow-dqn-combination-of-dqn-improvements"
     }
   },
@@ -6124,7 +6124,7 @@
     "norm": "maximum a posteriori policy optimisation (mpo",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "maximum-a-posteriori-policy-optimisation-mpo"
     }
   },
@@ -6133,7 +6133,7 @@
     "norm": "mpo",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "maximum-a-posteriori-policy-optimisation-mpo"
     }
   },
@@ -6142,7 +6142,7 @@
     "norm": "actor‐critic using kronecker‐factored trust region (acktr",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "actor-critic-using-kronecker-factored-trust-region-acktr"
     }
   },
@@ -6151,7 +6151,7 @@
     "norm": "acktr",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "actor-critic-using-kronecker-factored-trust-region-acktr"
     }
   },
@@ -6160,7 +6160,7 @@
     "norm": "policy gradient with parameter space noise (pg‐psn",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "policy-gradient-with-parameter-space-noise-pg-psn"
     }
   },
@@ -6169,7 +6169,7 @@
     "norm": "parameter space noise",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "policy-gradient-with-parameter-space-noise-pg-psn"
     }
   },
@@ -6178,7 +6178,7 @@
     "norm": "implicit q-learning (iql",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "implicit-q-learning-iql"
     }
   },
@@ -6187,7 +6187,7 @@
     "norm": "iql",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "implicit-q-learning-iql"
     }
   },
@@ -6196,7 +6196,7 @@
     "norm": "implicit q-learning",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "implicit-q-learning-iql"
     }
   },
@@ -6205,7 +6205,7 @@
     "norm": "conservative q-learning (cql",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "conservative-q-learning-cql"
     }
   },
@@ -6214,7 +6214,7 @@
     "norm": "cql",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "conservative-q-learning-cql"
     }
   },
@@ -6223,7 +6223,7 @@
     "norm": "conservative q-learning",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "conservative-q-learning-cql"
     }
   },
@@ -6232,7 +6232,7 @@
     "norm": "advantage weighted actor-critic (awac",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "advantage-weighted-actor-critic-awac"
     }
   },
@@ -6241,7 +6241,7 @@
     "norm": "awac",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "advantage-weighted-actor-critic-awac"
     }
   },
@@ -6295,7 +6295,7 @@
     "norm": "muzero (model‐based planning algorithm",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "muzero-model-based-planning-algorithm"
     }
   },
@@ -6304,7 +6304,7 @@
     "norm": "muzero",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "muzero-model-based-planning-algorithm"
     }
   },
@@ -6331,7 +6331,7 @@
     "norm": "proximal policy potimization (ppo",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "proximal-policy-optimization-ppo"
     }
   },
@@ -6340,7 +6340,7 @@
     "norm": "porximal policy optimization (ppo",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "proximal-policy-optimization-ppo"
     }
   },
@@ -6349,7 +6349,7 @@
     "norm": "proximal policy ptimization (ppo",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "proximal-policy-optimization-ppo"
     }
   },
@@ -6358,7 +6358,7 @@
     "norm": "soft actor‐rcitic (sac",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "soft-actor-critic-sac"
     }
   },
@@ -6367,7 +6367,7 @@
     "norm": "sfot actor‐critic (sac",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "soft-actor-critic-sac"
     }
   },
@@ -6376,7 +6376,7 @@
     "norm": "soft actor‐critic (asc",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "soft-actor-critic-sac"
     }
   },
@@ -6385,7 +6385,7 @@
     "norm": "soft actor‐ritic (sac",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "soft-actor-critic-sac"
     }
   },
@@ -6394,7 +6394,7 @@
     "norm": "rainbow dqn (combinatino of dqn improvements",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "rainbow-dqn-combination-of-dqn-improvements"
     }
   },
@@ -6403,7 +6403,7 @@
     "norm": "rianbow dqn (combination of dqn improvements",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "rainbow-dqn-combination-of-dqn-improvements"
     }
   },
@@ -6412,7 +6412,7 @@
     "norm": "rainbow dqn (combination of dqn improvemetns",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "rainbow-dqn-combination-of-dqn-improvements"
     }
   },
@@ -6421,7 +6421,7 @@
     "norm": "rainbow dqn (combinatin of dqn improvements",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "rainbow-dqn-combination-of-dqn-improvements"
     }
   },
@@ -6430,7 +6430,7 @@
     "norm": "raibnow",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "rainbow-dqn-combination-of-dqn-improvements"
     }
   },
@@ -6439,7 +6439,7 @@
     "norm": "rianbow",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "rainbow-dqn-combination-of-dqn-improvements"
     }
   },
@@ -6448,7 +6448,7 @@
     "norm": "rainobw",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "rainbow-dqn-combination-of-dqn-improvements"
     }
   },
@@ -6457,7 +6457,7 @@
     "norm": "raibow",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "rainbow-dqn-combination-of-dqn-improvements"
     }
   },
@@ -6466,7 +6466,7 @@
     "norm": "rainbwo dqn",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "rainbow-dqn-combination-of-dqn-improvements"
     }
   },
@@ -6475,7 +6475,7 @@
     "norm": "rianbow dqn",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "rainbow-dqn-combination-of-dqn-improvements"
     }
   },
@@ -6484,7 +6484,7 @@
     "norm": "rainbow qdn",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "rainbow-dqn-combination-of-dqn-improvements"
     }
   },
@@ -6493,7 +6493,7 @@
     "norm": "rainbw dqn",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "rainbow-dqn-combination-of-dqn-improvements"
     }
   },
@@ -6502,7 +6502,7 @@
     "norm": "maximum a posteriori ploicy optimisation (mpo",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "maximum-a-posteriori-policy-optimisation-mpo"
     }
   },
@@ -6511,7 +6511,7 @@
     "norm": "mxaimum a posteriori policy optimisation (mpo",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "maximum-a-posteriori-policy-optimisation-mpo"
     }
   },
@@ -6520,7 +6520,7 @@
     "norm": "maximum a posteriori policy optimisation (pmo",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "maximum-a-posteriori-policy-optimisation-mpo"
     }
   },
@@ -6529,7 +6529,7 @@
     "norm": "maximum a posteriori plicy optimisation (mpo",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "maximum-a-posteriori-policy-optimisation-mpo"
     }
   },
@@ -6538,7 +6538,7 @@
     "norm": "actor‐critic using kroneckerf‐actored trust region (acktr",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "actor-critic-using-kronecker-factored-trust-region-acktr"
     }
   },
@@ -6547,7 +6547,7 @@
     "norm": "atcor‐critic using kronecker‐factored trust region (acktr",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "actor-critic-using-kronecker-factored-trust-region-acktr"
     }
   },
@@ -6556,7 +6556,7 @@
     "norm": "actor‐critic using kronecker‐factored trust region (actkr",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "actor-critic-using-kronecker-factored-trust-region-acktr"
     }
   },
@@ -6565,7 +6565,7 @@
     "norm": "actor‐critic using kroneckerfactored trust region (acktr",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "actor-critic-using-kronecker-factored-trust-region-acktr"
     }
   },
@@ -6574,7 +6574,7 @@
     "norm": "policy gradient with paraemter space noise (pg‐psn",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "policy-gradient-with-parameter-space-noise-pg-psn"
     }
   },
@@ -6583,7 +6583,7 @@
     "norm": "ploicy gradient with parameter space noise (pg‐psn",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "policy-gradient-with-parameter-space-noise-pg-psn"
     }
   },
@@ -6592,7 +6592,7 @@
     "norm": "policy gradient with parameter space noise (pg‐spn",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "policy-gradient-with-parameter-space-noise-pg-psn"
     }
   },
@@ -6601,7 +6601,7 @@
     "norm": "policy gradient with paraeter space noise (pg‐psn",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "policy-gradient-with-parameter-space-noise-pg-psn"
     }
   },
@@ -6610,7 +6610,7 @@
     "norm": "parameter psace noise",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "policy-gradient-with-parameter-space-noise-pg-psn"
     }
   },
@@ -6619,7 +6619,7 @@
     "norm": "praameter space noise",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "policy-gradient-with-parameter-space-noise-pg-psn"
     }
   },
@@ -6628,7 +6628,7 @@
     "norm": "parameter space nosie",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "policy-gradient-with-parameter-space-noise-pg-psn"
     }
   },
@@ -6637,7 +6637,7 @@
     "norm": "parameter pace noise",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "policy-gradient-with-parameter-space-noise-pg-psn"
     }
   },
@@ -6646,7 +6646,7 @@
     "norm": "implicit q-laerning (iql",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "implicit-q-learning-iql"
     }
   },
@@ -6655,7 +6655,7 @@
     "norm": "ipmlicit q-learning (iql",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "implicit-q-learning-iql"
     }
   },
@@ -6664,7 +6664,7 @@
     "norm": "implicit q-learning (qil",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "implicit-q-learning-iql"
     }
   },
@@ -6673,7 +6673,7 @@
     "norm": "implicit q-larning (iql",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "implicit-q-learning-iql"
     }
   },
@@ -6682,7 +6682,7 @@
     "norm": "implicit -qlearning",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "implicit-q-learning-iql"
     }
   },
@@ -6691,7 +6691,7 @@
     "norm": "ipmlicit q-learning",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "implicit-q-learning-iql"
     }
   },
@@ -6700,7 +6700,7 @@
     "norm": "implicit q-learnnig",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "implicit-q-learning-iql"
     }
   },
@@ -6709,7 +6709,7 @@
     "norm": "implicit -learning",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "implicit-q-learning-iql"
     }
   },
@@ -6718,7 +6718,7 @@
     "norm": "conservative ql-earning (cql",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "conservative-q-learning-cql"
     }
   },
@@ -6727,7 +6727,7 @@
     "norm": "cnoservative q-learning (cql",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "conservative-q-learning-cql"
     }
   },
@@ -6736,7 +6736,7 @@
     "norm": "conservative q-learning (qcl",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "conservative-q-learning-cql"
     }
   },
@@ -6745,7 +6745,7 @@
     "norm": "conservative qlearning (cql",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "conservative-q-learning-cql"
     }
   },
@@ -6754,7 +6754,7 @@
     "norm": "conservativ eq-learning",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "conservative-q-learning-cql"
     }
   },
@@ -6763,7 +6763,7 @@
     "norm": "cnoservative q-learning",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "conservative-q-learning-cql"
     }
   },
@@ -6772,7 +6772,7 @@
     "norm": "conservative q-learnnig",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "conservative-q-learning-cql"
     }
   },
@@ -6781,7 +6781,7 @@
     "norm": "conservativ q-learning",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "conservative-q-learning-cql"
     }
   },
@@ -6790,7 +6790,7 @@
     "norm": "advantage weighteda ctor-critic (awac",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "advantage-weighted-actor-critic-awac"
     }
   },
@@ -6799,7 +6799,7 @@
     "norm": "avdantage weighted actor-critic (awac",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "advantage-weighted-actor-critic-awac"
     }
   },
@@ -6808,7 +6808,7 @@
     "norm": "advantage weighted actor-critic (aawc",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "advantage-weighted-actor-critic-awac"
     }
   },
@@ -6817,7 +6817,7 @@
     "norm": "advantage weightedactor-critic (awac",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "advantage-weighted-actor-critic-awac"
     }
   },
@@ -6934,7 +6934,7 @@
     "norm": "muzero (model‐basedp lanning algorithm",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "muzero-model-based-planning-algorithm"
     }
   },
@@ -6943,7 +6943,7 @@
     "norm": "mzuero (model‐based planning algorithm",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "muzero-model-based-planning-algorithm"
     }
   },
@@ -6952,7 +6952,7 @@
     "norm": "muzero (model‐based planning algorihtm",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "muzero-model-based-planning-algorithm"
     }
   },
@@ -6961,7 +6961,7 @@
     "norm": "muzero (model‐basedplanning algorithm",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "muzero-model-based-planning-algorithm"
     }
   },
@@ -6970,7 +6970,7 @@
     "norm": "muzreo",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "muzero-model-based-planning-algorithm"
     }
   },
@@ -6979,7 +6979,7 @@
     "norm": "mzuero",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "muzero-model-based-planning-algorithm"
     }
   },
@@ -6988,7 +6988,7 @@
     "norm": "muzro",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "muzero-model-based-planning-algorithm"
     }
   },
@@ -7069,7 +7069,7 @@
     "norm": "nginx",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "slop",
       "matchedAnswerId": "nginx"
     }
   },
@@ -7078,7 +7078,7 @@
     "norm": "haproxy",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "haproxy"
     }
   },
@@ -7123,7 +7123,7 @@
     "norm": "traefik",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "traefik"
     }
   },
@@ -7159,7 +7159,7 @@
     "norm": "openresty",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "openresty"
     }
   },
@@ -7168,7 +7168,7 @@
     "norm": "zuul (netflix",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "zuul-netflix"
     }
   },
@@ -7177,7 +7177,7 @@
     "norm": "zuul",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "zuul-netflix"
     }
   },
@@ -7186,7 +7186,7 @@
     "norm": "squid",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "squid"
     }
   },
@@ -7195,7 +7195,7 @@
     "norm": "apache traffic server",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "apache-traffic-server"
     }
   },
@@ -7204,7 +7204,7 @@
     "norm": "trafficserver",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "apache-traffic-server"
     }
   },
@@ -7213,7 +7213,7 @@
     "norm": "ats",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "apache-traffic-server"
     }
   },
@@ -7222,7 +7222,7 @@
     "norm": "istio ingress gateway",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "istio-ingress-gateway"
     }
   },
@@ -7231,7 +7231,7 @@
     "norm": "istio ingress",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "istio-ingress-gateway"
     }
   },
@@ -7240,7 +7240,7 @@
     "norm": "istio",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "istio-ingress-gateway"
     }
   },
@@ -7249,7 +7249,7 @@
     "norm": "haporxy",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "haproxy"
     }
   },
@@ -7258,7 +7258,7 @@
     "norm": "hparoxy",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "haproxy"
     }
   },
@@ -7267,7 +7267,7 @@
     "norm": "haprxoy",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "haproxy"
     }
   },
@@ -7276,7 +7276,7 @@
     "norm": "hapoxy",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "haproxy"
     }
   },
@@ -7384,7 +7384,7 @@
     "norm": "trafeik",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "traefik"
     }
   },
@@ -7393,7 +7393,7 @@
     "norm": "tarefik",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "traefik"
     }
   },
@@ -7402,7 +7402,7 @@
     "norm": "traeifk",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "traefik"
     }
   },
@@ -7411,7 +7411,7 @@
     "norm": "trafik",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "traefik"
     }
   },
@@ -7456,7 +7456,7 @@
     "norm": "openersty",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "openresty"
     }
   },
@@ -7465,7 +7465,7 @@
     "norm": "oepnresty",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "openresty"
     }
   },
@@ -7474,7 +7474,7 @@
     "norm": "openretsy",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "openresty"
     }
   },
@@ -7483,7 +7483,7 @@
     "norm": "openesty",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "openresty"
     }
   },
@@ -7492,7 +7492,7 @@
     "norm": "zuul (entflix",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "zuul-netflix"
     }
   },
@@ -7501,7 +7501,7 @@
     "norm": "zuul (netfilx",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "zuul-netflix"
     }
   },
@@ -7510,7 +7510,7 @@
     "norm": "zuul (etflix",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "zuul-netflix"
     }
   },
@@ -7519,7 +7519,7 @@
     "norm": "aapche traffic server",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "apache-traffic-server"
     }
   },
@@ -7528,7 +7528,7 @@
     "norm": "apache traffic serevr",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "apache-traffic-server"
     }
   },
@@ -7537,7 +7537,7 @@
     "norm": "apache trafic server",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "apache-traffic-server"
     }
   },
@@ -7546,7 +7546,7 @@
     "norm": "traffiscerver",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "apache-traffic-server"
     }
   },
@@ -7555,7 +7555,7 @@
     "norm": "tarfficserver",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "apache-traffic-server"
     }
   },
@@ -7564,7 +7564,7 @@
     "norm": "trafficserevr",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "apache-traffic-server"
     }
   },
@@ -7573,7 +7573,7 @@
     "norm": "traffiserver",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "apache-traffic-server"
     }
   },
@@ -7582,7 +7582,7 @@
     "norm": "istio ingrses gateway",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "istio-ingress-gateway"
     }
   },
@@ -7591,7 +7591,7 @@
     "norm": "itsio ingress gateway",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "istio-ingress-gateway"
     }
   },
@@ -7600,7 +7600,7 @@
     "norm": "istio ingress gateawy",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "istio-ingress-gateway"
     }
   },
@@ -7609,7 +7609,7 @@
     "norm": "istio ingrss gateway",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "istio-ingress-gateway"
     }
   },
@@ -7618,7 +7618,7 @@
     "norm": "istio nigress",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "istio-ingress-gateway"
     }
   },
@@ -7627,7 +7627,7 @@
     "norm": "itsio ingress",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "istio-ingress-gateway"
     }
   },
@@ -7636,7 +7636,7 @@
     "norm": "istio ingrses",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "istio-ingress-gateway"
     }
   },
@@ -7645,7 +7645,7 @@
     "norm": "istio ngress",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "istio-ingress-gateway"
     }
   }

@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Day } from "@hebbel/contracts";
 import { day } from "@hebbel/contracts/src/fixtures.ts";
+import { deriveRarity } from "./rarity.ts";
 import type { Extract } from "./reader.ts";
 
 export const tmpRoot = () => mkdtempSync(join(tmpdir(), "hebbel-content-"));
@@ -18,10 +19,30 @@ const TOPICS = [
   "message queue",
 ];
 
+/**
+ * Raw popularity estimates for the fixture's 12 answers (an estimate): a
+ * spread from common to rare. deriveRarity normalises them per prompt and
+ * derives the tiers, so the fixture day is born consistent with the D-121
+ * gate the way a drafted day now is.
+ */
+const FIXTURE_SHARES = [
+  0.28, 0.15, 0.1, 0.08, 0.07, 0.06, 0.05, 0.05, 0.04, 0.04, 0.04, 0.04,
+];
+
 export const testDay = (over: Partial<Day> = {}): Day => {
   const d = day(over);
   d.prompts.forEach((p, i) => {
     p.text = `Name a ${TOPICS[i]}`;
+    const rarity = deriveRarity(
+      p.answers.map((a, n) => ({ ...a, estShare: FIXTURE_SHARES[n] ?? 0 })),
+    );
+    p.answers.forEach((a, n) => {
+      const r = rarity[n];
+      if (r === undefined)
+        throw new Error("fixture: shares and answers diverged");
+      a.tier = r.tier;
+      a.estShare = r.estShare;
+    });
   });
   return d;
 };
