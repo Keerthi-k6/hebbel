@@ -1,12 +1,14 @@
 import { existsSync, readFileSync } from "node:fs";
 import { type Day, DaySchema } from "@hebbel/contracts";
+import { tierFromShare } from "@hebbel/scoring";
 import { describe, expect, it } from "vitest";
 import { contentHash } from "./hash.ts";
 import { dirs, writeJsonInside } from "./paths.ts";
 import { publishDay } from "./publish.ts";
+import { rederiveDayRarity } from "./rarity.ts";
 import { sealReport } from "./report.ts";
 import { testDay, tmpRoot } from "./testkit.ts";
-import type { VerifyReport } from "./verify.ts";
+import { rarityIssues, type VerifyReport } from "./verify.ts";
 
 /** Stages `day` with a passing, sealed verify report over exactly that content. */
 function stage(root: string, day: Day) {
@@ -167,5 +169,91 @@ describe("publish update path", () => {
       publishDay(root, { dayId: day.dayId, approvedBy: "  " }),
     ).toThrow(/approval/);
     expect(existsSync(`${d.days}/${day.dayId}.json`)).toBe(true); // the first publish stands
+  });
+});
+
+describe("the D-121 rarity gate at publish (P2-40)", () => {
+  /** A stale pre-P2-38 day: hand tiers, shares that do not even sum to 1. */
+  const staleDay = (): Day => {
+    const day = testDay();
+    for (const p of day.prompts) {
+      p.answers.forEach((a, n) => {
+        a.tier = n === 0 ? "frontier" : "slop";
+        a.estShare = 0.2;
+      });
+    }
+    return { ...day, contentVersion: `h${contentHash(day.prompts)}` };
+  };
+
+  it("refuses a fresh publish of a stale-tier day, naming the mechanical fix", () => {
+    const root = tmpRoot();
+    stage(root, staleDay());
+    expect(() =>
+      publishDay(root, { dayId: "2026-12-01", approvedBy: "owner" }),
+    ).toThrow(/fails the D-121 rarity gate .*re-derive the staged tiers/s);
+    expect(existsSync(`${dirs(root).days}/2026-12-01.json`)).toBe(false);
+  });
+
+  it("refuses the update path for a stale-tier day, as the fresh publish does", () => {
+    const root = tmpRoot();
+    stage(root, testDay());
+    publishDay(root, { dayId: "2026-12-01", approvedBy: "owner" });
+    stage(root, staleDay());
+    expect(() =>
+      publishDay(root, { dayId: "2026-12-01", approvedBy: "owner" }),
+    ).toThrow(/fails the D-121 rarity gate/);
+    expect(published(root, "2026-12-01").contentVersion).toBe(
+      versionOf(testDay()),
+    );
+  });
+
+  it("publishes a day with drops with renormalised shares and derived tiers", () => {
+    const root = tmpRoot();
+    const d = dirs(root);
+    const day = testDay();
+    const first = day.prompts[0];
+    if (!first?.answers[0]) throw new Error("fixture");
+    first.answers.push({
+      ...first.answers[0],
+      id: "a13",
+      display: "Answer 13",
+      aliases: ["ans 13"],
+    });
+    // The staged day must satisfy the gate before the strip (P2-40).
+    const consistent = rederiveDayRarity(day).day;
+    stage(root, consistent);
+    const report: VerifyReport = {
+      dayId: consistent.dayId,
+      contentVersion: consistent.contentVersion,
+      contentHash: contentHash(consistent.prompts),
+      passed: true,
+      providers: ["groq:test"],
+      validAnswers: {},
+      issues: [],
+      dropped: [
+        {
+          code: "source_failed",
+          promptId: first.id,
+          answerId: "a13",
+          message: "x",
+        },
+      ],
+      verifiedAt: "2026-11-28T00:00:00.000Z",
+      seal: "",
+    };
+    report.seal = sealReport(report);
+    writeJsonInside(
+      d.staging,
+      `${d.stagingReports}/${consistent.dayId}.json`,
+      report,
+    );
+    publishDay(root, { dayId: consistent.dayId, approvedBy: "owner" });
+    const out = published(root, consistent.dayId);
+    for (const p of out.prompts) {
+      const sum = p.answers.reduce((a, b) => a + b.estShare, 0);
+      expect(sum).toBeCloseTo(1, 9);
+      for (const a of p.answers) expect(a.tier).toBe(tierFromShare(a.estShare));
+      expect(rarityIssues(p)).toEqual([]);
+    }
   });
 });

@@ -32,7 +32,7 @@ import {
 } from "./provider.ts";
 import { sealReport } from "./report.ts";
 import { testDay, tmpRoot } from "./testkit.ts";
-import { drawTopics, TOPIC_POOL, usedTopics } from "./topics.ts";
+import { drawTopics, TOPIC_POOL, usedSubjects, usedTopics } from "./topics.ts";
 import type { VerifyReport } from "./verify.ts";
 
 // A fake key shape, only used to prove that it never reaches the output.
@@ -1193,7 +1193,7 @@ describe("redraft-prompt (D-111)", () => {
     const day = await stageFixtureDay(root);
     const position = 5;
     // the same deterministic draw the command uses
-    const topic = drawTopics(day.dayId, usedTopics(root))[0];
+    const topic = drawTopics(day.dayId, usedSubjects(root))[0];
     if (topic === undefined) throw new Error("fixture");
     const single = chatBody(
       JSON.stringify({
@@ -1253,7 +1253,7 @@ describe("redraft-prompt (D-111)", () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
     const day = await stageFixtureDay(root);
-    const topic = drawTopics(day.dayId, usedTopics(root))[0];
+    const topic = drawTopics(day.dayId, usedSubjects(root))[0];
     if (topic === undefined) throw new Error("fixture");
     const dupText = day.prompts[0]?.text;
     if (dupText === undefined) throw new Error("fixture");
@@ -1309,6 +1309,87 @@ describe("redraft-prompt (D-111)", () => {
         position: 9,
       }),
     ).rejects.toThrow(/position must be 1\.\.7/);
+    expect(run.requests).toHaveLength(0);
+  });
+});
+
+describe("redraft subject exclusions (P2-40)", () => {
+  it("names the used subjects in the request and draws none of them", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    const day = await stageFixtureDay(root);
+    // The fixture provider's prompt texts name no pool subject, so stage one
+    // that does: its seven subjects must land in the exclusion list.
+    const extra = testDay();
+    extra.dayId = "2026-11-30";
+    for (const p of extra.prompts) p.dayId = "2026-11-30";
+    writeJsonInside(
+      dirs(root).staging,
+      `${dirs(root).stagingDays}/2026-11-30.json`,
+      extra,
+    );
+    const used = usedSubjects(root);
+    expect(used.size).toBeGreaterThan(0);
+    const topic = drawTopics(day.dayId, used)[0];
+    if (topic === undefined) throw new Error("fixture");
+    const single = chatBody(
+      JSON.stringify({
+        prompts: [
+          {
+            text: "Name a fixture redraft prompt",
+            category: topic.category,
+            evergreen: true,
+            accessible: true,
+          },
+        ],
+      }),
+    );
+    const answers = await goodAnswersReply(
+      "Name a fixture redraft prompt",
+    ).then(chatBody);
+    const run = fakeGroq([single, answers]);
+    await redraftPrompt(root, {
+      provider: run.provider,
+      dayId: day.dayId,
+      position: 5,
+    });
+    const user = userText(run.requests[0] as Record<string, unknown>);
+    // the exclusion list is in the request, with a used subject on it
+    expect(user).toContain("Subjects already used by prompts on other days");
+    expect(user).toContain("vector database");
+    // the assigned subject is not one of the used ones
+    expect(used.has(topic.topic)).toBe(false);
+  });
+
+  it("rejects a duplicate subject before any model call is spent", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    await stageFixtureDay(root);
+    // Stage enough days to name every pool topic, so the draw has nothing
+    // fresh left: the redraft must stop before the provider is called.
+    const d = dirs(root);
+    for (let i = 0; i < 24; i++) {
+      const day = testDay();
+      const dayId = `2026-11-${String(i + 1).padStart(2, "0")}`;
+      day.dayId = dayId;
+      day.prompts.forEach((p, j) => {
+        const t = TOPIC_POOL[(i * 7 + j) % TOPIC_POOL.length];
+        if (t === undefined) throw new Error("fixture");
+        // The stem, not the topic name: a match field like "no longer" is
+        // what the matcher looks for, so the text must carry it.
+        p.dayId = dayId;
+        p.text = `Name a ${t.match ?? t.topic}`;
+      });
+      writeJsonInside(d.staging, `${d.stagingDays}/${dayId}.json`, day);
+    }
+    const run = fakeGroq([]);
+    await expect(
+      redraftPrompt(root, {
+        provider: run.provider,
+        dayId: "2026-12-01",
+        position: 5,
+      }),
+    ).rejects.toThrow(/unused, unfailed topics left/);
     expect(run.requests).toHaveLength(0);
   });
 });

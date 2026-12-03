@@ -21,6 +21,7 @@ import {
   recheckProviderWithFallback,
 } from "./provider.ts";
 import { publishDay } from "./publish.ts";
+import { rederiveStagedTiers } from "./rarity.ts";
 import { type Extract, runReader } from "./reader.ts";
 import { parseReport } from "./report.ts";
 import { trackingProvider } from "./usage.ts";
@@ -29,6 +30,7 @@ import {
   onlyDay,
   pendingDays,
   RecheckUnavailableError,
+  rarityIssues,
   type VerifyReport,
   verifyBatch,
   verifyDay,
@@ -165,6 +167,38 @@ async function main(): Promise<number> {
       return 0;
     }
     case "verify": {
+      // --rederive-tiers (P2-40): the mechanical tier re-derive for the staged
+      // days. No model, no key: each day's shares are normalised and its tiers
+      // re-derived through the P2-38 rule, so a day drafted before the gate
+      // passes the D-121 gate without a keyed run.
+      if (args.includes("--rederive-tiers")) {
+        const report = rederiveStagedTiers(root, {
+          only: flag("only"),
+          gate: rarityIssues,
+        });
+        for (const r of report.days) {
+          if (r.error !== undefined) {
+            console.log(`rederive ${r.dayId}: failed (${r.error})`);
+            continue;
+          }
+          if (!r.written) {
+            console.log(
+              `rederive ${r.dayId}: already consistent, nothing written`,
+            );
+          }
+          for (const m of r.moves) {
+            console.log(
+              `  ${r.dayId} prompt ${m.position} "${m.display}": ${m.fromTier} ${m.fromShare.toFixed(4)} -> ${m.toTier} ${m.toShare.toFixed(4)}`,
+            );
+          }
+          for (const line of r.remaining)
+            console.log(`  ${r.dayId} still fails the gate: ${line}`);
+        }
+        console.log(
+          `rederive: ${report.written} day(s) written, ${report.consistent} already consistent, ${report.failed} failed`,
+        );
+        return report.failed === 0 ? 0 : 1;
+      }
       // --only <dayId> (D-107): verify just the named day; it must be staged.
       const batch = onlyDay(loadDays(d.stagingDays), flag("only"));
       if (batch.length === 0) {
@@ -286,7 +320,7 @@ async function main(): Promise<number> {
     }
     default:
       console.error(
-        "usage: cli.ts generate|verify|fill|bank|bank-sql|publish (--only <dayId> restricts generate or verify to one day; --top-up <dayId> and --redraft-prompt <dayId> <n> repair a staged day; fill --from <day> --days <n> [--number <k>] runs the whole chain for a range of days)",
+        "usage: cli.ts generate|verify|fill|bank|bank-sql|publish (--only <dayId> restricts generate or verify to one day; --top-up <dayId> and --redraft-prompt <dayId> <n> repair a staged day; verify --rederive-tiers [--only <dayId>] re-derives the staged tiers without a model; fill --from <day> --days <n> [--number <k>] runs the whole chain for a range of days)",
       );
       return 2;
   }

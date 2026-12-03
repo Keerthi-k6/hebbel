@@ -1,12 +1,16 @@
 import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { BankEntrySchema, DaySchema } from "@hebbel/contracts";
+import { scoreAnswer } from "@hebbel/scoring";
+import { makeDeps } from "@hebbel/scoring/src/testing";
 import { describe, expect, it } from "vitest";
 import { bankPublished, buildBank, typoVariants, writeBank } from "./bank.ts";
 import { draftDay, generate, uniqueIds } from "./generate.ts";
 import { contentHash } from "./hash.ts";
-import { dirs, writeJsonInside } from "./paths.ts";
+import { defaultRoot, dirs, writeJsonInside } from "./paths.ts";
 import { fixtureProvider, providerFromEnv } from "./provider.ts";
 import { loadVerifiedDay, publishDay } from "./publish.ts";
+import { rederiveDayRarity } from "./rarity.ts";
 import { sealReport } from "./report.ts";
 import { testDay, tmpRoot } from "./testkit.ts";
 import type { VerifyReport } from "./verify.ts";
@@ -227,11 +231,18 @@ describe("publish", () => {
       display: "Answer 13",
       aliases: ["ans 13"],
     });
-    writeJsonInside(d.staging, `${d.stagingDays}/${day.dayId}.json`, day);
+    // The staged day must satisfy the D-121 gate before the strip (P2-40): the
+    // 13 shares renormalise over the full set, the way a drafted day is born.
+    const consistent = rederiveDayRarity(day).day;
+    writeJsonInside(
+      d.staging,
+      `${d.stagingDays}/${day.dayId}.json`,
+      consistent,
+    );
     const body = {
       dayId: day.dayId,
-      contentVersion: day.contentVersion,
-      contentHash: contentHash(day.prompts),
+      contentVersion: consistent.contentVersion,
+      contentHash: contentHash(consistent.prompts),
       passed: true,
       providers: ["groq:test"],
       validAnswers: {},
@@ -306,4 +317,65 @@ describe("publish", () => {
       publishDay(tmpRoot(), { dayId: "2026-12-01", approvedBy: "o" }),
     ).toThrow(/no staged/);
   });
+});
+
+describe("the bank cap on the published days (P2-40)", () => {
+  /** The checkouts that may hold the private content: this one, then the main checkout from a worktree. */
+  const contentRoots = (): string[] => {
+    const here = defaultRoot;
+    const roots = [here];
+    const main = resolve(here, "..", "..");
+    if (main !== here && existsSync(resolve(main, "content"))) roots.push(main);
+    return roots;
+  };
+
+  // The private published days live in content/ of the checkout the run
+  // started in; inside a git worktree that is the main checkout, two levels
+  // above the worktree root. A day without its file skips its case.
+  const dayFile = (dayId: string): string | null => {
+    for (const root of contentRoots()) {
+      const f = resolve(root, "content", "days", `${dayId}.json`);
+      if (existsSync(f)) return f;
+    }
+    return null;
+  };
+
+  // The D1 bank has been stale since its first pre-P2-38 load, so every
+  // published day can meet a row stored above the tier the day now carries.
+  // One stale row per day proves the cap holds live, per day.
+  for (const dayId of ["2026-12-02", "2026-12-03", "2026-12-04"]) {
+    it(`a stale bank row stored above the day's tier cannot lift a score on ${dayId}`, async () => {
+      const f = dayFile(dayId);
+      if (f === null) return; // no private content in this checkout
+      const day = DaySchema.parse(JSON.parse(readFileSync(f, "utf8")));
+      const p = day.prompts[0];
+      if (!p) throw new Error("fixture");
+      const answer = p.answers.find((a) => a.tier !== "frontier");
+      if (!answer) throw new Error("fixture");
+      const deps = makeDeps({
+        bank: {
+          get: async () => ({
+            promptId: p.id,
+            norm: "zzz-stale-bank-row",
+            outcome: {
+              kind: "scored" as const,
+              tier: "frontier" as const,
+              matchedAnswerId: answer.id,
+            },
+          }),
+        },
+      });
+      const o = await scoreAnswer(
+        { prompt: p, rawAnswer: "zzz-stale-bank-row" },
+        deps,
+      );
+      expect(o).toMatchObject({
+        status: "scored",
+        tier: answer.tier,
+        matched: { id: answer.id },
+        provenance: { scoredBy: "bank" },
+      });
+      expect(deps.provider.calls).toHaveLength(0);
+    });
+  }
 });

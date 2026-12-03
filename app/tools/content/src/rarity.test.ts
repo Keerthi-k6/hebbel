@@ -1,11 +1,18 @@
+import { type Day, DaySchema } from "@hebbel/contracts";
+import { tierFromShare } from "@hebbel/scoring";
 import { describe, expect, it } from "vitest";
-import { ContentError } from "./paths.ts";
+import { contentHash } from "./hash.ts";
+import { ContentError, dirs, readJson, writeJsonInside } from "./paths.ts";
 import {
   deriveRarity,
+  rederiveDayRarity,
+  rederiveStagedTiers,
   SHARE_DECIMALS,
   shareSlice,
   storedShares,
 } from "./rarity.ts";
+import { testDay, tmpRoot } from "./testkit.ts";
+import { rarityIssues } from "./verify.ts";
 
 describe("storedShares", () => {
   it("rounds to SHARE_DECIMALS and keeps the sum at 1", () => {
@@ -111,5 +118,126 @@ describe("deriveRarity", () => {
         { display: "b", estShare: 0 },
       ]),
     ).toThrow(ContentError);
+  });
+});
+
+/** A stale pre-P2-38 day: hand tiers, shares that do not even sum to 1. */
+const staleDay = (): Day => {
+  const day = testDay();
+  for (const p of day.prompts) {
+    p.answers.forEach((a, n) => {
+      a.tier = n === 0 ? "frontier" : "slop";
+      a.estShare = 0.2;
+    });
+  }
+  return { ...day, contentVersion: `h${contentHash(day.prompts)}` };
+};
+
+describe("rederiveDayRarity (P2-40)", () => {
+  it("re-derives the tiers and normalises the shares of a stale day", () => {
+    const { day, moves } = rederiveDayRarity(staleDay());
+    expect(moves.length).toBeGreaterThan(0);
+    for (const p of day.prompts) {
+      const sum = p.answers.reduce((a, b) => a + b.estShare, 0);
+      expect(sum).toBeCloseTo(1, 9);
+      for (const a of p.answers) expect(a.tier).toBe(tierFromShare(a.estShare));
+    }
+    // The first answer of each prompt was stored frontier at 0.2; with every
+    // share at 0.2 the normalised slice is 1/12, which derives fine.
+    expect(moves[0]?.fromTier).toBe("frontier");
+    expect(moves[0]?.toTier).toBe("fine");
+    // Nothing but the tiers, the shares and the version moved.
+    expect(day.contentVersion).not.toBe(staleDay().contentVersion);
+  });
+
+  it("leaves a day the gate already passes untouched, bit for bit", () => {
+    const day = testDay();
+    const { day: out, moves } = rederiveDayRarity(day);
+    expect(moves).toEqual([]);
+    expect(out).toBe(day);
+    expect(out.contentVersion).toBe(day.contentVersion);
+  });
+
+  it("refuses a prompt whose shares sum to nothing (failure path)", () => {
+    const day = testDay();
+    const p = day.prompts[0];
+    if (!p) throw new Error("fixture");
+    for (const a of p.answers) a.estShare = 0;
+    expect(() => rederiveDayRarity(day)).toThrow(ContentError);
+  });
+});
+
+describe("rederiveStagedTiers (P2-40)", () => {
+  /** The D-121 gate, wired the way the cli wires it. */
+  const gate = (p: Parameters<typeof rarityIssues>[0]) => rarityIssues(p);
+
+  it("re-derives a stale staged day, writes it back and clears the gate", () => {
+    const root = tmpRoot();
+    const d = dirs(root);
+    const day = staleDay();
+    writeJsonInside(d.staging, `${d.stagingDays}/${day.dayId}.json`, day);
+    const report = rederiveStagedTiers(root, { gate });
+    expect(report.written).toBe(1);
+    expect(report.consistent).toBe(0);
+    expect(report.failed).toBe(0);
+    const r = report.days[0];
+    if (!r) throw new Error("fixture");
+    expect(r.written).toBe(true);
+    expect(r.moves.length).toBeGreaterThan(0);
+    expect(r.remaining).toEqual([]);
+    const staged = DaySchema.parse(
+      readJson(`${d.stagingDays}/${day.dayId}.json`),
+    ) as Day;
+    expect(staged.contentVersion).not.toBe(day.contentVersion);
+    for (const p of staged.prompts)
+      for (const a of p.answers) expect(a.tier).toBe(tierFromShare(a.estShare));
+  });
+
+  it("skips a consistent day without writing, so its report stays current", () => {
+    const root = tmpRoot();
+    const d = dirs(root);
+    const day = testDay();
+    writeJsonInside(d.staging, `${d.stagingDays}/${day.dayId}.json`, day);
+    const first = rederiveStagedTiers(root, { gate });
+    expect(first.written).toBe(0);
+    expect(first.consistent).toBe(1);
+    const staged = readJson(`${d.stagingDays}/${day.dayId}.json`) as Day;
+    expect(staged.contentVersion).toBe(day.contentVersion);
+  });
+
+  it("is idempotent: a second run writes nothing", () => {
+    const root = tmpRoot();
+    const d = dirs(root);
+    writeJsonInside(d.staging, `${d.stagingDays}/2026-12-01.json`, staleDay());
+    rederiveStagedTiers(root, { gate });
+    const second = rederiveStagedTiers(root, { gate });
+    expect(second.written).toBe(0);
+    expect(second.consistent).toBe(1);
+  });
+
+  it("reports a day it cannot fix and still re-derives the rest (failure path)", () => {
+    const root = tmpRoot();
+    const d = dirs(root);
+    writeJsonInside(d.staging, `${d.stagingDays}/2026-12-01.json`, staleDay());
+    const broken = testDay();
+    const p = broken.prompts[0];
+    if (!p) throw new Error("fixture");
+    for (const a of p.answers) a.estShare = 0;
+    writeJsonInside(d.staging, `${d.stagingDays}/2026-12-02.json`, broken);
+    const report = rederiveStagedTiers(root, { gate });
+    expect(report.written).toBe(1);
+    expect(report.failed).toBe(1);
+    const bad = report.days.find((r) => r.dayId === "2026-12-02");
+    expect(bad?.error).toMatch(/normalise|sum/i);
+    expect(bad?.written).toBe(false);
+  });
+
+  it("refuses an unknown --only day (failure path)", () => {
+    const root = tmpRoot();
+    const d = dirs(root);
+    writeJsonInside(d.staging, `${d.stagingDays}/2026-12-01.json`, testDay());
+    expect(() =>
+      rederiveStagedTiers(root, { only: "2026-12-09", gate }),
+    ).toThrow(/no staged day 2026-12-09/);
   });
 });

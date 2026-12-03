@@ -69,6 +69,11 @@ export interface DayResult {
   valid: { position: number; valid: number }[];
   /** Failing prompts with the exact follow-up command for each (D-111). */
   actions: PromptAction[];
+  /**
+   * Failing prompts whose redraft cap (REDRAFT_MAX_PER_PROMPT) ran out this
+   * run (P2-40): the run stops redrafting them and names the manual command.
+   */
+  capped: PromptAction[];
   /** Why the day failed or the run stopped here; absent otherwise. */
   reason?: string;
 }
@@ -251,6 +256,7 @@ const fillOneDay = async (
         steps: [],
         valid: validByPosition(staged, report.validAnswers),
         actions: [],
+        capped: [],
       };
     }
   }
@@ -259,6 +265,9 @@ const fillOneDay = async (
   // verified state of the day in the summary (D-114).
   let day: Day | null = null;
   let report: VerifyReport | null = null;
+  // Redrafts per prompt position, kept across the try so a stop or a failure
+  // still reports which prompts hit their cap (P2-40).
+  const redraftsUsed = new Map<number, number>();
   try {
     if (!stagedDayIsValid(stagedPath)) {
       await generate(root, {
@@ -288,7 +297,6 @@ const fillOneDay = async (
     // never offered again; after FAILED_SUBJECTS_PER_SLOT failed subjects in
     // one slot the day is recorded failed and the run moves on.
     const roundsUsed = new Map<number, number>();
-    const redraftsUsed = new Map<number, number>();
     const failedCount = new Map<number, number>();
     /** Top-up rounds ever run on the slot, for the step label only. */
     const topUpTotal = new Map<number, number>();
@@ -411,6 +419,11 @@ const fillOneDay = async (
         if (topic !== null) recordFailedSubject(root, topic, dayId);
       }
     }
+    const capped = cappedPrompts(day, report, redraftsUsed);
+    for (const a of capped)
+      console.log(
+        `redraft cap: ${a.promptId} (prompt ${a.position}, ${a.valid} valid) used its ${REDRAFT_MAX_PER_PROMPT} redrafts this run and still fails — fix it manually: ${a.command}`,
+      );
     const reason =
       twoSubjectsPosition !== null
         ? `two failed subjects for prompt ${twoSubjectsPosition}: the day is recorded failed and the run moves on (D-116)`
@@ -423,6 +436,7 @@ const fillOneDay = async (
       steps,
       valid: validByPosition(day, report.validAnswers),
       actions: promptActions(day, report.validAnswers),
+      capped,
       reason,
     };
   } catch (e) {
@@ -437,6 +451,10 @@ const fillOneDay = async (
       day !== null && report !== null
         ? promptActions(day, report.validAnswers)
         : [];
+    const lastCapped =
+      day !== null && report !== null
+        ? cappedPrompts(day, report, redraftsUsed)
+        : [];
     if (isProviderStop(e))
       throw new FillStopError({
         dayId,
@@ -444,6 +462,7 @@ const fillOneDay = async (
         steps,
         valid: lastValid,
         actions: lastActions,
+        capped: lastCapped,
         reason,
       });
     // A day-level failure (the draft or repair budget ran out): recorded with
@@ -455,10 +474,32 @@ const fillOneDay = async (
       steps,
       valid: lastValid,
       actions: lastActions,
+      capped: lastCapped,
       reason,
     };
   }
 };
+
+/**
+ * The failing prompts whose redraft cap ran out this run (P2-40): still under
+ * the 12 minimum after REDRAFT_MAX_PER_PROMPT redrafts, so the run stops
+ * redrafting them and the follow-up names the manual command instead. The
+ * command is the manual redraft one — the run stopped redrafting, so a top-up
+ * command would send the owner back to the loop that just ran out.
+ */
+const cappedPrompts = (
+  day: Day,
+  report: VerifyReport,
+  redraftsUsed: ReadonlyMap<number, number>,
+): PromptAction[] =>
+  promptActions(day, report.validAnswers)
+    .filter(
+      (a) => (redraftsUsed.get(a.position) ?? 0) >= REDRAFT_MAX_PER_PROMPT,
+    )
+    .map((a) => ({
+      ...a,
+      command: `npm run content:generate -- --redraft-prompt ${day.dayId} ${a.position}`,
+    }));
 
 const validCell = (valid: { position: number; valid: number }[]): string =>
   valid.length === 0
@@ -519,6 +560,21 @@ export function renderFillSummary(result: Omit<FillResult, "summary">): string {
       ? "Follow-up commands: none — every processed day passes."
       : ["Follow-up commands:", ...followUps].join("\n"),
   );
+  // The redraft cap (P2-40): the prompts the run stopped redrafting, with the
+  // manual command for each, so the cap is a clear stop and not a silent one.
+  const capped = result.results.flatMap((r) =>
+    r.capped.map(
+      (a) =>
+        `- ${a.promptId} (prompt ${a.position}, ${a.valid} valid) used its ${REDRAFT_MAX_PER_PROMPT} redrafts this run and still fails: ${a.command}`,
+    ),
+  );
+  if (capped.length > 0) {
+    lines.push(
+      "",
+      `Redraft cap reached (${REDRAFT_MAX_PER_PROMPT} redrafts per prompt this run):`,
+      ...capped,
+    );
+  }
   return `${lines.join("\n")}\n`;
 }
 
