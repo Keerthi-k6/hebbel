@@ -32,6 +32,7 @@ A clear valid answer never scores hallucination: the accepted forms cover what a
 - `app/api/src/judge.ts`, `app/api/src/judge.test.ts` (the fallback)
 - `content/days/2026-12-02.json`, `content/days/2026-12-03.json`, `content/days/2026-12-04.json` (alias additions only — the forms a player plausibly types; no tier or points changes, no new answers)
 - `app/tools/content/src/bank.ts` and its test (only if the bank derivation must carry the new forms)
+- The derived artifacts of the alias path, ratified by the queue session under the D-063/D-066 standing permission: content/bank/2026-12-02.json, content/bank/2026-12-03.json and content/bank/bank.sql (regenerated with content:bank and content:bank-sql after the alias additions — the task's own acceptance criteria name the bank regeneration; every pre-existing entry verified byte-identical) and app/api/src/content/bundled.generated.ts (regenerated with content:build, required by the api days.test.ts freshness test)
 
 ## Acceptance criteria
 
