@@ -27,7 +27,7 @@ content:publish <day> --approved-by <name> updates an already-published day when
 
 - `app/tools/content/src/publish.ts`, `publish.test.ts`
 - `app/tools/content/src/cli.ts` (only the publish case's usage line if needed)
-- `app/tools/content/src/topics.ts`, `topics.test.ts` (the TOPIC_POOL data array only, granted by the queue session under the D-063/D-066 standing permission: the owner's content batch consumed enough pool topics that the 14-day capacity test now fails on dev head — a pre-existing failure that blocks this task's green CI and would break the next fill batch; extend the pool with broad, well-known, citable subjects per the P2-25 rule — 20+ well-known answers each, no narrow entries — until the 14-day capacity test passes with margin; no other behaviour change)
+- `app/tools/content/src/topics.ts`, `topics.test.ts` (the TOPIC_POOL data array only, granted by the queue session under the D-063/D-066 standing permission: the owner's content batch consumed enough pool topics that the 14-day capacity test now fails on dev head — a pre-existing failure that blocks this task's green CI and would break the next fill batch; extend the pool with broad, well-known, citable subjects per the P2-25 rule — 20+ well-known answers each, no narrow entries — until the 14-day capacity test passes with margin; no other behaviour change. Ratified extension by the queue session: the pool-size bounds test moved from "about 120" (120-140) to "about 160" (150-180) — the old 140 cap sat below the 143 the 14-day capacity test needs after the content batch's 45 used topics, so no pool size could satisfy both tests; the bound change is the necessary consequence of the grant)
 
 ## Acceptance criteria
 
