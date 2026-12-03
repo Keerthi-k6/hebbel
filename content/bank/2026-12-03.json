@@ -4,7 +4,7 @@
     "norm": "transformer architecture introduced (2017",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "transformer-architecture-introduced-2017"
     }
   },
@@ -13,7 +13,7 @@
     "norm": "transformer model",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "transformer-architecture-introduced-2017"
     }
   },
@@ -22,7 +22,7 @@
     "norm": "vaswani et al. 2017",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "transformer-architecture-introduced-2017"
     }
   },
@@ -31,7 +31,7 @@
     "norm": "transformer",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "transformer-architecture-introduced-2017"
     }
   },
@@ -40,7 +40,7 @@
     "norm": "attention is all you need",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "transformer-architecture-introduced-2017"
     }
   },
@@ -49,7 +49,7 @@
     "norm": "bert released by google (2018",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "bert-released-by-google-2018"
     }
   },
@@ -58,7 +58,7 @@
     "norm": "bert model",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "bert-released-by-google-2018"
     }
   },
@@ -67,7 +67,7 @@
     "norm": "bert",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "bert-released-by-google-2018"
     }
   },
@@ -76,7 +76,7 @@
     "norm": "alphafold predicts protein structures (2021",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "alphafold-predicts-protein-structures-2021"
     }
   },
@@ -85,7 +85,7 @@
     "norm": "alphafold 2",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "alphafold-predicts-protein-structures-2021"
     }
   },
@@ -94,7 +94,7 @@
     "norm": "alphafold",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "alphafold-predicts-protein-structures-2021"
     }
   },
@@ -103,7 +103,7 @@
     "norm": "chatgpt released (2022",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "chatgpt-released-2022"
     }
   },
@@ -112,7 +112,7 @@
     "norm": "chatgpt",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "chatgpt-released-2022"
     }
   },
@@ -121,7 +121,7 @@
     "norm": "openai chatgpt",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "chatgpt-released-2022"
     }
   },
@@ -130,7 +130,7 @@
     "norm": "stable diffusion open‐source model (2022",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "stable-diffusion-open-source-model-2022"
     }
   },
@@ -139,7 +139,7 @@
     "norm": "stable diffusion",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "stable-diffusion-open-source-model-2022"
     }
   },
@@ -148,7 +148,7 @@
     "norm": "lenet-5 convolutional network (1998",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "lenet-5-convolutional-network-1998"
     }
   },
@@ -157,7 +157,7 @@
     "norm": "lenet",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "lenet-5-convolutional-network-1998"
     }
   },
@@ -202,7 +202,7 @@
     "norm": "dall·e 1 (2021) – first text‐to‐image model",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "dall-e-1-2021-first-text-to-image-model"
     }
   },
@@ -211,7 +211,7 @@
     "norm": "dall·e",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "dall-e-1-2021-first-text-to-image-model"
     }
   },
@@ -220,7 +220,7 @@
     "norm": "alphafold’s casp14 win (2020",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "alphafold-s-casp14-win-2020"
     }
   },
@@ -229,7 +229,7 @@
     "norm": "casp14",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "alphafold-s-casp14-win-2020"
     }
   },
@@ -238,7 +238,7 @@
     "norm": "bert’s masked language modeling (2018",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "bert-s-masked-language-modeling-2018"
     }
   },
@@ -247,7 +247,7 @@
     "norm": "mlm",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "bert-s-masked-language-modeling-2018"
     }
   },
@@ -256,7 +256,7 @@
     "norm": "stable diffusion xl release (2023",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "stable-diffusion-xl-release-2023"
     }
   },
@@ -265,7 +265,7 @@
     "norm": "sdxl",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "stable-diffusion-xl-release-2023"
     }
   },
@@ -274,7 +274,7 @@
     "norm": "alphafold’s 2021 casp15 breakthrough",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "alphafold-s-2021-casp15-breakthrough"
     }
   },
@@ -283,7 +283,7 @@
     "norm": "casp15",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "alphafold-s-2021-casp15-breakthrough"
     }
   },
@@ -292,7 +292,7 @@
     "norm": "transformer architecutre introduced (2017",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "transformer-architecture-introduced-2017"
     }
   },
@@ -301,7 +301,7 @@
     "norm": "tarnsformer architecture introduced (2017",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "transformer-architecture-introduced-2017"
     }
   },
@@ -310,7 +310,7 @@
     "norm": "transformer architecture introduced (2107",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "transformer-architecture-introduced-2017"
     }
   },
@@ -319,7 +319,7 @@
     "norm": "transformer architecure introduced (2017",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "transformer-architecture-introduced-2017"
     }
   },
@@ -328,7 +328,7 @@
     "norm": "transforemr model",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "transformer-architecture-introduced-2017"
     }
   },
@@ -337,7 +337,7 @@
     "norm": "tarnsformer model",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "transformer-architecture-introduced-2017"
     }
   },
@@ -346,7 +346,7 @@
     "norm": "transformer moedl",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "transformer-architecture-introduced-2017"
     }
   },
@@ -355,7 +355,7 @@
     "norm": "transforer model",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "transformer-architecture-introduced-2017"
     }
   },
@@ -364,7 +364,7 @@
     "norm": "vaswani e tal. 2017",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "transformer-architecture-introduced-2017"
     }
   },
@@ -373,7 +373,7 @@
     "norm": "vsawani et al. 2017",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "transformer-architecture-introduced-2017"
     }
   },
@@ -382,7 +382,7 @@
     "norm": "vaswani et al. 2107",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "transformer-architecture-introduced-2017"
     }
   },
@@ -391,7 +391,7 @@
     "norm": "vaswani e al. 2017",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "transformer-architecture-introduced-2017"
     }
   },
@@ -400,7 +400,7 @@
     "norm": "transofrmer",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "transformer-architecture-introduced-2017"
     }
   },
@@ -409,7 +409,7 @@
     "norm": "tarnsformer",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "transformer-architecture-introduced-2017"
     }
   },
@@ -418,7 +418,7 @@
     "norm": "transforemr",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "transformer-architecture-introduced-2017"
     }
   },
@@ -427,7 +427,7 @@
     "norm": "transormer",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "transformer-architecture-introduced-2017"
     }
   },
@@ -436,7 +436,7 @@
     "norm": "attention isa ll you need",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "transformer-architecture-introduced-2017"
     }
   },
@@ -445,7 +445,7 @@
     "norm": "attention isall you need",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "transformer-architecture-introduced-2017"
     }
   },
@@ -454,7 +454,7 @@
     "norm": "bert released yb google (2018",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "bert-released-by-google-2018"
     }
   },
@@ -463,7 +463,7 @@
     "norm": "bret released by google (2018",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "bert-released-by-google-2018"
     }
   },
@@ -472,7 +472,7 @@
     "norm": "bert released by google (2108",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "bert-released-by-google-2018"
     }
   },
@@ -481,7 +481,7 @@
     "norm": "bert released y google (2018",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "bert-released-by-google-2018"
     }
   },
@@ -490,7 +490,7 @@
     "norm": "bert omdel",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "bert-released-by-google-2018"
     }
   },
@@ -499,7 +499,7 @@
     "norm": "bret model",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "bert-released-by-google-2018"
     }
   },
@@ -508,7 +508,7 @@
     "norm": "bert moedl",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "bert-released-by-google-2018"
     }
   },
@@ -517,7 +517,7 @@
     "norm": "bert odel",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "bert-released-by-google-2018"
     }
   },
@@ -526,7 +526,7 @@
     "norm": "alphafold predicts prtoein structures (2021",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "alphafold-predicts-protein-structures-2021"
     }
   },
@@ -535,7 +535,7 @@
     "norm": "aplhafold predicts protein structures (2021",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "alphafold-predicts-protein-structures-2021"
     }
   },
@@ -544,7 +544,7 @@
     "norm": "alphafold predicts protein structures (2201",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "alphafold-predicts-protein-structures-2021"
     }
   },
@@ -553,7 +553,7 @@
     "norm": "alphafold predicts prtein structures (2021",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "alphafold-predicts-protein-structures-2021"
     }
   },
@@ -562,7 +562,7 @@
     "norm": "alphaofld 2",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "alphafold-predicts-protein-structures-2021"
     }
   },
@@ -571,7 +571,7 @@
     "norm": "aplhafold 2",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "alphafold-predicts-protein-structures-2021"
     }
   },
@@ -580,7 +580,7 @@
     "norm": "alphafol d2",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "alphafold-predicts-protein-structures-2021"
     }
   },
@@ -589,7 +589,7 @@
     "norm": "alphaold 2",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "alphafold-predicts-protein-structures-2021"
     }
   },
@@ -598,7 +598,7 @@
     "norm": "alphfaold",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "alphafold-predicts-protein-structures-2021"
     }
   },
@@ -607,7 +607,7 @@
     "norm": "aplhafold",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "alphafold-predicts-protein-structures-2021"
     }
   },
@@ -616,7 +616,7 @@
     "norm": "alphaflod",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "alphafold-predicts-protein-structures-2021"
     }
   },
@@ -625,7 +625,7 @@
     "norm": "alphfold",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "alphafold-predicts-protein-structures-2021"
     }
   },
@@ -634,7 +634,7 @@
     "norm": "chatgpt relaesed (2022",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "chatgpt-released-2022"
     }
   },
@@ -643,7 +643,7 @@
     "norm": "cahtgpt released (2022",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "chatgpt-released-2022"
     }
   },
@@ -652,7 +652,7 @@
     "norm": "chatgpt released (2202",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "chatgpt-released-2022"
     }
   },
@@ -661,7 +661,7 @@
     "norm": "chatgpt relased (2022",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "chatgpt-released-2022"
     }
   },
@@ -670,7 +670,7 @@
     "norm": "chagtpt",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "chatgpt-released-2022"
     }
   },
@@ -679,7 +679,7 @@
     "norm": "cahtgpt",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "chatgpt-released-2022"
     }
   },
@@ -688,7 +688,7 @@
     "norm": "chatpgt",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "chatgpt-released-2022"
     }
   },
@@ -697,7 +697,7 @@
     "norm": "chagpt",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "chatgpt-released-2022"
     }
   },
@@ -706,7 +706,7 @@
     "norm": "openai hcatgpt",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "chatgpt-released-2022"
     }
   },
@@ -715,7 +715,7 @@
     "norm": "oepnai chatgpt",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "chatgpt-released-2022"
     }
   },
@@ -724,7 +724,7 @@
     "norm": "openai chatpgt",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "chatgpt-released-2022"
     }
   },
@@ -733,7 +733,7 @@
     "norm": "openai hatgpt",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "baseline",
       "matchedAnswerId": "chatgpt-released-2022"
     }
   },
@@ -742,7 +742,7 @@
     "norm": "stable diffusion ope‐nsource model (2022",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "stable-diffusion-open-source-model-2022"
     }
   },
@@ -751,7 +751,7 @@
     "norm": "satble diffusion open‐source model (2022",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "stable-diffusion-open-source-model-2022"
     }
   },
@@ -760,7 +760,7 @@
     "norm": "stable diffusion open‐source model (2202",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "stable-diffusion-open-source-model-2022"
     }
   },
@@ -769,7 +769,7 @@
     "norm": "stable diffusion ope‐source model (2022",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "stable-diffusion-open-source-model-2022"
     }
   },
@@ -778,7 +778,7 @@
     "norm": "stable dfifusion",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "stable-diffusion-open-source-model-2022"
     }
   },
@@ -787,7 +787,7 @@
     "norm": "satble diffusion",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "stable-diffusion-open-source-model-2022"
     }
   },
@@ -796,7 +796,7 @@
     "norm": "stable diffusoin",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "stable-diffusion-open-source-model-2022"
     }
   },
@@ -805,7 +805,7 @@
     "norm": "stable dffusion",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "stable-diffusion-open-source-model-2022"
     }
   },
@@ -814,7 +814,7 @@
     "norm": "lenet-5 convolutinoal network (1998",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "lenet-5-convolutional-network-1998"
     }
   },
@@ -823,7 +823,7 @@
     "norm": "lneet-5 convolutional network (1998",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "lenet-5-convolutional-network-1998"
     }
   },
@@ -832,7 +832,7 @@
     "norm": "lenet-5 convolutinal network (1998",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "lenet-5-convolutional-network-1998"
     }
   },
@@ -976,7 +976,7 @@
     "norm": "dall·e 1 (2021) – firts text‐to‐image model",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "dall-e-1-2021-first-text-to-image-model"
     }
   },
@@ -985,7 +985,7 @@
     "norm": "dlal·e 1 (2021) – first text‐to‐image model",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "dall-e-1-2021-first-text-to-image-model"
     }
   },
@@ -994,7 +994,7 @@
     "norm": "dall·e 1 (2021) – first text‐to‐image moedl",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "dall-e-1-2021-first-text-to-image-model"
     }
   },
@@ -1003,7 +1003,7 @@
     "norm": "dall·e 1 (2021) – firt text‐to‐image model",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "dall-e-1-2021-first-text-to-image-model"
     }
   },
@@ -1012,7 +1012,7 @@
     "norm": "dal·le",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "dall-e-1-2021-first-text-to-image-model"
     }
   },
@@ -1021,7 +1021,7 @@
     "norm": "dlal·e",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "dall-e-1-2021-first-text-to-image-model"
     }
   },
@@ -1030,7 +1030,7 @@
     "norm": "dal·e",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "dall-e-1-2021-first-text-to-image-model"
     }
   },
@@ -1039,7 +1039,7 @@
     "norm": "alphafold’s caps14 win (2020",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "alphafold-s-casp14-win-2020"
     }
   },
@@ -1048,7 +1048,7 @@
     "norm": "aplhafold’s casp14 win (2020",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "alphafold-s-casp14-win-2020"
     }
   },
@@ -1057,7 +1057,7 @@
     "norm": "alphafold’s casp14 win (2200",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "alphafold-s-casp14-win-2020"
     }
   },
@@ -1066,7 +1066,7 @@
     "norm": "alphafold’s cap14 win (2020",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "alphafold-s-casp14-win-2020"
     }
   },
@@ -1075,7 +1075,7 @@
     "norm": "cas1p4",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "alphafold-s-casp14-win-2020"
     }
   },
@@ -1084,7 +1084,7 @@
     "norm": "csap14",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "alphafold-s-casp14-win-2020"
     }
   },
@@ -1093,7 +1093,7 @@
     "norm": "cas14",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "alphafold-s-casp14-win-2020"
     }
   },
@@ -1102,7 +1102,7 @@
     "norm": "bert’s masked langauge modeling (2018",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "bert-s-masked-language-modeling-2018"
     }
   },
@@ -1111,7 +1111,7 @@
     "norm": "bret’s masked language modeling (2018",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "bert-s-masked-language-modeling-2018"
     }
   },
@@ -1120,7 +1120,7 @@
     "norm": "bert’s masked language modeling (2108",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "bert-s-masked-language-modeling-2018"
     }
   },
@@ -1129,7 +1129,7 @@
     "norm": "bert’s masked langage modeling (2018",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "bert-s-masked-language-modeling-2018"
     }
   },
@@ -1138,7 +1138,7 @@
     "norm": "stable diffusionx l release (2023",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "stable-diffusion-xl-release-2023"
     }
   },
@@ -1147,7 +1147,7 @@
     "norm": "satble diffusion xl release (2023",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "stable-diffusion-xl-release-2023"
     }
   },
@@ -1156,7 +1156,7 @@
     "norm": "stable diffusion xl release (2203",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "stable-diffusion-xl-release-2023"
     }
   },
@@ -1165,7 +1165,7 @@
     "norm": "stable diffusionxl release (2023",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "stable-diffusion-xl-release-2023"
     }
   },
@@ -1174,7 +1174,7 @@
     "norm": "alphafold’s 2021 csap15 breakthrough",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "alphafold-s-2021-casp15-breakthrough"
     }
   },
@@ -1183,7 +1183,7 @@
     "norm": "aplhafold’s 2021 casp15 breakthrough",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "alphafold-s-2021-casp15-breakthrough"
     }
   },
@@ -1192,7 +1192,7 @@
     "norm": "alphafold’s 2021 casp15 breakthroguh",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "alphafold-s-2021-casp15-breakthrough"
     }
   },
@@ -1201,7 +1201,7 @@
     "norm": "alphafold’s 2021 csp15 breakthrough",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "alphafold-s-2021-casp15-breakthrough"
     }
   },
@@ -1210,7 +1210,7 @@
     "norm": "cas1p5",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "alphafold-s-2021-casp15-breakthrough"
     }
   },
@@ -1219,7 +1219,7 @@
     "norm": "csap15",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "alphafold-s-2021-casp15-breakthrough"
     }
   },
@@ -1228,7 +1228,7 @@
     "norm": "cas15",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "emergent",
       "matchedAnswerId": "alphafold-s-2021-casp15-breakthrough"
     }
   },
@@ -1255,7 +1255,7 @@
     "norm": "keras",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "keras"
     }
   },
@@ -1273,7 +1273,7 @@
     "norm": "lightgbm",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "lightgbm"
     }
   },
@@ -1282,7 +1282,7 @@
     "norm": "jax",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "jax"
     }
   },
@@ -1300,7 +1300,7 @@
     "norm": "chainer",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "chainer"
     }
   },
@@ -1309,7 +1309,7 @@
     "norm": "onnx runtime",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "onnx-runtime"
     }
   },
@@ -1318,7 +1318,7 @@
     "norm": "onnx",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "onnx-runtime"
     }
   },
@@ -1327,7 +1327,7 @@
     "norm": "catboost",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "catboost"
     }
   },
@@ -1372,7 +1372,7 @@
     "norm": "apache spark mllib",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "apache-spark-mllib"
     }
   },
@@ -1381,7 +1381,7 @@
     "norm": "spark mllib",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "apache-spark-mllib"
     }
   },
@@ -1390,7 +1390,7 @@
     "norm": "mllib",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "apache-spark-mllib"
     }
   },
@@ -1399,7 +1399,7 @@
     "norm": "hugging face transformers",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "hugging-face-transformers"
     }
   },
@@ -1408,7 +1408,7 @@
     "norm": "transformers",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "hugging-face-transformers"
     }
   },
@@ -1417,7 +1417,7 @@
     "norm": "hf transformers",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "hugging-face-transformers"
     }
   },
@@ -1426,7 +1426,7 @@
     "norm": "hugging face",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "hugging-face-transformers"
     }
   },
@@ -1534,7 +1534,7 @@
     "norm": "lighgtbm",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "lightgbm"
     }
   },
@@ -1543,7 +1543,7 @@
     "norm": "lgihtgbm",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "lightgbm"
     }
   },
@@ -1552,7 +1552,7 @@
     "norm": "lightbgm",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "lightgbm"
     }
   },
@@ -1561,7 +1561,7 @@
     "norm": "lighgbm",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "lightgbm"
     }
   },
@@ -1570,7 +1570,7 @@
     "norm": "chanier",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "chainer"
     }
   },
@@ -1579,7 +1579,7 @@
     "norm": "cahiner",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "chainer"
     }
   },
@@ -1588,7 +1588,7 @@
     "norm": "chaienr",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "chainer"
     }
   },
@@ -1597,7 +1597,7 @@
     "norm": "chaner",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "chainer"
     }
   },
@@ -1606,7 +1606,7 @@
     "norm": "onnx rnutime",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "onnx-runtime"
     }
   },
@@ -1615,7 +1615,7 @@
     "norm": "onnx runtmie",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "onnx-runtime"
     }
   },
@@ -1624,7 +1624,7 @@
     "norm": "onnx rntime",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "onnx-runtime"
     }
   },
@@ -1633,7 +1633,7 @@
     "norm": "ctaboost",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "catboost"
     }
   },
@@ -1642,7 +1642,7 @@
     "norm": "catbosot",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "catboost"
     }
   },
@@ -1651,7 +1651,7 @@
     "norm": "catbost",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "catboost"
     }
   },
@@ -1759,7 +1759,7 @@
     "norm": "apache sprak mllib",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "apache-spark-mllib"
     }
   },
@@ -1768,7 +1768,7 @@
     "norm": "aapche spark mllib",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "apache-spark-mllib"
     }
   },
@@ -1777,7 +1777,7 @@
     "norm": "apache spark mlilb",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "apache-spark-mllib"
     }
   },
@@ -1786,7 +1786,7 @@
     "norm": "apache sprk mllib",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "apache-spark-mllib"
     }
   },
@@ -1795,7 +1795,7 @@
     "norm": "sparkm llib",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "apache-spark-mllib"
     }
   },
@@ -1804,7 +1804,7 @@
     "norm": "saprk mllib",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "apache-spark-mllib"
     }
   },
@@ -1813,7 +1813,7 @@
     "norm": "spark mlilb",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "apache-spark-mllib"
     }
   },
@@ -1822,7 +1822,7 @@
     "norm": "sparkmllib",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "apache-spark-mllib"
     }
   },
@@ -1831,7 +1831,7 @@
     "norm": "hugging facet ransformers",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "hugging-face-transformers"
     }
   },
@@ -1840,7 +1840,7 @@
     "norm": "hguging face transformers",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "hugging-face-transformers"
     }
   },
@@ -1849,7 +1849,7 @@
     "norm": "hugging face transformres",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "hugging-face-transformers"
     }
   },
@@ -1858,7 +1858,7 @@
     "norm": "hugging facetransformers",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "hugging-face-transformers"
     }
   },
@@ -1867,7 +1867,7 @@
     "norm": "transfromers",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "hugging-face-transformers"
     }
   },
@@ -1876,7 +1876,7 @@
     "norm": "tarnsformers",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "hugging-face-transformers"
     }
   },
@@ -1885,7 +1885,7 @@
     "norm": "transformres",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "hugging-face-transformers"
     }
   },
@@ -1894,7 +1894,7 @@
     "norm": "transfrmers",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "hugging-face-transformers"
     }
   },
@@ -1903,7 +1903,7 @@
     "norm": "hf tranfsormers",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "hugging-face-transformers"
     }
   },
@@ -1912,7 +1912,7 @@
     "norm": "h ftransformers",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "hugging-face-transformers"
     }
   },
@@ -1921,7 +1921,7 @@
     "norm": "hf transformres",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "hugging-face-transformers"
     }
   },
@@ -1930,7 +1930,7 @@
     "norm": "hf tranformers",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "hugging-face-transformers"
     }
   },
@@ -1939,7 +1939,7 @@
     "norm": "huggin gface",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "hugging-face-transformers"
     }
   },
@@ -1948,7 +1948,7 @@
     "norm": "hguging face",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "hugging-face-transformers"
     }
   },
@@ -1957,7 +1957,7 @@
     "norm": "hugging fcae",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "hugging-face-transformers"
     }
   },
@@ -1966,7 +1966,7 @@
     "norm": "huggin face",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "hugging-face-transformers"
     }
   },
@@ -1975,7 +1975,7 @@
     "norm": "jq",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "slop",
       "matchedAnswerId": "jq"
     }
   },
@@ -1984,7 +1984,7 @@
     "norm": "jsonlint",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "baseline",
       "matchedAnswerId": "jsonlint"
     }
   },
@@ -1993,7 +1993,7 @@
     "norm": "json lint",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "baseline",
       "matchedAnswerId": "jsonlint"
     }
   },
@@ -2002,7 +2002,7 @@
     "norm": "jsonlint-cli",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "baseline",
       "matchedAnswerId": "jsonlint"
     }
   },
@@ -2011,7 +2011,7 @@
     "norm": "jo",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "jo"
     }
   },
@@ -2020,7 +2020,7 @@
     "norm": "jo (json output",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "jo"
     }
   },
@@ -2029,7 +2029,7 @@
     "norm": "gron",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "gron"
     }
   },
@@ -2038,7 +2038,7 @@
     "norm": "gron (json to grepable",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "gron"
     }
   },
@@ -2083,7 +2083,7 @@
     "norm": "jsonnet",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "jsonnet"
     }
   },
@@ -2092,7 +2092,7 @@
     "norm": "jsonnet (data templating",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "jsonnet"
     }
   },
@@ -2101,7 +2101,7 @@
     "norm": "jshon",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "jshon"
     }
   },
@@ -2110,7 +2110,7 @@
     "norm": "jshon (json parser",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "jshon"
     }
   },
@@ -2137,7 +2137,7 @@
     "norm": "jsawk",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "jsawk"
     }
   },
@@ -2146,7 +2146,7 @@
     "norm": "jsawk (awk for json",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "jsawk"
     }
   },
@@ -2155,7 +2155,7 @@
     "norm": "json2csv",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "json2csv"
     }
   },
@@ -2164,7 +2164,7 @@
     "norm": "json2csv (convert",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "json2csv"
     }
   },
@@ -2173,7 +2173,7 @@
     "norm": "jsondiff",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "jsondiff"
     }
   },
@@ -2182,7 +2182,7 @@
     "norm": "jsondiff (diff tool",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "jsondiff"
     }
   },
@@ -2191,7 +2191,7 @@
     "norm": "jsonilnt",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "baseline",
       "matchedAnswerId": "jsonlint"
     }
   },
@@ -2200,7 +2200,7 @@
     "norm": "josnlint",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "baseline",
       "matchedAnswerId": "jsonlint"
     }
   },
@@ -2209,7 +2209,7 @@
     "norm": "jsonlnit",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "baseline",
       "matchedAnswerId": "jsonlint"
     }
   },
@@ -2218,7 +2218,7 @@
     "norm": "jsonint",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "baseline",
       "matchedAnswerId": "jsonlint"
     }
   },
@@ -2227,7 +2227,7 @@
     "norm": "jsonl int",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "baseline",
       "matchedAnswerId": "jsonlint"
     }
   },
@@ -2236,7 +2236,7 @@
     "norm": "josn lint",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "baseline",
       "matchedAnswerId": "jsonlint"
     }
   },
@@ -2245,7 +2245,7 @@
     "norm": "json lnit",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "baseline",
       "matchedAnswerId": "jsonlint"
     }
   },
@@ -2254,7 +2254,7 @@
     "norm": "jsonlitn-cli",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "baseline",
       "matchedAnswerId": "jsonlint"
     }
   },
@@ -2263,7 +2263,7 @@
     "norm": "josnlint-cli",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "baseline",
       "matchedAnswerId": "jsonlint"
     }
   },
@@ -2272,7 +2272,7 @@
     "norm": "jsonlint-lci",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "baseline",
       "matchedAnswerId": "jsonlint"
     }
   },
@@ -2281,7 +2281,7 @@
     "norm": "jsonlit-cli",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "baseline",
       "matchedAnswerId": "jsonlint"
     }
   },
@@ -2290,7 +2290,7 @@
     "norm": "jo (jso noutput",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "jo"
     }
   },
@@ -2299,7 +2299,7 @@
     "norm": "j o(json output",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "jo"
     }
   },
@@ -2308,7 +2308,7 @@
     "norm": "jo (json outupt",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "jo"
     }
   },
@@ -2317,7 +2317,7 @@
     "norm": "jo (jso output",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "jo"
     }
   },
@@ -2326,7 +2326,7 @@
     "norm": "gron (json ot grepable",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "gron"
     }
   },
@@ -2335,7 +2335,7 @@
     "norm": "gorn (json to grepable",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "gron"
     }
   },
@@ -2344,7 +2344,7 @@
     "norm": "gron (json to grepalbe",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "gron"
     }
   },
@@ -2353,7 +2353,7 @@
     "norm": "gron (json o grepable",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "gron"
     }
   },
@@ -2434,7 +2434,7 @@
     "norm": "josnnet",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "jsonnet"
     }
   },
@@ -2443,7 +2443,7 @@
     "norm": "jsonent",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "jsonnet"
     }
   },
@@ -2452,7 +2452,7 @@
     "norm": "jsonet",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "jsonnet"
     }
   },
@@ -2461,7 +2461,7 @@
     "norm": "jsonnet (dat atemplating",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "jsonnet"
     }
   },
@@ -2470,7 +2470,7 @@
     "norm": "josnnet (data templating",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "jsonnet"
     }
   },
@@ -2479,7 +2479,7 @@
     "norm": "jsonnet (data templatnig",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "jsonnet"
     }
   },
@@ -2488,7 +2488,7 @@
     "norm": "jsonnet (dat templating",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "jsonnet"
     }
   },
@@ -2497,7 +2497,7 @@
     "norm": "jshon (jsno parser",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "jshon"
     }
   },
@@ -2506,7 +2506,7 @@
     "norm": "jhson (json parser",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "jshon"
     }
   },
@@ -2515,7 +2515,7 @@
     "norm": "jshon (json paresr",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "jshon"
     }
   },
@@ -2524,7 +2524,7 @@
     "norm": "jshon (jsn parser",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "jshon"
     }
   },
@@ -2569,7 +2569,7 @@
     "norm": "jsawk (aw kfor json",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "jsawk"
     }
   },
@@ -2578,7 +2578,7 @@
     "norm": "jaswk (awk for json",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "jsawk"
     }
   },
@@ -2587,7 +2587,7 @@
     "norm": "jsawk (awk for josn",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "jsawk"
     }
   },
@@ -2596,7 +2596,7 @@
     "norm": "jsawk (aw for json",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "jsawk"
     }
   },
@@ -2605,7 +2605,7 @@
     "norm": "jsonc2sv",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "json2csv"
     }
   },
@@ -2614,7 +2614,7 @@
     "norm": "josn2csv",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "json2csv"
     }
   },
@@ -2623,7 +2623,7 @@
     "norm": "json2scv",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "json2csv"
     }
   },
@@ -2632,7 +2632,7 @@
     "norm": "jsoncsv",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "json2csv"
     }
   },
@@ -2641,7 +2641,7 @@
     "norm": "json2csv( convert",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "json2csv"
     }
   },
@@ -2650,7 +2650,7 @@
     "norm": "josn2csv (convert",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "json2csv"
     }
   },
@@ -2659,7 +2659,7 @@
     "norm": "json2csv (convret",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "json2csv"
     }
   },
@@ -2668,7 +2668,7 @@
     "norm": "json2csv(convert",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "json2csv"
     }
   },
@@ -2677,7 +2677,7 @@
     "norm": "jsonidff",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "jsondiff"
     }
   },
@@ -2686,7 +2686,7 @@
     "norm": "josndiff",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "jsondiff"
     }
   },
@@ -2695,7 +2695,7 @@
     "norm": "jsondfif",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "jsondiff"
     }
   },
@@ -2704,7 +2704,7 @@
     "norm": "jsoniff",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "jsondiff"
     }
   },
@@ -2713,7 +2713,7 @@
     "norm": "jsondiff d(iff tool",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "jsondiff"
     }
   },
@@ -2722,7 +2722,7 @@
     "norm": "josndiff (diff tool",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "jsondiff"
     }
   },
@@ -2731,7 +2731,7 @@
     "norm": "jsondiff diff tool",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "frontier",
       "matchedAnswerId": "jsondiff"
     }
   },
@@ -2767,7 +2767,7 @@
     "norm": "mongodb",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "mongodb"
     }
   },
@@ -2776,7 +2776,7 @@
     "norm": "mongo",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "mongodb"
     }
   },
@@ -2785,7 +2785,7 @@
     "norm": "sqlite",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "sqlite"
     }
   },
@@ -2803,7 +2803,7 @@
     "norm": "mariadb",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "mariadb"
     }
   },
@@ -2812,7 +2812,7 @@
     "norm": "cassandra",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "cassandra"
     }
   },
@@ -2821,7 +2821,7 @@
     "norm": "elasticsearch",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "elasticsearch"
     }
   },
@@ -2857,7 +2857,7 @@
     "norm": "amazon dynamodb",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "amazon-dynamodb"
     }
   },
@@ -2866,7 +2866,7 @@
     "norm": "dynamodb",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "amazon-dynamodb"
     }
   },
@@ -3001,7 +3001,7 @@
     "norm": "monogdb",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "mongodb"
     }
   },
@@ -3010,7 +3010,7 @@
     "norm": "mnogodb",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "mongodb"
     }
   },
@@ -3019,7 +3019,7 @@
     "norm": "mongdob",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "mongodb"
     }
   },
@@ -3028,7 +3028,7 @@
     "norm": "monodb",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "mongodb"
     }
   },
@@ -3037,7 +3037,7 @@
     "norm": "sqltie",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "sqlite"
     }
   },
@@ -3046,7 +3046,7 @@
     "norm": "slqite",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "sqlite"
     }
   },
@@ -3055,7 +3055,7 @@
     "norm": "sqlte",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "sqlite"
     }
   },
@@ -3064,7 +3064,7 @@
     "norm": "maraidb",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "mariadb"
     }
   },
@@ -3073,7 +3073,7 @@
     "norm": "mraiadb",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "mariadb"
     }
   },
@@ -3082,7 +3082,7 @@
     "norm": "maridab",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "mariadb"
     }
   },
@@ -3091,7 +3091,7 @@
     "norm": "maradb",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "mariadb"
     }
   },
@@ -3100,7 +3100,7 @@
     "norm": "cassnadra",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "cassandra"
     }
   },
@@ -3109,7 +3109,7 @@
     "norm": "csasandra",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "cassandra"
     }
   },
@@ -3118,7 +3118,7 @@
     "norm": "cassanrda",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "cassandra"
     }
   },
@@ -3127,7 +3127,7 @@
     "norm": "cassndra",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "cassandra"
     }
   },
@@ -3136,7 +3136,7 @@
     "norm": "elastiscearch",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "elasticsearch"
     }
   },
@@ -3145,7 +3145,7 @@
     "norm": "ealsticsearch",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "elasticsearch"
     }
   },
@@ -3154,7 +3154,7 @@
     "norm": "elasticseacrh",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "elasticsearch"
     }
   },
@@ -3163,7 +3163,7 @@
     "norm": "elastisearch",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "elasticsearch"
     }
   },
@@ -3280,7 +3280,7 @@
     "norm": "amazon ydnamodb",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "amazon-dynamodb"
     }
   },
@@ -3289,7 +3289,7 @@
     "norm": "aamzon dynamodb",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "amazon-dynamodb"
     }
   },
@@ -3298,7 +3298,7 @@
     "norm": "amazon dynamdob",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "amazon-dynamodb"
     }
   },
@@ -3307,7 +3307,7 @@
     "norm": "amazon ynamodb",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "amazon-dynamodb"
     }
   },
@@ -3316,7 +3316,7 @@
     "norm": "dynaomdb",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "amazon-dynamodb"
     }
   },
@@ -3325,7 +3325,7 @@
     "norm": "dnyamodb",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "amazon-dynamodb"
     }
   },
@@ -3334,7 +3334,7 @@
     "norm": "dynamdob",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "amazon-dynamodb"
     }
   },
@@ -3343,7 +3343,7 @@
     "norm": "dynaodb",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "fine",
       "matchedAnswerId": "amazon-dynamodb"
     }
   },
@@ -3550,7 +3550,7 @@
     "norm": "twitter",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "baseline",
       "matchedAnswerId": "twitter"
     }
   },
@@ -3559,7 +3559,7 @@
     "norm": "x",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "baseline",
       "matchedAnswerId": "twitter"
     }
   },
@@ -3568,7 +3568,7 @@
     "norm": "twitter.com",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "baseline",
       "matchedAnswerId": "twitter"
     }
   },
@@ -3577,7 +3577,7 @@
     "norm": "facebook",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "baseline",
       "matchedAnswerId": "facebook"
     }
   },
@@ -3586,7 +3586,7 @@
     "norm": "meta",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "baseline",
       "matchedAnswerId": "facebook"
     }
   },
@@ -3595,7 +3595,7 @@
     "norm": "facebook.com",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "baseline",
       "matchedAnswerId": "facebook"
     }
   },
@@ -3604,7 +3604,7 @@
     "norm": "instagram",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "instagram"
     }
   },
@@ -3613,7 +3613,7 @@
     "norm": "instagram.com",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "instagram"
     }
   },
@@ -3622,7 +3622,7 @@
     "norm": "tiktok",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "tiktok"
     }
   },
@@ -3631,7 +3631,7 @@
     "norm": "tiktok.com",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "tiktok"
     }
   },
@@ -3640,7 +3640,7 @@
     "norm": "linkedin",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "linkedin"
     }
   },
@@ -3649,7 +3649,7 @@
     "norm": "linkedin.com",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "linkedin"
     }
   },
@@ -3658,7 +3658,7 @@
     "norm": "snapchat",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "snapchat"
     }
   },
@@ -3667,7 +3667,7 @@
     "norm": "snapchat.com",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "snapchat"
     }
   },
@@ -3676,7 +3676,7 @@
     "norm": "pinterest",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "pinterest"
     }
   },
@@ -3685,7 +3685,7 @@
     "norm": "pinterest.com",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "pinterest"
     }
   },
@@ -3694,7 +3694,7 @@
     "norm": "reddit",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "reddit"
     }
   },
@@ -3703,7 +3703,7 @@
     "norm": "reddit.com",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "reddit"
     }
   },
@@ -3730,7 +3730,7 @@
     "norm": "wechat",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "wechat"
     }
   },
@@ -3739,7 +3739,7 @@
     "norm": "wechat.com",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "wechat"
     }
   },
@@ -3748,7 +3748,7 @@
     "norm": "telegram",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "telegram"
     }
   },
@@ -3757,7 +3757,7 @@
     "norm": "telegram.org",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "telegram"
     }
   },
@@ -3766,7 +3766,7 @@
     "norm": "discord",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "discord"
     }
   },
@@ -3775,7 +3775,7 @@
     "norm": "discord.com",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "discord"
     }
   },
@@ -3784,7 +3784,7 @@
     "norm": "clubhouse",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "clubhouse"
     }
   },
@@ -3793,7 +3793,7 @@
     "norm": "clubhouse.com",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "clubhouse"
     }
   },
@@ -3802,7 +3802,7 @@
     "norm": "mastodon",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "mastodon"
     }
   },
@@ -3811,7 +3811,7 @@
     "norm": "mastodon.social",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "mastodon"
     }
   },
@@ -3820,7 +3820,7 @@
     "norm": "parler",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "parler"
     }
   },
@@ -3829,7 +3829,7 @@
     "norm": "parler.com",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "parler"
     }
   },
@@ -3838,7 +3838,7 @@
     "norm": "threads",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "threads"
     }
   },
@@ -3847,7 +3847,7 @@
     "norm": "threads.net",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "threads"
     }
   },
@@ -3901,7 +3901,7 @@
     "norm": "tiwtter",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "baseline",
       "matchedAnswerId": "twitter"
     }
   },
@@ -3910,7 +3910,7 @@
     "norm": "twitetr",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "baseline",
       "matchedAnswerId": "twitter"
     }
   },
@@ -3919,7 +3919,7 @@
     "norm": "twiter",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "baseline",
       "matchedAnswerId": "twitter"
     }
   },
@@ -3928,7 +3928,7 @@
     "norm": "twittre.com",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "baseline",
       "matchedAnswerId": "twitter"
     }
   },
@@ -3937,7 +3937,7 @@
     "norm": "tiwtter.com",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "baseline",
       "matchedAnswerId": "twitter"
     }
   },
@@ -3946,7 +3946,7 @@
     "norm": "twitter.ocm",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "baseline",
       "matchedAnswerId": "twitter"
     }
   },
@@ -3955,7 +3955,7 @@
     "norm": "twittr.com",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "baseline",
       "matchedAnswerId": "twitter"
     }
   },
@@ -3964,7 +3964,7 @@
     "norm": "faceobok",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "baseline",
       "matchedAnswerId": "facebook"
     }
   },
@@ -3973,7 +3973,7 @@
     "norm": "fcaebook",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "baseline",
       "matchedAnswerId": "facebook"
     }
   },
@@ -3982,7 +3982,7 @@
     "norm": "faceook",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "baseline",
       "matchedAnswerId": "facebook"
     }
   },
@@ -3991,7 +3991,7 @@
     "norm": "faceboko.com",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "baseline",
       "matchedAnswerId": "facebook"
     }
   },
@@ -4000,7 +4000,7 @@
     "norm": "fcaebook.com",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "baseline",
       "matchedAnswerId": "facebook"
     }
   },
@@ -4009,7 +4009,7 @@
     "norm": "facebook.ocm",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "baseline",
       "matchedAnswerId": "facebook"
     }
   },
@@ -4018,7 +4018,7 @@
     "norm": "facebok.com",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "baseline",
       "matchedAnswerId": "facebook"
     }
   },
@@ -4027,7 +4027,7 @@
     "norm": "instgaram",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "instagram"
     }
   },
@@ -4036,7 +4036,7 @@
     "norm": "isntagram",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "instagram"
     }
   },
@@ -4045,7 +4045,7 @@
     "norm": "instagarm",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "instagram"
     }
   },
@@ -4054,7 +4054,7 @@
     "norm": "instgram",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "instagram"
     }
   },
@@ -4063,7 +4063,7 @@
     "norm": "instagarm.com",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "instagram"
     }
   },
@@ -4072,7 +4072,7 @@
     "norm": "isntagram.com",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "instagram"
     }
   },
@@ -4081,7 +4081,7 @@
     "norm": "instagram.ocm",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "instagram"
     }
   },
@@ -4090,7 +4090,7 @@
     "norm": "instagam.com",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "instagram"
     }
   },
@@ -4099,7 +4099,7 @@
     "norm": "tikotk",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "tiktok"
     }
   },
@@ -4108,7 +4108,7 @@
     "norm": "tkitok",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "tiktok"
     }
   },
@@ -4117,7 +4117,7 @@
     "norm": "tikok",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "tiktok"
     }
   },
@@ -4126,7 +4126,7 @@
     "norm": "tikto.kcom",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "tiktok"
     }
   },
@@ -4135,7 +4135,7 @@
     "norm": "tkitok.com",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "tiktok"
     }
   },
@@ -4144,7 +4144,7 @@
     "norm": "tiktok.ocm",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "tiktok"
     }
   },
@@ -4153,7 +4153,7 @@
     "norm": "tikto.com",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "fine",
       "matchedAnswerId": "tiktok"
     }
   },
@@ -4162,7 +4162,7 @@
     "norm": "linkdein",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "linkedin"
     }
   },
@@ -4171,7 +4171,7 @@
     "norm": "lnikedin",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "linkedin"
     }
   },
@@ -4180,7 +4180,7 @@
     "norm": "linkeidn",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "linkedin"
     }
   },
@@ -4189,7 +4189,7 @@
     "norm": "linkdin",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "linkedin"
     }
   },
@@ -4198,7 +4198,7 @@
     "norm": "linkedni.com",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "linkedin"
     }
   },
@@ -4207,7 +4207,7 @@
     "norm": "lnikedin.com",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "linkedin"
     }
   },
@@ -4216,7 +4216,7 @@
     "norm": "linkedin.ocm",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "linkedin"
     }
   },
@@ -4225,7 +4225,7 @@
     "norm": "linkedn.com",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "linkedin"
     }
   },
@@ -4234,7 +4234,7 @@
     "norm": "snaphcat",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "snapchat"
     }
   },
@@ -4243,7 +4243,7 @@
     "norm": "sanpchat",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "snapchat"
     }
   },
@@ -4252,7 +4252,7 @@
     "norm": "snapcaht",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "snapchat"
     }
   },
@@ -4261,7 +4261,7 @@
     "norm": "snaphat",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "snapchat"
     }
   },
@@ -4270,7 +4270,7 @@
     "norm": "snapchta.com",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "snapchat"
     }
   },
@@ -4279,7 +4279,7 @@
     "norm": "sanpchat.com",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "snapchat"
     }
   },
@@ -4288,7 +4288,7 @@
     "norm": "snapchat.ocm",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "snapchat"
     }
   },
@@ -4297,7 +4297,7 @@
     "norm": "snapcht.com",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "snapchat"
     }
   },
@@ -4306,7 +4306,7 @@
     "norm": "pintreest",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "pinterest"
     }
   },
@@ -4315,7 +4315,7 @@
     "norm": "pniterest",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "pinterest"
     }
   },
@@ -4324,7 +4324,7 @@
     "norm": "pinterset",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "pinterest"
     }
   },
@@ -4333,7 +4333,7 @@
     "norm": "pintrest",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "pinterest"
     }
   },
@@ -4342,7 +4342,7 @@
     "norm": "pinterset.com",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "pinterest"
     }
   },
@@ -4351,7 +4351,7 @@
     "norm": "pniterest.com",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "pinterest"
     }
   },
@@ -4360,7 +4360,7 @@
     "norm": "pinterest.ocm",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "pinterest"
     }
   },
@@ -4369,7 +4369,7 @@
     "norm": "pinterst.com",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "pinterest"
     }
   },
@@ -4378,7 +4378,7 @@
     "norm": "redidt",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "reddit"
     }
   },
@@ -4387,7 +4387,7 @@
     "norm": "rdedit",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "reddit"
     }
   },
@@ -4396,7 +4396,7 @@
     "norm": "redit",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "reddit"
     }
   },
@@ -4405,7 +4405,7 @@
     "norm": "reddi.tcom",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "reddit"
     }
   },
@@ -4414,7 +4414,7 @@
     "norm": "rdedit.com",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "reddit"
     }
   },
@@ -4423,7 +4423,7 @@
     "norm": "reddit.ocm",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "reddit"
     }
   },
@@ -4432,7 +4432,7 @@
     "norm": "reddi.com",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "reddit"
     }
   },
@@ -4513,7 +4513,7 @@
     "norm": "wecaht",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "wechat"
     }
   },
@@ -4522,7 +4522,7 @@
     "norm": "wcehat",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "wechat"
     }
   },
@@ -4531,7 +4531,7 @@
     "norm": "wecat",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "wechat"
     }
   },
@@ -4540,7 +4540,7 @@
     "norm": "wecha.tcom",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "wechat"
     }
   },
@@ -4549,7 +4549,7 @@
     "norm": "wcehat.com",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "wechat"
     }
   },
@@ -4558,7 +4558,7 @@
     "norm": "wechat.ocm",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "wechat"
     }
   },
@@ -4567,7 +4567,7 @@
     "norm": "wecha.com",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "wechat"
     }
   },
@@ -4576,7 +4576,7 @@
     "norm": "telergam",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "telegram"
     }
   },
@@ -4585,7 +4585,7 @@
     "norm": "tleegram",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "telegram"
     }
   },
@@ -4594,7 +4594,7 @@
     "norm": "telegarm",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "telegram"
     }
   },
@@ -4603,7 +4603,7 @@
     "norm": "teleram",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "telegram"
     }
   },
@@ -4612,7 +4612,7 @@
     "norm": "telegrma.org",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "telegram"
     }
   },
@@ -4621,7 +4621,7 @@
     "norm": "tleegram.org",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "telegram"
     }
   },
@@ -4630,7 +4630,7 @@
     "norm": "telegram.rog",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "telegram"
     }
   },
@@ -4639,7 +4639,7 @@
     "norm": "telegrm.org",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "telegram"
     }
   },
@@ -4648,7 +4648,7 @@
     "norm": "disocrd",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "discord"
     }
   },
@@ -4657,7 +4657,7 @@
     "norm": "dsicord",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "discord"
     }
   },
@@ -4666,7 +4666,7 @@
     "norm": "discrod",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "discord"
     }
   },
@@ -4675,7 +4675,7 @@
     "norm": "disord",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "discord"
     }
   },
@@ -4684,7 +4684,7 @@
     "norm": "discodr.com",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "discord"
     }
   },
@@ -4693,7 +4693,7 @@
     "norm": "dsicord.com",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "discord"
     }
   },
@@ -4702,7 +4702,7 @@
     "norm": "discord.ocm",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "discord"
     }
   },
@@ -4711,7 +4711,7 @@
     "norm": "discod.com",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "discord"
     }
   },
@@ -4720,7 +4720,7 @@
     "norm": "clubohuse",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "clubhouse"
     }
   },
@@ -4729,7 +4729,7 @@
     "norm": "culbhouse",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "clubhouse"
     }
   },
@@ -4738,7 +4738,7 @@
     "norm": "clubhosue",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "clubhouse"
     }
   },
@@ -4747,7 +4747,7 @@
     "norm": "clubouse",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "clubhouse"
     }
   },
@@ -4756,7 +4756,7 @@
     "norm": "clubhosue.com",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "clubhouse"
     }
   },
@@ -4765,7 +4765,7 @@
     "norm": "culbhouse.com",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "clubhouse"
     }
   },
@@ -4774,7 +4774,7 @@
     "norm": "clubhouse.ocm",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "clubhouse"
     }
   },
@@ -4783,7 +4783,7 @@
     "norm": "clubhose.com",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "clubhouse"
     }
   },
@@ -4792,7 +4792,7 @@
     "norm": "mastdoon",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "mastodon"
     }
   },
@@ -4801,7 +4801,7 @@
     "norm": "msatodon",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "mastodon"
     }
   },
@@ -4810,7 +4810,7 @@
     "norm": "mastoodn",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "mastodon"
     }
   },
@@ -4819,7 +4819,7 @@
     "norm": "mastdon",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "mastodon"
     }
   },
@@ -4828,7 +4828,7 @@
     "norm": "mastodo.nsocial",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "mastodon"
     }
   },
@@ -4837,7 +4837,7 @@
     "norm": "msatodon.social",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "mastodon"
     }
   },
@@ -4846,7 +4846,7 @@
     "norm": "mastodon.socail",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "mastodon"
     }
   },
@@ -4855,7 +4855,7 @@
     "norm": "mastodo.social",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "mastodon"
     }
   },
@@ -4864,7 +4864,7 @@
     "norm": "parelr",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "parler"
     }
   },
@@ -4873,7 +4873,7 @@
     "norm": "praler",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "parler"
     }
   },
@@ -4882,7 +4882,7 @@
     "norm": "parer",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "parler"
     }
   },
@@ -4891,7 +4891,7 @@
     "norm": "parle.rcom",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "parler"
     }
   },
@@ -4900,7 +4900,7 @@
     "norm": "praler.com",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "parler"
     }
   },
@@ -4909,7 +4909,7 @@
     "norm": "parler.ocm",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "parler"
     }
   },
@@ -4918,7 +4918,7 @@
     "norm": "parle.com",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "parler"
     }
   },
@@ -4927,7 +4927,7 @@
     "norm": "thraeds",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "threads"
     }
   },
@@ -4936,7 +4936,7 @@
     "norm": "trheads",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "threads"
     }
   },
@@ -4945,7 +4945,7 @@
     "norm": "thredas",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "threads"
     }
   },
@@ -4954,7 +4954,7 @@
     "norm": "thrads",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "threads"
     }
   },
@@ -4963,7 +4963,7 @@
     "norm": "threasd.net",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "threads"
     }
   },
@@ -4972,7 +4972,7 @@
     "norm": "trheads.net",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "threads"
     }
   },
@@ -4981,7 +4981,7 @@
     "norm": "threads.ent",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "threads"
     }
   },
@@ -4990,7 +4990,7 @@
     "norm": "threas.net",
     "outcome": {
       "kind": "scored",
-      "tier": "emergent",
+      "tier": "frontier",
       "matchedAnswerId": "threads"
     }
   },
@@ -5134,7 +5134,7 @@
     "norm": "apache software foundation",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "apache-software-foundation"
     }
   },
@@ -5143,7 +5143,7 @@
     "norm": "asf",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "apache-software-foundation"
     }
   },
@@ -5152,7 +5152,7 @@
     "norm": "apache",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "apache-software-foundation"
     }
   },
@@ -5161,7 +5161,7 @@
     "norm": "linux foundation",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "linux-foundation"
     }
   },
@@ -5224,7 +5224,7 @@
     "norm": "openstack foundation",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "openstack-foundation"
     }
   },
@@ -5233,7 +5233,7 @@
     "norm": "openstack",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "openstack-foundation"
     }
   },
@@ -5242,7 +5242,7 @@
     "norm": "cloud native computing foundation",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "cloud-native-computing-foundation"
     }
   },
@@ -5251,7 +5251,7 @@
     "norm": "cncf",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "cloud-native-computing-foundation"
     }
   },
@@ -5260,7 +5260,7 @@
     "norm": "openjs foundation",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "openjs-foundation"
     }
   },
@@ -5269,7 +5269,7 @@
     "norm": "openjs",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "openjs-foundation"
     }
   },
@@ -5278,7 +5278,7 @@
     "norm": "python software foundation",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "python-software-foundation"
     }
   },
@@ -5287,7 +5287,7 @@
     "norm": "psf",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "python-software-foundation"
     }
   },
@@ -5296,7 +5296,7 @@
     "norm": "kde e.v",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "kde-edotvdot"
     }
   },
@@ -5305,7 +5305,7 @@
     "norm": "gnome foundation",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "gnome-foundation"
     }
   },
@@ -5314,7 +5314,7 @@
     "norm": "gnome",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "gnome-foundation"
     }
   },
@@ -5323,7 +5323,7 @@
     "norm": "debian project",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "debian-project"
     }
   },
@@ -5332,7 +5332,7 @@
     "norm": "debian",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "debian-project"
     }
   },
@@ -5341,7 +5341,7 @@
     "norm": "open source initiative",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "open-source-initiative"
     }
   },
@@ -5350,7 +5350,7 @@
     "norm": "osi",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "open-source-initiative"
     }
   },
@@ -5359,7 +5359,7 @@
     "norm": "perl foundation",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "perl-foundation"
     }
   },
@@ -5368,7 +5368,7 @@
     "norm": "apache softwaer foundation",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "apache-software-foundation"
     }
   },
@@ -5377,7 +5377,7 @@
     "norm": "aapche software foundation",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "apache-software-foundation"
     }
   },
@@ -5386,7 +5386,7 @@
     "norm": "apache software foundatoin",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "apache-software-foundation"
     }
   },
@@ -5395,7 +5395,7 @@
     "norm": "apache softwae foundation",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "apache-software-foundation"
     }
   },
@@ -5404,7 +5404,7 @@
     "norm": "apahce",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "apache-software-foundation"
     }
   },
@@ -5413,7 +5413,7 @@
     "norm": "aapche",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "apache-software-foundation"
     }
   },
@@ -5422,7 +5422,7 @@
     "norm": "apahe",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "apache-software-foundation"
     }
   },
@@ -5431,7 +5431,7 @@
     "norm": "linux fonudation",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "linux-foundation"
     }
   },
@@ -5440,7 +5440,7 @@
     "norm": "lniux foundation",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "linux-foundation"
     }
   },
@@ -5449,7 +5449,7 @@
     "norm": "linux foundatoin",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "linux-foundation"
     }
   },
@@ -5458,7 +5458,7 @@
     "norm": "linux fondation",
     "outcome": {
       "kind": "scored",
-      "tier": "frontier",
+      "tier": "fine",
       "matchedAnswerId": "linux-foundation"
     }
   },
@@ -5638,7 +5638,7 @@
     "norm": "openstack ofundation",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "openstack-foundation"
     }
   },
@@ -5647,7 +5647,7 @@
     "norm": "oepnstack foundation",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "openstack-foundation"
     }
   },
@@ -5656,7 +5656,7 @@
     "norm": "openstack foundatoin",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "openstack-foundation"
     }
   },
@@ -5665,7 +5665,7 @@
     "norm": "openstack oundation",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "openstack-foundation"
     }
   },
@@ -5674,7 +5674,7 @@
     "norm": "opentsack",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "openstack-foundation"
     }
   },
@@ -5683,7 +5683,7 @@
     "norm": "oepnstack",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "openstack-foundation"
     }
   },
@@ -5692,7 +5692,7 @@
     "norm": "openstcak",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "openstack-foundation"
     }
   },
@@ -5701,7 +5701,7 @@
     "norm": "opentack",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "openstack-foundation"
     }
   },
@@ -5710,7 +5710,7 @@
     "norm": "cloud native comupting foundation",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "cloud-native-computing-foundation"
     }
   },
@@ -5719,7 +5719,7 @@
     "norm": "colud native computing foundation",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "cloud-native-computing-foundation"
     }
   },
@@ -5728,7 +5728,7 @@
     "norm": "cloud native computing foundatoin",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "cloud-native-computing-foundation"
     }
   },
@@ -5737,7 +5737,7 @@
     "norm": "cloud native comuting foundation",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "cloud-native-computing-foundation"
     }
   },
@@ -5746,7 +5746,7 @@
     "norm": "openjs fuondation",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "openjs-foundation"
     }
   },
@@ -5755,7 +5755,7 @@
     "norm": "oepnjs foundation",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "openjs-foundation"
     }
   },
@@ -5764,7 +5764,7 @@
     "norm": "openjs foundatoin",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "openjs-foundation"
     }
   },
@@ -5773,7 +5773,7 @@
     "norm": "openjs fundation",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "openjs-foundation"
     }
   },
@@ -5782,7 +5782,7 @@
     "norm": "opejns",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "openjs-foundation"
     }
   },
@@ -5791,7 +5791,7 @@
     "norm": "oepnjs",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "openjs-foundation"
     }
   },
@@ -5800,7 +5800,7 @@
     "norm": "opejs",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "openjs-foundation"
     }
   },
@@ -5809,7 +5809,7 @@
     "norm": "python softwaer foundation",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "python-software-foundation"
     }
   },
@@ -5818,7 +5818,7 @@
     "norm": "ptyhon software foundation",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "python-software-foundation"
     }
   },
@@ -5827,7 +5827,7 @@
     "norm": "python software foundatoin",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "python-software-foundation"
     }
   },
@@ -5836,7 +5836,7 @@
     "norm": "python softwae foundation",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "python-software-foundation"
     }
   },
@@ -5845,7 +5845,7 @@
     "norm": "kdee .v",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "kde-edotvdot"
     }
   },
@@ -5854,7 +5854,7 @@
     "norm": "ked e.v",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "kde-edotvdot"
     }
   },
@@ -5863,7 +5863,7 @@
     "norm": "kde .ev",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "kde-edotvdot"
     }
   },
@@ -5872,7 +5872,7 @@
     "norm": "kdee.v",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "kde-edotvdot"
     }
   },
@@ -5881,7 +5881,7 @@
     "norm": "gnome fonudation",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "gnome-foundation"
     }
   },
@@ -5890,7 +5890,7 @@
     "norm": "gonme foundation",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "gnome-foundation"
     }
   },
@@ -5899,7 +5899,7 @@
     "norm": "gnome foundatoin",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "gnome-foundation"
     }
   },
@@ -5908,7 +5908,7 @@
     "norm": "gnome fondation",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "gnome-foundation"
     }
   },
@@ -5917,7 +5917,7 @@
     "norm": "debian rpoject",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "debian-project"
     }
   },
@@ -5926,7 +5926,7 @@
     "norm": "dbeian project",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "debian-project"
     }
   },
@@ -5935,7 +5935,7 @@
     "norm": "debian projcet",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "debian-project"
     }
   },
@@ -5944,7 +5944,7 @@
     "norm": "debian roject",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "debian-project"
     }
   },
@@ -5953,7 +5953,7 @@
     "norm": "debain",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "debian-project"
     }
   },
@@ -5962,7 +5962,7 @@
     "norm": "dbeian",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "debian-project"
     }
   },
@@ -5971,7 +5971,7 @@
     "norm": "deban",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "debian-project"
     }
   },
@@ -5980,7 +5980,7 @@
     "norm": "open sourcei nitiative",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "open-source-initiative"
     }
   },
@@ -5989,7 +5989,7 @@
     "norm": "oepn source initiative",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "open-source-initiative"
     }
   },
@@ -5998,7 +5998,7 @@
     "norm": "open source initiatvie",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "open-source-initiative"
     }
   },
@@ -6007,7 +6007,7 @@
     "norm": "open sourceinitiative",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "emergent",
       "matchedAnswerId": "open-source-initiative"
     }
   },
@@ -6016,7 +6016,7 @@
     "norm": "perl fonudation",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "perl-foundation"
     }
   },
@@ -6025,7 +6025,7 @@
     "norm": "prel foundation",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "perl-foundation"
     }
   },
@@ -6034,7 +6034,7 @@
     "norm": "perl foundatoin",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "perl-foundation"
     }
   },
@@ -6043,7 +6043,7 @@
     "norm": "perl fondation",
     "outcome": {
       "kind": "scored",
-      "tier": "slop",
+      "tier": "emergent",
       "matchedAnswerId": "perl-foundation"
     }
   },
@@ -6052,7 +6052,7 @@
     "norm": "visual studio code",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "visual-studio-code"
     }
   },
@@ -6061,7 +6061,7 @@
     "norm": "vs code",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "visual-studio-code"
     }
   },
@@ -6070,7 +6070,7 @@
     "norm": "intellij idea",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "intellij-idea"
     }
   },
@@ -6079,7 +6079,7 @@
     "norm": "intellij",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "intellij-idea"
     }
   },
@@ -6088,7 +6088,7 @@
     "norm": "vim",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "vim"
     }
   },
@@ -6160,7 +6160,7 @@
     "norm": "xcode",
     "outcome": {
       "kind": "scored",
-      "tier": "fine",
+      "tier": "emergent",
       "matchedAnswerId": "xcode"
     }
   },
@@ -6187,7 +6187,7 @@
     "norm": "visual stduio code",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "visual-studio-code"
     }
   },
@@ -6196,7 +6196,7 @@
     "norm": "vsiual studio code",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "visual-studio-code"
     }
   },
@@ -6205,7 +6205,7 @@
     "norm": "visual studio cdoe",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "visual-studio-code"
     }
   },
@@ -6214,7 +6214,7 @@
     "norm": "visual stdio code",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "visual-studio-code"
     }
   },
@@ -6223,7 +6223,7 @@
     "norm": "vs ocde",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "visual-studio-code"
     }
   },
@@ -6232,7 +6232,7 @@
     "norm": "v scode",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "visual-studio-code"
     }
   },
@@ -6241,7 +6241,7 @@
     "norm": "vs cdoe",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "visual-studio-code"
     }
   },
@@ -6250,7 +6250,7 @@
     "norm": "vs ode",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "slop",
       "matchedAnswerId": "visual-studio-code"
     }
   },
@@ -6259,7 +6259,7 @@
     "norm": "intellji idea",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "intellij-idea"
     }
   },
@@ -6268,7 +6268,7 @@
     "norm": "itnellij idea",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "intellij-idea"
     }
   },
@@ -6277,7 +6277,7 @@
     "norm": "intellij ieda",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "intellij-idea"
     }
   },
@@ -6286,7 +6286,7 @@
     "norm": "intellj idea",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "intellij-idea"
     }
   },
@@ -6295,7 +6295,7 @@
     "norm": "itnellij",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "intellij-idea"
     }
   },
@@ -6304,7 +6304,7 @@
     "norm": "intelilj",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "intellij-idea"
     }
   },
@@ -6313,7 +6313,7 @@
     "norm": "intelij",
     "outcome": {
       "kind": "scored",
-      "tier": "baseline",
+      "tier": "fine",
       "matchedAnswerId": "intellij-idea"
     }
   },

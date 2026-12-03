@@ -8,6 +8,7 @@ export * from "./policy/config";
 export * from "./policy/fuzzy-guard";
 export * from "./policy/mash-guard";
 export * from "./policy/policy";
+export * from "./policy/tier";
 export * from "./providers/groq";
 export * from "./providers/workers-ai";
 export * from "./score/score-answer";

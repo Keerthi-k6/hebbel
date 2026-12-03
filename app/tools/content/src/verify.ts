@@ -1,7 +1,11 @@
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { type Day, MIN_ANSWERS_PER_PROMPT } from "@hebbel/contracts";
-import { normalise } from "@hebbel/scoring";
+import {
+  type Day,
+  MIN_ANSWERS_PER_PROMPT,
+  type Prompt,
+} from "@hebbel/contracts";
+import { normalise, tierFromShare } from "@hebbel/scoring";
 import { contentHash } from "./hash.ts";
 import { ContentError, readJson, writeJsonInside } from "./paths.ts";
 import {
@@ -10,6 +14,7 @@ import {
   RequestTooLargeError,
   sanitiseProviderText,
 } from "./provider.ts";
+import { shareSlice } from "./rarity.ts";
 import type { Extract } from "./reader.ts";
 import { parseReport, sealReport } from "./report.ts";
 import { wrapUntrusted } from "./untrusted.ts";
@@ -34,7 +39,10 @@ export interface Issue {
     | "source_missing_answer"
     | "recheck_failed"
     | "recheck_unparsable"
-    | "injection_suspected";
+    | "injection_suspected"
+    | "share_sum_above_one"
+    | "share_sum_zero"
+    | "tier_disagrees";
   promptId?: string;
   answerId?: string;
   message: string;
@@ -248,6 +256,53 @@ function recheckUnavailable(e: unknown, at: Date): RecheckUnavailableError {
   );
 }
 
+/**
+ * Slack for the floating-point sum of the stored shares (D-121): a stored
+ * prompt sums to exactly 1 in decimal, but binary floats can miss by a hair.
+ */
+export const SHARE_SUM_EPSILON = 1e-9;
+
+/**
+ * The rarity gate (D-121, option A plus C's validation gate): the stored
+ * shares of a prompt must sum to at most 1.0, and every stored tier must be
+ * the one tierFromShare derives from the share's slice of the prompt's sum.
+ * Fatal issues, not drops: dropping answers cannot fix a share sum, so the
+ * day goes back to the owner (or the generator) to be re-derived.
+ */
+export function rarityIssues(prompt: Prompt): Issue[] {
+  const out: Issue[] = [];
+  const sum = prompt.answers.reduce((a, b) => a + b.estShare, 0);
+  if (sum > 1 + SHARE_SUM_EPSILON) {
+    out.push({
+      code: "share_sum_above_one",
+      promptId: prompt.id,
+      message: `shares sum to ${sum.toFixed(4)}, above 1.0 (the stored shares are the normalised ones, D-121)`,
+    });
+    return out;
+  }
+  if (sum <= 0) {
+    out.push({
+      code: "share_sum_zero",
+      promptId: prompt.id,
+      message: `shares sum to ${sum}; nothing to normalise, so no tier can derive (D-121)`,
+    });
+    return out;
+  }
+  for (const a of prompt.answers) {
+    const norm = shareSlice(a.estShare, sum);
+    const derived = tierFromShare(norm);
+    if (a.tier !== derived) {
+      out.push({
+        code: "tier_disagrees",
+        promptId: prompt.id,
+        answerId: a.id,
+        message: `"${a.display}" is stored as ${a.tier}, but its normalised share ${norm.toFixed(4)} derives ${derived} (D-121)`,
+      });
+    }
+  }
+  return out;
+}
+
 export async function verifyDay(
   day: Day,
   ctx: VerifyContext,
@@ -274,6 +329,8 @@ export async function verifyDay(
   const freshVerdicts: Record<string, VerdictValue> = {};
 
   for (const prompt of day.prompts) {
+    // The rarity gate (D-121): shares sum to at most 1.0, tiers follow them.
+    issues.push(...rarityIssues(prompt));
     // sensitive topics
     if (SENSITIVE.test(prompt.text)) {
       issues.push({

@@ -3,7 +3,7 @@
   "dayId": "2026-12-03",
   "number": 2,
   "status": "published",
-  "contentVersion": "hd5e9a55fe8a3",
+  "contentVersion": "h6140b82baf8f",
   "prompts": [
     {
       "id": "2026-12-03-1",
@@ -23,8 +23,8 @@
             "Transformer",
             "Attention is all you need"
           ],
-          "tier": "emergent",
-          "estShare": 0.15,
+          "tier": "fine",
+          "estShare": 0.1471,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Transformer_(machine_learning_model)",
@@ -36,9 +36,12 @@
         {
           "id": "bert-released-by-google-2018",
           "display": "BERT released by Google (2018)",
-          "aliases": ["BERT model", "BERT"],
-          "tier": "emergent",
-          "estShare": 0.12,
+          "aliases": [
+            "BERT model",
+            "BERT"
+          ],
+          "tier": "fine",
+          "estShare": 0.1176,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/BERT_(language_model)",
@@ -50,9 +53,12 @@
         {
           "id": "alphafold-predicts-protein-structures-2021",
           "display": "AlphaFold predicts protein structures (2021)",
-          "aliases": ["AlphaFold 2", "AlphaFold"],
-          "tier": "emergent",
-          "estShare": 0.1,
+          "aliases": [
+            "AlphaFold 2",
+            "AlphaFold"
+          ],
+          "tier": "fine",
+          "estShare": 0.098,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/AlphaFold",
@@ -64,9 +70,12 @@
         {
           "id": "chatgpt-released-2022",
           "display": "ChatGPT released (2022)",
-          "aliases": ["ChatGPT", "OpenAI ChatGPT"],
-          "tier": "frontier",
-          "estShare": 0.2,
+          "aliases": [
+            "ChatGPT",
+            "OpenAI ChatGPT"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1963,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/ChatGPT",
@@ -78,9 +87,11 @@
         {
           "id": "stable-diffusion-open-source-model-2022",
           "display": "Stable Diffusion open‑source model (2022)",
-          "aliases": ["Stable Diffusion"],
-          "tier": "frontier",
-          "estShare": 0.08,
+          "aliases": [
+            "Stable Diffusion"
+          ],
+          "tier": "fine",
+          "estShare": 0.0784,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Stable_Diffusion",
@@ -92,9 +103,11 @@
         {
           "id": "lenet-5-convolutional-network-1998",
           "display": "LeNet-5 convolutional network (1998)",
-          "aliases": ["LeNet"],
-          "tier": "baseline",
-          "estShare": 0.04,
+          "aliases": [
+            "LeNet"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0392,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/AlexNet",
@@ -106,9 +119,11 @@
         {
           "id": "roberta-language-model-2019",
           "display": "RoBERTa language model (2019)",
-          "aliases": ["RoBERTa"],
+          "aliases": [
+            "RoBERTa"
+          ],
           "tier": "fine",
-          "estShare": 0.06,
+          "estShare": 0.0588,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/BERT_(language_model)",
@@ -120,9 +135,11 @@
         {
           "id": "resnet-wins-imagenet-2015",
           "display": "ResNet wins ImageNet (2015)",
-          "aliases": ["ResNet"],
+          "aliases": [
+            "ResNet"
+          ],
           "tier": "fine",
-          "estShare": 0.06,
+          "estShare": 0.0588,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/AlexNet",
@@ -134,9 +151,11 @@
         {
           "id": "dall-e-1-2021-first-text-to-image-model",
           "display": "DALL·E 1 (2021) – first text‑to‑image model",
-          "aliases": ["DALL·E"],
-          "tier": "baseline",
-          "estShare": 0.06,
+          "aliases": [
+            "DALL·E"
+          ],
+          "tier": "fine",
+          "estShare": 0.0588,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/DALL%C2%B7E",
@@ -148,9 +167,11 @@
         {
           "id": "alphafold-s-casp14-win-2020",
           "display": "AlphaFold’s CASP14 win (2020)",
-          "aliases": ["CASP14"],
-          "tier": "frontier",
-          "estShare": 0.05,
+          "aliases": [
+            "CASP14"
+          ],
+          "tier": "emergent",
+          "estShare": 0.049,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/AlphaFold",
@@ -162,9 +183,11 @@
         {
           "id": "bert-s-masked-language-modeling-2018",
           "display": "BERT’s masked language modeling (2018)",
-          "aliases": ["MLM"],
-          "tier": "baseline",
-          "estShare": 0.03,
+          "aliases": [
+            "MLM"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0294,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/BERT_(language_model)",
@@ -176,9 +199,11 @@
         {
           "id": "stable-diffusion-xl-release-2023",
           "display": "Stable Diffusion XL release (2023)",
-          "aliases": ["SDXL"],
-          "tier": "frontier",
-          "estShare": 0.04,
+          "aliases": [
+            "SDXL"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0392,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Stable_Diffusion",
@@ -190,9 +215,11 @@
         {
           "id": "alphafold-s-2021-casp15-breakthrough",
           "display": "AlphaFold’s 2021 CASP15 breakthrough",
-          "aliases": ["CASP15"],
-          "tier": "frontier",
-          "estShare": 0.03,
+          "aliases": [
+            "CASP15"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0294,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/AlphaFold",
@@ -218,7 +245,7 @@
           "display": "TensorFlow",
           "aliases": [],
           "tier": "baseline",
-          "estShare": 0.3,
+          "estShare": 0.2335,
           "sources": [
             {
               "url": "https://www.tensorflow.org/",
@@ -232,7 +259,7 @@
           "display": "PyTorch",
           "aliases": [],
           "tier": "baseline",
-          "estShare": 0.35,
+          "estShare": 0.2724,
           "sources": [
             {
               "url": "https://pytorch.org/",
@@ -245,8 +272,8 @@
           "id": "keras",
           "display": "Keras",
           "aliases": [],
-          "tier": "baseline",
-          "estShare": 0.15,
+          "tier": "fine",
+          "estShare": 0.1167,
           "sources": [
             {
               "url": "https://keras.io/",
@@ -260,7 +287,7 @@
           "display": "XGBoost",
           "aliases": [],
           "tier": "fine",
-          "estShare": 0.07,
+          "estShare": 0.0545,
           "sources": [
             {
               "url": "https://xgboost.readthedocs.io/",
@@ -273,8 +300,8 @@
           "id": "lightgbm",
           "display": "LightGBM",
           "aliases": [],
-          "tier": "fine",
-          "estShare": 0.06,
+          "tier": "emergent",
+          "estShare": 0.0467,
           "sources": [
             {
               "url": "https://lightgbm.readthedocs.io/",
@@ -287,8 +314,8 @@
           "id": "jax",
           "display": "JAX",
           "aliases": [],
-          "tier": "fine",
-          "estShare": 0.04,
+          "tier": "emergent",
+          "estShare": 0.0311,
           "sources": [
             {
               "url": "https://github.com/google/jax",
@@ -302,7 +329,7 @@
           "display": "MXNet",
           "aliases": [],
           "tier": "emergent",
-          "estShare": 0.02,
+          "estShare": 0.0156,
           "sources": [
             {
               "url": "https://mxnet.apache.org/",
@@ -315,8 +342,8 @@
           "id": "chainer",
           "display": "Chainer",
           "aliases": [],
-          "tier": "emergent",
-          "estShare": 0.01,
+          "tier": "frontier",
+          "estShare": 0.0078,
           "sources": [
             {
               "url": "https://chainer.org/",
@@ -328,9 +355,11 @@
         {
           "id": "onnx-runtime",
           "display": "ONNX Runtime",
-          "aliases": ["ONNX"],
-          "tier": "fine",
-          "estShare": 0.03,
+          "aliases": [
+            "ONNX"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0233,
           "sources": [
             {
               "url": "https://onnxruntime.ai/",
@@ -343,8 +372,8 @@
           "id": "catboost",
           "display": "CatBoost",
           "aliases": [],
-          "tier": "fine",
-          "estShare": 0.03,
+          "tier": "emergent",
+          "estShare": 0.0233,
           "sources": [
             {
               "url": "https://catboost.ai/",
@@ -358,7 +387,7 @@
           "display": "FastAI",
           "aliases": [],
           "tier": "emergent",
-          "estShare": 0.015,
+          "estShare": 0.0117,
           "sources": [
             {
               "url": "https://www.fast.ai/",
@@ -370,9 +399,12 @@
         {
           "id": "microsoft-cognitive-toolkit-cntk",
           "display": "Microsoft Cognitive Toolkit (CNTK)",
-          "aliases": ["CNTK", "Microsoft Cognitive Toolkit"],
+          "aliases": [
+            "CNTK",
+            "Microsoft Cognitive Toolkit"
+          ],
           "tier": "emergent",
-          "estShare": 0.04,
+          "estShare": 0.0311,
           "sources": [
             {
               "url": "https://learn.microsoft.com/en-us/cognitive-toolkit/",
@@ -384,9 +416,12 @@
         {
           "id": "apache-spark-mllib",
           "display": "Apache Spark MLlib",
-          "aliases": ["Spark MLlib", "MLlib"],
-          "tier": "baseline",
-          "estShare": 0.08,
+          "aliases": [
+            "Spark MLlib",
+            "MLlib"
+          ],
+          "tier": "fine",
+          "estShare": 0.0623,
           "sources": [
             {
               "url": "https://spark.apache.org/mllib/",
@@ -398,9 +433,13 @@
         {
           "id": "hugging-face-transformers",
           "display": "Hugging Face Transformers",
-          "aliases": ["Transformers", "HF Transformers", "Hugging Face"],
-          "tier": "frontier",
-          "estShare": 0.09,
+          "aliases": [
+            "Transformers",
+            "HF Transformers",
+            "Hugging Face"
+          ],
+          "tier": "fine",
+          "estShare": 0.07,
           "sources": [
             {
               "url": "https://huggingface.co/docs/transformers/",
@@ -424,9 +463,11 @@
         {
           "id": "jq",
           "display": "jq",
-          "aliases": ["JQ"],
-          "tier": "frontier",
-          "estShare": 0.25,
+          "aliases": [
+            "JQ"
+          ],
+          "tier": "slop",
+          "estShare": 0.4873,
           "sources": [
             {
               "url": "https://stedolan.github.io/jq/",
@@ -438,9 +479,12 @@
         {
           "id": "jsonlint",
           "display": "jsonlint",
-          "aliases": ["json lint", "jsonlint-cli"],
-          "tier": "fine",
-          "estShare": 0.08,
+          "aliases": [
+            "json lint",
+            "jsonlint-cli"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1559,
           "sources": [
             {
               "url": "https://github.com/zaach/jsonlint",
@@ -452,9 +496,11 @@
         {
           "id": "jo",
           "display": "jo",
-          "aliases": ["jo (JSON output)"],
-          "tier": "emergent",
-          "estShare": 0.04,
+          "aliases": [
+            "jo (JSON output)"
+          ],
+          "tier": "fine",
+          "estShare": 0.078,
           "sources": [
             {
               "url": "https://github.com/jpmens/jo",
@@ -466,9 +512,11 @@
         {
           "id": "gron",
           "display": "gron",
-          "aliases": ["gron (JSON to grepable)"],
-          "tier": "emergent",
-          "estShare": 0.03,
+          "aliases": [
+            "gron (JSON to grepable)"
+          ],
+          "tier": "fine",
+          "estShare": 0.0585,
           "sources": [
             {
               "url": "https://github.com/tomnomnom/gron",
@@ -480,9 +528,11 @@
         {
           "id": "jid",
           "display": "jid",
-          "aliases": ["jid (interactive jq)"],
+          "aliases": [
+            "jid (interactive jq)"
+          ],
           "tier": "emergent",
-          "estShare": 0.02,
+          "estShare": 0.039,
           "sources": [
             {
               "url": "https://github.com/simeji/jid",
@@ -494,9 +544,11 @@
         {
           "id": "fx",
           "display": "fx",
-          "aliases": ["fx (json query)"],
+          "aliases": [
+            "fx (json query)"
+          ],
           "tier": "emergent",
-          "estShare": 0.02,
+          "estShare": 0.039,
           "sources": [
             {
               "url": "https://github.com/antonmedv/fx",
@@ -508,9 +560,11 @@
         {
           "id": "jsonnet",
           "display": "jsonnet",
-          "aliases": ["jsonnet (data templating)"],
-          "tier": "frontier",
-          "estShare": 0.03,
+          "aliases": [
+            "jsonnet (data templating)"
+          ],
+          "tier": "fine",
+          "estShare": 0.0585,
           "sources": [
             {
               "url": "https://jsonnet.org/",
@@ -522,9 +576,11 @@
         {
           "id": "jshon",
           "display": "jshon",
-          "aliases": ["jshon (JSON parser)"],
-          "tier": "baseline",
-          "estShare": 0.01,
+          "aliases": [
+            "jshon (JSON parser)"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0195,
           "sources": [
             {
               "url": "https://github.com/keenerd/jshon",
@@ -536,9 +592,11 @@
         {
           "id": "jj",
           "display": "jj",
-          "aliases": ["jj (JSON JQ)"],
+          "aliases": [
+            "jj (JSON JQ)"
+          ],
           "tier": "emergent",
-          "estShare": 0.006,
+          "estShare": 0.0117,
           "sources": [
             {
               "url": "https://github.com/tidwall/jj",
@@ -550,9 +608,11 @@
         {
           "id": "jsawk",
           "display": "jsawk",
-          "aliases": ["jsawk (awk for JSON)"],
-          "tier": "baseline",
-          "estShare": 0.003,
+          "aliases": [
+            "jsawk (awk for JSON)"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0058,
           "sources": [
             {
               "url": "https://github.com/micha/jsawk",
@@ -564,9 +624,11 @@
         {
           "id": "json2csv",
           "display": "json2csv",
-          "aliases": ["json2csv (convert)"],
-          "tier": "fine",
-          "estShare": 0.02,
+          "aliases": [
+            "json2csv (convert)"
+          ],
+          "tier": "emergent",
+          "estShare": 0.039,
           "sources": [
             {
               "url": "https://github.com/zemirco/json2csv",
@@ -578,9 +640,11 @@
         {
           "id": "jsondiff",
           "display": "jsondiff",
-          "aliases": ["jsondiff (diff tool)"],
-          "tier": "baseline",
-          "estShare": 0.004,
+          "aliases": [
+            "jsondiff (diff tool)"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0078,
           "sources": [
             {
               "url": "https://github.com/andreyvit/jsondiff",
@@ -604,9 +668,11 @@
         {
           "id": "postgresql",
           "display": "PostgreSQL",
-          "aliases": ["Postgres"],
+          "aliases": [
+            "Postgres"
+          ],
           "tier": "baseline",
-          "estShare": 0.25,
+          "estShare": 0.1838,
           "sources": [
             {
               "url": "https://www.postgresql.org/",
@@ -620,7 +686,7 @@
           "display": "MySQL",
           "aliases": [],
           "tier": "baseline",
-          "estShare": 0.22,
+          "estShare": 0.1618,
           "sources": [
             {
               "url": "https://www.mysql.com/",
@@ -632,9 +698,11 @@
         {
           "id": "mongodb",
           "display": "MongoDB",
-          "aliases": ["Mongo"],
-          "tier": "baseline",
-          "estShare": 0.18,
+          "aliases": [
+            "Mongo"
+          ],
+          "tier": "fine",
+          "estShare": 0.1324,
           "sources": [
             {
               "url": "https://www.mongodb.com/",
@@ -647,8 +715,8 @@
           "id": "sqlite",
           "display": "SQLite",
           "aliases": [],
-          "tier": "baseline",
-          "estShare": 0.12,
+          "tier": "fine",
+          "estShare": 0.0882,
           "sources": [
             {
               "url": "https://www.sqlite.org/",
@@ -662,7 +730,7 @@
           "display": "Redis",
           "aliases": [],
           "tier": "fine",
-          "estShare": 0.07,
+          "estShare": 0.0515,
           "sources": [
             {
               "url": "https://redis.io/",
@@ -675,8 +743,8 @@
           "id": "mariadb",
           "display": "MariaDB",
           "aliases": [],
-          "tier": "fine",
-          "estShare": 0.05,
+          "tier": "emergent",
+          "estShare": 0.0368,
           "sources": [
             {
               "url": "https://mariadb.org/",
@@ -689,8 +757,8 @@
           "id": "cassandra",
           "display": "Cassandra",
           "aliases": [],
-          "tier": "fine",
-          "estShare": 0.04,
+          "tier": "emergent",
+          "estShare": 0.0294,
           "sources": [
             {
               "url": "https://cassandra.apache.org/",
@@ -703,8 +771,8 @@
           "id": "elasticsearch",
           "display": "Elasticsearch",
           "aliases": [],
-          "tier": "fine",
-          "estShare": 0.04,
+          "tier": "emergent",
+          "estShare": 0.0294,
           "sources": [
             {
               "url": "https://www.elastic.co/elasticsearch/",
@@ -718,7 +786,7 @@
           "display": "CockroachDB",
           "aliases": [],
           "tier": "emergent",
-          "estShare": 0.02,
+          "estShare": 0.0147,
           "sources": [
             {
               "url": "https://www.cockroachlabs.com/product/cockroachdb/",
@@ -732,7 +800,7 @@
           "display": "TimescaleDB",
           "aliases": [],
           "tier": "emergent",
-          "estShare": 0.015,
+          "estShare": 0.011,
           "sources": [
             {
               "url": "https://www.timescale.com/",
@@ -746,7 +814,7 @@
           "display": "ClickHouse",
           "aliases": [],
           "tier": "emergent",
-          "estShare": 0.015,
+          "estShare": 0.011,
           "sources": [
             {
               "url": "https://clickhouse.com/",
@@ -758,9 +826,11 @@
         {
           "id": "amazon-dynamodb",
           "display": "Amazon DynamoDB",
-          "aliases": ["DynamoDB"],
-          "tier": "emergent",
-          "estShare": 0.07,
+          "aliases": [
+            "DynamoDB"
+          ],
+          "tier": "fine",
+          "estShare": 0.0515,
           "sources": [
             {
               "url": "https://aws.amazon.com/dynamodb/",
@@ -772,9 +842,12 @@
         {
           "id": "oracle-database",
           "display": "Oracle Database",
-          "aliases": ["Oracle DB", "Oracle"],
+          "aliases": [
+            "Oracle DB",
+            "Oracle"
+          ],
           "tier": "fine",
-          "estShare": 0.12,
+          "estShare": 0.0882,
           "sources": [
             {
               "url": "https://www.oracle.com/database/",
@@ -786,9 +859,12 @@
         {
           "id": "microsoft-sql-server",
           "display": "Microsoft SQL Server",
-          "aliases": ["SQL Server", "MS SQL"],
+          "aliases": [
+            "SQL Server",
+            "MS SQL"
+          ],
           "tier": "fine",
-          "estShare": 0.15,
+          "estShare": 0.1103,
           "sources": [
             {
               "url": "https://www.microsoft.com/en-us/sql-server/",
@@ -812,9 +888,12 @@
         {
           "id": "twitter",
           "display": "Twitter",
-          "aliases": ["X", "Twitter.com"],
-          "tier": "slop",
-          "estShare": 0.22,
+          "aliases": [
+            "X",
+            "Twitter.com"
+          ],
+          "tier": "baseline",
+          "estShare": 0.184,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Twitter",
@@ -826,9 +905,12 @@
         {
           "id": "facebook",
           "display": "Facebook",
-          "aliases": ["Meta", "Facebook.com"],
-          "tier": "slop",
-          "estShare": 0.18,
+          "aliases": [
+            "Meta",
+            "Facebook.com"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1505,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Facebook",
@@ -840,9 +922,11 @@
         {
           "id": "instagram",
           "display": "Instagram",
-          "aliases": ["Instagram.com"],
-          "tier": "slop",
-          "estShare": 0.15,
+          "aliases": [
+            "Instagram.com"
+          ],
+          "tier": "fine",
+          "estShare": 0.1254,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Instagram",
@@ -854,9 +938,11 @@
         {
           "id": "tiktok",
           "display": "TikTok",
-          "aliases": ["TikTok.com"],
-          "tier": "slop",
-          "estShare": 0.14,
+          "aliases": [
+            "TikTok.com"
+          ],
+          "tier": "fine",
+          "estShare": 0.1171,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/TikTok",
@@ -868,9 +954,11 @@
         {
           "id": "linkedin",
           "display": "LinkedIn",
-          "aliases": ["LinkedIn.com"],
-          "tier": "baseline",
-          "estShare": 0.07,
+          "aliases": [
+            "LinkedIn.com"
+          ],
+          "tier": "fine",
+          "estShare": 0.0585,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/LinkedIn",
@@ -882,9 +970,11 @@
         {
           "id": "snapchat",
           "display": "Snapchat",
-          "aliases": ["Snapchat.com"],
-          "tier": "baseline",
-          "estShare": 0.06,
+          "aliases": [
+            "Snapchat.com"
+          ],
+          "tier": "fine",
+          "estShare": 0.0502,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Snapchat",
@@ -896,9 +986,11 @@
         {
           "id": "pinterest",
           "display": "Pinterest",
-          "aliases": ["Pinterest.com"],
-          "tier": "baseline",
-          "estShare": 0.05,
+          "aliases": [
+            "Pinterest.com"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0418,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Pinterest",
@@ -910,9 +1002,11 @@
         {
           "id": "reddit",
           "display": "Reddit",
-          "aliases": ["Reddit.com"],
-          "tier": "baseline",
-          "estShare": 0.05,
+          "aliases": [
+            "Reddit.com"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0418,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Reddit",
@@ -924,9 +1018,11 @@
         {
           "id": "youtube",
           "display": "YouTube",
-          "aliases": ["YouTube.com"],
+          "aliases": [
+            "YouTube.com"
+          ],
           "tier": "fine",
-          "estShare": 0.12,
+          "estShare": 0.1003,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/YouTube",
@@ -938,9 +1034,11 @@
         {
           "id": "wechat",
           "display": "WeChat",
-          "aliases": ["WeChat.com"],
-          "tier": "fine",
-          "estShare": 0.04,
+          "aliases": [
+            "WeChat.com"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0334,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/WeChat",
@@ -952,9 +1050,11 @@
         {
           "id": "telegram",
           "display": "Telegram",
-          "aliases": ["Telegram.org"],
-          "tier": "fine",
-          "estShare": 0.03,
+          "aliases": [
+            "Telegram.org"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0251,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Telegram_(software)",
@@ -966,9 +1066,11 @@
         {
           "id": "discord",
           "display": "Discord",
-          "aliases": ["Discord.com"],
-          "tier": "fine",
-          "estShare": 0.03,
+          "aliases": [
+            "Discord.com"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0251,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Discord_(software)",
@@ -980,9 +1082,11 @@
         {
           "id": "clubhouse",
           "display": "Clubhouse",
-          "aliases": ["Clubhouse.com"],
-          "tier": "emergent",
-          "estShare": 0.01,
+          "aliases": [
+            "Clubhouse.com"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0084,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Clubhouse_(app)",
@@ -994,9 +1098,11 @@
         {
           "id": "mastodon",
           "display": "Mastodon",
-          "aliases": ["Mastodon.social"],
-          "tier": "emergent",
-          "estShare": 0.008,
+          "aliases": [
+            "Mastodon.social"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0067,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Mastodon_(software)",
@@ -1008,9 +1114,11 @@
         {
           "id": "parler",
           "display": "Parler",
-          "aliases": ["Parler.com"],
-          "tier": "emergent",
-          "estShare": 0.006,
+          "aliases": [
+            "Parler.com"
+          ],
+          "tier": "frontier",
+          "estShare": 0.005,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Parler",
@@ -1022,9 +1130,11 @@
         {
           "id": "threads",
           "display": "Threads",
-          "aliases": ["Threads.net"],
-          "tier": "emergent",
-          "estShare": 0.009,
+          "aliases": [
+            "Threads.net"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0075,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Threads_(app)",
@@ -1036,9 +1146,12 @@
         {
           "id": "vkontakte",
           "display": "VKontakte",
-          "aliases": ["VK", "vk.com"],
+          "aliases": [
+            "VK",
+            "vk.com"
+          ],
           "tier": "emergent",
-          "estShare": 0.02,
+          "estShare": 0.0167,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/VKontakte",
@@ -1050,9 +1163,11 @@
         {
           "id": "bluesky",
           "display": "Bluesky",
-          "aliases": ["Bluesky Social"],
+          "aliases": [
+            "Bluesky Social"
+          ],
           "tier": "frontier",
-          "estShare": 0.003,
+          "estShare": 0.0025,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Bluesky_(social_network)",
@@ -1076,9 +1191,12 @@
         {
           "id": "apache-software-foundation",
           "display": "Apache Software Foundation",
-          "aliases": ["ASF", "Apache"],
-          "tier": "frontier",
-          "estShare": 0.12,
+          "aliases": [
+            "ASF",
+            "Apache"
+          ],
+          "tier": "fine",
+          "estShare": 0.141,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Apache_Software_Foundation",
@@ -1091,8 +1209,8 @@
           "id": "linux-foundation",
           "display": "Linux Foundation",
           "aliases": [],
-          "tier": "frontier",
-          "estShare": 0.11,
+          "tier": "fine",
+          "estShare": 0.1294,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Linux_Foundation",
@@ -1104,9 +1222,11 @@
         {
           "id": "eclipse-foundation",
           "display": "Eclipse Foundation",
-          "aliases": ["Eclipse"],
+          "aliases": [
+            "Eclipse"
+          ],
           "tier": "fine",
-          "estShare": 0.08,
+          "estShare": 0.0941,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Eclipse_Foundation",
@@ -1118,9 +1238,11 @@
         {
           "id": "mozilla-foundation",
           "display": "Mozilla Foundation",
-          "aliases": ["Mozilla"],
+          "aliases": [
+            "Mozilla"
+          ],
           "tier": "fine",
-          "estShare": 0.07,
+          "estShare": 0.0824,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Mozilla_Foundation",
@@ -1132,9 +1254,11 @@
         {
           "id": "free-software-foundation",
           "display": "Free Software Foundation",
-          "aliases": ["FSF"],
+          "aliases": [
+            "FSF"
+          ],
           "tier": "fine",
-          "estShare": 0.07,
+          "estShare": 0.0824,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Free_Software_Foundation",
@@ -1146,9 +1270,11 @@
         {
           "id": "openstack-foundation",
           "display": "OpenStack Foundation",
-          "aliases": ["OpenStack"],
-          "tier": "baseline",
-          "estShare": 0.05,
+          "aliases": [
+            "OpenStack"
+          ],
+          "tier": "fine",
+          "estShare": 0.0588,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/OpenStack_Foundation",
@@ -1160,9 +1286,11 @@
         {
           "id": "cloud-native-computing-foundation",
           "display": "Cloud Native Computing Foundation",
-          "aliases": ["CNCF"],
-          "tier": "baseline",
-          "estShare": 0.06,
+          "aliases": [
+            "CNCF"
+          ],
+          "tier": "fine",
+          "estShare": 0.0706,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Cloud_Native_Computing_Foundation",
@@ -1174,9 +1302,11 @@
         {
           "id": "openjs-foundation",
           "display": "OpenJS Foundation",
-          "aliases": ["OpenJS"],
-          "tier": "baseline",
-          "estShare": 0.05,
+          "aliases": [
+            "OpenJS"
+          ],
+          "tier": "fine",
+          "estShare": 0.0588,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/OpenJS_Foundation",
@@ -1188,9 +1318,11 @@
         {
           "id": "python-software-foundation",
           "display": "Python Software Foundation",
-          "aliases": ["PSF"],
-          "tier": "baseline",
-          "estShare": 0.05,
+          "aliases": [
+            "PSF"
+          ],
+          "tier": "fine",
+          "estShare": 0.0588,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Python_Software_Foundation",
@@ -1203,8 +1335,8 @@
           "id": "kde-edotvdot",
           "display": "KDE e.V.",
           "aliases": [],
-          "tier": "baseline",
-          "estShare": 0.04,
+          "tier": "emergent",
+          "estShare": 0.0471,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/KDE_e.V.",
@@ -1216,9 +1348,11 @@
         {
           "id": "gnome-foundation",
           "display": "GNOME Foundation",
-          "aliases": ["GNOME"],
-          "tier": "baseline",
-          "estShare": 0.04,
+          "aliases": [
+            "GNOME"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0471,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/GNOME_Foundation",
@@ -1230,9 +1364,11 @@
         {
           "id": "debian-project",
           "display": "Debian Project",
-          "aliases": ["Debian"],
-          "tier": "baseline",
-          "estShare": 0.04,
+          "aliases": [
+            "Debian"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0471,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Debian_Project",
@@ -1244,9 +1380,11 @@
         {
           "id": "open-source-initiative",
           "display": "Open Source Initiative",
-          "aliases": ["OSI"],
-          "tier": "baseline",
-          "estShare": 0.04,
+          "aliases": [
+            "OSI"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0471,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Open_Source_Initiative",
@@ -1259,8 +1397,8 @@
           "id": "perl-foundation",
           "display": "Perl Foundation",
           "aliases": [],
-          "tier": "slop",
-          "estShare": 0.03,
+          "tier": "emergent",
+          "estShare": 0.0353,
           "sources": [
             {
               "url": "https://en.wikipedia.org/wiki/Perl_Foundation",
@@ -1284,9 +1422,11 @@
         {
           "id": "visual-studio-code",
           "display": "Visual Studio Code",
-          "aliases": ["VS Code"],
-          "tier": "baseline",
-          "estShare": 0.35,
+          "aliases": [
+            "VS Code"
+          ],
+          "tier": "slop",
+          "estShare": 0.3763,
           "sources": [
             {
               "url": "https://code.visualstudio.com/",
@@ -1298,9 +1438,11 @@
         {
           "id": "intellij-idea",
           "display": "IntelliJ IDEA",
-          "aliases": ["IntelliJ"],
-          "tier": "baseline",
-          "estShare": 0.12,
+          "aliases": [
+            "IntelliJ"
+          ],
+          "tier": "fine",
+          "estShare": 0.129,
           "sources": [
             {
               "url": "https://www.jetbrains.com/idea/",
@@ -1313,8 +1455,8 @@
           "id": "vim",
           "display": "Vim",
           "aliases": [],
-          "tier": "baseline",
-          "estShare": 0.1,
+          "tier": "fine",
+          "estShare": 0.1075,
           "sources": [
             {
               "url": "https://www.vim.org/",
@@ -1328,7 +1470,7 @@
           "display": "Emacs",
           "aliases": [],
           "tier": "fine",
-          "estShare": 0.07,
+          "estShare": 0.0753,
           "sources": [
             {
               "url": "https://www.gnu.org/software/emacs/",
@@ -1340,9 +1482,11 @@
         {
           "id": "sublime-text",
           "display": "Sublime Text",
-          "aliases": ["Sublime"],
+          "aliases": [
+            "Sublime"
+          ],
           "tier": "fine",
-          "estShare": 0.06,
+          "estShare": 0.0645,
           "sources": [
             {
               "url": "https://www.sublimetext.com/",
@@ -1356,7 +1500,7 @@
           "display": "Atom",
           "aliases": [],
           "tier": "emergent",
-          "estShare": 0.02,
+          "estShare": 0.0215,
           "sources": [
             {
               "url": "https://atom.io/",
@@ -1370,7 +1514,7 @@
           "display": "Eclipse",
           "aliases": [],
           "tier": "fine",
-          "estShare": 0.05,
+          "estShare": 0.0538,
           "sources": [
             {
               "url": "https://www.eclipse.org/",
@@ -1384,7 +1528,7 @@
           "display": "PyCharm",
           "aliases": [],
           "tier": "fine",
-          "estShare": 0.05,
+          "estShare": 0.0538,
           "sources": [
             {
               "url": "https://www.jetbrains.com/pycharm/",
@@ -1398,7 +1542,7 @@
           "display": "NetBeans",
           "aliases": [],
           "tier": "emergent",
-          "estShare": 0.02,
+          "estShare": 0.0215,
           "sources": [
             {
               "url": "https://netbeans.apache.org/",
@@ -1411,8 +1555,8 @@
           "id": "xcode",
           "display": "Xcode",
           "aliases": [],
-          "tier": "fine",
-          "estShare": 0.04,
+          "tier": "emergent",
+          "estShare": 0.043,
           "sources": [
             {
               "url": "https://developer.apple.com/xcode/",
@@ -1426,7 +1570,7 @@
           "display": "Notepad++",
           "aliases": [],
           "tier": "emergent",
-          "estShare": 0.03,
+          "estShare": 0.0323,
           "sources": [
             {
               "url": "https://notepad-plus-plus.org/",
@@ -1440,7 +1584,7 @@
           "display": "Neovim",
           "aliases": [],
           "tier": "emergent",
-          "estShare": 0.02,
+          "estShare": 0.0215,
           "sources": [
             {
               "url": "https://neovim.io/",
@@ -1455,6 +1599,8 @@
   ],
   "createdBy": {
     "pipelineVersion": "content-v0",
-    "models": ["groq:openai/gpt-oss-120b"]
+    "models": [
+      "groq:openai/gpt-oss-120b"
+    ]
   }
 }
