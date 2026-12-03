@@ -27,11 +27,13 @@ import {
   loadFailedSubjects,
   type PoolTopic,
   PROMPT_SLOTS,
+  subjectOfPrompt,
   TOPIC_POOL,
   usedSubjects,
 } from "./topics.ts";
 import { wrapUntrusted } from "./untrusted.ts";
 import {
+  extractJsonObject,
   jaccard,
   NEAR_DUPLICATE_THRESHOLD,
   pageKey,
@@ -170,33 +172,11 @@ export function uniqueIdsAfter(
 type Loose = Record<string, unknown>;
 
 /**
- * Returns the first balanced JSON object in the text, or null. Reasoning models
- * can wrap the JSON in prose even in JSON mode; this finds the object instead of
- * taking only the first line (D-101).
+ * The first balanced JSON object in a model reply, or null (D-101). Defined
+ * in verify.ts next to the recheck parser, which uses the same fallback;
+ * re-exported here so the generate path's public surface is unchanged.
  */
-export function extractJsonObject(raw: string): string | null {
-  const start = raw.indexOf("{");
-  if (start < 0) return null;
-  let depth = 0;
-  let inString = false;
-  let escaped = false;
-  for (let i = start; i < raw.length; i++) {
-    const c = raw[i];
-    if (inString) {
-      if (escaped) escaped = false;
-      else if (c === "\\") escaped = true;
-      else if (c === '"') inString = false;
-      continue;
-    }
-    if (c === '"') inString = true;
-    else if (c === "{") depth++;
-    else if (c === "}") {
-      depth--;
-      if (depth === 0) return raw.slice(start, i + 1);
-    }
-  }
-  return null;
-}
+export { extractJsonObject };
 
 /** Parses a model reply as JSON, falling back to the first balanced object. */
 function parseModelJson(raw: string): unknown {
@@ -881,6 +861,11 @@ export function redraftFeedback(r: AttemptRecord): string {
     parts.push(
       "Choose a different angle on the assigned subject; it must be clearly distinct from every prompt listed to avoid.",
     );
+  // The subject-drift check (P2-41): name the fix, not just the fault.
+  if (r.error !== null && /already uses/.test(r.error))
+    parts.push(
+      "Stay on the assigned subject; do not write about a subject another prompt already uses.",
+    );
   if (r.error) parts.push(`The check said: ${r.error}`);
   parts.push('Reply with JSON only: {"prompts":[1 item]}.');
   return parts.join(" ");
@@ -1304,6 +1289,20 @@ const redraftPromptTextWithRepair = async (
       const dup = duplicateRejection([t.text], avoid);
       if (dup !== null) {
         record.error = dup;
+        console.log(`${label} ${describeRecord(record)}`);
+        failed.push(record);
+        continue;
+      }
+      // The post-draft subject check (P2-41): the model must not drift onto a
+      // subject another prompt already uses, whatever the assignment said. The
+      // drafted prompt's subject (a pool topic, or the normalised text itself
+      // for an off-pool phrasing) must not be in the used set; the assigned
+      // subject never is, because the draw took it from outside the set. This
+      // also catches a redraft that returns its own slot's old prompt, which
+      // the duplicate check cannot see (the old text is not in the avoid list).
+      const draftedSubject = subjectOfPrompt(t.text);
+      if (usedSubjectList.includes(draftedSubject)) {
+        record.error = `the drafted prompt is about "${draftedSubject}", which another prompt already uses; write about the assigned subject "${topic.topic}" instead`;
         console.log(`${label} ${describeRecord(record)}`);
         failed.push(record);
         continue;
