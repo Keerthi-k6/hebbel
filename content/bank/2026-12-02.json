@@ -2395,6 +2395,15 @@
   },
   {
     "promptId": "2026-12-02-3",
+    "norm": "maven",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "maven-central"
+    }
+  },
+  {
+    "promptId": "2026-12-02-3",
     "norm": "rubygems",
     "outcome": {
       "kind": "scored",
@@ -2603,6 +2612,15 @@
   {
     "promptId": "2026-12-02-3",
     "norm": "hexpm",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "hexdotpm"
+    }
+  },
+  {
+    "promptId": "2026-12-02-3",
+    "norm": "hex",
     "outcome": {
       "kind": "scored",
       "tier": "emergent",
@@ -3646,6 +3664,24 @@
   },
   {
     "promptId": "2026-12-02-4",
+    "norm": "ibm system/360",
+    "outcome": {
+      "kind": "scored",
+      "tier": "slop",
+      "matchedAnswerId": "ibm-system-360-model-91"
+    }
+  },
+  {
+    "promptId": "2026-12-02-4",
+    "norm": "system/360",
+    "outcome": {
+      "kind": "scored",
+      "tier": "slop",
+      "matchedAnswerId": "ibm-system-360-model-91"
+    }
+  },
+  {
+    "promptId": "2026-12-02-4",
     "norm": "ibm system/370 model 158",
     "outcome": {
       "kind": "scored",
@@ -3764,6 +3800,15 @@
   {
     "promptId": "2026-12-02-4",
     "norm": "ibm 3090/200",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "ibm-3090-model-200"
+    }
+  },
+  {
+    "promptId": "2026-12-02-4",
+    "norm": "ibm 3090",
     "outcome": {
       "kind": "scored",
       "tier": "fine",
@@ -3998,6 +4043,78 @@
   {
     "promptId": "2026-12-02-4",
     "norm": "ibm 30/91",
+    "outcome": {
+      "kind": "scored",
+      "tier": "slop",
+      "matchedAnswerId": "ibm-system-360-model-91"
+    }
+  },
+  {
+    "promptId": "2026-12-02-4",
+    "norm": "ibm sysetm/360",
+    "outcome": {
+      "kind": "scored",
+      "tier": "slop",
+      "matchedAnswerId": "ibm-system-360-model-91"
+    }
+  },
+  {
+    "promptId": "2026-12-02-4",
+    "norm": "imb system/360",
+    "outcome": {
+      "kind": "scored",
+      "tier": "slop",
+      "matchedAnswerId": "ibm-system-360-model-91"
+    }
+  },
+  {
+    "promptId": "2026-12-02-4",
+    "norm": "ibm system/630",
+    "outcome": {
+      "kind": "scored",
+      "tier": "slop",
+      "matchedAnswerId": "ibm-system-360-model-91"
+    }
+  },
+  {
+    "promptId": "2026-12-02-4",
+    "norm": "ibm sysem/360",
+    "outcome": {
+      "kind": "scored",
+      "tier": "slop",
+      "matchedAnswerId": "ibm-system-360-model-91"
+    }
+  },
+  {
+    "promptId": "2026-12-02-4",
+    "norm": "syste/m360",
+    "outcome": {
+      "kind": "scored",
+      "tier": "slop",
+      "matchedAnswerId": "ibm-system-360-model-91"
+    }
+  },
+  {
+    "promptId": "2026-12-02-4",
+    "norm": "ssytem/360",
+    "outcome": {
+      "kind": "scored",
+      "tier": "slop",
+      "matchedAnswerId": "ibm-system-360-model-91"
+    }
+  },
+  {
+    "promptId": "2026-12-02-4",
+    "norm": "system/630",
+    "outcome": {
+      "kind": "scored",
+      "tier": "slop",
+      "matchedAnswerId": "ibm-system-360-model-91"
+    }
+  },
+  {
+    "promptId": "2026-12-02-4",
+    "norm": "syste/360",
     "outcome": {
       "kind": "scored",
       "tier": "slop",
@@ -4484,6 +4601,42 @@
   {
     "promptId": "2026-12-02-4",
     "norm": "ibm 300/200",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "ibm-3090-model-200"
+    }
+  },
+  {
+    "promptId": "2026-12-02-4",
+    "norm": "ibm 0390",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "ibm-3090-model-200"
+    }
+  },
+  {
+    "promptId": "2026-12-02-4",
+    "norm": "imb 3090",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "ibm-3090-model-200"
+    }
+  },
+  {
+    "promptId": "2026-12-02-4",
+    "norm": "ibm 3900",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "ibm-3090-model-200"
+    }
+  },
+  {
+    "promptId": "2026-12-02-4",
+    "norm": "ibm 090",
     "outcome": {
       "kind": "scored",
       "tier": "fine",
@@ -5959,6 +6112,15 @@
   },
   {
     "promptId": "2026-12-02-6",
+    "norm": "rainbow dqn",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "rainbow-dqn-combination-of-dqn-improvements"
+    }
+  },
+  {
+    "promptId": "2026-12-02-6",
     "norm": "maximum a posteriori policy optimisation (mpo",
     "outcome": {
       "kind": "scored",
@@ -6293,6 +6455,42 @@
   {
     "promptId": "2026-12-02-6",
     "norm": "raibow",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "rainbow-dqn-combination-of-dqn-improvements"
+    }
+  },
+  {
+    "promptId": "2026-12-02-6",
+    "norm": "rainbwo dqn",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "rainbow-dqn-combination-of-dqn-improvements"
+    }
+  },
+  {
+    "promptId": "2026-12-02-6",
+    "norm": "rianbow dqn",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "rainbow-dqn-combination-of-dqn-improvements"
+    }
+  },
+  {
+    "promptId": "2026-12-02-6",
+    "norm": "rainbow qdn",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "rainbow-dqn-combination-of-dqn-improvements"
+    }
+  },
+  {
+    "promptId": "2026-12-02-6",
+    "norm": "rainbw dqn",
     "outcome": {
       "kind": "scored",
       "tier": "emergent",
@@ -7031,6 +7229,15 @@
   {
     "promptId": "2026-12-02-7",
     "norm": "istio ingress",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "istio-ingress-gateway"
+    }
+  },
+  {
+    "promptId": "2026-12-02-7",
+    "norm": "istio",
     "outcome": {
       "kind": "scored",
       "tier": "emergent",

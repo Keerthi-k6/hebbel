@@ -195,7 +195,7 @@ describe("scoreAnswer order and provenance", () => {
         scoredBy: "judge",
         provider: "fixture",
         model: "fixture-v1",
-        promptVersion: "judge-v1",
+        promptVersion: "judge-v2",
       },
     });
     expect(cache.get("p1|odin")?.outcome).toEqual(o);
@@ -333,6 +333,59 @@ describe("hallucination", () => {
       status: "scored",
       tier: "hall",
       matched: null,
+    });
+  });
+  it("B-22: a plausible but unlisted answer at judge-v2's unsure confidence is no_signal, never hall", async () => {
+    const deps = makeDeps({
+      script: {
+        // What judge-v2 asks for when the answer is real but the judge is unsure:
+        // valid false, confidence below 0.6.
+        "ibm as/400": judgeOut({
+          valid: false,
+          tier: null,
+          confidence: 0.55,
+          reason: "a real mainframe, but not in the accepted list",
+        }),
+      },
+    });
+    expect(await run("IBM AS/400", deps)).toMatchObject({
+      status: "no_signal",
+      reason: "low_confidence",
+    });
+  });
+});
+
+describe("B-22: the owner's typed plain form matches through an added alias", () => {
+  const mainframe = testPrompt([
+    ans("ibm-system-360-model-91", "IBM System/360 Model 91", "slop", [
+      "System/360 Model 91",
+      "IBM 360/91",
+      "IBM System/360",
+      "System/360",
+    ]),
+  ]);
+  const runMainframe = (raw: string) =>
+    scoreAnswer({ prompt: mainframe, rawAnswer: raw }, makeDeps({}));
+
+  it("scores the exact typed answer from the bug report as an alias", async () => {
+    expect(await runMainframe("IBM System/360")).toMatchObject({
+      status: "scored",
+      tier: "slop",
+      normalised: "ibm system/360",
+      provenance: { scoredBy: "alias" },
+    });
+  });
+  it("scores the bare family form too", async () => {
+    expect(await runMainframe("system/360")).toMatchObject({
+      status: "scored",
+      tier: "slop",
+      provenance: { scoredBy: "alias" },
+    });
+  });
+  it("still leaves a different family to the judge (failure path)", async () => {
+    // No scripted reply: the chain has nothing, so the answer is no_signal, not a zero.
+    expect(await runMainframe("IBM System/370")).toMatchObject({
+      status: "no_signal",
     });
   });
 });

@@ -28,6 +28,24 @@
   },
   {
     "promptId": "2026-12-03-1",
+    "norm": "transformer",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "transformer-architecture-introduced-2017"
+    }
+  },
+  {
+    "promptId": "2026-12-03-1",
+    "norm": "attention is all you need",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "transformer-architecture-introduced-2017"
+    }
+  },
+  {
+    "promptId": "2026-12-03-1",
     "norm": "bert released by google (2018",
     "outcome": {
       "kind": "scored",
@@ -46,6 +64,15 @@
   },
   {
     "promptId": "2026-12-03-1",
+    "norm": "bert",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "bert-released-by-google-2018"
+    }
+  },
+  {
+    "promptId": "2026-12-03-1",
     "norm": "alphafold predicts protein structures (2021",
     "outcome": {
       "kind": "scored",
@@ -56,6 +83,15 @@
   {
     "promptId": "2026-12-03-1",
     "norm": "alphafold 2",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "alphafold-predicts-protein-structures-2021"
+    }
+  },
+  {
+    "promptId": "2026-12-03-1",
+    "norm": "alphafold",
     "outcome": {
       "kind": "scored",
       "tier": "emergent",
@@ -361,6 +397,60 @@
   },
   {
     "promptId": "2026-12-03-1",
+    "norm": "transofrmer",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "transformer-architecture-introduced-2017"
+    }
+  },
+  {
+    "promptId": "2026-12-03-1",
+    "norm": "tarnsformer",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "transformer-architecture-introduced-2017"
+    }
+  },
+  {
+    "promptId": "2026-12-03-1",
+    "norm": "transforemr",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "transformer-architecture-introduced-2017"
+    }
+  },
+  {
+    "promptId": "2026-12-03-1",
+    "norm": "transormer",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "transformer-architecture-introduced-2017"
+    }
+  },
+  {
+    "promptId": "2026-12-03-1",
+    "norm": "attention isa ll you need",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "transformer-architecture-introduced-2017"
+    }
+  },
+  {
+    "promptId": "2026-12-03-1",
+    "norm": "attention isall you need",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "transformer-architecture-introduced-2017"
+    }
+  },
+  {
+    "promptId": "2026-12-03-1",
     "norm": "bert released yb google (2018",
     "outcome": {
       "kind": "scored",
@@ -497,6 +587,42 @@
   {
     "promptId": "2026-12-03-1",
     "norm": "alphaold 2",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "alphafold-predicts-protein-structures-2021"
+    }
+  },
+  {
+    "promptId": "2026-12-03-1",
+    "norm": "alphfaold",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "alphafold-predicts-protein-structures-2021"
+    }
+  },
+  {
+    "promptId": "2026-12-03-1",
+    "norm": "aplhafold",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "alphafold-predicts-protein-structures-2021"
+    }
+  },
+  {
+    "promptId": "2026-12-03-1",
+    "norm": "alphaflod",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "alphafold-predicts-protein-structures-2021"
+    }
+  },
+  {
+    "promptId": "2026-12-03-1",
+    "norm": "alphfold",
     "outcome": {
       "kind": "scored",
       "tier": "emergent",
@@ -1189,6 +1315,15 @@
   },
   {
     "promptId": "2026-12-03-2",
+    "norm": "onnx",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "onnx-runtime"
+    }
+  },
+  {
+    "promptId": "2026-12-03-2",
     "norm": "catboost",
     "outcome": {
       "kind": "scored",
@@ -1280,6 +1415,15 @@
   {
     "promptId": "2026-12-03-2",
     "norm": "hf transformers",
+    "outcome": {
+      "kind": "scored",
+      "tier": "frontier",
+      "matchedAnswerId": "hugging-face-transformers"
+    }
+  },
+  {
+    "promptId": "2026-12-03-2",
+    "norm": "hugging face",
     "outcome": {
       "kind": "scored",
       "tier": "frontier",
@@ -1784,6 +1928,42 @@
   {
     "promptId": "2026-12-03-2",
     "norm": "hf tranformers",
+    "outcome": {
+      "kind": "scored",
+      "tier": "frontier",
+      "matchedAnswerId": "hugging-face-transformers"
+    }
+  },
+  {
+    "promptId": "2026-12-03-2",
+    "norm": "huggin gface",
+    "outcome": {
+      "kind": "scored",
+      "tier": "frontier",
+      "matchedAnswerId": "hugging-face-transformers"
+    }
+  },
+  {
+    "promptId": "2026-12-03-2",
+    "norm": "hguging face",
+    "outcome": {
+      "kind": "scored",
+      "tier": "frontier",
+      "matchedAnswerId": "hugging-face-transformers"
+    }
+  },
+  {
+    "promptId": "2026-12-03-2",
+    "norm": "hugging fcae",
+    "outcome": {
+      "kind": "scored",
+      "tier": "frontier",
+      "matchedAnswerId": "hugging-face-transformers"
+    }
+  },
+  {
+    "promptId": "2026-12-03-2",
+    "norm": "huggin face",
     "outcome": {
       "kind": "scored",
       "tier": "frontier",
@@ -2566,6 +2746,15 @@
   },
   {
     "promptId": "2026-12-03-4",
+    "norm": "postgres",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "postgresql"
+    }
+  },
+  {
+    "promptId": "2026-12-03-4",
     "norm": "mysql",
     "outcome": {
       "kind": "scored",
@@ -2576,6 +2765,15 @@
   {
     "promptId": "2026-12-03-4",
     "norm": "mongodb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "mongodb"
+    }
+  },
+  {
+    "promptId": "2026-12-03-4",
+    "norm": "mongo",
     "outcome": {
       "kind": "scored",
       "tier": "baseline",
@@ -2756,6 +2954,42 @@
   {
     "promptId": "2026-12-03-4",
     "norm": "postgesql",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "postgresql"
+    }
+  },
+  {
+    "promptId": "2026-12-03-4",
+    "norm": "postrges",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "postgresql"
+    }
+  },
+  {
+    "promptId": "2026-12-03-4",
+    "norm": "psotgres",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "postgresql"
+    }
+  },
+  {
+    "promptId": "2026-12-03-4",
+    "norm": "postgers",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "postgresql"
+    }
+  },
+  {
+    "promptId": "2026-12-03-4",
+    "norm": "postres",
     "outcome": {
       "kind": "scored",
       "tier": "baseline",
@@ -4915,6 +5149,15 @@
   },
   {
     "promptId": "2026-12-03-6",
+    "norm": "apache",
+    "outcome": {
+      "kind": "scored",
+      "tier": "frontier",
+      "matchedAnswerId": "apache-software-foundation"
+    }
+  },
+  {
+    "promptId": "2026-12-03-6",
     "norm": "linux foundation",
     "outcome": {
       "kind": "scored",
@@ -4933,7 +5176,25 @@
   },
   {
     "promptId": "2026-12-03-6",
+    "norm": "eclipse",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "eclipse-foundation"
+    }
+  },
+  {
+    "promptId": "2026-12-03-6",
     "norm": "mozilla foundation",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "mozilla-foundation"
+    }
+  },
+  {
+    "promptId": "2026-12-03-6",
+    "norm": "mozilla",
     "outcome": {
       "kind": "scored",
       "tier": "fine",
@@ -4969,6 +5230,15 @@
   },
   {
     "promptId": "2026-12-03-6",
+    "norm": "openstack",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "openstack-foundation"
+    }
+  },
+  {
+    "promptId": "2026-12-03-6",
     "norm": "cloud native computing foundation",
     "outcome": {
       "kind": "scored",
@@ -4988,6 +5258,15 @@
   {
     "promptId": "2026-12-03-6",
     "norm": "openjs foundation",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "openjs-foundation"
+    }
+  },
+  {
+    "promptId": "2026-12-03-6",
+    "norm": "openjs",
     "outcome": {
       "kind": "scored",
       "tier": "baseline",
@@ -5032,7 +5311,25 @@
   },
   {
     "promptId": "2026-12-03-6",
+    "norm": "gnome",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "gnome-foundation"
+    }
+  },
+  {
+    "promptId": "2026-12-03-6",
     "norm": "debian project",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "debian-project"
+    }
+  },
+  {
+    "promptId": "2026-12-03-6",
+    "norm": "debian",
     "outcome": {
       "kind": "scored",
       "tier": "baseline",
@@ -5096,6 +5393,33 @@
   {
     "promptId": "2026-12-03-6",
     "norm": "apache softwae foundation",
+    "outcome": {
+      "kind": "scored",
+      "tier": "frontier",
+      "matchedAnswerId": "apache-software-foundation"
+    }
+  },
+  {
+    "promptId": "2026-12-03-6",
+    "norm": "apahce",
+    "outcome": {
+      "kind": "scored",
+      "tier": "frontier",
+      "matchedAnswerId": "apache-software-foundation"
+    }
+  },
+  {
+    "promptId": "2026-12-03-6",
+    "norm": "aapche",
+    "outcome": {
+      "kind": "scored",
+      "tier": "frontier",
+      "matchedAnswerId": "apache-software-foundation"
+    }
+  },
+  {
+    "promptId": "2026-12-03-6",
+    "norm": "apahe",
     "outcome": {
       "kind": "scored",
       "tier": "frontier",
@@ -5176,6 +5500,42 @@
   },
   {
     "promptId": "2026-12-03-6",
+    "norm": "eclpise",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "eclipse-foundation"
+    }
+  },
+  {
+    "promptId": "2026-12-03-6",
+    "norm": "elcipse",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "eclipse-foundation"
+    }
+  },
+  {
+    "promptId": "2026-12-03-6",
+    "norm": "eclispe",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "eclipse-foundation"
+    }
+  },
+  {
+    "promptId": "2026-12-03-6",
+    "norm": "eclpse",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "eclipse-foundation"
+    }
+  },
+  {
+    "promptId": "2026-12-03-6",
     "norm": "mozilla fuondation",
     "outcome": {
       "kind": "scored",
@@ -5204,6 +5564,33 @@
   {
     "promptId": "2026-12-03-6",
     "norm": "mozilla fundation",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "mozilla-foundation"
+    }
+  },
+  {
+    "promptId": "2026-12-03-6",
+    "norm": "mozlila",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "mozilla-foundation"
+    }
+  },
+  {
+    "promptId": "2026-12-03-6",
+    "norm": "mzoilla",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "mozilla-foundation"
+    }
+  },
+  {
+    "promptId": "2026-12-03-6",
+    "norm": "mozlla",
     "outcome": {
       "kind": "scored",
       "tier": "fine",
@@ -5284,6 +5671,42 @@
   },
   {
     "promptId": "2026-12-03-6",
+    "norm": "opentsack",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "openstack-foundation"
+    }
+  },
+  {
+    "promptId": "2026-12-03-6",
+    "norm": "oepnstack",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "openstack-foundation"
+    }
+  },
+  {
+    "promptId": "2026-12-03-6",
+    "norm": "openstcak",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "openstack-foundation"
+    }
+  },
+  {
+    "promptId": "2026-12-03-6",
+    "norm": "opentack",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "openstack-foundation"
+    }
+  },
+  {
+    "promptId": "2026-12-03-6",
     "norm": "cloud native comupting foundation",
     "outcome": {
       "kind": "scored",
@@ -5348,6 +5771,33 @@
   {
     "promptId": "2026-12-03-6",
     "norm": "openjs fundation",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "openjs-foundation"
+    }
+  },
+  {
+    "promptId": "2026-12-03-6",
+    "norm": "opejns",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "openjs-foundation"
+    }
+  },
+  {
+    "promptId": "2026-12-03-6",
+    "norm": "oepnjs",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "openjs-foundation"
+    }
+  },
+  {
+    "promptId": "2026-12-03-6",
+    "norm": "opejs",
     "outcome": {
       "kind": "scored",
       "tier": "baseline",
@@ -5500,6 +5950,33 @@
   },
   {
     "promptId": "2026-12-03-6",
+    "norm": "debain",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "debian-project"
+    }
+  },
+  {
+    "promptId": "2026-12-03-6",
+    "norm": "dbeian",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "debian-project"
+    }
+  },
+  {
+    "promptId": "2026-12-03-6",
+    "norm": "deban",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "debian-project"
+    }
+  },
+  {
+    "promptId": "2026-12-03-6",
     "norm": "open sourcei nitiative",
     "outcome": {
       "kind": "scored",
@@ -5599,6 +6076,15 @@
   },
   {
     "promptId": "2026-12-03-7",
+    "norm": "intellij",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "intellij-idea"
+    }
+  },
+  {
+    "promptId": "2026-12-03-7",
     "norm": "vim",
     "outcome": {
       "kind": "scored",
@@ -5618,6 +6104,15 @@
   {
     "promptId": "2026-12-03-7",
     "norm": "sublime text",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "sublime-text"
+    }
+  },
+  {
+    "promptId": "2026-12-03-7",
+    "norm": "sublime",
     "outcome": {
       "kind": "scored",
       "tier": "fine",
@@ -5797,6 +6292,33 @@
   },
   {
     "promptId": "2026-12-03-7",
+    "norm": "itnellij",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "intellij-idea"
+    }
+  },
+  {
+    "promptId": "2026-12-03-7",
+    "norm": "intelilj",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "intellij-idea"
+    }
+  },
+  {
+    "promptId": "2026-12-03-7",
+    "norm": "intelij",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "intellij-idea"
+    }
+  },
+  {
+    "promptId": "2026-12-03-7",
     "norm": "sublim etext",
     "outcome": {
       "kind": "scored",
@@ -5825,6 +6347,42 @@
   {
     "promptId": "2026-12-03-7",
     "norm": "sublim text",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "sublime-text"
+    }
+  },
+  {
+    "promptId": "2026-12-03-7",
+    "norm": "subilme",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "sublime-text"
+    }
+  },
+  {
+    "promptId": "2026-12-03-7",
+    "norm": "sbulime",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "sublime-text"
+    }
+  },
+  {
+    "promptId": "2026-12-03-7",
+    "norm": "sublmie",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "sublime-text"
+    }
+  },
+  {
+    "promptId": "2026-12-03-7",
+    "norm": "subime",
     "outcome": {
       "kind": "scored",
       "tier": "fine",
