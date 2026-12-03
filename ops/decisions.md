@@ -1211,7 +1211,7 @@ Entry format:
 
 ## D-121 The rarity rule: how tiers derive from answer shares (B-23, needs the owner's decision)
 - task: proposal only (L0) — no code change until the owner picks the rule
-- status: asked
+- status: answered
 - asked: 2026-12-03
 - question: B-23 in ops/bugs-2026-12-02.md. Two concrete problems in the published data: (1) the per-prompt estShare values sum to more than 100% (12-02-3: npm 0.95 + PyPI 0.90 + Maven 0.85 + RubyGems 0.80 + ... — the generator drafted each answer's popularity independently, not as a distribution); (2) the hand-drafted tiers do not follow the shares — the rarity intent (the most common answer is the lowest tier) is inverted on some prompts (Windows 0.45 and Cypher 0.25 are frontier, the top answers of their prompts) while others follow it (npm 0.95 is slop, correct). Which rule should govern?
 - options:
@@ -1219,4 +1219,6 @@ Entry format:
   - B: derive the tier from the share rank within the prompt (the top answer is always slop, the rarest always frontier, the middle spread across the three middle tiers). Robust to bad share estimates, but ignores magnitude: even a prompt with one dominant answer would spread its answers across every tier.
   - C: keep hand-drafted tiers, add a pipeline validation gate only (reject a day whose shares sum above 1.0 or whose tier order inverts the share order). The least change, but the drafting judgment and the inconsistency stay.
 - recommendation: A, plus C's validation gate in the content pipeline regardless (shares sum to at most 1.0; tiers monotone in share). The thresholds are estimates the owner can tune. Impact to accept: the three published days' shares renormalise and their tiers re-derive, so the bank and the bundled content regenerate and the live scoring changes for those days (the owner re-runs the content commands); the golden set's tier expectations update to the new rule.
+- answer: A plus C's validation gate. The owner said "go ahead with what you think is best", which is the recommendation. Tiers derive from the per-prompt normalised share with the proposed thresholds (estimates, tunable in one place); the pipeline gate rejects a day whose shares sum above 1.0 or whose tiers invert the share order. Renormalise the three published days, regenerate the bank and bundle, update the golden tier expectations. The corp session redeploys.
+- answered-by: owner (relayed by the assistant), 2026-12-03
 - applied:
