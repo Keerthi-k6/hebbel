@@ -145,8 +145,15 @@ export async function scoreAnswerWith(
           ? null
           : (prompt.answers.find((a) => a.id === o.matchedAnswerId) ?? null);
       // An id that is not in this prompt means a stale entry. Skip it rather than guess.
+      // A matched id serves the lower of the stored and current tiers (P2-40, the
+      // same cap the cache path applies): a stale bank entry stored above the
+      // tier the day now carries must not lift the score live.
       if (o.matchedAnswerId === null || matched) {
-        return scored(o.tier, matched, { scoredBy: "bank" });
+        return scored(
+          matched ? capTier(o.tier, matched.tier) : o.tier,
+          matched,
+          { scoredBy: "bank" },
+        );
       }
     }
   } catch {

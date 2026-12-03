@@ -763,4 +763,46 @@ describe("content:fill (D-112)", () => {
     expect(FAILED_SUBJECT_TOPUP_ROUNDS).toBe(1);
     expect(FAILED_SUBJECTS_PER_SLOT).toBe(2);
   });
+
+  it("stops at the redraft cap with a clear follow-up line instead of drifting (P2-40)", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    await stageFixtureDay(root, "2026-12-01");
+    // The slot sits at 7 valid: above the hopeless bar, so no subject is ever
+    // marked failed, and every top-up round is weak, so each one redrafts.
+    // After the second redraft the cap stops the loop.
+    const run = fakeGroq([
+      topUpReply("one"),
+      ...redraftReplies(root, "2026-12-01", "one"),
+      topUpReply("two"),
+      ...redraftReplies(root, "2026-12-01", "two"),
+      topUpReply("three"),
+    ]);
+    const v = verifyFake(root, {
+      "2026-12-01": [{ valid: thinAt(5, 7) }],
+    });
+    const result = await fill(root, {
+      provider: run.provider,
+      from: "2026-12-01",
+      days: 1,
+      verify: v.verify,
+    });
+    const day = result.results[0];
+    expect(day?.status).toBe("failed");
+    expect(day?.capped).toHaveLength(1);
+    expect(day?.capped[0]).toMatchObject({
+      promptId: "2026-12-01-5",
+      position: 5,
+      valid: 7,
+      command: "npm run content:generate -- --redraft-prompt 2026-12-01 5",
+    });
+    // exactly the budgeted calls: three top-ups, two redrafts (two calls each)
+    expect(run.requests).toHaveLength(7);
+    expect(result.summary).toContain(
+      `Redraft cap reached (${REDRAFT_MAX_PER_PROMPT} redrafts per prompt this run)`,
+    );
+    expect(result.summary).toContain(
+      "2026-12-01-5 (prompt 5, 7 valid) used its 2 redrafts this run and still fails: npm run content:generate -- --redraft-prompt 2026-12-01 5",
+    );
+  });
 });
