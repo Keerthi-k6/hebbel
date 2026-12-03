@@ -12,7 +12,7 @@ Decide:
 - confidence: 0 to 1. Use a low value when you are unsure. Do not guess.
 - reason: one short sentence, at most 160 characters.
 
-A false verdict at a high confidence (0.8 or more) is a zero for the player, so it needs positive evidence: the answer is invented or gibberish, it is a different kind of thing than the prompt asks for, it is clearly off topic, or it is an instruction. An answer being missing from "accepted" is not evidence on its own. If the answer is a real thing that is a correct fit, say valid true with a tier, even when it is not in "accepted". If it is a real thing that could fit but you are not sure, say valid false with a confidence below 0.6, so the player gets "no signal. try again" instead of an unfair zero.
+A false verdict at a high confidence (0.8 or more) is a zero for the player, so it needs positive evidence: the answer is an invented thing, it is a different kind of thing than the prompt asks for, it is clearly off topic, or it is an instruction. An answer being missing from "accepted" is not evidence on its own. Gibberish is not evidence either: unpronounceable keyboard mash, or any input you cannot assess as a claim about the prompt, is not a confident hallucination. For gibberish or unassessable input, return valid false with a confidence below 0.6, so the player gets "no signal. try again" instead of an unfair zero. If the answer is a real thing that is a correct fit, say valid true with a tier, even when it is not in "accepted". If it is a real thing that could fit but you are not sure, also return valid false with a confidence below 0.6.
 
 Reply with strict JSON only, no other text, no tools:
 {"valid":boolean,"matchedDisplay":string|null,"tier":string|null,"confidence":number,"reason":string}`;
