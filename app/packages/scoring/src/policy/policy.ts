@@ -15,6 +15,30 @@ const capTier = (tier: TierId, cap: TierId): TierId =>
   TIERS[tier].index > TIERS[cap].index ? cap : tier;
 
 /**
+ * True when the policy maps this verdict to no_signal: the unsure cases (B-24) that a caller
+ * such as the API's no-signal retry retries instead of showing the player a result. Takes
+ * accepted display strings rather than AcceptedAnswer objects, so a JudgeRequest's `accepted`
+ * list fits as-is. Mirrors the no_signal branches of `applyJudgePolicy`; a test in
+ * policy.test.ts pins the two together so they cannot drift.
+ */
+export function isNoSignalVerdict(
+  output: JudgeOutput,
+  acceptedDisplays: readonly string[],
+  policy: PolicyConfig,
+): boolean {
+  if (output.confidence < policy.confidenceMin) return true;
+  if (!output.valid) return output.confidence < policy.hallConfidenceMin;
+  if (
+    output.matchedDisplay !== null &&
+    acceptedDisplays.includes(output.matchedDisplay)
+  ) {
+    return false;
+  }
+  // A valid answer needs a real tier estimate. "hall" on a valid verdict contradicts itself.
+  return output.tier === null || output.tier === "hall";
+}
+
+/**
  * ADR-006 policy layer, applied to a validated judge output.
  * - confidence below `confidenceMin`: no_signal.
  * - invalid: hallucination only at `hallConfidenceMin` or more; otherwise no_signal.
@@ -29,20 +53,25 @@ export function applyJudgePolicy(
   accepted: readonly AcceptedAnswer[],
   policy: PolicyConfig,
 ): PolicyDecision {
-  if (output.confidence < policy.confidenceMin) {
+  if (
+    isNoSignalVerdict(
+      output,
+      accepted.map((a) => a.display),
+      policy,
+    )
+  ) {
     return { status: "no_signal", reason: "low_confidence" };
   }
   if (!output.valid) {
-    if (output.confidence >= policy.hallConfidenceMin) {
-      return { status: "scored", tier: "hall", matched: null };
-    }
-    return { status: "no_signal", reason: "low_confidence" };
+    // Sure enough for the judge-v2 positive-evidence hallucination (P2-34).
+    return { status: "scored", tier: "hall", matched: null };
   }
   if (output.matchedDisplay !== null) {
     const matched = accepted.find((a) => a.display === output.matchedDisplay);
     if (matched) return { status: "scored", tier: matched.tier, matched };
   }
-  // A valid answer needs a real tier estimate. "hall" on a valid verdict contradicts itself.
+  // Unreachable through isNoSignalVerdict (a valid, unmatched answer with no usable tier is
+  // no_signal); kept as a guard so the type holds without a cast.
   if (output.tier === null || output.tier === "hall") {
     return { status: "no_signal", reason: "low_confidence" };
   }
