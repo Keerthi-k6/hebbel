@@ -1222,3 +1222,12 @@ Entry format:
 - answer: A plus C's validation gate. The owner said "go ahead with what you think is best", which is the recommendation. Tiers derive from the per-prompt normalised share with the proposed thresholds (estimates, tunable in one place); the pipeline gate rejects a day whose shares sum above 1.0 or whose tiers invert the share order. Renormalise the three published days, regenerate the bank and bundle, update the golden tier expectations. The corp session redeploys.
 - answered-by: owner (relayed by the assistant), 2026-12-03
 - applied:
+
+## D-122 The golden set stays as judge-chain fixtures (B-23 follow-up, owner-answered via the corp session)
+- task: record only — no code change
+- status: answered
+- asked: 2026-12-03
+- question: the P2-38 L0 — the golden set's frozen GoldenCaseSchema has no estShare on inline answers, so it cannot mechanically carry the D-121 rarity rule. Accept it as judge-chain fixtures, or approve a contract change adding estShare so the golden tiers re-derive?
+- answer: option (a) — accept the golden set as judge-chain fixtures, no contract change. The builder verified no golden expectation depends on a tier the rule would move, and the eval gate passes unchanged. Relayed by the corp session, 2026-12-03.
+- answered-by: owner via the corp session
+- applied: 2026-12-03 — no change needed; the golden set and the eval stand as they are.
