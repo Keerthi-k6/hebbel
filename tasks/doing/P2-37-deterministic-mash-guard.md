@@ -30,6 +30,7 @@ A deterministic pre-judge guard: input that is provably keyboard mash never reac
 - `app/packages/scoring/src/**` and its tests (the guard module — pure, no I/O)
 - `app/api/src/judge.ts`, `app/api/src/judge.test.ts` (the wiring)
 - `app/api/src/app.ts`, `app/api/src/app.test.ts` (only if the guard needs route-level placement)
+- `app/tools/eval/src/fixture-script.ts` (the one dead `asdfgh: unsure(),` script entry only, granted by the queue session under the D-063/D-066 standing permission: with the guard, the golden asdfgh case is never judged so its script entry is unused, and golden.test.ts's every-entry-used assertion fails; the golden case itself stays — it now exercises the guard)
 
 ## Acceptance criteria
 
