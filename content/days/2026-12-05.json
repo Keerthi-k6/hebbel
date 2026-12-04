@@ -1,0 +1,1523 @@
+{
+  "schemaVersion": 1,
+  "dayId": "2026-12-05",
+  "number": 4,
+  "status": "published",
+  "contentVersion": "h7b287d528a67",
+  "prompts": [
+    {
+      "id": "2026-12-05-1",
+      "dayId": "2026-12-05",
+      "position": 1,
+      "text": "Name a programming language commonly used for web development",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "javascript",
+          "display": "JavaScript",
+          "aliases": [
+            "JS",
+            "Node.js (runtime)"
+          ],
+          "tier": "slop",
+          "estShare": 0.5818,
+          "sources": [
+            {
+              "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
+              "title": "JavaScript | MDN"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "php",
+          "display": "PHP",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.1552,
+          "sources": [
+            {
+              "url": "https://www.php.net/",
+              "title": "PHP: Hypertext Preprocessor"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "typescript",
+          "display": "TypeScript",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0648,
+          "sources": [
+            {
+              "url": "https://www.typescriptlang.org/",
+              "title": "TypeScript"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "csharp",
+          "display": "C#",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0259,
+          "sources": [
+            {
+              "url": "https://learn.microsoft.com/en-us/dotnet/csharp/",
+              "title": "C# documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dart",
+          "display": "Dart",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0039,
+          "sources": [
+            {
+              "url": "https://dart.dev/",
+              "title": "Dart Programming Language"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "julia",
+          "display": "Julia",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0259,
+          "sources": [
+            {
+              "url": "https://julialang.org/",
+              "title": "The Julia Programming Language"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "powershell",
+          "display": "PowerShell",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0259,
+          "sources": [
+            {
+              "url": "https://learn.microsoft.com/powershell/",
+              "title": "PowerShell Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "coldfusion",
+          "display": "ColdFusion",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0259,
+          "sources": [
+            {
+              "url": "https://coldfusion.adobe.com/",
+              "title": "Adobe ColdFusion"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "haskell",
+          "display": "Haskell",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0259,
+          "sources": [
+            {
+              "url": "https://www.haskell.org/",
+              "title": "The Haskell Programming Language"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "coffeescript",
+          "display": "CoffeeScript",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0259,
+          "sources": [
+            {
+              "url": "https://coffeescript.org/",
+              "title": "CoffeeScript"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "actionscript",
+          "display": "ActionScript",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.013,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ActionScript",
+              "title": "ActionScript – Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "clojurescript",
+          "display": "ClojureScript",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0259,
+          "sources": [
+            {
+              "url": "https://clojurescript.org/",
+              "title": "ClojureScript"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Web development languages are widely known and taught."
+    },
+    {
+      "id": "2026-12-05-2",
+      "dayId": "2026-12-05",
+      "position": 2,
+      "text": "Name an AI assistant or chatbot released before 2022",
+      "category": "ai",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "siri",
+          "display": "Siri",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.2113,
+          "sources": [
+            {
+              "url": "https://www.apple.com/siri/",
+              "title": "Apple Siri"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-assistant",
+          "display": "Google Assistant",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.197,
+          "sources": [
+            {
+              "url": "https://assistant.google.com/",
+              "title": "Google Assistant"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "alexa",
+          "display": "Alexa",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.1548,
+          "sources": [
+            {
+              "url": "https://developer.amazon.com/en-US/alexa",
+              "title": "Amazon Alexa"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cortana",
+          "display": "Cortana",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0492,
+          "sources": [
+            {
+              "url": "https://www.microsoft.com/en-us/cortana",
+              "title": "Cortana"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "chatgpt-gpt-3dot5",
+          "display": "ChatGPT (GPT‑3.5)",
+          "aliases": [
+            "ChatGPT"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0423,
+          "sources": [
+            {
+              "url": "https://openai.com/blog/chatgpt",
+              "title": "ChatGPT announcement"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "replika",
+          "display": "Replika",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0211,
+          "sources": [
+            {
+              "url": "https://replika.ai/",
+              "title": "Replika AI"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mitsuku",
+          "display": "Mitsuku",
+          "aliases": [
+            "Kuki"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0106,
+          "sources": [
+            {
+              "url": "https://www.pandorabots.com/mitsuku/",
+              "title": "Mitsuku chatbot"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "eliza",
+          "display": "ELIZA",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.007,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ELIZA",
+              "title": "ELIZA"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cleverbot",
+          "display": "Cleverbot",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0042,
+          "sources": [
+            {
+              "url": "https://www.cleverbot.com/",
+              "title": "Cleverbot"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ibm-watson-assistant",
+          "display": "IBM Watson Assistant",
+          "aliases": [
+            "Watson Assistant",
+            "IBM Watson"
+          ],
+          "tier": "fine",
+          "estShare": 0.0844,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/IBM_Watson",
+              "title": "IBM Watson"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "samsung-bixby",
+          "display": "Samsung Bixby",
+          "aliases": [
+            "Bixby"
+          ],
+          "tier": "fine",
+          "estShare": 0.0774,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Bixby_(virtual_assistant)",
+              "title": "Bixby (virtual assistant)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "viv-by-samsung",
+          "display": "Viv (by Samsung)",
+          "aliases": [
+            "Viv"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0492,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Viv_(software)",
+              "title": "Viv (software)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "adotldotidotcdotedot-artificial-linguistic-internet-computer-entity",
+          "display": "A.L.I.C.E. (Artificial Linguistic Internet Computer Entity)",
+          "aliases": [
+            "ALICE",
+            "A.L.I.C.E."
+          ],
+          "tier": "fine",
+          "estShare": 0.0563,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/A.L.I.C.E.",
+              "title": "A.L.I.C.E."
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "zo-microsoft",
+          "display": "Zo (Microsoft)",
+          "aliases": [
+            "Zo"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0352,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Zo_(chatbot)",
+              "title": "Zo (chatbot)"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Many people have interacted with these products."
+    },
+    {
+      "id": "2026-12-05-3",
+      "dayId": "2026-12-05",
+      "position": 3,
+      "text": "Name a diagramming tool",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "microsoft-visio",
+          "display": "Microsoft Visio",
+          "aliases": [
+            "Visio"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2364,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Microsoft_Visio",
+              "title": "Microsoft Visio"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lucidchart",
+          "display": "Lucidchart",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.161,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Lucidchart",
+              "title": "Lucidchart"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "drawdotio-diagramsdotnet",
+          "display": "draw.io (diagrams.net)",
+          "aliases": [
+            "draw.io",
+            "diagrams.net"
+          ],
+          "tier": "fine",
+          "estShare": 0.1396,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Diagrams.net",
+              "title": "Diagrams.net"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "miro",
+          "display": "Miro",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0967,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Miro_(online_whiteboard)",
+              "title": "Miro"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "omnigraffle",
+          "display": "OmniGraffle",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0752,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/OmniGraffle",
+              "title": "OmniGraffle"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gliffy",
+          "display": "Gliffy",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0645,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Gliffy",
+              "title": "Gliffy"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mermaid",
+          "display": "Mermaid",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0322,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Mermaid_(software)",
+              "title": "Mermaid"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "graphviz",
+          "display": "Graphviz",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0322,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Graphviz",
+              "title": "Graphviz"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "conceptdraw-diagram",
+          "display": "ConceptDraw DIAGRAM",
+          "aliases": [
+            "ConceptDraw"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0215,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ConceptDraw_DIAGRAM",
+              "title": "ConceptDraw DIAGRAM"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "libreoffice-draw",
+          "display": "LibreOffice Draw",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0215,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/LibreOffice_Draw",
+              "title": "LibreOffice Draw"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dia-software",
+          "display": "Dia (software)",
+          "aliases": [
+            "Dia"
+          ],
+          "tier": "fine",
+          "estShare": 0.0834,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Graphviz",
+              "title": "Graphviz"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "libreoffice-impress",
+          "display": "LibreOffice Impress",
+          "aliases": [
+            "Impress"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0358,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/LibreOffice_Draw",
+              "title": "LibreOffice Draw"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many widely known software applications for creating diagrams, from simple flowcharts to complex network schematics."
+    },
+    {
+      "id": "2026-12-05-4",
+      "dayId": "2026-12-05",
+      "position": 4,
+      "text": "Name a CSS framework",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "bootstrap",
+          "display": "Bootstrap",
+          "aliases": [
+            "Bootstrap CSS"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2544,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Bootstrap_(framework)",
+              "title": "Bootstrap (framework)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tailwind-css",
+          "display": "Tailwind CSS",
+          "aliases": [
+            "Tailwind"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1825,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Tailwind_CSS",
+              "title": "Tailwind CSS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "foundation",
+          "display": "Foundation",
+          "aliases": [
+            "ZURB Foundation"
+          ],
+          "tier": "fine",
+          "estShare": 0.0609,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Foundation_(framework)",
+              "title": "Foundation (framework)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "uikit",
+          "display": "UIKit",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0404,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/UIkit",
+              "title": "UIkit"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "milligram",
+          "display": "Milligram",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0202,
+          "sources": [
+            {
+              "url": "https://github.com/milligram/milligram",
+              "title": "Milligram"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "spectredotcss",
+          "display": "Spectre.css",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0202,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Spectre.css",
+              "title": "Spectre.css"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "primer-css",
+          "display": "Primer CSS",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0202,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Primer_(design_system)",
+              "title": "Primer (design system)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "carbon-design-system",
+          "display": "Carbon Design System",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0202,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Carbon_Design_System",
+              "title": "Carbon Design System"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "evergreen",
+          "display": "Evergreen",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0101,
+          "sources": [
+            {
+              "url": "https://github.com/segmentio/evergreen",
+              "title": "Evergreen"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nesdotcss",
+          "display": "NES.css",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0417,
+          "sources": [
+            {
+              "url": "https://github.com/nostalgic-css/NES.css",
+              "title": "NES.css"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fluent-ui",
+          "display": "Fluent UI",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0836,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Fluent_Design_System",
+              "title": "Fluent Design System"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vuetify",
+          "display": "Vuetify",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.1579,
+          "sources": [
+            {
+              "url": "https://vuetifyjs.com/",
+              "title": "Vuetify – Material Component Framework"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "quasar-framework",
+          "display": "Quasar Framework",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0877,
+          "sources": [
+            {
+              "url": "https://quasar.dev/",
+              "title": "Quasar – Build high-performance VueJS user interfaces"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑documented CSS frameworks, from popular ones to niche projects, providing a broad answer set."
+    },
+    {
+      "id": "2026-12-05-5",
+      "dayId": "2026-12-05",
+      "position": 5,
+      "text": "Name a package manager for a programming language",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "npm",
+          "display": "npm",
+          "aliases": [
+            "Node Package Manager"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1984,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Npm_(software)",
+              "title": "npm (software)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pip",
+          "display": "pip",
+          "aliases": [
+            "Python Package Installer"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1622,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Pip_(package_manager)",
+              "title": "pip (package manager)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "maven",
+          "display": "Maven",
+          "aliases": [
+            "Apache Maven"
+          ],
+          "tier": "fine",
+          "estShare": 0.1081,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Apache_Maven",
+              "title": "Apache Maven"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gradle",
+          "display": "Gradle",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.081,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Gradle",
+              "title": "Gradle"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "composer",
+          "display": "Composer",
+          "aliases": [
+            "PHP Composer"
+          ],
+          "tier": "fine",
+          "estShare": 0.0721,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Composer_(software)",
+              "title": "Composer (software)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rubygems",
+          "display": "RubyGems",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0631,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/RubyGems",
+              "title": "RubyGems"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cargo",
+          "display": "Cargo",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.054,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Cargo_(package_manager)",
+              "title": "Cargo (package manager)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nuget",
+          "display": "NuGet",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0451,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/NuGet",
+              "title": "NuGet"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "yarn",
+          "display": "Yarn",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.036,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Yarn_(package_manager)",
+              "title": "Yarn (package manager)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "homebrew",
+          "display": "Homebrew",
+          "aliases": [
+            "brew"
+          ],
+          "tier": "emergent",
+          "estShare": 0.036,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Homebrew_(package_manager)",
+              "title": "Homebrew (package manager)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "conda",
+          "display": "conda",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.036,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Conda_(package_manager)",
+              "title": "Conda (package manager)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bundler",
+          "display": "Bundler",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.027,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Bundler_(software)",
+              "title": "Bundler (software)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "poetry",
+          "display": "Poetry",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.018,
+          "sources": [
+            {
+              "url": "https://python-poetry.org/docs/",
+              "title": "Poetry – Python dependency management"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sbt",
+          "display": "SBT",
+          "aliases": [
+            "Scala Build Tool"
+          ],
+          "tier": "emergent",
+          "estShare": 0.018,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SBT_(software)",
+              "title": "SBT (software)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cocoapods",
+          "display": "CocoaPods",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.018,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/CocoaPods",
+              "title": "CocoaPods"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vcpkg",
+          "display": "vcpkg",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.009,
+          "sources": [
+            {
+              "url": "https://github.com/microsoft/vcpkg",
+              "title": "vcpkg – Microsoft"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "chocolatey",
+          "display": "Chocolatey",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.009,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Chocolatey",
+              "title": "Chocolatey"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hex",
+          "display": "Hex",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.009,
+          "sources": [
+            {
+              "url": "https://hex.pm/",
+              "title": "Hex – Package manager for the Erlang ecosystem"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known package managers across languages, from npm to pip."
+    },
+    {
+      "id": "2026-12-05-6",
+      "dayId": "2026-12-05",
+      "position": 6,
+      "text": "Name a build system used for compiling software projects",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "make",
+          "display": "Make",
+          "aliases": [
+            "GNU Make",
+            "make"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2203,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Make_(software)",
+              "title": "Make (software)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cmake",
+          "display": "CMake",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.1804,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/CMake",
+              "title": "CMake"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gradle",
+          "display": "Gradle",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1202,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Gradle",
+              "title": "Gradle"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "maven",
+          "display": "Maven",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1102,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Apache_Maven",
+              "title": "Apache Maven"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ant",
+          "display": "Ant",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0702,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Apache_Ant",
+              "title": "Apache Ant"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bazel",
+          "display": "Bazel",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0602,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Bazel_(build_tool)",
+              "title": "Bazel (build tool)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ninja",
+          "display": "Ninja",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0501,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Ninja_(build_system)",
+              "title": "Ninja (build system)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "scons",
+          "display": "SCons",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0401,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SCons",
+              "title": "SCons"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "meson",
+          "display": "Meson",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0401,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Meson_(software)",
+              "title": "Meson (software)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rake",
+          "display": "Rake",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0301,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Rake_(software)",
+              "title": "Rake (software)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "msbuild",
+          "display": "MSBuild",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0301,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MSBuild",
+              "title": "MSBuild"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "qmake",
+          "display": "QMake",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.015,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/QMake",
+              "title": "QMake"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "premake",
+          "display": "Premake",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.015,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Premake",
+              "title": "Premake"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "waf",
+          "display": "Waf",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.01,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Waf_(software)",
+              "title": "Waf (software)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gnu-autotools",
+          "display": "GNU Autotools",
+          "aliases": [
+            "Autotools",
+            "Automake",
+            "Configure"
+          ],
+          "tier": "frontier",
+          "estShare": 0.008,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/GNU_Autotools",
+              "title": "GNU Autotools"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Build systems are tools that automate the compilation and linking of code, with many well‑known examples."
+    },
+    {
+      "id": "2026-12-05-7",
+      "dayId": "2026-12-05",
+      "position": 7,
+      "text": "Name a password manager",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "1password",
+          "display": "1Password",
+          "aliases": [
+            "1Password"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1645,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/1Password",
+              "title": "1Password"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lastpass",
+          "display": "LastPass",
+          "aliases": [
+            "LastPass"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1507,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/LastPass",
+              "title": "LastPass"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dashlane",
+          "display": "Dashlane",
+          "aliases": [
+            "Dashlane"
+          ],
+          "tier": "fine",
+          "estShare": 0.1232,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Dashlane",
+              "title": "Dashlane"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bitwarden",
+          "display": "Bitwarden",
+          "aliases": [
+            "Bitwarden"
+          ],
+          "tier": "fine",
+          "estShare": 0.1369,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Bitwarden",
+              "title": "Bitwarden"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "keeper-security",
+          "display": "Keeper Security",
+          "aliases": [
+            "Keeper",
+            "Keeper Security"
+          ],
+          "tier": "fine",
+          "estShare": 0.0959,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Keeper_(password_manager)",
+              "title": "Keeper (password manager)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "roboform",
+          "display": "RoboForm",
+          "aliases": [
+            "RoboForm"
+          ],
+          "tier": "fine",
+          "estShare": 0.0685,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/RoboForm",
+              "title": "RoboForm"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nordpass",
+          "display": "NordPass",
+          "aliases": [
+            "NordPass"
+          ],
+          "tier": "fine",
+          "estShare": 0.0822,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/NordPass",
+              "title": "NordPass"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "zoho-vault",
+          "display": "Zoho Vault",
+          "aliases": [
+            "Zoho Vault"
+          ],
+          "tier": "fine",
+          "estShare": 0.0548,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Zoho_Vault",
+              "title": "Zoho Vault"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "enpass",
+          "display": "Enpass",
+          "aliases": [
+            "Enpass"
+          ],
+          "tier": "fine",
+          "estShare": 0.0548,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Enpass",
+              "title": "Enpass"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "myki",
+          "display": "Myki",
+          "aliases": [
+            "Myki"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0137,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Myki_(password_manager)",
+              "title": "Myki"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "password-safe",
+          "display": "Password Safe",
+          "aliases": [
+            "Password Safe"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0137,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Password_Safe",
+              "title": "Password Safe"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "keepassxc",
+          "display": "KeePassXC",
+          "aliases": [
+            "KeePassXC"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0411,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/KeePassXC",
+              "title": "KeePassXC"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known password managers with publicly listed names."
+    }
+  ],
+  "createdBy": {
+    "pipelineVersion": "content-v0",
+    "models": [
+      "groq:openai/gpt-oss-120b"
+    ]
+  }
+}

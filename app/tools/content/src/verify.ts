@@ -155,23 +155,108 @@ function dayDistance(a: string, b: string): number {
 }
 
 /**
- * Strictly parses the second model's reply: exactly {"supported": [ids]} where every id was asked about.
- * Anything else is unusable (null), and the whole prompt then fails.
+ * Returns the first balanced JSON object in the text, or null. Reasoning
+ * models can wrap the JSON in prose even in JSON mode; this finds the object
+ * instead of taking only the first line (D-101). Lives here so both the
+ * generate parser and the recheck parser use the same fallback; generate.ts
+ * re-exports it.
  */
-export function parseRecheck(raw: string, asked: string[]): string[] | null {
-  try {
-    const v: unknown = JSON.parse(raw);
-    if (v === null || typeof v !== "object" || Array.isArray(v)) return null;
-    if (Object.keys(v).length !== 1) return null;
-    const list = (v as { supported?: unknown }).supported;
-    if (!Array.isArray(list)) return null;
-    if (!list.every((x) => typeof x === "string" && asked.includes(x))) {
-      return null;
+export function extractJsonObject(raw: string): string | null {
+  const start = raw.indexOf("{");
+  if (start < 0) return null;
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = start; i < raw.length; i++) {
+    const c = raw[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (c === "\\") escaped = true;
+      else if (c === '"') inString = false;
+      continue;
     }
-    return [...new Set(list as string[])];
-  } catch {
-    return null;
+    if (c === '"') inString = true;
+    else if (c === "{") depth++;
+    else if (c === "}") {
+      depth--;
+      if (depth === 0) return raw.slice(start, i + 1);
+    }
   }
+  return null;
+}
+
+/** What parsing the second model's reply produced: the supported ids, or why not. */
+export type RecheckParseResult =
+  | { ok: true; supported: string[] }
+  | { ok: false; reason: string };
+
+/**
+ * Parses the second model's reply into the ids it supports, naming the real
+ * cause when it cannot (P2-41): the reason goes into the retry log line and
+ * the recheck_unparsable issue, so the next occurrence is diagnosable from
+ * the log alone.
+ *
+ * The shapes it accepts (the 12-08-5/6 replies fit one of these, and the old
+ * strict parser rejected all of them):
+ * - plain JSON: {"supported": [ids]};
+ * - JSON wrapped in prose or reasoning text the strip missed: the first
+ *   balanced object in the reply is used, like the generate path;
+ * - an object carrying extra fields beside "supported" (a reasoning shape the
+ *   strip does not know): they are ignored, not fatal;
+ * - a list naming ids outside this batch: those entries are dropped and the
+ *   rest stand, so one stray id no longer fails the whole batch.
+ *
+ * Still unusable, with the cause named: an empty reply (the model likely
+ * spent its completion budget on reasoning), text with no JSON object in it,
+ * a non-object, an object without a "supported" array, and a list in which
+ * not one id belongs to this batch (none of its verdicts can be trusted).
+ */
+export function parseRecheck(raw: string, asked: string[]): RecheckParseResult {
+  const trimmed = raw.trim();
+  if (trimmed === "") {
+    return {
+      ok: false,
+      reason:
+        "the reply carried no text (the model likely spent its completion budget on reasoning)",
+    };
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(trimmed);
+  } catch {
+    const extracted = extractJsonObject(trimmed);
+    if (extracted === null) {
+      return {
+        ok: false,
+        reason: "the reply was not JSON and held no JSON object",
+      };
+    }
+    try {
+      parsed = JSON.parse(extracted);
+    } catch {
+      return {
+        ok: false,
+        reason: "the JSON object inside the reply does not parse",
+      };
+    }
+  }
+  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return { ok: false, reason: "the reply was JSON but not an object" };
+  }
+  const list = (parsed as { supported?: unknown }).supported;
+  if (!Array.isArray(list)) {
+    return { ok: false, reason: 'the reply object had no "supported" array' };
+  }
+  const known = list.filter(
+    (x): x is string => typeof x === "string" && asked.includes(x),
+  );
+  if (known.length === 0 && list.length > 0) {
+    return {
+      ok: false,
+      reason: `the reply listed ${list.length} id(s) and none of them is an id of this batch`,
+    };
+  }
+  return { ok: true, supported: [...new Set(known)] };
 }
 
 /**
@@ -327,6 +412,15 @@ export async function verifyDay(
   );
   /** Verdicts decided this run, to merge over the carried ones in the report. */
   const freshVerdicts: Record<string, VerdictValue> = {};
+
+  // The boilerplate skip's fallback is named, not silent (P2-42): a page that
+  // is all boilerplate keeps its full text, and the run says so once per page.
+  for (const ex of ctx.extracts.values()) {
+    if (ex.ok && ex.boilerplateFallback)
+      console.log(
+        `boilerplate skip fell back on ${ex.url}: the page is all boilerplate, so its full text is searched`,
+      );
+  }
 
   for (const prompt of day.prompts) {
     // The rarity gate (D-121): shares sum to at most 1.0, tiers follow them.
@@ -527,6 +621,7 @@ export async function verifyDay(
         batches.push(pending.slice(i, i + RECHECK_BATCH_SIZE));
       const supported = new Set<string>();
       let unparsable = false;
+      let unparsableReason = "the reply could not be parsed";
       try {
         for (const batch of batches) {
           const asked = batch.map((c) => c.id);
@@ -541,17 +636,18 @@ export async function verifyDay(
               .join("\n")}`,
           };
           let ok = parseRecheck(await ctx.recheck.complete(req), asked);
-          if (ok === null) {
+          if (!ok.ok) {
             console.log(
-              `recheck for ${prompt.id}: the reply arrived but could not be parsed; retrying once`,
+              `recheck for ${prompt.id}: the reply could not be parsed (${ok.reason}); retrying once`,
             );
             ok = parseRecheck(await ctx.recheck.complete(req), asked);
           }
-          if (ok === null) {
+          if (!ok.ok) {
             unparsable = true;
+            unparsableReason = ok.reason;
             break;
           }
-          for (const id of ok) supported.add(id);
+          for (const id of ok.supported) supported.add(id);
         }
       } catch (e) {
         // The usage tracker's pre-call stop (D-116) passes through as it is:
@@ -572,7 +668,7 @@ export async function verifyDay(
         issues.push({
           code: "recheck_unparsable",
           promptId: prompt.id,
-          message: "second model gave no usable verdict for this prompt",
+          message: `second model gave no usable verdict for this prompt (${unparsableReason})`,
         });
       } else {
         for (const c of pending) {

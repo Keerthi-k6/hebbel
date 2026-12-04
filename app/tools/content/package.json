@@ -9,6 +9,7 @@
     "build": "tsc -b",
     "content:generate": "node --no-warnings --import ./src/register.mjs --experimental-strip-types src/cli.ts generate",
     "content:fill": "node --no-warnings --import ./src/register.mjs --experimental-strip-types src/cli.ts fill",
+    "content:run": "node --no-warnings --import ./src/register.mjs --experimental-strip-types src/cli.ts run",
     "content:verify": "node --no-warnings --import ./src/register.mjs --experimental-strip-types src/cli.ts verify",
     "content:bank": "node --no-warnings --import ./src/register.mjs --experimental-strip-types src/cli.ts bank",
     "content:bank-sql": "node --no-warnings --import ./src/register.mjs --experimental-strip-types src/cli.ts bank-sql",

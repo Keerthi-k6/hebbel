@@ -94,6 +94,24 @@ The `-w @hebbel/tool-content --` form matters for generate and publish: the root
    ```
    Check: the report under the eval output folder meets the gate (accuracy, injection resistance). Model choice is a proposal: the judge default is openai/gpt-oss-20b for latency (D-098), while content generation uses openai/gpt-oss-120b and the second-model check uses qwen/qwen3.8-27b. Confirm the judge model is still offered on Groq's page (verify on the provider's page). content:generate and content:verify list the key's models first and stop with a message naming the missing id when a model has been retired. If the gate fails, do not deploy with a groq chain. Ask the planner.
 
+### The unattended fill run and the Keychain launcher (P2-43)
+
+Steps 1 and 2 can be run as one command over a range of days. `content:run` loops the fill: it skips days whose sealed report already passes, waits out the Groq daily and per-minute limits itself (a status line names the limit and the provider's resume estimate, then it sleeps, re-probes and retries; at most 20 waits in one run, an estimate, and at most 2 waits on the daily limit), and stops the whole run with one clear next step when a day needs a person — the redraft cap, a guide-example clash, or a day still failing after its full repair budget. The summary goes to the console and to `content/staging/run-summary.md`. It never publishes: step 4's approval and one-day-at-a-time publish stay yours.
+
+One-time setup, the key in the macOS Keychain (the `-w` flag with no value prompts for the key twice and hides what you type):
+```
+security add-generic-password -s hebbel -a GROQ_API_KEY -w
+```
+Then run the batch through the launcher, which reads that item into the command's environment only — the key is never printed or written anywhere:
+```
+node app/tools/content/scripts/keychain-run.mjs npm run content:run -- --from <first-live-date> --days 14
+```
+Without the launcher, the key-in-environment path from steps 1 and 2 keeps working unchanged:
+```
+npm run content:run -- --from <first-live-date> --days 14
+```
+Check: the run prints one summary table and stops with `Next step:` when a person is needed; a rerun of the same command skips the passing days and continues. Roll back: delete the files in `content/staging/days/` (staging only, nothing live). Remove the stored key when you no longer need it: `security delete-generic-password -s hebbel -a GROQ_API_KEY`.
+
 ## 3. Cloudflare account and login
 
 1. Create a Cloudflare account with a personal email, turn on two-factor sign-in, and do not add a card (gate: login, billing). Pick a neutral workers.dev subdomain when asked, with no employer name and no full name, because it is part of every URL.

@@ -179,9 +179,13 @@ describe("failed subjects (D-116)", () => {
     });
   });
 
-  it("names the pool topic a prompt text is about, or null", () => {
+  it("names the subject a prompt text is about, pool topic or unknown", () => {
     expect(subjectOfPrompt("Name a query language")).toBe("query language");
-    expect(subjectOfPrompt("Name a fixture topic number 15")).toBeNull();
+    // No pool stem matches: the normalised text itself is the unknown
+    // subject, so the prompt still consumes its subject (P2-41).
+    expect(subjectOfPrompt("Name a fixture topic number 15")).toBe(
+      "name a fixture topic number 15",
+    );
   });
 
   it("maps a prompt phrased around its subject, not just the exact stem (P2-40)", () => {
@@ -324,5 +328,77 @@ describe("assertFreshTopic (P2-40)", () => {
         new Set(["diagram tool"]),
       ),
     ).not.toThrow();
+  });
+});
+
+describe("subject mapping (P2-41)", () => {
+  // The real prompt texts behind the 12-08 leak, kept as fixtures here (the
+  // staged day files are private and never committed).
+  const milestonePrompt =
+    "Name an open‑source project that marked a major milestone (e.g., 1 M stars on GitHub, 10 k contributors, 10‑year anniversary, or a landmark release) in the past five years";
+  const anniversaryPrompt =
+    "Name an open‑source project that celebrated its 10‑year anniversary in the past five years";
+  const transcriptionPrompt = "Name an AI transcription service";
+
+  it("prefers the most specific stem over pool order", () => {
+    // The leak: "milestone in ai history" (stem "milestone") sits earlier in
+    // the pool than "open source milestone" and shadowed it, so the real
+    // subject stayed drawable forever and the exclusion list never named it.
+    expect(subjectOfPrompt(milestonePrompt)).toBe("open source milestone");
+    // A prompt that is only about an AI-history milestone still maps there.
+    expect(subjectOfPrompt("Name a milestone in AI history")).toBe(
+      "milestone in ai history",
+    );
+  });
+
+  it("maps an off-pool prompt to its unknown subject instead of null", () => {
+    expect(subjectOfPrompt(anniversaryPrompt)).toBe(
+      "name an open source project that celebrated its 10 year anniversary in the past five years",
+    );
+  });
+
+  it("keeps the earlier mappings intact", () => {
+    expect(subjectOfPrompt(transcriptionPrompt)).toBe("ai transcription");
+    expect(subjectOfPrompt("Name a diagramming tool")).toBe("diagram tool");
+    expect(subjectOfPrompt("Name a password manager")).toBe("password manager");
+  });
+
+  it("consumes an off-pool prompt's subject in the used set", () => {
+    const root = tmpRoot();
+    const d = dirs(root);
+    const day = testDay();
+    const p = day.prompts[0];
+    if (!p) throw new Error("fixture");
+    p.text = anniversaryPrompt;
+    writeJsonInside(d.staging, `${d.stagingDays}/2026-12-01.json`, day);
+    const used = usedSubjects(root);
+    expect(
+      used.has(
+        "name an open source project that celebrated its 10 year anniversary in the past five years",
+      ),
+    ).toBe(true);
+    // an untouched topic is still not in the set
+    expect(used.has("game engine")).toBe(false);
+  });
+
+  it("the milestone prompt marks the real subject used, so it is never drawn again", () => {
+    const root = tmpRoot();
+    const d = dirs(root);
+    const day = testDay();
+    const p = day.prompts[0];
+    if (!p) throw new Error("fixture");
+    p.text = milestonePrompt;
+    writeJsonInside(d.staging, `${d.stagingDays}/2026-12-01.json`, day);
+    const used = usedSubjects(root);
+    expect(used.has("open source milestone")).toBe(true);
+    // usedTopics also marks the shadowed history topic (its stem "milestone"
+    // is in the text); that over-blocks, which is the safe direction.
+    expect(used.has("milestone in ai history")).toBe(true);
+    for (let i = 0; i < 5; i++) {
+      const drawn = drawTopics(`2026-12-2${i}`, used, TOPIC_POOL, new Set());
+      expect(drawn.some((t) => t.topic === "open source milestone")).toBe(
+        false,
+      );
+    }
   });
 });

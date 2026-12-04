@@ -336,8 +336,11 @@ export function recordFailedSubject(
 }
 
 /**
- * The pool topic a prompt text is about, or null when no pool stem matches
- * (a prompt the generator wrote off-pool has no pool entry to fail).
+ * The subject a prompt text is about: a pool topic name when a pool stem
+ * matches, or the normalised prompt text itself when none does (an "unknown
+ * subject", P2-41). It never returns null: an off-pool prompt still consumes
+ * a subject, so the used set and the failed-subject list can hold it and a
+ * redraft can neither draw nor draft it again.
  *
  * Since P2-40 the match is over whole words, not substrings, so a prompt
  * phrased around its subject still maps to it: "Name a diagramming tool" and
@@ -347,15 +350,33 @@ export function recordFailedSubject(
  * prompt about one subject never marks a whole family of topics used; a stem
  * word of four letters or more also matches a longer word it starts
  * ("diagram" matches "diagramming"), shorter ones must match exactly.
+ *
+ * Since P2-41 the most specific matching stem wins, not the first in pool
+ * order: the pool's history entry "milestone in ai history" (stem
+ * "milestone") shadowed the news entry "open source milestone" (stem
+ * "open source milestone"), so a prompt about an open-source milestone marked
+ * the wrong topic used and the real one stayed drawable forever.
  */
 export function subjectOfPrompt(
   text: string,
   pool: readonly PoolTopic[] = TOPIC_POOL,
-): string | null {
+): string {
   const toks = norm(text).split(" ").filter(Boolean);
-  for (const t of pool) if (stemHits(stemOf(t), toks)) return t.topic;
-  return null;
+  let best: PoolTopic | null = null;
+  for (const t of pool) {
+    if (!stemHits(stemOf(t), toks)) continue;
+    // Strictly greater keeps the earlier pool entry on a tie, so pool order
+    // still breaks ties between equally specific stems.
+    if (best === null || stemSpecificity(t) > stemSpecificity(best)) best = t;
+  }
+  return best === null ? norm(text) : best.topic;
 }
+
+/** How specific a stem is: more words first, then more characters (an estimate). */
+const stemSpecificity = (t: PoolTopic): number => {
+  const stem = stemOf(t);
+  return stem.split(" ").length * 1000 + stem.length;
+};
 
 /** Lowercases and reduces to letters, digits and single spaces, so stems match across hyphen and case variants. */
 const norm = (s: string): string =>
@@ -415,11 +436,13 @@ export function usedTopics(root: string): Set<string> {
 }
 
 /**
- * The pool subject of every prompt in the staged and published days (P2-40):
- * the broad word match of subjectOfPrompt over every schema-valid prompt
- * text, so a prompt phrased around its subject marks that subject used even
- * when the exact stem never appears ("diagramming tool" marks "diagram
- * tool"). Files that fail the schema are skipped, like the avoid list.
+ * The subject of every prompt in the staged and published days (P2-40):
+ * subjectOfPrompt over every schema-valid prompt text, so a prompt phrased
+ * around its subject marks that subject used even when the exact stem never
+ * appears ("diagramming tool" marks "diagram tool"). Since P2-41 an off-pool
+ * prompt contributes its normalised text as an unknown subject, so its
+ * subject is consumed instead of leaving the set unchanged. Files that fail
+ * the schema are skipped, like the avoid list.
  */
 export function promptSubjects(root: string): Set<string> {
   const used = new Set<string>();
@@ -433,10 +456,12 @@ export function promptSubjects(root: string): Set<string> {
 /**
  * The used-subject set the redraft draws and writes against (P2-40): every
  * pool topic usedTopics finds, plus the subject of every prompt in the staged
- * and published days (the broad match, so an off-stem phrasing still counts),
- * plus the failed-subject list (D-116). A subject on this set is never drawn
- * again and is named in the redraft request's exclusion list, so a redraft
- * cannot spend a model call on a subject another prompt already uses.
+ * and published days (the broad match, so an off-stem phrasing still counts,
+ * and since P2-41 an off-pool prompt's normalised text as an unknown
+ * subject), plus the failed-subject list (D-116). A subject on this set is
+ * never drawn again and is named in the redraft request's exclusion list, so
+ * a redraft cannot spend a model call on a subject another prompt already
+ * uses.
  */
 export function usedSubjects(root: string): Set<string> {
   const used = usedTopics(root);
