@@ -1,0 +1,1690 @@
+{
+  "schemaVersion": 1,
+  "dayId": "2026-12-06",
+  "number": 5,
+  "status": "published",
+  "contentVersion": "h1cd69af9ac44",
+  "prompts": [
+    {
+      "id": "2026-12-06-1",
+      "dayId": "2026-12-06",
+      "position": 1,
+      "text": "Name a GPU and accelerator programming framework",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "cuda",
+          "display": "CUDA",
+          "aliases": [
+            "Compute Unified Device Architecture"
+          ],
+          "tier": "slop",
+          "estShare": 0.3948,
+          "sources": [
+            {
+              "url": "https://developer.nvidia.com/cuda-toolkit",
+              "title": "NVIDIA CUDA Toolkit"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "opencl",
+          "display": "OpenCL",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.2193,
+          "sources": [
+            {
+              "url": "https://www.khronos.org/opencl/",
+              "title": "OpenCL – The Khronos Group"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rocm",
+          "display": "ROCm",
+          "aliases": [
+            "Radeon Open Compute"
+          ],
+          "tier": "fine",
+          "estShare": 0.0702,
+          "sources": [
+            {
+              "url": "https://rocmdocs.amd.com/",
+              "title": "ROCm Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sycl",
+          "display": "SYCL",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0614,
+          "sources": [
+            {
+              "url": "https://www.khronos.org/sycl/",
+              "title": "SYCL – Khronos"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "oneapi",
+          "display": "OneAPI",
+          "aliases": [
+            "Intel oneAPI"
+          ],
+          "tier": "emergent",
+          "estShare": 0.035,
+          "sources": [
+            {
+              "url": "https://www.intel.com/content/www/us/en/developer/tools/oneapi/overview.html",
+              "title": "Intel oneAPI Overview"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "metal",
+          "display": "Metal",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0263,
+          "sources": [
+            {
+              "url": "https://developer.apple.com/metal/",
+              "title": "Apple Metal"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hip",
+          "display": "HIP",
+          "aliases": [
+            "Heterogeneous‑Compute Interface for Portability"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0263,
+          "sources": [
+            {
+              "url": "https://github.com/ROCm-Developer-Tools/HIP",
+              "title": "HIP on GitHub"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "directml",
+          "display": "DirectML",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0175,
+          "sources": [
+            {
+              "url": "https://learn.microsoft.com/en-us/windows/ai/directml/",
+              "title": "DirectML Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "openacc",
+          "display": "OpenACC",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0175,
+          "sources": [
+            {
+              "url": "https://www.openacc.org/",
+              "title": "OpenACC"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cuda-fortran",
+          "display": "CUDA Fortran",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0088,
+          "sources": [
+            {
+              "url": "https://developer.nvidia.com/cuda-fortran",
+              "title": "CUDA Fortran"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tensorrt",
+          "display": "TensorRT",
+          "aliases": [
+            "NVIDIA TensorRT"
+          ],
+          "tier": "fine",
+          "estShare": 0.0527,
+          "sources": [
+            {
+              "url": "https://developer.nvidia.com/cuda-toolkit",
+              "title": "CUDA Toolkit"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "metal-performance-shaders",
+          "display": "Metal Performance Shaders",
+          "aliases": [
+            "MPS"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0439,
+          "sources": [
+            {
+              "url": "https://developer.apple.com/metal/",
+              "title": "Apple Metal"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "openmp-offloading",
+          "display": "OpenMP offloading",
+          "aliases": [
+            "OpenMP"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0263,
+          "sources": [
+            {
+              "url": "https://www.openacc.org/",
+              "title": "OpenACC"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Frameworks let developers write code that runs on GPUs and other accelerators."
+    },
+    {
+      "id": "2026-12-06-2",
+      "dayId": "2026-12-06",
+      "position": 2,
+      "text": "Name an AI transcription service",
+      "category": "ai",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "otterdotai",
+          "display": "Otter.ai",
+          "aliases": [
+            "Otter"
+          ],
+          "tier": "fine",
+          "estShare": 0.1223,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Otter.ai",
+              "title": "Otter.ai"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "revdotcom",
+          "display": "Rev.com",
+          "aliases": [
+            "Rev"
+          ],
+          "tier": "fine",
+          "estShare": 0.1118,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Rev.com",
+              "title": "Rev.com"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "trint",
+          "display": "Trint",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0916,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Trint",
+              "title": "Trint"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "temi",
+          "display": "Temi",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0812,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Temi_(transcription_service)",
+              "title": "Temi (transcription service)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sonix",
+          "display": "Sonix",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0711,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Sonix_(software)",
+              "title": "Sonix (software)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "amazon-transcribe",
+          "display": "Amazon Transcribe",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0608,
+          "sources": [
+            {
+              "url": "https://aws.amazon.com/transcribe/",
+              "title": "Amazon Transcribe"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-azure-speech-to-text",
+          "display": "Microsoft Azure Speech to Text",
+          "aliases": [
+            "Azure Speech",
+            "Azure Speech to Text"
+          ],
+          "tier": "fine",
+          "estShare": 0.0507,
+          "sources": [
+            {
+              "url": "https://learn.microsoft.com/azure/cognitive-services/speech-service/",
+              "title": "Azure Speech Service"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ibm-watson-speech-to-text",
+          "display": "IBM Watson Speech to Text",
+          "aliases": [
+            "Watson Speech to Text"
+          ],
+          "tier": "fine",
+          "estShare": 0.0507,
+          "sources": [
+            {
+              "url": "https://www.ibm.com/cloud/watson-speech-to-text",
+              "title": "IBM Watson Speech to Text"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "deepgram",
+          "display": "Deepgram",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0406,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Deepgram",
+              "title": "Deepgram"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "firefliesdotai",
+          "display": "Fireflies.ai",
+          "aliases": [
+            "Fireflies"
+          ],
+          "tier": "fine",
+          "estShare": 0.0705,
+          "sources": [
+            {
+              "url": "https://fireflies.ai",
+              "title": "Fireflies AI – Automated Meeting Notes"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "scribie",
+          "display": "Scribie",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0604,
+          "sources": [
+            {
+              "url": "https://scribie.com",
+              "title": "Scribie – Audio Transcription Services"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "assemblyai",
+          "display": "AssemblyAI",
+          "aliases": [
+            "Assembly AI"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1883,
+          "sources": [
+            {
+              "url": "https://www.assemblyai.com/",
+              "title": "AssemblyAI – Speech-to-Text API"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many widely used AI-powered tools that convert speech to text."
+    },
+    {
+      "id": "2026-12-06-3",
+      "dayId": "2026-12-06",
+      "position": 3,
+      "text": "Name a clustering algorithm",
+      "category": "research",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "k-means",
+          "display": "K-means",
+          "aliases": [
+            "kmeans",
+            "Kmeans"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1805,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/K-means_clustering",
+              "title": "K-means clustering"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hierarchical-clustering",
+          "display": "Hierarchical clustering",
+          "aliases": [
+            "Agglomerative clustering",
+            "Divisive clustering"
+          ],
+          "tier": "fine",
+          "estShare": 0.1446,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Hierarchical_clustering",
+              "title": "Hierarchical clustering"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dbscan",
+          "display": "DBSCAN",
+          "aliases": [
+            "Density-Based Spatial Clustering of Applications with Noise"
+          ],
+          "tier": "fine",
+          "estShare": 0.1205,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/DBSCAN",
+              "title": "DBSCAN"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mean-shift",
+          "display": "Mean Shift",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0844,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Mean_shift",
+              "title": "Mean shift"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gaussian-mixture-model-em",
+          "display": "Gaussian Mixture Model (EM)",
+          "aliases": [
+            "GMM",
+            "EM clustering"
+          ],
+          "tier": "fine",
+          "estShare": 0.0844,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Expectation%E2%80%93maximization_algorithm#Gaussian_mixture_models",
+              "title": "Gaussian mixture model"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "spectral-clustering",
+          "display": "Spectral clustering",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0844,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Spectral_clustering",
+              "title": "Spectral clustering"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "affinity-propagation",
+          "display": "Affinity Propagation",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0602,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Affinity_propagation",
+              "title": "Affinity propagation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "optics",
+          "display": "OPTICS",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0482,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/OPTICS_algorithm",
+              "title": "OPTICS algorithm"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "birch",
+          "display": "BIRCH",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0482,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/BIRCH_(clustering_algorithm)",
+              "title": "BIRCH (clustering algorithm)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fuzzy-c-means",
+          "display": "Fuzzy C-means",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0361,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Fuzzy_clustering#Fuzzy_c-means_algorithm",
+              "title": "Fuzzy c-means"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "k-medoids",
+          "display": "K-medoids",
+          "aliases": [
+            "PAM"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0361,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/K-medoids",
+              "title": "K-medoids"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "clarans",
+          "display": "CLARANS",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0241,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Clustering#CLARANS",
+              "title": "CLARANS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hdbscan",
+          "display": "HDBSCAN",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0241,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/HDBSCAN",
+              "title": "HDBSCAN"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "self-organizing-map-clustering",
+          "display": "Self-Organizing Map clustering",
+          "aliases": [
+            "SOM"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0121,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Self-organizing_map#Clustering",
+              "title": "Self-organizing map"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cure",
+          "display": "CURE",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0121,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/CURE_(clustering)",
+              "title": "CURE (clustering)"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known clustering methods ranging from classic to modern."
+    },
+    {
+      "id": "2026-12-06-4",
+      "dayId": "2026-12-06",
+      "position": 4,
+      "text": "Name a relational database engine",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "postgresql",
+          "display": "PostgreSQL",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.2507,
+          "sources": [
+            {
+              "url": "https://www.postgresql.org/",
+              "title": "PostgreSQL"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mysql",
+          "display": "MySQL",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.2339,
+          "sources": [
+            {
+              "url": "https://www.mysql.com/",
+              "title": "MySQL"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-sql-server",
+          "display": "Microsoft SQL Server",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0834,
+          "sources": [
+            {
+              "url": "https://www.microsoft.com/en-us/sql-server",
+              "title": "SQL Server"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "oracle-database",
+          "display": "Oracle Database",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0584,
+          "sources": [
+            {
+              "url": "https://www.oracle.com/database/",
+              "title": "Oracle Database"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mariadb",
+          "display": "MariaDB",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0335,
+          "sources": [
+            {
+              "url": "https://mariadb.org/",
+              "title": "MariaDB"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cockroachdb",
+          "display": "CockroachDB",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0166,
+          "sources": [
+            {
+              "url": "https://www.cockroachlabs.com/product/",
+              "title": "CockroachDB"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "timescaledb",
+          "display": "TimescaleDB",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0125,
+          "sources": [
+            {
+              "url": "https://www.timescale.com/",
+              "title": "TimescaleDB"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "clickhouse",
+          "display": "ClickHouse",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0209,
+          "sources": [
+            {
+              "url": "https://clickhouse.com/",
+              "title": "ClickHouse"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "h2-database",
+          "display": "H2 Database",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0084,
+          "sources": [
+            {
+              "url": "https://www.h2database.com/",
+              "title": "H2"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "firebird",
+          "display": "Firebird",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0042,
+          "sources": [
+            {
+              "url": "https://firebirdsql.org/",
+              "title": "Firebird"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ibm-db2",
+          "display": "IBM Db2",
+          "aliases": [
+            "Db2"
+          ],
+          "tier": "fine",
+          "estShare": 0.0584,
+          "sources": [
+            {
+              "url": "https://www.ibm.com/analytics/db2",
+              "title": "IBM Db2"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "amazon-aurora",
+          "display": "Amazon Aurora",
+          "aliases": [
+            "Aurora"
+          ],
+          "tier": "fine",
+          "estShare": 0.0501,
+          "sources": [
+            {
+              "url": "https://aws.amazon.com/rds/aurora/",
+              "title": "Amazon Aurora"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-cloud-spanner",
+          "display": "Google Cloud Spanner",
+          "aliases": [
+            "Cloud Spanner"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0418,
+          "sources": [
+            {
+              "url": "https://cloud.google.com/spanner",
+              "title": "Google Cloud Spanner"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-access",
+          "display": "Microsoft Access",
+          "aliases": [
+            "Access"
+          ],
+          "tier": "fine",
+          "estShare": 0.0742,
+          "sources": [
+            {
+              "url": "https://www.microsoft.com/en-us/microsoft-365/access",
+              "title": "Microsoft Access"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vertica",
+          "display": "Vertica",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.053,
+          "sources": [
+            {
+              "url": "https://www.vertica.com/",
+              "title": "Vertica"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Engines implement SQL storage and query processing."
+    },
+    {
+      "id": "2026-12-06-5",
+      "dayId": "2026-12-06",
+      "position": 5,
+      "text": "Name a famous computer virus",
+      "category": "history",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "iloveyou",
+          "display": "ILOVEYOU",
+          "aliases": [
+            "Love Letter"
+          ],
+          "tier": "fine",
+          "estShare": 0.1165,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ILOVEYOU",
+              "title": "ILOVEYOU"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "morris-worm",
+          "display": "Morris Worm",
+          "aliases": [
+            "Morris Worm"
+          ],
+          "tier": "fine",
+          "estShare": 0.0971,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Morris_worm",
+              "title": "Morris worm"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mydoom",
+          "display": "Mydoom",
+          "aliases": [
+            "MyDoom"
+          ],
+          "tier": "fine",
+          "estShare": 0.0874,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MyDoom",
+              "title": "MyDoom"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "melissa",
+          "display": "Melissa",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0776,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Melissa_(computer_virus)",
+              "title": "Melissa (computer virus)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "stuxnet",
+          "display": "Stuxnet",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.068,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Stuxnet",
+              "title": "Stuxnet"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "conficker",
+          "display": "Conficker",
+          "aliases": [
+            "Downadup"
+          ],
+          "tier": "fine",
+          "estShare": 0.068,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Conficker",
+              "title": "Conficker"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sasser",
+          "display": "Sasser",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0583,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Sasser_(computer_worm)",
+              "title": "Sasser (computer worm)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "code-red",
+          "display": "Code Red",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0485,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Code_Red_(computer_worm)",
+              "title": "Code Red (computer worm)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nimda",
+          "display": "Nimda",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0485,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Nimda",
+              "title": "Nimda"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sql-slammer",
+          "display": "SQL Slammer",
+          "aliases": [
+            "Sapphire"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0388,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SQL_Slammer",
+              "title": "SQL Slammer"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "blaster",
+          "display": "Blaster",
+          "aliases": [
+            "Lovesan"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0388,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Blaster_(computer_worm)",
+              "title": "Blaster (computer worm)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "notpetya",
+          "display": "NotPetya",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0583,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/NotPetya",
+              "title": "NotPetya"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "zeus",
+          "display": "Zeus",
+          "aliases": [
+            "Zbot"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0485,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Zeus_(malware)",
+              "title": "Zeus (malware)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cryptolocker",
+          "display": "CryptoLocker",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0388,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/CryptoLocker",
+              "title": "CryptoLocker"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "koobface",
+          "display": "Koobface",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0291,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Koobface",
+              "title": "Koobface"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "storm-worm",
+          "display": "Storm Worm",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0291,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Storm_Worm",
+              "title": "Storm Worm"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bagle",
+          "display": "Bagle",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0195,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Bagle",
+              "title": "Bagle"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "klez",
+          "display": "Klez",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0195,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Klez",
+              "title": "Klez"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "anna-kournikova",
+          "display": "Anna Kournikova",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0097,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Anna_Kournikova_(computer_virus)",
+              "title": "Anna Kournikova (computer virus)"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑documented viruses that are notable enough to be listed on Wikipedia or security sites."
+    },
+    {
+      "id": "2026-12-06-6",
+      "dayId": "2026-12-06",
+      "position": 6,
+      "text": "Name a machine learning framework",
+      "category": "ai",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "tensorflow",
+          "display": "TensorFlow",
+          "aliases": [
+            "tf"
+          ],
+          "tier": "baseline",
+          "estShare": 0.188,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/TensorFlow",
+              "title": "TensorFlow"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pytorch",
+          "display": "PyTorch",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.1771,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/PyTorch",
+              "title": "PyTorch"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "scikit-learn",
+          "display": "scikit-learn",
+          "aliases": [
+            "sklearn"
+          ],
+          "tier": "fine",
+          "estShare": 0.1249,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Scikit-learn",
+              "title": "Scikit-learn"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "keras",
+          "display": "Keras",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0937,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Keras_(neural_network_library)",
+              "title": "Keras"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xgboost",
+          "display": "XGBoost",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0729,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/XGBoost",
+              "title": "XGBoost"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lightgbm",
+          "display": "LightGBM",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0625,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/LightGBM",
+              "title": "LightGBM"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apache-mxnet",
+          "display": "Apache MXNet",
+          "aliases": [
+            "MXNet"
+          ],
+          "tier": "fine",
+          "estShare": 0.0521,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Apache_MXNet",
+              "title": "Apache MXNet"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "caffe",
+          "display": "Caffe",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0416,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Caffe_(software)",
+              "title": "Caffe"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "caffe2",
+          "display": "Caffe2",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0312,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Caffe2",
+              "title": "Caffe2"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "theano",
+          "display": "Theano",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0312,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Theano",
+              "title": "Theano"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-cntk",
+          "display": "Microsoft CNTK",
+          "aliases": [
+            "CNTK"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0208,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Microsoft_Cognitive_Toolkit",
+              "title": "Microsoft Cognitive Toolkit"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jax",
+          "display": "JAX",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0208,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/JAX_(software)",
+              "title": "JAX"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "chainer",
+          "display": "Chainer",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0208,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Chainer",
+              "title": "Chainer"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fastdotai",
+          "display": "Fast.ai",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0208,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Fast.ai",
+              "title": "Fast.ai"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mldotnet",
+          "display": "ML.NET",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0104,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ML.NET",
+              "title": "ML.NET"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "h2odotai",
+          "display": "H2O.ai",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0104,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/H2O_(software)",
+              "title": "H2O"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "spark-mllib",
+          "display": "Spark MLlib",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0104,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MLlib",
+              "title": "MLlib"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "deeplearning4j",
+          "display": "Deeplearning4j",
+          "aliases": [
+            "DL4J"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0104,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Deeplearning4j",
+              "title": "Deeplearning4j"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many open‑source and commercial frameworks for building and training ML models."
+    },
+    {
+      "id": "2026-12-06-7",
+      "dayId": "2026-12-06",
+      "position": 7,
+      "text": "Name a text editor or IDE popular among developers",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "visual-studio-code",
+          "display": "Visual Studio Code",
+          "aliases": [
+            "VS Code"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2172,
+          "sources": [
+            {
+              "url": "https://code.visualstudio.com/",
+              "title": "VS Code"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vim",
+          "display": "Vim",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1087,
+          "sources": [
+            {
+              "url": "https://www.vim.org/",
+              "title": "Vim"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "intellij-idea",
+          "display": "IntelliJ IDEA",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0434,
+          "sources": [
+            {
+              "url": "https://www.jetbrains.com/idea/",
+              "title": "IntelliJ IDEA"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sublime-text",
+          "display": "Sublime Text",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0272,
+          "sources": [
+            {
+              "url": "https://www.sublimetext.com/",
+              "title": "Sublime Text"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "neovim",
+          "display": "Neovim",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0163,
+          "sources": [
+            {
+              "url": "https://neovim.io/",
+              "title": "Neovim"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gnu-nano",
+          "display": "GNU Nano",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0054,
+          "sources": [
+            {
+              "url": "https://www.nano-editor.org/",
+              "title": "GNU Nano"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "helix",
+          "display": "Helix",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0027,
+          "sources": [
+            {
+              "url": "https://helix-editor.com/",
+              "title": "Helix Editor"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "android-studio",
+          "display": "Android Studio",
+          "aliases": [
+            "AndroidStudio"
+          ],
+          "tier": "fine",
+          "estShare": 0.0655,
+          "sources": [
+            {
+              "url": "https://developer.android.com/studio",
+              "title": "Android Studio"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jetbrains-clion",
+          "display": "JetBrains CLion",
+          "aliases": [
+            "CLion"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0492,
+          "sources": [
+            {
+              "url": "https://www.jetbrains.com/clion/",
+              "title": "CLion – JetBrains"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jetbrains-rider",
+          "display": "JetBrains Rider",
+          "aliases": [
+            "Rider"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0382,
+          "sources": [
+            {
+              "url": "https://www.jetbrains.com/rider/",
+              "title": "Rider – .NET IDE"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "visual-studio",
+          "display": "Visual Studio",
+          "aliases": [
+            "VS",
+            "Microsoft Visual Studio"
+          ],
+          "tier": "fine",
+          "estShare": 0.1258,
+          "sources": [
+            {
+              "url": "https://visualstudio.microsoft.com/",
+              "title": "Microsoft Visual Studio"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "netbeans-ide",
+          "display": "NetBeans IDE",
+          "aliases": [
+            "Apache NetBeans"
+          ],
+          "tier": "fine",
+          "estShare": 0.0838,
+          "sources": [
+            {
+              "url": "https://netbeans.apache.org/",
+              "title": "Apache NetBeans"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xcode",
+          "display": "Xcode",
+          "aliases": [
+            "Apple Xcode"
+          ],
+          "tier": "fine",
+          "estShare": 0.1048,
+          "sources": [
+            {
+              "url": "https://developer.apple.com/xcode/",
+              "title": "Xcode – Apple Developer"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "webstorm",
+          "display": "WebStorm",
+          "aliases": [
+            "JetBrains WebStorm"
+          ],
+          "tier": "fine",
+          "estShare": 0.0629,
+          "sources": [
+            {
+              "url": "https://www.jetbrains.com/webstorm/",
+              "title": "WebStorm – JetBrains"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "code-blocks",
+          "display": "Code::Blocks",
+          "aliases": [
+            "Code Blocks"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0489,
+          "sources": [
+            {
+              "url": "http://www.codeblocks.org/",
+              "title": "Code::Blocks – Open Source IDE"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Editors and IDEs are the primary environment for writing code."
+    }
+  ],
+  "createdBy": {
+    "pipelineVersion": "content-v0",
+    "models": [
+      "groq:openai/gpt-oss-120b"
+    ]
+  }
+}

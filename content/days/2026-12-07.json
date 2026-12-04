@@ -1,0 +1,1661 @@
+{
+  "schemaVersion": 1,
+  "dayId": "2026-12-07",
+  "number": 6,
+  "status": "published",
+  "contentVersion": "h1daf4589cae5",
+  "prompts": [
+    {
+      "id": "2026-12-07-1",
+      "dayId": "2026-12-07",
+      "position": 1,
+      "text": "Name an AI hardware announcement made in the past five years",
+      "category": "news",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "nvidia-h100-tensor-core-gpu",
+          "display": "NVIDIA H100 Tensor Core GPU",
+          "aliases": [
+            "H100",
+            "NVIDIA Hopper H100"
+          ],
+          "tier": "fine",
+          "estShare": 0.1449,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/NVIDIA_H100",
+              "title": "NVIDIA H100"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-tpu-v4",
+          "display": "Google TPU v4",
+          "aliases": [
+            "TPU v4",
+            "Google Tensor Processing Unit v4"
+          ],
+          "tier": "fine",
+          "estShare": 0.12,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Google_TPU#TPU_v4",
+              "title": "Google TPU"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apple-m2-ultra",
+          "display": "Apple M2 Ultra",
+          "aliases": [
+            "M2 Ultra",
+            "Apple Silicon M2 Ultra"
+          ],
+          "tier": "fine",
+          "estShare": 0.084,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Apple_M2",
+              "title": "Apple M2"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cerebras-wafer-scale-engine-2",
+          "display": "Cerebras Wafer-Scale Engine 2",
+          "aliases": [
+            "WSE-2",
+            "Cerebras WSE2"
+          ],
+          "tier": "fine",
+          "estShare": 0.072,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Cerebras_Systems",
+              "title": "Cerebras Systems"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cerebras-cs-2-system-wse-2-based",
+          "display": "Cerebras CS-2 system (WSE-2 based)",
+          "aliases": [
+            "Cerebras CS-2",
+            "Cerebras AI system"
+          ],
+          "tier": "emergent",
+          "estShare": 0.012,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Cerebras_Systems#CS-2",
+              "title": "Cerebras CS-2"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "amd-instinct-mi300x-accelerator",
+          "display": "AMD Instinct MI300X accelerator",
+          "aliases": [
+            "MI300X"
+          ],
+          "tier": "fine",
+          "estShare": 0.0884,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/AMD_Instinct",
+              "title": "AMD Instinct"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "amd-instinct-mi300a-accelerator",
+          "display": "AMD Instinct MI300A accelerator",
+          "aliases": [
+            "MI300A"
+          ],
+          "tier": "fine",
+          "estShare": 0.0773,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/AMD_Instinct",
+              "title": "AMD Instinct"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-tpu-v5e",
+          "display": "Google TPU v5e",
+          "aliases": [
+            "TPU v5e"
+          ],
+          "tier": "fine",
+          "estShare": 0.055,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Google_Tensor_Processing_Unit",
+              "title": "Google TPU"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-tpu-v5",
+          "display": "Google TPU v5",
+          "aliases": [
+            "TPU v5"
+          ],
+          "tier": "fine",
+          "estShare": 0.055,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Google_Tensor_Processing_Unit",
+              "title": "Google TPU"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nvidia-dgx-gh200-ai-supercomputer",
+          "display": "NVIDIA DGX GH200 AI supercomputer",
+          "aliases": [
+            "DGX GH200"
+          ],
+          "tier": "fine",
+          "estShare": 0.0661,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/NVIDIA_DGX_Systems",
+              "title": "NVIDIA DGX Systems"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "amd-instinct-mi210-gpu-accelerator",
+          "display": "AMD Instinct MI210 GPU accelerator",
+          "aliases": [
+            "MI210",
+            "Instinct MI210"
+          ],
+          "tier": "fine",
+          "estShare": 0.1352,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/AMD_Instinct",
+              "title": "AMD Instinct"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-tpu-v5p-accelerator",
+          "display": "Google TPU v5p accelerator",
+          "aliases": [
+            "TPU v5p",
+            "Google TPU v5p"
+          ],
+          "tier": "fine",
+          "estShare": 0.0901,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Edge_TPU",
+              "title": "Edge TPU"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are at least 20 notable AI‑focused chip or accelerator announcements that are documented on official product pages or Wikipedia."
+    },
+    {
+      "id": "2026-12-07-2",
+      "dayId": "2026-12-07",
+      "position": 2,
+      "text": "Name a load testing tool",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "apache-jmeter",
+          "display": "Apache JMeter",
+          "aliases": [
+            "JMeter"
+          ],
+          "tier": "fine",
+          "estShare": 0.1454,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Apache_JMeter",
+              "title": "Apache JMeter"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gatling",
+          "display": "Gatling",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1088,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Gatling_(load_testing)",
+              "title": "Gatling (load testing)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "k6",
+          "display": "k6",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1088,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/K6_(software)",
+              "title": "k6 (software)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "loadrunner",
+          "display": "LoadRunner",
+          "aliases": [
+            "Micro Focus LoadRunner"
+          ],
+          "tier": "fine",
+          "estShare": 0.0967,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/LoadRunner",
+              "title": "LoadRunner"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "blazemeter",
+          "display": "BlazeMeter",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0846,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/BlazeMeter",
+              "title": "BlazeMeter"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tsung",
+          "display": "Tsung",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0605,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Tsung",
+              "title": "Tsung"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vegeta",
+          "display": "Vegeta",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0483,
+          "sources": [
+            {
+              "url": "https://github.com/tsenart/vegeta",
+              "title": "Vegeta"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apachebench-ab",
+          "display": "ApacheBench (ab)",
+          "aliases": [
+            "ab",
+            "Apache Bench"
+          ],
+          "tier": "fine",
+          "estShare": 0.1435,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ApacheBench",
+              "title": "ApacheBench"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "loaderdotio",
+          "display": "Loader.io",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0718,
+          "sources": [
+            {
+              "url": "https://loader.io",
+              "title": "Loader.io"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "redline13",
+          "display": "RedLine13",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0478,
+          "sources": [
+            {
+              "url": "https://redline13.com",
+              "title": "RedLine13"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gatling-frontline",
+          "display": "Gatling FrontLine",
+          "aliases": [
+            "Gatling Enterprise"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0478,
+          "sources": [
+            {
+              "url": "https://gatling.io",
+              "title": "Gatling"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "blazemeter-continuous-testing",
+          "display": "Blazemeter Continuous Testing",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.036,
+          "sources": [
+            {
+              "url": "https://www.blazemeter.com/continuous-testing",
+              "title": "Blazemeter Continuous Testing"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known tools for generating load on web services and applications."
+    },
+    {
+      "id": "2026-12-07-3",
+      "dayId": "2026-12-07",
+      "position": 3,
+      "text": "Name a Unix shell",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "bash",
+          "display": "Bash",
+          "aliases": [
+            "GNU Bash",
+            "bash"
+          ],
+          "tier": "slop",
+          "estShare": 0.3484,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Bash_(Unix_shell)",
+              "title": "Bash (Unix shell)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "zsh",
+          "display": "Zsh",
+          "aliases": [
+            "Z Shell",
+            "zsh"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1745,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Z_shell",
+              "title": "Z shell"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fish",
+          "display": "Fish",
+          "aliases": [
+            "Friendly Interactive SHell",
+            "fish"
+          ],
+          "tier": "fine",
+          "estShare": 0.093,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Fish_(Unix_shell)",
+              "title": "Fish (Unix shell)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tcsh",
+          "display": "Tcsh",
+          "aliases": [
+            "TC Shell",
+            "tcsh"
+          ],
+          "tier": "fine",
+          "estShare": 0.0815,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Tcsh",
+              "title": "Tcsh"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "csh",
+          "display": "Csh",
+          "aliases": [
+            "C Shell",
+            "csh"
+          ],
+          "tier": "fine",
+          "estShare": 0.0582,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/C_shell",
+              "title": "C shell"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ksh",
+          "display": "Ksh",
+          "aliases": [
+            "KornShell",
+            "ksh"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0465,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/KornShell",
+              "title": "KornShell"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dash",
+          "display": "Dash",
+          "aliases": [
+            "Debian Almquist Shell",
+            "dash"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0465,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Dash_(shell)",
+              "title": "Dash (shell)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sh",
+          "display": "Sh",
+          "aliases": [
+            "Bourne Shell",
+            "sh"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0465,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Bourne_shell",
+              "title": "Bourne shell"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ash",
+          "display": "Ash",
+          "aliases": [
+            "Almquist Shell",
+            "ash"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0349,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Almquist_shell",
+              "title": "Almquist shell"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mksh",
+          "display": "Mksh",
+          "aliases": [
+            "MirBSD KornShell",
+            "mksh"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0233,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Mksh",
+              "title": "MirBSD KornShell"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rc",
+          "display": "Rc",
+          "aliases": [
+            "Plan 9 rc",
+            "rc"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0233,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Rc_(shell)",
+              "title": "rc (shell)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "elvish",
+          "display": "Elvish",
+          "aliases": [
+            "Elvish Shell",
+            "elvish"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0117,
+          "sources": [
+            {
+              "url": "https://github.com/elves/elvish",
+              "title": "Elvish shell repository"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ksh93",
+          "display": "Ksh93",
+          "aliases": [
+            "KornShell 93",
+            "ksh93"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0117,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/KornShell#ksh93",
+              "title": "KornShell 93"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known shells such as bash, zsh, ksh, fish, and others that can be listed."
+    },
+    {
+      "id": "2026-12-07-4",
+      "dayId": "2026-12-07",
+      "position": 4,
+      "text": "Name an image classifier model",
+      "category": "ai",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "resnet-50",
+          "display": "ResNet-50",
+          "aliases": [
+            "ResNet50"
+          ],
+          "tier": "fine",
+          "estShare": 0.1473,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ResNet",
+              "title": "ResNet"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vgg-16",
+          "display": "VGG-16",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1105,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/VGGNet",
+              "title": "VGGNet"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "inception-v3",
+          "display": "Inception v3",
+          "aliases": [
+            "GoogLeNet v3"
+          ],
+          "tier": "fine",
+          "estShare": 0.0981,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Inception_v3",
+              "title": "Inception v3"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mobilenetv2",
+          "display": "MobileNetV2",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0859,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MobileNet",
+              "title": "MobileNet"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "efficientnet-b0",
+          "display": "EfficientNet-B0",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0859,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/EfficientNet",
+              "title": "EfficientNet"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "alexnet",
+          "display": "AlexNet",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0613,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/AlexNet",
+              "title": "AlexNet"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "squeezenet",
+          "display": "SqueezeNet",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0492,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SqueezeNet",
+              "title": "SqueezeNet"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vision-transformer-vit",
+          "display": "Vision Transformer (ViT)",
+          "aliases": [
+            "ViT"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0492,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Vision_transformer",
+              "title": "Vision transformer"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "shufflenet-v2",
+          "display": "ShuffleNet v2",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0368,
+          "sources": [
+            {
+              "url": "https://arxiv.org/abs/1807.11164",
+              "title": "ShuffleNet v2"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mnasnet",
+          "display": "MNASNet",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0245,
+          "sources": [
+            {
+              "url": "https://arxiv.org/abs/1805.08166",
+              "title": "MNASNet"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lenet-5",
+          "display": "LeNet-5",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0245,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/LeNet",
+              "title": "LeNet"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "googlenet-inception-v1",
+          "display": "GoogLeNet (Inception v1)",
+          "aliases": [
+            "Inception v1",
+            "GoogLeNet"
+          ],
+          "tier": "fine",
+          "estShare": 0.1296,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/GoogLeNet",
+              "title": "GoogLeNet"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "efficientnet-b7",
+          "display": "EfficientNet-B7",
+          "aliases": [
+            "EfficientNet B7"
+          ],
+          "tier": "fine",
+          "estShare": 0.0972,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/EfficientNet",
+              "title": "EfficientNet"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known models that classify images, ranging from classic to modern architectures."
+    },
+    {
+      "id": "2026-12-07-5",
+      "dayId": "2026-12-07",
+      "position": 5,
+      "text": "Name a video streaming service",
+      "category": "companies",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "netflix",
+          "display": "Netflix",
+          "aliases": [
+            "Netflix"
+          ],
+          "tier": "baseline",
+          "estShare": 0.282,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Netflix",
+              "title": "Netflix - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "youtube",
+          "display": "YouTube",
+          "aliases": [
+            "YouTube"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1587,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/YouTube",
+              "title": "YouTube - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "amazon-prime-video",
+          "display": "Amazon Prime Video",
+          "aliases": [
+            "Prime Video",
+            "Amazon Prime"
+          ],
+          "tier": "fine",
+          "estShare": 0.1323,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Amazon_Prime_Video",
+              "title": "Amazon Prime Video - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "disneyplus",
+          "display": "Disney+",
+          "aliases": [
+            "Disney Plus"
+          ],
+          "tier": "fine",
+          "estShare": 0.1058,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Disney%2B",
+              "title": "Disney+ - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hulu",
+          "display": "Hulu",
+          "aliases": [
+            "Hulu"
+          ],
+          "tier": "fine",
+          "estShare": 0.0706,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Hulu",
+              "title": "Hulu - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hbo-max",
+          "display": "HBO Max",
+          "aliases": [
+            "HBO Max"
+          ],
+          "tier": "fine",
+          "estShare": 0.0617,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/HBO_Max",
+              "title": "HBO Max - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apple-tvplus",
+          "display": "Apple TV+",
+          "aliases": [
+            "Apple TV Plus"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0441,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Apple_TV%2B",
+              "title": "Apple TV+ - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "peacock",
+          "display": "Peacock",
+          "aliases": [
+            "Peacock"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0265,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Peacock_(streaming_service)",
+              "title": "Peacock (streaming service) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "paramountplus",
+          "display": "Paramount+",
+          "aliases": [
+            "Paramount Plus"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0265,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Paramount%2B",
+              "title": "Paramount+ - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "crunchyroll",
+          "display": "Crunchyroll",
+          "aliases": [
+            "Crunchyroll"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0177,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Crunchyroll",
+              "title": "Crunchyroll - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "twitch",
+          "display": "Twitch",
+          "aliases": [
+            "Twitch"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0177,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Twitch_(service)",
+              "title": "Twitch (service) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "discoveryplus",
+          "display": "Discovery+",
+          "aliases": [
+            "Discovery Plus"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0132,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Discovery%2B",
+              "title": "Discovery+ - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bbc-iplayer",
+          "display": "BBC iPlayer",
+          "aliases": [
+            "iPlayer"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0132,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/BBC_iPlayer",
+              "title": "BBC iPlayer - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rakuten-tv",
+          "display": "Rakuten TV",
+          "aliases": [
+            "Rakuten TV"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0088,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Rakuten_TV",
+              "title": "Rakuten TV - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vudu",
+          "display": "Vudu",
+          "aliases": [
+            "Vudu"
+          ],
+          "tier": "frontier",
+          "estShare": 0.008,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Vudu_(service)",
+              "title": "Vudu (service) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sling-tv",
+          "display": "Sling TV",
+          "aliases": [
+            "Sling TV"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0071,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Sling_TV",
+              "title": "Sling TV - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tubi",
+          "display": "Tubi",
+          "aliases": [
+            "Tubi"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0035,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Tubi_(streaming_service)",
+              "title": "Tubi (streaming service) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fubotv",
+          "display": "FuboTV",
+          "aliases": [
+            "FuboTV"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0026,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/FuboTV",
+              "title": "FuboTV - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known services that stream video content online."
+    },
+    {
+      "id": "2026-12-07-6",
+      "dayId": "2026-12-07",
+      "position": 6,
+      "text": "Name a window manager for the X Window System",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "i3",
+          "display": "i3",
+          "aliases": [
+            "i3wm"
+          ],
+          "tier": "fine",
+          "estShare": 0.1333,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/I3_(window_manager)",
+              "title": "i3 (window manager)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "openbox",
+          "display": "Openbox",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1222,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Openbox",
+              "title": "Openbox"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "awesome",
+          "display": "Awesome",
+          "aliases": [
+            "awesomewm"
+          ],
+          "tier": "fine",
+          "estShare": 0.1112,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Awesome_(window_manager)",
+              "title": "Awesome (window manager)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xmonad",
+          "display": "Xmonad",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Xmonad",
+              "title": "Xmonad"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fluxbox",
+          "display": "Fluxbox",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0889,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Fluxbox",
+              "title": "Fluxbox"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dwm",
+          "display": "dwm",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0777,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Dwm_(window_manager)",
+              "title": "dwm"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bspwm",
+          "display": "bspwm",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0667,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Bspwm",
+              "title": "bspwm"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ratpoison",
+          "display": "ratpoison",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0555,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Ratpoison",
+              "title": "ratpoison"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "enlightenment",
+          "display": "Enlightenment",
+          "aliases": [
+            "E"
+          ],
+          "tier": "fine",
+          "estShare": 0.0555,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Enlightenment_(software)",
+              "title": "Enlightenment (software)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "metacity",
+          "display": "Metacity",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0445,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Metacity",
+              "title": "Metacity"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mutter",
+          "display": "Mutter",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0445,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Mutter",
+              "title": "Mutter"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "compiz",
+          "display": "Compiz",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0445,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Compiz",
+              "title": "Compiz"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "blackbox",
+          "display": "Blackbox",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0333,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Blackbox_(window_manager)",
+              "title": "Blackbox (window manager)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "qtile",
+          "display": "Qtile",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0222,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Qtile",
+              "title": "Qtile"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many X11 window managers ranging from minimal to feature‑rich, providing a clear list of valid answers."
+    },
+    {
+      "id": "2026-12-07-7",
+      "dayId": "2026-12-07",
+      "position": 7,
+      "text": "Name a database vendor",
+      "category": "companies",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "oracle",
+          "display": "Oracle",
+          "aliases": [
+            "Oracle Database"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1666,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Oracle_Database",
+              "title": "Oracle Database"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-sql-server",
+          "display": "Microsoft SQL Server",
+          "aliases": [
+            "SQL Server",
+            "MSSQL"
+          ],
+          "tier": "fine",
+          "estShare": 0.1389,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Microsoft_SQL_Server",
+              "title": "Microsoft SQL Server"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mysql",
+          "display": "MySQL",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1111,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MySQL",
+              "title": "MySQL"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "postgresql",
+          "display": "PostgreSQL",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1019,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/PostgreSQL",
+              "title": "PostgreSQL"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mongodb",
+          "display": "MongoDB",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0833,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MongoDB",
+              "title": "MongoDB"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ibm-db2",
+          "display": "IBM Db2",
+          "aliases": [
+            "Db2"
+          ],
+          "tier": "fine",
+          "estShare": 0.0648,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Db2",
+              "title": "IBM Db2"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "amazon-aurora",
+          "display": "Amazon Aurora",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0555,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Amazon_Aurora",
+              "title": "Amazon Aurora"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mariadb",
+          "display": "MariaDB",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0463,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MariaDB",
+              "title": "MariaDB"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "snowflake",
+          "display": "Snowflake",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0371,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Snowflake_Inc.",
+              "title": "Snowflake"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-cloud-spanner",
+          "display": "Google Cloud Spanner",
+          "aliases": [
+            "Cloud Spanner"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0278,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Google_Cloud_Spanner",
+              "title": "Google Cloud Spanner"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cassandra",
+          "display": "Cassandra",
+          "aliases": [
+            "Apache Cassandra"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0278,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Apache_Cassandra",
+              "title": "Apache Cassandra"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "redis",
+          "display": "Redis",
+          "aliases": [
+            "Redis Labs"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0278,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Redis",
+              "title": "Redis"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "elasticsearch",
+          "display": "Elasticsearch",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0185,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Elasticsearch",
+              "title": "Elasticsearch"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "teradata",
+          "display": "Teradata",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0185,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Teradata",
+              "title": "Teradata"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sap-hana",
+          "display": "SAP HANA",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0185,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SAP_HANA",
+              "title": "SAP HANA"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sqlite",
+          "display": "SQLite",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0185,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SQLite",
+              "title": "SQLite"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cockroachdb",
+          "display": "CockroachDB",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0139,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/CockroachDB",
+              "title": "CockroachDB"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-azure-cosmos-db",
+          "display": "Microsoft Azure Cosmos DB",
+          "aliases": [
+            "Cosmos DB"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0139,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Azure_Cosmos_DB",
+              "title": "Azure Cosmos DB"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "clickhouse",
+          "display": "ClickHouse",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0093,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ClickHouse",
+              "title": "ClickHouse"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known companies that sell database products, from long‑standing giants to newer specialists."
+    }
+  ],
+  "createdBy": {
+    "pipelineVersion": "content-v0",
+    "models": [
+      "groq:openai/gpt-oss-120b"
+    ]
+  }
+}

@@ -2,7 +2,7 @@
 
 For the owner's publish approval. Each prompt with its top three answers by share (the normalised estimate) and the derived tier. The full answer lists are in the staged days; this is the sample for a quick read.
 
-## 2026-12-05 (staged version h790c5c0f474b)
+## 2026-12-05 (published version h7b287d528a67 — the top-ups on prompt 4 landed after the sheet was cut; all prompt texts verified unchanged, only prompt 4's answer list grew to 13)
 
 **1. Name a programming language commonly used for web development**
 
