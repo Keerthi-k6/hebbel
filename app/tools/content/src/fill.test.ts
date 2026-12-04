@@ -18,7 +18,12 @@ import {
 } from "./generate.ts";
 import { contentHash } from "./hash.ts";
 import { dirs, writeJsonInside } from "./paths.ts";
-import { fixtureProvider, providerFromEnv } from "./provider.ts";
+import {
+  DAILY_TOKEN_LIMITS,
+  fixtureProvider,
+  GENERATE_MODEL,
+  providerFromEnv,
+} from "./provider.ts";
 import { sealReport } from "./report.ts";
 import { tmpRoot } from "./testkit.ts";
 import {
@@ -27,6 +32,7 @@ import {
   TOPIC_POOL,
   usedTopics,
 } from "./topics.ts";
+import { recordCall } from "./usage.ts";
 import {
   type Issue,
   RecheckUnavailableError,
@@ -804,5 +810,27 @@ describe("content:fill (D-112)", () => {
     expect(result.summary).toContain(
       "2026-12-01-5 (prompt 5, 7 valid) used its 2 redrafts this run and still fails: npm run content:generate -- --redraft-prompt 2026-12-01 5",
     );
+  });
+
+  it("stops before the first day when the tracked usage crosses the early-stop mark (P2-46)", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    const limit = DAILY_TOKEN_LIMITS[GENERATE_MODEL] as number;
+    recordCall(root, GENERATE_MODEL, new Date(), Math.ceil(limit * 0.95));
+    const run1 = fakeGroq([]);
+    const v = verifyFake(root, {});
+    const result = await fill(root, {
+      provider: run1.provider,
+      from: "2026-12-01",
+      days: 2,
+      verify: v.verify,
+    });
+    // the stop happened before any day started: no provider calls, no verify
+    expect(run1.requests).toHaveLength(0);
+    expect(v.calls).toHaveLength(0);
+    expect(result.results).toHaveLength(0);
+    expect(result.stopped).toContain("90% early-stop mark");
+    expect(result.stopped).toContain("Resume at");
+    expect(result.summary).toContain("Stopped before the range finished");
   });
 });
