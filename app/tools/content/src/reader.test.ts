@@ -325,16 +325,16 @@ describe("boilerplate skip (P2-42)", () => {
 
   it("reads chrome tokens as whole words in class, id and role only", () => {
     // "toc" inside "stockphoto" is not a token boundary; a data attribute is
-    // not a chrome declaration
+    // not a chrome declaration. The toc sits next to far more prose than it
+    // holds, as on a real page, so the P2-44 wrapper guard does not keep it.
     expect(stripHtml('<p class="stockphoto" data-menu="x">kept</p>').text).toBe(
       "kept",
     );
-    expect(
-      stripHtml('<div class="toc">contents</div><p>kept</p>').text,
-    ).toContain("kept");
-    expect(
-      stripHtml('<div class="toc">contents</div><p>kept</p>').text,
-    ).not.toContain("contents");
+    const r = stripHtml(
+      '<div class="toc">contents</div><p>kept, and the article around the list is far longer than the list itself</p>',
+    );
+    expect(r.text).toContain("kept");
+    expect(r.text).not.toContain("contents");
   });
 
   it("leaves an element with no balanced close in place", () => {
@@ -344,8 +344,10 @@ describe("boilerplate skip (P2-42)", () => {
   });
 
   it("removes a nested element whole, and never past its close", () => {
+    // the sidebar is small next to the page's prose, as on a real page, so the
+    // P2-44 wrapper guard does not keep it
     const r = stripHtml(
-      '<div class="sidebar"><div>inner</div>tail</div><p>kept</p>',
+      '<div class="sidebar"><div>inner</div>tail</div><p>kept, and the article around the sidebar is far longer than the sidebar itself</p>',
     );
     // the nesting-aware close keeps the removal inside the element: the whole
     // sidebar goes, the paragraph after it stays
@@ -387,5 +389,89 @@ describe("boilerplate skip (P2-42)", () => {
     expect(r.ok).toBe(true);
     expect(r.boilerplateFallback).toBe(true);
     expect(r.text).toContain("Main page");
+  });
+});
+
+describe("boilerplate skip overreach (P2-44)", () => {
+  /**
+   * A Vector-2022-shaped Wikipedia article, rebuilt from the skin's known
+   * structure: skin classes on body and the content containers, a real header
+   * nav block, the TOC, and article prose. The body carries vector-toc-visible
+   * — a chrome token on a wrapper — which is the shape that made P2-42 strip
+   * whole articles and flood the fallback log.
+   */
+  const vector2022Html = `<!doctype html>
+<html class="client-js" lang="en"><head><title>Wikitest - Wikipedia</title></head>
+<body class="skin-vector skin-vector-2022 vector-toc-visible mw-editable page-Wikitest">
+<a class="mw-jump-link">Jump to content</a>
+<header class="vector-header mw-header">
+<nav class="vector-menu vector-menu-tabs" aria-label="Namespaces">Main page Contents Current events Random article</nav>
+<div class="vector-search-box"><div class="vector-search-box-inner">Search Wikipedia</div></div>
+</header>
+<div id="mw-navigation" role="navigation">Talk Wikitest Read Edit View history</div>
+<nav id="mw-panel-toc" class="vector-toc" role="navigation" aria-label="Contents">Contents 1 History 2 Design Toggle the table of contents</nav>
+<main id="content" class="mw-body" role="main">
+<div id="bodyContent" class="vector-body">
+<div id="mw-content-text" class="mw-body-content">
+<div class="mw-content-ltr mw-parser-output">
+<h1>Wikitest</h1>
+<p>Wikitest is a machine learning library released in 2015. Its author wrote the first version in a weekend and the parser grew from there.</p>
+</div>
+</div>
+</div>
+</main>
+<footer class="vector-footer">About Wikipedia Disclaimers Privacy policy</footer>
+</body></html>`;
+
+  it("keeps the article body of a Vector-2022-shaped page, and removes only the chrome", () => {
+    const r = stripHtml(vector2022Html);
+    // the body and the content containers survive: the prose is intact
+    expect(r.text).toContain("machine learning library");
+    expect(r.text).toContain("the parser grew from there");
+    expect(r.text).toContain("Wikitest is a machine learning library");
+    // the real chrome goes: the header nav, the TOC, the navigation block and
+    // the footer
+    expect(r.text).not.toContain("Main page");
+    expect(r.text).not.toContain("Random article");
+    expect(r.text).not.toContain("Toggle the table of contents");
+    expect(r.text).not.toContain("View history");
+    expect(r.text).not.toContain("Disclaimers");
+    // the page is not all boilerplate, so no fallback
+    expect(r.boilerplateFallback).toBeUndefined();
+  });
+
+  /**
+   * A docs-site layout (the dart.dev / learn.microsoft.com shape from the
+   * owner's log): a layout wrapper carries the sidebar token around BOTH the
+   * sidebar and the content, so the old token match stripped the whole page.
+   */
+  const docsHtml = `<!doctype html>
+<html lang="en"><head><title>Dart language docs</title></head>
+<body class="docs-theme">
+<div class="page-layout with-sidebar">
+<div class="sidebar" role="complementary">Home Guides Reference Samples</div>
+<main class="content">
+<h1>Dart</h1>
+<p>Dart is a client-optimised language for fast apps on any platform. The toolkit compiles to native code and to JavaScript.</p>
+</main>
+</div>
+</body></html>`;
+
+  it("keeps the content of a docs layout whose wrapper carries the sidebar token", () => {
+    const r = stripHtml(docsHtml);
+    // the wrapper stays (it holds most of the page's text), the sidebar goes
+    expect(r.text).toContain("client-optimised language");
+    expect(r.text).toContain("compiles to native code");
+    expect(r.text).not.toContain("Guides");
+    expect(r.text).not.toContain("Samples");
+    expect(r.boilerplateFallback).toBeUndefined();
+  });
+
+  it("never removes html or body, whatever their classes say", () => {
+    const r = stripHtml(
+      '<html class="has-toc"><title>T</title><body class="skin-vector with-sidebar"><p>the article prose survives the skin classes</p></body></html>',
+    );
+    expect(r.text).toContain("the article prose survives the skin classes");
+    expect(r.boilerplateFallback).toBeUndefined();
   });
 });
