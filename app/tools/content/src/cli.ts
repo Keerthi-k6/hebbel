@@ -24,6 +24,7 @@ import { publishDay } from "./publish.ts";
 import { rederiveStagedTiers } from "./rarity.ts";
 import { type Extract, runReader } from "./reader.ts";
 import { parseReport } from "./report.ts";
+import { run } from "./run.ts";
 import { trackingProvider } from "./usage.ts";
 import {
   DUPLICATE_WINDOW_DAYS,
@@ -298,6 +299,39 @@ async function main(): Promise<number> {
         ? 0
         : 1;
     }
+    case "run": {
+      // The unattended fill loop (P2-43): one command over a range of days
+      // that waits out the provider limits itself and stops with one clear
+      // next step when a day needs a person. Both keys are checked before any
+      // work, like fill. Never publishes.
+      const provider = providerFromEnv(process.env);
+      if (!provider) {
+        console.error(
+          "No model key (GROQ_API_KEY) in the environment. Stopping before generating; nothing written. (Q4 is open.)",
+        );
+        return 1;
+      }
+      const recheck = recheckProviderWithFallback(process.env);
+      if (!recheck) {
+        console.error(
+          "No model key for the second-model check. Failing closed.",
+        );
+        return 1;
+      }
+      // The whole recheck chain is preflighted (D-116), fallbacks included.
+      await preflightModels(process.env, [
+        GENERATE_MODEL,
+        ...RECHECK_MODEL_CHAIN,
+      ]);
+      const result = await run(root, {
+        provider: trackingProvider(provider, root),
+        from: flag("from") ?? new Date().toISOString().slice(0, 10),
+        days: Number(flag("days") ?? "14"),
+        verify: (day) =>
+          verifyOneDay(root, day, trackingProvider(recheck, root)),
+      });
+      return result.stopped === null ? 0 : 1;
+    }
     case "bank": {
       // banks only days the owner has approved and published
       for (const path of bankPublished(root))
@@ -320,7 +354,7 @@ async function main(): Promise<number> {
     }
     default:
       console.error(
-        "usage: cli.ts generate|verify|fill|bank|bank-sql|publish (--only <dayId> restricts generate or verify to one day; --top-up <dayId> and --redraft-prompt <dayId> <n> repair a staged day; verify --rederive-tiers [--only <dayId>] re-derives the staged tiers without a model; fill --from <day> --days <n> [--number <k>] runs the whole chain for a range of days)",
+        "usage: cli.ts generate|verify|fill|run|bank|bank-sql|publish (--only <dayId> restricts generate or verify to one day; --top-up <dayId> and --redraft-prompt <dayId> <n> repair a staged day; verify --rederive-tiers [--only <dayId>] re-derives the staged tiers without a model; fill --from <day> --days <n> [--number <k>] runs the whole chain for a range of days; run --from <day> --days <n> is the unattended fill loop that waits out the provider limits itself)",
       );
       return 2;
   }
