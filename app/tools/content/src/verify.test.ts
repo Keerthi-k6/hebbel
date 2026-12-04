@@ -1266,9 +1266,45 @@ describe("boilerplate skip (P2-42)", () => {
     ).toBe(false);
     expect(report.passed).toBe(true);
     const printed = spy.mock.calls.map((c) => c.join(" ")).join("\n");
-    expect(printed).toContain(
-      "boilerplate skip fell back on https://example.com/nav-only",
-    );
+    // one summary line (P2-44): the count and the url, not one line per page
+    expect(printed).toContain("boilerplate skip fell back on 1 page");
+    expect(printed).toContain("https://example.com/nav-only");
+    spy.mockRestore();
+  });
+
+  it("collapses the fallback log to one summary line per run", async () => {
+    const spy = vi.spyOn(console, "log").mockImplementation(() => {});
+    const extracts = new Map<string, Extract>([
+      ["https://example.com/source", allAnswersPage()],
+    ]);
+    for (let n = 1; n <= 5; n++) {
+      extracts.set(`https://example.com/fallback-${n}`, {
+        url: `https://example.com/fallback-${n}`,
+        fetchedAt: "2026-11-28T00:00:00.000Z",
+        ok: true,
+        status: 200,
+        text: "Main page Contents",
+        injection_suspected: false,
+        boilerplateFallback: true,
+      });
+    }
+    const root = tmpRoot();
+    const d = dirs(root);
+    await verifyBatch([testDay()], ctx({ extracts }), {
+      stagingDir: d.staging,
+      reportsDir: d.stagingReports,
+    });
+    const lines = spy.mock.calls
+      .map((c) => c.join(" "))
+      .filter((l) => l.includes("boilerplate skip fell back"));
+    // one line for the whole run, not one per page or per day
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toContain("5 pages");
+    // the first few urls are named, the rest are counted
+    expect(lines[0]).toContain("https://example.com/fallback-1");
+    expect(lines[0]).toContain("https://example.com/fallback-3");
+    expect(lines[0]).not.toContain("fallback-4");
+    expect(lines[0]).toContain("+2 more");
     spy.mockRestore();
   });
 

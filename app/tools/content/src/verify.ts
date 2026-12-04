@@ -95,6 +95,13 @@ export interface VerifyContext {
    */
   previous?: VerifyReport | null;
   now?: Date;
+  /**
+   * Whether verifyDay names the boilerplate skip's fallback pages (P2-44).
+   * verifyBatch passes false and prints one summary for the whole run; a
+   * single-day verify (the generate path) keeps the default and prints its
+   * own one line. Either way the fallback is never silent.
+   */
+  logFallbacks?: boolean;
 }
 
 const tokens = (s: string) =>
@@ -388,6 +395,27 @@ export function rarityIssues(prompt: Prompt): Issue[] {
   return out;
 }
 
+/**
+ * Names the boilerplate skip's fallback pages once per run (P2-44): the count
+ * plus the first few urls, never one line per page. The per-page line flooded
+ * the log by the thousand before the overreach fix, on ordinary article pages
+ * whose skin hung a chrome token on a wrapper.
+ */
+export function logBoilerplateFallbacks(extracts: Map<string, Extract>): void {
+  const fell = [...extracts.values()].filter(
+    (ex) => ex.ok && ex.boilerplateFallback === true,
+  );
+  if (fell.length === 0) return;
+  const head = fell
+    .slice(0, 3)
+    .map((ex) => ex.url)
+    .join(", ");
+  const rest = fell.length - Math.min(fell.length, 3);
+  console.log(
+    `boilerplate skip fell back on ${fell.length} page${fell.length === 1 ? "" : "s"} (all boilerplate, so the full text is searched): ${head}${rest > 0 ? `, +${rest} more` : ""}`,
+  );
+}
+
 export async function verifyDay(
   day: Day,
   ctx: VerifyContext,
@@ -413,14 +441,10 @@ export async function verifyDay(
   /** Verdicts decided this run, to merge over the carried ones in the report. */
   const freshVerdicts: Record<string, VerdictValue> = {};
 
-  // The boilerplate skip's fallback is named, not silent (P2-42): a page that
-  // is all boilerplate keeps its full text, and the run says so once per page.
-  for (const ex of ctx.extracts.values()) {
-    if (ex.ok && ex.boilerplateFallback)
-      console.log(
-        `boilerplate skip fell back on ${ex.url}: the page is all boilerplate, so its full text is searched`,
-      );
-  }
+  // The boilerplate skip's fallback is named, not silent (P2-42): one summary
+  // line per run (P2-44), the count plus the first few urls. verifyBatch
+  // prints it for the whole run; a single-day verify prints its own.
+  if (ctx.logFallbacks !== false) logBoilerplateFallbacks(ctx.extracts);
 
   for (const prompt of day.prompts) {
     // The rarity gate (D-121): shares sum to at most 1.0, tiers follow them.
@@ -886,8 +910,11 @@ export async function verifyBatch(
   const redraft: string[] = [];
   /** Days that failed, for the honest end-of-run summary (D-111). */
   const failing: { day: Day; report: VerifyReport }[] = [];
+  // One fallback summary per run (P2-44), not one per page or per day: the
+  // extracts are shared across the batch, so the per-day line would repeat.
+  logBoilerplateFallbacks(ctx.extracts);
   for (const day of batch) {
-    const report = await verifyDay(day, ctx);
+    const report = await verifyDay(day, { ...ctx, logFallbacks: false });
     writeJsonInside(
       opts.stagingDir,
       `${opts.reportsDir}/${day.dayId}.json`,
