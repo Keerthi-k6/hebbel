@@ -30,7 +30,8 @@ export interface Extract {
   injection_suspected: boolean;
   /**
    * The page was all boilerplate, so the boilerplate skip (P2-42) fell back to
-   * the full text. The verify run logs this by url; it is never set silently.
+   * the full text. The verify run names this once per run, in one summary line
+   * (P2-44); it is never set silently.
    */
   boilerplateFallback?: boolean;
 }
@@ -70,6 +71,30 @@ const BOILERPLATE_TAGS = /^(?:nav|header|footer|aside)$/i;
  */
 const BOILERPLATE_TOKENS =
   /\b(?:nav|navbar|navigation|navbox|menu|toc|sidebar|breadcrumb|breadcrumbs|footer|banner)\b/i;
+
+/**
+ * Elements never removed however chrome-like their attributes look (P2-44):
+ * html and body are the page's structural roots, and skins routinely hang a
+ * chrome token on them — Vector 2022 puts vector-toc-visible on body — so a
+ * token match there used to strip the whole document and throw every ordinary
+ * article page onto the all-boilerplate fallback.
+ */
+const STRUCTURAL_TAGS = /^(?:html|body)$/i;
+
+/**
+ * The share of the page's flattened text a token-matched element may hold and
+ * still be removed (P2-44). A chrome token in class, id or role is advisory:
+ * skins and layouts hang nav, toc and sidebar tokens on wrappers around the
+ * article (a docs layout div.with-sidebar holds the sidebar AND the content),
+ * so an element whose subtree carries most of the page's text is a container,
+ * not chrome, and half is the line. Removals by tag (nav, header, footer,
+ * aside) skip this guard: the tag itself is an explicit chrome declaration,
+ * and the all-boilerplate fallback stays the safety net for a page that is
+ * nothing but chrome tags. The scanner keeps scanning inside a kept wrapper,
+ * so the wrapper's real chrome children (the sidebar itself, the toc) still
+ * go.
+ */
+const MAX_CHROME_TEXT_SHARE = 0.5;
 
 /** The class, id and role values of one opening tag, joined for one token test. */
 function chromeAttrs(open: string): string {
@@ -111,22 +136,31 @@ function matchingClose(html: string, from: number, tag: string): number {
  * or by a chrome token in class, id or role. Removal is conservative: an
  * element with no balanced close is left in place, and a nested same-tag close
  * can only make a removal stop early, never reach past the element.
+ *
+ * The token match is guarded (P2-44): html and body are never removed, and a
+ * token-matched element whose subtree holds most of the page's text is a
+ * wrapper around the article, not chrome, so it stays. Without the guard the
+ * skip stripped whole articles on every Wikipedia page and docs site whose
+ * skin hangs a chrome token on a wrapper, and the run fell back to the full
+ * text each time.
  */
 export function stripBoilerplate(html: string): string {
   let out = "";
   let pos = 0;
+  const total = flatten(html).length;
   const scanner = /<([a-z][a-z0-9]*)(?:\s[^>]*)?>/gi;
   for (let m = scanner.exec(html); m !== null; m = scanner.exec(html)) {
     const tag = m[1];
     if (!tag) continue;
-    if (
-      !(
-        BOILERPLATE_TAGS.test(tag) || BOILERPLATE_TOKENS.test(chromeAttrs(m[0]))
-      )
-    )
-      continue;
+    if (STRUCTURAL_TAGS.test(tag)) continue;
+    const byTag = BOILERPLATE_TAGS.test(tag);
+    if (!byTag && !BOILERPLATE_TOKENS.test(chromeAttrs(m[0]))) continue;
     const close = matchingClose(html, scanner.lastIndex, tag);
     if (close < 0) continue;
+    if (!byTag) {
+      const share = flatten(html.slice(m.index, close)).length / total;
+      if (share > MAX_CHROME_TEXT_SHARE) continue;
+    }
     out += `${html.slice(pos, m.index)} `;
     pos = close;
     scanner.lastIndex = close;

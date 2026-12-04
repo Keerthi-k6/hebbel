@@ -331,6 +331,91 @@ describe("assertFreshTopic (P2-40)", () => {
   });
 });
 
+describe("near-duplicate subjects (P2-45)", () => {
+  // The real prompt texts behind the owner's note, kept as fixtures here (the
+  // staged and published day files are private and never committed). All
+  // three ask for the same kind of thing, so they must map to one subject.
+  const mlLibraryPrompt =
+    "Which machine‑learning libraries are widely adopted for model development?";
+  const mlFrameworkPrompt = "Name a machine learning framework";
+  const deepLearningLibraryPrompt =
+    "Name a machine‑learning library used for deep learning";
+
+  it("maps the three real near-duplicates to one pool subject", () => {
+    expect(subjectOfPrompt(mlLibraryPrompt)).toBe("machine learning framework");
+    expect(subjectOfPrompt(mlFrameworkPrompt)).toBe(
+      "machine learning framework",
+    );
+    expect(subjectOfPrompt(deepLearningLibraryPrompt)).toBe(
+      "machine learning framework",
+    );
+  });
+
+  it("maps the obvious sibling phrasings to the same pool subject", () => {
+    for (const text of [
+      "Name an ML framework",
+      "Name an ML library",
+      "Name a deep learning framework",
+      "Name a deep learning library",
+      "Name a machine learning library",
+    ]) {
+      expect(subjectOfPrompt(text)).toBe("machine learning framework");
+    }
+  });
+
+  it("does not drag unrelated library prompts into the group", () => {
+    expect(subjectOfPrompt("Name a javascript library")).toBe(
+      "javascript library",
+    );
+    expect(subjectOfPrompt("Name an encryption library")).toBe(
+      "encryption library",
+    );
+  });
+
+  it("a used near-duplicate marks the subject used, so it is never drawn", () => {
+    const root = tmpRoot();
+    const d = dirs(root);
+    // The published 12-03 phrasing alone must block the whole group.
+    const day = testDay();
+    const p = day.prompts[0];
+    if (!p) throw new Error("fixture");
+    p.text = mlLibraryPrompt;
+    writeJsonInside(d.staging, `${d.stagingDays}/2026-12-03.json`, day);
+    const used = usedSubjects(root);
+    expect(used.has("machine learning framework")).toBe(true);
+    for (let i = 0; i < 5; i++) {
+      const drawn = drawTopics(`2026-12-2${i}`, used, TOPIC_POOL, new Set());
+      expect(drawn.some((t) => t.topic === "machine learning framework")).toBe(
+        false,
+      );
+    }
+  });
+
+  it("a near-duplicate draft is rejected against the used set", () => {
+    const root = tmpRoot();
+    const d = dirs(root);
+    const day = testDay();
+    const p = day.prompts[0];
+    if (!p) throw new Error("fixture");
+    // The published 12-06 phrasing is what the used set holds.
+    p.text = mlFrameworkPrompt;
+    writeJsonInside(d.staging, `${d.stagingDays}/2026-12-06.json`, day);
+    const used = usedSubjects(root);
+    // The redraft path's post-draft check: a drafted prompt phrased as one of
+    // the near-duplicates resolves to the used subject and is refused.
+    const drafted = subjectOfPrompt(deepLearningLibraryPrompt);
+    expect(used.has(drafted)).toBe(true);
+    // The draw-side guard: the pool topic itself is refused before any call.
+    const topic = TOPIC_POOL.find(
+      (t) => t.topic === "machine learning framework",
+    );
+    if (!topic) throw new Error("fixture");
+    expect(() => assertFreshTopic(topic, used)).toThrow(
+      /already used by a staged or published prompt/,
+    );
+  });
+});
+
 describe("subject mapping (P2-41)", () => {
   // The real prompt texts behind the 12-08 leak, kept as fixtures here (the
   // staged day files are private and never committed).
