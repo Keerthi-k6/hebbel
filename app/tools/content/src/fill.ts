@@ -182,13 +182,17 @@ export function isProviderStop(e: unknown): boolean {
 
 /**
  * Carries the day's partial result out of a provider stop, so the summary
- * still shows the day and the steps that did run.
+ * still shows the day and the steps that did run. `providerError` is the
+ * original provider error (P2-43): the run loop classifies it to decide
+ * whether the limit is worth waiting out or a person is needed.
  */
 export class FillStopError extends Error {
   partial: DayResult;
-  constructor(partial: DayResult) {
+  providerError: unknown;
+  constructor(partial: DayResult, providerError?: unknown) {
     super(partial.reason ?? "the run stopped at the provider");
     this.partial = partial;
+    this.providerError = providerError;
   }
 }
 
@@ -233,7 +237,12 @@ const redraftAndVerify = async (
  * after its budget is returned as failed and the run moves on. Provider stops
  * throw FillStopError.
  */
-const fillOneDay = async (
+/**
+ * One day of the range, exported for the run loop (P2-43): content:run drives
+ * it day by day so it can wait out a provider limit between days and stop at
+ * the first day that needs a person. The fill command itself is unchanged.
+ */
+export const fillOneDay = async (
   root: string,
   dayId: string,
   hebbelNumber: number,
@@ -456,15 +465,18 @@ const fillOneDay = async (
         ? cappedPrompts(day, report, redraftsUsed)
         : [];
     if (isProviderStop(e))
-      throw new FillStopError({
-        dayId,
-        status: "failed",
-        steps,
-        valid: lastValid,
-        actions: lastActions,
-        capped: lastCapped,
-        reason,
-      });
+      throw new FillStopError(
+        {
+          dayId,
+          status: "failed",
+          steps,
+          valid: lastValid,
+          actions: lastActions,
+          capped: lastCapped,
+          reason,
+        },
+        e,
+      );
     // A day-level failure (the draft or repair budget ran out): recorded with
     // its last verified state, and the run continues with the next day
     // (D-112, D-114).
@@ -501,7 +513,10 @@ const cappedPrompts = (
       command: `npm run content:generate -- --redraft-prompt ${day.dayId} ${a.position}`,
     }));
 
-const validCell = (valid: { position: number; valid: number }[]): string =>
+/** One table cell of valid-answer counts, shared with the run summary (P2-43). */
+export const validCell = (
+  valid: { position: number; valid: number }[],
+): string =>
   valid.length === 0
     ? "—"
     : valid.map((v) => `${v.position}: ${v.valid}`).join(", ");
