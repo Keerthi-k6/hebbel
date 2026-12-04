@@ -21,7 +21,15 @@ import {
   RequestTooLargeError,
   secsLabel,
 } from "./provider.ts";
-import { nextUtcMidnight, UsageDailyLimitError, usageLine } from "./usage.ts";
+import {
+  type EarlyStopInfo,
+  earlyStopModel,
+  earlyStopNextStep,
+  earlyStopReason,
+  nextUtcMidnight,
+  UsageDailyLimitError,
+  usageLine,
+} from "./usage.ts";
 import { RecheckUnavailableError, type VerifyReport } from "./verify.ts";
 
 /**
@@ -237,7 +245,10 @@ const defaultSleep = (ms: number) =>
 /**
  * Waits out one provider limit (P2-43): sleeps until the estimate, re-probes,
  * and repeats until the probe says the limit cleared or a cap ran out. True
- * when the limit cleared; false when the run should stop.
+ * when the limit cleared; false when the run should stop. Before each
+ * wait-retry cycle the tracked usage is checked against the early-stop mark
+ * (P2-46): once it crosses, waiting cannot finish the day under the limit, so
+ * the cycle returns the early stop instead of spending waits on it.
  */
 const waitOutLimit = async (
   stop: LimitStop,
@@ -245,20 +256,23 @@ const waitOutLimit = async (
   probe: () => Promise<boolean>,
   now: () => number,
   sleep: (ms: number) => Promise<void>,
-): Promise<boolean> => {
+  earlyStop: () => EarlyStopInfo | null,
+): Promise<{ cleared: boolean; early: EarlyStopInfo | null }> => {
   for (;;) {
+    const early = earlyStop();
+    if (early !== null) return { cleared: false, early };
     if (
       state.waits >= RUN_MAX_WAITS ||
       (stop.kind === "daily" && state.dailyWaits >= RUN_MAX_DAILY_WAITS)
     )
-      return false;
+      return { cleared: false, early: null };
     state.waits += 1;
     if (stop.kind === "daily") state.dailyWaits += 1;
     const nowMs = now();
     const waitMs = waitMsFor(stop, nowMs);
     console.log(waitStatusLine(stop, waitMs, state.waits, nowMs));
     await sleep(waitMs);
-    if (await probe()) return true;
+    if (await probe()) return { cleared: true, early: null };
   }
 };
 
@@ -308,7 +322,21 @@ const attemptDay = async (
     const hit = pending;
     if (hit === null)
       throw new Error("unreachable: a provider stop always sets pending");
-    if (await waitOutLimit(hit.stop, state, probe, now, sleep)) continue;
+    const waited = await waitOutLimit(hit.stop, state, probe, now, sleep, () =>
+      earlyStopModel(root, new Date(now())),
+    );
+    if (waited.cleared) continue;
+    if (waited.early !== null) {
+      // The 90% early stop (P2-46): the tracked usage crossed the mark while
+      // the day was running, so the run stops with the resume time instead of
+      // waiting out a limit it cannot finish under.
+      return {
+        kind: "cap",
+        partial: hit.partial,
+        reason: earlyStopReason(waited.early),
+        nextStep: earlyStopNextStep(waited.early.resumeAt),
+      };
+    }
     return {
       kind: "cap",
       partial: hit.partial,
@@ -442,6 +470,15 @@ export async function run(root: string, opts: RunOptions): Promise<RunResult> {
   console.log(usageLine(root, new Date()));
   for (const entry of range) {
     console.log(usageLine(root, new Date()));
+    // The 90% early stop (P2-46, an estimate): before each day, the tracked
+    // usage against the early-stop mark — the run stops with the resume time
+    // instead of starting a day it cannot finish under the limit.
+    const budgetStop = earlyStopModel(root, new Date(now()));
+    if (budgetStop !== null) {
+      stopped = earlyStopReason(budgetStop);
+      nextStep = earlyStopNextStep(budgetStop.resumeAt);
+      break;
+    }
     // A guide clash on an already-staged day stops before any token is spent
     // on a day publish would refuse anyway (D-071).
     const early = clashIn(root, entry.dayId);
