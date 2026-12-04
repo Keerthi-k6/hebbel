@@ -20,6 +20,16 @@ export interface PoolTopic {
    * of licence/license and their plurals).
    */
   match?: string;
+  /**
+   * Extra stems that map to this topic (P2-45): near-duplicate phrasings of
+   * the same subject share one pool topic, so the used-subject exclusion
+   * catches them across days. A prompt about any synonym counts as a prompt
+   * about the topic, and the topic is never drawn again once one of them is
+   * used. Synonyms are full stems, not substrings; list an irregular plural
+   * explicitly when the word matcher cannot reach it ("libraries" does not
+   * start with "library").
+   */
+  synonyms?: readonly string[];
 }
 
 /**
@@ -58,7 +68,28 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
   { topic: "prompt engineering", category: "ai" },
   { topic: "image classifier", category: "ai" },
   { topic: "ai note taker", category: "ai" },
-  { topic: "machine learning framework", category: "ai" },
+  {
+    topic: "machine learning framework",
+    category: "ai",
+    // P2-45: the real near-duplicates. 12-03 prompt 2 ("machine-learning
+    // libraries"), 12-06 prompt 6 ("machine learning framework") and 12-08
+    // prompt 2 ("machine-learning library used for deep learning") ask for
+    // the same kind of thing, so they share this one pool subject and the
+    // used-subject exclusion keeps a near-duplicate from being drawn or
+    // drafted on another day. The plural forms are listed too: "libraries"
+    // does not start with "library" (the y-to-ies plural), so the word
+    // matcher needs the explicit stem.
+    synonyms: [
+      "machine learning library",
+      "machine learning libraries",
+      "ml framework",
+      "ml library",
+      "ml libraries",
+      "deep learning framework",
+      "deep learning library",
+      "deep learning libraries",
+    ],
+  },
   { topic: "ai meeting assistant", category: "ai" },
   { topic: "ai translation service", category: "ai" },
   { topic: "ai voice cloning", category: "ai" },
@@ -356,6 +387,13 @@ export function recordFailedSubject(
  * "milestone") shadowed the news entry "open source milestone" (stem
  * "open source milestone"), so a prompt about an open-source milestone marked
  * the wrong topic used and the real one stayed drawable forever.
+ *
+ * Since P2-45 a topic may carry synonym stems (a synonym group): the topic
+ * matches when any of its stems hits, and the most specific stem that hits
+ * stands for the topic in the specificity contest, so a near-duplicate
+ * phrasing ("machine learning library") resolves to the same pool subject as
+ * the topic's own stem ("machine learning framework") and the exclusion
+ * catches it.
  */
 export function subjectOfPrompt(
   text: string,
@@ -363,20 +401,30 @@ export function subjectOfPrompt(
 ): string {
   const toks = norm(text).split(" ").filter(Boolean);
   let best: PoolTopic | null = null;
+  let bestSpec = -1;
   for (const t of pool) {
-    if (!stemHits(stemOf(t), toks)) continue;
+    // The most specific of the topic's stems that hits stands for the topic;
+    // a topic with no hitting stem is out.
+    let spec = -1;
+    for (const stem of stemsOf(t)) {
+      if (!stemHits(stem, toks)) continue;
+      const s = stemSpecificity(stem);
+      if (s > spec) spec = s;
+    }
+    if (spec < 0) continue;
     // Strictly greater keeps the earlier pool entry on a tie, so pool order
     // still breaks ties between equally specific stems.
-    if (best === null || stemSpecificity(t) > stemSpecificity(best)) best = t;
+    if (spec > bestSpec) {
+      best = t;
+      bestSpec = spec;
+    }
   }
   return best === null ? norm(text) : best.topic;
 }
 
 /** How specific a stem is: more words first, then more characters (an estimate). */
-const stemSpecificity = (t: PoolTopic): number => {
-  const stem = stemOf(t);
-  return stem.split(" ").length * 1000 + stem.length;
-};
+const stemSpecificity = (stem: string): number =>
+  stem.split(" ").length * 1000 + stem.length;
 
 /** Lowercases and reduces to letters, digits and single spaces, so stems match across hyphen and case variants. */
 const norm = (s: string): string =>
@@ -386,6 +434,12 @@ const norm = (s: string): string =>
     .trim();
 
 const stemOf = (t: PoolTopic): string => norm(t.match ?? t.topic);
+
+/** Every stem of a topic: its own, then its synonym group (P2-45). */
+const stemsOf = (t: PoolTopic): readonly string[] => [
+  stemOf(t),
+  ...(t.synonyms ?? []).map(norm),
+];
 
 /** A stem word this long also matches a longer word it starts (an estimate). */
 const PREFIX_TOKEN_MIN = 4;
@@ -421,16 +475,18 @@ const promptTexts = (root: string): string[] => {
 
 /**
  * The topics of the pool already used by staged or published days (D-110): a
- * pool topic counts as used when its stem appears in any schema-valid prompt
- * text. Files that fail the schema are skipped, like the avoid list.
+ * pool topic counts as used when any of its stems (its own or a synonym,
+ * P2-45) appears in any schema-valid prompt text. Files that fail the schema
+ * are skipped, like the avoid list.
  */
 export function usedTopics(root: string): Set<string> {
   const texts = promptTexts(root);
   const used = new Set<string>();
   if (texts.length === 0) return used;
   for (const t of TOPIC_POOL) {
-    const stem = stemOf(t);
-    if (texts.some((text) => text.includes(stem))) used.add(t.topic);
+    const stems = stemsOf(t);
+    if (texts.some((text) => stems.some((stem) => text.includes(stem))))
+      used.add(t.topic);
   }
   return used;
 }
