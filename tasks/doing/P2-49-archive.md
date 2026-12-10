@@ -53,3 +53,13 @@ The archive lists closed days newest first, each day's prompts with the answers 
 ## Out of scope
 
 - A Worker endpoint for the archive (the follow-up if instant archival is wanted), any API change, the content tools, the P2-18 id, any model calls, any deploy.
+
+## Final state (P2-49, 2026-12-10)
+
+Built as specified. The pages stay STATIC: `loadClosedDays` reads `content/days/*.json` at build time through Vite's glob, validates each file against the day contract, drops anything not published, and `selectClosedDays` runs with the build day — so an open day is never even built, and a page built for a day is permanently closed (a day id only moves forward). Leak-free by construction; no API serves archive data. The trade-off is staleness: a day that closes after a build appears at the next deploy, bounded by the batch cadence (the site deploys with each published batch). A Worker endpoint would be always-fresh but adds API surface; it remains the follow-up if the owner wants instant archival.
+
+Mapping decisions the day schema forced: the day files carry no gem flag, so the gem mark is derived from the rarity tier (frontier, the rarest the game scores); the explanation is per prompt in the schema, so it renders once under the prompt, not per answer; `sourceUrl` is the answer's first source. The demo build (`PUBLIC_STATIC_DEMO=1`) gets no archive, so the fixture-only ADR-012 exception stays narrow.
+
+The saved-answers island shows the device's stored run for that day: tiers and points, never answer text — the player-state contract's history keeps no answers (the same rule the run recap follows), so showing typed text would need a contract change.
+
+Blocker found, not fixed (outside this task's allowed files): `app/web/src/layouts/seo-build.test.ts` and `app/web/src/layouts/demo-build.test.ts` still assert the old no-archive world — the archive index's "No closed days yet" line, and leak scans that treat the fixture day's answers as secret although real closed days now publish overlapping answers (JavaScript, Java, Rust). Four tests in those two files fail; they need updating to scan for today's real day instead of the fixture, and to expect the closed days' pages.

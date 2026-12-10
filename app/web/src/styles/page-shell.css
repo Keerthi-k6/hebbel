@@ -107,6 +107,38 @@
   margin: var(--hb-space-4) 0 0;
   color: var(--color-hb-muted);
 }
+/* The prompt's why: one line under the heading, never repeated per answer. */
+.site-copy .hb-answers-why {
+  margin: 0 0 var(--hb-space-8);
+  color: var(--color-hb-muted);
+}
+
+/* The player's own run on a day page (P2-49): a panel like the prompt sections,
+   the seven tiles in play order and the points. The island renders nothing at all
+   when this device has no stored run for the day, so there is no empty state. */
+.site-copy .hb-saved {
+  margin: 0 0 var(--hb-space-16);
+  padding: var(--hb-space-16);
+  border: 1px solid var(--color-hb-line);
+  border-radius: var(--hb-radius);
+  background: rgb(6 12 13 / 0.92);
+}
+.site-copy .hb-saved h2 {
+  margin: 0 0 var(--hb-space-12);
+}
+.site-copy .hb-saved .hb-strip {
+  flex-wrap: wrap;
+  gap: var(--hb-space-4);
+}
+.site-copy .hb-saved .hb-sq {
+  width: 29px;
+  height: 29px;
+  border-radius: 0;
+}
+.site-copy .hb-saved-points {
+  margin: var(--hb-space-8) 0 0;
+  color: var(--color-hb-muted);
+}
 
 /* The Hall of Fame is a section with its own h1: it takes the page title size, like every page. */
 .site-copy .hb-landing-section > h1 {

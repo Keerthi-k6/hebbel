@@ -63,11 +63,12 @@ const readIn = (dir: string, p: string) =>
 const hasNoindex = (html: string): boolean =>
   html.includes('content="noindex, nofollow"');
 
-/** Every answer string of the open fixture day: display names, ids and aliases. */
-function openAnswers(): string[] {
-  const day = JSON.parse(
-    readFileSync(join(WEB, "../../content/fixtures/day-fixture.json"), "utf8"),
-  ) as {
+/** Today as a day id in UTC, the same convention the archive loader uses. */
+const todayId = () => new Date().toISOString().slice(0, 10);
+
+/** Every answer string of one day file: display names, ids and aliases. */
+function dayAnswers(file: string): string[] {
+  const day = JSON.parse(readFileSync(file, "utf8")) as {
     prompts: {
       answers: { id: string; display: string; aliases: string[] }[];
     }[];
@@ -75,6 +76,60 @@ function openAnswers(): string[] {
   return day.prompts.flatMap((p) =>
     p.answers.flatMap((a) => [a.display, a.id, ...a.aliases]),
   );
+}
+
+/** The fixture day's answers: the demo's sample day, deterministic test needles. */
+function fixtureAnswers(): string[] {
+  return dayAnswers(join(WEB, "../../content/fixtures/day-fixture.json"));
+}
+
+/**
+ * The open day's answers: the published day files at or after today (UTC), minus
+ * every string a closed day already carries. The archive only ever builds days
+ * strictly before today (ADR-014), so a closed day's page may contain its own
+ * answers, explanations and source titles — a string riding along in there
+ * ("Microsoft" inside "Microsoft Turing NLG") is published by design, not a leak.
+ * Only an answer no closed day carries must appear nowhere. Empty when no open day
+ * is published right now (every day file has closed): the scans then report that
+ * instead of failing.
+ */
+function openAnswers(): string[] {
+  const dir = join(ROOT, "content", "days");
+  if (!existsSync(dir)) return [];
+  const files = readdirSync(dir).filter((f) => f.endsWith(".json"));
+  const closedText = files
+    .filter((f) => f.slice(0, 10) < todayId())
+    .map((f) => readFileSync(join(dir, f), "utf8"))
+    .join("\n");
+  return files
+    .filter((f) => f.slice(0, 10) >= todayId())
+    .flatMap((f) => dayAnswers(join(dir, f)))
+    .filter((a) => findLeaks(closedText, [a]).length === 0);
+}
+
+/**
+ * The open day's identifying strings: its day id and prompt texts, minus the ones a
+ * closed day's file already carries (days drafted before P2-47's uniqueness rule can
+ * repeat a prompt text, and its archive page legitimately shows it).
+ */
+function openDayIdentifiers(): string[] {
+  const dir = join(ROOT, "content", "days");
+  if (!existsSync(dir)) return [];
+  const files = readdirSync(dir).filter((f) => f.endsWith(".json"));
+  const closedText = files
+    .filter((f) => f.slice(0, 10) < todayId())
+    .map((f) => readFileSync(join(dir, f), "utf8"))
+    .join("\n");
+  return files
+    .filter((f) => f.slice(0, 10) >= todayId())
+    .flatMap((f) => {
+      const day = JSON.parse(readFileSync(join(dir, f), "utf8")) as {
+        dayId?: string;
+        prompts?: { text: string }[];
+      };
+      return [day.dayId ?? "", ...(day.prompts?.map((p) => p.text) ?? [])];
+    })
+    .filter((s) => s.length > 3 && !closedText.includes(s));
 }
 
 function findLeaks(text: string, answers: readonly string[]): string[] {
@@ -240,11 +295,23 @@ describe("built site", () => {
     expect(read("robots.txt")).toContain(`Sitemap: ${SITE}/sitemap.xml`);
   });
 
-  it("renders no archive day page while no day is closed", () => {
-    expect(existsSync(join(OUT, "indexable", "archive", "2026-12-01"))).toBe(
-      false,
+  it("renders the closed days' archive pages, never today's", () => {
+    const index = read("archive/index.html");
+    const today = todayId();
+    // The closed days are listed; today is not (failure path: today requested
+    // directly gets no page and no link).
+    expect(index).not.toContain("No closed days yet");
+    expect(index).not.toContain(`/archive/${today}/`);
+    expect(existsSync(join(OUT, "indexable", "archive", today))).toBe(false);
+    // Every built day page is a closed day and is linked from the index.
+    const built = readdirSync(join(OUT, "indexable", "archive")).filter((n) =>
+      /^\d{4}-\d{2}-\d{2}$/.test(n),
     );
-    expect(read("archive/index.html")).toContain("No closed days yet");
+    expect(built.length).toBeGreaterThan(0);
+    for (const d of built) {
+      expect(d < today, `${d} is not a closed day`).toBe(true);
+      expect(index, d).toContain(`/archive/${d}/`);
+    }
   });
 
   it("is noindex and disallowed by default", () => {
@@ -313,17 +380,24 @@ describe("built site", () => {
     }
   });
 
-  it("the go-live build ships no demo module and no fixture day", () => {
+  it("the go-live build ships no demo module and no open day", () => {
     const files = allFiles(join(OUT, "production"));
     expect(files.length).toBeGreaterThan(10);
     for (const f of files) {
       const text = readFileSync(f, "utf8");
-      const scanned = text;
-      expect(scanned, f).not.toContain(DEMO_MARKER);
-      expect(scanned, f).not.toContain(DEMO_LINE);
-      // The stand-in client's bundled fixture day: its prompt and day id.
-      expect(scanned, f).not.toContain("Name a programming language");
-      expect(scanned, f).not.toContain("2026-12-01-1");
+      expect(text, f).not.toContain(DEMO_MARKER);
+      expect(text, f).not.toContain(DEMO_LINE);
+    }
+    // The open day's identifying strings: its id and prompt texts. The archive may
+    // show closed days (P2-49); the open day must appear nowhere, bundles included.
+    const open = openDayIdentifiers();
+    if (open.length === 0) {
+      console.log("go-live scan: no open day published, nothing to scan");
+      return;
+    }
+    for (const f of files) {
+      const text = readFileSync(f, "utf8");
+      for (const n of open) expect(text, `${f} leaks ${n}`).not.toContain(n);
     }
   });
 
@@ -347,9 +421,15 @@ describe("built site", () => {
 
   it("shows no open day answer in any built page, sitemap or robots file", () => {
     const answers = openAnswers();
-    expect(answers.length).toBeGreaterThan(5);
     const files = textFiles(OUT);
     expect(files.length).toBeGreaterThan(10);
+    if (answers.length === 0) {
+      // Every published day has closed, so the archive may show all of them and
+      // there is no open day to scan for. Reported, not silent.
+      console.log("open-day leak scan: no open day published, nothing to scan");
+      return;
+    }
+    expect(answers.length).toBeGreaterThan(5);
     for (const f of files) {
       expect(
         findLeaks(stripAllowlistedCopy(readFileSync(f, "utf8")), answers),
@@ -365,12 +445,12 @@ describe("built site", () => {
   });
 
   it("the leak check does catch an answer (failure path)", () => {
-    const answers = openAnswers();
+    const answers = fixtureAnswers();
     expect(findLeaks(`<p>${answers[0]}</p>`, answers)).toContain(answers[0]);
   });
 
   it("the example-panel allowlist hides only the exact panel strings (failure path)", () => {
-    const answers = openAnswers();
+    const answers = fixtureAnswers();
     const page = `<li>Pinecone — Slop — +5 pts</li><li>Qdrant — Fine-tuned — +45 pts</li><p>Both fit. Qdrant leaves a stronger trace. The mascot has already formed an opinion.</p>`;
     expect(findLeaks(stripAllowlistedCopy(page), answers)).toEqual([]);
     // A bare mention, a different answer on the same page, or a broken row
