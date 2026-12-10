@@ -40,6 +40,7 @@ import {
 import { type ApiClient, isApiError, makeSessionId } from "../api";
 import {
   type CardData,
+  EMPTY_DAY_MESSAGE,
   type EpochEndSnapshot,
   type Hold,
   type InputError,
@@ -88,6 +89,7 @@ type InternalHold =
 type Ui =
   | { k: "loading" }
   | { k: "error"; message: string }
+  | { k: "empty" }
   | { k: "intro"; notice: LoadNotice; resumed: boolean; finished: boolean }
   | { k: "round" }
   | {
@@ -248,6 +250,9 @@ export function createSessionController(
         return { phase: "loading" };
       case "error":
         return { phase: "error", message: ui.message, canRetry: true };
+      case "empty":
+        // No day is published for today (P2-48): the calm empty state, no retry.
+        return { phase: "empty", message: EMPTY_DAY_MESSAGE };
       case "intro": {
         if (!state) throw new Error("session not started");
         return {
@@ -396,6 +401,13 @@ export function createSessionController(
       enterDay(loaded.notice);
     } catch (e) {
       if (run !== gen || disposed) return;
+      if (isApiError(e) && e.kind === "not_found") {
+        // The day endpoint answered 404: no day is published for today (P2-48).
+        // A retry cannot work, so this is the calm empty state, not an error.
+        ui = { k: "empty" };
+        emit();
+        return;
+      }
       ui = {
         k: "error",
         message: isApiError(e) ? e.message : "Something went wrong. Try again.",

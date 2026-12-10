@@ -86,6 +86,19 @@ export interface ErrorSnapshot {
   canRetry: true;
 }
 
+/**
+ * The calm empty state (P2-48): the day endpoint answered 404, so no day is
+ * published for today. No retry is offered: starting again cannot conjure a day.
+ */
+export interface EmptySnapshot {
+  phase: "empty";
+  message: string;
+}
+
+/** The empty state's copy (P2-48). The reset is 00:00 UTC, said plainly. */
+export const EMPTY_DAY_MESSAGE =
+  "No puzzle yet today. A new puzzle appears each day at 00:00 UTC.";
+
 export interface IntroSnapshot extends Common {
   phase: "intro";
   notice: LoadNotice;
@@ -213,6 +226,7 @@ export interface ResultSnapshot extends Common {
 export type SessionSnapshot =
   | LoadingSnapshot
   | ErrorSnapshot
+  | EmptySnapshot
   | IntroSnapshot
   | PromptSnapshot
   | JudgingSnapshot
