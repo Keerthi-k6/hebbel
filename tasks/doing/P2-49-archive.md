@@ -32,6 +32,8 @@ The archive lists closed days newest first, each day's prompts with the answers 
 - A new client island for the player's saved answers (for example `app/web/src/archive/SavedAnswers.tsx`) and its test
 - `app/web/src/styles/**` (the archive styling, phone first)
 - `app/web/src/game/session/**` (only a read-only helper for the saved answers, if one is needed — no behaviour change)
+- `app/web/src/layouts/seo-build.test.ts`, `app/web/src/layouts/demo-build.test.ts` (the stale no-archive assertions only, granted by the queue session under the D-063/D-066 standing permission: both tests encode the old no-archive world and now fail against the feature this task was ordered to build — the correct semantic is the one the tests always meant, scan for the OPEN day's answers (content/days/<today>.json) and expect the closed days' archive pages to exist; the fixture-answer scans move to the open-day answers so real closed days publishing overlapping answers (JavaScript, Java, Rust) no longer trip them)
+- The task file's own final-state note (ratified by the queue session: the acceptance criteria explicitly require the build-time reasoning to be noted here)
 
 ## Acceptance criteria
 
