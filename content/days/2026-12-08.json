@@ -1,0 +1,1775 @@
+{
+  "schemaVersion": 1,
+  "dayId": "2026-12-08",
+  "number": 7,
+  "status": "published",
+  "contentVersion": "hda747d0a9f67",
+  "prompts": [
+    {
+      "id": "2026-12-08-1",
+      "dayId": "2026-12-08",
+      "position": 1,
+      "text": "Name an image editor",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "adobe-photoshop",
+          "display": "Adobe Photoshop",
+          "aliases": [
+            "Photoshop",
+            "Adobe Photoshop CC"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2353,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Adobe_Photoshop",
+              "title": "Adobe Photoshop - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gimp",
+          "display": "GIMP",
+          "aliases": [
+            "GNU Image Manipulation Program"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1604,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/GIMP",
+              "title": "GIMP - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "affinity-photo",
+          "display": "Affinity Photo",
+          "aliases": [
+            "Affinity Photo"
+          ],
+          "tier": "fine",
+          "estShare": 0.0856,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Affinity_Photo",
+              "title": "Affinity Photo - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "paintdotnet",
+          "display": "Paint.NET",
+          "aliases": [
+            "Paint.NET"
+          ],
+          "tier": "fine",
+          "estShare": 0.0749,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Paint.NET",
+              "title": "Paint.NET - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "coreldraw-graphics-suite",
+          "display": "CorelDRAW Graphics Suite",
+          "aliases": [
+            "CorelDRAW",
+            "CorelDRAW Graphics Suite"
+          ],
+          "tier": "fine",
+          "estShare": 0.0642,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/CorelDRAW",
+              "title": "CorelDRAW - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pixelmator-pro",
+          "display": "Pixelmator Pro",
+          "aliases": [
+            "Pixelmator Pro"
+          ],
+          "tier": "fine",
+          "estShare": 0.0535,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Pixelmator_Pro",
+              "title": "Pixelmator Pro - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "krita",
+          "display": "Krita",
+          "aliases": [
+            "Krita"
+          ],
+          "tier": "fine",
+          "estShare": 0.0535,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Krita",
+              "title": "Krita - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "adobe-lightroom",
+          "display": "Adobe Lightroom",
+          "aliases": [
+            "Lightroom",
+            "Adobe Lightroom Classic"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0428,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Adobe_Lightroom",
+              "title": "Adobe Lightroom - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "paintshop-pro",
+          "display": "PaintShop Pro",
+          "aliases": [
+            "PaintShop Pro"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0428,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/PaintShop_Pro",
+              "title": "PaintShop Pro - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "photoshop-elements",
+          "display": "Photoshop Elements",
+          "aliases": [
+            "Adobe Photoshop Elements"
+          ],
+          "tier": "emergent",
+          "estShare": 0.032,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Adobe_Photoshop_Elements",
+              "title": "Adobe Photoshop Elements - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "acorn",
+          "display": "Acorn",
+          "aliases": [
+            "Acorn"
+          ],
+          "tier": "emergent",
+          "estShare": 0.032,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Acorn_(software)",
+              "title": "Acorn (software) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "photopea",
+          "display": "Photopea",
+          "aliases": [
+            "Photopea"
+          ],
+          "tier": "emergent",
+          "estShare": 0.032,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Photopea",
+              "title": "Photopea - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-paint",
+          "display": "Microsoft Paint",
+          "aliases": [
+            "MS Paint",
+            "Paint"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0214,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Microsoft_Paint",
+              "title": "Microsoft Paint - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pixelmator",
+          "display": "Pixelmator",
+          "aliases": [
+            "Pixelmator"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0214,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Pixelmator",
+              "title": "Pixelmator - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "seashore",
+          "display": "Seashore",
+          "aliases": [
+            "Seashore"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0107,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Seashore_(software)",
+              "title": "Seashore (software) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "irfanview",
+          "display": "IrfanView",
+          "aliases": [
+            "IrfanView"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0107,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/IrfanView",
+              "title": "IrfanView - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "capture-one",
+          "display": "Capture One",
+          "aliases": [
+            "Capture One Pro"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0107,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Capture_One",
+              "title": "Capture One - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pixlr-editor",
+          "display": "Pixlr Editor",
+          "aliases": [
+            "Pixlr",
+            "Pixlr X",
+            "Pixlr E"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0107,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Pixlr",
+              "title": "Pixlr - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "adobe-fresco",
+          "display": "Adobe Fresco",
+          "aliases": [
+            "Fresco"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0054,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Adobe_Fresco",
+              "title": "Adobe Fresco - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known raster and vector editors that can be listed, from common free tools to professional suites."
+    },
+    {
+      "id": "2026-12-08-2",
+      "dayId": "2026-12-08",
+      "position": 2,
+      "text": "Name a machine‑learning library used for deep learning",
+      "category": "ai",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "tensorflow",
+          "display": "TensorFlow",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.295,
+          "sources": [
+            {
+              "url": "https://www.tensorflow.org/",
+              "title": "TensorFlow"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pytorch",
+          "display": "PyTorch",
+          "aliases": [],
+          "tier": "slop",
+          "estShare": 0.3372,
+          "sources": [
+            {
+              "url": "https://pytorch.org/",
+              "title": "PyTorch"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "keras",
+          "display": "Keras",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0843,
+          "sources": [
+            {
+              "url": "https://keras.io/",
+              "title": "Keras"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mxnet",
+          "display": "MXNet",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0337,
+          "sources": [
+            {
+              "url": "https://mxnet.apache.org/",
+              "title": "Apache MXNet"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jax",
+          "display": "JAX",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0421,
+          "sources": [
+            {
+              "url": "https://github.com/google/jax",
+              "title": "JAX on GitHub"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "chainer",
+          "display": "Chainer",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0084,
+          "sources": [
+            {
+              "url": "https://chainer.org/",
+              "title": "Chainer"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "paddlepaddle",
+          "display": "PaddlePaddle",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0168,
+          "sources": [
+            {
+              "url": "https://www.paddlepaddle.org.cn/",
+              "title": "PaddlePaddle"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "caffe",
+          "display": "Caffe",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0127,
+          "sources": [
+            {
+              "url": "http://caffe.berkeleyvision.org/",
+              "title": "Caffe"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "deepspeed",
+          "display": "DeepSpeed",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0067,
+          "sources": [
+            {
+              "url": "https://github.com/microsoft/DeepSpeed",
+              "title": "DeepSpeed"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fastai",
+          "display": "FastAI",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0211,
+          "sources": [
+            {
+              "url": "https://www.fast.ai/",
+              "title": "FastAI"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-cognitive-toolkit-cntk",
+          "display": "Microsoft Cognitive Toolkit (CNTK)",
+          "aliases": [
+            "CNTK",
+            "Microsoft Cognitive Toolkit"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0444,
+          "sources": [
+            {
+              "url": "https://github.com/microsoft/CNTK",
+              "title": "Microsoft Cognitive Toolkit"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apache-mxnet-gluon-api",
+          "display": "Apache MXNet Gluon API",
+          "aliases": [
+            "Gluon"
+          ],
+          "tier": "fine",
+          "estShare": 0.0532,
+          "sources": [
+            {
+              "url": "https://mxnet.apache.org/versions/1.9/api/python/docs/api/gluon/index.html",
+              "title": "Apache MXNet Gluon"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "deeplearning4j",
+          "display": "Deeplearning4j",
+          "aliases": [
+            "DL4J"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0444,
+          "sources": [
+            {
+              "url": "https://deeplearning4j.org/",
+              "title": "Deeplearning4j"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "These libraries provide high‑level APIs to build and train neural networks."
+    },
+    {
+      "id": "2026-12-08-3",
+      "dayId": "2026-12-08",
+      "position": 3,
+      "text": "Name an open‑source software licence commonly used for libraries",
+      "category": "history",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "mit-license",
+          "display": "MIT License",
+          "aliases": [],
+          "tier": "slop",
+          "estShare": 0.3479,
+          "sources": [
+            {
+              "url": "https://opensource.org/licenses/MIT",
+              "title": "MIT License"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apache-license-2dot0",
+          "display": "Apache License 2.0",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.2319,
+          "sources": [
+            {
+              "url": "https://www.apache.org/licenses/LICENSE-2.0",
+              "title": "Apache 2.0"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gplv3",
+          "display": "GPLv3",
+          "aliases": [
+            "GNU GPL v3"
+          ],
+          "tier": "fine",
+          "estShare": 0.054,
+          "sources": [
+            {
+              "url": "https://www.gnu.org/licenses/gpl-3.0.en.html",
+              "title": "GPLv3"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lgplv2dot1",
+          "display": "LGPLv2.1",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0309,
+          "sources": [
+            {
+              "url": "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.en.html",
+              "title": "LGPLv2.1"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mpl-2dot0",
+          "display": "MPL 2.0",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0155,
+          "sources": [
+            {
+              "url": "https://www.mozilla.org/en-US/MPL/2.0/",
+              "title": "Mozilla Public License 2.0"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "unlicense",
+          "display": "Unlicense",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0039,
+          "sources": [
+            {
+              "url": "https://unlicense.org/",
+              "title": "The Unlicense"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "boost-software-license",
+          "display": "Boost Software License",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0016,
+          "sources": [
+            {
+              "url": "https://www.boost.org/LICENSE_1_0.txt",
+              "title": "Boost License"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cc0",
+          "display": "CC0",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0046,
+          "sources": [
+            {
+              "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+              "title": "CC0 1.0"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "isc-license",
+          "display": "ISC License",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0032,
+          "sources": [
+            {
+              "url": "https://opensource.org/licenses/ISC",
+              "title": "ISC License"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gnu-gplv2",
+          "display": "GNU GPLv2",
+          "aliases": [
+            "GPLv2"
+          ],
+          "tier": "fine",
+          "estShare": 0.0546,
+          "sources": [
+            {
+              "url": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html",
+              "title": "GNU GPL v2"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gnu-lgplv3",
+          "display": "GNU LGPLv3",
+          "aliases": [
+            "LGPLv3"
+          ],
+          "tier": "emergent",
+          "estShare": 0.039,
+          "sources": [
+            {
+              "url": "https://www.gnu.org/licenses/lgpl-3.0.en.html",
+              "title": "GNU LGPL v3"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apache-license-1dot1",
+          "display": "Apache License 1.1",
+          "aliases": [
+            "Apache 1.1"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0234,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Apache_License",
+              "title": "Apache License"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "common-development-and-distribution-license-1dot0",
+          "display": "Common Development and Distribution License 1.0",
+          "aliases": [
+            "CDDL 1.0"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0156,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Common_Development_and_Distribution_License",
+              "title": "CDDL"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mozilla-public-license-1dot1",
+          "display": "Mozilla Public License 1.1",
+          "aliases": [
+            "MPL 1.1"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0234,
+          "sources": [
+            {
+              "url": "https://www.mozilla.org/en-US/MPL/1.1/",
+              "title": "MPL 1.1"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-public-license-ms-pl",
+          "display": "Microsoft Public License (Ms-PL)",
+          "aliases": [
+            "Ms-PL"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0156,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Microsoft_Public_License",
+              "title": "Microsoft Public License"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "wtfpl-do-what-the-f-ck-you-want-to-public-license",
+          "display": "WTFPL (Do What The F*ck You Want To Public License)",
+          "aliases": [
+            "WTFPL"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0078,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/WTFPL",
+              "title": "WTFPL"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mit-no-attribution-mit-0",
+          "display": "MIT No Attribution (MIT-0)",
+          "aliases": [
+            "MIT-0",
+            "MIT No Attribution"
+          ],
+          "tier": "fine",
+          "estShare": 0.0693,
+          "sources": [
+            {
+              "url": "https://opensource.org/licenses/MIT-0",
+              "title": "MIT No Attribution License"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bsd-zero-clause-license",
+          "display": "BSD Zero‑Clause License",
+          "aliases": [
+            "0BSD",
+            "BSD‑0‑Clause"
+          ],
+          "tier": "fine",
+          "estShare": 0.0578,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/BSD_licenses",
+              "title": "BSD licenses - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "These licences dictate how code can be reused and redistributed."
+    },
+    {
+      "id": "2026-12-08-4",
+      "dayId": "2026-12-08",
+      "position": 4,
+      "text": "Name a widely used open‑source database engine",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "postgresql",
+          "display": "PostgreSQL",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.259,
+          "sources": [
+            {
+              "url": "https://www.postgresql.org/",
+              "title": "PostgreSQL"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sqlite",
+          "display": "SQLite",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.2159,
+          "sources": [
+            {
+              "url": "https://sqlite.org/",
+              "title": "SQLite"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mariadb",
+          "display": "MariaDB",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0432,
+          "sources": [
+            {
+              "url": "https://mariadb.org/",
+              "title": "MariaDB"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mongodb",
+          "display": "MongoDB",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0345,
+          "sources": [
+            {
+              "url": "https://www.mongodb.com/",
+              "title": "MongoDB"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cassandra",
+          "display": "Cassandra",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0173,
+          "sources": [
+            {
+              "url": "https://cassandra.apache.org/",
+              "title": "Apache Cassandra"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "clickhouse",
+          "display": "ClickHouse",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0061,
+          "sources": [
+            {
+              "url": "https://clickhouse.com/",
+              "title": "ClickHouse"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "timescaledb",
+          "display": "TimescaleDB",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0043,
+          "sources": [
+            {
+              "url": "https://www.timescale.com/",
+              "title": "TimescaleDB"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "firebird",
+          "display": "Firebird",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0026,
+          "sources": [
+            {
+              "url": "https://firebirdsql.org/",
+              "title": "Firebird"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rocksdb",
+          "display": "RocksDB",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0018,
+          "sources": [
+            {
+              "url": "https://rocksdb.org/",
+              "title": "RocksDB"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "influxdb",
+          "display": "InfluxDB",
+          "aliases": [
+            "Influx DB",
+            "Influx"
+          ],
+          "tier": "fine",
+          "estShare": 0.1159,
+          "sources": [
+            {
+              "url": "https://www.influxdata.com/",
+              "title": "InfluxDB – Time Series Platform"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "neo4j",
+          "display": "Neo4j",
+          "aliases": [
+            "Neo 4j",
+            "Neo4j Graph Database"
+          ],
+          "tier": "fine",
+          "estShare": 0.0965,
+          "sources": [
+            {
+              "url": "https://neo4j.com/",
+              "title": "Neo4j Graph Database"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "arangodb",
+          "display": "ArangoDB",
+          "aliases": [
+            "Arango DB"
+          ],
+          "tier": "fine",
+          "estShare": 0.0772,
+          "sources": [
+            {
+              "url": "https://www.arangodb.com/",
+              "title": "ArangoDB – Multi-Model Database"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "duckdb",
+          "display": "DuckDB",
+          "aliases": [
+            "Duck DB"
+          ],
+          "tier": "fine",
+          "estShare": 0.0677,
+          "sources": [
+            {
+              "url": "https://duckdb.org/",
+              "title": "DuckDB – An In‑Process SQL OLAP Database Management System"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apache-hbase",
+          "display": "Apache HBase",
+          "aliases": [
+            "HBase"
+          ],
+          "tier": "fine",
+          "estShare": 0.058,
+          "sources": [
+            {
+              "url": "https://hbase.apache.org/",
+              "title": "Apache HBase – The Hadoop Database"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "These engines store and retrieve structured data for applications."
+    },
+    {
+      "id": "2026-12-08-5",
+      "dayId": "2026-12-08",
+      "position": 5,
+      "text": "Name an open weight model",
+      "category": "research",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "llama-2",
+          "display": "LLaMA 2",
+          "aliases": [
+            "Llama2",
+            "Meta LLaMA 2"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2107,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/LLaMA",
+              "title": "LLaMA"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mistral-7b",
+          "display": "Mistral 7B",
+          "aliases": [
+            "Mistral-7B"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1579,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Mistral_(large_language_model)",
+              "title": "Mistral (large language model)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "phi-2",
+          "display": "Phi-2",
+          "aliases": [
+            "Phi2"
+          ],
+          "tier": "fine",
+          "estShare": 0.1229,
+          "sources": [
+            {
+              "url": "https://huggingface.co/microsoft/phi-2",
+              "title": "Phi-2"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gemma-2b",
+          "display": "Gemma 2B",
+          "aliases": [
+            "Gemma-2B"
+          ],
+          "tier": "fine",
+          "estShare": 0.1053,
+          "sources": [
+            {
+              "url": "https://huggingface.co/google/gemma-2b",
+              "title": "Gemma 2B"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "openchat-3dot5",
+          "display": "OpenChat 3.5",
+          "aliases": [
+            "OpenChat-3.5"
+          ],
+          "tier": "fine",
+          "estShare": 0.0702,
+          "sources": [
+            {
+              "url": "https://github.com/imoneoi/openchat",
+              "title": "OpenChat"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gemma-7b",
+          "display": "Gemma 7B",
+          "aliases": [
+            "Gemma-7B"
+          ],
+          "tier": "fine",
+          "estShare": 0.0526,
+          "sources": [
+            {
+              "url": "https://huggingface.co/google/gemma-7b",
+              "title": "Gemma 7B"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "llava-1dot5",
+          "display": "LLaVA 1.5",
+          "aliases": [
+            "LLaVA-1.5"
+          ],
+          "tier": "fine",
+          "estShare": 0.0526,
+          "sources": [
+            {
+              "url": "https://github.com/haotian-liu/LLaVA",
+              "title": "LLaVA"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "yi-34b",
+          "display": "Yi 34B",
+          "aliases": [
+            "Yi-34B"
+          ],
+          "tier": "fine",
+          "estShare": 0.0526,
+          "sources": [
+            {
+              "url": "https://github.com/01-ai/Yi",
+              "title": "Yi"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gpt-neox-20b",
+          "display": "GPT-NeoX 20B",
+          "aliases": [
+            "GPT-NeoX-20B"
+          ],
+          "tier": "fine",
+          "estShare": 0.0526,
+          "sources": [
+            {
+              "url": "https://github.com/EleutherAI/gpt-neox",
+              "title": "GPT-NeoX"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mpt-7b",
+          "display": "MPT-7B",
+          "aliases": [
+            "MPT-7B-Instruct"
+          ],
+          "tier": "fine",
+          "estShare": 0.0526,
+          "sources": [
+            {
+              "url": "https://huggingface.co/mosaicml/mpt-7b",
+              "title": "MPT-7B"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "phi-3-mini",
+          "display": "Phi-3 Mini",
+          "aliases": [
+            "Phi-3-mini-4k-instruct"
+          ],
+          "tier": "emergent",
+          "estShare": 0.035,
+          "sources": [
+            {
+              "url": "https://huggingface.co/microsoft/phi-3-mini-4k-instruct",
+              "title": "Phi-3 Mini"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gemma-2b-it",
+          "display": "Gemma 2B-it",
+          "aliases": [
+            "Gemma-2B-it"
+          ],
+          "tier": "emergent",
+          "estShare": 0.035,
+          "sources": [
+            {
+              "url": "https://huggingface.co/google/gemma-2b-it",
+              "title": "Gemma 2B-it"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many publicly documented open weight models across various domains."
+    },
+    {
+      "id": "2026-12-08-6",
+      "dayId": "2026-12-08",
+      "position": 6,
+      "text": "Name a media player",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "vlc-media-player",
+          "display": "VLC Media Player",
+          "aliases": [
+            "VLC"
+          ],
+          "tier": "baseline",
+          "estShare": 0.247,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/VLC_media_player",
+              "title": "VLC media player - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "windows-media-player",
+          "display": "Windows Media Player",
+          "aliases": [
+            "WMP"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1686,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Windows_Media_Player",
+              "title": "Windows Media Player - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "itunes",
+          "display": "iTunes",
+          "aliases": [
+            "Apple Music",
+            "iTunes Player"
+          ],
+          "tier": "fine",
+          "estShare": 0.1348,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ITunes",
+              "title": "iTunes - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "winamp",
+          "display": "Winamp",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0786,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Winamp",
+              "title": "Winamp - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kmplayer",
+          "display": "KMPlayer",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0562,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/KMPlayer",
+              "title": "KMPlayer - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gom-player",
+          "display": "GOM Player",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0449,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/GOM_Player",
+              "title": "GOM Player - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "quicktime-player",
+          "display": "QuickTime Player",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0449,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/QuickTime_Player",
+              "title": "QuickTime Player - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "potplayer",
+          "display": "PotPlayer",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0449,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/PotPlayer",
+              "title": "PotPlayer - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "realplayer",
+          "display": "RealPlayer",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0337,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/RealPlayer",
+              "title": "RealPlayer - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kodi",
+          "display": "Kodi",
+          "aliases": [
+            "XBMC"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0337,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Kodi_(software)",
+              "title": "Kodi - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "aimp",
+          "display": "AIMP",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0225,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/AIMP",
+              "title": "AIMP - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jetaudio",
+          "display": "JetAudio",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0225,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/JetAudio",
+              "title": "JetAudio - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "smplayer",
+          "display": "SMPlayer",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0225,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SMPlayer",
+              "title": "SMPlayer - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "miro",
+          "display": "Miro",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0113,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Miro_(software)",
+              "title": "Miro (software) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "divx-player",
+          "display": "DivX Player",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0113,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/DivX",
+              "title": "DivX - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mediamonkey",
+          "display": "MediaMonkey",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0113,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MediaMonkey",
+              "title": "MediaMonkey - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "plex",
+          "display": "Plex",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0113,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Plex_(company)",
+              "title": "Plex - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known audio/video players spanning desktop, mobile, and web platforms."
+    },
+    {
+      "id": "2026-12-08-7",
+      "dayId": "2026-12-08",
+      "position": 7,
+      "text": "Name a cryptographic primitive",
+      "category": "research",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "hash-function",
+          "display": "Hash function",
+          "aliases": [
+            "Cryptographic hash",
+            "Hashing algorithm"
+          ],
+          "tier": "fine",
+          "estShare": 0.1274,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Cryptographic_hash_function",
+              "title": "Cryptographic hash function"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "asymmetric-encryption",
+          "display": "Asymmetric encryption",
+          "aliases": [
+            "Public‑key encryption",
+            "Public‑key cryptosystem"
+          ],
+          "tier": "fine",
+          "estShare": 0.1064,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Public-key_cryptography",
+              "title": "Public-key cryptography"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "digital-signature",
+          "display": "Digital signature",
+          "aliases": [
+            "Signature scheme"
+          ],
+          "tier": "fine",
+          "estShare": 0.0958,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Digital_signature",
+              "title": "Digital signature"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "message-authentication-code",
+          "display": "Message authentication code",
+          "aliases": [
+            "MAC",
+            "Message authentication code"
+          ],
+          "tier": "fine",
+          "estShare": 0.0958,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Message_authentication_code",
+              "title": "Message authentication code"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "key-derivation-function",
+          "display": "Key derivation function",
+          "aliases": [
+            "KDF",
+            "Key stretching"
+          ],
+          "tier": "fine",
+          "estShare": 0.0851,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Key_derivation_function",
+              "title": "Key derivation function"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "zero-knowledge-proof",
+          "display": "Zero‑knowledge proof",
+          "aliases": [
+            "ZKP"
+          ],
+          "tier": "fine",
+          "estShare": 0.0745,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Zero-knowledge_proof",
+              "title": "Zero-knowledge proof"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "elliptic-curve-cryptography",
+          "display": "Elliptic curve cryptography",
+          "aliases": [
+            "ECC"
+          ],
+          "tier": "fine",
+          "estShare": 0.0639,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Elliptic-curve_cryptography",
+              "title": "Elliptic-curve cryptography"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "diffie-hellman-key-exchange",
+          "display": "Diffie–Hellman key exchange",
+          "aliases": [
+            "DH"
+          ],
+          "tier": "fine",
+          "estShare": 0.0639,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Diffie%E2%80%93Hellman_key_exchange",
+              "title": "Diffie–Hellman key exchange"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "random-number-generator",
+          "display": "Random number generator",
+          "aliases": [
+            "RNG",
+            "Cryptographically secure RNG"
+          ],
+          "tier": "fine",
+          "estShare": 0.0533,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Cryptographically_secure_pseudorandom_number_generator",
+              "title": "Cryptographically secure pseudorandom number generator"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "message-digest-algorithm",
+          "display": "Message‑digest algorithm",
+          "aliases": [
+            "MD5",
+            "RIPEMD"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0425,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Message-digest_algorithm",
+              "title": "Message-digest algorithm"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "authenticated-encryption",
+          "display": "Authenticated encryption",
+          "aliases": [
+            "AEAD",
+            "GCM mode"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0425,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Authenticated_encryption",
+              "title": "Authenticated encryption"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "key-exchange-protocol",
+          "display": "Key exchange protocol",
+          "aliases": [
+            "Key agreement"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0425,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Key_exchange",
+              "title": "Key exchange"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ring-signature",
+          "display": "Ring signature",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0319,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Ring_signature",
+              "title": "Ring signature"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "blind-signature",
+          "display": "Blind signature",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0319,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Blind_signature",
+              "title": "Blind signature"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "commitment-scheme",
+          "display": "Commitment scheme",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0213,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Commitment_scheme",
+              "title": "Commitment scheme"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "oblivious-transfer",
+          "display": "Oblivious transfer",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0213,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Oblivious_transfer",
+              "title": "Oblivious transfer"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known primitives such as hash functions, block ciphers, and public‑key algorithms that can be listed."
+    }
+  ],
+  "createdBy": {
+    "pipelineVersion": "content-v0",
+    "models": [
+      "groq:openai/gpt-oss-120b"
+    ]
+  }
+}
