@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from "vitest";
 import { type ApiClient, ApiError } from "../api";
 import { createSessionController } from "./controller";
 import {
+  EMPTY_DAY_MESSAGE,
   JUDGE_RESTING_MESSAGE,
   NO_SIGNAL_MESSAGE,
   type SessionSnapshot,
@@ -169,6 +170,29 @@ describe("start", () => {
     expect(e.message.length).toBeGreaterThan(0);
     await t.c.start();
     expect(t.snap().phase).toBe("intro");
+  });
+
+  it("a 404 from the day endpoint shows the calm empty state, not an error (P2-48)", async () => {
+    const t = setup();
+    t.api.getToday.mockRejectedValueOnce(new ApiError("not_found"));
+    await t.c.start();
+    const e = phase(t.snap(), "empty");
+    expect(e.message).toBe(EMPTY_DAY_MESSAGE);
+    expect(e.message).toContain("00:00 UTC");
+    // The empty state offers no retry: starting again cannot conjure a day.
+    expect(t.snap()).not.toHaveProperty("canRetry");
+    // A later start (tomorrow, or once the day is published) still recovers.
+    await t.c.start();
+    expect(t.snap().phase).toBe("intro");
+  });
+
+  it("a network failure on the day load keeps the error phase with its retry (P2-48)", async () => {
+    const t = setup();
+    t.api.getToday.mockRejectedValueOnce(new ApiError("network"));
+    await t.c.start();
+    expect(t.snap().phase).toBe("error");
+    expect(phase(t.snap(), "error").canRetry).toBe(true);
+    expect(t.snap().phase).not.toBe("empty");
   });
 
   it("reports a reset when stored data is corrupt", async () => {

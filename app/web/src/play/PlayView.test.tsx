@@ -134,6 +134,31 @@ describe("PlayView phases", () => {
     expect(h).toContain("Retry");
   });
 
+  it("a 404 from the day endpoint shows the calm empty state with no Retry (P2-48)", async () => {
+    const t = setup();
+    t.api.getToday.mockRejectedValueOnce(new ApiError("not_found"));
+    t.director.attach();
+    await t.controller.start();
+    const h = html(t);
+    expect(h).toContain("No puzzle yet today.");
+    expect(h).toContain("A new puzzle appears each day at 00:00 UTC.");
+    // The old blame copy is gone, and no Retry is offered: it cannot work here.
+    expect(h).not.toContain("We couldn&#x27;t find that one.");
+    expect(h).not.toContain(">Retry<");
+    // The empty state leaves the page to the hero, like the error state does.
+    expect(isPlayingPhase(t.director.getView().snapshot.phase)).toBe(false);
+  });
+
+  it("a network failure on the day load keeps its Retry (P2-48)", async () => {
+    const t = setup();
+    t.api.getToday.mockRejectedValueOnce(new ApiError("network"));
+    t.director.attach();
+    await t.controller.start();
+    const h = html(t);
+    expect(h).toContain(">Retry<");
+    expect(h).not.toContain("No puzzle yet today.");
+  });
+
   it("loading: the boot copy", async () => {
     const t = setup();
     t.director.attach();

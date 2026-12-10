@@ -360,12 +360,17 @@ export const PLAYING_CLASS = "hb-playing";
 
 /**
  * True while the game screen fills the viewport: every run phase, the recap included.
- * The title (intro) and the boot and error states leave the page to the hero and the
- * panels. The recap ends the playing state by going home (D-118): the session returns
+ * The title (intro) and the boot, error and empty states leave the page to the hero and
+ * the panels. The recap ends the playing state by going home (D-118): the session returns
  * to the intro, so no dismissal state exists.
  */
 export function isPlayingPhase(phase: SessionSnapshot["phase"]): boolean {
-  return phase !== "intro" && phase !== "loading" && phase !== "error";
+  return (
+    phase !== "intro" &&
+    phase !== "loading" &&
+    phase !== "error" &&
+    phase !== "empty"
+  );
 }
 
 /**
@@ -499,6 +504,14 @@ function Center({ view, a }: { view: DirectorView; a: PlayActions }) {
           >
             Retry
           </button>
+        </Panel>
+      );
+    case "empty":
+      // No day is published for today (P2-48): the calm empty state. No Retry —
+      // starting again cannot conjure a day; the panel keeps the home look.
+      return (
+        <Panel>
+          <p role="status">{s.message}</p>
         </Panel>
       );
     case "intro":
@@ -802,7 +815,8 @@ export function PlayView({
   if (s.phase === "timeout" && s.revealFailed) {
     notes.push("Couldn't load the rarity this time. Your timeout is saved.");
   }
-  const hasControls = s.phase !== "loading" && s.phase !== "error";
+  const hasControls =
+    s.phase !== "loading" && s.phase !== "error" && s.phase !== "empty";
   // The shell wiring (D-077): while a run is in progress the body carries the playing class,
   // so the hero and the panels hide and the page does not scroll; on the way home the class
   // drops and the scroll resets to the top. The recap ends it by going home (D-118).
