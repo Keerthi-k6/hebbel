@@ -29,6 +29,7 @@ import { tmpRoot } from "./testkit.ts";
 import {
   drawTopics,
   loadFailedSubjects,
+  recordFailedSubject,
   TOPIC_POOL,
   usedTopics,
 } from "./topics.ts";
@@ -831,6 +832,44 @@ describe("content:fill (D-112)", () => {
     expect(result.results).toHaveLength(0);
     expect(result.stopped).toContain("90% early-stop mark");
     expect(result.stopped).toContain("Resume at");
+    expect(result.summary).toContain("Stopped before the range finished");
+  });
+
+  it("stops the run with the extend-the-pool message when the plan step cannot supply seven clear subjects (P2-47)", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    // Every topic but six is on the failed-subject list, so the plan step for
+    // the first day cannot supply seven clear subjects.
+    const keep = new Set([
+      "game engine",
+      "compiler",
+      "debugger",
+      "linter",
+      "text editor",
+      "web browser",
+    ]);
+    for (const t of TOPIC_POOL) {
+      if (!keep.has(t.topic))
+        recordFailedSubject(root, t.topic, "2026-12-01", new Date(0));
+    }
+    // No replies queued: any provider call would fail the test.
+    const run = fakeGroq([]);
+    const v = verifyFake(root, {});
+    const result = await fill(root, {
+      provider: run.provider,
+      from: "2026-12-02",
+      days: 2,
+      verify: v.verify,
+    });
+    // The stop names how many subjects remain and the fix.
+    expect(result.stopped).toMatch(/has 6 unused, unfailed topics left/);
+    expect(result.stopped).toContain("extend the pool");
+    // The run stopped at the first day; the second never started, and no
+    // provider call was spent.
+    expect(run.requests).toHaveLength(0);
+    expect(v.calls).toHaveLength(0);
+    expect(result.results).toHaveLength(1);
+    expect(result.results[0]?.status).toBe("failed");
     expect(result.summary).toContain("Stopped before the range finished");
   });
 });

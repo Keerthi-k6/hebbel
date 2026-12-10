@@ -694,6 +694,12 @@ const draftPromptAnswersWithRepair = async (
  * Drafts days into content/staging/days/ in smaller calls (D-109): one call
  * for the seven prompt texts, then one call per prompt for its answers. Every
  * call goes through the provider's P2-15 token budget for the generate role.
+ * Since P2-47 the plan step excludes, before any provider call, every subject
+ * and every prompt text the published days, the other staged days and the
+ * failed list already hold: the draw never offers one, the guard refuses a
+ * drifted draw, and the request names the excluded subjects alongside the
+ * avoid list. When the pool cannot supply seven clear subjects the run stops
+ * with the extend-the-pool message instead of drafting a duplicate.
  * Returns the written file paths.
  */
 export async function generate(
@@ -726,14 +732,37 @@ export async function generate(
     // Topic seeding (D-110): seven concrete assigned subjects drawn from the
     // curated pool, skipping every subject the staged and published days
     // already use (P2-40: the full used-subject set, not just the exact stem
-    // matches) and the ones drawn earlier in this run. The draw is seeded by
-    // the day id, so the same day always gets the same topics.
+    // matches — every published day and every other staged day, not just this
+    // one), the ones drawn earlier in this run, and since P2-47 every topic
+    // whose plain phrasing would repeat or nearly duplicate a used text — the
+    // text-level exclusion, applied before a draft is spent on it, not caught
+    // by the post-draft duplicate gate. The draw is seeded by the day id, so
+    // the same day always gets the same topics.
     const used = new Set<string>([...usedSubjects(root), ...drawnUsed]);
-    const topics = drawTopics(dayId, used, TOPIC_POOL, failed);
+    const topics = drawTopics(dayId, used, TOPIC_POOL, failed, avoid);
+    // The plan-time guard (P2-40, P2-47): a drawn topic that is not fresh is
+    // refused here, before any model call is spent, so a drifted draw can
+    // never cost a call.
+    for (const t of topics) assertFreshTopic(t, used);
     for (const t of topics) drawnUsed.add(t.topic);
+    // The subject exclusion list (P2-47): every subject the published days,
+    // the other staged days, the earlier days of this run and the failed list
+    // hold, minus this day's own assigned subjects. It joins the avoid list in
+    // the request, so the model cannot paraphrase its way onto a subject
+    // another prompt already uses — the near-identical texts such a paraphrase
+    // would produce are excluded before the draft, not redrafted after it.
+    const assigned = new Set(topics.map((t) => t.topic));
+    const excludedSubjects = [...used].filter((s) => !assigned.has(s)).sort();
     const baseUser = [
       `Day ${dayId}. The subject of each of the seven prompts is assigned. Write prompt n about its assigned subject and category only:`,
       ...topics.map((t, n) => `${n + 1}. ${t.topic} (category: ${t.category})`),
+      ...(excludedSubjects.length > 0
+        ? [
+            "",
+            "Subjects already used by prompts on other days. Do not write about any of these subjects, not even from a new angle:",
+            ...excludedSubjects.map((s, n) => `${n + 1}. ${s}`),
+          ]
+        : []),
       ...(avoid.length > 0
         ? [
             "",
