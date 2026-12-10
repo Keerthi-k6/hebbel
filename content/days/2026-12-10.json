@@ -1,0 +1,1711 @@
+{
+  "schemaVersion": 1,
+  "dayId": "2026-12-10",
+  "number": 9,
+  "status": "published",
+  "contentVersion": "h05bd95ae836d",
+  "prompts": [
+    {
+      "id": "2026-12-10-1",
+      "dayId": "2026-12-10",
+      "position": 1,
+      "text": "Name a GPU or accelerator programming framework",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "cuda",
+          "display": "CUDA",
+          "aliases": [
+            "Compute Unified Device Architecture"
+          ],
+          "tier": "slop",
+          "estShare": 0.3903,
+          "sources": [
+            {
+              "url": "https://developer.nvidia.com/cuda-toolkit",
+              "title": "NVIDIA CUDA Toolkit"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "opencl",
+          "display": "OpenCL",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.2601,
+          "sources": [
+            {
+              "url": "https://www.khronos.org/opencl/",
+              "title": "Khronos OpenCL"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rocm",
+          "display": "ROCm",
+          "aliases": [
+            "Radeon Open Compute"
+          ],
+          "tier": "fine",
+          "estShare": 0.0607,
+          "sources": [
+            {
+              "url": "https://rocmdocs.amd.com/",
+              "title": "ROCm Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sycl",
+          "display": "SYCL",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0434,
+          "sources": [
+            {
+              "url": "https://www.khronos.org/sycl/",
+              "title": "Khronos SYCL"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "metal-performance-shaders",
+          "display": "Metal Performance Shaders",
+          "aliases": [
+            "MPS"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0347,
+          "sources": [
+            {
+              "url": "https://developer.apple.com/metal/Performance-Shaders/",
+              "title": "Apple Metal Performance Shaders"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "oneapi-dpcplusplus",
+          "display": "oneAPI DPC++",
+          "aliases": [
+            "Data Parallel C++"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0173,
+          "sources": [
+            {
+              "url": "https://www.oneapi.com/",
+              "title": "oneAPI"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hip",
+          "display": "HIP",
+          "aliases": [
+            "Heterogeneous‑Compute Interface for Portability"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0087,
+          "sources": [
+            {
+              "url": "https://github.com/ROCm-Developer-Tools/HIP",
+              "title": "HIP GitHub"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "openacc",
+          "display": "OpenACC",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0043,
+          "sources": [
+            {
+              "url": "https://www.openacc.org/",
+              "title": "OpenACC"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "metal-shading-language",
+          "display": "Metal Shading Language",
+          "aliases": [
+            "MSL",
+            "Apple Metal"
+          ],
+          "tier": "fine",
+          "estShare": 0.0516,
+          "sources": [
+            {
+              "url": "https://developer.apple.com/metal/",
+              "title": "Apple Metal"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "opengl-compute-shaders",
+          "display": "OpenGL Compute Shaders",
+          "aliases": [
+            "GL Compute"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0344,
+          "sources": [
+            {
+              "url": "https://www.khronos.org/opengl/wiki/Compute_Shader",
+              "title": "OpenGL Compute Shader"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tensorrt",
+          "display": "TensorRT",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0257,
+          "sources": [
+            {
+              "url": "https://developer.nvidia.com/tensorrt",
+              "title": "NVIDIA TensorRT"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cuda-fortran",
+          "display": "CUDA Fortran",
+          "aliases": [
+            "PGI CUDA Fortran"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0172,
+          "sources": [
+            {
+              "url": "https://developer.nvidia.com/cuda-fortran",
+              "title": "CUDA Fortran"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cplusplus-amp",
+          "display": "C++ AMP",
+          "aliases": [
+            "Accelerated Massive Parallelism"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0172,
+          "sources": [
+            {
+              "url": "https://learn.microsoft.com/en-us/cpp/parallel/amp/",
+              "title": "C++ AMP"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "halide",
+          "display": "Halide",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0172,
+          "sources": [
+            {
+              "url": "https://halide-lang.org/",
+              "title": "Halide Language"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tvm",
+          "display": "TVM",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0172,
+          "sources": [
+            {
+              "url": "https://tvm.apache.org/",
+              "title": "Apache TVM"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Frameworks let developers write code that runs on GPUs or specialized accelerators."
+    },
+    {
+      "id": "2026-12-10-2",
+      "dayId": "2026-12-10",
+      "position": 2,
+      "text": "Name a configuration management tool",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "ansible",
+          "display": "Ansible",
+          "aliases": [
+            "ansible"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1907,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Ansible_(software)",
+              "title": "Ansible (software) – Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "puppet",
+          "display": "Puppet",
+          "aliases": [
+            "puppet"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1747,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Puppet_(software)",
+              "title": "Puppet (software) – Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "chef",
+          "display": "Chef",
+          "aliases": [
+            "chef"
+          ],
+          "tier": "fine",
+          "estShare": 0.143,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Chef_(software)",
+              "title": "Chef (software) – Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "saltstack",
+          "display": "SaltStack",
+          "aliases": [
+            "salt",
+            "saltstack"
+          ],
+          "tier": "fine",
+          "estShare": 0.1271,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Salt_(software)",
+              "title": "Salt (software) – Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cfengine",
+          "display": "CFEngine",
+          "aliases": [
+            "cfengine"
+          ],
+          "tier": "fine",
+          "estShare": 0.0795,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/CFEngine",
+              "title": "CFEngine – Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rudder",
+          "display": "Rudder",
+          "aliases": [
+            "rudder"
+          ],
+          "tier": "fine",
+          "estShare": 0.0635,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Rudder_(software)",
+              "title": "Rudder (software) – Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bcfg2",
+          "display": "Bcfg2",
+          "aliases": [
+            "bcfg2"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0476,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Bcfg2",
+              "title": "Bcfg2 – Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "puppet-bolt",
+          "display": "Puppet Bolt",
+          "aliases": [
+            "bolt"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0318,
+          "sources": [
+            {
+              "url": "https://puppet.com/docs/bolt/latest/bolt.html",
+              "title": "Puppet Bolt Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ansible-tower",
+          "display": "Ansible Tower",
+          "aliases": [
+            "tower"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0318,
+          "sources": [
+            {
+              "url": "https://docs.ansible.com/ansible-tower/latest/html/",
+              "title": "Ansible Tower Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-desired-state-configuration",
+          "display": "Microsoft Desired State Configuration",
+          "aliases": [
+            "DSC",
+            "PowerShell DSC"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0318,
+          "sources": [
+            {
+              "url": "https://learn.microsoft.com/en-us/powershell/dsc/overview",
+              "title": "Overview of Desired State Configuration"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "foreman",
+          "display": "Foreman",
+          "aliases": [
+            "foreman"
+          ],
+          "tier": "frontier",
+          "estShare": 0.008,
+          "sources": [
+            {
+              "url": "https://theforeman.org/",
+              "title": "Foreman – Official Site"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "puppet-enterprise",
+          "display": "Puppet Enterprise",
+          "aliases": [
+            "PE"
+          ],
+          "tier": "fine",
+          "estShare": 0.0705,
+          "sources": [
+            {
+              "url": "https://puppet.com/docs/bolt/latest/bolt.html",
+              "title": "Puppet Bolt Documentation"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known tools for managing system configurations, from long‑standing solutions to newer open‑source projects."
+    },
+    {
+      "id": "2026-12-10-3",
+      "dayId": "2026-12-10",
+      "position": 3,
+      "text": "Name an open‑source software licence",
+      "category": "history",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "mit-license",
+          "display": "MIT License",
+          "aliases": [],
+          "tier": "slop",
+          "estShare": 0.3222,
+          "sources": [
+            {
+              "url": "https://opensource.org/licenses/MIT",
+              "title": "MIT License"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gnu-gplv3",
+          "display": "GNU GPLv3",
+          "aliases": [
+            "GPLv3"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2688,
+          "sources": [
+            {
+              "url": "https://www.gnu.org/licenses/gpl-3.0.html",
+              "title": "GPLv3"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "eclipse-public-license-2dot0",
+          "display": "Eclipse Public License 2.0",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0216,
+          "sources": [
+            {
+              "url": "https://www.eclipse.org/legal/epl-2.0/",
+              "title": "EPL 2.0"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gnu-lgplv2dot1",
+          "display": "GNU LGPLv2.1",
+          "aliases": [
+            "LGPLv2.1"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0323,
+          "sources": [
+            {
+              "url": "https://www.gnu.org/licenses/lgpl-2.1.html",
+              "title": "LGPLv2.1"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "unlicense",
+          "display": "Unlicense",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0107,
+          "sources": [
+            {
+              "url": "https://unlicense.org/",
+              "title": "The Unlicense"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gnu-gplv2",
+          "display": "GNU GPLv2",
+          "aliases": [
+            "GPLv2",
+            "GNU General Public License version 2"
+          ],
+          "tier": "fine",
+          "estShare": 0.0753,
+          "sources": [
+            {
+              "url": "https://www.gnu.org/licenses/gpl-2.0.html",
+              "title": "GNU GPL v2"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gnu-lgplv3",
+          "display": "GNU LGPLv3",
+          "aliases": [
+            "LGPLv3",
+            "GNU Lesser General Public License version 3"
+          ],
+          "tier": "fine",
+          "estShare": 0.0646,
+          "sources": [
+            {
+              "url": "https://www.gnu.org/licenses/lgpl-3.0.html",
+              "title": "GNU LGPL v3"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bsd-2-clause-simplified-license",
+          "display": "BSD 2‑Clause \"Simplified\" License",
+          "aliases": [
+            "BSD 2‑Clause",
+            "FreeBSD License"
+          ],
+          "tier": "fine",
+          "estShare": 0.0537,
+          "sources": [
+            {
+              "url": "https://opensource.org/licenses/BSD-2-Clause",
+              "title": "BSD 2‑Clause License"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "artistic-license-2dot0",
+          "display": "Artistic License 2.0",
+          "aliases": [
+            "Perl Artistic License 2.0"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0323,
+          "sources": [
+            {
+              "url": "https://opensource.org/licenses/Artistic-2.0",
+              "title": "Artistic License 2.0"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "isc-license",
+          "display": "ISC License",
+          "aliases": [
+            "Internet Systems Consortium License"
+          ],
+          "tier": "fine",
+          "estShare": 0.0646,
+          "sources": [
+            {
+              "url": "https://opensource.org/licenses/ISC",
+              "title": "ISC License"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gnu-fdl-1dot3",
+          "display": "GNU FDL 1.3",
+          "aliases": [
+            "GFDL 1.3",
+            "Free Documentation License"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0216,
+          "sources": [
+            {
+              "url": "https://www.gnu.org/licenses/fdl-1.3.html",
+              "title": "GNU Free Documentation License 1.3"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "public-domain-dedication-and-license-pddl",
+          "display": "Public Domain Dedication and License (PDDL)",
+          "aliases": [
+            "PDDL"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0107,
+          "sources": [
+            {
+              "url": "https://opendatacommons.org/licenses/pddl/",
+              "title": "PDDL"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "open-software-license-3dot0",
+          "display": "Open Software License 3.0",
+          "aliases": [
+            "OSL‑3.0"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0216,
+          "sources": [
+            {
+              "url": "https://opensource.org/licenses/OSL-3.0",
+              "title": "Open Software License 3.0"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Licences define how code can be used, modified, and redistributed."
+    },
+    {
+      "id": "2026-12-10-4",
+      "dayId": "2026-12-10",
+      "position": 4,
+      "text": "Name a payment processor",
+      "category": "companies",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "paypal",
+          "display": "PayPal",
+          "aliases": [
+            "Pay Pal"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2042,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/PayPal",
+              "title": "PayPal"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "stripe",
+          "display": "Stripe",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.1667,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Stripe_(company)",
+              "title": "Stripe (company)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "square",
+          "display": "Square",
+          "aliases": [
+            "Block, Inc."
+          ],
+          "tier": "fine",
+          "estShare": 0.1111,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Square,_Inc.",
+              "title": "Square, Inc."
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "adyen",
+          "display": "Adyen",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0741,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Adyen",
+              "title": "Adyen"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "worldpay",
+          "display": "Worldpay",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0649,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Worldpay",
+              "title": "Worldpay"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "braintree",
+          "display": "Braintree",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0556,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Braintree_(company)",
+              "title": "Braintree (company)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "authorizedotnet",
+          "display": "Authorize.Net",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0462,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Authorize.Net",
+              "title": "Authorize.Net"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "amazon-pay",
+          "display": "Amazon Pay",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0462,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Amazon_Pay",
+              "title": "Amazon Pay"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-pay",
+          "display": "Google Pay",
+          "aliases": [
+            "Google Pay (service)"
+          ],
+          "tier": "emergent",
+          "estShare": 0.037,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Google_Pay",
+              "title": "Google Pay"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apple-pay",
+          "display": "Apple Pay",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.037,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Apple_Pay",
+              "title": "Apple Pay"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "klarna",
+          "display": "Klarna",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0277,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Klarna",
+              "title": "Klarna"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "shopify-payments",
+          "display": "Shopify Payments",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0277,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Shopify_Payments",
+              "title": "Shopify Payments"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "payoneer",
+          "display": "Payoneer",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0277,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Payoneer",
+              "title": "Payoneer"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "skrill",
+          "display": "Skrill",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0185,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Skrill",
+              "title": "Skrill"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "wepay",
+          "display": "WePay",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0185,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/WePay",
+              "title": "WePay"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "alipay",
+          "display": "Alipay",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0185,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Alipay",
+              "title": "Alipay"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "payu",
+          "display": "PayU",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0092,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/PayU",
+              "title": "PayU"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "venmo",
+          "display": "Venmo",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0092,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Venmo",
+              "title": "Venmo"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Lists widely used companies that handle online and offline transactions"
+    },
+    {
+      "id": "2026-12-10-5",
+      "dayId": "2026-12-10",
+      "position": 5,
+      "text": "Name a software company founded before the year 2000",
+      "category": "companies",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "microsoft",
+          "display": "Microsoft",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.1813,
+          "sources": [
+            {
+              "url": "https://www.microsoft.com/",
+              "title": "Microsoft"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "oracle",
+          "display": "Oracle",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0874,
+          "sources": [
+            {
+              "url": "https://www.oracle.com/",
+              "title": "Oracle"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "adobe",
+          "display": "Adobe",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0729,
+          "sources": [
+            {
+              "url": "https://www.adobe.com/",
+              "title": "Adobe"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sap",
+          "display": "SAP",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0583,
+          "sources": [
+            {
+              "url": "https://www.sap.com/",
+              "title": "SAP"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "red-hat",
+          "display": "Red Hat",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.051,
+          "sources": [
+            {
+              "url": "https://www.redhat.com/",
+              "title": "Red Hat"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sun-microsystems",
+          "display": "Sun Microsystems",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0291,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Sun_Microsystems",
+              "title": "Sun Microsystems"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "novell",
+          "display": "Novell",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0219,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Novell",
+              "title": "Novell"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apple-incdot",
+          "display": "Apple Inc.",
+          "aliases": [
+            "Apple"
+          ],
+          "tier": "fine",
+          "estShare": 0.0829,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Apple_Inc.",
+              "title": "Apple Inc."
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cisco-systems",
+          "display": "Cisco Systems",
+          "aliases": [
+            "Cisco"
+          ],
+          "tier": "fine",
+          "estShare": 0.0623,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Cisco_Systems",
+              "title": "Cisco Systems"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "amazondotcom-incdot",
+          "display": "Amazon.com, Inc.",
+          "aliases": [
+            "Amazon"
+          ],
+          "tier": "fine",
+          "estShare": 0.076,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Amazon_(company)",
+              "title": "Amazon (company)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-llc",
+          "display": "Google LLC",
+          "aliases": [
+            "Google"
+          ],
+          "tier": "fine",
+          "estShare": 0.0691,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Google",
+              "title": "Google"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dell-technologies",
+          "display": "Dell Technologies",
+          "aliases": [
+            "Dell"
+          ],
+          "tier": "fine",
+          "estShare": 0.0554,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Dell_Technologies",
+              "title": "Dell Technologies"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "salesforcedotcom",
+          "display": "Salesforce.com",
+          "aliases": [
+            "Salesforce"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0485,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Salesforce",
+              "title": "Salesforce"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hewlett-packard-company",
+          "display": "Hewlett‑Packard Company",
+          "aliases": [
+            "HP",
+            "Hewlett Packard"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0485,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Hewlett_Packard",
+              "title": "Hewlett Packard"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "borland-software-corporation",
+          "display": "Borland Software Corporation",
+          "aliases": [
+            "Borland"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0346,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Borland",
+              "title": "Borland"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "netscape-communications-corporation",
+          "display": "Netscape Communications Corporation",
+          "aliases": [
+            "Netscape"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0208,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Netscape",
+              "title": "Netscape"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "These firms have been shaping the industry for over two decades."
+    },
+    {
+      "id": "2026-12-10-6",
+      "dayId": "2026-12-10",
+      "position": 6,
+      "text": "Name an AI research lab that publishes papers",
+      "category": "research",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "openai",
+          "display": "OpenAI",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1255,
+          "sources": [
+            {
+              "url": "https://openai.com/research/",
+              "title": "OpenAI Research"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-research",
+          "display": "Microsoft Research",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1047,
+          "sources": [
+            {
+              "url": "https://www.microsoft.com/en-us/research/",
+              "title": "Microsoft Research"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "stanford-ai-lab",
+          "display": "Stanford AI Lab",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.014,
+          "sources": [
+            {
+              "url": "http://ai.stanford.edu/",
+              "title": "Stanford AI Lab"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "anthropic",
+          "display": "Anthropic",
+          "aliases": [
+            "Anthropic AI"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0485,
+          "sources": [
+            {
+              "url": "https://www.anthropic.com/",
+              "title": "Anthropic"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nvidia-research",
+          "display": "NVIDIA Research",
+          "aliases": [
+            "NVIDIA AI Research"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0414,
+          "sources": [
+            {
+              "url": "https://research.nvidia.com/",
+              "title": "NVIDIA Research"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apple-machine-learning-research",
+          "display": "Apple Machine Learning Research",
+          "aliases": [
+            "Apple AI Lab",
+            "Apple ML Research"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0344,
+          "sources": [
+            {
+              "url": "https://machinelearning.apple.com/",
+              "title": "Apple Machine Learning Research"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "adobe-research",
+          "display": "Adobe Research",
+          "aliases": [
+            "Adobe AI Research"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0206,
+          "sources": [
+            {
+              "url": "https://research.adobe.com/",
+              "title": "Adobe Research"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "stanford-institute-for-human-centered-ai-hai",
+          "display": "Stanford Institute for Human-Centered AI (HAI)",
+          "aliases": [
+            "Stanford HAI"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0138,
+          "sources": [
+            {
+              "url": "https://hai.stanford.edu/",
+              "title": "Stanford HAI"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-brain",
+          "display": "Google Brain",
+          "aliases": [
+            "Google Brain Team"
+          ],
+          "tier": "fine",
+          "estShare": 0.1328,
+          "sources": [
+            {
+              "url": "https://ai.google/research/teams/brain",
+              "title": "Google Brain"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "allen-institute-for-ai-ai2",
+          "display": "Allen Institute for AI (AI2)",
+          "aliases": [
+            "AI2"
+          ],
+          "tier": "fine",
+          "estShare": 0.0994,
+          "sources": [
+            {
+              "url": "https://allenai.org/",
+              "title": "Allen Institute for AI"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "berkeley-ai-research-bair-lab",
+          "display": "Berkeley AI Research (BAIR) Lab",
+          "aliases": [
+            "BAIR"
+          ],
+          "tier": "fine",
+          "estShare": 0.0885,
+          "sources": [
+            {
+              "url": "https://bair.berkeley.edu/",
+              "title": "Berkeley AI Research"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "meta-ai",
+          "display": "Meta AI",
+          "aliases": [
+            "Meta AI Research"
+          ],
+          "tier": "fine",
+          "estShare": 0.1216,
+          "sources": [
+            {
+              "url": "https://ai.facebook.com/",
+              "title": "Meta AI"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-ai-for-good-lab",
+          "display": "Microsoft AI for Good Lab",
+          "aliases": [
+            "AI for Good"
+          ],
+          "tier": "fine",
+          "estShare": 0.0664,
+          "sources": [
+            {
+              "url": "https://www.microsoft.com/en-us/ai/ai-for-good",
+              "title": "Microsoft AI for Good"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "eth-ai-center",
+          "display": "ETH AI Center",
+          "aliases": [
+            "ETH Zurich AI Center"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0442,
+          "sources": [
+            {
+              "url": "https://ai.ethz.ch/",
+              "title": "ETH AI Center"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "stanford-vision-and-learning-lab-svl",
+          "display": "Stanford Vision and Learning Lab (SVL)",
+          "aliases": [
+            "SVL"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0442,
+          "sources": [
+            {
+              "url": "http://svl.stanford.edu/",
+              "title": "Stanford Vision and Learning Lab"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "These labs conduct cutting‑edge work and share results publicly."
+    },
+    {
+      "id": "2026-12-10-7",
+      "dayId": "2026-12-10",
+      "position": 7,
+      "text": "Name a cybersecurity company",
+      "category": "companies",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "palo-alto-networks",
+          "display": "Palo Alto Networks",
+          "aliases": [
+            "PAN",
+            "PaloAlto Networks"
+          ],
+          "tier": "fine",
+          "estShare": 0.1203,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Palo_Alto_Networks",
+              "title": "Palo Alto Networks"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "crowdstrike",
+          "display": "CrowdStrike",
+          "aliases": [
+            "CS",
+            "Crowd Strike"
+          ],
+          "tier": "fine",
+          "estShare": 0.11,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/CrowdStrike",
+              "title": "CrowdStrike"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fortinet",
+          "display": "Fortinet",
+          "aliases": [
+            "FortiNet"
+          ],
+          "tier": "fine",
+          "estShare": 0.1,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Fortinet",
+              "title": "Fortinet"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "check-point-software-technologies",
+          "display": "Check Point Software Technologies",
+          "aliases": [
+            "Check Point",
+            "CheckPoint"
+          ],
+          "tier": "fine",
+          "estShare": 0.0899,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Check_Point_Software_Technologies",
+              "title": "Check Point Software Technologies"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cisco-systems",
+          "display": "Cisco Systems",
+          "aliases": [
+            "Cisco"
+          ],
+          "tier": "fine",
+          "estShare": 0.08,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Cisco_Systems",
+              "title": "Cisco Systems"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fireeye",
+          "display": "FireEye",
+          "aliases": [
+            "Mandiant"
+          ],
+          "tier": "fine",
+          "estShare": 0.07,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/FireEye",
+              "title": "FireEye"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mcafee",
+          "display": "McAfee",
+          "aliases": [
+            "McAfee Corp"
+          ],
+          "tier": "fine",
+          "estShare": 0.07,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/McAfee",
+              "title": "McAfee"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "symantec",
+          "display": "Symantec",
+          "aliases": [
+            "NortonLifeLock"
+          ],
+          "tier": "fine",
+          "estShare": 0.06,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Symantec",
+              "title": "Symantec"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "trend-micro",
+          "display": "Trend Micro",
+          "aliases": [
+            "TrendMicro"
+          ],
+          "tier": "fine",
+          "estShare": 0.06,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Trend_Micro",
+              "title": "Trend Micro"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "qualys",
+          "display": "Qualys",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.05,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Qualys",
+              "title": "Qualys"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "proofpoint",
+          "display": "Proofpoint",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Proofpoint,_Inc.",
+              "title": "Proofpoint"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "carbon-black",
+          "display": "Carbon Black",
+          "aliases": [
+            "VMware Carbon Black"
+          ],
+          "tier": "emergent",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Carbon_Black_(company)",
+              "title": "Carbon Black"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sentinelone",
+          "display": "SentinelOne",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SentinelOne",
+              "title": "SentinelOne"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "darktrace",
+          "display": "Darktrace",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.03,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Darktrace",
+              "title": "Darktrace"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tenable",
+          "display": "Tenable",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0199,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Tenable,_Inc.",
+              "title": "Tenable"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "zscaler",
+          "display": "Zscaler",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0199,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Zscaler",
+              "title": "Zscaler"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known firms that specialize in cybersecurity, offering a range of answers from large vendors to niche specialists."
+    }
+  ],
+  "createdBy": {
+    "pipelineVersion": "content-v0",
+    "models": [
+      "groq:openai/gpt-oss-120b"
+    ]
+  }
+}
