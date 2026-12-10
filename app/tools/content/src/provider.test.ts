@@ -568,6 +568,78 @@ describe("daily limit", () => {
     expect(calls).toBe(2);
     expect(sleeps).toEqual([1000 + RETRY_AFTER_PADDING_MS]);
   });
+
+  it("carries the provider's own limit and used numbers off the real 429 body (P2-46)", async () => {
+    const fetchImpl: typeof fetch = async () =>
+      new Response(
+        JSON.stringify({
+          error: {
+            message:
+              "Rate limit reached for model openai/gpt-oss-120b on tokens per day (TPD): Limit 200000, Used 199118",
+          },
+        }),
+        { status: 429, headers: { "retry-after": "3600" } },
+      );
+    const provider = providerFromEnv(
+      { GROQ_API_KEY: KEY },
+      { fetch: fetchImpl, sleep: async () => {}, now: () => 1000 },
+    );
+    const err = (await provider
+      ?.complete({ task: "generate", system: "s", user: "u" })
+      .catch((e: unknown) => e)) as DailyLimitError;
+    expect(err).toBeInstanceOf(DailyLimitError);
+    expect(err.providerRate).toEqual({
+      limitTokens: 200_000,
+      usedTokens: 199_118,
+    });
+  });
+
+  it("falls back to the x-ratelimit token headers on a daily 429 without body numbers", async () => {
+    const fetchImpl: typeof fetch = async () =>
+      new Response("{}", {
+        status: 429,
+        headers: {
+          "retry-after": "20m",
+          "x-ratelimit-limit-tokens": "200000",
+          "x-ratelimit-remaining-tokens": "900",
+        },
+      });
+    const provider = providerFromEnv(
+      { GROQ_API_KEY: KEY },
+      { fetch: fetchImpl, sleep: async () => {} },
+    );
+    const err = (await provider
+      ?.complete({ task: "generate", system: "s", user: "u" })
+      .catch((e: unknown) => e)) as DailyLimitError;
+    expect(err).toBeInstanceOf(DailyLimitError);
+    expect(err.providerRate).toEqual({
+      limitTokens: 200_000,
+      usedTokens: 199_100,
+    });
+  });
+
+  it("does not attach the provider's numbers on a per-minute 429", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const fetchImpl: typeof fetch = async () =>
+      new Response(
+        JSON.stringify({
+          error: {
+            message:
+              "Rate limit reached on tokens per minute (TPM): Limit 8000, Used 8000",
+          },
+        }),
+        { status: 429, headers: { "retry-after": "1" } },
+      );
+    const provider = providerFromEnv(
+      { GROQ_API_KEY: KEY },
+      { fetch: fetchImpl, sleep: async () => {} },
+    );
+    const err = (await provider
+      ?.complete({ task: "generate", system: "s", user: "u" })
+      .catch((e: unknown) => e)) as HttpError;
+    expect(err).toBeInstanceOf(HttpError);
+    expect(err.providerRate).toBeNull();
+  });
 });
 
 describe("request too large (D-104)", () => {
@@ -775,9 +847,12 @@ describe("recheck fallback chain (D-116)", () => {
     expect(err.message).toContain(RECHECK_MODEL_FALLBACKS[0] as string);
   });
 
-  it("keeps the daily limits as named constants with the owner's TPD for the recheck model", () => {
+  it("keeps the daily limits as named constants at the owner's real TPD (P2-46)", () => {
+    // both limits are the numbers the owner's 429s named, not estimates of
+    // the free tier; the old 1000000 for the generator let a run sail into a
+    // surprise 429
     expect(DAILY_TOKEN_LIMITS[RECHECK_MODEL]).toBe(200_000);
-    expect(DAILY_TOKEN_LIMITS[GENERATE_MODEL]).toBeGreaterThan(0);
+    expect(DAILY_TOKEN_LIMITS[GENERATE_MODEL]).toBe(200_000);
   });
 });
 

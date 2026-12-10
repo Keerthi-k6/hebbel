@@ -12,7 +12,12 @@ import {
 import { ContentError, dirs, insideOrThrow } from "./paths.ts";
 import { HttpError, type ModelProvider } from "./provider.ts";
 import { recordFailedSubject, subjectOfPrompt } from "./topics.ts";
-import { UsageDailyLimitError, usageLine } from "./usage.ts";
+import {
+  earlyStopModel,
+  earlyStopReason,
+  UsageDailyLimitError,
+  usageLine,
+} from "./usage.ts";
 import {
   currentReport,
   HOPELESS_UNDER,
@@ -612,6 +617,14 @@ export async function fill(
   console.log(usageLine(root, new Date()));
   for (const entry of range) {
     console.log(usageLine(root, new Date()));
+    // The 90% early stop (P2-46, an estimate): before each day, the tracked
+    // usage against the early-stop mark — the fill stops with the resume time
+    // instead of starting a day it cannot finish under the limit.
+    const early = earlyStopModel(root, new Date());
+    if (early !== null) {
+      stopped = earlyStopReason(early);
+      break;
+    }
     let result: DayResult;
     try {
       result = await fillOneDay(root, entry.dayId, entry.number, opts);

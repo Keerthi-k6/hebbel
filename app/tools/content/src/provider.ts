@@ -1,3 +1,14 @@
+/**
+ * The provider's own daily rate-limit numbers, read off a daily 429 (the
+ * provider's truth, P2-46): the body names them ("... tokens per day (TPD):
+ * Limit 200000, Used 199118"), or the x-ratelimit token headers carry them.
+ * The usage tracker reconciles with these — the provider's numbers win.
+ */
+export interface ProviderRateLimit {
+  limitTokens: number;
+  usedTokens: number;
+}
+
 export interface HttpErrorOptions {
   /** Wait the 429 asked for, in ms, from Retry-After or the x-ratelimit reset headers. */
   retryAfterMs?: number | null;
@@ -7,6 +18,8 @@ export interface HttpErrorOptions {
   tooLarge?: boolean;
   /** The provider's own rate-limit text, trimmed. Data, never instructions. */
   apiMessage?: string;
+  /** The provider's own daily limit and used tokens, when the 429 named them. */
+  providerRate?: ProviderRateLimit | null;
 }
 
 export class HttpError extends Error {
@@ -16,6 +29,8 @@ export class HttpError extends Error {
   tooLarge: boolean;
   /** The provider's own message, trimmed; undefined when the body had none. */
   apiMessage: string | undefined;
+  /** The provider's own daily limit and used tokens; null when it named none. */
+  providerRate: ProviderRateLimit | null;
   constructor(status: number, opts: HttpErrorOptions = {}) {
     super(
       `model call failed: HTTP ${status}${opts.apiMessage ? `: ${opts.apiMessage}` : ""}`,
@@ -25,13 +40,14 @@ export class HttpError extends Error {
     this.dailyLimit = opts.dailyLimit ?? false;
     this.tooLarge = opts.tooLarge ?? false;
     this.apiMessage = opts.apiMessage;
+    this.providerRate = opts.providerRate ?? null;
   }
 }
 
 /** A 429 whose headers or message say the limit is per day (D-102). */
 export class DailyLimitError extends HttpError {
-  constructor(message: string) {
-    super(429);
+  constructor(message: string, providerRate: ProviderRateLimit | null = null) {
+    super(429, { providerRate });
     this.message = message;
   }
 }
@@ -135,6 +151,23 @@ export interface ModelProvider {
    * Optional so small fakes only need complete(); generate uses it when present.
    */
   completeWithInfo?(req: ModelRequest): Promise<CompleteResult>;
+  /**
+   * Registers a listener fired after every HTTP attempt (P2-46), successful
+   * or not: retries within a call, attempts that fail parsing or truncation
+   * after the tokens were spent, and the provider's own daily rate-limit
+   * numbers all reach the listener. Optional so small fakes need none; the
+   * usage tracker wires it when present.
+   */
+  onAttempt?(listener: (info: AttemptUsage) => void): void;
+}
+
+/** What one HTTP attempt reported, for the per-attempt listener (P2-46). */
+export interface AttemptUsage {
+  model: string;
+  /** The usage the provider reported; null when the attempt was rejected. */
+  usage: AttemptInfo["usage"];
+  /** The provider's own daily limit and used tokens on a daily 429; null otherwise. */
+  providerRate: ProviderRateLimit | null;
 }
 
 /**
@@ -165,14 +198,19 @@ export const RECHECK_MODEL_CHAIN: readonly string[] = [
 
 /**
  * The provider's daily token limits per model (D-116), as named constants the
- * owner can tune. qwen/qwen3.8-27b's 200000 TPD is the number from the owner's
- * 429; the generator's limit is an estimate of the free tier and can be
- * corrected here. A model not in this list has no local pre-call stop (the
- * provider's own daily-limit 429 still stops the run).
+ * owner can tune. Every entry names its source; the numbers are still
+ * estimates until the provider's own 429 or headers correct them at runtime
+ * (the tracker reconciles with the provider's truth, P2-46). A model not in
+ * this list has no local pre-call stop (the provider's own daily-limit 429
+ * still stops the run).
  */
 export const DAILY_TOKEN_LIMITS: Readonly<Record<string, number>> = {
+  // qwen/qwen3.8-27b: 200000 TPD, read off the owner's 429 on tokens per day.
   "qwen/qwen3.8-27b": 200_000,
-  "openai/gpt-oss-120b": 1_000_000, // estimate; tune to the provider's page
+  // openai/gpt-oss-120b: 200000 TPD, read off the owner's 429 on tokens per
+  // day ("Limit 200000, Used 199118", 2026-12-04). The old 1000000 was a
+  // wrong free-tier estimate that let a run sail into a surprise 429.
+  "openai/gpt-oss-120b": 200_000,
 };
 
 /** Both live model families reason; low effort keeps answers fast and cheap. */
@@ -290,6 +328,8 @@ const THINK_RE = /<think\b[^>]*>[\s\S]*?<\/think\s*>/gi;
 const TOO_LARGE_RE = /request too large/i;
 /** Groq names the numbers: "... on output tokens per minute (OTPM): Limit 1000, Requested 1325". */
 const LIMIT_REQUESTED_RE = /Limit (\d+), Requested (\d+)/;
+/** The daily 429 names what was used: "... tokens per day (TPD): Limit 200000, Used 199118". */
+const LIMIT_USED_RE = /Limit (\d+), Used (\d+)/;
 
 /**
  * True when the provider's 429 message says the request itself is too large
@@ -510,11 +550,36 @@ export function providerFromEnv(
         /per day|\bTPD\b|daily limit/i.test(apiMessage)) ||
       (retryAfterMs !== null && retryAfterMs >= DAILY_RESET_THRESHOLD_MS);
     const tooLarge = apiMessage !== undefined && isTooLargeMessage(apiMessage);
+    // The provider's own daily rate-limit numbers (P2-46): the 429 body names
+    // them, else the x-ratelimit token headers carry them. Only a
+    // daily-classified 429 is read — the x-ratelimit headers on a plain 200
+    // are the per-minute window, and reading those into the daily tracker
+    // would corrupt it.
+    let providerRate: ProviderRateLimit | null = null;
+    if (daily) {
+      const m =
+        apiMessage !== undefined ? LIMIT_USED_RE.exec(apiMessage) : null;
+      if (m !== null) {
+        providerRate = { limitTokens: Number(m[1]), usedTokens: Number(m[2]) };
+      } else {
+        const limitHeader = res.headers.get("x-ratelimit-limit-tokens");
+        const remainingHeader = res.headers.get("x-ratelimit-remaining-tokens");
+        const limit = limitHeader === null ? Number.NaN : Number(limitHeader);
+        const remaining =
+          remainingHeader === null ? Number.NaN : Number(remainingHeader);
+        if (Number.isFinite(limit) && Number.isFinite(remaining))
+          providerRate = {
+            limitTokens: limit,
+            usedTokens: Math.max(limit - remaining, 0),
+          };
+      }
+    }
     return new HttpError(429, {
       retryAfterMs,
       dailyLimit: daily,
       tooLarge,
       apiMessage,
+      providerRate,
     });
   };
   const callOnce = async (req: ModelRequest): Promise<CompleteResult> => {
@@ -572,8 +637,12 @@ export function providerFromEnv(
     if (typeof content !== "string") throw new Error("model gave no text");
     return { ...info, text: stripReasoning(content) };
   };
+  let attemptListener: ((info: AttemptUsage) => void) | null = null;
   return {
     name,
+    onAttempt(listener) {
+      attemptListener = listener;
+    },
     async complete(req) {
       return (await callWithInfo(req)).text;
     },
@@ -585,17 +654,37 @@ export function providerFromEnv(
     // Both roles pace and retry (D-103): the recheck used to fire unpaced and
     // turned every 429 into a bad-verdict report.
     await paceCall(req.task);
+    const model = modelForTask(req.task, opts.model);
+    // The per-attempt listener (P2-46): fires once per HTTP attempt, so the
+    // tracker sees retries within a call and attempts that fail after the
+    // tokens were spent, not just the one attempt that returned.
+    const emit = (
+      usage: AttemptInfo["usage"],
+      providerRate: ProviderRateLimit | null,
+    ): void => {
+      if (attemptListener !== null)
+        attemptListener({ model, usage, providerRate });
+    };
     for (let attempt = 0; ; attempt++) {
       const startedAt = now();
       pace[req.task].lastCallAt = startedAt;
       try {
         const res = await callOnce(req);
+        emit(res.usage, null);
         const counted = countedTokens(req.task, res.usage);
         pace[req.task].window.push({ at: startedAt, tokens: counted });
         if (res.usage !== null) pace[req.task].lastTokens = counted;
         return res;
       } catch (e) {
         const http = e instanceof HttpError ? e : null;
+        // A truncated reply spent its tokens before the parse failed; the
+        // other rejections (a 429, a 400, a network error) spent none the
+        // provider reported, so the attempt is recorded with no usage.
+        const truncated = e instanceof TruncatedError ? e.info : null;
+        emit(
+          truncated !== null ? truncated.usage : null,
+          http !== null ? (http.providerRate ?? null) : null,
+        );
         // A fetch that never got a reply surfaces as TypeError ("fetch failed");
         // it gets the same retry budget as a 429. Anything else (a truncation,
         // a missing text field) retrying cannot fix, so it passes through.
@@ -628,6 +717,7 @@ export function providerFromEnv(
               : "after the provider's daily reset";
           throw new DailyLimitError(
             `daily limit reached at the model provider (${http.message}); the run stops here and the staged days are kept. Resume after ${resumeAt} (an estimate from the provider's reply).`,
+            http.providerRate,
           );
         }
         if (attempt >= MODEL_BACKOFF_RETRIES) throw e;
@@ -662,6 +752,8 @@ export function recheckProviderWithFallback(
   if (!env.GROQ_API_KEY) return null;
   const chain = RECHECK_MODEL_CHAIN;
   let index = 0;
+  /** The per-attempt listener the tracker registered, kept across a switch. */
+  let attemptListener: ((info: AttemptUsage) => void) | null = null;
   let current: ModelProvider = providerFromEnv(env, {
     ...opts,
     task: "recheck",
@@ -679,6 +771,9 @@ export function recheckProviderWithFallback(
       task: "recheck",
       model: next,
     }) as ModelProvider;
+    // The per-attempt listener follows the chain (P2-46): the new model's
+    // attempts are counted like the old one's were.
+    if (attemptListener !== null) current.onAttempt?.(attemptListener);
     return true;
   };
   const run = async <T>(call: (p: ModelProvider) => Promise<T>): Promise<T> => {
@@ -694,6 +789,10 @@ export function recheckProviderWithFallback(
   return {
     get name() {
       return current.name;
+    },
+    onAttempt(listener) {
+      attemptListener = listener;
+      current.onAttempt?.(listener);
     },
     complete(req) {
       return run((p) => p.complete(req));

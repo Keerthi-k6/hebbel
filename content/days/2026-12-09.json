@@ -1,0 +1,1810 @@
+{
+  "schemaVersion": 1,
+  "dayId": "2026-12-09",
+  "number": 8,
+  "status": "published",
+  "contentVersion": "h36fcb065616e",
+  "prompts": [
+    {
+      "id": "2026-12-09-1",
+      "dayId": "2026-12-09",
+      "position": 1,
+      "text": "Name a programming language that is widely used for web development",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "javascript",
+          "display": "JavaScript",
+          "aliases": [
+            "JS",
+            "ECMAScript"
+          ],
+          "tier": "slop",
+          "estShare": 0.3877,
+          "sources": [
+            {
+              "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript",
+              "title": "JavaScript - MDN"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "php",
+          "display": "PHP",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0861,
+          "sources": [
+            {
+              "url": "https://www.php.net/",
+              "title": "PHP Official Site"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "csharp",
+          "display": "C#",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0258,
+          "sources": [
+            {
+              "url": "https://learn.microsoft.com/en-us/dotnet/csharp/",
+              "title": "C# Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rust",
+          "display": "Rust",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0129,
+          "sources": [
+            {
+              "url": "https://www.rust-lang.org/",
+              "title": "Rust Programming Language"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "elixir",
+          "display": "Elixir",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0069,
+          "sources": [
+            {
+              "url": "https://elixir-lang.org/",
+              "title": "Elixir"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dart",
+          "display": "Dart",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0052,
+          "sources": [
+            {
+              "url": "https://dart.dev/",
+              "title": "Dart Language"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kotlin",
+          "display": "Kotlin",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0034,
+          "sources": [
+            {
+              "url": "https://kotlinlang.org/",
+              "title": "Kotlin"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "scala",
+          "display": "Scala",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0018,
+          "sources": [
+            {
+              "url": "https://www.scala-lang.org/",
+              "title": "Scala"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "java",
+          "display": "Java",
+          "aliases": [
+            "Java SE",
+            "Java (programming language)"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1511,
+          "sources": [
+            {
+              "url": "https://www.oracle.com/java/",
+              "title": "Java | Oracle"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "swift",
+          "display": "Swift",
+          "aliases": [
+            "Swift language"
+          ],
+          "tier": "fine",
+          "estShare": 0.1008,
+          "sources": [
+            {
+              "url": "https://swift.org/",
+              "title": "The Swift Programming Language"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "perl",
+          "display": "Perl",
+          "aliases": [
+            "Perl 5",
+            "Perl programming language"
+          ],
+          "tier": "fine",
+          "estShare": 0.0588,
+          "sources": [
+            {
+              "url": "https://www.perl.org/",
+              "title": "Perl"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "clojure",
+          "display": "Clojure",
+          "aliases": [
+            "Clojure language"
+          ],
+          "tier": "emergent",
+          "estShare": 0.042,
+          "sources": [
+            {
+              "url": "https://clojure.org/",
+              "title": "Clojure"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "coldfusion",
+          "display": "ColdFusion",
+          "aliases": [
+            "Adobe ColdFusion"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0252,
+          "sources": [
+            {
+              "url": "https://coldfusion.adobe.com/",
+              "title": "Adobe ColdFusion"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lua",
+          "display": "Lua",
+          "aliases": [
+            "Lua language"
+          ],
+          "tier": "fine",
+          "estShare": 0.0503,
+          "sources": [
+            {
+              "url": "https://www.lua.org/",
+              "title": "Lua"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "visual-basic",
+          "display": "Visual Basic",
+          "aliases": [
+            "VB.NET",
+            "VB"
+          ],
+          "tier": "emergent",
+          "estShare": 0.042,
+          "sources": [
+            {
+              "url": "https://learn.microsoft.com/en-us/dotnet/visual-basic/",
+              "title": "Visual Basic Documentation"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Web development languages are common knowledge for beginners and pros alike"
+    },
+    {
+      "id": "2026-12-09-2",
+      "dayId": "2026-12-09",
+      "position": 2,
+      "text": "Name a testing framework",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "junit",
+          "display": "JUnit",
+          "aliases": [
+            "junit"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1792,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/JUnit",
+              "title": "JUnit"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "testng",
+          "display": "TestNG",
+          "aliases": [
+            "testng"
+          ],
+          "tier": "fine",
+          "estShare": 0.1194,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/TestNG",
+              "title": "TestNG"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pytest",
+          "display": "PyTest",
+          "aliases": [
+            "pytest"
+          ],
+          "tier": "fine",
+          "estShare": 0.1493,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Pytest",
+              "title": "Pytest"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mocha",
+          "display": "Mocha",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1045,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Mocha_(JavaScript_framework)",
+              "title": "Mocha (JavaScript framework)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rspec",
+          "display": "RSpec",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0895,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/RSpec",
+              "title": "RSpec"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nunit",
+          "display": "NUnit",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0746,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/NUnit",
+              "title": "NUnit"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xunitdotnet",
+          "display": "xUnit.net",
+          "aliases": [
+            "xunit.net"
+          ],
+          "tier": "fine",
+          "estShare": 0.0596,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/XUnit.net",
+              "title": "xUnit.net"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "phpunit",
+          "display": "PHPUnit",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0596,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/PHPUnit",
+              "title": "PHPUnit"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-test",
+          "display": "Google Test",
+          "aliases": [
+            "gtest"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0448,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Google_Test",
+              "title": "Google Test"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "robot-framework",
+          "display": "Robot Framework",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0448,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Robot_Framework",
+              "title": "Robot Framework"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jasmine",
+          "display": "Jasmine",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0448,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Jasmine_(testing_framework)",
+              "title": "Jasmine (testing framework)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "qunit",
+          "display": "QUnit",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0299,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/QUnit",
+              "title": "QUnit"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known testing frameworks across languages that can be listed."
+    },
+    {
+      "id": "2026-12-09-3",
+      "dayId": "2026-12-09",
+      "position": 3,
+      "text": "Name a reasoning model",
+      "category": "research",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "gpt-4",
+          "display": "GPT-4",
+          "aliases": [
+            "GPT4",
+            "ChatGPT-4"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1918,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/GPT-4",
+              "title": "GPT-4"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "claude",
+          "display": "Claude",
+          "aliases": [
+            "Claude AI",
+            "Anthropic Claude"
+          ],
+          "tier": "fine",
+          "estShare": 0.1049,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Claude_(language_model)",
+              "title": "Claude (language model)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "palm-2",
+          "display": "PaLM 2",
+          "aliases": [
+            "PaLM2",
+            "Google PaLM 2"
+          ],
+          "tier": "fine",
+          "estShare": 0.0786,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/PaLM_(language_model)",
+              "title": "PaLM (language model)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "llama-2",
+          "display": "LLaMA 2",
+          "aliases": [
+            "LLaMA2",
+            "Meta LLaMA 2"
+          ],
+          "tier": "fine",
+          "estShare": 0.07,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/LLaMA",
+              "title": "LLaMA"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gemini-1dot5",
+          "display": "Gemini 1.5",
+          "aliases": [
+            "Gemini 1.5 Pro",
+            "Google Gemini"
+          ],
+          "tier": "fine",
+          "estShare": 0.0612,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Google_Gemini_(language_model)",
+              "title": "Google Gemini"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bloom",
+          "display": "BLOOM",
+          "aliases": [
+            "BigScience BLOOM"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0349,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/BLOOM_(language_model)",
+              "title": "BLOOM (language model)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "deepmind-gopher",
+          "display": "DeepMind Gopher",
+          "aliases": [
+            "Gopher"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0263,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Gopher_(language_model)",
+              "title": "Gopher (language model)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "openai-codex",
+          "display": "OpenAI Codex",
+          "aliases": [
+            "Codex"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0175,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/OpenAI_Codex",
+              "title": "OpenAI Codex"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ibm-project-debater",
+          "display": "IBM Project Debater",
+          "aliases": [
+            "Debater"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0175,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Project_Debater",
+              "title": "Project Debater"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-turing-nlg",
+          "display": "Microsoft Turing NLG",
+          "aliases": [
+            "Turing NLG"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0088,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Turing_NLG",
+              "title": "Turing NLG"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xlm-r",
+          "display": "XLM-R",
+          "aliases": [
+            "XLM-RoBERTa"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0088,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/XLM-R",
+              "title": "XLM-R"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gemini-1",
+          "display": "Gemini 1",
+          "aliases": [
+            "Google Gemini 1"
+          ],
+          "tier": "fine",
+          "estShare": 0.0618,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Google_Gemini",
+              "title": "Google Gemini"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gemini-pro",
+          "display": "Gemini Pro",
+          "aliases": [
+            "Google Gemini Pro"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0442,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Google_Gemini",
+              "title": "Google Gemini"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "llama-original",
+          "display": "LLaMA (original)",
+          "aliases": [
+            "LLaMA 1",
+            "Meta LLaMA"
+          ],
+          "tier": "fine",
+          "estShare": 0.0706,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/LLaMA",
+              "title": "LLaMA"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bert",
+          "display": "BERT",
+          "aliases": [
+            "Bidirectional Encoder Representations from Transformers"
+          ],
+          "tier": "fine",
+          "estShare": 0.1059,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/BERT_(language_model)",
+              "title": "BERT (language model)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "roberta",
+          "display": "RoBERTa",
+          "aliases": [
+            "Robustly Optimized BERT Approach"
+          ],
+          "tier": "fine",
+          "estShare": 0.053,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/RoBERTa",
+              "title": "RoBERTa"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xlnet",
+          "display": "XLNet",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0442,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/XLNet",
+              "title": "XLNet"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many published AI reasoning models that can be listed from well‑known papers and projects."
+    },
+    {
+      "id": "2026-12-09-4",
+      "dayId": "2026-12-09",
+      "position": 4,
+      "text": "Name an ecommerce company",
+      "category": "companies",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "amazon",
+          "display": "Amazon",
+          "aliases": [
+            "Amazon.com",
+            "Amazon Inc."
+          ],
+          "tier": "baseline",
+          "estShare": 0.256,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Amazon_(company)",
+              "title": "Amazon (company)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ebay",
+          "display": "eBay",
+          "aliases": [
+            "eBay Inc."
+          ],
+          "tier": "fine",
+          "estShare": 0.1396,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/EBay",
+              "title": "eBay"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "shopify",
+          "display": "Shopify",
+          "aliases": [
+            "Shopify Inc."
+          ],
+          "tier": "fine",
+          "estShare": 0.093,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Shopify",
+              "title": "Shopify"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rakuten",
+          "display": "Rakuten",
+          "aliases": [
+            "Rakuten Ichiba",
+            "Rakuten.com"
+          ],
+          "tier": "fine",
+          "estShare": 0.0698,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Rakuten",
+              "title": "Rakuten"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "targetdotcom",
+          "display": "Target.com",
+          "aliases": [
+            "Target Online"
+          ],
+          "tier": "fine",
+          "estShare": 0.0582,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Target_Corporation#Online_shopping",
+              "title": "Target Corporation – Online shopping"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "best-buy",
+          "display": "Best Buy",
+          "aliases": [
+            "BestBuy.com"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0466,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Best_Buy#Online_retail",
+              "title": "Best Buy – Online retail"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "zalando",
+          "display": "Zalando",
+          "aliases": [
+            "Zalando SE"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0466,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Zalando",
+              "title": "Zalando"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "etsy",
+          "display": "Etsy",
+          "aliases": [
+            "Etsy Inc."
+          ],
+          "tier": "emergent",
+          "estShare": 0.0466,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Etsy",
+              "title": "Etsy"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "wayfair",
+          "display": "Wayfair",
+          "aliases": [
+            "Wayfair Inc."
+          ],
+          "tier": "emergent",
+          "estShare": 0.0348,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Wayfair",
+              "title": "Wayfair"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mercado-libre",
+          "display": "Mercado Libre",
+          "aliases": [
+            "MercadoLibre",
+            "Mercado Libre Inc."
+          ],
+          "tier": "emergent",
+          "estShare": 0.0348,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Mercado_Libre",
+              "title": "Mercado Libre"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "flipkart",
+          "display": "Flipkart",
+          "aliases": [
+            "Flipkart.com"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0348,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Flipkart",
+              "title": "Flipkart"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jddotcom",
+          "display": "JD.com",
+          "aliases": [
+            "JD",
+            "Jingdong"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0348,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/JD.com",
+              "title": "JD.com"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "asos",
+          "display": "ASOS",
+          "aliases": [
+            "ASOS.com"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0232,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ASOS",
+              "title": "ASOS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "newegg",
+          "display": "Newegg",
+          "aliases": [
+            "Newegg.com"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0232,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Newegg",
+              "title": "Newegg"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "searsdotcom",
+          "display": "Sears.com",
+          "aliases": [
+            "Sears Online"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0232,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Sears_Holdings#Online",
+              "title": "Sears Holdings – Online"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "overstockdotcom",
+          "display": "Overstock.com",
+          "aliases": [
+            "Overstock"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0232,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Overstock.com",
+              "title": "Overstock.com"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "groupon",
+          "display": "Groupon",
+          "aliases": [
+            "Groupon, Inc."
+          ],
+          "tier": "emergent",
+          "estShare": 0.0116,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Groupon",
+              "title": "Groupon"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known online retailers and marketplaces that fit this description."
+    },
+    {
+      "id": "2026-12-09-5",
+      "dayId": "2026-12-09",
+      "position": 5,
+      "text": "Name a web framework for building server‑side applications in JavaScript/TypeScript",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "expressdotjs",
+          "display": "Express.js",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.2994,
+          "sources": [
+            {
+              "url": "https://expressjs.com/",
+              "title": "Express"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nestjs",
+          "display": "NestJS",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1495,
+          "sources": [
+            {
+              "url": "https://nestjs.com/",
+              "title": "NestJS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fastify",
+          "display": "Fastify",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0747,
+          "sources": [
+            {
+              "url": "https://www.fastify.io/",
+              "title": "Fastify"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "koa",
+          "display": "Koa",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0523,
+          "sources": [
+            {
+              "url": "https://koajs.com/",
+              "title": "Koa"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hapi",
+          "display": "Hapi",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0298,
+          "sources": [
+            {
+              "url": "https://hapi.dev/",
+              "title": "Hapi"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "adonisjs",
+          "display": "AdonisJS",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0224,
+          "sources": [
+            {
+              "url": "https://adonisjs.com/",
+              "title": "AdonisJS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "feathers",
+          "display": "Feathers",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0149,
+          "sources": [
+            {
+              "url": "https://feathersjs.com/",
+              "title": "Feathers"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "totaldotjs",
+          "display": "Total.js",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0075,
+          "sources": [
+            {
+              "url": "https://totaljs.com/",
+              "title": "Total.js"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "loopback",
+          "display": "LoopBack",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0075,
+          "sources": [
+            {
+              "url": "https://loopback.io/",
+              "title": "LoopBack"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "redwoodjs",
+          "display": "RedwoodJS",
+          "aliases": [
+            "Redwood"
+          ],
+          "tier": "fine",
+          "estShare": 0.057,
+          "sources": [
+            {
+              "url": "https://redwoodjs.com/",
+              "title": "RedwoodJS – Full‑Stack JavaScript/TypeScript Framework"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "blitzdotjs",
+          "display": "Blitz.js",
+          "aliases": [
+            "Blitz"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0489,
+          "sources": [
+            {
+              "url": "https://blitzjs.com/",
+              "title": "Blitz.js – Fullstack React Framework"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nuxtdotjs-server-side-rendering",
+          "display": "Nuxt.js (Server‑Side Rendering)",
+          "aliases": [
+            "Nuxt",
+            "NuxtJS"
+          ],
+          "tier": "fine",
+          "estShare": 0.0651,
+          "sources": [
+            {
+              "url": "https://nuxt.com/",
+              "title": "Nuxt – The Intuitive Vue Framework"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "strapi",
+          "display": "Strapi",
+          "aliases": [
+            "Strapi CMS"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0407,
+          "sources": [
+            {
+              "url": "https://strapi.io/",
+              "title": "Strapi – Open‑source Headless CMS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "keystonejs",
+          "display": "KeystoneJS",
+          "aliases": [
+            "Keystone"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0326,
+          "sources": [
+            {
+              "url": "https://keystonejs.com/",
+              "title": "KeystoneJS – Headless CMS & GraphQL API"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "moleculer",
+          "display": "Moleculer",
+          "aliases": [
+            "MoleculerJS"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0244,
+          "sources": [
+            {
+              "url": "https://moleculer.services/",
+              "title": "Moleculer – Fast & Powerful Microservices Framework"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sailsdotjs",
+          "display": "Sails.js",
+          "aliases": [
+            "Sails"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0407,
+          "sources": [
+            {
+              "url": "https://sailsjs.com/",
+              "title": "Sails.js – MVC Framework for Node.js"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "restify",
+          "display": "Restify",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0326,
+          "sources": [
+            {
+              "url": "http://restify.com/",
+              "title": "Restify – Node.js REST framework"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "JS/TS server frameworks are common in modern development"
+    },
+    {
+      "id": "2026-12-09-6",
+      "dayId": "2026-12-09",
+      "position": 6,
+      "text": "Name a version‑control platform that also offers code‑hosting and CI/CD pipelines",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "github",
+          "display": "GitHub",
+          "aliases": [],
+          "tier": "slop",
+          "estShare": 0.3903,
+          "sources": [
+            {
+              "url": "https://github.com/",
+              "title": "GitHub"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gitlab",
+          "display": "GitLab",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.1736,
+          "sources": [
+            {
+              "url": "https://about.gitlab.com/",
+              "title": "GitLab"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bitbucket",
+          "display": "Bitbucket",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1043,
+          "sources": [
+            {
+              "url": "https://bitbucket.org/",
+              "title": "Bitbucket"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gitea",
+          "display": "Gitea",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0259,
+          "sources": [
+            {
+              "url": "https://gitea.io/",
+              "title": "Gitea"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "aws-codecommit",
+          "display": "AWS CodeCommit",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0348,
+          "sources": [
+            {
+              "url": "https://aws.amazon.com/codecommit/",
+              "title": "AWS CodeCommit"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "github-enterprise-server",
+          "display": "GitHub Enterprise Server",
+          "aliases": [
+            "GitHub Enterprise"
+          ],
+          "tier": "fine",
+          "estShare": 0.0632,
+          "sources": [
+            {
+              "url": "https://github.com/enterprise",
+              "title": "GitHub Enterprise"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gitbucket",
+          "display": "GitBucket",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0362,
+          "sources": [
+            {
+              "url": "https://github.com/gitbucket/gitbucket",
+              "title": "GitBucket"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "codeberg",
+          "display": "Codeberg",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0271,
+          "sources": [
+            {
+              "url": "https://codeberg.org/",
+              "title": "Codeberg"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "launchpad",
+          "display": "Launchpad",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0271,
+          "sources": [
+            {
+              "url": "https://launchpad.net/",
+              "title": "Launchpad"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "assembla",
+          "display": "Assembla",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0271,
+          "sources": [
+            {
+              "url": "https://www.assembla.com/",
+              "title": "Assembla"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "beanstalk",
+          "display": "Beanstalk",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0181,
+          "sources": [
+            {
+              "url": "https://beanstalkapp.com/",
+              "title": "Beanstalk"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rhodecode",
+          "display": "RhodeCode",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0271,
+          "sources": [
+            {
+              "url": "https://rhodecode.com/",
+              "title": "RhodeCode"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sourcehut",
+          "display": "SourceHut",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0271,
+          "sources": [
+            {
+              "url": "https://sourcehut.org/",
+              "title": "SourceHut"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gitea-actions",
+          "display": "Gitea Actions",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0181,
+          "sources": [
+            {
+              "url": "https://docs.gitea.io/en-us/actions/",
+              "title": "Gitea Actions"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "These platforms are mainstream for developers"
+    },
+    {
+      "id": "2026-12-09-7",
+      "dayId": "2026-12-09",
+      "position": 7,
+      "text": "Name a file system",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "ntfs",
+          "display": "NTFS",
+          "aliases": [
+            "NT File System"
+          ],
+          "tier": "fine",
+          "estShare": 0.1378,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/NTFS",
+              "title": "NTFS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ext4",
+          "display": "ext4",
+          "aliases": [
+            "fourth extended filesystem"
+          ],
+          "tier": "fine",
+          "estShare": 0.1264,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Ext4",
+              "title": "Ext4"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apfs",
+          "display": "APFS",
+          "aliases": [
+            "Apple File System"
+          ],
+          "tier": "fine",
+          "estShare": 0.1035,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/APFS",
+              "title": "APFS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hfsplus",
+          "display": "HFS+",
+          "aliases": [
+            "Mac OS Extended"
+          ],
+          "tier": "fine",
+          "estShare": 0.0804,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/HFS%2B",
+              "title": "HFS+"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fat32",
+          "display": "FAT32",
+          "aliases": [
+            "File Allocation Table 32"
+          ],
+          "tier": "fine",
+          "estShare": 0.0919,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/FAT32",
+              "title": "FAT32"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "exfat",
+          "display": "exFAT",
+          "aliases": [
+            "Extended FAT"
+          ],
+          "tier": "fine",
+          "estShare": 0.069,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ExFAT",
+              "title": "exFAT"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "btrfs",
+          "display": "Btrfs",
+          "aliases": [
+            "B-tree file system"
+          ],
+          "tier": "fine",
+          "estShare": 0.0575,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Btrfs",
+              "title": "Btrfs"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "zfs",
+          "display": "ZFS",
+          "aliases": [
+            "Zettabyte File System"
+          ],
+          "tier": "fine",
+          "estShare": 0.0575,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ZFS",
+              "title": "ZFS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xfs",
+          "display": "XFS",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.046,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/XFS",
+              "title": "XFS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "refs",
+          "display": "ReFS",
+          "aliases": [
+            "Resilient File System"
+          ],
+          "tier": "emergent",
+          "estShare": 0.046,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Resilient_File_System",
+              "title": "Resilient File System"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ext3",
+          "display": "ext3",
+          "aliases": [
+            "third extended filesystem"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0345,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Ext3",
+              "title": "Ext3"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ext2",
+          "display": "ext2",
+          "aliases": [
+            "second extended filesystem"
+          ],
+          "tier": "emergent",
+          "estShare": 0.023,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Ext2",
+              "title": "Ext2"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ufs",
+          "display": "UFS",
+          "aliases": [
+            "Unix File System"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0345,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Unix_file_system",
+              "title": "Unix File System"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jfs",
+          "display": "JFS",
+          "aliases": [
+            "IBM Journaled File System"
+          ],
+          "tier": "emergent",
+          "estShare": 0.023,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/JFS_(file_system)",
+              "title": "JFS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "f2fs",
+          "display": "F2FS",
+          "aliases": [
+            "Flash-Friendly File System"
+          ],
+          "tier": "emergent",
+          "estShare": 0.023,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/F2FS",
+              "title": "F2FS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ntfs-3g",
+          "display": "NTFS-3G",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0115,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/NTFS-3G",
+              "title": "NTFS-3G"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "iso-9660",
+          "display": "ISO 9660",
+          "aliases": [
+            "CD-ROM file system"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0115,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ISO_9660",
+              "title": "ISO 9660"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "udf",
+          "display": "UDF",
+          "aliases": [
+            "Universal Disk Format"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0115,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Universal_Disk_Format",
+              "title": "UDF"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ocfs2",
+          "display": "OCFS2",
+          "aliases": [
+            "Oracle Cluster File System 2"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0115,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/OCFS2",
+              "title": "OCFS2"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known file systems, from common ones to more obscure varieties."
+    }
+  ],
+  "createdBy": {
+    "pipelineVersion": "content-v0",
+    "models": [
+      "groq:openai/gpt-oss-120b"
+    ]
+  }
+}

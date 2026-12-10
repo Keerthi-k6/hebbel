@@ -10,8 +10,10 @@ import {
 import { contentHash } from "./hash.ts";
 import { dirs, writeJsonInside } from "./paths.ts";
 import {
+  DAILY_TOKEN_LIMITS,
   DailyLimitError,
   fixtureProvider,
+  GENERATE_MODEL,
   HttpError,
   providerFromEnv,
   RequestTooLargeError,
@@ -28,7 +30,15 @@ import {
 } from "./run.ts";
 import { tmpRoot } from "./testkit.ts";
 import { drawTopics, usedTopics } from "./topics.ts";
-import { nextUtcMidnight, UsageDailyLimitError } from "./usage.ts";
+import {
+  limitFor,
+  nextUtcMidnight,
+  recordCall,
+  trackingProvider,
+  UsageDailyLimitError,
+  usedTokensOn,
+  utcDayKey,
+} from "./usage.ts";
 import {
   type Issue,
   RecheckUnavailableError,
@@ -792,5 +802,87 @@ describe("content:run (P2-43)", () => {
     }
     expect(caught).toBeInstanceOf(FillStopError);
     expect((caught as FillStopError).providerError).toBe(original);
+  });
+
+  it("stops before the first day when the tracked usage crosses the early-stop mark (P2-46)", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    const clock = fakeClock();
+    const limit = DAILY_TOKEN_LIMITS[GENERATE_MODEL] as number;
+    recordCall(
+      root,
+      GENERATE_MODEL,
+      new Date(clock.now()),
+      Math.ceil(limit * 0.95),
+    );
+    const run1 = fakeGroq([]);
+    const v = verifyFake(root, {});
+    const result = await run(root, {
+      provider: run1.provider,
+      from: "2026-12-01",
+      days: 2,
+      verify: v.verify,
+      now: clock.now,
+      sleep: clock.sleep,
+    });
+    // the stop happened before any day started: no provider calls, no verify
+    expect(run1.requests).toHaveLength(0);
+    expect(v.calls).toHaveLength(0);
+    expect(result.results).toHaveLength(0);
+    expect(result.stopped).toContain("90% early-stop mark");
+    expect(result.stopped).toContain(
+      nextUtcMidnight(new Date(clock.now())).toISOString(),
+    );
+    expect(result.nextStep).toContain("rerun the same command after");
+  });
+
+  it("stops before a provider-limit wait when the provider's truth crosses the early-stop mark (P2-46)", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    await stageFixtureDay(root, "2026-12-01");
+    const clock = fakeClock();
+    // day 1 passes on its staged report; day 2's first call hits the
+    // provider's daily 429, whose numbers reconcile the tracker past the
+    // early-stop mark — so the run stops before waiting, not after 20 waits
+    const run1 = fakeGroq([
+      {
+        status: 429,
+        body: {
+          error: {
+            message:
+              "Rate limit reached for model openai/gpt-oss-120b on tokens per day (TPD): Limit 200000, Used 199118",
+          },
+        },
+      },
+    ]);
+    const v = verifyFake(root, {
+      "2026-12-01": [{ valid: allValid(12) }],
+      "2026-12-02": [{ valid: allValid(12) }],
+    });
+    const tracked = trackingProvider(
+      run1.provider,
+      root,
+      () => new Date(clock.now()),
+    );
+    const result = await run(root, {
+      provider: tracked,
+      from: "2026-12-01",
+      days: 2,
+      verify: v.verify,
+      probe: async () => true,
+      now: clock.now,
+      sleep: clock.sleep,
+    });
+    expect(result.results).toHaveLength(2);
+    expect(result.results[0]).toMatchObject({ status: "passed" });
+    expect(result.stopped).toContain("90% early-stop mark");
+    expect(result.stopped).toContain("Resume at");
+    // no wait-retry cycle ran: the early stop came first
+    expect(result.waits).toBe(0);
+    // the provider's numbers won: the running count and the limit
+    expect(
+      usedTokensOn(root, GENERATE_MODEL, utcDayKey(new Date(clock.now()))),
+    ).toBe(199118);
+    expect(limitFor(root, GENERATE_MODEL)).toBe(200_000);
   });
 });
