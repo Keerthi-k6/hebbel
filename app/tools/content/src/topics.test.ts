@@ -13,6 +13,8 @@ import {
   recordFailedSubject,
   subjectOfPrompt,
   TOPIC_POOL,
+  textCollision,
+  topicAsPrompt,
   usedSubjects,
   usedTopics,
 } from "./topics.ts";
@@ -31,9 +33,12 @@ const contentRoots = (): string[] => {
 };
 
 describe("topic pool (D-110)", () => {
-  it("holds about 160 concrete topics across the allowed categories", () => {
-    expect(TOPIC_POOL.length).toBeGreaterThanOrEqual(150);
-    expect(TOPIC_POOL.length).toBeLessThanOrEqual(180);
+  it("holds about 200 concrete topics across the allowed categories", () => {
+    // The bound follows the real capacity need: the published and staged corpus
+    // keeps growing, and the 14-day capacity test draws against what remains
+    // after excluding every used subject and near-duplicate text (P2-47).
+    expect(TOPIC_POOL.length).toBeGreaterThanOrEqual(190);
+    expect(TOPIC_POOL.length).toBeLessThanOrEqual(210);
     const topics = new Set(TOPIC_POOL.map((t) => t.topic));
     expect(topics.size).toBe(TOPIC_POOL.length);
     for (const t of TOPIC_POOL) {
@@ -413,6 +418,60 @@ describe("near-duplicate subjects (P2-45)", () => {
     expect(() => assertFreshTopic(topic, used)).toThrow(
       /already used by a staged or published prompt/,
     );
+  });
+});
+
+describe("up-front text exclusion (P2-47)", () => {
+  // The real collision shape behind the owner's note, kept as a fixture (the
+  // staged and published day files are private and never committed): the
+  // topic's plain phrasing is a near-duplicate of a text another day already
+  // holds, while the text maps to a different, more general subject — so the
+  // subject set alone would not exclude the topic and a draft would be spent
+  // on a prompt the post-duplicate gate then throws away.
+  const collidingText = "Name a deprecated programming language today";
+  const collidingTopic = "deprecated programming language";
+
+  it("spots a text collision the subject mapping cannot see", () => {
+    const topic = TOPIC_POOL.find((t) => t.topic === collidingTopic);
+    if (!topic) throw new Error("fixture");
+    expect(textCollision(topic, [collidingText])).toBe(true);
+    expect(textCollision(topic, ["Name a text editor"])).toBe(false);
+  });
+
+  it("the draw never offers a topic whose plain phrasing near-duplicates a used text", () => {
+    const root = tmpRoot();
+    const d = dirs(root);
+    const day = testDay();
+    const p = day.prompts[0];
+    if (!p) throw new Error("fixture");
+    p.text = collidingText;
+    writeJsonInside(d.staging, `${d.stagingDays}/2026-12-01.json`, day);
+    // The subject set holds the text's own subject, not the colliding topic:
+    // only the text-level check can exclude it.
+    const used = usedSubjects(root);
+    expect(used.has(collidingTopic)).toBe(false);
+    expect(used.has("programming language")).toBe(true);
+    for (let i = 0; i < 10; i++) {
+      const drawn = drawTopics(`2026-12-2${i}`, used, TOPIC_POOL, new Set(), [
+        collidingText,
+      ]);
+      expect(drawn.some((t) => t.topic === collidingTopic)).toBe(false);
+    }
+  });
+
+  it("counts text-colliding topics against the pool and names the remainder", () => {
+    const used = new Set(
+      TOPIC_POOL.slice(0, TOPIC_POOL.length - PROMPT_SLOTS).map((t) => t.topic),
+    );
+    // Seven topics would remain; a used text colliding with one of them
+    // leaves six, and the draw stops naming that number.
+    const first = TOPIC_POOL[TOPIC_POOL.length - PROMPT_SLOTS];
+    if (!first) throw new Error("fixture");
+    expect(() =>
+      drawTopics("2026-12-02", used, TOPIC_POOL, new Set(), [
+        topicAsPrompt(first),
+      ]),
+    ).toThrow(/has 6 unused, unfailed topics left.*extend the pool/);
   });
 });
 

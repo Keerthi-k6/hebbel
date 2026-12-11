@@ -2,6 +2,7 @@
 import Base from "../../layouts/Base.astro";
 import SiteCopy from "../../layouts/SiteCopy.astro";
 import { demoBasePath, withBasePath } from "../../layouts/demo";
+import SavedAnswers from "../../archive/SavedAnswers";
 import { type ArchiveDay, loadClosedDays, safeSourceUrl } from "../_archive";
 
 // Only closed days get a page: getStaticPaths reads the closed list, never the open day.
@@ -17,14 +18,15 @@ const description = `The prompts, top answers, rare gems and sources from Hebbel
 <Base title={title} description={description} path={`/archive/${day.dayId}/`}>
   <SiteCopy up={{ label: "Archive", href: archiveHref }}>
     <h1>{title}</h1>
+    <SavedAnswers client:visible dayId={day.dayId} />
     {day.prompts.map((p) => (
       <section>
         <h2>{p.position}. {p.text}</h2>
+        {p.explanation ? <p class="hb-answers-why">{p.explanation}</p> : null}
         <ol class="hb-answers">
           {p.answers.map((a) => (
             <li>
               {a.display}{a.gem ? " (rare gem)" : ""}, about {Math.round(a.estShare * 100)}% of players (estimate)
-              {a.explanation ? <p>{a.explanation}</p> : null}
               {safeSourceUrl(a.sourceUrl) ? <p><a href={safeSourceUrl(a.sourceUrl)} rel="noopener noreferrer">Source</a></p> : null}
             </li>
           ))}

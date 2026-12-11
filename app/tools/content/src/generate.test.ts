@@ -5,6 +5,7 @@ import {
   type AttemptRecord,
   answerRepairFeedback,
   answersSystem,
+  avoidTexts,
   countPrompts,
   DRAFT_ANSWERS_PER_PROMPT,
   extractJsonObject,
@@ -32,7 +33,13 @@ import {
 } from "./provider.ts";
 import { sealReport } from "./report.ts";
 import { testDay, tmpRoot } from "./testkit.ts";
-import { drawTopics, TOPIC_POOL, usedSubjects, usedTopics } from "./topics.ts";
+import {
+  drawTopics,
+  recordFailedSubject,
+  TOPIC_POOL,
+  usedSubjects,
+  usedTopics,
+} from "./topics.ts";
 import type { VerifyReport } from "./verify.ts";
 
 // A fake key shape, only used to prove that it never reaches the output.
@@ -798,7 +805,13 @@ describe("prompt stage reliability (D-110)", () => {
     expect(used.size).toBeGreaterThanOrEqual(7);
     const assigned = assignedTopics(userText(requests[0]));
     expect(assigned).toEqual(
-      drawTopics("2026-12-02", used).map((t) => t.topic),
+      drawTopics(
+        "2026-12-02",
+        used,
+        TOPIC_POOL,
+        new Set(),
+        avoidTexts(root, "2026-12-02"),
+      ).map((t) => t.topic),
     );
     for (const topic of used) expect(assigned).not.toContain(topic);
   });
@@ -839,6 +852,82 @@ describe("prompt stage reliability (D-110)", () => {
     // sanitised: the failed reply itself is never echoed back
     expect(feedback).not.toContain("fixture topic");
     expect(printedLines(spy)).toContain("unknown category: cloud");
+  });
+});
+
+describe("up-front exclusions (P2-47)", () => {
+  it("excludes a published day's subject and another staged day's text before any provider call", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    const d = dirs(root);
+    // A published day (content/days): its seven subjects must be excluded
+    // from the draw and named in the request.
+    writeJsonInside(d.days, `${d.days}/2026-12-01.json`, testDay());
+    // Another staged day whose text collides at text level: the subject set
+    // does not hold the colliding topic ("deprecated programming language"),
+    // only the text-level check does.
+    const staged = testDay();
+    const p = staged.prompts[0];
+    if (!p) throw new Error("fixture");
+    p.text = "Name a deprecated programming language today";
+    writeJsonInside(d.staging, `${d.stagingDays}/2026-12-02.json`, staged);
+    const { provider, requests } = fakeGroq(await dayBodies("2026-12-03"));
+    const files = await generate(root, {
+      provider,
+      from: "2026-12-03",
+      days: 1,
+      firstNumber: 3,
+    });
+    expect(files).toHaveLength(1);
+    // One prompts call and seven answers calls: no draft was spent on a
+    // collision and no repair ran.
+    expect(requests).toHaveLength(8);
+    const user = userText(requests[0]);
+    const assigned = assignedTopics(user);
+    // Nothing the published or the staged day uses is assigned...
+    for (const subject of usedTopics(root)) {
+      expect(assigned).not.toContain(subject);
+    }
+    // ...and the text-colliding topic is not assigned either.
+    expect(assigned).not.toContain("deprecated programming language");
+    // The request names the excluded subjects alongside the avoid list.
+    expect(user).toContain(
+      "Subjects already used by prompts on other days. Do not write about any of these subjects, not even from a new angle:",
+    );
+    const beforeAvoid = user.split("Prompts already used")[0] ?? "";
+    expect(beforeAvoid).toContain("vector database");
+    expect(beforeAvoid).toContain("programming language");
+  });
+
+  it("stops before any provider call when the pool cannot supply seven clear subjects", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    // Every topic but six is on the failed-subject list, so the plan step
+    // cannot supply seven clear subjects.
+    const keep = new Set([
+      "game engine",
+      "compiler",
+      "debugger",
+      "linter",
+      "text editor",
+      "web browser",
+    ]);
+    for (const t of TOPIC_POOL) {
+      if (!keep.has(t.topic))
+        recordFailedSubject(root, t.topic, "2026-12-01", new Date(0));
+    }
+    const { provider, requests } = fakeGroq(await dayBodies("2026-12-02"));
+    await expect(
+      generate(root, {
+        provider,
+        from: "2026-12-02",
+        days: 1,
+        firstNumber: 2,
+      }),
+    ).rejects.toThrow(/has 6 unused, unfailed topics left.*extend the pool/);
+    // The stop happened at plan time: no call was spent, nothing was staged.
+    expect(requests).toHaveLength(0);
+    expect(existsSync(`${dirs(root).stagingDays}/2026-12-02.json`)).toBe(false);
   });
 });
 
@@ -1368,7 +1457,11 @@ describe("redraft subject exclusions (P2-40)", () => {
     // Stage enough days to name every pool topic, so the draw has nothing
     // fresh left: the redraft must stop before the provider is called.
     const d = dirs(root);
-    for (let i = 0; i < 24; i++) {
+    // Enough staged days to name every pool topic (wrapping around), so the
+    // draw has nothing fresh left: the redraft must stop before the provider
+    // is called. Pool-size independent: the count follows TOPIC_POOL.length.
+    const daysNeeded = Math.ceil(TOPIC_POOL.length / 7) + 1;
+    for (let i = 0; i < daysNeeded; i++) {
       const day = testDay();
       const dayId = `2026-11-${String(i + 1).padStart(2, "0")}`;
       day.dayId = dayId;

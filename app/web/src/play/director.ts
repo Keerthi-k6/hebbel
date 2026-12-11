@@ -469,6 +469,7 @@ export class PlayDirector {
     switch (s.phase) {
       case "loading":
       case "error":
+      case "empty":
         break;
       case "intro": {
         const totals = this.deps.readTotals();

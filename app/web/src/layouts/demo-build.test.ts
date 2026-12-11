@@ -79,6 +79,60 @@ function fixtureAnswers(): string[] {
   );
 }
 
+/** Today as a day id in UTC, the same convention the archive loader uses. */
+const todayId = () => new Date().toISOString().slice(0, 10);
+
+/** Every answer string of one day file: display names, ids and aliases. */
+function dayAnswers(file: string): string[] {
+  const day = JSON.parse(readFileSync(file, "utf8")) as {
+    prompts: {
+      answers: { id: string; display: string; aliases: string[] }[];
+    }[];
+  };
+  return day.prompts.flatMap((p) =>
+    p.answers.flatMap((a) => [a.display, a.id, ...a.aliases]),
+  );
+}
+
+/**
+ * The open day's answers: the published day files at or after today (UTC), minus
+ * every string a closed day already carries. The archive only ever builds days
+ * strictly before today (ADR-014, P2-49), so a closed day's page may contain its own
+ * answers, explanations and source titles — a string riding along in there
+ * ("Microsoft" inside "Microsoft Turing NLG") is published by design, not a leak.
+ * Only an answer no closed day carries must appear nowhere in the normal build.
+ * Empty when no open day is published right now: the scans then report that instead
+ * of failing.
+ */
+function openAnswers(): string[] {
+  const dir = join(ROOT, "content", "days");
+  if (!existsSync(dir)) return [];
+  const files = readdirSync(dir).filter((f) => f.endsWith(".json"));
+  const closedText = files
+    .filter((f) => f.slice(0, 10) < todayId())
+    .map((f) => readFileSync(join(dir, f), "utf8"))
+    .join("\n");
+  return files
+    .filter((f) => f.slice(0, 10) >= todayId())
+    .flatMap((f) => dayAnswers(join(dir, f)))
+    .filter((a) => findLeaks(closedText, [a]).length === 0);
+}
+
+/**
+ * The built text files (html, xml, txt). Bundles are not answer-scanned: they hold
+ * runtime vocabulary that word-matches short answers ("Square", "PAN"), so the scan
+ * would only produce false alarms — the same rule seo-build.test.ts applies. The
+ * demo-marker scan above still covers every file, and the fixture day ships only
+ * with the marker (lab/build.test.ts).
+ */
+function textFiles(dir: string): string[] {
+  return readdirSync(dir).flatMap((n) => {
+    const p = join(dir, n);
+    if (statSync(p).isDirectory()) return textFiles(p);
+    return /\.(html|xml|txt)$/.test(p) ? [p] : [];
+  });
+}
+
 function findLeaks(text: string, answers: readonly string[]): string[] {
   return answers.filter((a) => {
     // Answers under three characters are skipped on purpose: they would match
@@ -110,25 +164,6 @@ const BRIEF_EXAMPLE_PANEL = [
 function stripAllowlistedCopy(text: string): string {
   return BRIEF_EXAMPLE_PANEL.reduce((t, row) => t.replaceAll(row, ""), text);
 }
-
-/**
- * Words that are also runtime or CSS vocabulary and appear in the shared bundles of
- * every build (Math.round, the JS keyword continue, CSS cursor and -apple-system,
- * SVG arc, the string JavaScript in the Astro client, C++ in a dependency). They are
- * subtracted from the bundle scan only; the HTML scan uses the full answer list.
- */
-const BUNDLE_NOISE = new Set([
-  "math",
-  "continue",
-  "cursor",
-  "arc",
-  "c++",
-  "javascript",
-  "apple",
-]);
-
-const bundleAnswers = () =>
-  fixtureAnswers().filter((a) => !BUNDLE_NOISE.has(a.toLowerCase()));
 
 /**
  * Identifying strings of one private content file: the strings that name the file's
@@ -272,7 +307,7 @@ describe("built demo and normal site", () => {
     );
   });
 
-  it("the normal build ships no demo marker, no demo line and no fixture answers", () => {
+  it("the normal build ships no demo marker, no demo line and no open-day answers", () => {
     const files = allFiles(join(OUT, "normal"));
     expect(files.length).toBeGreaterThan(10);
     for (const f of files) {
@@ -280,12 +315,23 @@ describe("built demo and normal site", () => {
       expect(text, f).not.toContain(DEMO_MARKER);
       expect(text, f).not.toContain(DEMO_LINE);
     }
-    for (const f of files) {
-      const text = readFileSync(f, "utf8");
-      const isBundle = /\.(js|css)$/.test(f);
-      const answers = fixtureAnswers();
-      const stripped = stripAllowlistedCopy(text);
-      const hits = findLeaks(stripped, isBundle ? bundleAnswers() : answers);
+    // The archive may show closed days (P2-49), so the fixture day's answers are
+    // not the needles any more: closed real days legitimately publish overlapping
+    // strings (JavaScript, Java, Rust). The needles are the open day's answers that
+    // no closed day already carries — those must appear nowhere.
+    const answers = openAnswers();
+    if (answers.length === 0) {
+      console.log(
+        "normal-build leak scan: no open day published, nothing to scan",
+      );
+      return;
+    }
+    expect(answers.length).toBeGreaterThan(5);
+    for (const f of textFiles(join(OUT, "normal"))) {
+      const hits = findLeaks(
+        stripAllowlistedCopy(readFileSync(f, "utf8")),
+        answers,
+      );
       expect(hits, f).toEqual([]);
     }
   });

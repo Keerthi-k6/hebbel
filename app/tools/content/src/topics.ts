@@ -2,6 +2,11 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { type Category, DaySchema } from "@hebbel/contracts";
 import { ContentError, dirs, readJson, writeJsonInside } from "./paths.ts";
+// The plan-time text check (P2-47) uses the same similarity the post-draft
+// duplicate gate runs on, so "excluded before the draft" and "rejected after
+// it" can never disagree about what a near-duplicate is. verify.ts does not
+// import this module, so the edge is acyclic.
+import { jaccard, NEAR_DUPLICATE_THRESHOLD, pageKey } from "./verify.ts";
 
 /**
  * One curated topic of the day seed list (D-110). The topic is a concrete
@@ -94,6 +99,10 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
   { topic: "ai translation service", category: "ai" },
   { topic: "ai voice cloning", category: "ai" },
   { topic: "ai customer support agent", category: "ai" },
+  { topic: "ai music generator", category: "ai" },
+  { topic: "prompt library", category: "ai", match: "prompt" },
+  { topic: "ai safety technique", category: "ai", match: "safety" },
+  { topic: "dataset", category: "ai" },
   // software
   { topic: "programming language", category: "software" },
   { topic: "web framework", category: "software" },
@@ -127,6 +136,32 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
   { topic: "instruction set architecture", category: "software" },
   { topic: "programming paradigm", category: "software" },
   { topic: "file system", category: "software" },
+  {
+    topic: "version control system",
+    category: "software",
+    match: "version control",
+  },
+  {
+    topic: "cloud storage service",
+    category: "software",
+    match: "cloud storage",
+  },
+  { topic: "email protocol", category: "software", match: "mail protocol" },
+  {
+    topic: "configuration management tool",
+    category: "software",
+    match: "configuration management",
+  },
+  {
+    topic: "container orchestration system",
+    category: "software",
+    match: "orchestration",
+  },
+  {
+    topic: "secret management tool",
+    category: "software",
+    match: "secret management",
+  },
   // tools
   { topic: "vector database", category: "tools" },
   { topic: "database engine", category: "tools" },
@@ -140,7 +175,6 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
     match: "version control",
   },
   { topic: "workflow engine", category: "tools" },
-  { topic: "configuration management tool", category: "tools" },
   { topic: "notebook platform", category: "tools" },
   { topic: "api testing tool", category: "tools" },
   { topic: "load testing tool", category: "tools" },
@@ -169,6 +203,16 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
   { topic: "media player", category: "tools" },
   { topic: "image editor", category: "tools" },
   { topic: "video editor", category: "tools" },
+  { topic: "screen recorder", category: "tools" },
+  { topic: "api client", category: "tools" },
+  {
+    topic: "version control hosting service",
+    category: "tools",
+    match: "hosting",
+  },
+  { topic: "note-taking app", category: "tools", match: "note" },
+  { topic: "to-do app", category: "tools", match: "to-do" },
+  { topic: "calendar app", category: "tools" },
   // companies
   { topic: "cloud provider", category: "companies" },
   {
@@ -201,6 +245,18 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
   { topic: "laptop maker", category: "companies" },
   { topic: "fintech company", category: "companies" },
   { topic: "tech news site", category: "companies" },
+  {
+    topic: "semiconductor equipment maker",
+    category: "companies",
+    match: "semiconductor equipment",
+  },
+  { topic: "game studio", category: "companies" },
+  { topic: "design tool company", category: "companies", match: "design tool" },
+  {
+    topic: "telecom equipment company",
+    category: "companies",
+    match: "telecom",
+  },
   // research
   {
     topic: "large language model",
@@ -230,6 +286,15 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
   { topic: "optimization algorithm", category: "research" },
   { topic: "cryptographic primitive", category: "research" },
   { topic: "data structure", category: "research" },
+  { topic: "regular expression engine", category: "research", match: "regex" },
+  { topic: "sorting algorithm", category: "research" },
+  { topic: "loss function", category: "research" },
+  {
+    topic: "attention mechanism variant",
+    category: "research",
+    match: "attention",
+  },
+  { topic: "evaluation benchmark", category: "research", match: "benchmark" },
   // history
   { topic: "open source licence", category: "history", match: "licen" },
   {
@@ -263,6 +328,8 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
   { topic: "home computer", category: "history" },
   { topic: "famous computer virus", category: "history" },
   { topic: "video game franchise", category: "history" },
+  { topic: "dot-com company", category: "history", match: "dot-com" },
+  { topic: "pioneering website", category: "history", match: "website" },
   // news
   { topic: "notable model release", category: "news", match: "model release" },
   { topic: "ai acquisition", category: "news", match: "acquisition" },
@@ -294,6 +361,14 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
   { topic: "major tech merger", category: "news", match: "merger" },
   { topic: "notable tech ipo", category: "news", match: "ipo" },
   { topic: "notable tech layoff", category: "news", match: "layoff" },
+  { topic: "open standards body", category: "news", match: "standards" },
+  {
+    topic: "billion-dollar ai investment",
+    category: "news",
+    match: "investment",
+  },
+  { topic: "regulation affecting tech", category: "news", match: "regulation" },
+  { topic: "outage at a tech service", category: "news", match: "outage" },
 ];
 
 /** Prompt slots per day; one assigned topic each (D-110). */
@@ -548,25 +623,61 @@ const seedFor = (dayId: string): number =>
   createHash("sha256").update(dayId).digest().readUInt32BE(0);
 
 /**
+ * The prompt a drawn topic would most plainly become (P2-47): the phrasing the
+ * plan-time text check compares against the used texts.
+ */
+export const topicAsPrompt = (t: PoolTopic): string => `Name a ${t.topic}`;
+
+/**
+ * True when the topic, phrased as a prompt, would repeat or nearly duplicate a
+ * used text (P2-47): the same page key, or a token Jaccard at or above the
+ * verify threshold — the same bar the post-draft duplicate gate applies. This
+ * is the text-level exclusion the subject set cannot always make: a text can
+ * sit inside the near-duplicate threshold of a topic's plain phrasing while
+ * mapping to a different, more general subject ("Name a deprecated programming
+ * language today" maps to "programming language", not to the pool's
+ * "deprecated programming language"). The collision is refused at plan time,
+ * before a draft is spent on it, not caught by the post-draft gate.
+ */
+export function textCollision(
+  topic: PoolTopic,
+  usedTexts: readonly string[],
+): boolean {
+  const asPrompt = topicAsPrompt(topic);
+  return usedTexts.some(
+    (t) =>
+      pageKey(asPrompt) === pageKey(t) ||
+      jaccard(asPrompt, t) >= NEAR_DUPLICATE_THRESHOLD,
+  );
+}
+
+/**
  * Draws the day's assigned topics (D-110): seven distinct pool topics, none of
- * them in `used` and none of them on the failed-subject list (D-116: a
- * subject that already failed is never offered again), seeded by the day id so
- * the same day always draws the same topics. Callers add the drawn topics to
- * `used` before the next day, so the days of one run never share a topic.
- * Throws when the pool has too few topics left; extend the pool in that case.
+ * them in `used`, none of them on the failed-subject list (D-116: a subject
+ * that already failed is never offered again), and none of them whose plain
+ * phrasing would repeat or nearly duplicate a text in `usedTexts` (P2-47: the
+ * text-level exclusion, applied before any draft is spent). Seeded by the day
+ * id so the same day always draws the same topics. Callers add the drawn
+ * topics to `used` before the next day, so the days of one run never share a
+ * topic. Throws when the pool cannot supply seven clear topics; extend the
+ * pool in that case — the run never falls back to drafting a duplicate.
  */
 export function drawTopics(
   dayId: string,
   used: ReadonlySet<string>,
   pool: readonly PoolTopic[] = TOPIC_POOL,
   failed: ReadonlySet<string> = new Set(),
+  usedTexts: readonly string[] = [],
 ): readonly PoolTopic[] {
   const available = pool.filter(
-    (t) => !used.has(t.topic) && !failed.has(t.topic),
+    (t) =>
+      !used.has(t.topic) &&
+      !failed.has(t.topic) &&
+      !textCollision(t, usedTexts),
   );
   if (available.length < PROMPT_SLOTS) {
     throw new ContentError(
-      `the topic pool has ${available.length} unused, unfailed topics left for ${dayId}, but ${PROMPT_SLOTS} are needed; extend the pool in app/tools/content/src/topics.ts`,
+      `the topic pool has ${available.length} unused, unfailed topics left for ${dayId} after excluding the used subjects and near-duplicate texts, but ${PROMPT_SLOTS} are needed; extend the pool in app/tools/content/src/topics.ts`,
     );
   }
   // A linear congruential generator seeded from the day id: deterministic,

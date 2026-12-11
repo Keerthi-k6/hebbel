@@ -482,6 +482,24 @@ export const fillOneDay = async (
         },
         e,
       );
+    // The pool-exhausted stop (P2-47): the plan step found fewer than seven
+    // clear subjects and stopped before any provider call. Every remaining day
+    // would stop the same way, so the run stops here with the extend-the-pool
+    // message instead of failing day after day — and it never falls back to
+    // drafting a duplicate.
+    if (e instanceof ContentError && /extend the pool/.test(e.message))
+      throw new FillStopError(
+        {
+          dayId,
+          status: "failed",
+          steps,
+          valid: lastValid,
+          actions: lastActions,
+          capped: lastCapped,
+          reason,
+        },
+        e,
+      );
     // A day-level failure (the draft or repair budget ran out): recorded with
     // its last verified state, and the run continues with the next day
     // (D-112, D-114).
