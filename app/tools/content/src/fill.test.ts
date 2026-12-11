@@ -162,7 +162,7 @@ const redraftReplies = (
         JSON.stringify({
           prompts: [
             {
-              text: `Name a fixture redraft prompt ${prefix}`,
+              text: `Name a fixture redraft zztone ${prefix}`,
               category: topic.category,
               evergreen: true,
               accessible: true,
@@ -425,7 +425,7 @@ describe("content:fill (D-112)", () => {
         readFileSync(`${dirs(root).stagingDays}/2026-12-01.json`, "utf8"),
       ),
     );
-    expect(staged.prompts[4]?.text).toBe("Name a fixture redraft prompt one");
+    expect(staged.prompts[4]?.text).toBe("Name a fixture redraft zztone one");
     // the other six prompts are untouched
     expect(staged.prompts[0]?.text).toBe(day.prompts[0]?.text);
   });

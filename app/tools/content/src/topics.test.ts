@@ -33,9 +33,12 @@ const contentRoots = (): string[] => {
 };
 
 describe("topic pool (D-110)", () => {
-  it("holds about 160 concrete topics across the allowed categories", () => {
-    expect(TOPIC_POOL.length).toBeGreaterThanOrEqual(150);
-    expect(TOPIC_POOL.length).toBeLessThanOrEqual(180);
+  it("holds about 200 concrete topics across the allowed categories", () => {
+    // The bound follows the real capacity need: the published and staged corpus
+    // keeps growing, and the 14-day capacity test draws against what remains
+    // after excluding every used subject and near-duplicate text (P2-47).
+    expect(TOPIC_POOL.length).toBeGreaterThanOrEqual(190);
+    expect(TOPIC_POOL.length).toBeLessThanOrEqual(210);
     const topics = new Set(TOPIC_POOL.map((t) => t.topic));
     expect(topics.size).toBe(TOPIC_POOL.length);
     for (const t of TOPIC_POOL) {

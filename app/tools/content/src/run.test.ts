@@ -164,7 +164,7 @@ const redraftReplies = (
         JSON.stringify({
           prompts: [
             {
-              text: `Name a fixture redraft prompt ${prefix}`,
+              text: `Name a fixture redraft zztone ${prefix}`,
               category: topic.category,
               evergreen: true,
               accessible: true,

@@ -1457,7 +1457,11 @@ describe("redraft subject exclusions (P2-40)", () => {
     // Stage enough days to name every pool topic, so the draw has nothing
     // fresh left: the redraft must stop before the provider is called.
     const d = dirs(root);
-    for (let i = 0; i < 24; i++) {
+    // Enough staged days to name every pool topic (wrapping around), so the
+    // draw has nothing fresh left: the redraft must stop before the provider
+    // is called. Pool-size independent: the count follows TOPIC_POOL.length.
+    const daysNeeded = Math.ceil(TOPIC_POOL.length / 7) + 1;
+    for (let i = 0; i < daysNeeded; i++) {
       const day = testDay();
       const dayId = `2026-11-${String(i + 1).padStart(2, "0")}`;
       day.dayId = dayId;

@@ -1,0 +1,1934 @@
+{
+  "schemaVersion": 1,
+  "dayId": "2026-12-11",
+  "number": 10,
+  "status": "published",
+  "contentVersion": "h050d840f00be",
+  "prompts": [
+    {
+      "id": "2026-12-11-1",
+      "dayId": "2026-12-11",
+      "position": 1,
+      "text": "Name a smartphone model that was officially announced in 2022",
+      "category": "news",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "samsung-galaxy-s22-ultra",
+          "display": "Samsung Galaxy S22 Ultra",
+          "aliases": [
+            "Galaxy S22 Ultra",
+            "Samsung S22 Ultra"
+          ],
+          "tier": "fine",
+          "estShare": 0.0896,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Samsung_Galaxy_S22",
+              "title": "Samsung Galaxy S22"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apple-iphone-14-pro-max",
+          "display": "Apple iPhone 14 Pro Max",
+          "aliases": [
+            "iPhone 14 Pro Max",
+            "Apple 14 Pro Max"
+          ],
+          "tier": "fine",
+          "estShare": 0.0823,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/IPhone_14",
+              "title": "iPhone 14"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-pixel-7-pro",
+          "display": "Google Pixel 7 Pro",
+          "aliases": [
+            "Pixel 7 Pro",
+            "Google Pixel 7 Pro"
+          ],
+          "tier": "fine",
+          "estShare": 0.0673,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Pixel_7",
+              "title": "Pixel 7"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "oneplus-10-pro",
+          "display": "OnePlus 10 Pro",
+          "aliases": [
+            "OnePlus 10 Pro",
+            "OnePlus10 Pro"
+          ],
+          "tier": "fine",
+          "estShare": 0.0524,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/OnePlus_10",
+              "title": "OnePlus 10"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sony-xperia-1-iv",
+          "display": "Sony Xperia 1 IV",
+          "aliases": [
+            "Xperia 1 IV",
+            "Sony Xperia 1 IV"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0374,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Sony_Xperia_1_IV",
+              "title": "Sony Xperia 1 IV"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vivo-x80-pro",
+          "display": "Vivo X80 Pro",
+          "aliases": [
+            "X80 Pro",
+            "Vivo X80 Pro"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0225,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Vivo_X80_Pro",
+              "title": "Vivo X80 Pro"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "honor-magic5-pro",
+          "display": "Honor Magic5 Pro",
+          "aliases": [
+            "Magic5 Pro",
+            "Honor Magic5 Pro"
+          ],
+          "tier": "emergent",
+          "estShare": 0.015,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Honor_Magic5_Pro",
+              "title": "Honor Magic5 Pro"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fairphone-4",
+          "display": "Fairphone 4",
+          "aliases": [
+            "Fairphone 4",
+            "FP4"
+          ],
+          "tier": "emergent",
+          "estShare": 0.015,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Fairphone_4",
+              "title": "Fairphone 4"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "samsung-galaxy-s22",
+          "display": "Samsung Galaxy S22",
+          "aliases": [
+            "Galaxy S22",
+            "Samsung S22"
+          ],
+          "tier": "fine",
+          "estShare": 0.0853,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Samsung_Galaxy_S22",
+              "title": "Samsung Galaxy S22"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "samsung-galaxy-s22plus",
+          "display": "Samsung Galaxy S22+",
+          "aliases": [
+            "Galaxy S22+",
+            "Samsung S22 Plus"
+          ],
+          "tier": "fine",
+          "estShare": 0.0782,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Samsung_Galaxy_S22",
+              "title": "Samsung Galaxy S22"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "iphone-14",
+          "display": "iPhone 14",
+          "aliases": [
+            "iPhone14",
+            "Apple iPhone 14"
+          ],
+          "tier": "fine",
+          "estShare": 0.1068,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/IPhone_14",
+              "title": "iPhone 14"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "iphone-14-plus",
+          "display": "iPhone 14 Plus",
+          "aliases": [
+            "iPhone14 Plus",
+            "Apple iPhone 14 Plus"
+          ],
+          "tier": "fine",
+          "estShare": 0.0711,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/IPhone_14",
+              "title": "iPhone 14"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "iphone-14-pro",
+          "display": "iPhone 14 Pro",
+          "aliases": [
+            "iPhone14 Pro",
+            "Apple iPhone 14 Pro"
+          ],
+          "tier": "fine",
+          "estShare": 0.0639,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/IPhone_14",
+              "title": "iPhone 14"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pixel-7",
+          "display": "Pixel 7",
+          "aliases": [
+            "Google Pixel 7",
+            "Pixel7"
+          ],
+          "tier": "fine",
+          "estShare": 0.0569,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Pixel_7",
+              "title": "Pixel 7"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xiaomi-12",
+          "display": "Xiaomi 12",
+          "aliases": [
+            "Xiaomi12",
+            "Mi 12"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0497,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Xiaomi_12",
+              "title": "Xiaomi 12"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xiaomi-12-lite",
+          "display": "Xiaomi 12 Lite",
+          "aliases": [
+            "Xiaomi12 Lite",
+            "Mi 12 Lite"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0427,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Xiaomi_12",
+              "title": "Xiaomi 12"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xperia-5-iv",
+          "display": "Xperia 5 IV",
+          "aliases": [
+            "Sony Xperia 5 IV",
+            "Xperia5 IV"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0355,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Sony_Xperia_1_IV",
+              "title": "Sony Xperia 1 IV"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rog-phone-6",
+          "display": "ROG Phone 6",
+          "aliases": [
+            "ASUS ROG Phone 6",
+            "ROG Phone6"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0284,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ROG_Phone_6",
+              "title": "ROG Phone 6"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many notable 2022 smartphone announcements with verifiable sources."
+    },
+    {
+      "id": "2026-12-11-2",
+      "dayId": "2026-12-11",
+      "position": 2,
+      "text": "Name a compression tool",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "gzip",
+          "display": "gzip",
+          "aliases": [
+            "GNU zip"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1599,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Gzip",
+              "title": "gzip"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bzip2",
+          "display": "bzip2",
+          "aliases": [
+            "bzip"
+          ],
+          "tier": "fine",
+          "estShare": 0.128,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Bzip2",
+              "title": "bzip2"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xz",
+          "display": "xz",
+          "aliases": [
+            "LZMA2"
+          ],
+          "tier": "fine",
+          "estShare": 0.1067,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Xz_(file_format)",
+              "title": "xz"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "zip",
+          "display": "zip",
+          "aliases": [
+            "PKZIP"
+          ],
+          "tier": "fine",
+          "estShare": 0.1386,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ZIP_(file_format)",
+              "title": "zip"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "7-zip",
+          "display": "7-Zip",
+          "aliases": [
+            "7z"
+          ],
+          "tier": "fine",
+          "estShare": 0.1173,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/7-Zip",
+              "title": "7-Zip"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rar",
+          "display": "rar",
+          "aliases": [
+            "WinRAR"
+          ],
+          "tier": "fine",
+          "estShare": 0.0746,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/RAR_(file_format)",
+              "title": "rar"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lzop",
+          "display": "lzop",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.032,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Lzop",
+              "title": "lzop"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lz4",
+          "display": "lz4",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0533,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/LZ4_(compression_algorithm)",
+              "title": "lz4"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "zstd",
+          "display": "zstd",
+          "aliases": [
+            "Zstandard"
+          ],
+          "tier": "fine",
+          "estShare": 0.0639,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Zstandard",
+              "title": "zstd"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "compress",
+          "display": "compress",
+          "aliases": [
+            "LZW"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0213,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Compress_(Unix)",
+              "title": "compress"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "brotli",
+          "display": "brotli",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0426,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Brotli",
+              "title": "brotli"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "zlib",
+          "display": "zlib",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0213,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Zlib",
+              "title": "zlib"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pigz",
+          "display": "pigz",
+          "aliases": [
+            "parallel gzip"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0213,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Pigz",
+              "title": "pigz"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pbzip2",
+          "display": "pbzip2",
+          "aliases": [
+            "parallel bzip2"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0107,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Pbzip2",
+              "title": "pbzip2"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lzma",
+          "display": "lzma",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0085,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/LZMA",
+              "title": "lzma"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known utilities for data compression, from classic formats to modern algorithms."
+    },
+    {
+      "id": "2026-12-11-3",
+      "dayId": "2026-12-11",
+      "position": 3,
+      "text": "Name a web browser",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "google-chrome",
+          "display": "Google Chrome",
+          "aliases": [
+            "Chrome",
+            "Google Chrome Browser"
+          ],
+          "tier": "slop",
+          "estShare": 0.302,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Google_Chrome",
+              "title": "Google Chrome"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mozilla-firefox",
+          "display": "Mozilla Firefox",
+          "aliases": [
+            "Firefox",
+            "Mozilla Firefox Browser"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1511,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Firefox",
+              "title": "Firefox"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-edge",
+          "display": "Microsoft Edge",
+          "aliases": [
+            "Edge",
+            "Microsoft Edge Browser"
+          ],
+          "tier": "fine",
+          "estShare": 0.1208,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Microsoft_Edge",
+              "title": "Microsoft Edge"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apple-safari",
+          "display": "Apple Safari",
+          "aliases": [
+            "Safari",
+            "Safari Browser"
+          ],
+          "tier": "fine",
+          "estShare": 0.1007,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Safari_(web_browser)",
+              "title": "Safari (web browser)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "opera",
+          "display": "Opera",
+          "aliases": [
+            "Opera Browser"
+          ],
+          "tier": "fine",
+          "estShare": 0.0705,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Opera_(web_browser)",
+              "title": "Opera (web browser)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "brave",
+          "display": "Brave",
+          "aliases": [
+            "Brave Browser"
+          ],
+          "tier": "fine",
+          "estShare": 0.0604,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Brave_(web_browser)",
+              "title": "Brave (web browser)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vivaldi",
+          "display": "Vivaldi",
+          "aliases": [
+            "Vivaldi Browser"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0403,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Vivaldi_(web_browser)",
+              "title": "Vivaldi (web browser)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "chromium",
+          "display": "Chromium",
+          "aliases": [
+            "Chromium Open Source"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0302,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Chromium_(web_browser)",
+              "title": "Chromium (web browser)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tor-browser",
+          "display": "Tor Browser",
+          "aliases": [
+            "Tor"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0302,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Tor_browser",
+              "title": "Tor Browser"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "duckduckgo-privacy-browser",
+          "display": "DuckDuckGo Privacy Browser",
+          "aliases": [
+            "DuckDuckGo Browser"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0201,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/DuckDuckGo#Privacy_Browser",
+              "title": "DuckDuckGo Privacy Browser"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "internet-explorer",
+          "display": "Internet Explorer",
+          "aliases": [
+            "IE",
+            "Internet Explorer Browser"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0201,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Internet_Explorer",
+              "title": "Internet Explorer"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "maxthon",
+          "display": "Maxthon",
+          "aliases": [
+            "Maxthon Browser"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0101,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Maxthon",
+              "title": "Maxthon"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pale-moon",
+          "display": "Pale Moon",
+          "aliases": [
+            "Pale Moon Browser"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0101,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Pale_Moon",
+              "title": "Pale Moon"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "waterfox",
+          "display": "Waterfox",
+          "aliases": [
+            "Waterfox Browser"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0101,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Waterfox",
+              "title": "Waterfox"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "konqueror",
+          "display": "Konqueror",
+          "aliases": [
+            "Konqueror Browser"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0051,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Konqueror",
+              "title": "Konqueror"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "midori",
+          "display": "Midori",
+          "aliases": [
+            "Midori Browser"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0051,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Midori_(web_browser)",
+              "title": "Midori (web browser)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "uc-browser",
+          "display": "UC Browser",
+          "aliases": [
+            "UC Browser"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0051,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/UC_Browser",
+              "title": "UC Browser"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sleipnir",
+          "display": "Sleipnir",
+          "aliases": [
+            "Sleipnir Browser"
+          ],
+          "tier": "frontier",
+          "estShare": 0.004,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Sleipnir_(web_browser)",
+              "title": "Sleipnir (web browser)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "epic-privacy-browser",
+          "display": "Epic Privacy Browser",
+          "aliases": [
+            "Epic Browser"
+          ],
+          "tier": "frontier",
+          "estShare": 0.004,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Epic_(web_browser)",
+              "title": "Epic (web browser)"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well-known browsers, from mainstream to niche, each with a verifiable list on Wikipedia."
+    },
+    {
+      "id": "2026-12-11-4",
+      "dayId": "2026-12-11",
+      "position": 4,
+      "text": "Name a video game studio",
+      "category": "companies",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "naughty-dog",
+          "display": "Naughty Dog",
+          "aliases": [
+            "NaughtyDog"
+          ],
+          "tier": "fine",
+          "estShare": 0.1083,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Naughty_Dog",
+              "title": "Naughty Dog - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "valve-corporation",
+          "display": "Valve Corporation",
+          "aliases": [
+            "Valve"
+          ],
+          "tier": "fine",
+          "estShare": 0.0991,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Valve_Corporation",
+              "title": "Valve Corporation - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rockstar-games",
+          "display": "Rockstar Games",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0901,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Rockstar_Games",
+              "title": "Rockstar Games - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cd-projekt-red",
+          "display": "CD Projekt Red",
+          "aliases": [
+            "CD Projekt",
+            "CDPR"
+          ],
+          "tier": "fine",
+          "estShare": 0.0811,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/CD_Projekt_Red",
+              "title": "CD Projekt Red - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fromsoftware",
+          "display": "FromSoftware",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0721,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/FromSoftware",
+              "title": "FromSoftware - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ubisoft-montreal",
+          "display": "Ubisoft Montreal",
+          "aliases": [
+            "Ubisoft"
+          ],
+          "tier": "fine",
+          "estShare": 0.0631,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Ubisoft_Montreal",
+              "title": "Ubisoft Montreal - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "epic-games",
+          "display": "Epic Games",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0631,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Epic_Games",
+              "title": "Epic Games - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bungie",
+          "display": "Bungie",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0541,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Bungie",
+              "title": "Bungie - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "square-enix",
+          "display": "Square Enix",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.045,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Square_Enix",
+              "title": "Square Enix - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nintendo-entertainment-planning-development",
+          "display": "Nintendo Entertainment Planning & Development",
+          "aliases": [
+            "Nintendo EPD"
+          ],
+          "tier": "emergent",
+          "estShare": 0.045,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Nintendo_EPD",
+              "title": "Nintendo EPD - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bethesda-game-studios",
+          "display": "Bethesda Game Studios",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.036,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Bethesda_Game_Studios",
+              "title": "Bethesda Game Studios - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "insomniac-games",
+          "display": "Insomniac Games",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.036,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Insomniac_Games",
+              "title": "Insomniac Games - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bioware",
+          "display": "BioWare",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.036,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/BioWare",
+              "title": "BioWare - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "capcom",
+          "display": "Capcom",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.036,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Capcom",
+              "title": "Capcom - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "remedy-entertainment",
+          "display": "Remedy Entertainment",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.027,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Remedy_Entertainment",
+              "title": "Remedy Entertainment - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "id-software",
+          "display": " id Software",
+          "aliases": [
+            "idSoftware"
+          ],
+          "tier": "emergent",
+          "estShare": 0.027,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Id_Software",
+              "title": "Id Software - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sega-am2",
+          "display": "Sega AM2",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.027,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Sega_AM2",
+              "title": "Sega AM2 - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "team-ninja",
+          "display": "Team Ninja",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.018,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Team_Ninja",
+              "title": "Team Ninja - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mojang-studios",
+          "display": "Mojang Studios",
+          "aliases": [
+            "Mojang"
+          ],
+          "tier": "emergent",
+          "estShare": 0.018,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.com/wiki/Mojang_Studios",
+              "title": "Mojang Studios - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "paradox-interactive",
+          "display": "Paradox Interactive",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.018,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Paradox_Interactive",
+              "title": "Paradox Interactive - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well-known studios worldwide, from large publishers to indie developers."
+    },
+    {
+      "id": "2026-12-11-5",
+      "dayId": "2026-12-11",
+      "position": 5,
+      "text": "Name a fintech company",
+      "category": "companies",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "paypal",
+          "display": "PayPal",
+          "aliases": [
+            "PayPal Holdings"
+          ],
+          "tier": "fine",
+          "estShare": 0.1333,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/PayPal",
+              "title": "PayPal"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "square",
+          "display": "Square",
+          "aliases": [
+            "Block, Inc.",
+            "Square, Inc."
+          ],
+          "tier": "fine",
+          "estShare": 0.1111,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Block,_Inc.",
+              "title": "Block, Inc."
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "stripe",
+          "display": "Stripe",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0999,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Stripe_(company)",
+              "title": "Stripe (company)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "robinhood",
+          "display": "Robinhood",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0888,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Robinhood_(company)",
+              "title": "Robinhood (company)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "coinbase",
+          "display": "Coinbase",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0778,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Coinbase",
+              "title": "Coinbase"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "adyen",
+          "display": "Adyen",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0667,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Adyen",
+              "title": "Adyen"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "klarna",
+          "display": "Klarna",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0667,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Klarna",
+              "title": "Klarna"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "revolut",
+          "display": "Revolut",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0556,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Revolut",
+              "title": "Revolut"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "transferwise",
+          "display": "TransferWise",
+          "aliases": [
+            "Wise"
+          ],
+          "tier": "fine",
+          "estShare": 0.0556,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Wise_(company)",
+              "title": "Wise (company)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sofi",
+          "display": "SoFi",
+          "aliases": [
+            "Social Finance, Inc."
+          ],
+          "tier": "emergent",
+          "estShare": 0.0445,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SoFi",
+              "title": "SoFi"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "n26",
+          "display": "N26",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0445,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/N26",
+              "title": "N26"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "chime",
+          "display": "Chime",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0445,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Chime_(financial_technology)",
+              "title": "Chime (financial technology)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "affirm",
+          "display": "Affirm",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0333,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Affirm_(company)",
+              "title": "Affirm (company)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lendingclub",
+          "display": "LendingClub",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0333,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/LendingClub",
+              "title": "LendingClub"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "plaid",
+          "display": "Plaid",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0222,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Plaid_(company)",
+              "title": "Plaid (company)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "zopa",
+          "display": "Zopa",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0111,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Zopa",
+              "title": "Zopa"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mambu",
+          "display": "Mambu",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0111,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Mambu",
+              "title": "Mambu"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known fintech firms worldwide, providing a range of financial services."
+    },
+    {
+      "id": "2026-12-11-6",
+      "dayId": "2026-12-11",
+      "position": 6,
+      "text": "Name an API testing tool",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "postman",
+          "display": "Postman",
+          "aliases": [
+            "Postman API"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1916,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Postman_(software)",
+              "title": "Postman (software)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "soapui",
+          "display": "SoapUI",
+          "aliases": [
+            "SoapUI Open Source"
+          ],
+          "tier": "fine",
+          "estShare": 0.1276,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SoapUI",
+              "title": "SoapUI"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "insomnia",
+          "display": "Insomnia",
+          "aliases": [
+            "Insomnia REST Client"
+          ],
+          "tier": "fine",
+          "estShare": 0.0957,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Insomnia_(software)",
+              "title": "Insomnia (software)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rest-assured",
+          "display": "REST Assured",
+          "aliases": [
+            "REST-assured"
+          ],
+          "tier": "fine",
+          "estShare": 0.0851,
+          "sources": [
+            {
+              "url": "https://github.com/rest-assured/rest-assured",
+              "title": "REST Assured"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "karate-dsl",
+          "display": "Karate DSL",
+          "aliases": [
+            "Karate"
+          ],
+          "tier": "fine",
+          "estShare": 0.0744,
+          "sources": [
+            {
+              "url": "https://github.com/intuit/karate",
+              "title": "Karate DSL"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "readyapi",
+          "display": "ReadyAPI",
+          "aliases": [
+            "SmartBear ReadyAPI"
+          ],
+          "tier": "fine",
+          "estShare": 0.0744,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ReadyAPI",
+              "title": "ReadyAPI"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apigee",
+          "display": "Apigee",
+          "aliases": [
+            "Apigee Edge"
+          ],
+          "tier": "fine",
+          "estShare": 0.0639,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Apigee",
+              "title": "Apigee"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "katalon-studio",
+          "display": "Katalon Studio",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0532,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Katalon_Studio",
+              "title": "Katalon Studio"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "assertible",
+          "display": "Assertible",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0426,
+          "sources": [
+            {
+              "url": "https://assertible.com",
+              "title": "Assertible"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dredd",
+          "display": "Dredd",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0426,
+          "sources": [
+            {
+              "url": "https://github.com/apiaryio/dredd",
+              "title": "Dredd"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "runscope",
+          "display": "Runscope",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0319,
+          "sources": [
+            {
+              "url": "https://www.runscope.com",
+              "title": "Runscope"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pact",
+          "display": "Pact",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0319,
+          "sources": [
+            {
+              "url": "https://github.com/pact-foundation/pact-ruby",
+              "title": "Pact"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tavern",
+          "display": "Tavern",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0319,
+          "sources": [
+            {
+              "url": "https://taverntesting.github.io",
+              "title": "Tavern"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "httprunner",
+          "display": "HttpRunner",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0319,
+          "sources": [
+            {
+              "url": "https://github.com/httprunner/httprunner",
+              "title": "HttpRunner"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jmeter",
+          "display": "JMeter",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0213,
+          "sources": [
+            {
+              "url": "https://jmeter.apache.org",
+              "title": "Apache JMeter"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known tools for testing REST, GraphQL and other APIs."
+    },
+    {
+      "id": "2026-12-11-7",
+      "dayId": "2026-12-11",
+      "position": 7,
+      "text": "Name a static site generator",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "jekyll",
+          "display": "Jekyll",
+          "aliases": [
+            "jekyll"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2537,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Jekyll_(software)",
+              "title": "Jekyll (software)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hugo",
+          "display": "Hugo",
+          "aliases": [
+            "hugo"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2112,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Hugo_(static_site_generator)",
+              "title": "Hugo (static site generator)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gatsby",
+          "display": "Gatsby",
+          "aliases": [
+            "gatsby"
+          ],
+          "tier": "baseline",
+          "estShare": 0.169,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Gatsby_(framework)",
+              "title": "Gatsby (framework)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mkdocs",
+          "display": "MkDocs",
+          "aliases": [
+            "mkdocs"
+          ],
+          "tier": "fine",
+          "estShare": 0.0563,
+          "sources": [
+            {
+              "url": "https://www.mkdocs.org/",
+              "title": "MkDocs"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "docusaurus",
+          "display": "Docusaurus",
+          "aliases": [
+            "docusaurus"
+          ],
+          "tier": "fine",
+          "estShare": 0.0563,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Docusaurus",
+              "title": "Docusaurus"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "scully",
+          "display": "Scully",
+          "aliases": [
+            "scully"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0422,
+          "sources": [
+            {
+              "url": "https://scully.io/",
+              "title": "Scully – Static Site Generator for Angular"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vuepress",
+          "display": "VuePress",
+          "aliases": [
+            "vuepress"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0422,
+          "sources": [
+            {
+              "url": "https://vuepress.vuejs.org/",
+              "title": "VuePress"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "zola",
+          "display": "Zola",
+          "aliases": [
+            "zola"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0422,
+          "sources": [
+            {
+              "url": "https://www.getzola.org/",
+              "title": "Zola – A Fast Static Site Generator"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "middleman",
+          "display": "Middleman",
+          "aliases": [
+            "middleman"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0282,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Middleman_(software)",
+              "title": "Middleman (software)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "metalsmith",
+          "display": "Metalsmith",
+          "aliases": [
+            "metalsmith"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0282,
+          "sources": [
+            {
+              "url": "https://metalsmith.io/",
+              "title": "Metalsmith"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bridgetown",
+          "display": "Bridgetown",
+          "aliases": [
+            "bridgetown"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0282,
+          "sources": [
+            {
+              "url": "https://bridgetownrb.com/",
+              "title": "Bridgetown – Modern Ruby Static Site Generator"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jigsaw",
+          "display": "Jigsaw",
+          "aliases": [
+            "jigsaw"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0141,
+          "sources": [
+            {
+              "url": "https://jigsaw.tighten.co/",
+              "title": "Jigsaw – Laravel Static Site Generator"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gridsome",
+          "display": "Gridsome",
+          "aliases": [
+            "gridsome"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0141,
+          "sources": [
+            {
+              "url": "https://gridsome.org/",
+              "title": "Gridsome"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lume",
+          "display": "Lume",
+          "aliases": [
+            "lume"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0141,
+          "sources": [
+            {
+              "url": "https://lume.land/",
+              "title": "Lume – Static Site Generator for Deno"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known static site generators with documented lists on Wikipedia and official sites."
+    }
+  ],
+  "createdBy": {
+    "pipelineVersion": "content-v0",
+    "models": [
+      "groq:openai/gpt-oss-120b"
+    ]
+  }
+}
