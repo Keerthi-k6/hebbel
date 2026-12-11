@@ -7,8 +7,8 @@
  *   node --no-warnings --experimental-strip-types src/build/check-live-dist.ts dist
  *
  * No packages: node builtins only, run under --experimental-strip-types. Failures
- * name the file and the rule, never the matched text (the text itself could be the
- * leak). The rules:
+ * name the file, the rule and the needle class, never the matched text (the text
+ * itself could be the leak). The rules:
  *
  *   - dev hosts and flags: 127.0.0.1, localhost, JUDGE_MODE, dev-stub,
  *     local-dev-only-seed, .dev.vars
@@ -21,6 +21,15 @@
  *     decodes app/api/src/content/bundled.generated.ts (every day and fixture) and
  *     fails on a prompt id, an explanation, a source URL, or any listed answer or
  *     alias of 12 or more characters, except inside the allowlisted guide copy.
+ *
+ * P2-50: the check is archive-aware (ADR-014). The archive publishes the closed
+ * days by design, so under dist/archive/ paths a string the closed days' own text
+ * carries is allowed — the same word-wise subtraction the P2-49 build tests in
+ * src/layouts/ use — and a demo marker those days already carry does not trip
+ * there either. Everywhere else every rule stays fully on, and an open day's
+ * strings (today or later) fail under archive/ paths too: the archive never
+ * publishes them. The fixture day is demo data, never archive content, so its
+ * strings stay needles everywhere.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -87,11 +96,34 @@ const GUIDE_PANEL_ALLOWLIST = [
   "Both fit. Qdrant leaves a stronger trace. The mascot has already formed an opinion.",
 ];
 
+/**
+ * Why a matched needle failed, named in the report so the next failure is
+ * diagnosable at a glance:
+ *
+ *   - closed-day overlap: the string is already public in the archive (a closed
+ *     day's own text carries it), so the failure is about where it appeared —
+ *     outside dist/archive/, or as a wider match than the published text.
+ *   - open-day leak: no closed day carries the string, so it is unpublished
+ *     content (today's or a future day's) and must not appear anywhere.
+ *   - demo marker: the string is the demo stand-in's vocabulary, which no closed
+ *     day carries; the demo client must never ship.
+ */
+export type NeedleClass =
+  | "closed-day overlap"
+  | "open-day leak"
+  | "demo marker";
+
 export interface LeakFailure {
   /** The file below dist, with forward slashes. */
   file: string;
   /** The rule id; the matched text is never included. */
   rule: string;
+  /**
+   * The needle class, for the two rules that know their needles' provenance
+   * (bundled-content and static-demo-client). The dev strings, the key shape and
+   * the lab size have no class: their rule name is the diagnosis.
+   */
+  needleClass?: NeedleClass;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -127,15 +159,24 @@ function collectDayNeedles(day: unknown, out: Set<string>): void {
   }
 }
 
+/** The base64 string literals of the generated Worker content. */
+const B64_LITERAL = /"([A-Za-z0-9+/]{16,}={0,2})"/g;
+
 /**
- * The needles for the bundled-content rule, derived from the text of
- * bundled.generated.ts: every base64 day and fixture is decoded, and each needle
- * is searched plain, JSON-escaped and (for needles of 12 or more characters)
- * base64-encoded, so a leak in any of the three forms fails.
+ * The plain needles of the generated Worker content, before the three search
+ * forms are derived: the decoded payloads' strings (prompt ids, explanations,
+ * answers, source urls) and the base64 payloads themselves. The split matters
+ * for the archive allowance: only a payload's strings can be carried by the
+ * closed days' text, and only they are worth the word-wise match — a whole-day
+ * base64 blob is never part of it and is far too large to match with.
  */
-export function bundledLeakNeedles(bundledText: string): string[] {
-  const needles = new Set<string>();
-  for (const match of bundledText.matchAll(/"([A-Za-z0-9+/]{16,}={0,2})"/g)) {
+export function bundledPlainNeedles(bundledText: string): {
+  strings: string[];
+  blobs: string[];
+} {
+  const strings = new Set<string>();
+  const blobs = new Set<string>();
+  for (const match of bundledText.matchAll(B64_LITERAL)) {
     const b64 = match[1] ?? "";
     let day: unknown;
     try {
@@ -143,29 +184,106 @@ export function bundledLeakNeedles(bundledText: string): string[] {
     } catch {
       continue;
     }
-    needles.add(b64);
-    collectDayNeedles(day, needles);
+    blobs.add(b64);
+    collectDayNeedles(day, strings);
   }
-  const out = new Set<string>();
-  for (const needle of needles) {
-    out.add(needle);
-    const escaped = JSON.stringify(needle).slice(1, -1);
-    if (escaped !== needle) out.add(escaped);
-    if (needle.length >= 12) {
-      out.add(Buffer.from(needle, "utf8").toString("base64"));
+  return { strings: [...strings], blobs: [...blobs] };
+}
+
+/**
+ * The three forms every needle is searched in: plain, JSON-escaped and (for
+ * needles of 12 or more characters) base64-encoded, so a leak in any form fails.
+ */
+function needleForms(needle: string): string[] {
+  const forms = [needle];
+  const escaped = JSON.stringify(needle).slice(1, -1);
+  if (escaped !== needle) forms.push(escaped);
+  if (needle.length >= 12) {
+    forms.push(Buffer.from(needle, "utf8").toString("base64"));
+  }
+  return forms;
+}
+
+/**
+ * The needles for the bundled-content rule, derived from the text of
+ * bundled.generated.ts: every base64 day and fixture is decoded, and each needle
+ * is searched plain, JSON-escaped and (for needles of 12 or more characters)
+ * base64-encoded, so a leak in any of the three forms fails.
+ */
+export function bundledLeakNeedles(bundledText: string): string[] {
+  const { strings, blobs } = bundledPlainNeedles(bundledText);
+  return [...new Set([...strings, ...blobs].flatMap(needleForms))];
+}
+
+/** Today as a day id in UTC: the convention the archive loader and the P2-49 build tests share. */
+function todayId(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+/** A well-formed day id; anything else is never treated as a closed day. */
+const DAY_ID = /^\d{4}-\d{2}-\d{2}$/;
+
+/** The fixtures export ends the days section of the generated file. */
+const FIXTURES_EXPORT = "BUNDLED_FIXTURES_B64";
+
+/**
+ * The decoded text of the bundled days strictly before today (UTC): the corpus
+ * the archive publishes by design (ADR-014). Only the days section counts — the
+ * fixtures are demo data the archive never ships — and only well-formed day ids,
+ * so an unexpected payload cannot widen the allowance.
+ */
+export function closedDayCorpus(bundledText: string): string {
+  const cut = bundledText.indexOf(FIXTURES_EXPORT);
+  const section = cut === -1 ? bundledText : bundledText.slice(0, cut);
+  const today = todayId();
+  const texts: string[] = [];
+  for (const match of section.matchAll(B64_LITERAL)) {
+    let text: string;
+    try {
+      text = Buffer.from(match[1] ?? "", "base64").toString("utf8");
+    } catch {
+      continue;
     }
+    let day: unknown;
+    try {
+      day = JSON.parse(text);
+    } catch {
+      continue;
+    }
+    const dayId =
+      isRecord(day) && typeof day.dayId === "string" ? day.dayId : "";
+    if (DAY_ID.test(dayId) && dayId < today) texts.push(text);
   }
-  return [...out];
+  return texts.join("\n");
+}
+
+/**
+ * Whether the closed days' published text carries the needle as a word: the
+ * subtraction shape of the P2-49 build tests. Lookarounds, not \b, so needles
+ * that start or end in symbols match; case-insensitive like those tests.
+ */
+function carriedBy(closedText: string, needle: string): boolean {
+  const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?<!\\w)${escaped}(?!\\w)`, "i").test(closedText);
+}
+
+/** Reads the generated Worker content; throws when it is missing. */
+function readBundledText(): string {
+  return readFileSync(BUNDLED_SOURCE, "utf8");
 }
 
 /** Reads and decodes the generated Worker content; throws when it is missing. */
 export function loadBundledNeedles(): string[] {
-  return bundledLeakNeedles(readFileSync(BUNDLED_SOURCE, "utf8"));
+  return bundledLeakNeedles(readBundledText());
 }
 
-/** The failure lines: file and rule only, never the matched text. */
+/** The failure lines: file, rule and needle class, never the matched text. */
 export function formatFailures(failures: readonly LeakFailure[]): string[] {
-  return failures.map((f) => `${f.file}: ${f.rule}`);
+  return failures.map((f) =>
+    f.needleClass === undefined
+      ? `${f.file}: ${f.rule}`
+      : `${f.file}: ${f.rule} (${f.needleClass})`,
+  );
 }
 
 function listFiles(dir: string): string[] {
@@ -180,17 +298,29 @@ function listFiles(dir: string): string[] {
  * Runs every rule over the built site. Throws when dist is missing (the check
  * runs right after the build, so a missing folder is a build failure, not a
  * leak). Returns one failure per file and rule.
+ *
+ * The archive allowance (P2-50): under archive/ paths the bundled-content rule
+ * scans only the needles no closed day carries, and the demo rule skips the
+ * markers the closed days' text carries. Everywhere else the full sets apply.
  */
 export function checkLiveDist(
   distDir: string,
   options: { bundledText?: string } = {},
 ): LeakFailure[] {
-  const bundled = options.bundledText
-    ? bundledLeakNeedles(options.bundledText)
-    : loadBundledNeedles();
+  const bundledText = options.bundledText ?? readBundledText();
+  const { strings, blobs } = bundledPlainNeedles(bundledText);
+  const closedText = closedDayCorpus(bundledText);
+  const all = [...new Set([...strings, ...blobs].flatMap(needleForms))];
+  const carried = new Set<string>();
+  for (const needle of strings) {
+    if (!carriedBy(closedText, needle)) continue;
+    for (const form of needleForms(needle)) carried.add(form);
+  }
+  const archiveOnly = all.filter((n) => !carried.has(n));
+  const carriedMarkers = DEMO_MARKERS.filter((m) => carriedBy(closedText, m));
   const failures = new Map<string, LeakFailure>();
-  const add = (file: string, rule: string) => {
-    failures.set(`${file}\u0000${rule}`, { file, rule });
+  const add = (file: string, rule: string, needleClass?: NeedleClass) => {
+    failures.set(`${file}\u0000${rule}`, { file, rule, needleClass });
   };
   for (const path of listFiles(distDir)) {
     const file = relative(distDir, path).split("\\").join("/");
@@ -199,8 +329,17 @@ export function checkLiveDist(
       if (text.includes(needle)) add(file, rule);
     }
     if (KEY_SHAPE.test(text)) add(file, "api-key-shape");
+    // The archive publishes the closed days (ADR-014): a marker their text
+    // already carries is legitimate archive wording there, nowhere else.
+    const inArchive = file.startsWith("archive/");
     for (const marker of DEMO_MARKERS) {
-      if (text.includes(marker)) add(file, "static-demo-client");
+      if (!text.includes(marker)) continue;
+      if (inArchive && carriedMarkers.includes(marker)) continue;
+      add(
+        file,
+        "static-demo-client",
+        carriedBy(closedText, marker) ? "closed-day overlap" : "demo marker",
+      );
     }
     // The guide-panel allowlist applies to the bundled content only: the panel is
     // site copy, while the dev strings above must fail wherever they appear.
@@ -208,9 +347,13 @@ export function checkLiveDist(
       (t, row) => t.replaceAll(row, ""),
       text,
     );
-    for (const needle of bundled) {
+    for (const needle of inArchive ? archiveOnly : all) {
       if (stripped.includes(needle)) {
-        add(file, "bundled-content");
+        add(
+          file,
+          "bundled-content",
+          carried.has(needle) ? "closed-day overlap" : "open-day leak",
+        );
         break;
       }
     }
