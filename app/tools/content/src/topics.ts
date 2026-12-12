@@ -103,6 +103,22 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
   { topic: "prompt library", category: "ai", match: "prompt" },
   { topic: "ai safety technique", category: "ai", match: "safety" },
   { topic: "dataset", category: "ai" },
+  { topic: "ai legal service", category: "ai" },
+  { topic: "ai healthcare tool", category: "ai" },
+  { topic: "ai education tool", category: "ai" },
+  { topic: "ai game playing system", category: "ai", match: "game playing" },
+  { topic: "ai robotics platform", category: "ai", match: "robotics platform" },
+  {
+    topic: "model evaluation service",
+    category: "ai",
+    match: "evaluation service",
+  },
+  { topic: "ai data labelling service", category: "ai", match: "labelling" },
+  {
+    topic: "synthetic data generator",
+    category: "ai",
+    match: "synthetic data",
+  },
   // software
   { topic: "programming language", category: "software" },
   { topic: "web framework", category: "software" },
@@ -162,6 +178,24 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
     category: "software",
     match: "secret management",
   },
+  {
+    topic: "feature flag service",
+    category: "software",
+    match: "feature flag",
+  },
+  { topic: "identity provider", category: "software" },
+  {
+    topic: "passwordless auth method",
+    category: "software",
+    match: "passwordless",
+  },
+  { topic: "webhook service", category: "software" },
+  { topic: "distributed cache", category: "software" },
+  {
+    topic: "column store database",
+    category: "software",
+    match: "column store",
+  },
   // tools
   { topic: "vector database", category: "tools" },
   { topic: "database engine", category: "tools" },
@@ -213,6 +247,14 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
   { topic: "note-taking app", category: "tools", match: "note" },
   { topic: "to-do app", category: "tools", match: "to-do" },
   { topic: "calendar app", category: "tools" },
+  { topic: "screenshot tool", category: "tools" },
+  { topic: "font manager", category: "tools" },
+  { topic: "color picker", category: "tools" },
+  { topic: "wireframe tool", category: "tools" },
+  { topic: "uml diagram tool", category: "tools", match: "uml" },
+  { topic: "mind mapping tool", category: "tools", match: "mind map" },
+  { topic: "time tracker", category: "tools" },
+  { topic: "invoice app", category: "tools" },
   // companies
   { topic: "cloud provider", category: "companies" },
   {
@@ -257,6 +299,9 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
     category: "companies",
     match: "telecom",
   },
+  { topic: "satellite company", category: "companies" },
+  { topic: "drone maker", category: "companies" },
+  { topic: "smart home company", category: "companies" },
   // research
   {
     topic: "large language model",
@@ -295,6 +340,13 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
     match: "attention",
   },
   { topic: "evaluation benchmark", category: "research", match: "benchmark" },
+  { topic: "graph algorithm", category: "research" },
+  {
+    topic: "dimensionality reduction technique",
+    category: "research",
+    match: "dimensionality",
+  },
+  { topic: "sampling method", category: "research" },
   // history
   { topic: "open source licence", category: "history", match: "licen" },
   {
@@ -330,6 +382,18 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
   { topic: "video game franchise", category: "history" },
   { topic: "dot-com company", category: "history", match: "dot-com" },
   { topic: "pioneering website", category: "history", match: "website" },
+  {
+    topic: "early programming language",
+    category: "history",
+    match: "early programming",
+  },
+  { topic: "famous hacker", category: "history" },
+  { topic: "retro gaming console", category: "history", match: "console" },
+  {
+    topic: "early internet protocol",
+    category: "history",
+    match: "internet protocol",
+  },
   // news
   { topic: "notable model release", category: "news", match: "model release" },
   { topic: "ai acquisition", category: "news", match: "acquisition" },
@@ -369,6 +433,12 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
   },
   { topic: "regulation affecting tech", category: "news", match: "regulation" },
   { topic: "outage at a tech service", category: "news", match: "outage" },
+  { topic: "ai copyright case", category: "news", match: "copyright" },
+  {
+    topic: "open-source licence change",
+    category: "news",
+    match: "licence change",
+  },
 ];
 
 /** Prompt slots per day; one assigned topic each (D-110). */

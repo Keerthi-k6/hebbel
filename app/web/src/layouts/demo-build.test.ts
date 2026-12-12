@@ -159,6 +159,14 @@ const BRIEF_EXAMPLE_PANEL = [
   // sentence is allowlisted in seo-build.test.ts; exact-string, so a bare "Groq"
   // anywhere else still fails.
   "Typed answers, up to 60 characters, go to Groq, a third-party AI service, for scoring.",
+  // The about page's own prose describes the game ("a tiny neural network
+  // learns from it"). Exact-string: an open day whose answer is "Neural
+  // Network" does not leak via this sentence; a bare "Neural Network"
+  // anywhere else still fails.
+  "Hebbel is a small daily game about AI and software. You answer seven prompts, and the rarer the correct answer, the more a tiny neural network learns from it.",
+  // The site's meta description (pages/_pages.ts) carries the same phrase.
+  // Exact-string, same reason.
+  "Hebbel is a daily trivia game about AI and software. Seven typed prompts a day, and the rarer your correct answer, the more your small neural network learns.",
 ];
 
 function stripAllowlistedCopy(text: string): string {
