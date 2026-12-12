@@ -1,0 +1,1654 @@
+{
+  "schemaVersion": 1,
+  "dayId": "2026-12-12",
+  "number": 11,
+  "status": "published",
+  "contentVersion": "hd9e71e270b9d",
+  "prompts": [
+    {
+      "id": "2026-12-12-1",
+      "dayId": "2026-12-12",
+      "position": 1,
+      "text": "Name a machine learning algorithm",
+      "category": "research",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "linear-regression",
+          "display": "Linear Regression",
+          "aliases": [
+            "Ordinary Least Squares",
+            "OLS"
+          ],
+          "tier": "fine",
+          "estShare": 0.0894,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Linear_regression",
+              "title": "Linear regression"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "logistic-regression",
+          "display": "Logistic Regression",
+          "aliases": [
+            "Logit model"
+          ],
+          "tier": "fine",
+          "estShare": 0.0821,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Logistic_regression",
+              "title": "Logistic regression"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "decision-tree",
+          "display": "Decision Tree",
+          "aliases": [
+            "CART"
+          ],
+          "tier": "fine",
+          "estShare": 0.0746,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Decision_tree_learning",
+              "title": "Decision tree learning"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "random-forest",
+          "display": "Random Forest",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0672,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Random_forest",
+              "title": "Random forest"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "support-vector-machine",
+          "display": "Support Vector Machine",
+          "aliases": [
+            "SVM"
+          ],
+          "tier": "fine",
+          "estShare": 0.0672,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Support_vector_machine",
+              "title": "Support vector machine"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "k-nearest-neighbors",
+          "display": "K-Nearest Neighbors",
+          "aliases": [
+            "KNN"
+          ],
+          "tier": "fine",
+          "estShare": 0.0597,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/K-nearest_neighbors_algorithm",
+              "title": "K-nearest neighbors algorithm"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "naive-bayes",
+          "display": "Naive Bayes",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0522,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Naive_Bayes_classifier",
+              "title": "Naive Bayes classifier"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "k-means-clustering",
+          "display": "K-Means Clustering",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0522,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/K-means_clustering",
+              "title": "K-means clustering"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "principal-component-analysis",
+          "display": "Principal Component Analysis",
+          "aliases": [
+            "PCA"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0448,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Principal_component_analysis",
+              "title": "Principal component analysis"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gradient-boosting",
+          "display": "Gradient Boosting",
+          "aliases": [
+            "GBM"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0448,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Gradient_boosting",
+              "title": "Gradient boosting"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xgboost",
+          "display": "XGBoost",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0373,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/XGBoost",
+              "title": "XGBoost"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "adaboost",
+          "display": "AdaBoost",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0299,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/AdaBoost",
+              "title": "AdaBoost"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lightgbm",
+          "display": "LightGBM",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0299,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/LightGBM",
+              "title": "LightGBM"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "catboost",
+          "display": "CatBoost",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0224,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/CatBoost",
+              "title": "CatBoost"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "neural-network",
+          "display": "Neural Network",
+          "aliases": [
+            "Artificial Neural Network",
+            "ANN"
+          ],
+          "tier": "fine",
+          "estShare": 0.0597,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Artificial_neural_network",
+              "title": "Artificial neural network"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "convolutional-neural-network",
+          "display": "Convolutional Neural Network",
+          "aliases": [
+            "CNN"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0448,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Convolutional_neural_network",
+              "title": "Convolutional neural network"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "recurrent-neural-network",
+          "display": "Recurrent Neural Network",
+          "aliases": [
+            "RNN"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0373,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Recurrent_neural_network",
+              "title": "Recurrent neural network"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "long-short-term-memory",
+          "display": "Long Short-Term Memory",
+          "aliases": [
+            "LSTM"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0299,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Long_short-term_memory",
+              "title": "Long short-term memory"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "transformer",
+          "display": "Transformer",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0522,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Transformer_(machine_learning_model)",
+              "title": "Transformer (machine learning model)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "autoencoder",
+          "display": "Autoencoder",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0224,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Autoencoder",
+              "title": "Autoencoder"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known algorithms ranging from classic to modern that can be listed."
+    },
+    {
+      "id": "2026-12-12-2",
+      "dayId": "2026-12-12",
+      "position": 2,
+      "text": "Name a popular web framework",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "react",
+          "display": "React",
+          "aliases": [],
+          "tier": "slop",
+          "estShare": 0.3383,
+          "sources": [
+            {
+              "url": "https://reactjs.org/",
+              "title": "React"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "angular",
+          "display": "Angular",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1449,
+          "sources": [
+            {
+              "url": "https://angular.io/",
+              "title": "Angular"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vuedotjs",
+          "display": "Vue.js",
+          "aliases": [
+            "Vue"
+          ],
+          "tier": "fine",
+          "estShare": 0.1159,
+          "sources": [
+            {
+              "url": "https://vuejs.org/",
+              "title": "Vue.js"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "django",
+          "display": "Django",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0966,
+          "sources": [
+            {
+              "url": "https://www.djangoproject.com/",
+              "title": "Django"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ruby-on-rails",
+          "display": "Ruby on Rails",
+          "aliases": [
+            "Rails"
+          ],
+          "tier": "fine",
+          "estShare": 0.0773,
+          "sources": [
+            {
+              "url": "https://rubyonrails.org/",
+              "title": "Rails"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "spring-boot",
+          "display": "Spring Boot",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0676,
+          "sources": [
+            {
+              "url": "https://spring.io/projects/spring-boot",
+              "title": "Spring Boot"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "express",
+          "display": "Express",
+          "aliases": [
+            "Express.js"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0483,
+          "sources": [
+            {
+              "url": "https://expressjs.com/",
+              "title": "Express"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "laravel",
+          "display": "Laravel",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0386,
+          "sources": [
+            {
+              "url": "https://laravel.com/",
+              "title": "Laravel"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nextdotjs",
+          "display": "Next.js",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.029,
+          "sources": [
+            {
+              "url": "https://nextjs.org/",
+              "title": "Next.js"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "svelte",
+          "display": "Svelte",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0193,
+          "sources": [
+            {
+              "url": "https://svelte.dev/",
+              "title": "Svelte"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "phoenix",
+          "display": "Phoenix",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0145,
+          "sources": [
+            {
+              "url": "https://www.phoenixframework.org/",
+              "title": "Phoenix"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fastapi",
+          "display": "FastAPI",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0097,
+          "sources": [
+            {
+              "url": "https://fastapi.tiangolo.com/",
+              "title": "FastAPI"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Web frameworks simplify building HTTP services."
+    },
+    {
+      "id": "2026-12-12-3",
+      "dayId": "2026-12-12",
+      "position": 3,
+      "text": "Name a version‑control or code‑hosting tool",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "git",
+          "display": "Git",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.2953,
+          "sources": [
+            {
+              "url": "https://git-scm.com/",
+              "title": "Git"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "github",
+          "display": "GitHub",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.2216,
+          "sources": [
+            {
+              "url": "https://github.com/",
+              "title": "GitHub"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gitlab",
+          "display": "GitLab",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1478,
+          "sources": [
+            {
+              "url": "https://about.gitlab.com/",
+              "title": "GitLab"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bitbucket",
+          "display": "Bitbucket",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0591,
+          "sources": [
+            {
+              "url": "https://bitbucket.org/",
+              "title": "Bitbucket"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sourceforge",
+          "display": "SourceForge",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0197,
+          "sources": [
+            {
+              "url": "https://sourceforge.net/",
+              "title": "SourceForge"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gitea",
+          "display": "Gitea",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0148,
+          "sources": [
+            {
+              "url": "https://gitea.io/",
+              "title": "Gitea"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mercurial",
+          "display": "Mercurial",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0073,
+          "sources": [
+            {
+              "url": "https://www.mercurial-scm.org/",
+              "title": "Mercurial"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "phabricator",
+          "display": "Phabricator",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0049,
+          "sources": [
+            {
+              "url": "https://phacility.com/phabricator/",
+              "title": "Phabricator"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "aws-codecommit",
+          "display": "AWS CodeCommit",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0039,
+          "sources": [
+            {
+              "url": "https://aws.amazon.com/codecommit/",
+              "title": "AWS CodeCommit"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fossil",
+          "display": "Fossil",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0025,
+          "sources": [
+            {
+              "url": "https://fossil-scm.org/",
+              "title": "Fossil"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apache-subversion-svn",
+          "display": "Apache Subversion (SVN)",
+          "aliases": [
+            "Subversion",
+            "SVN"
+          ],
+          "tier": "fine",
+          "estShare": 0.0991,
+          "sources": [
+            {
+              "url": "https://subversion.apache.org/",
+              "title": "Apache Subversion"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cvs-concurrent-versions-system",
+          "display": "CVS (Concurrent Versions System)",
+          "aliases": [
+            "CVS"
+          ],
+          "tier": "fine",
+          "estShare": 0.0661,
+          "sources": [
+            {
+              "url": "https://www.nongnu.org/cvs/",
+              "title": "CVS – Concurrent Versions System"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "plastic-scm",
+          "display": "Plastic SCM",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0579,
+          "sources": [
+            {
+              "url": "https://www.plasticscm.com/",
+              "title": "Plastic SCM – Version Control"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "These tools manage source code history and collaboration."
+    },
+    {
+      "id": "2026-12-12-4",
+      "dayId": "2026-12-12",
+      "position": 4,
+      "text": "Name an email protocol",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "smtp",
+          "display": "SMTP",
+          "aliases": [
+            "Simple Mail Transfer Protocol"
+          ],
+          "tier": "slop",
+          "estShare": 0.3222,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SMTP",
+              "title": "Simple Mail Transfer Protocol"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "imap",
+          "display": "IMAP",
+          "aliases": [
+            "Internet Message Access Protocol",
+            "IMAP4"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2151,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/IMAP",
+              "title": "Internet Message Access Protocol"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pop3",
+          "display": "POP3",
+          "aliases": [
+            "Post Office Protocol version 3"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1613,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/POP3",
+              "title": "Post Office Protocol 3"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "esmtp",
+          "display": "ESMTP",
+          "aliases": [
+            "Extended SMTP"
+          ],
+          "tier": "fine",
+          "estShare": 0.0753,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Extended_SMTP",
+              "title": "Extended SMTP"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "imaps",
+          "display": "IMAPS",
+          "aliases": [
+            "IMAP over SSL/TLS"
+          ],
+          "tier": "emergent",
+          "estShare": 0.043,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/IMAP#Secure_IMAP"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pop3s",
+          "display": "POP3S",
+          "aliases": [
+            "POP3 over SSL/TLS"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0323,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/POP3#Secure_POP3"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nntp",
+          "display": "NNTP",
+          "aliases": [
+            "Network News Transfer Protocol"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0215,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/NNTP",
+              "title": "Network News Transfer Protocol"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lmtp",
+          "display": "LMTP",
+          "aliases": [
+            "Local Mail Transfer Protocol"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0215,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/LMTP",
+              "title": "Local Mail Transfer Protocol"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jmap",
+          "display": "JMAP",
+          "aliases": [
+            "JSON Mail Access Protocol"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0215,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/JMAP",
+              "title": "JSON Mail Access Protocol"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xdot400",
+          "display": "X.400",
+          "aliases": [
+            "X.400 Message Handling System"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0215,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/X.400",
+              "title": "X.400"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "maildir",
+          "display": "Maildir",
+          "aliases": [
+            "Maildir format"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0108,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Maildir",
+              "title": "Maildir"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mta",
+          "display": "MTA",
+          "aliases": [
+            "Mail Transfer Agent"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0108,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Mail_transfer_agent",
+              "title": "Mail Transfer Agent"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mda",
+          "display": "MDA",
+          "aliases": [
+            "Mail Delivery Agent"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0108,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Mail_delivery_agent",
+              "title": "Mail Delivery Agent"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sieve",
+          "display": "Sieve",
+          "aliases": [
+            "Sieve mail filtering language"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0108,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Sieve_(mail_filtering_language)",
+              "title": "Sieve (mail filtering language)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rfc822",
+          "display": "RFC822",
+          "aliases": [
+            "Internet Message Format"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0108,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Internet_Message_Format",
+              "title": "Internet Message Format"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "smtp-auth",
+          "display": "SMTP AUTH",
+          "aliases": [
+            "SMTP authentication"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0108,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SMTP#Authentication",
+              "title": "SMTP authentication"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many standard protocols for sending and retrieving email, from common to legacy."
+    },
+    {
+      "id": "2026-12-12-5",
+      "dayId": "2026-12-12",
+      "position": 5,
+      "text": "Name a note‑taking app",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "evernote",
+          "display": "Evernote",
+          "aliases": [
+            "Evernote"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2585,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Evernote",
+              "title": "Evernote"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-onenote",
+          "display": "Microsoft OneNote",
+          "aliases": [
+            "OneNote",
+            "Microsoft OneNote"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2115,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/OneNote",
+              "title": "Microsoft OneNote"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-keep",
+          "display": "Google Keep",
+          "aliases": [
+            "Google Keep"
+          ],
+          "tier": "fine",
+          "estShare": 0.141,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Google_Keep",
+              "title": "Google Keep"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apple-notes",
+          "display": "Apple Notes",
+          "aliases": [
+            "Notes (Apple)",
+            "Apple Notes"
+          ],
+          "tier": "fine",
+          "estShare": 0.1175,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Apple_Notes",
+              "title": "Apple Notes"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bear",
+          "display": "Bear",
+          "aliases": [
+            "Bear app"
+          ],
+          "tier": "emergent",
+          "estShare": 0.047,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Bear_(app)",
+              "title": "Bear (app)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "simplenote",
+          "display": "Simplenote",
+          "aliases": [
+            "Simplenote"
+          ],
+          "tier": "emergent",
+          "estShare": 0.047,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Simplenote",
+              "title": "Simplenote"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "obsidian",
+          "display": "Obsidian",
+          "aliases": [
+            "Obsidian.md"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0353,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Obsidian_(software)",
+              "title": "Obsidian (software)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "roam-research",
+          "display": "Roam Research",
+          "aliases": [
+            "Roam"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0353,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Roam_Research",
+              "title": "Roam Research"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "standard-notes",
+          "display": "Standard Notes",
+          "aliases": [
+            "Standard Notes"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0235,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Standard_Notes",
+              "title": "Standard Notes"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "joplin",
+          "display": "Joplin",
+          "aliases": [
+            "Joplin"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0235,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Joplin_(software)",
+              "title": "Joplin (software)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nimbus-note",
+          "display": "Nimbus Note",
+          "aliases": [
+            "Nimbus Note"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0235,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Nimbus_Note",
+              "title": "Nimbus Note"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apple-notes-ios",
+          "display": "Apple Notes (iOS)",
+          "aliases": [
+            "iOS Notes"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0176,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Apple_Notes",
+              "title": "Apple Notes"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "quip",
+          "display": "Quip",
+          "aliases": [
+            "Quip"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0118,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Quip_(software)",
+              "title": "Quip (software)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-sticky-notes",
+          "display": "Microsoft Sticky Notes",
+          "aliases": [
+            "Sticky Notes"
+          ],
+          "tier": "frontier",
+          "estShare": 0.007,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Sticky_Notes",
+              "title": "Sticky Notes"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many popular and niche note‑taking applications with publicly documented lists."
+    },
+    {
+      "id": "2026-12-12-6",
+      "dayId": "2026-12-12",
+      "position": 6,
+      "text": "Name a machine‑learning library",
+      "category": "ai",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "pytorch",
+          "display": "PyTorch",
+          "aliases": [],
+          "tier": "slop",
+          "estShare": 0.3481,
+          "sources": [
+            {
+              "url": "https://pytorch.org/",
+              "title": "PyTorch"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "keras",
+          "display": "Keras",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0928,
+          "sources": [
+            {
+              "url": "https://keras.io/",
+              "title": "Keras"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xgboost",
+          "display": "XGBoost",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0772,
+          "sources": [
+            {
+              "url": "https://xgboost.readthedocs.io/",
+              "title": "XGBoost"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lightgbm",
+          "display": "LightGBM",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0619,
+          "sources": [
+            {
+              "url": "https://lightgbm.readthedocs.io/",
+              "title": "LightGBM"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jax",
+          "display": "JAX",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0541,
+          "sources": [
+            {
+              "url": "https://github.com/google/jax",
+              "title": "JAX"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mxnet",
+          "display": "MXNet",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0309,
+          "sources": [
+            {
+              "url": "https://mxnet.apache.org/",
+              "title": "MXNet"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "caffe",
+          "display": "Caffe",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0233,
+          "sources": [
+            {
+              "url": "https://caffe.berkeleyvision.org/",
+              "title": "Caffe"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "onnx-runtime",
+          "display": "ONNX Runtime",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0464,
+          "sources": [
+            {
+              "url": "https://onnxruntime.ai/",
+              "title": "ONNX Runtime"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fastai",
+          "display": "FastAI",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0155,
+          "sources": [
+            {
+              "url": "https://www.fast.ai/",
+              "title": "FastAI"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "paddlepaddle",
+          "display": "PaddlePaddle",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0116,
+          "sources": [
+            {
+              "url": "https://www.paddlepaddle.org.cn/",
+              "title": "PaddlePaddle"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hugging-face-transformers",
+          "display": "Hugging Face Transformers",
+          "aliases": [
+            "Transformers",
+            "🤗 Transformers"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1722,
+          "sources": [
+            {
+              "url": "https://github.com/huggingface/transformers",
+              "title": "Transformers – Hugging Face"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "theano",
+          "display": "Theano",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.066,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Theano_(software)",
+              "title": "Theano (software) – Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Libraries provide building blocks for training and inference."
+    },
+    {
+      "id": "2026-12-12-7",
+      "dayId": "2026-12-12",
+      "position": 7,
+      "text": "Name a major security vulnerability that made headlines in the past decade",
+      "category": "news",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "heartbleed-openssl-vulnerability",
+          "display": "Heartbleed (OpenSSL vulnerability)",
+          "aliases": [
+            "CVE-2014-0160",
+            "Heartbleed"
+          ],
+          "tier": "fine",
+          "estShare": 0.1101,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Heartbleed",
+              "title": "Heartbleed"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "spectre-cpu-side-channel-attack",
+          "display": "Spectre (CPU side‑channel attack)",
+          "aliases": [
+            "Spectre vulnerability",
+            "CVE-2017-5753"
+          ],
+          "tier": "fine",
+          "estShare": 0.0918,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Spectre_(security_vulnerability)",
+              "title": "Spectre (security vulnerability)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "meltdown-cpu-side-channel-attack",
+          "display": "Meltdown (CPU side‑channel attack)",
+          "aliases": [
+            "Meltdown vulnerability",
+            "CVE-2017-5754"
+          ],
+          "tier": "fine",
+          "estShare": 0.0826,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Meltdown_(security_vulnerability)",
+              "title": "Meltdown (security vulnerability)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "log4shell-apache-log4j-rce",
+          "display": "Log4Shell (Apache Log4j RCE)",
+          "aliases": [
+            "CVE-2021-44228",
+            "Log4j vulnerability"
+          ],
+          "tier": "fine",
+          "estShare": 0.1284,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Log4Shell",
+              "title": "Log4Shell"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "wannacry-ransomware-attack",
+          "display": "WannaCry ransomware attack",
+          "aliases": [
+            "WannaCry",
+            "WCry"
+          ],
+          "tier": "fine",
+          "estShare": 0.0735,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/WannaCry_ransomware_attack",
+              "title": "WannaCry ransomware attack"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "notpetya-malware-outbreak",
+          "display": "NotPetya malware outbreak",
+          "aliases": [
+            "NotPetya",
+            "ExPetr"
+          ],
+          "tier": "fine",
+          "estShare": 0.0642,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/NotPetya",
+              "title": "NotPetya"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bluekeep-remote-desktop",
+          "display": "BlueKeep (Remote Desktop)",
+          "aliases": [
+            "CVE-2019-0708",
+            "BlueKeep vulnerability"
+          ],
+          "tier": "fine",
+          "estShare": 0.055,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/BlueKeep",
+              "title": "BlueKeep"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "solarwinds-supply-chain-breach",
+          "display": "SolarWinds supply‑chain breach",
+          "aliases": [
+            "SolarWinds hack",
+            "SUNBURST"
+          ],
+          "tier": "fine",
+          "estShare": 0.1009,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SolarWinds_hack",
+              "title": "SolarWinds hack"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "equifax-data-breach-apache-struts",
+          "display": "Equifax data breach (Apache Struts)",
+          "aliases": [
+            "Equifax breach",
+            "2017 Equifax breach"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0459,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Equifax_data_breach",
+              "title": "Equifax data breach"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "shellshock-bash-bug",
+          "display": "Shellshock (Bash bug)",
+          "aliases": [
+            "CVE-2014-6271",
+            "Shellshock vulnerability"
+          ],
+          "tier": "fine",
+          "estShare": 0.0642,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Shellshock_(software_bug)",
+              "title": "Shellshock (software bug)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dirty-cow-linux-privilege-escalation",
+          "display": "Dirty COW (Linux privilege escalation)",
+          "aliases": [
+            "CVE-2016-5195",
+            "Dirty COW"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0367,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Dirty_COW",
+              "title": "Dirty COW"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "eternalblue-smb-exploit-used-by-wannacry",
+          "display": "EternalBlue (SMB exploit used by WannaCry)",
+          "aliases": [
+            "CVE-2017-0144",
+            "EternalBlue exploit"
+          ],
+          "tier": "fine",
+          "estShare": 0.055,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/EternalBlue",
+              "title": "EternalBlue"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "printnightmare-windows-print-spooler",
+          "display": "PrintNightmare (Windows Print Spooler)",
+          "aliases": [
+            "CVE-2021-34527",
+            "PrintNightmare vulnerability"
+          ],
+          "tier": "fine",
+          "estShare": 0.055,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/PrintNightmare",
+              "title": "PrintNightmare"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "log4j2-jndi-rce-cve-2021-45046",
+          "display": "Log4j2 JNDI RCE (CVE‑2021‑45046)",
+          "aliases": [
+            "Log4j2 vulnerability",
+            "CVE-2021-45046"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0367,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Log4Shell#Subsequent_vulnerabilities",
+              "title": "Log4Shell subsequent vulnerabilities"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑documented vulnerabilities with publicly available lists."
+    }
+  ],
+  "createdBy": {
+    "pipelineVersion": "content-v0",
+    "models": [
+      "groq:openai/gpt-oss-120b"
+    ]
+  }
+}

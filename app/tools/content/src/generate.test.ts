@@ -1463,7 +1463,12 @@ describe("redraft subject exclusions (P2-40)", () => {
     const daysNeeded = Math.ceil(TOPIC_POOL.length / 7) + 1;
     for (let i = 0; i < daysNeeded; i++) {
       const day = testDay();
-      const dayId = `2026-11-${String(i + 1).padStart(2, "0")}`;
+      // Date-valid ids: November holds 30 days, then October. An invalid
+      // date (2026-11-31 and later) would be skipped by the loader and its
+      // topics would never join the used set.
+      const month = i < 30 ? "11" : "10";
+      const dom = i < 30 ? i + 1 : i - 29;
+      const dayId = `2026-${month}-${String(dom).padStart(2, "0")}`;
       day.dayId = dayId;
       day.prompts.forEach((p, j) => {
         const t = TOPIC_POOL[(i * 7 + j) % TOPIC_POOL.length];

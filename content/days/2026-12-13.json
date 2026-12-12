@@ -1,0 +1,1601 @@
+{
+  "schemaVersion": 1,
+  "dayId": "2026-12-13",
+  "number": 12,
+  "status": "published",
+  "contentVersion": "h88bacda12698",
+  "prompts": [
+    {
+      "id": "2026-12-13-1",
+      "dayId": "2026-12-13",
+      "position": 1,
+      "text": "Name a compiler",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "gcc",
+          "display": "GCC",
+          "aliases": [
+            "GNU Compiler Collection",
+            "gcc"
+          ],
+          "tier": "fine",
+          "estShare": 0.1496,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/GNU_Compiler_Collection",
+              "title": "GNU Compiler Collection"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "clang",
+          "display": "Clang",
+          "aliases": [
+            "Clang"
+          ],
+          "tier": "fine",
+          "estShare": 0.1375,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Clang",
+              "title": "Clang"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "intel-cplusplus-compiler",
+          "display": "Intel C++ Compiler",
+          "aliases": [
+            "ICC",
+            "Intel C++"
+          ],
+          "tier": "fine",
+          "estShare": 0.0875,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Intel_C%2B%2B_Compiler",
+              "title": "Intel C++ Compiler"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "turbo-cplusplus",
+          "display": "Turbo C++",
+          "aliases": [
+            "Turbo C++"
+          ],
+          "tier": "fine",
+          "estShare": 0.0625,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Turbo_C%2B%2B",
+              "title": "Turbo C++"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tinycc",
+          "display": "TinyCC",
+          "aliases": [
+            "TCC",
+            "Tiny C Compiler"
+          ],
+          "tier": "fine",
+          "estShare": 0.05,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/TinyCC",
+              "title": "TinyCC"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rustc",
+          "display": "Rustc",
+          "aliases": [
+            "rustc"
+          ],
+          "tier": "fine",
+          "estShare": 0.0751,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Rust_(programming_language)#Compiler",
+              "title": "Rust compiler"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "go-compiler",
+          "display": "Go Compiler",
+          "aliases": [
+            "gc",
+            "go tool compile"
+          ],
+          "tier": "fine",
+          "estShare": 0.0625,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Go_(programming_language)#Compiler",
+              "title": "Go compiler"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "swift-compiler",
+          "display": "Swift Compiler",
+          "aliases": [
+            "swiftc"
+          ],
+          "tier": "fine",
+          "estShare": 0.05,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Swift_(programming_language)#Compiler",
+              "title": "Swift compiler"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kotlin-compiler",
+          "display": "Kotlin Compiler",
+          "aliases": [
+            "kotlinc"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0375,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Kotlin_(programming_language)#Compiler",
+              "title": "Kotlin compiler"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "javac",
+          "display": "Javac",
+          "aliases": [
+            "javac"
+          ],
+          "tier": "fine",
+          "estShare": 0.1,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Javac",
+              "title": "Javac"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "free-pascal-compiler",
+          "display": "Free Pascal Compiler",
+          "aliases": [
+            "FPC"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0375,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Free_Pascal#Compiler",
+              "title": "Free Pascal Compiler"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "delphi-compiler",
+          "display": "Delphi Compiler",
+          "aliases": [
+            "dcc32",
+            "Delphi"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0251,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Delphi_(software)#Compiler",
+              "title": "Delphi Compiler"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "haskell-ghc",
+          "display": "Haskell GHC",
+          "aliases": [
+            "Glasgow Haskell Compiler",
+            "GHC"
+          ],
+          "tier": "fine",
+          "estShare": 0.0625,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Glasgow_Haskell_Compiler",
+              "title": "Glasgow Haskell Compiler"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ocaml-compiler",
+          "display": "OCaml Compiler",
+          "aliases": [
+            "ocamlc"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0251,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/OCaml#Compiler",
+              "title": "OCaml compiler"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nim-compiler",
+          "display": "Nim Compiler",
+          "aliases": [
+            "nim",
+            "nimc"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0125,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Nim_(programming_language)#Compiler",
+              "title": "Nim compiler"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "scala-compiler",
+          "display": "Scala Compiler",
+          "aliases": [
+            "scalac"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0251,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Scala_(programming_language)#Compiler",
+              "title": "Scala compiler"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known compilers for various languages that can be listed."
+    },
+    {
+      "id": "2026-12-13-2",
+      "dayId": "2026-12-13",
+      "position": 2,
+      "text": "Name a software company founded before the year 2000 that still ships products today",
+      "category": "companies",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "microsoft",
+          "display": "Microsoft",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.2584,
+          "sources": [
+            {
+              "url": "https://www.microsoft.com/",
+              "title": "Microsoft"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "adobe",
+          "display": "Adobe",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1293,
+          "sources": [
+            {
+              "url": "https://www.adobe.com/",
+              "title": "Adobe"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ibm",
+          "display": "IBM",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.097,
+          "sources": [
+            {
+              "url": "https://www.ibm.com/",
+              "title": "IBM"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "oracle",
+          "display": "Oracle",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0646,
+          "sources": [
+            {
+              "url": "https://www.oracle.com/",
+              "title": "Oracle"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sap",
+          "display": "SAP",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0323,
+          "sources": [
+            {
+              "url": "https://www.sap.com/",
+              "title": "SAP"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "red-hat",
+          "display": "Red Hat",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0194,
+          "sources": [
+            {
+              "url": "https://www.redhat.com/",
+              "title": "Red Hat"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "intuit",
+          "display": "Intuit",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0097,
+          "sources": [
+            {
+              "url": "https://www.intuit.com/",
+              "title": "Intuit"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "autodesk",
+          "display": "Autodesk",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0064,
+          "sources": [
+            {
+              "url": "https://www.autodesk.com/",
+              "title": "Autodesk"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apple-incdot",
+          "display": "Apple Inc.",
+          "aliases": [
+            "Apple"
+          ],
+          "tier": "fine",
+          "estShare": 0.0766,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Apple_Inc.",
+              "title": "Apple Inc."
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cisco-systems",
+          "display": "Cisco Systems",
+          "aliases": [
+            "Cisco"
+          ],
+          "tier": "fine",
+          "estShare": 0.0574,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Cisco_Systems",
+              "title": "Cisco Systems"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hewlett-packard-enterprise",
+          "display": "Hewlett‑Packard Enterprise",
+          "aliases": [
+            "HPE",
+            "HP Enterprise"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0447,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Hewlett_Packard_Enterprise",
+              "title": "Hewlett Packard Enterprise"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dell-technologies",
+          "display": "Dell Technologies",
+          "aliases": [
+            "Dell"
+          ],
+          "tier": "fine",
+          "estShare": 0.0511,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Dell_Technologies",
+              "title": "Dell Technologies"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vmware",
+          "display": "VMware",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0319,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/VMware",
+              "title": "VMware"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "salesforce",
+          "display": "Salesforce",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0255,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Salesforce",
+              "title": "Salesforce"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nvidia",
+          "display": "NVIDIA",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0319,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/NVIDIA",
+              "title": "NVIDIA"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "intel-corporation",
+          "display": "Intel Corporation",
+          "aliases": [
+            "Intel"
+          ],
+          "tier": "fine",
+          "estShare": 0.0638,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Intel",
+              "title": "Intel"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Many legacy firms dominate enterprise software"
+    },
+    {
+      "id": "2026-12-13-3",
+      "dayId": "2026-12-13",
+      "position": 3,
+      "text": "Name a game engine",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "unity",
+          "display": "Unity",
+          "aliases": [
+            "Unity3D"
+          ],
+          "tier": "baseline",
+          "estShare": 0.253,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Unity_(game_engine)",
+              "title": "Unity (game engine)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "unreal-engine",
+          "display": "Unreal Engine",
+          "aliases": [
+            "UE4",
+            "UE5"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2298,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Unreal_Engine",
+              "title": "Unreal Engine"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "godot-engine",
+          "display": "Godot Engine",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.115,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Godot_(game_engine)",
+              "title": "Godot (game engine)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cryengine",
+          "display": "CryEngine",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0804,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/CryEngine",
+              "title": "CryEngine"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gamemaker-studio",
+          "display": "GameMaker Studio",
+          "aliases": [
+            "GameMaker"
+          ],
+          "tier": "fine",
+          "estShare": 0.069,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/GameMaker_Studio",
+              "title": "GameMaker Studio"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "frostbite",
+          "display": "Frostbite",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0575,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Frostbite_(game_engine)",
+              "title": "Frostbite (game engine)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "source-engine",
+          "display": "Source Engine",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.046,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Source_(game_engine)",
+              "title": "Source (game engine)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rpg-maker",
+          "display": "RPG Maker",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.046,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/RPG_Maker",
+              "title": "RPG Maker"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "amazon-lumberyard",
+          "display": "Amazon Lumberyard",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0344,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Amazon_Lumberyard",
+              "title": "Amazon Lumberyard"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "panda3d",
+          "display": "Panda3D",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0229,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Panda3D",
+              "title": "Panda3D"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "torque-3d",
+          "display": "Torque 3D",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0115,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Torque_3D",
+              "title": "Torque 3D"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ren-py",
+          "display": "Ren'Py",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0115,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Ren%27Py",
+              "title": "Ren'Py"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "construct-3",
+          "display": "Construct 3",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0115,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Construct_(game_engine)",
+              "title": "Construct (game engine)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "solar2d",
+          "display": "Solar2D",
+          "aliases": [
+            "Corona SDK"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0115,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Solar2D",
+              "title": "Solar2D"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known game engines with publicly documented lists, from Unity to Godot to Unreal Engine"
+    },
+    {
+      "id": "2026-12-13-4",
+      "dayId": "2026-12-13",
+      "position": 4,
+      "text": "Name a text editor or IDE that developers commonly use for Python programming",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "pycharm",
+          "display": "PyCharm",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.1817,
+          "sources": [
+            {
+              "url": "https://www.jetbrains.com/pycharm/",
+              "title": "PyCharm"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vs-code",
+          "display": "VS Code",
+          "aliases": [
+            "Visual Studio Code"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2727,
+          "sources": [
+            {
+              "url": "https://code.visualstudio.com/",
+              "title": "VS Code"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jupyter-notebook",
+          "display": "Jupyter Notebook",
+          "aliases": [
+            "Jupyter"
+          ],
+          "tier": "fine",
+          "estShare": 0.1211,
+          "sources": [
+            {
+              "url": "https://jupyter.org/",
+              "title": "Jupyter"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sublime-text",
+          "display": "Sublime Text",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0242,
+          "sources": [
+            {
+              "url": "https://www.sublimetext.com/",
+              "title": "Sublime Text"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vim",
+          "display": "Vim",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.1515,
+          "sources": [
+            {
+              "url": "https://www.vim.org/",
+              "title": "Vim"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "emacs",
+          "display": "Emacs",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0182,
+          "sources": [
+            {
+              "url": "https://www.gnu.org/software/emacs/",
+              "title": "Emacs"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "thonny",
+          "display": "Thonny",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.003,
+          "sources": [
+            {
+              "url": "https://thonny.org/",
+              "title": "Thonny"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "idle",
+          "display": "IDLE",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0424,
+          "sources": [
+            {
+              "url": "https://docs.python.org/3/library/idle.html",
+              "title": "IDLE"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "neovim",
+          "display": "Neovim",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0048,
+          "sources": [
+            {
+              "url": "https://neovim.io/",
+              "title": "Neovim"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "wing-ide",
+          "display": "Wing IDE",
+          "aliases": [
+            "Wing",
+            "Wing Python IDE"
+          ],
+          "tier": "fine",
+          "estShare": 0.0601,
+          "sources": [
+            {
+              "url": "https://wingware.com/",
+              "title": "Wing IDE"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "visual-studio",
+          "display": "Visual Studio",
+          "aliases": [
+            "VS",
+            "Microsoft Visual Studio"
+          ],
+          "tier": "fine",
+          "estShare": 0.0688,
+          "sources": [
+            {
+              "url": "https://visualstudio.microsoft.com/",
+              "title": "Visual Studio"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pyzo",
+          "display": "Pyzo",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0258,
+          "sources": [
+            {
+              "url": "https://www.pyzo.org/",
+              "title": "Pyzo – Python IDE"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "geany",
+          "display": "Geany",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0171,
+          "sources": [
+            {
+              "url": "https://www.geany.org/",
+              "title": "Geany – Lightweight IDE"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "notepadplusplus",
+          "display": "Notepad++",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0086,
+          "sources": [
+            {
+              "url": "https://notepad-plus-plus.org/",
+              "title": "Notepad++"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Python’s popularity drives a set of standard editors"
+    },
+    {
+      "id": "2026-12-13-5",
+      "dayId": "2026-12-13",
+      "position": 5,
+      "text": "Name a benchmark or dataset that is frequently cited in AI model evaluation",
+      "category": "history",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "imagenet",
+          "display": "ImageNet",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.2435,
+          "sources": [
+            {
+              "url": "http://www.image-net.org/",
+              "title": "ImageNet"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "glue",
+          "display": "GLUE",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1219,
+          "sources": [
+            {
+              "url": "https://gluebenchmark.com/",
+              "title": "GLUE"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "coco",
+          "display": "COCO",
+          "aliases": [
+            "MS COCO"
+          ],
+          "tier": "fine",
+          "estShare": 0.0976,
+          "sources": [
+            {
+              "url": "https://cocodataset.org/",
+              "title": "COCO"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "squad",
+          "display": "SQuAD",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0813,
+          "sources": [
+            {
+              "url": "https://rajpurkar.github.io/SQuAD-explorer/",
+              "title": "SQuAD"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mnist",
+          "display": "MNIST",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.065,
+          "sources": [
+            {
+              "url": "http://yann.lecun.com/exdb/mnist/",
+              "title": "MNIST"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "superglue",
+          "display": "SuperGLUE",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0569,
+          "sources": [
+            {
+              "url": "https://super.gluebenchmark.com/",
+              "title": "SuperGLUE"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pascal-voc-object-detection-benchmark",
+          "display": "Pascal VOC object detection benchmark",
+          "aliases": [
+            "PASCAL VOC"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0397,
+          "sources": [
+            {
+              "url": "http://host.robots.ox.ac.uk/pascal/VOC/",
+              "title": "The PASCAL Visual Object Classes Challenge"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "librispeech-asr-corpus",
+          "display": "LibriSpeech ASR corpus",
+          "aliases": [
+            "LibriSpeech"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0477,
+          "sources": [
+            {
+              "url": "https://www.openslr.org/12/",
+              "title": "LibriSpeech: An ASR Corpus"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "common-crawl-web-text-dataset",
+          "display": "Common Crawl web text dataset",
+          "aliases": [
+            "Common Crawl"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0397,
+          "sources": [
+            {
+              "url": "https://commoncrawl.org/the-data/",
+              "title": "Common Crawl – The Data"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "openwebtext-corpus",
+          "display": "OpenWebText corpus",
+          "aliases": [
+            "OpenWebText"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0318,
+          "sources": [
+            {
+              "url": "https://skylion007.github.io/OpenWebTextCorpus/",
+              "title": "OpenWebText Corpus"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "visual-question-answering-vqa-dataset",
+          "display": "Visual Question Answering (VQA) dataset",
+          "aliases": [
+            "VQA"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0397,
+          "sources": [
+            {
+              "url": "https://visualqa.org/",
+              "title": "VQA: Visual Question Answering"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "clevr-reasoning-dataset",
+          "display": "CLEVR reasoning dataset",
+          "aliases": [
+            "CLEVR"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0239,
+          "sources": [
+            {
+              "url": "https://cs.stanford.edu/people/jcjohns/clevr/",
+              "title": "CLEVR: A Diagnostic Dataset for Compositional Language and Elementary Visual Reasoning"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ms-marco-passage-ranking-dataset",
+          "display": "MS MARCO passage ranking dataset",
+          "aliases": [
+            "MS MARCO"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0477,
+          "sources": [
+            {
+              "url": "https://microsoft.github.io/msmarco/",
+              "title": "MS MARCO – Microsoft MAchine Reading COmprehension"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xtreme-multilingual-benchmark",
+          "display": "XTREME multilingual benchmark",
+          "aliases": [
+            "XTREME"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0318,
+          "sources": [
+            {
+              "url": "https://github.com/google-research/xtreme",
+              "title": "XTREME: A Massively Multilingual Evaluation Benchmark"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "the-pile-large-language-model-training-dataset",
+          "display": "The Pile large language model training dataset",
+          "aliases": [
+            "Pile"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0318,
+          "sources": [
+            {
+              "url": "https://pile.eleuther.ai/",
+              "title": "The Pile: An 800GB Dataset of Diverse Text for Language Modeling"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Benchmarks drive progress and competition"
+    },
+    {
+      "id": "2026-12-13-6",
+      "dayId": "2026-12-13",
+      "position": 6,
+      "text": "Name a container runtime or orchestration tool used in modern cloud deployments",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "docker-engine",
+          "display": "Docker Engine",
+          "aliases": [
+            "Docker"
+          ],
+          "tier": "slop",
+          "estShare": 0.3072,
+          "sources": [
+            {
+              "url": "https://www.docker.com/",
+              "title": "Docker"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kubernetes",
+          "display": "Kubernetes",
+          "aliases": [],
+          "tier": "slop",
+          "estShare": 0.3458,
+          "sources": [
+            {
+              "url": "https://kubernetes.io/",
+              "title": "Kubernetes"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "containerd",
+          "display": "containerd",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0768,
+          "sources": [
+            {
+              "url": "https://containerd.io/",
+              "title": "containerd"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cri-o",
+          "display": "CRI-O",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0307,
+          "sources": [
+            {
+              "url": "https://cri-o.io/",
+              "title": "CRI‑O"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "podman",
+          "display": "Podman",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0538,
+          "sources": [
+            {
+              "url": "https://podman.io/",
+              "title": "Podman"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mesos",
+          "display": "Mesos",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0153,
+          "sources": [
+            {
+              "url": "https://mesos.apache.org/",
+              "title": "Apache Mesos"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nomad",
+          "display": "Nomad",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0115,
+          "sources": [
+            {
+              "url": "https://www.nomadproject.io/",
+              "title": "Nomad"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rancher",
+          "display": "Rancher",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0077,
+          "sources": [
+            {
+              "url": "https://rancher.com/",
+              "title": "Rancher"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lxc",
+          "display": "LXC",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0061,
+          "sources": [
+            {
+              "url": "https://linuxcontainers.org/lxc/",
+              "title": "LXC"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "k3s",
+          "display": "K3s",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0092,
+          "sources": [
+            {
+              "url": "https://k3s.io/",
+              "title": "K3s"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "azure-service-fabric",
+          "display": "Azure Service Fabric",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0725,
+          "sources": [
+            {
+              "url": "https://learn.microsoft.com/azure/service-fabric/",
+              "title": "Azure Service Fabric"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mirantis-container-runtime-mcr",
+          "display": "Mirantis Container Runtime (MCR)",
+          "aliases": [
+            "MCR"
+          ],
+          "tier": "fine",
+          "estShare": 0.0634,
+          "sources": [
+            {
+              "url": "https://www.mirantis.com/software/mirantis-container-runtime/",
+              "title": "Mirantis Container Runtime"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Containers are the backbone of cloud native apps"
+    },
+    {
+      "id": "2026-12-13-7",
+      "dayId": "2026-12-13",
+      "position": 7,
+      "text": "Name a message queue or streaming platform that supports high‑throughput data pipelines",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "apache-kafka",
+          "display": "Apache Kafka",
+          "aliases": [],
+          "tier": "slop",
+          "estShare": 0.3562,
+          "sources": [
+            {
+              "url": "https://kafka.apache.org/",
+              "title": "Apache Kafka"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "amazon-kinesis",
+          "display": "Amazon Kinesis",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1219,
+          "sources": [
+            {
+              "url": "https://aws.amazon.com/kinesis/",
+              "title": "Amazon Kinesis"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "azure-event-hubs",
+          "display": "Azure Event Hubs",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0713,
+          "sources": [
+            {
+              "url": "https://azure.microsoft.com/services/event-hubs/",
+              "title": "Azure Event Hubs"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apache-pulsar",
+          "display": "Apache Pulsar",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0407,
+          "sources": [
+            {
+              "url": "https://pulsar.apache.org/",
+              "title": "Apache Pulsar"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nats",
+          "display": "NATS",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0304,
+          "sources": [
+            {
+              "url": "https://nats.io/",
+              "title": "NATS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "activemq",
+          "display": "ActiveMQ",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0153,
+          "sources": [
+            {
+              "url": "https://activemq.apache.org/",
+              "title": "ActiveMQ"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "amazon-sqs",
+          "display": "Amazon SQS",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0814,
+          "sources": [
+            {
+              "url": "https://aws.amazon.com/sqs/",
+              "title": "Amazon SQS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "confluent-cloud",
+          "display": "Confluent Cloud",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0203,
+          "sources": [
+            {
+              "url": "https://www.confluent.io/product/cloud/",
+              "title": "Confluent Cloud"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "redpanda",
+          "display": "Redpanda",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.005,
+          "sources": [
+            {
+              "url": "https://redpanda.com/",
+              "title": "Redpanda"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apache-rocketmq",
+          "display": "Apache RocketMQ",
+          "aliases": [
+            "RocketMQ"
+          ],
+          "tier": "fine",
+          "estShare": 0.0751,
+          "sources": [
+            {
+              "url": "https://rocketmq.apache.org/",
+              "title": "Apache RocketMQ"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ibm-mq",
+          "display": "IBM MQ",
+          "aliases": [
+            "IBM Message Queue"
+          ],
+          "tier": "fine",
+          "estShare": 0.0644,
+          "sources": [
+            {
+              "url": "https://www.ibm.com/products/mq",
+              "title": "IBM MQ"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-azure-service-bus",
+          "display": "Microsoft Azure Service Bus",
+          "aliases": [
+            "Azure Service Bus"
+          ],
+          "tier": "fine",
+          "estShare": 0.0536,
+          "sources": [
+            {
+              "url": "https://azure.microsoft.com/en-us/services/service-bus/",
+              "title": "Azure Service Bus"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "amazon-managed-streaming-for-apache-kafka-msk",
+          "display": "Amazon Managed Streaming for Apache Kafka (MSK)",
+          "aliases": [
+            "AWS MSK",
+            "Amazon MSK"
+          ],
+          "tier": "fine",
+          "estShare": 0.0644,
+          "sources": [
+            {
+              "url": "https://aws.amazon.com/msk/",
+              "title": "Amazon MSK"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "These systems are core to event‑driven architectures"
+    }
+  ],
+  "createdBy": {
+    "pipelineVersion": "content-v0",
+    "models": [
+      "groq:openai/gpt-oss-120b"
+    ]
+  }
+}
