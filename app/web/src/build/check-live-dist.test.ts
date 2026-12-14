@@ -282,6 +282,7 @@ describe("check-live-dist", () => {
           file: "leak.html",
           rule: "bundled-content",
           needleClass: "open-day leak",
+          needleDay: "9999-01-01",
         },
       ]);
     }
@@ -294,6 +295,7 @@ describe("check-live-dist", () => {
         file: "leak.js",
         rule: "bundled-content",
         needleClass: "open-day leak",
+        needleDay: "9999-01-01",
       },
     ]);
     // The base64-only form: the plain text is nowhere in the file.
@@ -305,6 +307,7 @@ describe("check-live-dist", () => {
         file: "leak.js",
         rule: "bundled-content",
         needleClass: "open-day leak",
+        needleDay: "9999-01-01",
       },
     ]);
   });
@@ -335,6 +338,7 @@ describe("check-live-dist", () => {
         file: "leak.html",
         rule: "bundled-content",
         needleClass: "closed-day overlap",
+        needleDay: "2000-01-01",
       },
     ]);
   });
@@ -348,6 +352,7 @@ describe("check-live-dist", () => {
         file: "archive/2000-01-01/index.html",
         rule: "bundled-content",
         needleClass: "open-day leak",
+        needleDay: "9999-01-01",
       },
     ]);
     // The encoded form of an open day's answer fails under archive/ too.
@@ -360,6 +365,7 @@ describe("check-live-dist", () => {
         file: "archive/2000-01-01/index.html",
         rule: "bundled-content",
         needleClass: "open-day leak",
+        needleDay: "9999-01-01",
       },
     ]);
   });
@@ -389,8 +395,176 @@ describe("check-live-dist", () => {
         file: "archive.html",
         rule: "bundled-content",
         needleClass: "closed-day overlap",
+        needleDay: "2000-01-01",
       },
     ]);
+  });
+
+  // P2-51: the real overlap shape that blocked the 12-12 deploy — the open
+  // day's source url is a prefix of a longer url the closed day itself
+  // publishes, so the substring scan hit the closed page's own text.
+  it("a closed page's own longer url is no hit for an open day's url prefix", () => {
+    const openUrl = "https://prefix.example/day/";
+    const closedDay = {
+      ...CLOSED_DAY,
+      prompts: [
+        {
+          ...CLOSED_PROMPT,
+          answers: [
+            {
+              ...CLOSED_ANSWER,
+              sources: [{ url: "https://prefix.example/day/longer-path" }],
+            },
+          ],
+        },
+      ],
+    };
+    const openDay = {
+      ...SYNTHETIC_DAY,
+      prompts: [
+        {
+          ...SYNTHETIC_PROMPT,
+          answers: [{ ...SYNTHETIC_ANSWER, sources: [{ url: openUrl }] }],
+        },
+      ],
+    };
+    const bundled = bundledWithDays([closedDay, openDay]);
+    const page = dist("archive-url-prefix", {
+      "archive/2000-01-01/index.html":
+        '<a href="https://prefix.example/day/longer-path">Source</a>',
+    });
+    expect(checkLiveDist(page, { bundledText: bundled })).toEqual([]);
+    // Outside archive/ the full rule still fails on the bare prefix.
+    const outside = dist("url-prefix-outside", {
+      "leak.html": `<p>${openUrl}</p>`,
+    });
+    expect(checkLiveDist(outside, { bundledText: bundled })).toEqual([
+      {
+        file: "leak.html",
+        rule: "bundled-content",
+        needleClass: "open-day leak",
+        needleDay: "9999-01-01",
+      },
+    ]);
+  });
+
+  it("a closed page carrying a word an open day uses is no archive hit", () => {
+    // The open day banks an answer the closed day's own prose already carries:
+    // the archive published that word first, so under archive/ it is no leak.
+    const shared = "Shared Answer Name";
+    const closedDay = {
+      ...CLOSED_DAY,
+      prompts: [
+        {
+          ...CLOSED_PROMPT,
+          explanation: `The archive once crowned ${shared}.`,
+        },
+      ],
+    };
+    const openDay = {
+      ...SYNTHETIC_DAY,
+      prompts: [
+        {
+          ...SYNTHETIC_PROMPT,
+          answers: [{ ...SYNTHETIC_ANSWER, display: shared }],
+        },
+      ],
+    };
+    const bundled = bundledWithDays([closedDay, openDay]);
+    const page = dist("archive-shared-word", {
+      "archive/2000-01-01/index.html": `<p>${shared} returns.</p>`,
+    });
+    expect(checkLiveDist(page, { bundledText: bundled })).toEqual([]);
+    // Outside archive/ the same string still fails, as a closed-day overlap;
+    // the day id is the day the needle was collected from — the open day that
+    // banked the string, even though a closed day's prose carries it too.
+    const outside = dist("shared-word-outside", {
+      "leak.html": `<p>${shared}</p>`,
+    });
+    expect(checkLiveDist(outside, { bundledText: bundled })).toEqual([
+      {
+        file: "leak.html",
+        rule: "bundled-content",
+        needleClass: "closed-day overlap",
+        needleDay: "9999-01-01",
+      },
+    ]);
+  });
+
+  it("a short needle riding inside a longer word is no archive hit (P2-51)", () => {
+    // 12 characters is the collection minimum for answers; a needle that short
+    // rides inside a longer word on a closed page ("Short Answers"). Under
+    // archive/ the word-wise scan sees no standalone needle: no hit. Outside
+    // archive/ the substring rule still fails on it, and a standalone short
+    // needle in an archive page still fails (the planted shape).
+    const short = "Short Answer";
+    const openDay = {
+      ...SYNTHETIC_DAY,
+      prompts: [
+        {
+          ...SYNTHETIC_PROMPT,
+          answers: [{ ...SYNTHETIC_ANSWER, display: short }],
+        },
+      ],
+    };
+    const bundled = bundledWithDays([openDay]);
+    const plural = dist("archive-short-plural", {
+      "archive/2000-01-01/index.html": "<p>Short Answers were rare.</p>",
+    });
+    expect(checkLiveDist(plural, { bundledText: bundled })).toEqual([]);
+    const outside = dist("short-outside", {
+      "leak.html": "<p>Short Answers</p>",
+    });
+    expect(checkLiveDist(outside, { bundledText: bundled })).toEqual([
+      {
+        file: "leak.html",
+        rule: "bundled-content",
+        needleClass: "open-day leak",
+        needleDay: "9999-01-01",
+      },
+    ]);
+    const planted = dist("archive-short-planted", {
+      "archive/2000-01-01/index.html": "<p>Short Answer</p>",
+    });
+    expect(checkLiveDist(planted, { bundledText: bundled })).toEqual([
+      {
+        file: "archive/2000-01-01/index.html",
+        rule: "bundled-content",
+        needleClass: "open-day leak",
+        needleDay: "9999-01-01",
+      },
+    ]);
+  });
+
+  it("names the day id in the failure line (P2-51)", () => {
+    const dir = dist("day-id-line", {
+      "leak.html": "<p>Synthetic Answer Name</p>",
+    });
+    const lines = formatFailures(checkLiveDist(dir, { bundledText: TWO_DAYS }));
+    expect(lines).toEqual([
+      "leak.html: bundled-content (open-day leak, day 9999-01-01)",
+    ]);
+    // The matched text never appears in the report.
+    expect(lines.join("\n")).not.toContain("Synthetic Answer Name");
+  });
+
+  it("tracks the day id per plain needle, first day in bundled order (P2-51)", () => {
+    const plain = bundledPlainNeedles(TWO_DAYS);
+    expect(plain.dayOf.get("Synthetic Answer Name")).toBe("9999-01-01");
+    expect(plain.dayOf.get("Closed Day Answer Name")).toBe("2000-01-01");
+    // A needle several days share keeps the first day in bundled order.
+    const shared = bundledWithDays([
+      CLOSED_DAY,
+      {
+        ...SYNTHETIC_DAY,
+        prompts: [
+          { ...SYNTHETIC_PROMPT, explanation: CLOSED_PROMPT.explanation },
+        ],
+      },
+    ]);
+    expect(
+      bundledPlainNeedles(shared).dayOf.get(CLOSED_PROMPT.explanation),
+    ).toBe("2000-01-01");
   });
 
   it("keeps the allowlisted guide panel copy out of the bundled-content rule", () => {
@@ -413,6 +587,7 @@ describe("check-live-dist", () => {
         file: "how-to-play/index.html",
         rule: "bundled-content",
         needleClass: "open-day leak",
+        needleDay: "9999-01-01",
       },
     ]);
   });
