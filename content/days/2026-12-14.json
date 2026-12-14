@@ -1,0 +1,1570 @@
+{
+  "schemaVersion": 1,
+  "dayId": "2026-12-14",
+  "number": 13,
+  "status": "published",
+  "contentVersion": "h31ed0736e1ae",
+  "prompts": [
+    {
+      "id": "2026-12-14-1",
+      "dayId": "2026-12-14",
+      "position": 1,
+      "text": "Name a speech recognition system or service",
+      "category": "ai",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "microsoft-azure-speech-service",
+          "display": "Microsoft Azure Speech Service",
+          "aliases": [
+            "Azure Speech",
+            "Azure Cognitive Services Speech"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1818,
+          "sources": [
+            {
+              "url": "https://learn.microsoft.com/en-us/azure/cognitive-services/speech-service/",
+              "title": "Azure Speech Service"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "amazon-transcribe",
+          "display": "Amazon Transcribe",
+          "aliases": [
+            "AWS Transcribe"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1516,
+          "sources": [
+            {
+              "url": "https://aws.amazon.com/transcribe/",
+              "title": "Amazon Transcribe"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apple-siri",
+          "display": "Apple Siri",
+          "aliases": [
+            "Siri"
+          ],
+          "tier": "fine",
+          "estShare": 0.1364,
+          "sources": [
+            {
+              "url": "https://www.apple.com/siri/",
+              "title": "Apple Siri"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ibm-watson-speech-to-text",
+          "display": "IBM Watson Speech to Text",
+          "aliases": [
+            "Watson Speech",
+            "IBM Speech to Text"
+          ],
+          "tier": "fine",
+          "estShare": 0.1061,
+          "sources": [
+            {
+              "url": "https://www.ibm.com/cloud/watson-speech-to-text",
+              "title": "IBM Watson Speech to Text"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "openai-whisper",
+          "display": "OpenAI Whisper",
+          "aliases": [
+            "Whisper model",
+            "OpenAI Whisper"
+          ],
+          "tier": "fine",
+          "estShare": 0.091,
+          "sources": [
+            {
+              "url": "https://github.com/openai/whisper",
+              "title": "OpenAI Whisper"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mozilla-deepspeech",
+          "display": "Mozilla DeepSpeech",
+          "aliases": [
+            "DeepSpeech"
+          ],
+          "tier": "fine",
+          "estShare": 0.0757,
+          "sources": [
+            {
+              "url": "https://github.com/mozilla/DeepSpeech",
+              "title": "Mozilla DeepSpeech"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kaldi",
+          "display": "Kaldi",
+          "aliases": [
+            "Kaldi ASR"
+          ],
+          "tier": "fine",
+          "estShare": 0.0606,
+          "sources": [
+            {
+              "url": "https://github.com/kaldi-asr/kaldi",
+              "title": "Kaldi Speech Recognition Toolkit"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "speechmatics",
+          "display": "Speechmatics",
+          "aliases": [
+            "Speechmatics Automatic Speech Recognition"
+          ],
+          "tier": "fine",
+          "estShare": 0.0606,
+          "sources": [
+            {
+              "url": "https://www.speechmatics.com/",
+              "title": "Speechmatics"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "alibaba-cloud-intelligent-speech-interaction",
+          "display": "Alibaba Cloud Intelligent Speech Interaction",
+          "aliases": [
+            "Alibaba Cloud Speech",
+            "Aliyun Speech"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0454,
+          "sources": [
+            {
+              "url": "https://www.alibabacloud.com/product/intelligent-speech-interaction",
+              "title": "Alibaba Cloud Intelligent Speech Interaction"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vosk",
+          "display": "Vosk",
+          "aliases": [
+            "Vosk API"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0303,
+          "sources": [
+            {
+              "url": "https://github.com/alphacep/vosk-api",
+              "title": "Vosk Speech Recognition Toolkit"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cmu-sphinx",
+          "display": "CMU Sphinx",
+          "aliases": [
+            "PocketSphinx",
+            "Sphinx4"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0303,
+          "sources": [
+            {
+              "url": "https://github.com/cmusphinx",
+              "title": "CMU Sphinx"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "assemblyai",
+          "display": "AssemblyAI",
+          "aliases": [
+            "AssemblyAI Speech API"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0151,
+          "sources": [
+            {
+              "url": "https://www.assemblyai.com/",
+              "title": "AssemblyAI"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sonix",
+          "display": "Sonix",
+          "aliases": [
+            "Sonix.ai"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0151,
+          "sources": [
+            {
+              "url": "https://sonix.ai/",
+              "title": "Sonix Automated Transcription"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known speech‑to‑text products that can be listed, from open‑source tools to commercial APIs."
+    },
+    {
+      "id": "2026-12-14-2",
+      "dayId": "2026-12-14",
+      "position": 2,
+      "text": "Name a text‑to‑speech engine",
+      "category": "ai",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "google-text-to-speech",
+          "display": "Google Text‑to‑Speech",
+          "aliases": [
+            "Google TTS",
+            "Google Cloud Text-to-Speech"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1625,
+          "sources": [
+            {
+              "url": "https://cloud.google.com/text-to-speech",
+              "title": "Google Cloud Text-to-Speech"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "amazon-polly",
+          "display": "Amazon Polly",
+          "aliases": [
+            "AWS Polly"
+          ],
+          "tier": "fine",
+          "estShare": 0.1302,
+          "sources": [
+            {
+              "url": "https://aws.amazon.com/polly/",
+              "title": "Amazon Polly"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-azure-speech-service",
+          "display": "Microsoft Azure Speech Service",
+          "aliases": [
+            "Azure Speech",
+            "Microsoft TTS"
+          ],
+          "tier": "fine",
+          "estShare": 0.1192,
+          "sources": [
+            {
+              "url": "https://learn.microsoft.com/azure/cognitive-services/speech-service/text-to-speech",
+              "title": "Azure Speech Service – Text to Speech"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ibm-watson-text-to-speech",
+          "display": "IBM Watson Text to Speech",
+          "aliases": [
+            "Watson TTS"
+          ],
+          "tier": "fine",
+          "estShare": 0.0867,
+          "sources": [
+            {
+              "url": "https://www.ibm.com/cloud/watson-text-to-speech",
+              "title": "IBM Watson Text to Speech"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "espeak",
+          "display": "eSpeak",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0653,
+          "sources": [
+            {
+              "url": "https://espeak.sourceforge.net/",
+              "title": "eSpeak – Speech Synthesizer"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "festival-speech-synthesis-system",
+          "display": "Festival Speech Synthesis System",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0544,
+          "sources": [
+            {
+              "url": "http://www.cstr.ed.ac.uk/projects/festival/",
+              "title": "Festival Speech Synthesis System"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "responsivevoice",
+          "display": "ResponsiveVoice",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0435,
+          "sources": [
+            {
+              "url": "https://responsivevoice.org/",
+              "title": "ResponsiveVoice Text To Speech"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "readspeaker",
+          "display": "ReadSpeaker",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0216,
+          "sources": [
+            {
+              "url": "https://www.readspeaker.com/",
+              "title": "ReadSpeaker – Text to Speech"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "voxygen",
+          "display": "Voxygen",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0087,
+          "sources": [
+            {
+              "url": "https://voxygen.fr/",
+              "title": "Voxygen Text‑to‑Speech"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ibm-cloud-text-to-speech",
+          "display": "IBM Cloud Text to Speech",
+          "aliases": [
+            "IBM Cloud TTS",
+            "IBM Text to Speech"
+          ],
+          "tier": "fine",
+          "estShare": 0.0591,
+          "sources": [
+            {
+              "url": "https://www.ibm.com/cloud/watson-text-to-speech",
+              "title": "IBM Watson Text to Speech"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-cloud-wavenet-voices",
+          "display": "Google Cloud WaveNet Voices",
+          "aliases": [
+            "WaveNet",
+            "Google WaveNet TTS"
+          ],
+          "tier": "fine",
+          "estShare": 0.0788,
+          "sources": [
+            {
+              "url": "https://cloud.google.com/text-to-speech",
+              "title": "Google Cloud Text-to-Speech"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mary-text-to-speech-marytts",
+          "display": "Mary Text-to-Speech (MaryTTS)",
+          "aliases": [
+            "MaryTTS"
+          ],
+          "tier": "fine",
+          "estShare": 0.0992,
+          "sources": [
+            {
+              "url": "https://github.com/marytts/marytts",
+              "title": "MaryTTS – Open-source Text-to-Speech"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rhvoice",
+          "display": "RHVoice",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0708,
+          "sources": [
+            {
+              "url": "https://github.com/RHVoice/RHVoice",
+              "title": "RHVoice – Open-source TTS"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑documented TTS systems from major vendors and open‑source projects."
+    },
+    {
+      "id": "2026-12-14-3",
+      "dayId": "2026-12-14",
+      "position": 3,
+      "text": "Name a large language model family released by a major AI lab",
+      "category": "research",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "gpt",
+          "display": "GPT",
+          "aliases": [
+            "Generative Pre‑trained Transformer"
+          ],
+          "tier": "slop",
+          "estShare": 0.3432,
+          "sources": [
+            {
+              "url": "https://openai.com/gpt-4",
+              "title": "OpenAI GPT‑4"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bert",
+          "display": "BERT",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.1715,
+          "sources": [
+            {
+              "url": "https://ai.googleblog.com/2018/11/open-sourcing-bert-state-of-art-pre.html",
+              "title": "Google BERT"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "claude",
+          "display": "Claude",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0686,
+          "sources": [
+            {
+              "url": "https://www.anthropic.com/index/introducing-claude",
+              "title": "Introducing Claude"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mistral",
+          "display": "Mistral",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.06,
+          "sources": [
+            {
+              "url": "https://mistral.ai/",
+              "title": "Mistral AI"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gemma",
+          "display": "Gemma",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0429,
+          "sources": [
+            {
+              "url": "https://deepmind.google/technologies/gemma/",
+              "title": "DeepMind Gemma"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "t5",
+          "display": "T5",
+          "aliases": [
+            "Text‑to‑Text Transfer Transformer"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0257,
+          "sources": [
+            {
+              "url": "https://arxiv.org/abs/1910.10683",
+              "title": "T5 paper"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "palm",
+          "display": "PaLM",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0128,
+          "sources": [
+            {
+              "url": "https://ai.googleblog.com/2022/04/palm-scaling-language-models.html",
+              "title": "Google PaLM"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lamda",
+          "display": "LaMDA",
+          "aliases": [
+            "Language Model for Dialogue Applications"
+          ],
+          "tier": "fine",
+          "estShare": 0.0621,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/LaMDA",
+              "title": "LaMDA"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gemini",
+          "display": "Gemini",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0532,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Google_Gemini_(AI)",
+              "title": "Google Gemini"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "switch-transformer",
+          "display": "Switch Transformer",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0356,
+          "sources": [
+            {
+              "url": "https://arxiv.org/abs/2101.03961",
+              "title": "Switch Transformers"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "megatron-lm",
+          "display": "Megatron-LM",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0356,
+          "sources": [
+            {
+              "url": "https://github.com/NVIDIA/Megatron-LM",
+              "title": "Megatron-LM"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bloom",
+          "display": "BLOOM",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0532,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/BLOOM_(language_model)",
+              "title": "BLOOM"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "codex",
+          "display": "Codex",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0356,
+          "sources": [
+            {
+              "url": "https://openai.com/blog/openai-codex",
+              "title": "OpenAI Codex"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Model families are often named after their labs."
+    },
+    {
+      "id": "2026-12-14-4",
+      "dayId": "2026-12-14",
+      "position": 4,
+      "text": "Name a mobile app framework",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "react-native",
+          "display": "React Native",
+          "aliases": [
+            "ReactNative"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2419,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/React_Native",
+              "title": "React Native - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "flutter",
+          "display": "Flutter",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.2198,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Flutter_(software)",
+              "title": "Flutter (software) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ionic",
+          "display": "Ionic",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1318,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Ionic_(framework)",
+              "title": "Ionic (framework) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xamarin",
+          "display": "Xamarin",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0989,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Xamarin",
+              "title": "Xamarin - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apache-cordova",
+          "display": "Apache Cordova",
+          "aliases": [
+            "Cordova"
+          ],
+          "tier": "fine",
+          "estShare": 0.0769,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Apache_Cordova",
+              "title": "Apache Cordova - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nativescript",
+          "display": "NativeScript",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0659,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/NativeScript",
+              "title": "NativeScript - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "phonegap",
+          "display": "PhoneGap",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0439,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/PhoneGap",
+              "title": "PhoneGap - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "swiftui",
+          "display": "SwiftUI",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0439,
+          "sources": [
+            {
+              "url": "https://developer.apple.com/documentation/swiftui",
+              "title": "SwiftUI – Apple Developer Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sencha-touch",
+          "display": "Sencha Touch",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.011,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Sencha_Touch",
+              "title": "Sencha Touch - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "appcelerator-titanium",
+          "display": "Appcelerator Titanium",
+          "aliases": [
+            "Titanium"
+          ],
+          "tier": "emergent",
+          "estShare": 0.011,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Appcelerator_Titanium",
+              "title": "Appcelerator Titanium - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "framework7",
+          "display": "Framework7",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.011,
+          "sources": [
+            {
+              "url": "https://framework7.io/",
+              "title": "Framework7 Official Site"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "onsen-ui",
+          "display": "Onsen UI",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.011,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Onsen_UI",
+              "title": "Onsen UI - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "maui-maui",
+          "display": "Maui (MAUI)",
+          "aliases": [
+            ".NET MAUI"
+          ],
+          "tier": "emergent",
+          "estShare": 0.022,
+          "sources": [
+            {
+              "url": "https://learn.microsoft.com/en-us/dotnet/maui/what-is-maui",
+              "title": "What is .NET MAUI"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "corona-sdk",
+          "display": "Corona SDK",
+          "aliases": [
+            "Solar2D"
+          ],
+          "tier": "emergent",
+          "estShare": 0.011,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Corona_SDK",
+              "title": "Corona SDK - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well-known frameworks for building native or cross‑platform mobile applications."
+    },
+    {
+      "id": "2026-12-14-5",
+      "dayId": "2026-12-14",
+      "position": 5,
+      "text": "Name a retro game console released before the year 2000",
+      "category": "history",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "nintendo-entertainment-system-nes",
+          "display": "Nintendo Entertainment System (NES)",
+          "aliases": [
+            "NES",
+            "Nintendo Entertainment System"
+          ],
+          "tier": "fine",
+          "estShare": 0.1225,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Nintendo_Entertainment_System",
+              "title": "Nintendo Entertainment System"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sega-genesis",
+          "display": "Sega Genesis",
+          "aliases": [
+            "Mega Drive",
+            "Sega Mega Drive"
+          ],
+          "tier": "fine",
+          "estShare": 0.1123,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Sega_Genesis",
+              "title": "Sega Genesis"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "super-nintendo-entertainment-system-snes",
+          "display": "Super Nintendo Entertainment System (SNES)",
+          "aliases": [
+            "SNES",
+            "Super Nintendo"
+          ],
+          "tier": "fine",
+          "estShare": 0.102,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Super_Nintendo_Entertainment_System",
+              "title": "Super Nintendo Entertainment System"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "atari-2600",
+          "display": "Atari 2600",
+          "aliases": [
+            "Atari VCS"
+          ],
+          "tier": "fine",
+          "estShare": 0.0918,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Atari_2600",
+              "title": "Atari 2600"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nintendo-64",
+          "display": "Nintendo 64",
+          "aliases": [
+            "N64"
+          ],
+          "tier": "fine",
+          "estShare": 0.0817,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Nintendo_64",
+              "title": "Nintendo 64"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sega-dreamcast",
+          "display": "Sega Dreamcast",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0714,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Sega_Dreamcast",
+              "title": "Sega Dreamcast"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "playstation-ps1",
+          "display": "PlayStation (PS1)",
+          "aliases": [
+            "PS1",
+            "Sony PlayStation"
+          ],
+          "tier": "fine",
+          "estShare": 0.0714,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/PlayStation_(console)",
+              "title": "PlayStation (console)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "turbografx-16",
+          "display": "TurboGrafx-16",
+          "aliases": [
+            "PC Engine"
+          ],
+          "tier": "fine",
+          "estShare": 0.0613,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/TurboGrafx-16",
+              "title": "TurboGrafx-16"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sega-master-system",
+          "display": "Sega Master System",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.051,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Sega_Master_System",
+              "title": "Sega Master System"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "atari-7800",
+          "display": "Atari 7800",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.051,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Atari_7800",
+              "title": "Atari 7800"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "neo-geo-aes",
+          "display": "Neo Geo AES",
+          "aliases": [
+            "Neo Geo"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0408,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Neo_Geo_AES",
+              "title": "Neo Geo AES"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sega-saturn",
+          "display": "Sega Saturn",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0408,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Sega_Saturn",
+              "title": "Sega Saturn"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "colecovision",
+          "display": "ColecoVision",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0306,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ColecoVision",
+              "title": "ColecoVision"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "intellivision",
+          "display": "Intellivision",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0306,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Intellivision",
+              "title": "Intellivision"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "atari-jaguar",
+          "display": "Atari Jaguar",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0204,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Atari_Jaguar",
+              "title": "Atari Jaguar"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "snk-playstation-neo-geo-cd",
+          "display": "SNK PlayStation (Neo Geo CD)",
+          "aliases": [
+            "Neo Geo CD"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0204,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Neo_Geo_CD",
+              "title": "Neo Geo CD"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑documented classic consoles from the 1970s‑1990s that can be listed."
+    },
+    {
+      "id": "2026-12-14-6",
+      "dayId": "2026-12-14",
+      "position": 6,
+      "text": "Name a cloud storage service",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "google-drive",
+          "display": "Google Drive",
+          "aliases": [
+            "GoogleDrive",
+            "GDrive"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2365,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Google_Drive",
+              "title": "Google Drive"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dropbox",
+          "display": "Dropbox",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.1935,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Dropbox_(service)",
+              "title": "Dropbox (service)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-onedrive",
+          "display": "Microsoft OneDrive",
+          "aliases": [
+            "OneDrive",
+            "One Drive"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1614,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/OneDrive",
+              "title": "OneDrive"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apple-icloud-drive",
+          "display": "Apple iCloud Drive",
+          "aliases": [
+            "iCloud",
+            "iCloud Drive"
+          ],
+          "tier": "fine",
+          "estShare": 0.1075,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ICloud",
+              "title": "iCloud"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "amazon-s3",
+          "display": "Amazon S3",
+          "aliases": [
+            "S3",
+            "Simple Storage Service"
+          ],
+          "tier": "fine",
+          "estShare": 0.086,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Amazon_S3",
+              "title": "Amazon S3"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "box",
+          "display": "Box",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0752,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Box_(service)",
+              "title": "Box (service)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mega",
+          "display": "Mega",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0431,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Mega_(service)",
+              "title": "Mega (service)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pcloud",
+          "display": "pCloud",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0323,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Pcloud",
+              "title": "pCloud"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "amazon-drive",
+          "display": "Amazon Drive",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0215,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Amazon_Drive",
+              "title": "Amazon Drive"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ibm-cloud-object-storage",
+          "display": "IBM Cloud Object Storage",
+          "aliases": [
+            "IBM COS"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0161,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/IBM_Cloud_Object_Storage",
+              "title": "IBM Cloud Object Storage"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "backblaze-b2",
+          "display": "Backblaze B2",
+          "aliases": [
+            "Backblaze B2 Cloud Storage"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0129,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Backblaze_B2_Cloud_Storage",
+              "title": "Backblaze B2 Cloud Storage"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "yandex-disk",
+          "display": "Yandex Disk",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0075,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Yandex.Disk",
+              "title": "Yandex.Disk"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "spideroak-one",
+          "display": "SpiderOak ONE",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0065,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SpiderOak",
+              "title": "SpiderOak"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known providers of online file storage that can be listed."
+    },
+    {
+      "id": "2026-12-14-7",
+      "dayId": "2026-12-14",
+      "position": 7,
+      "text": "Name a workflow engine",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "apache-airflow",
+          "display": "Apache Airflow",
+          "aliases": [
+            "Airflow"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1556,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Apache_Airflow",
+              "title": "Apache Airflow - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "camunda-bpm",
+          "display": "Camunda BPM",
+          "aliases": [
+            "Camunda"
+          ],
+          "tier": "fine",
+          "estShare": 0.1286,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Camunda",
+              "title": "Camunda - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "n8n",
+          "display": "n8n",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0644,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/N8n",
+              "title": "n8n - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "activiti",
+          "display": "Activiti",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0514,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Activiti",
+              "title": "Activiti - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "luigi",
+          "display": "Luigi",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0514,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Luigi_(software)",
+              "title": "Luigi (software) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "prefect",
+          "display": "Prefect",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0514,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Prefect_(software)",
+              "title": "Prefect (software) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "zeebe",
+          "display": "Zeebe",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0386,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Zeebe",
+              "title": "Zeebe - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dagster",
+          "display": "Dagster",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0258,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Dagster_(software)",
+              "title": "Dagster (software) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apache-oozie",
+          "display": "Apache Oozie",
+          "aliases": [
+            "Oozie"
+          ],
+          "tier": "fine",
+          "estShare": 0.0918,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Apache_Oozie",
+              "title": "Apache Oozie"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kubeflow-pipelines",
+          "display": "Kubeflow Pipelines",
+          "aliases": [
+            "Kubeflow"
+          ],
+          "tier": "fine",
+          "estShare": 0.0788,
+          "sources": [
+            {
+              "url": "https://www.kubeflow.org/docs/components/pipelines/",
+              "title": "Kubeflow Pipelines"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "azure-logic-apps",
+          "display": "Azure Logic Apps",
+          "aliases": [
+            "Logic Apps"
+          ],
+          "tier": "fine",
+          "estShare": 0.0788,
+          "sources": [
+            {
+              "url": "https://learn.microsoft.com/en-us/azure/logic-apps/",
+              "title": "Azure Logic Apps"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "wexflow",
+          "display": "Wexflow",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0393,
+          "sources": [
+            {
+              "url": "https://github.com/aelassas/Wexflow",
+              "title": "Wexflow"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cromwell",
+          "display": "Cromwell",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0393,
+          "sources": [
+            {
+              "url": "https://github.com/broadinstitute/cromwell",
+              "title": "Cromwell"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "snakemake",
+          "display": "Snakemake",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0393,
+          "sources": [
+            {
+              "url": "https://snakemake.readthedocs.io/",
+              "title": "Snakemake"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "github-actions",
+          "display": "GitHub Actions",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0655,
+          "sources": [
+            {
+              "url": "https://docs.github.com/en/actions",
+              "title": "GitHub Actions"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑documented workflow engines used in software projects, from open‑source to commercial offerings."
+    }
+  ],
+  "createdBy": {
+    "pipelineVersion": "content-v0",
+    "models": [
+      "groq:openai/gpt-oss-120b"
+    ]
+  }
+}

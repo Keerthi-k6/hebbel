@@ -1,0 +1,5816 @@
+[
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cuda",
+    "outcome": {
+      "kind": "scored",
+      "tier": "slop",
+      "matchedAnswerId": "cuda"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "compute unified device architecture",
+    "outcome": {
+      "kind": "scored",
+      "tier": "slop",
+      "matchedAnswerId": "cuda"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "rocm",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "rocm"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "radeon open compute",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "rocm"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "opencl",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "opencl"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "sycl",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "sycl"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "oneapi",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "oneapi"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "intel oneapi",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "oneapi"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "tensorrt",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "tensorrt"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cuda graphs",
+    "outcome": {
+      "kind": "scored",
+      "tier": "frontier",
+      "matchedAnswerId": "cuda-graphs"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "hip (heterogeneous‐compute interface for portability",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "hip-heterogeneous-compute-interface-for-portability"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "hip",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "hip-heterogeneous-compute-interface-for-portability"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "heterogeneous‐compute interface for portability",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "hip-heterogeneous-compute-interface-for-portability"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cudnn (cuda deep neural network library",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "cudnn-cuda-deep-neural-network-library"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cudnn",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "cudnn-cuda-deep-neural-network-library"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cuda deep neural network",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "cudnn-cuda-deep-neural-network-library"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cublas (cuda basic linear algebra subprograms",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "cublas-cuda-basic-linear-algebra-subprograms"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cublas",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "cublas-cuda-basic-linear-algebra-subprograms"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cusparse (cuda sparse matrix library",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "cusparse-cuda-sparse-matrix-library"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cusparse",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "cusparse-cuda-sparse-matrix-library"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "onednn (formerly mkl‐dnn",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "onednn-formerly-mkl-dnn"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "onednn",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "onednn-formerly-mkl-dnn"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "mkl‐dnn",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "onednn-formerly-mkl-dnn"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "xla (accelerated linear algebra",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "xla-accelerated-linear-algebra"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "xla",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "xla-accelerated-linear-algebra"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "tvm (tensor virtual machine",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "tvm-tensor-virtual-machine"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "tvm",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "tvm-tensor-virtual-machine"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "glow (graph lowering compiler",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "glow-graph-lowering-compiler"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "glow",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "glow-graph-lowering-compiler"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "pytorch xla (for tpus",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "pytorch-xla-for-tpus"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "pytorch xla",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "pytorch-xla-for-tpus"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "onnx runtime (with cuda/directml execution providers",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "onnx-runtime-with-cuda-directml-execution-providers"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "onnx runtime",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "onnx-runtime-with-cuda-directml-execution-providers"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "compute unified dveice architecture",
+    "outcome": {
+      "kind": "scored",
+      "tier": "slop",
+      "matchedAnswerId": "cuda"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cmopute unified device architecture",
+    "outcome": {
+      "kind": "scored",
+      "tier": "slop",
+      "matchedAnswerId": "cuda"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "compute unified device architectrue",
+    "outcome": {
+      "kind": "scored",
+      "tier": "slop",
+      "matchedAnswerId": "cuda"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "compute unified dvice architecture",
+    "outcome": {
+      "kind": "scored",
+      "tier": "slop",
+      "matchedAnswerId": "cuda"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "radeon opne compute",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "rocm"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "rdaeon open compute",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "rocm"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "radeon open comptue",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "rocm"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "radeon opn compute",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "rocm"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "opecnl",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "opencl"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "oepncl",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "opencl"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "opecl",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "opencl"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "onepai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "oneapi"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "oenapi",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "oneapi"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "onepi",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "oneapi"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "intel noeapi",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "oneapi"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "itnel oneapi",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "oneapi"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "intel onepai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "oneapi"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "intel neapi",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "oneapi"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "tensrort",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "tensorrt"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "tnesorrt",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "tensorrt"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "tensrrt",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "tensorrt"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cuda rgaphs",
+    "outcome": {
+      "kind": "scored",
+      "tier": "frontier",
+      "matchedAnswerId": "cuda-graphs"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cdua graphs",
+    "outcome": {
+      "kind": "scored",
+      "tier": "frontier",
+      "matchedAnswerId": "cuda-graphs"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cuda grahps",
+    "outcome": {
+      "kind": "scored",
+      "tier": "frontier",
+      "matchedAnswerId": "cuda-graphs"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cuda raphs",
+    "outcome": {
+      "kind": "scored",
+      "tier": "frontier",
+      "matchedAnswerId": "cuda-graphs"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "hip (heterogeneous‐computei nterface for portability",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "hip-heterogeneous-compute-interface-for-portability"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "hpi (heterogeneous‐compute interface for portability",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "hip-heterogeneous-compute-interface-for-portability"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "hip (heterogeneous‐compute interface for portabiltiy",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "hip-heterogeneous-compute-interface-for-portability"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "hip (heterogeneous‐computeinterface for portability",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "hip-heterogeneous-compute-interface-for-portability"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "heterogeneous‐compute itnerface for portability",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "hip-heterogeneous-compute-interface-for-portability"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "hteerogeneous‐compute interface for portability",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "hip-heterogeneous-compute-interface-for-portability"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "heterogeneous‐compute interface for portabiltiy",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "hip-heterogeneous-compute-interface-for-portability"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "heterogeneous‐compute iterface for portability",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "hip-heterogeneous-compute-interface-for-portability"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cudnn (cuda deep nerual network library",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "cudnn-cuda-deep-neural-network-library"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cdunn (cuda deep neural network library",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "cudnn-cuda-deep-neural-network-library"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cudnn (cuda deep neural network librray",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "cudnn-cuda-deep-neural-network-library"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cudnn (cuda deep neral network library",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "cudnn-cuda-deep-neural-network-library"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cuda deep nerual network",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "cudnn-cuda-deep-neural-network-library"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cdua deep neural network",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "cudnn-cuda-deep-neural-network-library"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cuda deep neural netwrok",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "cudnn-cuda-deep-neural-network-library"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cuda deep neral network",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "cudnn-cuda-deep-neural-network-library"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cublas (cuda basic linaer algebra subprograms",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "cublas-cuda-basic-linear-algebra-subprograms"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cbulas (cuda basic linear algebra subprograms",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "cublas-cuda-basic-linear-algebra-subprograms"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cublas (cuda basic linear algebra subprogrmas",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "cublas-cuda-basic-linear-algebra-subprograms"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cublas (cuda basic linar algebra subprograms",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "cublas-cuda-basic-linear-algebra-subprograms"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cubals",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "cublas-cuda-basic-linear-algebra-subprograms"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cbulas",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "cublas-cuda-basic-linear-algebra-subprograms"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cubas",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "cublas-cuda-basic-linear-algebra-subprograms"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cusparse (cuda spasre matrix library",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "cusparse-cuda-sparse-matrix-library"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "csuparse (cuda sparse matrix library",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "cusparse-cuda-sparse-matrix-library"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cusparse (cuda sparse matrix librray",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "cusparse-cuda-sparse-matrix-library"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cusparse (cuda spase matrix library",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "cusparse-cuda-sparse-matrix-library"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cusprase",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "cusparse-cuda-sparse-matrix-library"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "csuparse",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "cusparse-cuda-sparse-matrix-library"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cuspasre",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "cusparse-cuda-sparse-matrix-library"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "cusprse",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "cusparse-cuda-sparse-matrix-library"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "onednn (formrely mkl‐dnn",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "onednn-formerly-mkl-dnn"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "oendnn (formerly mkl‐dnn",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "onednn-formerly-mkl-dnn"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "onednn (formerly mkl‐ndn",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "onednn-formerly-mkl-dnn"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "onednn (formrly mkl‐dnn",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "onednn-formerly-mkl-dnn"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "onendn",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "onednn-formerly-mkl-dnn"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "oendnn",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "onednn-formerly-mkl-dnn"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "onenn",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "onednn-formerly-mkl-dnn"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "mkld‐nn",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "onednn-formerly-mkl-dnn"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "mlk‐dnn",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "onednn-formerly-mkl-dnn"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "mkl‐ndn",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "onednn-formerly-mkl-dnn"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "mkldnn",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "onednn-formerly-mkl-dnn"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "xla (accelerate dlinear algebra",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "xla-accelerated-linear-algebra"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "xal (accelerated linear algebra",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "xla-accelerated-linear-algebra"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "xla (accelerated linear algerba",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "xla-accelerated-linear-algebra"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "xla (accelerate linear algebra",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "xla-accelerated-linear-algebra"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "tvm (tensor vritual machine",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "tvm-tensor-virtual-machine"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "tmv (tensor virtual machine",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "tvm-tensor-virtual-machine"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "tvm (tensor virtual machnie",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "tvm-tensor-virtual-machine"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "tvm (tensor vrtual machine",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "tvm-tensor-virtual-machine"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "glow (graph loewring compiler",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "glow-graph-lowering-compiler"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "golw (graph lowering compiler",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "glow-graph-lowering-compiler"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "glow (graph lowering compielr",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "glow-graph-lowering-compiler"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "glow (graph loering compiler",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "glow-graph-lowering-compiler"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "pytorch xl a(for tpus",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "pytorch-xla-for-tpus"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "ptyorch xla (for tpus",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "pytorch-xla-for-tpus"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "pytorch xla (for tups",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "pytorch-xla-for-tpus"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "pytorch xl (for tpus",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "pytorch-xla-for-tpus"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "pytorhc xla",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "pytorch-xla-for-tpus"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "ptyorch xla",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "pytorch-xla-for-tpus"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "pytorch lxa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "pytorch-xla-for-tpus"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "pytorh xla",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "pytorch-xla-for-tpus"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "onnx runtime (with cuda/dierctml execution providers",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "onnx-runtime-with-cuda-directml-execution-providers"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "onnx runtime (with cuda/directml execution providres",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "onnx-runtime-with-cuda-directml-execution-providers"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "onnx runtime (with cuda/diectml execution providers",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "onnx-runtime-with-cuda-directml-execution-providers"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "onnx rnutime",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "onnx-runtime-with-cuda-directml-execution-providers"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "onnx runtmie",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "onnx-runtime-with-cuda-directml-execution-providers"
+    }
+  },
+  {
+    "promptId": "2026-12-15-1",
+    "norm": "onnx rntime",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "onnx-runtime-with-cuda-directml-execution-providers"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "pytorch",
+    "outcome": {
+      "kind": "scored",
+      "tier": "slop",
+      "matchedAnswerId": "pytorch"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "keras",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "keras"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "xgboost",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "xgboost"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "lightgbm",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "lightgbm"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "jax",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "jax"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "mxnet",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "mxnet"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "caffe",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "caffe"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "fastai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "fastai"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "onnx runtime",
+    "outcome": {
+      "kind": "scored",
+      "tier": "frontier",
+      "matchedAnswerId": "onnx-runtime"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "tensorflow.js",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "tensorflowdotjs"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "tf.js",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "tensorflowdotjs"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "tensorflow javascript",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "tensorflowdotjs"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "pytorch lightning",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "pytorch-lightning"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "lightning",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "pytorch-lightning"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "torchvision",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "torchvision"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "onnx",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "onnx"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "open neural network exchange",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "onnx"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "pytroch",
+    "outcome": {
+      "kind": "scored",
+      "tier": "slop",
+      "matchedAnswerId": "pytorch"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "ptyorch",
+    "outcome": {
+      "kind": "scored",
+      "tier": "slop",
+      "matchedAnswerId": "pytorch"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "pytocrh",
+    "outcome": {
+      "kind": "scored",
+      "tier": "slop",
+      "matchedAnswerId": "pytorch"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "pytrch",
+    "outcome": {
+      "kind": "scored",
+      "tier": "slop",
+      "matchedAnswerId": "pytorch"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "xbgoost",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "xgboost"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "xgbosot",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "xgboost"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "xgbost",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "xgboost"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "lighgtbm",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "lightgbm"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "lgihtgbm",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "lightgbm"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "lightbgm",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "lightgbm"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "lighgbm",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "lightgbm"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "fasati",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "fastai"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "fsatai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "fastai"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "fasai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "fastai"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "onnx rnutime",
+    "outcome": {
+      "kind": "scored",
+      "tier": "frontier",
+      "matchedAnswerId": "onnx-runtime"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "onnx runtmie",
+    "outcome": {
+      "kind": "scored",
+      "tier": "frontier",
+      "matchedAnswerId": "onnx-runtime"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "onnx rntime",
+    "outcome": {
+      "kind": "scored",
+      "tier": "frontier",
+      "matchedAnswerId": "onnx-runtime"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "tensorlfow.js",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "tensorflowdotjs"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "tnesorflow.js",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "tensorflowdotjs"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "tensorflowj.s",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "tensorflowdotjs"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "tensorlow.js",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "tensorflowdotjs"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "tensorflowj avascript",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "tensorflowdotjs"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "tnesorflow javascript",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "tensorflowdotjs"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "tensorflow javascrpit",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "tensorflowdotjs"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "tensorflowjavascript",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "tensorflowdotjs"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "pytorch ilghtning",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "pytorch-lightning"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "ptyorch lightning",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "pytorch-lightning"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "pytorch lightnnig",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "pytorch-lightning"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "pytorch ightning",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "pytorch-lightning"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "lighnting",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "pytorch-lightning"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "lgihtning",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "pytorch-lightning"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "lightnnig",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "pytorch-lightning"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "lighning",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "pytorch-lightning"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "torchivsion",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "torchvision"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "trochvision",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "torchvision"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "torchvisoin",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "torchvision"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "torchision",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "torchvision"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "open neural newtork exchange",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "onnx"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "oepn neural network exchange",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "onnx"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "open neural network exchagne",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "onnx"
+    }
+  },
+  {
+    "promptId": "2026-12-15-2",
+    "norm": "open neural nework exchange",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "onnx"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "general data protection regulation (gdpr",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "general-data-protection-regulation-gdpr"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "gdpr",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "general-data-protection-regulation-gdpr"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "eu gdpr",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "general-data-protection-regulation-gdpr"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "california consumer privacy act (ccpa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "california-consumer-privacy-act-ccpa"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "ccpa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "california-consumer-privacy-act-ccpa"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "children's online privacy protection act (coppa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "children-s-online-privacy-protection-act-coppa"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "coppa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "children-s-online-privacy-protection-act-coppa"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "digital services act (eu",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "digital-services-act-eu"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "dsa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "digital-services-act-eu"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "digital markets act (eu",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "digital-markets-act-eu"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "dma",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "digital-markets-act-eu"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "california privacy rights act (cpra",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "california-privacy-rights-act-cpra"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "cpra",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "california-privacy-rights-act-cpra"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "health insurance portability and accountability act (hipaa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "health-insurance-portability-and-accountability-act-hipaa"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "hipaa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "health-insurance-portability-and-accountability-act-hipaa"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "digital millennium copyright act (dmca",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "digital-millennium-copyright-act-dmca"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "dmca",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "digital-millennium-copyright-act-dmca"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "communications decency act, section 230",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "communications-decency-act-section-230"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "section 230",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "communications-decency-act-section-230"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "payment card industry data security standard (pci dss",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "payment-card-industry-data-security-standard-pci-dss"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "pci dss",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "payment-card-industry-data-security-standard-pci-dss"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "export administration regulations (ear",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "export-administration-regulations-ear"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "ear",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "export-administration-regulations-ear"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "international traffic in arms regulations (itar",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "international-traffic-in-arms-regulations-itar"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "itar",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "international-traffic-in-arms-regulations-itar"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "federal trade commission act (ftc act",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "federal-trade-commission-act-ftc-act"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "ftc act",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "federal-trade-commission-act-ftc-act"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "california online privacy protection act (caloppa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "california-online-privacy-protection-act-caloppa"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "caloppa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "california-online-privacy-protection-act-caloppa"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "uk data protection act 2018",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "uk-data-protection-act-2018"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "dpa 2018",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "uk-data-protection-act-2018"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "general data protectoin regulation (gdpr",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "general-data-protection-regulation-gdpr"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "gneeral data protection regulation (gdpr",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "general-data-protection-regulation-gdpr"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "general data protection regulation (gpdr",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "general-data-protection-regulation-gdpr"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "general data protecton regulation (gdpr",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "general-data-protection-regulation-gdpr"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "eu dgpr",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "general-data-protection-regulation-gdpr"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "e ugdpr",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "general-data-protection-regulation-gdpr"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "eu gpdr",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "general-data-protection-regulation-gdpr"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "eu dpr",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "general-data-protection-regulation-gdpr"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "california consume rprivacy act (ccpa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "california-consumer-privacy-act-ccpa"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "claifornia consumer privacy act (ccpa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "california-consumer-privacy-act-ccpa"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "california consumer privacy act (cpca",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "california-consumer-privacy-act-ccpa"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "california consume privacy act (ccpa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "california-consumer-privacy-act-ccpa"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "children's online privayc protection act (coppa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "children-s-online-privacy-protection-act-coppa"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "cihldren's online privacy protection act (coppa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "children-s-online-privacy-protection-act-coppa"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "children's online privay protection act (coppa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "children-s-online-privacy-protection-act-coppa"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "digital servcies act (eu",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "digital-services-act-eu"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "dgiital services act (eu",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "digital-services-act-eu"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "digital services act e(u",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "digital-services-act-eu"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "digital servces act (eu",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "digital-services-act-eu"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "digital marekts act (eu",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "digital-markets-act-eu"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "dgiital markets act (eu",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "digital-markets-act-eu"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "digital markets act e(u",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "digital-markets-act-eu"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "digital marets act (eu",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "digital-markets-act-eu"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "california privac yrights act (cpra",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "california-privacy-rights-act-cpra"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "claifornia privacy rights act (cpra",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "california-privacy-rights-act-cpra"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "california privacy rights act (crpa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "california-privacy-rights-act-cpra"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "california privac rights act (cpra",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "california-privacy-rights-act-cpra"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "health insurance portability nad accountability act (hipaa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "health-insurance-portability-and-accountability-act-hipaa"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "haelth insurance portability and accountability act (hipaa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "health-insurance-portability-and-accountability-act-hipaa"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "health insurance portability and accountability act (hiapa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "health-insurance-portability-and-accountability-act-hipaa"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "health insurance portability nd accountability act (hipaa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "health-insurance-portability-and-accountability-act-hipaa"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "digital millennium ocpyright act (dmca",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "digital-millennium-copyright-act-dmca"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "dgiital millennium copyright act (dmca",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "digital-millennium-copyright-act-dmca"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "digital millennium copyright act (dcma",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "digital-millennium-copyright-act-dmca"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "digital millennium opyright act (dmca",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "digital-millennium-copyright-act-dmca"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "communications dececny act, section 230",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "communications-decency-act-section-230"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "cmomunications decency act, section 230",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "communications-decency-act-section-230"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "communications decency act, section 320",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "communications-decency-act-section-230"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "communications dececy act, section 230",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "communications-decency-act-section-230"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "sectino 230",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "communications-decency-act-section-230"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "scetion 230",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "communications-decency-act-section-230"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "section 320",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "communications-decency-act-section-230"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "sectin 230",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "communications-decency-act-section-230"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "payment card industry datas ecurity standard (pci dss",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "payment-card-industry-data-security-standard-pci-dss"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "pyament card industry data security standard (pci dss",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "payment-card-industry-data-security-standard-pci-dss"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "payment card industry data security standard (pci sds",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "payment-card-industry-data-security-standard-pci-dss"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "payment card industry datasecurity standard (pci dss",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "payment-card-industry-data-security-standard-pci-dss"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "pcid ss",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "payment-card-industry-data-security-standard-pci-dss"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "pic dss",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "payment-card-industry-data-security-standard-pci-dss"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "pci sds",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "payment-card-industry-data-security-standard-pci-dss"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "pcidss",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "payment-card-industry-data-security-standard-pci-dss"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "export administratino regulations (ear",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "export-administration-regulations-ear"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "epxort administration regulations (ear",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "export-administration-regulations-ear"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "export administration regulations (aer",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "export-administration-regulations-ear"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "export administratin regulations (ear",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "export-administration-regulations-ear"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "international traffic i narms regulations (itar",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "international-traffic-in-arms-regulations-itar"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "itnernational traffic in arms regulations (itar",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "international-traffic-in-arms-regulations-itar"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "international traffic in arms regulations (iatr",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "international-traffic-in-arms-regulations-itar"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "international traffic i arms regulations (itar",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "international-traffic-in-arms-regulations-itar"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "federal trade commsision act (ftc act",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "federal-trade-commission-act-ftc-act"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "fdeeral trade commission act (ftc act",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "federal-trade-commission-act-ftc-act"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "federal trade commission act (ftc cat",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "federal-trade-commission-act-ftc-act"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "federal trade commssion act (ftc act",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "federal-trade-commission-act-ftc-act"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "ftca ct",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "federal-trade-commission-act-ftc-act"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "fct act",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "federal-trade-commission-act-ftc-act"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "ftc cat",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "federal-trade-commission-act-ftc-act"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "ftcact",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "federal-trade-commission-act-ftc-act"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "california online privac yprotection act (caloppa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "california-online-privacy-protection-act-caloppa"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "claifornia online privacy protection act (caloppa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "california-online-privacy-protection-act-caloppa"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "california online privac protection act (caloppa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "california-online-privacy-protection-act-caloppa"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "calpopa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "california-online-privacy-protection-act-caloppa"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "claoppa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "california-online-privacy-protection-act-caloppa"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "calppa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "california-online-privacy-protection-act-caloppa"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "uk data protetcion act 2018",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "uk-data-protection-act-2018"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "u kdata protection act 2018",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "uk-data-protection-act-2018"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "uk data protection act 2108",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "uk-data-protection-act-2018"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "uk data protetion act 2018",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "uk-data-protection-act-2018"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "dpa 0218",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "uk-data-protection-act-2018"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "dap 2018",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "uk-data-protection-act-2018"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "dpa 2108",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "uk-data-protection-act-2018"
+    }
+  },
+  {
+    "promptId": "2026-12-15-3",
+    "norm": "dpa 018",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "uk-data-protection-act-2018"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "postgresql",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "postgresql"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "mysql",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "mysql"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "mongodb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "mongodb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "redis",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "redis"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "elasticsearch",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "elasticsearch"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "clickhouse",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "clickhouse"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "mariadb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "mariadb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "oracle database",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "oracle-database"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "oracle",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "oracle-database"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "amazon dynamodb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "amazon-dynamodb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "dynamodb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "amazon-dynamodb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "google bigquery",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "google-bigquery"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "bigquery",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "google-bigquery"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "snowflake",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "snowflake"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "neo4j",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "neo4j"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "arangodb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "arangodb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "yugabyte db",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "yugabyte-db"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "yugabytedb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "yugabyte-db"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "singlestore (formerly memsql",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "singlestore-formerly-memsql"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "singlestore",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "singlestore-formerly-memsql"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "memsql",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "singlestore-formerly-memsql"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "google firestore",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "google-firestore"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "firestore",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "google-firestore"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "postgersql",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "postgresql"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "psotgresql",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "postgresql"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "postgreqsl",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "postgresql"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "postgesql",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "postgresql"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "monogdb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "mongodb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "mnogodb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "mongodb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "mongdob",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "mongodb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "monodb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "mongodb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "elastiscearch",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "elasticsearch"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "ealsticsearch",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "elasticsearch"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "elasticseacrh",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "elasticsearch"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "elastisearch",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "elasticsearch"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "clickohuse",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "clickhouse"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "cilckhouse",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "clickhouse"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "clickhosue",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "clickhouse"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "clickouse",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "clickhouse"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "maraidb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "mariadb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "mraiadb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "mariadb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "maridab",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "mariadb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "maradb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "mariadb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "oracle adtabase",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "oracle-database"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "oarcle database",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "oracle-database"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "oracle databsae",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "oracle-database"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "oracle atabase",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "oracle-database"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "oralce",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "oracle-database"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "oarcle",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "oracle-database"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "orale",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "oracle-database"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "amazon ydnamodb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "amazon-dynamodb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "aamzon dynamodb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "amazon-dynamodb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "amazon dynamdob",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "amazon-dynamodb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "amazon ynamodb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "amazon-dynamodb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "dynaomdb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "amazon-dynamodb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "dnyamodb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "amazon-dynamodb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "dynamdob",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "amazon-dynamodb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "dynaodb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "amazon-dynamodb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "google ibgquery",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "google-bigquery"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "google bigqurey",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "google-bigquery"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "google igquery",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "google-bigquery"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "bigqeury",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "google-bigquery"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "bgiquery",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "google-bigquery"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "bigqurey",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "google-bigquery"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "bigqery",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "google-bigquery"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "snowlfake",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "snowflake"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "sonwflake",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "snowflake"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "snowflkae",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "snowflake"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "snowlake",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "snowflake"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "aranogdb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "arangodb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "aarngodb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "arangodb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "arangdob",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "arangodb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "aranodb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "arangodb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "yugabtye db",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "yugabyte-db"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "yguabyte db",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "yugabyte-db"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "yugabyted b",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "yugabyte-db"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "yugabte db",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "yugabyte-db"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "yugabtyedb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "yugabyte-db"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "yguabytedb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "yugabyte-db"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "yugabytdeb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "yugabyte-db"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "yugabtedb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "yugabyte-db"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "singlestore (fromerly memsql",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "singlestore-formerly-memsql"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "sniglestore (formerly memsql",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "singlestore-formerly-memsql"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "singlestore (formerly memqsl",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "singlestore-formerly-memsql"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "singlestore (frmerly memsql",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "singlestore-formerly-memsql"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "singlsetore",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "singlestore-formerly-memsql"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "sniglestore",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "singlestore-formerly-memsql"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "singlestroe",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "singlestore-formerly-memsql"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "singlstore",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "singlestore-formerly-memsql"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "memqsl",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "singlestore-formerly-memsql"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "mmesql",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "singlestore-formerly-memsql"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "memql",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "singlestore-formerly-memsql"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "google friestore",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "google-firestore"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "google firestroe",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "google-firestore"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "google frestore",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "google-firestore"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "firetsore",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "google-firestore"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "friestore",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "google-firestore"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "firestroe",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "google-firestore"
+    }
+  },
+  {
+    "promptId": "2026-12-15-4",
+    "norm": "firetore",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "google-firestore"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "influxdb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "influxdb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "timescaledb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "timescaledb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "opentsdb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "opentsdb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "graphite",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "graphite"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "victoriametrics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "victoriametrics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "questdb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "questdb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "druid",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "druid"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "apache druid",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "druid"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "clickhouse",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "clickhouse"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "kdb+",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "kdbplus"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "m3db",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "m3db"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "cratedb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "cratedb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "amazon timestream",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "amazon-timestream"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "aws timestream",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "amazon-timestream"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "inflxudb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "influxdb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "ifnluxdb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "influxdb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "infludxb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "influxdb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "inflxdb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "influxdb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "timesacledb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "timescaledb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "tmiescaledb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "timescaledb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "timescaldeb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "timescaledb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "timesaledb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "timescaledb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "openstdb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "opentsdb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "oepntsdb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "opentsdb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "opentdsb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "opentsdb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "opensdb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "opentsdb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "grapihte",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "graphite"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "garphite",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "graphite"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "graphtie",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "graphite"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "grapite",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "graphite"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "victorimaetrics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "victoriametrics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "vcitoriametrics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "victoriametrics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "victoriametrcis",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "victoriametrics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "victorimetrics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "victoriametrics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "quetsdb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "questdb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "qeustdb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "questdb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "quesdtb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "questdb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "quetdb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "questdb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "apached ruid",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "druid"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "aapche druid",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "druid"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "apache driud",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "druid"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "apachedruid",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "druid"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "clickohuse",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "clickhouse"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "cilckhouse",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "clickhouse"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "clickhosue",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "clickhouse"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "clickouse",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "clickhouse"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "craetdb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "cratedb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "cartedb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "cratedb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "cratdeb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "cratedb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "craedb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "cratedb"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "amazon tmiestream",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "amazon-timestream"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "aamzon timestream",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "amazon-timestream"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "amazon timestraem",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "amazon-timestream"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "amazon tmestream",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "amazon-timestream"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "aws timsetream",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "amazon-timestream"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "asw timestream",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "amazon-timestream"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "aws timestraem",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "amazon-timestream"
+    }
+  },
+  {
+    "promptId": "2026-12-15-5",
+    "norm": "aws timstream",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "amazon-timestream"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "deepmind",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "deepmind"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "openai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "openai"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "microsoft research ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-research-ai"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "google brain",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "google-brain"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "stanford ai lab",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "stanford-ai-lab"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "anthropic",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "anthropic"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "apple machine learning research",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "apple-machine-learning-research"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "apple ai research",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "apple-machine-learning-research"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "nvidia research",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "nvidia-research"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "adobe research",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "adobe-research"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "stanford institute for human‐centered ai (hai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "stanford-institute-for-human-centered-ai-hai"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "stanford hai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "stanford-institute-for-human-centered-ai-hai"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "institute for human‐centered ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "stanford-institute-for-human-centered-ai-hai"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "toyota research institute (tri",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "toyota-research-institute-tri"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "tri",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "toyota-research-institute-tri"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "toyota ai lab",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "toyota-research-institute-tri"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "allen institute for ai (ai2",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "allen-institute-for-ai-ai2"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "ai2",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "allen-institute-for-ai-ai2"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "allen ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "allen-institute-for-ai-ai2"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "university of montreal mila",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "university-of-montreal-mila"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "mila",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "university-of-montreal-mila"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "montreal institute for learning algorithms",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "university-of-montreal-mila"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "deepimnd",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "deepmind"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "deepmnid",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "deepmind"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "deepind",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "deepmind"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "opeani",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "openai"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "oepnai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "openai"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "opeai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "openai"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "microsoft ersearch ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-research-ai"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "mcirosoft research ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-research-ai"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "microsoft researcha i",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-research-ai"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "microsoft esearch ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-research-ai"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "googleb rain",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "google-brain"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "google brian",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "google-brain"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "googlebrain",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "google-brain"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "stanfor dai lab",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "stanford-ai-lab"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "satnford ai lab",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "stanford-ai-lab"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "stanford ai alb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "stanford-ai-lab"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "stanfor ai lab",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "stanford-ai-lab"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "anthorpic",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "anthropic"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "atnhropic",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "anthropic"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "anthroipc",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "anthropic"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "anthopic",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "anthropic"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "apple machine laerning research",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "apple-machine-learning-research"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "apple machine learning reseacrh",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "apple-machine-learning-research"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "apple machine larning research",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "apple-machine-learning-research"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "apple air esearch",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "apple-machine-learning-research"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "apple ai reseacrh",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "apple-machine-learning-research"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "apple airesearch",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "apple-machine-learning-research"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "nvidia ersearch",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "nvidia-research"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "nivdia research",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "nvidia-research"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "nvidia reseacrh",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "nvidia-research"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "nvidia esearch",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "nvidia-research"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "adobe rseearch",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "adobe-research"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "aodbe research",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "adobe-research"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "adobe reseacrh",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "adobe-research"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "adobe rsearch",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "adobe-research"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "stanford institute forh uman‐centered ai (hai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "stanford-institute-for-human-centered-ai-hai"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "satnford institute for human‐centered ai (hai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "stanford-institute-for-human-centered-ai-hai"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "stanford institute for human‐centered ai (ahi",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "stanford-institute-for-human-centered-ai-hai"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "stanford institute forhuman‐centered ai (hai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "stanford-institute-for-human-centered-ai-hai"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "stanfodr hai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "stanford-institute-for-human-centered-ai-hai"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "satnford hai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "stanford-institute-for-human-centered-ai-hai"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "stanford ahi",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "stanford-institute-for-human-centered-ai-hai"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "stanfod hai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "stanford-institute-for-human-centered-ai-hai"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "institute for hmuan‐centered ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "stanford-institute-for-human-centered-ai-hai"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "isntitute for human‐centered ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "stanford-institute-for-human-centered-ai-hai"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "institute for human‐centereda i",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "stanford-institute-for-human-centered-ai-hai"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "institute for hman‐centered ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "stanford-institute-for-human-centered-ai-hai"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "toyota researchi nstitute (tri",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "toyota-research-institute-tri"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "tyoota research institute (tri",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "toyota-research-institute-tri"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "toyota research institute (rti",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "toyota-research-institute-tri"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "toyota researchinstitute (tri",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "toyota-research-institute-tri"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "toyotaa i lab",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "toyota-research-institute-tri"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "tyoota ai lab",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "toyota-research-institute-tri"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "toyota ai alb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "toyota-research-institute-tri"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "toyotaai lab",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "toyota-research-institute-tri"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "allen instituet for ai (ai2",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "allen-institute-for-ai-ai2"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "allen institute for ai (ia2",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "allen-institute-for-ai-ai2"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "allen institue for ai (ai2",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "allen-institute-for-ai-ai2"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "alle nai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "allen-institute-for-ai-ai2"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "allena i",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "allen-institute-for-ai-ai2"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "alle ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "allen-institute-for-ai-ai2"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "university ofm ontreal mila",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "university-of-montreal-mila"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "uinversity of montreal mila",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "university-of-montreal-mila"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "university of montreal mlia",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "university-of-montreal-mila"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "university ofmontreal mila",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "university-of-montreal-mila"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "montreal institute fo rlearning algorithms",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "university-of-montreal-mila"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "mnotreal institute for learning algorithms",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "university-of-montreal-mila"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "montreal institute for learning algoritmhs",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "university-of-montreal-mila"
+    }
+  },
+  {
+    "promptId": "2026-12-15-6",
+    "norm": "montreal institute fo learning algorithms",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "university-of-montreal-mila"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "boston dynamics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "boston-dynamics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "bostondynamics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "boston-dynamics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "irobot",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "irobot"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "irobot corporation",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "irobot"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "abb robotics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "abb-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "abb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "abb-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "abb robotics ag",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "abb-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "kuka",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "kuka"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "kuka ag",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "kuka"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "fanuc",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "fanuc"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "universal robots",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "universal-robots"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "ur",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "universal-robots"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "rethink robotics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "rethink-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "rethinkrobotics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "rethink-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "agility robotics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "agility-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "agilityrobotics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "agility-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "kawasaki robotics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "kawasaki-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "kawasaki heavy industries robotics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "kawasaki-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "omron corporation",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "omron-corporation"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "omron",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "omron-corporation"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "kawasaki heavy industries",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "kawasaki-heavy-industries"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "kawasaki heavy",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "kawasaki-heavy-industries"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "adept technology",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "adept-technology"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "adept",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "adept-technology"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "hanson robotics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "hanson-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "hanson",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "hanson-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "boston ydnamics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "boston-dynamics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "bsoton dynamics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "boston-dynamics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "boston dynamcis",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "boston-dynamics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "boston ynamics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "boston-dynamics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "bostondnyamics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "boston-dynamics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "bsotondynamics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "boston-dynamics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "bostondynamcis",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "boston-dynamics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "bostondnamics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "boston-dynamics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "iroobt",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "irobot"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "iorbot",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "irobot"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "iroot",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "irobot"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "irobot coproration",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "irobot"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "iorbot corporation",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "irobot"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "irobot corporatoin",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "irobot"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "irobot coporation",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "irobot"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "abb roobtics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "abb-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "abb robotcis",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "abb-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "abb rootics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "abb-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "abb robtoics ag",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "abb-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "abb roboticsa g",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "abb-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "abb robtics ag",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "abb-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "kuk aag",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "kuka"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "kkua ag",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "kuka"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "kukaa g",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "kuka"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "kuk ag",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "kuka"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "universa lrobots",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "universal-robots"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "uinversal robots",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "universal-robots"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "universal robtos",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "universal-robots"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "universa robots",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "universal-robots"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "rethink orbotics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "rethink-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "rtehink robotics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "rethink-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "rethink robotcis",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "rethink-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "rethink obotics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "rethink-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "rethinkorbotics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "rethink-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "rtehinkrobotics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "rethink-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "rethinkrobotcis",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "rethink-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "rethinkobotics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "rethink-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "agility orbotics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "agility-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "aiglity robotics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "agility-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "agility robotcis",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "agility-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "agility obotics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "agility-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "agilityorbotics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "agility-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "aiglityrobotics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "agility-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "agilityrobotcis",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "agility-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "agilityobotics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "agility-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "kawasakir obotics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "kawasaki-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "kwaasaki robotics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "kawasaki-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "kawasaki robotcis",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "kawasaki-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "kawasakirobotics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "kawasaki-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "kawasaki heavy inudstries robotics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "kawasaki-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "kwaasaki heavy industries robotics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "kawasaki-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "kawasaki heavy industries robotcis",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "kawasaki-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "kawasaki heavy inustries robotics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "kawasaki-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "omron coproration",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "omron-corporation"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "ormon corporation",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "omron-corporation"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "omron corporatoin",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "omron-corporation"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "omron coporation",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "omron-corporation"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "kawasaki heayv industries",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "kawasaki-heavy-industries"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "kwaasaki heavy industries",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "kawasaki-heavy-industries"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "kawasaki heavy industreis",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "kawasaki-heavy-industries"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "kawasaki heay industries",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "kawasaki-heavy-industries"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "kawasak iheavy",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "kawasaki-heavy-industries"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "kwaasaki heavy",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "kawasaki-heavy-industries"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "kawasaki hevay",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "kawasaki-heavy-industries"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "kawasak heavy",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "kawasaki-heavy-industries"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "adept tehcnology",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "adept-technology"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "aedpt technology",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "adept-technology"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "adept technolgoy",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "adept-technology"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "adept tehnology",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "adept-technology"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "hanson orbotics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "hanson-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "hnason robotics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "hanson-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "hanson robotcis",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "hanson-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "hanson obotics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "hanson-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "hanosn",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "hanson-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "hnason",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "hanson-robotics"
+    }
+  },
+  {
+    "promptId": "2026-12-15-7",
+    "norm": "hanon",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "hanson-robotics"
+    }
+  }
+]

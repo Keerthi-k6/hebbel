@@ -1,0 +1,1631 @@
+{
+  "schemaVersion": 1,
+  "dayId": "2026-12-15",
+  "number": 14,
+  "status": "published",
+  "contentVersion": "h083da535255c",
+  "prompts": [
+    {
+      "id": "2026-12-15-1",
+      "dayId": "2026-12-15",
+      "position": 1,
+      "text": "Which GPU and accelerator programming frameworks are commonly used for AI workloads?",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "cuda",
+          "display": "CUDA",
+          "aliases": [
+            "Compute Unified Device Architecture"
+          ],
+          "tier": "slop",
+          "estShare": 0.3063,
+          "sources": [
+            {
+              "url": "https://developer.nvidia.com/cuda-toolkit",
+              "title": "NVIDIA CUDA Toolkit"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rocm",
+          "display": "ROCm",
+          "aliases": [
+            "Radeon Open Compute"
+          ],
+          "tier": "fine",
+          "estShare": 0.0816,
+          "sources": [
+            {
+              "url": "https://rocmdocs.amd.com",
+              "title": "ROCm Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "opencl",
+          "display": "OpenCL",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.136,
+          "sources": [
+            {
+              "url": "https://www.khronos.org/opencl/",
+              "title": "OpenCL – The Khronos Group"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sycl",
+          "display": "SYCL",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0544,
+          "sources": [
+            {
+              "url": "https://www.khronos.org/sycl/",
+              "title": "SYCL – Khronos"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "oneapi",
+          "display": "OneAPI",
+          "aliases": [
+            "Intel oneAPI"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0476,
+          "sources": [
+            {
+              "url": "https://www.intel.com/content/www/us/en/developer/tools/oneapi/overview.html",
+              "title": "Intel oneAPI Overview"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tensorrt",
+          "display": "TensorRT",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0204,
+          "sources": [
+            {
+              "url": "https://developer.nvidia.com/tensorrt",
+              "title": "NVIDIA TensorRT"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cuda-graphs",
+          "display": "CUDA Graphs",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0034,
+          "sources": [
+            {
+              "url": "https://docs.nvidia.com/cuda/cuda-graph-api/index.html",
+              "title": "CUDA Graph API"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hip-heterogeneous-compute-interface-for-portability",
+          "display": "HIP (Heterogeneous‑Compute Interface for Portability)",
+          "aliases": [
+            "HIP",
+            "Heterogeneous‑Compute Interface for Portability"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0413,
+          "sources": [
+            {
+              "url": "https://rocmddocs.amd.com",
+              "title": "ROCm Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cudnn-cuda-deep-neural-network-library",
+          "display": "cuDNN (CUDA Deep Neural Network library)",
+          "aliases": [
+            "cuDNN",
+            "CUDA Deep Neural Network"
+          ],
+          "tier": "fine",
+          "estShare": 0.055,
+          "sources": [
+            {
+              "url": "https://developer.nvidia.com/cudnn",
+              "title": "cuDNN"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cublas-cuda-basic-linear-algebra-subprograms",
+          "display": "cuBLAS (CUDA Basic Linear Algebra Subprograms)",
+          "aliases": [
+            "cuBLAS"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0343,
+          "sources": [
+            {
+              "url": "https://developer.nvidia.com/cublas",
+              "title": "cuBLAS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cusparse-cuda-sparse-matrix-library",
+          "display": "cuSPARSE (CUDA Sparse Matrix library)",
+          "aliases": [
+            "cuSPARSE"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0274,
+          "sources": [
+            {
+              "url": "https://developer.nvidia.com/cusparse",
+              "title": "cuSPARSE"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "onednn-formerly-mkl-dnn",
+          "display": "oneDNN (formerly MKL‑DNN)",
+          "aliases": [
+            "oneDNN",
+            "MKL‑DNN"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0413,
+          "sources": [
+            {
+              "url": "https://github.com/oneapi-src/oneDNN",
+              "title": "oneDNN"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xla-accelerated-linear-algebra",
+          "display": "XLA (Accelerated Linear Algebra)",
+          "aliases": [
+            "XLA"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0481,
+          "sources": [
+            {
+              "url": "https://www.tensorflow.org/xla",
+              "title": "XLA"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tvm-tensor-virtual-machine",
+          "display": "TVM (Tensor Virtual Machine)",
+          "aliases": [
+            "TVM"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0343,
+          "sources": [
+            {
+              "url": "https://tvm.apache.org",
+              "title": "TVM"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "glow-graph-lowering-compiler",
+          "display": "Glow (Graph Lowering Compiler)",
+          "aliases": [
+            "Glow"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0137,
+          "sources": [
+            {
+              "url": "https://github.com/pytorch/glow",
+              "title": "Glow"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pytorch-xla-for-tpus",
+          "display": "PyTorch XLA (for TPUs)",
+          "aliases": [
+            "PyTorch XLA"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0206,
+          "sources": [
+            {
+              "url": "https://github.com/pytorch/xla",
+              "title": "PyTorch XLA"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "onnx-runtime-with-cuda-directml-execution-providers",
+          "display": "ONNX Runtime (with CUDA/DirectML execution providers)",
+          "aliases": [
+            "ONNX Runtime"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0343,
+          "sources": [
+            {
+              "url": "https://onnxruntime.ai",
+              "title": "ONNX Runtime"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "These frameworks let developers write code that runs on GPUs and custom AI chips."
+    },
+    {
+      "id": "2026-12-15-2",
+      "dayId": "2026-12-15",
+      "position": 2,
+      "text": "What are the most widely used machine‑learning libraries for building AI models?",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "pytorch",
+          "display": "PyTorch",
+          "aliases": [],
+          "tier": "slop",
+          "estShare": 0.3184,
+          "sources": [
+            {
+              "url": "https://pytorch.org/",
+              "title": "PyTorch"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "keras",
+          "display": "Keras",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0908,
+          "sources": [
+            {
+              "url": "https://keras.io/",
+              "title": "Keras"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xgboost",
+          "display": "XGBoost",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0455,
+          "sources": [
+            {
+              "url": "https://xgboost.readthedocs.io/",
+              "title": "XGBoost Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lightgbm",
+          "display": "LightGBM",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0363,
+          "sources": [
+            {
+              "url": "https://lightgbm.readthedocs.io/",
+              "title": "LightGBM"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jax",
+          "display": "JAX",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0273,
+          "sources": [
+            {
+              "url": "https://github.com/google/jax",
+              "title": "JAX GitHub"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mxnet",
+          "display": "MXNet",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0182,
+          "sources": [
+            {
+              "url": "https://mxnet.apache.org/",
+              "title": "Apache MXNet"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "caffe",
+          "display": "Caffe",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0137,
+          "sources": [
+            {
+              "url": "http://caffe.berkeleyvision.org/",
+              "title": "Caffe"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fastai",
+          "display": "FastAI",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0227,
+          "sources": [
+            {
+              "url": "https://www.fast.ai/",
+              "title": "FastAI"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "onnx-runtime",
+          "display": "ONNX Runtime",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.009,
+          "sources": [
+            {
+              "url": "https://onnxruntime.ai/",
+              "title": "ONNX Runtime"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tensorflowdotjs",
+          "display": "TensorFlow.js",
+          "aliases": [
+            "TF.js",
+            "TensorFlow JavaScript"
+          ],
+          "tier": "fine",
+          "estShare": 0.1194,
+          "sources": [
+            {
+              "url": "https://www.tensorflow.org/",
+              "title": "TensorFlow"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pytorch-lightning",
+          "display": "PyTorch Lightning",
+          "aliases": [
+            "Lightning"
+          ],
+          "tier": "fine",
+          "estShare": 0.0896,
+          "sources": [
+            {
+              "url": "https://pytorch.org/",
+              "title": "PyTorch"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "torchvision",
+          "display": "TorchVision",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0995,
+          "sources": [
+            {
+              "url": "https://pytorch.org/",
+              "title": "PyTorch"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "onnx",
+          "display": "ONNX",
+          "aliases": [
+            "Open Neural Network Exchange"
+          ],
+          "tier": "fine",
+          "estShare": 0.1096,
+          "sources": [
+            {
+              "url": "https://onnxruntime.ai/",
+              "title": "ONNX Runtime"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "These libraries provide high‑level APIs for training and inference."
+    },
+    {
+      "id": "2026-12-15-3",
+      "dayId": "2026-12-15",
+      "position": 3,
+      "text": "Name a regulation affecting the technology industry",
+      "category": "news",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "general-data-protection-regulation-gdpr",
+          "display": "General Data Protection Regulation (GDPR)",
+          "aliases": [
+            "GDPR",
+            "EU GDPR"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2531,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/General_Data_Protection_Regulation",
+              "title": "General Data Protection Regulation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "california-consumer-privacy-act-ccpa",
+          "display": "California Consumer Privacy Act (CCPA)",
+          "aliases": [
+            "CCPA"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1725,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/California_Consumer_Privacy_Act",
+              "title": "California Consumer Privacy Act"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "children-s-online-privacy-protection-act-coppa",
+          "display": "Children's Online Privacy Protection Act (COPPA)",
+          "aliases": [
+            "COPPA"
+          ],
+          "tier": "fine",
+          "estShare": 0.1149,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Children%27s_Online_Privacy_Protection_Act",
+              "title": "Children's Online Privacy Protection Act"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "digital-services-act-eu",
+          "display": "Digital Services Act (EU)",
+          "aliases": [
+            "DSA"
+          ],
+          "tier": "fine",
+          "estShare": 0.092,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Digital_Services_Act",
+              "title": "Digital Services Act"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "digital-markets-act-eu",
+          "display": "Digital Markets Act (EU)",
+          "aliases": [
+            "DMA"
+          ],
+          "tier": "fine",
+          "estShare": 0.0805,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Digital_Markets_Act",
+              "title": "Digital Markets Act"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "california-privacy-rights-act-cpra",
+          "display": "California Privacy Rights Act (CPRA)",
+          "aliases": [
+            "CPRA"
+          ],
+          "tier": "fine",
+          "estShare": 0.0574,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/California_Privacy_Rights_Act",
+              "title": "California Privacy Rights Act"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "health-insurance-portability-and-accountability-act-hipaa",
+          "display": "Health Insurance Portability and Accountability Act (HIPAA)",
+          "aliases": [
+            "HIPAA"
+          ],
+          "tier": "emergent",
+          "estShare": 0.046,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Health_Insurance_Portability_and_Accountability_Act",
+              "title": "Health Insurance Portability and Accountability Act"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "digital-millennium-copyright-act-dmca",
+          "display": "Digital Millennium Copyright Act (DMCA)",
+          "aliases": [
+            "DMCA"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0345,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Digital_Millennium_Copyright_Act",
+              "title": "Digital Millennium Copyright Act"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "communications-decency-act-section-230",
+          "display": "Communications Decency Act, Section 230",
+          "aliases": [
+            "Section 230"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0345,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Communications_Decency_Act#Section_230",
+              "title": "Communications Decency Act – Section 230"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "payment-card-industry-data-security-standard-pci-dss",
+          "display": "Payment Card Industry Data Security Standard (PCI DSS)",
+          "aliases": [
+            "PCI DSS"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0229,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Payment_Card_Industry_Data_Security_Standard",
+              "title": "Payment Card Industry Data Security Standard"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "export-administration-regulations-ear",
+          "display": "Export Administration Regulations (EAR)",
+          "aliases": [
+            "EAR"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0229,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Export_Administration_Regulations",
+              "title": "Export Administration Regulations"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "international-traffic-in-arms-regulations-itar",
+          "display": "International Traffic in Arms Regulations (ITAR)",
+          "aliases": [
+            "ITAR"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0229,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/International_Traffic_in_Arms_Regulations",
+              "title": "International Traffic in Arms Regulations"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "federal-trade-commission-act-ftc-act",
+          "display": "Federal Trade Commission Act (FTC Act)",
+          "aliases": [
+            "FTC Act"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0229,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Federal_Trade_Commission_Act",
+              "title": "Federal Trade Commission Act"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "california-online-privacy-protection-act-caloppa",
+          "display": "California Online Privacy Protection Act (CalOPPA)",
+          "aliases": [
+            "CalOPPA"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0115,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/California_Online_Privacy_Protection_Act",
+              "title": "California Online Privacy Protection Act"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "uk-data-protection-act-2018",
+          "display": "UK Data Protection Act 2018",
+          "aliases": [
+            "DPA 2018"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0115,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Data_Protection_Act_2018",
+              "title": "Data Protection Act 2018"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑documented tech regulations worldwide that can be listed"
+    },
+    {
+      "id": "2026-12-15-4",
+      "dayId": "2026-12-15",
+      "position": 4,
+      "text": "What database engines are popular for storing large AI model metadata?",
+      "category": "software",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "postgresql",
+          "display": "PostgreSQL",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.1976,
+          "sources": [
+            {
+              "url": "https://www.postgresql.org/",
+              "title": "PostgreSQL"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mysql",
+          "display": "MySQL",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.1584,
+          "sources": [
+            {
+              "url": "https://www.mysql.com/",
+              "title": "MySQL"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mongodb",
+          "display": "MongoDB",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1188,
+          "sources": [
+            {
+              "url": "https://www.mongodb.com/",
+              "title": "MongoDB"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "redis",
+          "display": "Redis",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0792,
+          "sources": [
+            {
+              "url": "https://redis.io/",
+              "title": "Redis"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "elasticsearch",
+          "display": "Elasticsearch",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0633,
+          "sources": [
+            {
+              "url": "https://www.elastic.co/elasticsearch/",
+              "title": "Elasticsearch"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "clickhouse",
+          "display": "ClickHouse",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0396,
+          "sources": [
+            {
+              "url": "https://clickhouse.com/",
+              "title": "ClickHouse"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mariadb",
+          "display": "MariaDB",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0118,
+          "sources": [
+            {
+              "url": "https://mariadb.org/",
+              "title": "MariaDB"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "oracle-database",
+          "display": "Oracle Database",
+          "aliases": [
+            "Oracle"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0452,
+          "sources": [
+            {
+              "url": "https://www.oracle.com/database/",
+              "title": "Oracle Database"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "amazon-dynamodb",
+          "display": "Amazon DynamoDB",
+          "aliases": [
+            "DynamoDB"
+          ],
+          "tier": "fine",
+          "estShare": 0.0602,
+          "sources": [
+            {
+              "url": "https://aws.amazon.com/dynamodb/",
+              "title": "Amazon DynamoDB"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-bigquery",
+          "display": "Google BigQuery",
+          "aliases": [
+            "BigQuery"
+          ],
+          "tier": "fine",
+          "estShare": 0.0527,
+          "sources": [
+            {
+              "url": "https://cloud.google.com/bigquery",
+              "title": "Google BigQuery"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "snowflake",
+          "display": "Snowflake",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0452,
+          "sources": [
+            {
+              "url": "https://www.snowflake.com/",
+              "title": "Snowflake – The Data Cloud"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "neo4j",
+          "display": "Neo4j",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0301,
+          "sources": [
+            {
+              "url": "https://neo4j.com/",
+              "title": "Neo4j Graph Database"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "arangodb",
+          "display": "ArangoDB",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0226,
+          "sources": [
+            {
+              "url": "https://www.arangodb.com/",
+              "title": "ArangoDB – Multi-Model Database"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "yugabyte-db",
+          "display": "YugaByte DB",
+          "aliases": [
+            "YugabyteDB"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0226,
+          "sources": [
+            {
+              "url": "https://yugabyte.com/",
+              "title": "YugabyteDB – Distributed SQL"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "singlestore-formerly-memsql",
+          "display": "SingleStore (formerly MemSQL)",
+          "aliases": [
+            "SingleStore",
+            "MemSQL"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0301,
+          "sources": [
+            {
+              "url": "https://www.singlestore.com/",
+              "title": "SingleStore – Real‑Time Analytics"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-firestore",
+          "display": "Google Firestore",
+          "aliases": [
+            "Firestore"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0226,
+          "sources": [
+            {
+              "url": "https://cloud.google.com/firestore",
+              "title": "Cloud Firestore"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Metadata includes model versions, hyperparameters, and evaluation metrics."
+    },
+    {
+      "id": "2026-12-15-5",
+      "dayId": "2026-12-15",
+      "position": 5,
+      "text": "Name a time series database",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "influxdb",
+          "display": "InfluxDB",
+          "aliases": [
+            "InfluxDB"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/InfluxDB",
+              "title": "InfluxDB - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "timescaledb",
+          "display": "TimescaleDB",
+          "aliases": [
+            "TimescaleDB"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1733,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/TimescaleDB",
+              "title": "TimescaleDB - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "opentsdb",
+          "display": "OpenTSDB",
+          "aliases": [
+            "OpenTSDB"
+          ],
+          "tier": "fine",
+          "estShare": 0.1067,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/OpenTSDB",
+              "title": "OpenTSDB - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "graphite",
+          "display": "Graphite",
+          "aliases": [
+            "Graphite"
+          ],
+          "tier": "fine",
+          "estShare": 0.0933,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Graphite_(software)",
+              "title": "Graphite (software) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "victoriametrics",
+          "display": "VictoriaMetrics",
+          "aliases": [
+            "VictoriaMetrics"
+          ],
+          "tier": "fine",
+          "estShare": 0.08,
+          "sources": [
+            {
+              "url": "https://github.com/VictoriaMetrics/VictoriaMetrics",
+              "title": "VictoriaMetrics Repository"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "questdb",
+          "display": "QuestDB",
+          "aliases": [
+            "QuestDB"
+          ],
+          "tier": "fine",
+          "estShare": 0.0667,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/QuestDB",
+              "title": "QuestDB - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "druid",
+          "display": "Druid",
+          "aliases": [
+            "Apache Druid"
+          ],
+          "tier": "fine",
+          "estShare": 0.0667,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Apache_Druid",
+              "title": "Apache Druid - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "clickhouse",
+          "display": "ClickHouse",
+          "aliases": [
+            "ClickHouse"
+          ],
+          "tier": "fine",
+          "estShare": 0.0533,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ClickHouse",
+              "title": "ClickHouse - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kdbplus",
+          "display": "KDB+",
+          "aliases": [
+            "kdb+",
+            "KDB+"
+          ],
+          "tier": "fine",
+          "estShare": 0.0533,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Kdb%2B",
+              "title": "Kdb+ - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "m3db",
+          "display": "M3DB",
+          "aliases": [
+            "M3DB"
+          ],
+          "tier": "emergent",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://github.com/m3db/m3",
+              "title": "M3DB Repository"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cratedb",
+          "display": "CrateDB",
+          "aliases": [
+            "CrateDB"
+          ],
+          "tier": "emergent",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/CrateDB",
+              "title": "CrateDB - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "amazon-timestream",
+          "display": "Amazon Timestream",
+          "aliases": [
+            "AWS Timestream"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0267,
+          "sources": [
+            {
+              "url": "https://aws.amazon.com/timestream/",
+              "title": "Amazon Timestream"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many widely used TSDBs, from open‑source to commercial, offering a clear range of answers."
+    },
+    {
+      "id": "2026-12-15-6",
+      "dayId": "2026-12-15",
+      "position": 6,
+      "text": "Name prominent AI research labs that publish groundbreaking papers.",
+      "category": "research",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "deepmind",
+          "display": "DeepMind",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.1729,
+          "sources": [
+            {
+              "url": "https://deepmind.com/research",
+              "title": "DeepMind Research"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "openai",
+          "display": "OpenAI",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.1611,
+          "sources": [
+            {
+              "url": "https://openai.com/research",
+              "title": "OpenAI Research"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-research-ai",
+          "display": "Microsoft Research AI",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.069,
+          "sources": [
+            {
+              "url": "https://www.microsoft.com/en-us/research/group/microsoft-research-ai/",
+              "title": "Microsoft Research AI"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-brain",
+          "display": "Google Brain",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1151,
+          "sources": [
+            {
+              "url": "https://ai.google/research/teams/brain/",
+              "title": "Google Brain"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "stanford-ai-lab",
+          "display": "Stanford AI Lab",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0259,
+          "sources": [
+            {
+              "url": "https://ai.stanford.edu/",
+              "title": "Stanford AI Lab"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "anthropic",
+          "display": "Anthropic",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0523,
+          "sources": [
+            {
+              "url": "https://www.anthropic.com/",
+              "title": "Anthropic"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apple-machine-learning-research",
+          "display": "Apple Machine Learning Research",
+          "aliases": [
+            "Apple AI Research"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0374,
+          "sources": [
+            {
+              "url": "https://machinelearning.apple.com/",
+              "title": "Apple Machine Learning Research"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nvidia-research",
+          "display": "NVIDIA Research",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0449,
+          "sources": [
+            {
+              "url": "https://research.nvidia.com/",
+              "title": "NVIDIA Research"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "adobe-research",
+          "display": "Adobe Research",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.015,
+          "sources": [
+            {
+              "url": "https://research.adobe.com/",
+              "title": "Adobe Research"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "stanford-institute-for-human-centered-ai-hai",
+          "display": "Stanford Institute for Human‑Centered AI (HAI)",
+          "aliases": [
+            "Stanford HAI",
+            "Institute for Human‑Centered AI"
+          ],
+          "tier": "fine",
+          "estShare": 0.1066,
+          "sources": [
+            {
+              "url": "https://hai.stanford.edu/",
+              "title": "Stanford Institute for Human‑Centered AI"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "toyota-research-institute-tri",
+          "display": "Toyota Research Institute (TRI)",
+          "aliases": [
+            "TRI",
+            "Toyota AI Lab"
+          ],
+          "tier": "fine",
+          "estShare": 0.08,
+          "sources": [
+            {
+              "url": "https://www.tri.global/",
+              "title": "Toyota Research Institute"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "allen-institute-for-ai-ai2",
+          "display": "Allen Institute for AI (AI2)",
+          "aliases": [
+            "AI2",
+            "Allen AI"
+          ],
+          "tier": "fine",
+          "estShare": 0.0665,
+          "sources": [
+            {
+              "url": "https://allenai.org/",
+              "title": "Allen Institute for AI"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "university-of-montreal-mila",
+          "display": "University of Montreal MILA",
+          "aliases": [
+            "MILA",
+            "Montreal Institute for Learning Algorithms"
+          ],
+          "tier": "fine",
+          "estShare": 0.0533,
+          "sources": [
+            {
+              "url": "https://mila.quebec/en/",
+              "title": "MILA – Quebec AI Institute"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "These labs are known for high‑impact AI research output."
+    },
+    {
+      "id": "2026-12-15-7",
+      "dayId": "2026-12-15",
+      "position": 7,
+      "text": "Name a robotics company",
+      "category": "companies",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "boston-dynamics",
+          "display": "Boston Dynamics",
+          "aliases": [
+            "BostonDynamics"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1501,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Boston_Dynamics",
+              "title": "Boston Dynamics - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "irobot",
+          "display": "iRobot",
+          "aliases": [
+            "iRobot Corporation"
+          ],
+          "tier": "fine",
+          "estShare": 0.1247,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/IRobot",
+              "title": "iRobot - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "abb-robotics",
+          "display": "ABB Robotics",
+          "aliases": [
+            "ABB",
+            "ABB Robotics AG"
+          ],
+          "tier": "fine",
+          "estShare": 0.1122,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ABB_Robotics",
+              "title": "ABB Robotics - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kuka",
+          "display": "KUKA",
+          "aliases": [
+            "KUKA AG"
+          ],
+          "tier": "fine",
+          "estShare": 0.0997,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/KUKA",
+              "title": "KUKA - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fanuc",
+          "display": "Fanuc",
+          "aliases": [
+            "FANUC"
+          ],
+          "tier": "fine",
+          "estShare": 0.0873,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Fanuc",
+              "title": "Fanuc - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "universal-robots",
+          "display": "Universal Robots",
+          "aliases": [
+            "UR"
+          ],
+          "tier": "fine",
+          "estShare": 0.0749,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Universal_Robots",
+              "title": "Universal Robots - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rethink-robotics",
+          "display": "Rethink Robotics",
+          "aliases": [
+            "RethinkRobotics"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0373,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Rethink_Robotics",
+              "title": "Rethink Robotics - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "agility-robotics",
+          "display": "Agility Robotics",
+          "aliases": [
+            "AgilityRobotics"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0373,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Agility_Robotics",
+              "title": "Agility Robotics - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kawasaki-robotics",
+          "display": "Kawasaki Robotics",
+          "aliases": [
+            "Kawasaki Heavy Industries Robotics"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0249,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Kawasaki_Robotics",
+              "title": "Kawasaki Robotics - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "omron-corporation",
+          "display": "Omron Corporation",
+          "aliases": [
+            "Omron"
+          ],
+          "tier": "fine",
+          "estShare": 0.0839,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Omron",
+              "title": "Omron"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kawasaki-heavy-industries",
+          "display": "Kawasaki Heavy Industries",
+          "aliases": [
+            "Kawasaki Heavy"
+          ],
+          "tier": "fine",
+          "estShare": 0.0599,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Kawasaki_Heavy_Industries#Robotics",
+              "title": "Kawasaki Heavy Industries"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "adept-technology",
+          "display": "Adept Technology",
+          "aliases": [
+            "Adept"
+          ],
+          "tier": "fine",
+          "estShare": 0.0599,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Adept_Technology",
+              "title": "Adept Technology"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hanson-robotics",
+          "display": "Hanson Robotics",
+          "aliases": [
+            "Hanson"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0479,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Hanson_Robotics",
+              "title": "Hanson Robotics"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known robotics firms worldwide, from industrial to consumer robotics, providing a broad range of answer difficulty."
+    }
+  ],
+  "createdBy": {
+    "pipelineVersion": "content-v0",
+    "models": [
+      "groq:openai/gpt-oss-120b"
+    ]
+  }
+}
