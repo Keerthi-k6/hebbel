@@ -30,6 +30,12 @@
  * strings (today or later) fail under archive/ paths too: the archive never
  * publishes them. The fixture day is demo data, never archive content, so its
  * strings stay needles everywhere.
+ *
+ * P2-51: under archive/ paths the plain needle forms match word-wise, not by
+ * substring, so a closed page's own longer text (a source url the open day's
+ * url is a prefix of, a word inside a longer word) cannot produce an open-day
+ * hit; the encoded forms stay substring matches everywhere. Failures name the
+ * day id the needle came from, so the next hit is diagnosable at a glance.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -102,7 +108,9 @@ const GUIDE_PANEL_ALLOWLIST = [
  *
  *   - closed-day overlap: the string is already public in the archive (a closed
  *     day's own text carries it), so the failure is about where it appeared —
- *     outside dist/archive/, or as a wider match than the published text.
+ *     outside dist/archive/. Under archive/ paths a wider match than the
+ *     published text is no failure at all: the page only carries its own
+ *     published text, and the word-wise scan sees no standalone needle (P2-51).
  *   - open-day leak: no closed day carries the string, so it is unpublished
  *     content (today's or a future day's) and must not appear anywhere.
  *   - demo marker: the string is the demo stand-in's vocabulary, which no closed
@@ -124,6 +132,14 @@ export interface LeakFailure {
    * the lab size have no class: their rule name is the diagnosis.
    */
   needleClass?: NeedleClass;
+  /**
+   * The day id the matched needle was collected from (P2-51), for the
+   * bundled-content rule: which day's prompt id, answer, explanation or source
+   * url the string is. A needle several days share keeps the first day in
+   * bundled order. The dev strings, the key shape, the lab size and the demo
+   * markers have none.
+   */
+  needleDay?: string;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -134,25 +150,36 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * Collects the leak needles of one decoded day: prompt ids, explanations, source
  * URLs, and every listed answer or alias of 12 or more characters. Narrowing by
  * hand: the check runs outside the workspace build, so it imports no schemas.
+ * The day id rides along (P2-51) so a failure can name the day the needle came
+ * from; a needle several days share keeps the first day in bundled order.
  */
-function collectDayNeedles(day: unknown, out: Set<string>): void {
+function collectDayNeedles(
+  day: unknown,
+  out: Set<string>,
+  dayOf: Map<string, string>,
+): void {
   if (!isRecord(day) || !Array.isArray(day.prompts)) return;
+  const dayId = typeof day.dayId === "string" ? day.dayId : "";
+  const keep = (text: string): void => {
+    out.add(text);
+    if (dayId !== "" && !dayOf.has(text)) dayOf.set(text, dayId);
+  };
   for (const prompt of day.prompts) {
     if (!isRecord(prompt)) continue;
-    if (typeof prompt.id === "string") out.add(prompt.id);
-    if (typeof prompt.explanation === "string") out.add(prompt.explanation);
+    if (typeof prompt.id === "string") keep(prompt.id);
+    if (typeof prompt.explanation === "string") keep(prompt.explanation);
     if (!Array.isArray(prompt.answers)) continue;
     for (const answer of prompt.answers) {
       if (!isRecord(answer)) continue;
       const texts = [answer.display, answer.id];
       if (Array.isArray(answer.aliases)) texts.push(...answer.aliases);
       for (const text of texts) {
-        if (typeof text === "string" && text.length >= 12) out.add(text);
+        if (typeof text === "string" && text.length >= 12) keep(text);
       }
       if (!Array.isArray(answer.sources)) continue;
       for (const source of answer.sources) {
         if (isRecord(source) && typeof source.url === "string") {
-          out.add(source.url);
+          keep(source.url);
         }
       }
     }
@@ -173,9 +200,12 @@ const B64_LITERAL = /"([A-Za-z0-9+/]{16,}={0,2})"/g;
 export function bundledPlainNeedles(bundledText: string): {
   strings: string[];
   blobs: string[];
+  /** A plain needle (string or payload blob) and the day id it came from. */
+  dayOf: ReadonlyMap<string, string>;
 } {
   const strings = new Set<string>();
   const blobs = new Set<string>();
+  const dayOf = new Map<string, string>();
   for (const match of bundledText.matchAll(B64_LITERAL)) {
     const b64 = match[1] ?? "";
     let day: unknown;
@@ -185,9 +215,12 @@ export function bundledPlainNeedles(bundledText: string): {
       continue;
     }
     blobs.add(b64);
-    collectDayNeedles(day, strings);
+    collectDayNeedles(day, strings, dayOf);
+    const dayId =
+      isRecord(day) && typeof day.dayId === "string" ? day.dayId : "";
+    if (dayId !== "" && !dayOf.has(b64)) dayOf.set(b64, dayId);
   }
-  return { strings: [...strings], blobs: [...blobs] };
+  return { strings: [...strings], blobs: [...blobs], dayOf };
 }
 
 /**
@@ -258,13 +291,16 @@ export function closedDayCorpus(bundledText: string): string {
 }
 
 /**
- * Whether the closed days' published text carries the needle as a word: the
- * subtraction shape of the P2-49 build tests. Lookarounds, not \b, so needles
- * that start or end in symbols match; case-insensitive like those tests.
+ * Whether a text carries the needle as a word: the subtraction shape of the
+ * P2-49 build tests. Lookarounds, not \b, so needles that start or end in
+ * symbols match; case-insensitive like those tests. Used both for the closed
+ * corpus subtraction and (P2-51) for the archive pages' own scan, so a needle
+ * that only rides inside a longer word — a source url prefix, a plural — is no
+ * hit there.
  */
-function carriedBy(closedText: string, needle: string): boolean {
+function carriedBy(text: string, needle: string): boolean {
   const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(?<!\\w)${escaped}(?!\\w)`, "i").test(closedText);
+  return new RegExp(`(?<!\\w)${escaped}(?!\\w)`, "i").test(text);
 }
 
 /** Reads the generated Worker content; throws when it is missing. */
@@ -277,13 +313,21 @@ export function loadBundledNeedles(): string[] {
   return bundledLeakNeedles(readBundledText());
 }
 
-/** The failure lines: file, rule and needle class, never the matched text. */
+/**
+ * The failure lines: file, rule, needle class and day id, never the matched
+ * text. The day id names which day the needle came from (P2-51), so the next
+ * hit is diagnosable at a glance.
+ */
 export function formatFailures(failures: readonly LeakFailure[]): string[] {
-  return failures.map((f) =>
-    f.needleClass === undefined
-      ? `${f.file}: ${f.rule}`
-      : `${f.file}: ${f.rule} (${f.needleClass})`,
-  );
+  return failures.map((f) => {
+    const detail = [
+      f.needleClass,
+      f.needleDay === undefined ? undefined : `day ${f.needleDay}`,
+    ].filter((part) => part !== undefined);
+    return detail.length > 0
+      ? `${f.file}: ${f.rule} (${detail.join(", ")})`
+      : `${f.file}: ${f.rule}`;
+  });
 }
 
 function listFiles(dir: string): string[] {
@@ -299,16 +343,18 @@ function listFiles(dir: string): string[] {
  * runs right after the build, so a missing folder is a build failure, not a
  * leak). Returns one failure per file and rule.
  *
- * The archive allowance (P2-50): under archive/ paths the bundled-content rule
- * scans only the needles no closed day carries, and the demo rule skips the
- * markers the closed days' text carries. Everywhere else the full sets apply.
+ * The archive allowance (P2-50, P2-51): under archive/ paths the bundled-content
+ * rule scans only the needles no closed day carries, and their plain forms match
+ * word-wise, so a closed page's own longer text cannot produce an open-day hit;
+ * the demo rule skips the markers the closed days' text carries. Everywhere else
+ * the full sets apply, substring matches included.
  */
 export function checkLiveDist(
   distDir: string,
   options: { bundledText?: string } = {},
 ): LeakFailure[] {
   const bundledText = options.bundledText ?? readBundledText();
-  const { strings, blobs } = bundledPlainNeedles(bundledText);
+  const { strings, blobs, dayOf } = bundledPlainNeedles(bundledText);
   const closedText = closedDayCorpus(bundledText);
   const all = [...new Set([...strings, ...blobs].flatMap(needleForms))];
   const carried = new Set<string>();
@@ -317,10 +363,34 @@ export function checkLiveDist(
     for (const form of needleForms(needle)) carried.add(form);
   }
   const archiveOnly = all.filter((n) => !carried.has(n));
+  // Every search form maps back to the day its needle came from (P2-51), so a
+  // failure can name it; a needle several days share keeps the first day.
+  const formToDay = new Map<string, string>();
+  for (const [needle, dayId] of dayOf) {
+    for (const form of needleForms(needle)) {
+      if (!formToDay.has(form)) formToDay.set(form, dayId);
+    }
+  }
+  // The plain string forms — the needles themselves, before the encoded
+  // variants are derived. Under archive/ paths these match word-wise, not by
+  // substring. The payload blobs stay substring matches everywhere: only a
+  // payload's strings can be carried by the closed days' text, and a whole-day
+  // blob is far too large to match with (the regex alone is too large).
+  const plainForms = new Set(strings);
   const carriedMarkers = DEMO_MARKERS.filter((m) => carriedBy(closedText, m));
   const failures = new Map<string, LeakFailure>();
-  const add = (file: string, rule: string, needleClass?: NeedleClass) => {
-    failures.set(`${file}\u0000${rule}`, { file, rule, needleClass });
+  const add = (
+    file: string,
+    rule: string,
+    needleClass?: NeedleClass,
+    needleDay?: string,
+  ) => {
+    failures.set(`${file}\u0000${rule}`, {
+      file,
+      rule,
+      needleClass,
+      needleDay,
+    });
   };
   for (const path of listFiles(distDir)) {
     const file = relative(distDir, path).split("\\").join("/");
@@ -348,14 +418,22 @@ export function checkLiveDist(
       text,
     );
     for (const needle of inArchive ? archiveOnly : all) {
-      if (stripped.includes(needle)) {
-        add(
-          file,
-          "bundled-content",
-          carried.has(needle) ? "closed-day overlap" : "open-day leak",
-        );
-        break;
-      }
+      // P2-51: under archive/ paths the plain form matches word-wise (the P2-49
+      // shape), so a closed page's own longer text — a source url the open
+      // day's url is a prefix of, a word inside a longer word — cannot produce
+      // an open-day hit. The encoded forms stay substring matches everywhere.
+      const hit =
+        inArchive && plainForms.has(needle)
+          ? carriedBy(stripped, needle)
+          : stripped.includes(needle);
+      if (!hit) continue;
+      add(
+        file,
+        "bundled-content",
+        carried.has(needle) ? "closed-day overlap" : "open-day leak",
+        formToDay.get(needle),
+      );
+      break;
     }
     if (file === LAB_PAGE && statSync(path).size > LAB_PAGE_MAX_BYTES) {
       add(file, "lab-page-size");
