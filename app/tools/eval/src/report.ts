@@ -11,7 +11,7 @@ export interface ReportInfo {
   notes?: Record<string, string>;
 }
 
-const mark = (s: "pass" | "fail" | "n/a") =>
+export const mark = (s: "pass" | "fail" | "n/a") =>
   s === "pass" ? "Pass" : s === "fail" ? "Fail" : "n/a";
 
 /** Markdown report. Cases are named by id only, so the report does not spread the golden set. */
