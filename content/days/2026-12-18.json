@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "dayId": "2026-12-18",
-  "number": 7,
+  "number": 17,
   "status": "published",
   "contentVersion": "h839fc97ed0aa",
   "prompts": [
@@ -17,9 +17,7 @@
         {
           "id": "todoist",
           "display": "Todoist",
-          "aliases": [
-            "Todoist"
-          ],
+          "aliases": ["Todoist"],
           "tier": "baseline",
           "estShare": 0.1954,
           "sources": [
@@ -33,10 +31,7 @@
         {
           "id": "microsoft-to-do",
           "display": "Microsoft To Do",
-          "aliases": [
-            "Microsoft To Do",
-            "Microsoft To-Do"
-          ],
+          "aliases": ["Microsoft To Do", "Microsoft To-Do"],
           "tier": "fine",
           "estShare": 0.1304,
           "sources": [
@@ -50,9 +45,7 @@
         {
           "id": "google-tasks",
           "display": "Google Tasks",
-          "aliases": [
-            "Google Tasks"
-          ],
+          "aliases": ["Google Tasks"],
           "tier": "fine",
           "estShare": 0.1196,
           "sources": [
@@ -66,9 +59,7 @@
         {
           "id": "anydotdo",
           "display": "Any.do",
-          "aliases": [
-            "Any.do"
-          ],
+          "aliases": ["Any.do"],
           "tier": "fine",
           "estShare": 0.0979,
           "sources": [
@@ -82,9 +73,7 @@
         {
           "id": "asana",
           "display": "Asana",
-          "aliases": [
-            "Asana"
-          ],
+          "aliases": ["Asana"],
           "tier": "fine",
           "estShare": 0.0761,
           "sources": [
@@ -98,9 +87,7 @@
         {
           "id": "trello",
           "display": "Trello",
-          "aliases": [
-            "Trello"
-          ],
+          "aliases": ["Trello"],
           "tier": "fine",
           "estShare": 0.0761,
           "sources": [
@@ -114,9 +101,7 @@
         {
           "id": "remember-the-milk",
           "display": "Remember The Milk",
-          "aliases": [
-            "Remember The Milk"
-          ],
+          "aliases": ["Remember The Milk"],
           "tier": "fine",
           "estShare": 0.0543,
           "sources": [
@@ -130,9 +115,7 @@
         {
           "id": "omnifocus",
           "display": "OmniFocus",
-          "aliases": [
-            "OmniFocus"
-          ],
+          "aliases": ["OmniFocus"],
           "tier": "emergent",
           "estShare": 0.0435,
           "sources": [
@@ -146,9 +129,7 @@
         {
           "id": "things",
           "display": "Things",
-          "aliases": [
-            "Things"
-          ],
+          "aliases": ["Things"],
           "tier": "emergent",
           "estShare": 0.0435,
           "sources": [
@@ -162,9 +143,7 @@
         {
           "id": "wunderlist",
           "display": "Wunderlist",
-          "aliases": [
-            "Wunderlist"
-          ],
+          "aliases": ["Wunderlist"],
           "tier": "emergent",
           "estShare": 0.0326,
           "sources": [
@@ -178,10 +157,7 @@
         {
           "id": "apple-reminders",
           "display": "Apple Reminders",
-          "aliases": [
-            "Apple Reminders",
-            "Reminders"
-          ],
+          "aliases": ["Apple Reminders", "Reminders"],
           "tier": "emergent",
           "estShare": 0.0326,
           "sources": [
@@ -195,9 +171,7 @@
         {
           "id": "clickup",
           "display": "ClickUp",
-          "aliases": [
-            "ClickUp"
-          ],
+          "aliases": ["ClickUp"],
           "tier": "emergent",
           "estShare": 0.0326,
           "sources": [
@@ -211,9 +185,7 @@
         {
           "id": "basecamp",
           "display": "Basecamp",
-          "aliases": [
-            "Basecamp"
-          ],
+          "aliases": ["Basecamp"],
           "tier": "emergent",
           "estShare": 0.0218,
           "sources": [
@@ -227,9 +199,7 @@
         {
           "id": "microsoft-planner",
           "display": "Microsoft Planner",
-          "aliases": [
-            "Microsoft Planner"
-          ],
+          "aliases": ["Microsoft Planner"],
           "tier": "emergent",
           "estShare": 0.0218,
           "sources": [
@@ -243,9 +213,7 @@
         {
           "id": "google-keep",
           "display": "Google Keep",
-          "aliases": [
-            "Google Keep"
-          ],
+          "aliases": ["Google Keep"],
           "tier": "emergent",
           "estShare": 0.0218,
           "sources": [
@@ -271,10 +239,7 @@
         {
           "id": "yolov5",
           "display": "YOLOv5",
-          "aliases": [
-            "YOLO v5",
-            "YOLOv5"
-          ],
+          "aliases": ["YOLO v5", "YOLOv5"],
           "tier": "baseline",
           "estShare": 0.2226,
           "sources": [
@@ -288,10 +253,7 @@
         {
           "id": "yolov8",
           "display": "YOLOv8",
-          "aliases": [
-            "YOLO v8",
-            "YOLOv8"
-          ],
+          "aliases": ["YOLO v8", "YOLOv8"],
           "tier": "baseline",
           "estShare": 0.1826,
           "sources": [
@@ -305,10 +267,7 @@
         {
           "id": "faster-r-cnn",
           "display": "Faster R-CNN",
-          "aliases": [
-            "FasterRCNN",
-            "Faster R-CNN"
-          ],
+          "aliases": ["FasterRCNN", "Faster R-CNN"],
           "tier": "baseline",
           "estShare": 0.1522,
           "sources": [
@@ -322,10 +281,7 @@
         {
           "id": "mask-r-cnn",
           "display": "Mask R-CNN",
-          "aliases": [
-            "MaskRCNN",
-            "Mask R-CNN"
-          ],
+          "aliases": ["MaskRCNN", "Mask R-CNN"],
           "tier": "fine",
           "estShare": 0.1014,
           "sources": [
@@ -339,9 +295,7 @@
         {
           "id": "retinanet",
           "display": "RetinaNet",
-          "aliases": [
-            "RetinaNet"
-          ],
+          "aliases": ["RetinaNet"],
           "tier": "fine",
           "estShare": 0.0711,
           "sources": [
@@ -355,9 +309,7 @@
         {
           "id": "detr-detection-transformer",
           "display": "DETR (Detection Transformer)",
-          "aliases": [
-            "DETR"
-          ],
+          "aliases": ["DETR"],
           "tier": "fine",
           "estShare": 0.0508,
           "sources": [
@@ -371,9 +323,7 @@
         {
           "id": "centernet",
           "display": "CenterNet",
-          "aliases": [
-            "CenterNet"
-          ],
+          "aliases": ["CenterNet"],
           "tier": "emergent",
           "estShare": 0.0406,
           "sources": [
@@ -387,10 +337,7 @@
         {
           "id": "yolov3",
           "display": "YOLOv3",
-          "aliases": [
-            "YOLO v3",
-            "YOLOv3"
-          ],
+          "aliases": ["YOLO v3", "YOLOv3"],
           "tier": "emergent",
           "estShare": 0.0406,
           "sources": [
@@ -404,10 +351,7 @@
         {
           "id": "yolov4",
           "display": "YOLOv4",
-          "aliases": [
-            "YOLO v4",
-            "YOLOv4"
-          ],
+          "aliases": ["YOLO v4", "YOLOv4"],
           "tier": "emergent",
           "estShare": 0.0305,
           "sources": [
@@ -421,9 +365,7 @@
         {
           "id": "fcos-fully-convolutional-one-stage",
           "display": "FCOS (Fully Convolutional One-Stage)",
-          "aliases": [
-            "FCOS"
-          ],
+          "aliases": ["FCOS"],
           "tier": "emergent",
           "estShare": 0.0203,
           "sources": [
@@ -437,10 +379,7 @@
         {
           "id": "cascade-r-cnn",
           "display": "Cascade R-CNN",
-          "aliases": [
-            "CascadeRCNN",
-            "Cascade R-CNN"
-          ],
+          "aliases": ["CascadeRCNN", "Cascade R-CNN"],
           "tier": "emergent",
           "estShare": 0.0203,
           "sources": [
@@ -454,10 +393,7 @@
         {
           "id": "yolov2",
           "display": "YOLOv2",
-          "aliases": [
-            "YOLO v2",
-            "YOLOv2"
-          ],
+          "aliases": ["YOLO v2", "YOLOv2"],
           "tier": "emergent",
           "estShare": 0.0152,
           "sources": [
@@ -471,9 +407,7 @@
         {
           "id": "yolox",
           "display": "YOLOX",
-          "aliases": [
-            "YOLOX"
-          ],
+          "aliases": ["YOLOX"],
           "tier": "emergent",
           "estShare": 0.0152,
           "sources": [
@@ -487,9 +421,7 @@
         {
           "id": "sparse-r-cnn",
           "display": "Sparse R-CNN",
-          "aliases": [
-            "Sparse R-CNN"
-          ],
+          "aliases": ["Sparse R-CNN"],
           "tier": "emergent",
           "estShare": 0.0102,
           "sources": [
@@ -503,9 +435,7 @@
         {
           "id": "atss-adaptive-training-sample-selection",
           "display": "ATSS (Adaptive Training Sample Selection)",
-          "aliases": [
-            "ATSS"
-          ],
+          "aliases": ["ATSS"],
           "tier": "emergent",
           "estShare": 0.0102,
           "sources": [
@@ -519,10 +449,7 @@
         {
           "id": "yolov7",
           "display": "YOLOv7",
-          "aliases": [
-            "YOLO v7",
-            "YOLOv7"
-          ],
+          "aliases": ["YOLO v7", "YOLOv7"],
           "tier": "frontier",
           "estShare": 0.0081,
           "sources": [
@@ -536,9 +463,7 @@
         {
           "id": "pp-yolo",
           "display": "PP-YOLO",
-          "aliases": [
-            "PP-YOLO"
-          ],
+          "aliases": ["PP-YOLO"],
           "tier": "frontier",
           "estShare": 0.0081,
           "sources": [
@@ -564,9 +489,7 @@
         {
           "id": "google-apis-client-library-for-python",
           "display": "Google APIs Client Library for Python",
-          "aliases": [
-            "google-api-python-client"
-          ],
+          "aliases": ["google-api-python-client"],
           "tier": "fine",
           "estShare": 0.1126,
           "sources": [
@@ -580,10 +503,7 @@
         {
           "id": "aws-sdk-for-javascript-v3",
           "display": "AWS SDK for JavaScript (v3)",
-          "aliases": [
-            "aws-sdk-js",
-            "aws-sdk"
-          ],
+          "aliases": ["aws-sdk-js", "aws-sdk"],
           "tier": "fine",
           "estShare": 0.1,
           "sources": [
@@ -597,9 +517,7 @@
         {
           "id": "microsoft-azure-sdk-for-dotnet",
           "display": "Microsoft Azure SDK for .NET",
-          "aliases": [
-            "azure-sdk-for-net"
-          ],
+          "aliases": ["azure-sdk-for-net"],
           "tier": "fine",
           "estShare": 0.0876,
           "sources": [
@@ -613,9 +531,7 @@
         {
           "id": "stripe-java-sdk",
           "display": "Stripe Java SDK",
-          "aliases": [
-            "stripe-java"
-          ],
+          "aliases": ["stripe-java"],
           "tier": "fine",
           "estShare": 0.075,
           "sources": [
@@ -629,9 +545,7 @@
         {
           "id": "twilio-python-helper-library",
           "display": "Twilio Python Helper Library",
-          "aliases": [
-            "twilio-python"
-          ],
+          "aliases": ["twilio-python"],
           "tier": "fine",
           "estShare": 0.075,
           "sources": [
@@ -645,9 +559,7 @@
         {
           "id": "slack-web-api-sdk-for-nodedotjs",
           "display": "Slack Web API SDK for Node.js",
-          "aliases": [
-            "@slack/web-api"
-          ],
+          "aliases": ["@slack/web-api"],
           "tier": "fine",
           "estShare": 0.0625,
           "sources": [
@@ -661,9 +573,7 @@
         {
           "id": "github-rest-api-client-for-ruby",
           "display": "GitHub REST API client for Ruby",
-          "aliases": [
-            "octokit.rb"
-          ],
+          "aliases": ["octokit.rb"],
           "tier": "fine",
           "estShare": 0.0625,
           "sources": [
@@ -677,9 +587,7 @@
         {
           "id": "sendgrid-csharp-library",
           "display": "SendGrid C# Library",
-          "aliases": [
-            "sendgrid-csharp"
-          ],
+          "aliases": ["sendgrid-csharp"],
           "tier": "emergent",
           "estShare": 0.0499,
           "sources": [
@@ -693,9 +601,7 @@
         {
           "id": "firebase-admin-sdk-for-java",
           "display": "Firebase Admin SDK for Java",
-          "aliases": [
-            "firebase-admin-java"
-          ],
+          "aliases": ["firebase-admin-java"],
           "tier": "emergent",
           "estShare": 0.0499,
           "sources": [
@@ -709,9 +615,7 @@
         {
           "id": "google-maps-services-javascript-client",
           "display": "Google Maps Services JavaScript Client",
-          "aliases": [
-            "@googlemaps/google-maps-services-js"
-          ],
+          "aliases": ["@googlemaps/google-maps-services-js"],
           "tier": "emergent",
           "estShare": 0.0499,
           "sources": [
@@ -725,9 +629,7 @@
         {
           "id": "openai-python-sdk",
           "display": "OpenAI Python SDK",
-          "aliases": [
-            "openai-python"
-          ],
+          "aliases": ["openai-python"],
           "tier": "fine",
           "estShare": 0.0876,
           "sources": [
@@ -741,9 +643,7 @@
         {
           "id": "dropbox-sdk-for-go",
           "display": "Dropbox SDK for Go",
-          "aliases": [
-            "dropbox-sdk-go"
-          ],
+          "aliases": ["dropbox-sdk-go"],
           "tier": "emergent",
           "estShare": 0.0375,
           "sources": [
@@ -757,9 +657,7 @@
         {
           "id": "spotify-web-api-node",
           "display": "Spotify Web API Node",
-          "aliases": [
-            "spotify-web-api-node"
-          ],
+          "aliases": ["spotify-web-api-node"],
           "tier": "emergent",
           "estShare": 0.0375,
           "sources": [
@@ -773,9 +671,7 @@
         {
           "id": "mailchimp-marketing-api-python-sdk",
           "display": "Mailchimp Marketing API Python SDK",
-          "aliases": [
-            "mailchimp-marketing-python"
-          ],
+          "aliases": ["mailchimp-marketing-python"],
           "tier": "emergent",
           "estShare": 0.025,
           "sources": [
@@ -789,9 +685,7 @@
         {
           "id": "box-java-sdk",
           "display": "Box Java SDK",
-          "aliases": [
-            "box-java-sdk"
-          ],
+          "aliases": ["box-java-sdk"],
           "tier": "emergent",
           "estShare": 0.025,
           "sources": [
@@ -805,9 +699,7 @@
         {
           "id": "algolia-search-api-client-for-ruby",
           "display": "Algolia Search API Client for Ruby",
-          "aliases": [
-            "algoliasearch-client-ruby"
-          ],
+          "aliases": ["algoliasearch-client-ruby"],
           "tier": "emergent",
           "estShare": 0.025,
           "sources": [
@@ -821,9 +713,7 @@
         {
           "id": "microsoft-graph-sdk-for-javascript",
           "display": "Microsoft Graph SDK for JavaScript",
-          "aliases": [
-            "@microsoft/microsoft-graph-client"
-          ],
+          "aliases": ["@microsoft/microsoft-graph-client"],
           "tier": "emergent",
           "estShare": 0.0375,
           "sources": [
@@ -849,10 +739,7 @@
         {
           "id": "adobe-premiere-pro",
           "display": "Adobe Premiere Pro",
-          "aliases": [
-            "Premiere Pro",
-            "Adobe Premiere"
-          ],
+          "aliases": ["Premiere Pro", "Adobe Premiere"],
           "tier": "baseline",
           "estShare": 0.2289,
           "sources": [
@@ -866,10 +753,7 @@
         {
           "id": "final-cut-pro",
           "display": "Final Cut Pro",
-          "aliases": [
-            "Final Cut",
-            "Final Cut Pro X"
-          ],
+          "aliases": ["Final Cut", "Final Cut Pro X"],
           "tier": "baseline",
           "estShare": 0.1875,
           "sources": [
@@ -883,10 +767,7 @@
         {
           "id": "davinci-resolve",
           "display": "DaVinci Resolve",
-          "aliases": [
-            "DaVinci Resolve Studio",
-            "Resolve"
-          ],
+          "aliases": ["DaVinci Resolve Studio", "Resolve"],
           "tier": "baseline",
           "estShare": 0.1562,
           "sources": [
@@ -900,10 +781,7 @@
         {
           "id": "avid-media-composer",
           "display": "Avid Media Composer",
-          "aliases": [
-            "Media Composer",
-            "Avid MC"
-          ],
+          "aliases": ["Media Composer", "Avid MC"],
           "tier": "fine",
           "estShare": 0.0938,
           "sources": [
@@ -917,10 +795,7 @@
         {
           "id": "sony-vegas-pro",
           "display": "Sony Vegas Pro",
-          "aliases": [
-            "Vegas Pro",
-            "MAGIX Vegas Pro"
-          ],
+          "aliases": ["Vegas Pro", "MAGIX Vegas Pro"],
           "tier": "fine",
           "estShare": 0.0729,
           "sources": [
@@ -976,9 +851,7 @@
         {
           "id": "filmora",
           "display": "Filmora",
-          "aliases": [
-            "Wondershare Filmora"
-          ],
+          "aliases": ["Wondershare Filmora"],
           "tier": "emergent",
           "estShare": 0.0313,
           "sources": [
@@ -1088,10 +961,7 @@
         {
           "id": "obs-studio",
           "display": "OBS Studio",
-          "aliases": [
-            "Open Broadcaster Software",
-            "OBS"
-          ],
+          "aliases": ["Open Broadcaster Software", "OBS"],
           "tier": "baseline",
           "estShare": 0.2035,
           "sources": [
@@ -1217,9 +1087,7 @@
         {
           "id": "quicktime-player",
           "display": "QuickTime Player",
-          "aliases": [
-            "QuickTime"
-          ],
+          "aliases": ["QuickTime"],
           "tier": "fine",
           "estShare": 0.0821,
           "sources": [
@@ -1273,9 +1141,7 @@
         {
           "id": "tcp",
           "display": "TCP",
-          "aliases": [
-            "Transmission Control Protocol"
-          ],
+          "aliases": ["Transmission Control Protocol"],
           "tier": "baseline",
           "estShare": 0.1775,
           "sources": [
@@ -1289,9 +1155,7 @@
         {
           "id": "ip",
           "display": "IP",
-          "aliases": [
-            "Internet Protocol"
-          ],
+          "aliases": ["Internet Protocol"],
           "tier": "baseline",
           "estShare": 0.1613,
           "sources": [
@@ -1305,9 +1169,7 @@
         {
           "id": "udp",
           "display": "UDP",
-          "aliases": [
-            "User Datagram Protocol"
-          ],
+          "aliases": ["User Datagram Protocol"],
           "tier": "fine",
           "estShare": 0.0968,
           "sources": [
@@ -1321,9 +1183,7 @@
         {
           "id": "http-0dot9",
           "display": "HTTP/0.9",
-          "aliases": [
-            "Hypertext Transfer Protocol 0.9"
-          ],
+          "aliases": ["Hypertext Transfer Protocol 0.9"],
           "tier": "fine",
           "estShare": 0.0645,
           "sources": [
@@ -1337,9 +1197,7 @@
         {
           "id": "ftp",
           "display": "FTP",
-          "aliases": [
-            "File Transfer Protocol"
-          ],
+          "aliases": ["File Transfer Protocol"],
           "tier": "fine",
           "estShare": 0.0806,
           "sources": [
@@ -1353,9 +1211,7 @@
         {
           "id": "smtp",
           "display": "SMTP",
-          "aliases": [
-            "Simple Mail Transfer Protocol"
-          ],
+          "aliases": ["Simple Mail Transfer Protocol"],
           "tier": "fine",
           "estShare": 0.0726,
           "sources": [
@@ -1369,9 +1225,7 @@
         {
           "id": "telnet",
           "display": "TELNET",
-          "aliases": [
-            "Telnet"
-          ],
+          "aliases": ["Telnet"],
           "tier": "fine",
           "estShare": 0.0565,
           "sources": [
@@ -1385,9 +1239,7 @@
         {
           "id": "nntp",
           "display": "NNTP",
-          "aliases": [
-            "Network News Transfer Protocol"
-          ],
+          "aliases": ["Network News Transfer Protocol"],
           "tier": "emergent",
           "estShare": 0.0323,
           "sources": [
@@ -1401,9 +1253,7 @@
         {
           "id": "arp",
           "display": "ARP",
-          "aliases": [
-            "Address Resolution Protocol"
-          ],
+          "aliases": ["Address Resolution Protocol"],
           "tier": "emergent",
           "estShare": 0.0242,
           "sources": [
@@ -1417,9 +1267,7 @@
         {
           "id": "icmp",
           "display": "ICMP",
-          "aliases": [
-            "Internet Control Message Protocol"
-          ],
+          "aliases": ["Internet Control Message Protocol"],
           "tier": "emergent",
           "estShare": 0.0242,
           "sources": [
@@ -1433,9 +1281,7 @@
         {
           "id": "rarp",
           "display": "RARP",
-          "aliases": [
-            "Reverse Address Resolution Protocol"
-          ],
+          "aliases": ["Reverse Address Resolution Protocol"],
           "tier": "emergent",
           "estShare": 0.0161,
           "sources": [
@@ -1449,9 +1295,7 @@
         {
           "id": "ntp",
           "display": "NTP",
-          "aliases": [
-            "Network Time Protocol"
-          ],
+          "aliases": ["Network Time Protocol"],
           "tier": "emergent",
           "estShare": 0.0161,
           "sources": [
@@ -1465,9 +1309,7 @@
         {
           "id": "pop3",
           "display": "POP3",
-          "aliases": [
-            "Post Office Protocol version 3"
-          ],
+          "aliases": ["Post Office Protocol version 3"],
           "tier": "emergent",
           "estShare": 0.0161,
           "sources": [
@@ -1481,9 +1323,7 @@
         {
           "id": "imap4",
           "display": "IMAP4",
-          "aliases": [
-            "Internet Message Access Protocol version 4"
-          ],
+          "aliases": ["Internet Message Access Protocol version 4"],
           "tier": "emergent",
           "estShare": 0.0161,
           "sources": [
@@ -1497,9 +1337,7 @@
         {
           "id": "dns",
           "display": "DNS",
-          "aliases": [
-            "Domain Name System"
-          ],
+          "aliases": ["Domain Name System"],
           "tier": "emergent",
           "estShare": 0.0484,
           "sources": [
@@ -1527,9 +1365,7 @@
         {
           "id": "slip",
           "display": "SLIP",
-          "aliases": [
-            "Serial Line Internet Protocol"
-          ],
+          "aliases": ["Serial Line Internet Protocol"],
           "tier": "emergent",
           "estShare": 0.0161,
           "sources": [
@@ -1543,9 +1379,7 @@
         {
           "id": "ppp",
           "display": "PPP",
-          "aliases": [
-            "Point-to-Point Protocol"
-          ],
+          "aliases": ["Point-to-Point Protocol"],
           "tier": "emergent",
           "estShare": 0.0161,
           "sources": [
@@ -1559,9 +1393,7 @@
         {
           "id": "bgp",
           "display": "BGP",
-          "aliases": [
-            "Border Gateway Protocol"
-          ],
+          "aliases": ["Border Gateway Protocol"],
           "tier": "emergent",
           "estShare": 0.0242,
           "sources": [
@@ -1575,9 +1407,7 @@
         {
           "id": "ospf",
           "display": "OSPF",
-          "aliases": [
-            "Open Shortest Path First"
-          ],
+          "aliases": ["Open Shortest Path First"],
           "tier": "emergent",
           "estShare": 0.0161,
           "sources": [
@@ -1603,9 +1433,7 @@
         {
           "id": "eslint",
           "display": "ESLint",
-          "aliases": [
-            "eslint"
-          ],
+          "aliases": ["eslint"],
           "tier": "fine",
           "estShare": 0.1134,
           "sources": [
@@ -1619,9 +1447,7 @@
         {
           "id": "pylint",
           "display": "Pylint",
-          "aliases": [
-            "pylint"
-          ],
+          "aliases": ["pylint"],
           "tier": "fine",
           "estShare": 0.1038,
           "sources": [
@@ -1635,9 +1461,7 @@
         {
           "id": "rubocop",
           "display": "Rubocop",
-          "aliases": [
-            "rubocop"
-          ],
+          "aliases": ["rubocop"],
           "tier": "fine",
           "estShare": 0.0849,
           "sources": [
@@ -1651,9 +1475,7 @@
         {
           "id": "checkstyle",
           "display": "Checkstyle",
-          "aliases": [
-            "checkstyle"
-          ],
+          "aliases": ["checkstyle"],
           "tier": "fine",
           "estShare": 0.0755,
           "sources": [
@@ -1667,9 +1489,7 @@
         {
           "id": "flake8",
           "display": "Flake8",
-          "aliases": [
-            "flake8"
-          ],
+          "aliases": ["flake8"],
           "tier": "fine",
           "estShare": 0.066,
           "sources": [
@@ -1683,9 +1503,7 @@
         {
           "id": "stylelint",
           "display": "Stylelint",
-          "aliases": [
-            "stylelint"
-          ],
+          "aliases": ["stylelint"],
           "tier": "fine",
           "estShare": 0.066,
           "sources": [
@@ -1699,10 +1517,7 @@
         {
           "id": "golangci-lint",
           "display": "golangci-lint",
-          "aliases": [
-            "golangci-lint",
-            "golangci lint"
-          ],
+          "aliases": ["golangci-lint", "golangci lint"],
           "tier": "fine",
           "estShare": 0.0566,
           "sources": [
@@ -1716,9 +1531,7 @@
         {
           "id": "swiftlint",
           "display": "SwiftLint",
-          "aliases": [
-            "swiftlint"
-          ],
+          "aliases": ["swiftlint"],
           "tier": "fine",
           "estShare": 0.0566,
           "sources": [
@@ -1732,9 +1545,7 @@
         {
           "id": "tslint",
           "display": "TSLint",
-          "aliases": [
-            "tslint"
-          ],
+          "aliases": ["tslint"],
           "tier": "emergent",
           "estShare": 0.0472,
           "sources": [
@@ -1748,10 +1559,7 @@
         {
           "id": "php-codesniffer",
           "display": "PHP_CodeSniffer",
-          "aliases": [
-            "phpcs",
-            "PHP_CodeSniffer"
-          ],
+          "aliases": ["phpcs", "PHP_CodeSniffer"],
           "tier": "emergent",
           "estShare": 0.0472,
           "sources": [
@@ -1765,9 +1573,7 @@
         {
           "id": "clang-tidy",
           "display": "clang-tidy",
-          "aliases": [
-            "clang tidy"
-          ],
+          "aliases": ["clang tidy"],
           "tier": "emergent",
           "estShare": 0.0472,
           "sources": [
@@ -1781,9 +1587,7 @@
         {
           "id": "shellcheck",
           "display": "ShellCheck",
-          "aliases": [
-            "shellcheck"
-          ],
+          "aliases": ["shellcheck"],
           "tier": "emergent",
           "estShare": 0.0377,
           "sources": [
@@ -1797,9 +1601,7 @@
         {
           "id": "ktlint",
           "display": "ktlint",
-          "aliases": [
-            "ktlint"
-          ],
+          "aliases": ["ktlint"],
           "tier": "emergent",
           "estShare": 0.0377,
           "sources": [
@@ -1813,10 +1615,7 @@
         {
           "id": "haskell-hlint",
           "display": "Haskell HLint",
-          "aliases": [
-            "hlint",
-            "HLint"
-          ],
+          "aliases": ["hlint", "HLint"],
           "tier": "emergent",
           "estShare": 0.0377,
           "sources": [
@@ -1830,9 +1629,7 @@
         {
           "id": "csharpier",
           "display": "CSharpier",
-          "aliases": [
-            "csharpier"
-          ],
+          "aliases": ["csharpier"],
           "tier": "emergent",
           "estShare": 0.0283,
           "sources": [
@@ -1846,9 +1643,7 @@
         {
           "id": "rubocop-rails",
           "display": "RuboCop Rails",
-          "aliases": [
-            "rubocop-rails"
-          ],
+          "aliases": ["rubocop-rails"],
           "tier": "emergent",
           "estShare": 0.0283,
           "sources": [
@@ -1862,10 +1657,7 @@
         {
           "id": "perl-critic",
           "display": "Perl::Critic",
-          "aliases": [
-            "perl-critic",
-            "Perl::Critic"
-          ],
+          "aliases": ["perl-critic", "Perl::Critic"],
           "tier": "emergent",
           "estShare": 0.0283,
           "sources": [
@@ -1879,9 +1671,7 @@
         {
           "id": "elm-format",
           "display": "Elm-format",
-          "aliases": [
-            "elm-format"
-          ],
+          "aliases": ["elm-format"],
           "tier": "emergent",
           "estShare": 0.0188,
           "sources": [
@@ -1895,9 +1685,7 @@
         {
           "id": "clojure-clj-kondo",
           "display": "Clojure clj-kondo",
-          "aliases": [
-            "clj-kondo"
-          ],
+          "aliases": ["clj-kondo"],
           "tier": "emergent",
           "estShare": 0.0188,
           "sources": [
@@ -1914,8 +1702,6 @@
   ],
   "createdBy": {
     "pipelineVersion": "content-v0",
-    "models": [
-      "groq:openai/gpt-oss-120b"
-    ]
+    "models": ["groq:openai/gpt-oss-120b"]
   }
 }
