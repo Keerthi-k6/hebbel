@@ -8,7 +8,9 @@ import SavedAnswers, {
   SAVED_HEADING,
   SAVED_POINTS_SUFFIX,
   SavedFrame,
+  SavedView,
   savedTiles,
+  UNPLAYED_LINE,
 } from "./SavedAnswers";
 
 /** A stored finished day, the same shape the player-state contract keeps. */
@@ -131,5 +133,38 @@ describe("SavedAnswers (the island)", () => {
     expect(render(<SavedAnswers dayId="2026-12-09" />)).not.toContain(
       SAVED_HEADING,
     );
+  });
+});
+
+describe("SavedView (the two read states)", () => {
+  it("shows the section for a played day and not the calm line", () => {
+    const out = render(<SavedView record={record("2026-12-09") as never} />);
+    expect(out).toContain(SAVED_HEADING);
+    expect(out).not.toContain(UNPLAYED_LINE);
+  });
+
+  it("shows exactly one calm line, no heading and no results, for an unplayed day (failure path)", () => {
+    const out = render(<SavedView record={null} />);
+    expect(out).toBe(
+      '<p class="hb-saved-note">Answers reveal after you&#x27;ve played this day.</p>',
+    );
+    expect(out).not.toContain("<h2");
+    expect(out).not.toContain(SAVED_POINTS_SUFFIX);
+  });
+
+  it("reads an empty, corrupt or other-day state as unplayed (failure path)", () => {
+    for (const storage of [
+      createMemoryStorage({}),
+      createMemoryStorage({ [PLAYER_STATE_KEY]: "{not json" }),
+      stored([record("2026-12-08")]),
+    ]) {
+      expect(
+        render(<SavedView record={readSavedDay(storage, "2026-12-09")} />),
+      ).toContain("Answers reveal after");
+    }
+  });
+
+  it("keeps the calm line in house style", () => {
+    expect(UNPLAYED_LINE).toBe("Answers reveal after you've played this day.");
   });
 });
