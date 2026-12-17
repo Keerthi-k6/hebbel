@@ -65,8 +65,7 @@ function build(extra: Record<string, unknown> = {}) {
   const els = walk(tree);
   const byText = (t: string) =>
     els.find(
-      (e) =>
-        e.type === "button" && [e.props.children].flat().join("") === t,
+      (e) => e.type === "button" && [e.props.children].flat().join("") === t,
     ) as El;
   return {
     calls,
