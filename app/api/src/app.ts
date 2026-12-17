@@ -46,6 +46,7 @@ import { buildRarity, listedKey, unlistedKey } from "./rarity";
 import { FixedWindowLimiter } from "./ratelimit";
 import { cleanNote } from "./sanitise";
 import { hashSession } from "./session";
+import { handleStats, STATS_ROUTE } from "./stats/handler";
 import { createBank, createBudget, createScoreCache } from "./storage/d1";
 import {
   closeLock,
@@ -98,6 +99,9 @@ interface Runtime {
   judge: JudgeSetup;
   sessionLimiter: FixedWindowLimiter;
   ipLimiter: FixedWindowLimiter;
+  /** P2-61: the stats route's own limiters, so reading stats never spends answer calls. */
+  statsSessionLimiter: FixedWindowLimiter;
+  statsIpLimiter: FixedWindowLimiter;
   /**
    * D-047 local-play signal, widened by D-100 item 3: the fixture day stands in when the
    * keyless dev stub is on (JUDGE_MODE=dev-stub, a fixture chain and no Groq key) OR the
@@ -165,6 +169,16 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
         () => now().getTime(),
       ),
       ipLimiter: new FixedWindowLimiter(
+        cfg.config.RATE_LIMIT_IP_PER_MIN,
+        60_000,
+        () => now().getTime(),
+      ),
+      statsSessionLimiter: new FixedWindowLimiter(
+        cfg.config.RATE_LIMIT_SESSION_PER_MIN,
+        60_000,
+        () => now().getTime(),
+      ),
+      statsIpLimiter: new FixedWindowLimiter(
         cfg.config.RATE_LIMIT_IP_PER_MIN,
         60_000,
         () => now().getTime(),
@@ -703,6 +717,22 @@ export function createApp(opts: AppOptions = {}): Hono<AppEnv> {
       judge: rt.judge.providers,
     });
     return c.json(res);
+  });
+
+  api.get(STATS_ROUTE, (c) => {
+    const rt = c.get("rt");
+    return handleStats(c, {
+      db: c.env.DB,
+      content: getContent(),
+      clock: clockOf(rt),
+      localPlay: rt.localPlay,
+      pinFixture: rt.pinFixture,
+      seed: rt.cfg.config.SESSION_SALT_SEED,
+      minSamples: rt.cfg.config.RARITY_MIN_SAMPLES,
+      ipLimiter: rt.statsIpLimiter,
+      sessionLimiter: rt.statsSessionLimiter,
+      ip: clientIp(c.req.raw),
+    });
   });
 
   app.route(API_BASE_PATH, api);

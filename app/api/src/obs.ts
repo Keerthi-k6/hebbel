@@ -10,6 +10,7 @@
 export const OBS_EVENTS = [
   "request",
   "answer",
+  "stats",
   "no_day_open",
   "error",
 ] as const;
@@ -75,7 +76,13 @@ export interface AnswerEvent extends BaseEvent {
   reason?: string;
 }
 
-export type ObsEvent = RequestEvent | ErrorEvent | AnswerEvent;
+/** P2-61: one line per stats outcome once the day id parsed. Numbers and the day id only. */
+export interface StatsEvent extends BaseEvent {
+  event: "stats";
+  dayId: string;
+}
+
+export type ObsEvent = RequestEvent | ErrorEvent | AnswerEvent | StatsEvent;
 
 /**
  * Writes one log line. Keys outside the allowlist are dropped and undefined fields are
@@ -113,6 +120,8 @@ export function routePattern(path: string): string {
     case "day":
       if (segments.length !== 2) return "unmatched";
       return second === "today" ? `${API}/day/today` : `${API}/day/:dayId`;
+    case "stats":
+      return segments.length === 2 ? `${API}/stats/:dayId` : "unmatched";
     default:
       return "unmatched";
   }

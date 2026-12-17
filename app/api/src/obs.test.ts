@@ -84,6 +84,35 @@ describe("logEvent", () => {
     });
   });
 
+  it("writes a stats line with the closed field set and drops anything else", () => {
+    const cap = capture();
+    try {
+      logEvent({
+        event: "stats",
+        route: "/api/v1/stats/:dayId",
+        status: 200,
+        ms: 4,
+        dayId: "2026-12-01",
+        players: 350,
+        percentile: 62.5,
+        session_hash: "canary-hash-zq81",
+        mostCommon: "canary-answer-zq81",
+      } as unknown as Parameters<typeof logEvent>[0]);
+    } finally {
+      cap.restore();
+    }
+    expect(cap.lines).toHaveLength(1);
+    const line = cap.lines[0] ?? "";
+    expect(line).not.toContain("canary");
+    expect(JSON.parse(line)).toEqual({
+      event: "stats",
+      route: "/api/v1/stats/:dayId",
+      status: 200,
+      ms: 4,
+      dayId: "2026-12-01",
+    });
+  });
+
   it("omits undefined optional fields instead of writing nulls", () => {
     const cap = capture();
     try {
@@ -122,6 +151,9 @@ describe("routePattern", () => {
     expect(routePattern("/api/v1/health")).toBe("/api/v1/health");
     expect(routePattern("/api/v1/day/today")).toBe("/api/v1/day/today");
     expect(routePattern("/api/v1/day/2026-12-01")).toBe("/api/v1/day/:dayId");
+    expect(routePattern("/api/v1/stats/2026-12-01")).toBe(
+      "/api/v1/stats/:dayId",
+    );
     expect(routePattern("/og/strip.svg")).toBe("/og/strip.svg");
   });
 
@@ -129,6 +161,8 @@ describe("routePattern", () => {
     expect(routePattern("/canary-zq81")).toBe("unmatched");
     expect(routePattern("/api/v1/day/canary-zq81/extra")).toBe("unmatched");
     expect(routePattern("/api/v1/answer/junk")).toBe("unmatched");
+    expect(routePattern("/api/v1/stats")).toBe("unmatched");
+    expect(routePattern("/api/v1/stats/canary-zq81/extra")).toBe("unmatched");
     expect(routePattern("/api/v1/unknown")).toBe("unmatched");
     expect(routePattern("/api/v1")).toBe("unmatched");
   });
