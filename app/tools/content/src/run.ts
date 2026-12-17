@@ -87,7 +87,7 @@ export const classifyProviderStop = (
     return {
       kind: "daily",
       resumeAtMs: Number.isNaN(at) ? null : at,
-      label: `the daily token limit for ${e.model} (tracked locally, an estimate)`,
+      label: `the daily ${e.unit === "requests" ? "request" : "token"} limit for ${e.model} (tracked locally, an estimate)`,
     };
   }
   if (e instanceof DailyLimitError) {
@@ -132,14 +132,21 @@ export const classifyProviderStop = (
   return null;
 };
 
+const DAY_MS = 24 * 3_600_000;
+
 /**
  * How long to wait before the re-probe (P2-43): the provider's estimate when
  * it is still ahead of the clock, else the fallback — the next UTC midnight
  * for a daily limit, one per-minute window for a per-minute one.
  */
 export const waitMsFor = (stop: LimitStop, nowMs: number): number => {
+  // A resume time already in the past is never waited for (P2-53), and a
+  // daily wait never runs past one UTC day: a reset that far out has
+  // already happened by then.
   if (stop.resumeAtMs !== null && stop.resumeAtMs > nowMs)
-    return stop.resumeAtMs - nowMs;
+    return stop.kind === "daily"
+      ? Math.min(stop.resumeAtMs - nowMs, DAY_MS)
+      : stop.resumeAtMs - nowMs;
   return stop.kind === "daily"
     ? nextUtcMidnight(new Date(nowMs)).getTime() - nowMs
     : RUN_MINUTE_WAIT_MS;
