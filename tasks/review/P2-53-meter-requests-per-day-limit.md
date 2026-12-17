@@ -26,9 +26,9 @@ A 429 that names requests per day is metered in requests. The learned request li
 
 ## Allowed files
 
-- `app/tools/content/src/provider.ts`, `provider.test.ts`
-- `app/tools/content/src/usage.ts`, `usage.test.ts`
-- `app/tools/content/src/run.ts`, `run.test.ts` (only if the status line or the wait message needs the unit)
+- `app/tools/content/src/provider.ts`, `app/tools/content/src/provider.test.ts`
+- `app/tools/content/src/usage.ts`, `app/tools/content/src/usage.test.ts`
+- `app/tools/content/src/run.ts`, `app/tools/content/src/run.test.ts` (only if the status line or the wait message needs the unit)
 
 ## Acceptance criteria
 
