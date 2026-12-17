@@ -30,8 +30,8 @@ From `ops/phase-3-plan.md`, item 3: the judge chain takes a fallback list (P2-26
 
 ## Allowed files
 
-- `app/tools/eval/src/cli.ts`, `cli.test.ts`
-- `app/tools/eval/src/compare.ts` (new), `compare.test.ts` (new)
+- `app/tools/eval/src/cli.ts`, `app/tools/eval/src/cli.test.ts`
+- `app/tools/eval/src/compare.ts` (new), `app/tools/eval/src/compare.test.ts` (new)
 - `app/tools/eval/src/report.ts` (additive only: export an existing helper if the per-chain table is shared; renderReport's output and signature unchanged)
 
 ## Acceptance criteria
