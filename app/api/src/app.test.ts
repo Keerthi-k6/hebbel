@@ -1761,3 +1761,27 @@ describe("observability events (P2-04)", () => {
     }
   });
 });
+
+describe("stats route mount (P2-61)", () => {
+  it("serves the open arm for the fixture day with no session header and no-store", async () => {
+    const h = harness();
+    await answer(h, 1, "python");
+    const res = await h.call(
+      new Request(`http://local/api/v1/stats/${FIXTURE_DAY}`),
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    const body = await json(res);
+    expect(body.dayClosed).toBe(false);
+    expect(body.players).toBe(1);
+    expect(body.percentile).toBeNull();
+    expect("mostCommon" in body).toBe(false);
+  });
+
+  it("answers 404 not_found for an unknown day through the same app", async () => {
+    const res = await harness().call(
+      new Request("http://local/api/v1/stats/2020-01-01"),
+    );
+    expect(res.status).toBe(404);
+  });
+});
