@@ -45,6 +45,8 @@ export const WorkerEnvSchema = z.object({
   RESET_UTC_OFFSET_MINUTES: int("0").pipe(z.number().min(-720).max(840)),
   SUBMISSION_RETENTION_DAYS: int("30").pipe(z.number().positive()),
   CONTENT_SOURCE: z.enum(["bundled", "d1"]).default("bundled"),
+  /** Accounts, sync and leagues. "0" is off and is the default; "1" turns them on (ADR-013). */
+  ACCOUNTS_ENABLED: z.enum(["0", "1"]).default("0"),
 });
 /** Raw environment as the Worker receives it (strings). */
 export type WorkerEnv = z.input<typeof WorkerEnvSchema>;
