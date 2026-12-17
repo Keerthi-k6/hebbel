@@ -29,3 +29,4 @@ Conventions:
 - 2026-11-30: contract change 4 (optional `onLayerLit(step, steps)` hook on `BatchHooks`, one call per route segment), see `ops/reviews/contract-change-4.md`.
 - 2026-11-30: contract change 5 (optional trace hooks on `BatchHooks` for the connect-back pulse: `onTraceNode(index, count, pan)`, `onTraceFizzle`, `onTraceDone`), see `ops/reviews/contract-change-5.md`.
 - 2026-12-01: contract change 6 (optional `suggestion` on a `no_signal` reply: the display form of the closest listed answer, set only on a counted reply with attempts left above 0), see `ops/reviews/contract-change-6.md`.
+- 2026-12-17: contract change 7 (the phase 4 surface, additive: `account.ts`, `leagues.ts` and `stats.ts` contracts with `/auth/*` route shapes except sign-in, `/leagues/*`, `/stats/:dayId`, a named `account` schema in player state, and an `ACCOUNTS_ENABLED` switch defaulting to off), see `ops/reviews/contract-change-7.md`.
