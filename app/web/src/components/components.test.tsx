@@ -363,6 +363,31 @@ describe("InputBar timer", () => {
     expect(html).toContain("Time is up");
     expect(html).toMatch(/<input[^>]*disabled/);
   });
+  it("keeps the field enabled but read-only and busy while the answer is scored (P2-66)", () => {
+    const html = render(<InputBar {...props} secondsLeft={10} busy checking />);
+    const field = html.match(/<input[^>]*>/)?.[0] ?? "";
+    expect(field).toContain("readOnly");
+    expect(field).toContain('aria-busy="true"');
+    expect(field).not.toContain("disabled");
+    // Send is inert but stays in the row.
+    expect(html).toMatch(/<button[^>]*class="hb-send"[^>]*disabled/);
+  });
+  it("an idle field is neither read-only nor busy (failure path)", () => {
+    const field =
+      render(<InputBar {...props} secondsLeft={10} />).match(
+        /<input[^>]*>/,
+      )?.[0] ?? "";
+    expect(field).not.toContain("readOnly");
+    expect(field).not.toContain("aria-busy");
+    expect(field).not.toContain("disabled");
+  });
+  it("an expired timer disables the field even when it is also busy", () => {
+    const field =
+      render(<InputBar {...props} secondsLeft={0} busy />).match(
+        /<input[^>]*>/,
+      )?.[0] ?? "";
+    expect(field).toContain("disabled");
+  });
   it("limits the field to 60 characters", () => {
     expect(render(<InputBar {...props} secondsLeft={10} />)).toContain(
       'maxLength="60"',
