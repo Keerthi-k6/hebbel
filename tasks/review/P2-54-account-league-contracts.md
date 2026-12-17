@@ -28,7 +28,12 @@ The contracts package exports validated schemas and types for every account-era 
 
 ## Allowed files
 
-- `app/packages/contracts/src/` only: new `account.ts`, `leagues.ts`, `stats.ts` and their `.test.ts` files; `index.ts` (export lines only); `config.ts` and `config.test.ts` (the one new var); `fixtures.ts` and `types.test.ts` (additions only); `player-state.ts` (only the extraction described below)
+- `app/packages/contracts/src/account.ts`, `app/packages/contracts/src/account.test.ts`, `app/packages/contracts/src/leagues.ts`, `app/packages/contracts/src/leagues.test.ts`, `app/packages/contracts/src/stats.ts`, `app/packages/contracts/src/stats.test.ts` (new)
+- `app/packages/contracts/src/index.ts` (export lines only)
+- `app/packages/contracts/src/config.ts`, `app/packages/contracts/src/config.test.ts` (the one new var)
+- `app/packages/contracts/src/fixtures.ts`, `app/packages/contracts/src/types.test.ts` (additions only)
+- `app/packages/contracts/src/player-state.ts` (only the extraction described below)
+- Nothing else under the contracts package: the rest of it stays untouched.
 
 ## Acceptance criteria
 
