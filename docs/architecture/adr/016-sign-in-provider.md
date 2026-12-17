@@ -1,6 +1,6 @@
 # ADR-016: Sign-in provider
 
-Status: proposed, decision pending. Draft written on 17 December 2026 for the owner (task P2-55). Nothing here is decided until the Decision section is filled in by the owner.
+Status: accepted on 17 December 2026. Draft written by task P2-55, reviewed and merged by the owner; the Decision section records option C. The provider numbers are not yet verified: the verify-by date below stands.
 
 How to read this draft: it is written from the repository alone. No provider page was opened. Every statement about a provider's limits, prices, terms or behaviour is marked "verify on the provider's page" and carries a verify-by date. Every number that does not come from a repo doc is an estimate. The default verify-by date is 15 January 2027 (an estimate: a few weeks before P2-57 would start; the owner can move it).
 
@@ -97,7 +97,7 @@ Reading across: A1 passes every line and adds no third party. A2 adds the sender
 
 ## Decision
 
-Chosen option: C (social sign-in in the Worker at launch: Google or GitHub OAuth, authorization code flow; the email link is a later follow-up only if players ask for it, and only once a sender and its safeguards exist). Chosen by the owner on 2026-12-17 on the assistant's recommendation: free at launch scale, no third party beyond Google or GitHub's own sign-in processing, no email address stored or hashed anywhere, and it passes every ADR-013 line.
+Chosen option: C (social sign-in in the Worker at launch: Google or GitHub OAuth, authorization code flow; the email link is a later follow-up only if players ask for it, and only once a sender and its safeguards exist). Chosen by the owner on 2026-12-17 on the assistant's recommendation: free at launch scale (in design; verify the Workers plan limits and the providers' OAuth terms on their pages before P2-57 starts), no third party beyond Google or GitHub's own sign-in processing, no email address stored or hashed anywhere, and it passes every ADR-013 line.
 
 Decision: ADR-013's passwordless social sign-in is implemented in the Worker (option A1, sequenced as C). The email method stays in the contract and stays off until A2 is chosen deliberately.
 
