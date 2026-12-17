@@ -140,3 +140,136 @@
 .hb-halllink {
   align-self: center;
 }
+
+/*
+ * The day stats block (P2-67), shared by the recap and the archive day page. Tokens only.
+ * The status line is a live region that stays in the page while empty, so the idle state
+ * takes no room of its own (the recap's panel gap is cancelled below).
+ */
+.hb-daystats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hb-space-8);
+  padding: var(--hb-space-16);
+  border: 1px solid var(--color-hb-line);
+  border-radius: var(--hb-radius);
+  background: rgb(6 12 13 / 0.92);
+  text-align: left;
+}
+.hb-daystats[data-state="idle"] {
+  padding: 0;
+  border: 0;
+  height: 0;
+  overflow: hidden;
+}
+.hb-endpanel > .hb-daystats[data-state="idle"] {
+  margin-top: calc(-1 * var(--hb-space-16));
+}
+.hb-daystats p,
+.hb-daystats h2,
+.hb-daystats h3,
+.hb-daystats h4 {
+  margin: 0;
+}
+.hb-daystats .hb-stats-title {
+  font-size: var(--hb-text-16);
+  color: var(--color-hb-fg);
+}
+.hb-stats-status {
+  font-size: var(--hb-text-14);
+  color: var(--color-hb-muted);
+}
+.hb-stats-status:empty {
+  display: none;
+}
+.hb-stats-line {
+  font-size: var(--hb-text-14);
+  line-height: var(--hb-leading-body);
+  color: var(--color-hb-fg);
+}
+.hb-stats-big {
+  font-size: var(--hb-text-28);
+  font-weight: 700;
+  color: var(--color-hb-phosphor);
+}
+.hb-stats-bars {
+  display: flex;
+  align-items: stretch;
+  gap: var(--hb-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hb-stats-col {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--hb-space-4);
+  font-size: var(--hb-text-12);
+  color: var(--color-hb-muted);
+}
+.hb-stats-track {
+  width: 100%;
+  height: 72px;
+  display: flex;
+  align-items: flex-end;
+}
+.hb-stats-bar {
+  display: block;
+  width: 100%;
+  background: var(--color-hb-line);
+  border-radius: 2px 2px 0 0;
+  transform-origin: bottom;
+  animation: hb-stats-grow 0.5s ease-out both;
+}
+.hb-stats-you {
+  min-height: 1em;
+}
+.hb-stats-common {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hb-space-8);
+}
+.hb-stats-common h3 {
+  font-size: var(--hb-text-14);
+  color: var(--color-hb-fg);
+}
+.hb-stats-common h4 {
+  font-size: var(--hb-text-12);
+  color: var(--color-hb-muted);
+}
+.hb-stats-common ol {
+  margin: var(--hb-space-4) 0 0;
+  padding-left: var(--hb-space-24);
+  font-size: var(--hb-text-14);
+  color: var(--color-hb-fg);
+}
+@keyframes hb-stats-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+/* Reduced motion: the system setting, or the reduce-effects switch. The archive page has no
+   .hb-root guarantee, so the bars name themselves here. */
+@media (prefers-reduced-motion: reduce) {
+  .hb-stats-bar {
+    animation: none;
+  }
+}
+[data-reduce-effects="true"] .hb-stats-bar {
+  animation: none;
+}
+/* A second signal beyond colour: the player's bucket gets an outline and a text mark. */
+.hb-stats-col[data-yours="true"] .hb-stats-bar {
+  outline: 2px solid var(--color-hb-fg);
+  outline-offset: 1px;
+}
+.hb-stats-col[data-yours="true"] .hb-stats-you {
+  color: var(--color-hb-fg);
+  font-weight: 700;
+}

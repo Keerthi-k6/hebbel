@@ -5,6 +5,7 @@ import { SoundButton } from "../components/Controls";
 import { chargePercent } from "../components/Hud";
 import { RUN_MAX } from "../components/share-text";
 import type { EpochEndSnapshot, StripItem } from "../game/session";
+import DayStats, { type DayStatsProps } from "../stats/DayStats";
 import { personalBest, recordLine } from "./personal-best";
 import {
   ChallengeCompare,
@@ -162,13 +163,15 @@ export interface RecapScreenProps {
   stored?: PlayerStateV1 | null | undefined;
   menu: ReactNode;
   sound?: SoundSwitch | undefined;
+  /** Test seams for the stats block: a stub loader, or a seeded state. */
+  stats?: Pick<DayStatsProps, "load" | "initial" | "delayMs"> | undefined;
   onBackToResult(): void;
   onHome(): void;
   onHallOfFame(): void;
 }
 
 /**
- * The recap: the score block, the personal best line, the signal strip, the share picture,
+ * The recap: the score block, the personal best line, the day stats, the signal strip, the share picture,
  * Copy result, Challenge a friend, the answers list (open) and Home, with Hall of Fame as a
  * quiet link. The copy and the private answers are the ones the share section carries.
  */
@@ -180,6 +183,7 @@ export function RecapScreen({
   stored,
   menu,
   sound,
+  stats,
   onBackToResult,
   onHome,
   onHallOfFame,
@@ -203,6 +207,15 @@ export function RecapScreen({
               </p>
             ) : null}
           </ScoreBlock>
+          {/* The flagged static demo has no stats endpoint: the block stays out of it. */}
+          {import.meta.env.PUBLIC_STATIC_DEMO === "1" ? null : (
+            <DayStats
+              dayId={dayId}
+              sessionId={stored?.sessionId}
+              points={score}
+              {...stats}
+            />
+          )}
           {deps ? (
             <>
               <ChallengeCompare

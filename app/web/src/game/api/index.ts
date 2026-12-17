@@ -8,6 +8,7 @@ import { createStaticDemoClient } from "./static-demo";
 
 export { ApiError, type ApiErrorKind, isApiError } from "./errors";
 export { makeSessionId } from "./session-id";
+export { type FetchDayStatsOptions, fetchDayStats } from "./stats";
 export type { ApiClient, ApiClientOptions };
 export { REQUEST_TIMEOUT_MS };
 
