@@ -367,6 +367,15 @@ describe("waitMsFor (P2-43)", () => {
     ).toBe(midnight - now);
   });
 
+  it("never waits past one UTC day for a daily reset (P2-53)", () => {
+    expect(
+      waitMsFor(
+        { kind: "daily", resumeAtMs: now + 5 * 86_400_000, label: "x" },
+        now,
+      ),
+    ).toBe(86_400_000);
+  });
+
   it("falls back to one per-minute window when the provider gave no estimate", () => {
     expect(
       waitMsFor({ kind: "per-minute", resumeAtMs: now - 1, label: "x" }, now),

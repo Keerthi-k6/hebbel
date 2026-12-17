@@ -4,10 +4,24 @@
  * Limit 200000, Used 199118"), or the x-ratelimit token headers carry them.
  * The usage tracker reconciles with these — the provider's numbers win.
  */
-export interface ProviderRateLimit {
+export interface TokenRateLimit {
+  unit?: "tokens";
   limitTokens: number;
   usedTokens: number;
 }
+
+/**
+ * A requests-per-day reply (P2-53, "... requests per day (RPD): Limit 100,
+ * Used 100"): the limit counts calls, not tokens, so it is kept apart from
+ * the token numbers and never written into the token limit.
+ */
+export interface RequestRateLimit {
+  unit: "requests";
+  limitRequests: number;
+  usedRequests: number;
+}
+
+export type ProviderRateLimit = TokenRateLimit | RequestRateLimit;
 
 export interface HttpErrorOptions {
   /** Wait the 429 asked for, in ms, from Retry-After or the x-ratelimit reset headers. */
@@ -330,6 +344,12 @@ const TOO_LARGE_RE = /request too large/i;
 const LIMIT_REQUESTED_RE = /Limit (\d+), Requested (\d+)/;
 /** The daily 429 names what was used: "... tokens per day (TPD): Limit 200000, Used 199118". */
 const LIMIT_USED_RE = /Limit (\d+), Used (\d+)/;
+/**
+ * The unit is read from the reply text (P2-53), never guessed from the number:
+ * "requests per day (RPD)" counts calls. Anything else daily stays tokens.
+ */
+const REQUESTS_PER_DAY_RE = /requests per day|\bRPD\b/i;
+const TOKENS_PER_DAY_RE = /tokens per day|\bTPD\b/i;
 
 /**
  * True when the provider's 429 message says the request itself is too large
@@ -529,6 +549,10 @@ export function providerFromEnv(
    * reset headers) and whether the limit is the daily one. The message text is
    * data from the API; it is trimmed and never contains the key.
    */
+  const headerNumber = (res: Response, name: string): number => {
+    const v = res.headers.get(name);
+    return v === null ? Number.NaN : Number(v);
+  };
   const errorFrom = async (res: Response): Promise<HttpError> => {
     let apiMessage: string | undefined;
     try {
@@ -559,14 +583,32 @@ export function providerFromEnv(
     if (daily) {
       const m =
         apiMessage !== undefined ? LIMIT_USED_RE.exec(apiMessage) : null;
+      const requestUnit =
+        apiMessage !== undefined &&
+        REQUESTS_PER_DAY_RE.test(apiMessage) &&
+        !TOKENS_PER_DAY_RE.test(apiMessage);
       if (m !== null) {
-        providerRate = { limitTokens: Number(m[1]), usedTokens: Number(m[2]) };
+        providerRate = requestUnit
+          ? {
+              unit: "requests",
+              limitRequests: Number(m[1]),
+              usedRequests: Number(m[2]),
+            }
+          : { limitTokens: Number(m[1]), usedTokens: Number(m[2]) };
+      } else if (requestUnit) {
+        // The request headers carry the daily request window; the token
+        // headers must never be read into a request limit.
+        const limit = headerNumber(res, "x-ratelimit-limit-requests");
+        const remaining = headerNumber(res, "x-ratelimit-remaining-requests");
+        if (Number.isFinite(limit) && Number.isFinite(remaining))
+          providerRate = {
+            unit: "requests",
+            limitRequests: limit,
+            usedRequests: Math.max(limit - remaining, 0),
+          };
       } else {
-        const limitHeader = res.headers.get("x-ratelimit-limit-tokens");
-        const remainingHeader = res.headers.get("x-ratelimit-remaining-tokens");
-        const limit = limitHeader === null ? Number.NaN : Number(limitHeader);
-        const remaining =
-          remainingHeader === null ? Number.NaN : Number(remainingHeader);
+        const limit = headerNumber(res, "x-ratelimit-limit-tokens");
+        const remaining = headerNumber(res, "x-ratelimit-remaining-tokens");
         if (Number.isFinite(limit) && Number.isFinite(remaining))
           providerRate = {
             limitTokens: limit,

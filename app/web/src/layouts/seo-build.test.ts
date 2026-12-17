@@ -185,6 +185,12 @@ const BRIEF_EXAMPLE_PANEL = [
   "/sitemap.xml",
   "<?xml version",
   "application/xml",
+  // Astro's island runtime, inlined into every page that has a client island
+  // (the about page included), calls Promise.resolve(. An open day whose answer
+  // has the alias "Resolve" (12-18, DaVinci Resolve) does not leak via that
+  // call. Exact-string, the call head only: a bare "Resolve" anywhere else
+  // still fails.
+  "Promise.resolve(",
 ];
 
 function stripAllowlistedCopy(text: string): string {
