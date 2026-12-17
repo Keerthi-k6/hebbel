@@ -44,7 +44,8 @@ The owner re-tested the deployed P2-66 fix on their phone on 2026-12-17: "nope i
 ## Allowed files
 
 - `app/web/src/components/InputBar.tsx`
-- `app/web/src/components/components.test.tsx` (where the `InputBar` tests live; a new `InputBar.test.tsx` next to the code, if the builder splits them out)
+- `app/web/src/components/components.test.tsx` (where the `InputBar` tests live)
+- `app/web/src/components/InputBar.test.tsx` (new, if the builder splits the tests out; full path so the merge tool reads it)
 - `app/web/src/play/PlayView.tsx` and `app/web/src/play/PlayView.test.tsx` (only if the refocus lands in the view)
 - `app/web/src/styles/game.css` (only if a rule must change)
 - `tasks/todo/P2-70-send-tap-keeps-keyboard.md` (this file, as the queue moves it)
