@@ -44,6 +44,13 @@ export const RoundInProgressSchema = z.strictObject({
 });
 export type RoundInProgress = z.infer<typeof RoundInProgressSchema>;
 
+/** Reserved by ADR-013. userId is an opaque server id, never an email address. */
+export const PlayerAccountSchema = z.strictObject({
+  userId: z.string().min(1),
+  syncedAt: IsoTimeSchema.nullable(),
+});
+export type PlayerAccount = z.infer<typeof PlayerAccountSchema>;
+
 const StageSchema = z.union([
   z.literal(0),
   z.literal(1),
@@ -70,12 +77,7 @@ export const PlayerStateV1Schema = z.strictObject({
     lastDayId: DayIdSchema.nullable(),
   }),
   today: RoundInProgressSchema.optional(),
-  account: z
-    .strictObject({
-      userId: z.string().min(1),
-      syncedAt: IsoTimeSchema.nullable(),
-    })
-    .optional(),
+  account: PlayerAccountSchema.optional(),
   settings: z.strictObject({
     renderer: z.preprocess(
       // Contract change 1: removed renderers read as "auto" so an old state is never corrupt.

@@ -13,6 +13,15 @@ describe("parseWorkerConfig", () => {
     expect(c.CONTENT_SOURCE).toBe("bundled");
     expect(c.GROQ_API_KEY).toBeUndefined();
   });
+  it("keeps accounts off unless asked", () => {
+    expect(parseWorkerConfig(env).ACCOUNTS_ENABLED).toBe("0");
+    expect(
+      parseWorkerConfig({ ...env, ACCOUNTS_ENABLED: "0" }).ACCOUNTS_ENABLED,
+    ).toBe("0");
+    expect(
+      parseWorkerConfig({ ...env, ACCOUNTS_ENABLED: "1" }).ACCOUNTS_ENABLED,
+    ).toBe("1");
+  });
   it("parses string settings and builds the policy", () => {
     const c = parseWorkerConfig({
       ...env,
@@ -36,6 +45,9 @@ describe("parseWorkerConfig", () => {
     ["unknown content source", { ...env, CONTENT_SOURCE: "s3" }],
     ["unknown tier", { ...env, JUDGE_UNLISTED_MAX_TIER: "gold" }],
     ["zero attempts", { ...env, NO_SIGNAL_ATTEMPTS: "0" }],
+    ["accounts switch true", { ...env, ACCOUNTS_ENABLED: "true" }],
+    ["accounts switch 2", { ...env, ACCOUNTS_ENABLED: "2" }],
+    ["accounts switch empty", { ...env, ACCOUNTS_ENABLED: "" }],
     ["not an object", null],
   ])("rejects %s", (_n, v) => expect(() => parseWorkerConfig(v)).toThrow());
 });
