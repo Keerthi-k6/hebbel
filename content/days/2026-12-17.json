@@ -1,0 +1,1649 @@
+{
+  "schemaVersion": 1,
+  "dayId": "2026-12-17",
+  "number": 6,
+  "status": "published",
+  "contentVersion": "h70c5e2bc5dec",
+  "prompts": [
+    {
+      "id": "2026-12-17-1",
+      "dayId": "2026-12-17",
+      "position": 1,
+      "text": "Name an AI writing assistant",
+      "category": "ai",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "chatgpt",
+          "display": "ChatGPT",
+          "aliases": [
+            "OpenAI ChatGPT",
+            "Chat GPT"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2303,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ChatGPT",
+              "title": "ChatGPT"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "grammarly",
+          "display": "Grammarly",
+          "aliases": [
+            "Grammarly AI",
+            "Grammarly Writing Assistant"
+          ],
+          "tier": "fine",
+          "estShare": 0.1254,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Grammarly",
+              "title": "Grammarly"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jasper",
+          "display": "Jasper",
+          "aliases": [
+            "Jasper AI",
+            "Jasper.ai"
+          ],
+          "tier": "fine",
+          "estShare": 0.094,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Jasper_(company)",
+              "title": "Jasper (company)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "claude",
+          "display": "Claude",
+          "aliases": [
+            "Anthropic Claude",
+            "Claude AI"
+          ],
+          "tier": "fine",
+          "estShare": 0.0836,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Claude_(artificial_intelligence)",
+              "title": "Claude (artificial intelligence)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-copilot",
+          "display": "Microsoft Copilot",
+          "aliases": [
+            "Copilot for Word",
+            "Microsoft 365 Copilot"
+          ],
+          "tier": "fine",
+          "estShare": 0.0731,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Microsoft_365_Copilot",
+              "title": "Microsoft 365 Copilot"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "writesonic",
+          "display": "Writesonic",
+          "aliases": [
+            "Writesonic AI"
+          ],
+          "tier": "fine",
+          "estShare": 0.0627,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Writesonic",
+              "title": "Writesonic"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "copydotai",
+          "display": "Copy.ai",
+          "aliases": [
+            "Copy AI"
+          ],
+          "tier": "fine",
+          "estShare": 0.0522,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Copy.ai",
+              "title": "Copy.ai"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rytr",
+          "display": "Rytr",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0418,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Rytr",
+              "title": "Rytr"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "wordtune",
+          "display": "Wordtune",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0418,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Wordtune",
+              "title": "Wordtune"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "quillbot",
+          "display": "QuillBot",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0209,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/QuillBot",
+              "title": "QuillBot"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "frase",
+          "display": "Frase",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0104,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Frase_(company)",
+              "title": "Frase (company)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ai21-labs",
+          "display": "AI21 Labs",
+          "aliases": [
+            "AI21"
+          ],
+          "tier": "fine",
+          "estShare": 0.0717,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/AI21_Studios",
+              "title": "AI21 Studios"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "anyword",
+          "display": "Anyword",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.041,
+          "sources": [
+            {
+              "url": "https://anyword.com/",
+              "title": "Anyword – AI Copywriting"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "contentbotdotai",
+          "display": "ContentBot.ai",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0307,
+          "sources": [
+            {
+              "url": "https://contentbot.ai/",
+              "title": "ContentBot – AI Writer"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "simplified-ai-writer",
+          "display": "Simplified AI Writer",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0204,
+          "sources": [
+            {
+              "url": "https://simplified.com/ai-writer",
+              "title": "Simplified – AI Writer"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many AI-powered tools that help generate or improve text."
+    },
+    {
+      "id": "2026-12-17-2",
+      "dayId": "2026-12-17",
+      "position": 2,
+      "text": "Name a laptop maker",
+      "category": "companies",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "apple",
+          "display": "Apple",
+          "aliases": [
+            "Apple Inc.",
+            "Apple Computers"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2333,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Apple_Inc.",
+              "title": "Apple Inc."
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dell",
+          "display": "Dell",
+          "aliases": [
+            "Dell Inc."
+          ],
+          "tier": "baseline",
+          "estShare": 0.1864,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Dell_Inc.",
+              "title": "Dell Inc."
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lenovo",
+          "display": "Lenovo",
+          "aliases": [
+            "Lenovo Group Limited"
+          ],
+          "tier": "fine",
+          "estShare": 0.1398,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Lenovo",
+              "title": "Lenovo"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hp",
+          "display": "HP",
+          "aliases": [
+            "Hewlett‑Packard",
+            "HP Inc."
+          ],
+          "tier": "fine",
+          "estShare": 0.1118,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/HP_Inc.",
+              "title": "HP Inc."
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "asus",
+          "display": "Asus",
+          "aliases": [
+            "ASUS"
+          ],
+          "tier": "fine",
+          "estShare": 0.0746,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Asus",
+              "title": "ASUS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "acer",
+          "display": "Acer",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0652,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Acer_Inc.",
+              "title": "Acer Inc."
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft",
+          "display": "Microsoft",
+          "aliases": [
+            "Microsoft Surface"
+          ],
+          "tier": "fine",
+          "estShare": 0.0559,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Microsoft_Surface",
+              "title": "Microsoft Surface"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "msi",
+          "display": "MSI",
+          "aliases": [
+            "Micro‑Star International"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0372,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MSI_Computer_Products",
+              "title": "MSI"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "samsung",
+          "display": "Samsung",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.028,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Samsung_Electronics",
+              "title": "Samsung Electronics"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lg",
+          "display": "LG",
+          "aliases": [
+            "LG Electronics"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0186,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/LG_Electronics",
+              "title": "LG Electronics"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "toshiba",
+          "display": "Toshiba",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0186,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Toshiba",
+              "title": "Toshiba"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google",
+          "display": "Google",
+          "aliases": [
+            "Pixelbook"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0139,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Pixelbook",
+              "title": "Pixelbook"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "alienware",
+          "display": "Alienware",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0074,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Alienware",
+              "title": "Alienware"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gigabyte",
+          "display": "Gigabyte",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0056,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Gigabyte_Technology",
+              "title": "Gigabyte Technology"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "clevo",
+          "display": "Clevo",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0037,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Clevo",
+              "title": "Clevo"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Numerous manufacturers produce laptops for consumers and professionals."
+    },
+    {
+      "id": "2026-12-17-3",
+      "dayId": "2026-12-17",
+      "position": 3,
+      "text": "Name a discontinued software product",
+      "category": "history",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "microsoft-windows-phone",
+          "display": "Microsoft Windows Phone",
+          "aliases": [
+            "Windows Phone",
+            "Windows Phone OS"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1563,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Windows_Phone",
+              "title": "Windows Phone"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "adobe-flash-player",
+          "display": "Adobe Flash Player",
+          "aliases": [
+            "Flash",
+            "Adobe Flash"
+          ],
+          "tier": "fine",
+          "estShare": 0.1429,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Adobe_Flash_Player",
+              "title": "Adobe Flash Player"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-reader",
+          "display": "Google Reader",
+          "aliases": [
+            "Google Reader"
+          ],
+          "tier": "fine",
+          "estShare": 0.1168,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Google_Reader",
+              "title": "Google Reader"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-zune",
+          "display": "Microsoft Zune",
+          "aliases": [
+            "Zune"
+          ],
+          "tier": "fine",
+          "estShare": 0.0909,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Zune",
+              "title": "Zune"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "yahoo-messenger",
+          "display": "Yahoo! Messenger",
+          "aliases": [
+            "Yahoo Messenger",
+            "Y! Messenger"
+          ],
+          "tier": "fine",
+          "estShare": 0.0779,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Yahoo!_Messenger",
+              "title": "Yahoo! Messenger"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-wave",
+          "display": "Google Wave",
+          "aliases": [
+            "Wave"
+          ],
+          "tier": "fine",
+          "estShare": 0.0649,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Google_Wave",
+              "title": "Google Wave"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-frontpage",
+          "display": "Microsoft FrontPage",
+          "aliases": [
+            "FrontPage"
+          ],
+          "tier": "fine",
+          "estShare": 0.052,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Microsoft_FrontPage",
+              "title": "Microsoft FrontPage"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "netscape-navigator",
+          "display": "Netscape Navigator",
+          "aliases": [
+            "Netscape"
+          ],
+          "tier": "fine",
+          "estShare": 0.052,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Netscape_Navigator",
+              "title": "Netscape Navigator"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-picasa",
+          "display": "Google Picasa",
+          "aliases": [
+            "Picasa"
+          ],
+          "tier": "fine",
+          "estShare": 0.052,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Picasa",
+              "title": "Picasa"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "adobe-shockwave-player",
+          "display": "Adobe Shockwave Player",
+          "aliases": [
+            "Shockwave"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0389,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Adobe_Shockwave_Player",
+              "title": "Adobe Shockwave Player"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-desktop",
+          "display": "Google Desktop",
+          "aliases": [
+            "Google Desktop Search"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0259,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Google_Desktop",
+              "title": "Google Desktop"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-money",
+          "display": "Microsoft Money",
+          "aliases": [
+            "Money"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0259,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Microsoft_Money",
+              "title": "Microsoft Money"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apple-aperture",
+          "display": "Apple Aperture",
+          "aliases": [
+            "Aperture"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0259,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Aperture_(software)",
+              "title": "Aperture (software)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "yahoo-geocities",
+          "display": "Yahoo! GeoCities",
+          "aliases": [
+            "GeoCities"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0259,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/GeoCities",
+              "title": "GeoCities"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-silverlight",
+          "display": "Microsoft Silverlight",
+          "aliases": [
+            "Silverlight"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0259,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Microsoft_Silverlight",
+              "title": "Microsoft Silverlight"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-code",
+          "display": "Google Code",
+          "aliases": [
+            "Google Code"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0259,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Google_Code",
+              "title": "Google Code"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Many applications have been retired or replaced over the years."
+    },
+    {
+      "id": "2026-12-17-4",
+      "dayId": "2026-12-17",
+      "position": 4,
+      "text": "Name a deprecated programming language",
+      "category": "history",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "cobol",
+          "display": "COBOL",
+          "aliases": [
+            "Common Business Oriented Language"
+          ],
+          "tier": "fine",
+          "estShare": 0.149,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/COBOL",
+              "title": "COBOL"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fortran-77",
+          "display": "FORTRAN 77",
+          "aliases": [
+            "FORTRAN"
+          ],
+          "tier": "fine",
+          "estShare": 0.1236,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/FORTRAN_77",
+              "title": "FORTRAN 77"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "algol-60",
+          "display": "ALGOL 60",
+          "aliases": [
+            "ALGOL"
+          ],
+          "tier": "fine",
+          "estShare": 0.0989,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ALGOL_60",
+              "title": "ALGOL 60"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pascal",
+          "display": "Pascal",
+          "aliases": [
+            "Object Pascal"
+          ],
+          "tier": "fine",
+          "estShare": 0.1112,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Pascal_(programming_language)",
+              "title": "Pascal (programming language)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ada-83",
+          "display": "Ada 83",
+          "aliases": [
+            "Ada"
+          ],
+          "tier": "fine",
+          "estShare": 0.0865,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Ada_(programming_language)#History",
+              "title": "Ada (programming language)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lisp-original",
+          "display": "Lisp (original)",
+          "aliases": [
+            "Maclisp",
+            "InterLisp"
+          ],
+          "tier": "fine",
+          "estShare": 0.0741,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Lisp_(programming_language)",
+              "title": "Lisp (programming language)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "smalltalk-80",
+          "display": "Smalltalk-80",
+          "aliases": [
+            "Smalltalk"
+          ],
+          "tier": "fine",
+          "estShare": 0.0617,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Smalltalk-80",
+              "title": "Smalltalk-80"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "joss",
+          "display": "JOSS",
+          "aliases": [
+            "Johnniac Open Shop System"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0247,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/JOSS",
+              "title": "JOSS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "snobol",
+          "display": "SNOBOL",
+          "aliases": [
+            "SNOBOL4"
+          ],
+          "tier": "fine",
+          "estShare": 0.0701,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ALGOL_60",
+              "title": "ALGOL 60"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fortran-iv",
+          "display": "FORTRAN IV",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.06,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/FORTRAN_77",
+              "title": "FORTRAN 77"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "algol-58",
+          "display": "ALGOL 58",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0501,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ALGOL_60",
+              "title": "ALGOL 60"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "simula-i",
+          "display": "Simula I",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0501,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Simula",
+              "title": "Simula"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cpl",
+          "display": "CPL",
+          "aliases": [
+            "Combined Programming Language"
+          ],
+          "tier": "emergent",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Caml",
+              "title": "Caml"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Some languages have fallen out of use and are no longer actively maintained."
+    },
+    {
+      "id": "2026-12-17-5",
+      "dayId": "2026-12-17",
+      "position": 5,
+      "text": "Name a JavaScript runtime",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "nodedotjs",
+          "display": "Node.js",
+          "aliases": [
+            "Node",
+            "nodejs"
+          ],
+          "tier": "slop",
+          "estShare": 0.3066,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Node.js",
+              "title": "Node.js"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "deno",
+          "display": "Deno",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.1669,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Deno_(software)",
+              "title": "Deno (software)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bun",
+          "display": "Bun",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1112,
+          "sources": [
+            {
+              "url": "https://bun.sh",
+              "title": "Bun – JavaScript runtime"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "chakracore",
+          "display": "ChakraCore",
+          "aliases": [
+            "Microsoft ChakraCore"
+          ],
+          "tier": "fine",
+          "estShare": 0.0556,
+          "sources": [
+            {
+              "url": "https://github.com/chakra-core/ChakraCore",
+              "title": "ChakraCore repository"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "graaljs",
+          "display": "GraalJS",
+          "aliases": [
+            "GraalVM JavaScript"
+          ],
+          "tier": "fine",
+          "estShare": 0.0556,
+          "sources": [
+            {
+              "url": "https://www.graalvm.org/javascript/",
+              "title": "GraalVM JavaScript"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jscript",
+          "display": "JScript",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0277,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/JScript",
+              "title": "JScript"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "quickjs",
+          "display": "QuickJS",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0417,
+          "sources": [
+            {
+              "url": "https://bellard.org/quickjs/",
+              "title": "QuickJS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "j2v8",
+          "display": "J2V8",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0277,
+          "sources": [
+            {
+              "url": "https://github.com/eclipsesource/J2V8",
+              "title": "J2V8 repository"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "moddable-sdk",
+          "display": "Moddable SDK",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0277,
+          "sources": [
+            {
+              "url": "https://moddable.com",
+              "title": "Moddable SDK"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "espruino",
+          "display": "Espruino",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0277,
+          "sources": [
+            {
+              "url": "https://espruino.com",
+              "title": "Espruino"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "iodotjs",
+          "display": "Io.js",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0139,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Io.js",
+              "title": "Io.js"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rhino",
+          "display": "Rhino",
+          "aliases": [
+            "Mozilla Rhino"
+          ],
+          "tier": "fine",
+          "estShare": 0.0876,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Rhino_(JavaScript_engine)",
+              "title": "Rhino (JavaScript engine)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jerryscript",
+          "display": "JerryScript",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0501,
+          "sources": [
+            {
+              "url": "https://github.com/jerryscript-project/jerryscript",
+              "title": "JerryScript"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "JavaScript can be executed outside browsers via dedicated runtimes."
+    },
+    {
+      "id": "2026-12-17-6",
+      "dayId": "2026-12-17",
+      "position": 6,
+      "text": "Name a pioneering website from the early web era",
+      "category": "history",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "yahoo-1994",
+          "display": "Yahoo! (1994)",
+          "aliases": [
+            "Yahoo",
+            "Yahoo! Inc."
+          ],
+          "tier": "fine",
+          "estShare": 0.0995,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Yahoo!",
+              "title": "Yahoo!"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lycos",
+          "display": "Lycos",
+          "aliases": [
+            "Lycos.com"
+          ],
+          "tier": "fine",
+          "estShare": 0.0633,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Lycos",
+              "title": "Lycos"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "excite",
+          "display": "Excite",
+          "aliases": [
+            "Excite.com"
+          ],
+          "tier": "fine",
+          "estShare": 0.0543,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Excite_(search_engine)",
+              "title": "Excite"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "altavista",
+          "display": "AltaVista",
+          "aliases": [
+            "AltaVista.com"
+          ],
+          "tier": "fine",
+          "estShare": 0.0633,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/AltaVista",
+              "title": "AltaVista"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "the-internet-movie-database-imdb",
+          "display": "The Internet Movie Database (IMDb)",
+          "aliases": [
+            "IMDb",
+            "Internet Movie Database"
+          ],
+          "tier": "fine",
+          "estShare": 0.0814,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Internet_Movie_Database",
+              "title": "Internet Movie Database"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "the-world-wide-web-consortium-w3c",
+          "display": "The World Wide Web Consortium (W3C)",
+          "aliases": [
+            "W3C",
+            "W3C.org"
+          ],
+          "tier": "fine",
+          "estShare": 0.0723,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/World_Wide_Web_Consortium",
+              "title": "World Wide Web Consortium"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "the-first-amazondotcom-1995",
+          "display": "The first Amazon.com (1995)",
+          "aliases": [
+            "Amazon (early)",
+            "Amazon.com"
+          ],
+          "tier": "fine",
+          "estShare": 0.0814,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Amazon_(company)#Early_years",
+              "title": "Amazon (company)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ebay-then-auctionweb",
+          "display": "eBay (then AuctionWeb)",
+          "aliases": [
+            "AuctionWeb",
+            "eBay early"
+          ],
+          "tier": "fine",
+          "estShare": 0.0633,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/EBay#History",
+              "title": "eBay"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "the-first-commercial-portal-aol-aoldotcom",
+          "display": "The first commercial portal: AOL (AOL.com)",
+          "aliases": [
+            "AOL"
+          ],
+          "tier": "fine",
+          "estShare": 0.0723,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/AOL",
+              "title": "AOL"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "the-first-search-engine-archie",
+          "display": "The first search engine: Archie",
+          "aliases": [
+            "Archie (search)"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0362,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Archie_(search_engine)",
+              "title": "Archie (search engine)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "the-first-web-directory-yahoo-directory",
+          "display": "The first web directory: Yahoo! Directory",
+          "aliases": [
+            "Yahoo Directory"
+          ],
+          "tier": "fine",
+          "estShare": 0.0543,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Yahoo!_Directory",
+              "title": "Yahoo! Directory"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "project-gutenberg-website-1991",
+          "display": "Project Gutenberg website (1991)",
+          "aliases": [
+            "Gutenberg.org"
+          ],
+          "tier": "fine",
+          "estShare": 0.1477,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Project_Gutenberg",
+              "title": "Project Gutenberg"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hotmail-first-webmail-service-1996",
+          "display": "Hotmail (first webmail service, 1996)",
+          "aliases": [
+            "Hotmail.com",
+            "MSN Hotmail"
+          ],
+          "tier": "fine",
+          "estShare": 0.1107,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Hotmail",
+              "title": "Hotmail"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Early web sites introduced concepts that shaped the internet."
+    },
+    {
+      "id": "2026-12-17-7",
+      "dayId": "2026-12-17",
+      "position": 7,
+      "text": "Name a markup language used for structuring documents",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "html",
+          "display": "HTML",
+          "aliases": [
+            "HyperText Markup Language"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2954,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/HTML",
+              "title": "HTML"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xml",
+          "display": "XML",
+          "aliases": [
+            "eXtensible Markup Language"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1776,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/XML",
+              "title": "XML"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "markdown",
+          "display": "Markdown",
+          "aliases": [
+            "MD"
+          ],
+          "tier": "fine",
+          "estShare": 0.142,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Markdown",
+              "title": "Markdown"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sgml",
+          "display": "SGML",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0592,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SGML",
+              "title": "SGML"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xhtml",
+          "display": "XHTML",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0473,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/XHTML",
+              "title": "XHTML"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "yaml",
+          "display": "YAML",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0473,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/YAML",
+              "title": "YAML"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "json",
+          "display": "JSON",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0473,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/JSON",
+              "title": "JSON"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "restructuredtext",
+          "display": "reStructuredText",
+          "aliases": [
+            "reST"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0356,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ReStructuredText",
+              "title": "reStructuredText"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "docbook",
+          "display": "DocBook",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0356,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/DocBook",
+              "title": "DocBook"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "asciidoc",
+          "display": "ASCIIDoc",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0237,
+          "sources": [
+            {
+              "url": "https://asciidoc.org/",
+              "title": "Asciidoc"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "wikitext",
+          "display": "Wikitext",
+          "aliases": [
+            "MediaWiki markup"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0237,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Wikitext",
+              "title": "Wikitext"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rdf-xml",
+          "display": "RDF/XML",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0178,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/RDF/XML",
+              "title": "RDF/XML"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "svg",
+          "display": "SVG",
+          "aliases": [
+            "Scalable Vector Graphics"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0178,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SVG",
+              "title": "SVG"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mathml",
+          "display": "MathML",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0178,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MathML",
+              "title": "MathML"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xsl-fo",
+          "display": "XSL-FO",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0119,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/XSL-FO",
+              "title": "XSL-FO"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Markup languages define how content is organized and displayed."
+    }
+  ],
+  "createdBy": {
+    "pipelineVersion": "content-v0",
+    "models": [
+      "groq:openai/gpt-oss-120b"
+    ]
+  }
+}

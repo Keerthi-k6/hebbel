@@ -1,0 +1,6437 @@
+[
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "chatgpt",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "chatgpt"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "openai chatgpt",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "chatgpt"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "chat gpt",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "chatgpt"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "grammarly",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "grammarly"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "grammarly ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "grammarly"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "grammarly writing assistant",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "grammarly"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "jasper",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "jasper"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "jasper ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "jasper"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "jasper.ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "jasper"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "claude",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "claude"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "anthropic claude",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "claude"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "claude ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "claude"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "microsoft copilot",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-copilot"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "copilot for word",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-copilot"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "microsoft 365 copilot",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-copilot"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "writesonic",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "writesonic"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "writesonic ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "writesonic"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "copy.ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "copydotai"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "copy ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "copydotai"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "rytr",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "rytr"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "wordtune",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "wordtune"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "quillbot",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "quillbot"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "frase",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "frase"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "ai21 labs",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "ai21-labs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "ai21",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "ai21-labs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "anyword",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "anyword"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "contentbot.ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "contentbotdotai"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "simplified ai writer",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "simplified-ai-writer"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "chagtpt",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "chatgpt"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "cahtgpt",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "chatgpt"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "chatpgt",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "chatgpt"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "chagpt",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "chatgpt"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "openai hcatgpt",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "chatgpt"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "oepnai chatgpt",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "chatgpt"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "openai chatpgt",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "chatgpt"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "openai hatgpt",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "chatgpt"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "chatg pt",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "chatgpt"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "caht gpt",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "chatgpt"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "chat pgt",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "chatgpt"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "gramamrly",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "grammarly"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "garmmarly",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "grammarly"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "grammalry",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "grammarly"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "gramarly",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "grammarly"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "grammalry ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "grammarly"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "garmmarly ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "grammarly"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "grammarlya i",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "grammarly"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "grammaly ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "grammarly"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "grammarly wriitng assistant",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "grammarly"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "garmmarly writing assistant",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "grammarly"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "grammarly writing assistnat",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "grammarly"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "grammarly wriing assistant",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "grammarly"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "jasepr",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "jasper"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "jsaper",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "jasper"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "jaser",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "jasper"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "jaspre ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "jasper"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "jsaper ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "jasper"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "jaspera i",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "jasper"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "jaspr ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "jasper"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "jaspre.ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "jasper"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "jsaper.ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "jasper"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "jaspera.i",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "jasper"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "jaspr.ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "jasper"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "cladue",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "claude"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "calude",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "claude"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "clade",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "claude"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "anthropi cclaude",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "claude"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "atnhropic claude",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "claude"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "anthropic cladue",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "claude"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "anthropi claude",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "claude"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "claued ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "claude"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "calude ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "claude"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "claudea i",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "claude"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "claue ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "claude"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "microsof tcopilot",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-copilot"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "mcirosoft copilot",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-copilot"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "microsoft copiolt",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-copilot"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "microsof copilot",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-copilot"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "copilot ofr word",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-copilot"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "cpoilot for word",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-copilot"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "copilot for wrod",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-copilot"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "copilot or word",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-copilot"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "microsoft 635 copilot",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-copilot"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "mcirosoft 365 copilot",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-copilot"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "microsoft 365 copiolt",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-copilot"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "microsoft 65 copilot",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-copilot"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "writeosnic",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "writesonic"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "wirtesonic",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "writesonic"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "writesoinc",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "writesonic"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "writeonic",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "writesonic"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "writesnoic ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "writesonic"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "wirtesonic ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "writesonic"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "writesonica i",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "writesonic"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "writesnic ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "writesonic"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "cop.yai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "copydotai"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "cpoy.ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "copydotai"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "copya.i",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "copydotai"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "cop.ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "copydotai"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "cop yai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "copydotai"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "cpoy ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "copydotai"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "copya i",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "copydotai"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "cop ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "copydotai"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "wordutne",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "wordtune"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "wrodtune",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "wordtune"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "wordtnue",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "wordtune"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "wordune",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "wordtune"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "quilblot",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "quillbot"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "qiullbot",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "quillbot"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "quillobt",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "quillbot"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "quilbot",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "quillbot"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "ai21l abs",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "ai21-labs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "a2i1 labs",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "ai21-labs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "ai21 lbas",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "ai21-labs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "ai21labs",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "ai21-labs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "anyowrd",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "anyword"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "aynword",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "anyword"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "anywrod",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "anyword"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "anyord",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "anyword"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "contenbtot.ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "contentbotdotai"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "cnotentbot.ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "contentbotdotai"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "contentbota.i",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "contentbotdotai"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "contenbot.ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "contentbotdotai"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "simplifieda i writer",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "simplified-ai-writer"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "smiplified ai writer",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "simplified-ai-writer"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "simplified ai wrietr",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "simplified-ai-writer"
+    }
+  },
+  {
+    "promptId": "2026-12-17-1",
+    "norm": "simplifiedai writer",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "simplified-ai-writer"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "apple",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "apple"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "apple inc",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "apple"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "apple computers",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "apple"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "dell",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "dell"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "dell inc",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "dell"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "lenovo",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "lenovo"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "lenovo group limited",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "lenovo"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "hp",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "hp"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "hewlett‐packard",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "hp"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "hp inc",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "hp"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "asus",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "asus"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "acer",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "acer"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "microsoft",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "microsoft surface",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "msi",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "msi"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "micro‐star international",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "msi"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "samsung",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "samsung"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "lg",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "lg"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "lg electronics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "lg"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "toshiba",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "toshiba"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "google",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "google"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "pixelbook",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "google"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "alienware",
+    "outcome": {
+      "kind": "scored",
+      "tier": "frontier",
+      "matchedAnswerId": "alienware"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "gigabyte",
+    "outcome": {
+      "kind": "scored",
+      "tier": "frontier",
+      "matchedAnswerId": "gigabyte"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "clevo",
+    "outcome": {
+      "kind": "scored",
+      "tier": "frontier",
+      "matchedAnswerId": "clevo"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "appl einc",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "apple"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "apple nic",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "apple"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "appl inc",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "apple"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "apple cmoputers",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "apple"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "apple computres",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "apple"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "apple cmputers",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "apple"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "delli nc",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "dell"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "dlel inc",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "dell"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "dell nic",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "dell"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "dellinc",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "dell"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "lenvoo",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "lenovo"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "lneovo",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "lenovo"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "lenvo",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "lenovo"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "lenovo gropu limited",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "lenovo"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "lneovo group limited",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "lenovo"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "lenovo group limietd",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "lenovo"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "lenovo grop limited",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "lenovo"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "hewlettp‐ackard",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "hp"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "hwelett‐packard",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "hp"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "hewlett‐packrad",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "hp"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "hewlettpackard",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "hp"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "hp nic",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "hp"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "h pinc",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "hp"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "hp nc",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "hp"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "micrsooft",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "mcirosoft",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "microsfot",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "micrsoft",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "microsof tsurface",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "mcirosoft surface",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "microsoft surfcae",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "microsof surface",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "micro‐star itnernational",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "msi"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "mciro‐star international",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "msi"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "micro‐star internatioanl",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "msi"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "micro‐star iternational",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "msi"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "samusng",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "samsung"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "smasung",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "samsung"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "samsnug",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "samsung"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "samung",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "samsung"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "lg elecrtonics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "lg"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "l gelectronics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "lg"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "lg electroncis",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "lg"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "lg elecronics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "lg"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "tosihba",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "toshiba"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "tsohiba",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "toshiba"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "toshbia",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "toshiba"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "tosiba",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "toshiba"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "goolge",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "google"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "goole",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "google"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "pixeblook",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "google"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "pxielbook",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "google"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "pixebook",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "google"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "aliewnare",
+    "outcome": {
+      "kind": "scored",
+      "tier": "frontier",
+      "matchedAnswerId": "alienware"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "ailenware",
+    "outcome": {
+      "kind": "scored",
+      "tier": "frontier",
+      "matchedAnswerId": "alienware"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "alienwrae",
+    "outcome": {
+      "kind": "scored",
+      "tier": "frontier",
+      "matchedAnswerId": "alienware"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "alieware",
+    "outcome": {
+      "kind": "scored",
+      "tier": "frontier",
+      "matchedAnswerId": "alienware"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "gigaybte",
+    "outcome": {
+      "kind": "scored",
+      "tier": "frontier",
+      "matchedAnswerId": "gigabyte"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "ggiabyte",
+    "outcome": {
+      "kind": "scored",
+      "tier": "frontier",
+      "matchedAnswerId": "gigabyte"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "gigabtye",
+    "outcome": {
+      "kind": "scored",
+      "tier": "frontier",
+      "matchedAnswerId": "gigabyte"
+    }
+  },
+  {
+    "promptId": "2026-12-17-2",
+    "norm": "gigayte",
+    "outcome": {
+      "kind": "scored",
+      "tier": "frontier",
+      "matchedAnswerId": "gigabyte"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "microsoft windows phone",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "microsoft-windows-phone"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "windows phone",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "microsoft-windows-phone"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "windows phone os",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "microsoft-windows-phone"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "adobe flash player",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "adobe-flash-player"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "flash",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "adobe-flash-player"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "adobe flash",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "adobe-flash-player"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "google reader",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "google-reader"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "microsoft zune",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-zune"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "zune",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-zune"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "yahoo! messenger",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "yahoo-messenger"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "yahoo messenger",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "yahoo-messenger"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "y! messenger",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "yahoo-messenger"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "google wave",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "google-wave"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "wave",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "google-wave"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "microsoft frontpage",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-frontpage"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "frontpage",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-frontpage"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "netscape navigator",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "netscape-navigator"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "netscape",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "netscape-navigator"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "google picasa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "google-picasa"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "picasa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "google-picasa"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "adobe shockwave player",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "adobe-shockwave-player"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "shockwave",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "adobe-shockwave-player"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "google desktop",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "google-desktop"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "google desktop search",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "google-desktop"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "microsoft money",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "microsoft-money"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "money",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "microsoft-money"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "apple aperture",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "apple-aperture"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "aperture",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "apple-aperture"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "yahoo! geocities",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "yahoo-geocities"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "geocities",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "yahoo-geocities"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "microsoft silverlight",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "microsoft-silverlight"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "silverlight",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "microsoft-silverlight"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "google code",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "google-code"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "microsoft wnidows phone",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "microsoft-windows-phone"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "mcirosoft windows phone",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "microsoft-windows-phone"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "microsoft windows phnoe",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "microsoft-windows-phone"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "microsoft wndows phone",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "microsoft-windows-phone"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "window sphone",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "microsoft-windows-phone"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "wnidows phone",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "microsoft-windows-phone"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "windows phnoe",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "microsoft-windows-phone"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "window phone",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "microsoft-windows-phone"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "windows hpone os",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "microsoft-windows-phone"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "wnidows phone os",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "microsoft-windows-phone"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "windows phoneo s",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "microsoft-windows-phone"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "windows hone os",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "microsoft-windows-phone"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "adobe flahs player",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "adobe-flash-player"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "aodbe flash player",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "adobe-flash-player"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "adobe flash plaeyr",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "adobe-flash-player"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "adobe flah player",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "adobe-flash-player"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "adobef lash",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "adobe-flash-player"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "aodbe flash",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "adobe-flash-player"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "adobe flsah",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "adobe-flash-player"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "adobeflash",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "adobe-flash-player"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "googler eader",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "google-reader"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "google reaedr",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "google-reader"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "googlereader",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "google-reader"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "microsotf zune",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-zune"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "mcirosoft zune",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-zune"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "microsoft znue",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-zune"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "microsot zune",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-zune"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "yahoo! msesenger",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "yahoo-messenger"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "yhaoo! messenger",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "yahoo-messenger"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "yahoo! messenegr",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "yahoo-messenger"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "yahoo! mssenger",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "yahoo-messenger"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "yahoo msesenger",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "yahoo-messenger"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "yhaoo messenger",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "yahoo-messenger"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "yahoo messenegr",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "yahoo-messenger"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "yahoo mssenger",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "yahoo-messenger"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "y! mesesnger",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "yahoo-messenger"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "y !messenger",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "yahoo-messenger"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "y! messenegr",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "yahoo-messenger"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "y! mesenger",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "yahoo-messenger"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "googl ewave",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "google-wave"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "google wvae",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "google-wave"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "googl wave",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "google-wave"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "microsoftf rontpage",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-frontpage"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "mcirosoft frontpage",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-frontpage"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "microsoft frontpgae",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-frontpage"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "microsoftfrontpage",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-frontpage"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "fronptage",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-frontpage"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "forntpage",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-frontpage"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "frontpgae",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-frontpage"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "fronpage",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "microsoft-frontpage"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "netscape anvigator",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "netscape-navigator"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "ntescape navigator",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "netscape-navigator"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "netscape navigaotr",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "netscape-navigator"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "netscape avigator",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "netscape-navigator"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "netsacpe",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "netscape-navigator"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "ntescape",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "netscape-navigator"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "netscpae",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "netscape-navigator"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "netsape",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "netscape-navigator"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "googlep icasa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "google-picasa"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "google picsaa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "google-picasa"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "googlepicasa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "google-picasa"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "picsaa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "google-picasa"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "pciasa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "google-picasa"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "picsa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "google-picasa"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "adobe shockawve player",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "adobe-shockwave-player"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "aodbe shockwave player",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "adobe-shockwave-player"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "adobe shockwave plaeyr",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "adobe-shockwave-player"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "adobe shockave player",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "adobe-shockwave-player"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "shocwkave",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "adobe-shockwave-player"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "sohckwave",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "adobe-shockwave-player"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "shockwvae",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "adobe-shockwave-player"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "shocwave",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "adobe-shockwave-player"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "google edsktop",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "google-desktop"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "google deskotp",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "google-desktop"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "google esktop",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "google-desktop"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "google destkop search",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "google-desktop"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "google desktop seacrh",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "google-desktop"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "google destop search",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "google-desktop"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "microsotf money",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "microsoft-money"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "mcirosoft money",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "microsoft-money"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "microsoft moeny",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "microsoft-money"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "microsot money",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "microsoft-money"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "apple aeprture",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "apple-aperture"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "apple apertrue",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "apple-aperture"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "apple aerture",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "apple-aperture"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "aperutre",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "apple-aperture"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "aeprture",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "apple-aperture"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "apertrue",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "apple-aperture"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "aperure",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "apple-aperture"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "yahoo! goecities",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "yahoo-geocities"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "yhaoo! geocities",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "yahoo-geocities"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "yahoo! geociteis",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "yahoo-geocities"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "yahoo! gocities",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "yahoo-geocities"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "geoctiies",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "yahoo-geocities"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "goecities",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "yahoo-geocities"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "geociteis",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "yahoo-geocities"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "geocties",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "yahoo-geocities"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "microsoft islverlight",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "microsoft-silverlight"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "mcirosoft silverlight",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "microsoft-silverlight"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "microsoft silverlihgt",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "microsoft-silverlight"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "microsoft ilverlight",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "microsoft-silverlight"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "silvelright",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "microsoft-silverlight"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "sliverlight",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "microsoft-silverlight"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "silverlihgt",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "microsoft-silverlight"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "silvelight",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "microsoft-silverlight"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "googl ecode",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "google-code"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "google cdoe",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "google-code"
+    }
+  },
+  {
+    "promptId": "2026-12-17-3",
+    "norm": "googl code",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "google-code"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "cobol",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "cobol"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "common business oriented language",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "cobol"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "fortran 77",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "fortran-77"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "fortran",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "fortran-77"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "algol 60",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "algol-60"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "algol",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "algol-60"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "pascal",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "pascal"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "object pascal",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "pascal"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "ada 83",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "ada-83"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "ada",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "ada-83"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "lisp (original",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "lisp-original"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "maclisp",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "lisp-original"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "interlisp",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "lisp-original"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "smalltalk-80",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "smalltalk-80"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "smalltalk",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "smalltalk-80"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "joss",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "joss"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "johnniac open shop system",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "joss"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "snobol",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "snobol"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "snobol4",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "snobol"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "fortran iv",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "fortran-iv"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "algol 58",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "algol-58"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "simula i",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "simula-i"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "cpl",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "cpl"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "combined programming language",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "cpl"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "common business roiented language",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "cobol"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "cmomon business oriented language",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "cobol"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "common business oriented langugae",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "cobol"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "common business riented language",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "cobol"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "fortrna 77",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "fortran-77"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "frotran 77",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "fortran-77"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "fortran7 7",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "fortran-77"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "fortrn 77",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "fortran-77"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "forrtan",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "fortran-77"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "frotran",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "fortran-77"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "fortarn",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "fortran-77"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "forran",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "fortran-77"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "algo l60",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "algol-60"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "aglol 60",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "algol-60"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "algol6 0",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "algol-60"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "algo 60",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "algol-60"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "pasacl",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "pascal"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "psacal",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "pascal"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "pasal",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "pascal"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "objectp ascal",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "pascal"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "ojbect pascal",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "pascal"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "object pasacl",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "pascal"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "objectpascal",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "pascal"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "ada8 3",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "ada-83"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "aad 83",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "ada-83"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "ada83",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "ada-83"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "lisp (oirginal",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "lisp-original"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "lsip (original",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "lisp-original"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "lisp (origianl",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "lisp-original"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "lisp (oiginal",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "lisp-original"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "macilsp",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "lisp-original"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "mcalisp",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "lisp-original"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "maclsip",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "lisp-original"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "macisp",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "lisp-original"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "intelrisp",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "lisp-original"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "itnerlisp",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "lisp-original"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "interlsip",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "lisp-original"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "intelisp",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "lisp-original"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "smalltlak-80",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "smalltalk-80"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "samlltalk-80",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "smalltalk-80"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "smalltalk8-0",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "smalltalk-80"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "smalltlk-80",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "smalltalk-80"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "smaltlalk",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "smalltalk-80"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "samlltalk",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "smalltalk-80"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "smalltlak",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "smalltalk-80"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "smaltalk",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "smalltalk-80"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "johnniac ope nshop system",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "joss"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "jhonniac open shop system",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "joss"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "johnniac open shop sysetm",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "joss"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "johnniac ope shop system",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "joss"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "snoobl",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "snobol"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "sonbol",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "snobol"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "snool",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "snobol"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "snoobl4",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "snobol"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "sonbol4",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "snobol"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "snoblo4",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "snobol"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "snool4",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "snobol"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "fortrna iv",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "fortran-iv"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "frotran iv",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "fortran-iv"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "fortrani v",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "fortran-iv"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "fortrn iv",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "fortran-iv"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "algo l58",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "algol-58"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "aglol 58",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "algol-58"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "algol5 8",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "algol-58"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "algo 58",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "algol-58"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "simual i",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "simula-i"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "smiula i",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "simula-i"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "simul ai",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "simula-i"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "simua i",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "simula-i"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "combined progrmaming language",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "cpl"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "cmobined programming language",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "cpl"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "combined programming langugae",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "cpl"
+    }
+  },
+  {
+    "promptId": "2026-12-17-4",
+    "norm": "combined progrmming language",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "cpl"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "node.js",
+    "outcome": {
+      "kind": "scored",
+      "tier": "slop",
+      "matchedAnswerId": "nodedotjs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "node",
+    "outcome": {
+      "kind": "scored",
+      "tier": "slop",
+      "matchedAnswerId": "nodedotjs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "nodejs",
+    "outcome": {
+      "kind": "scored",
+      "tier": "slop",
+      "matchedAnswerId": "nodedotjs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "deno",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "deno"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "bun",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "bun"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "chakracore",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "chakracore"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "microsoft chakracore",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "chakracore"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "graaljs",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "graaljs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "graalvm javascript",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "graaljs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "jscript",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "jscript"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "quickjs",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "quickjs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "j2v8",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "j2v8"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "moddable sdk",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "moddable-sdk"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "espruino",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "espruino"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "io.js",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "iodotjs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "rhino",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "rhino"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "mozilla rhino",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "rhino"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "jerryscript",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "jerryscript"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "nod.ejs",
+    "outcome": {
+      "kind": "scored",
+      "tier": "slop",
+      "matchedAnswerId": "nodedotjs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "ndoe.js",
+    "outcome": {
+      "kind": "scored",
+      "tier": "slop",
+      "matchedAnswerId": "nodedotjs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "nodej.s",
+    "outcome": {
+      "kind": "scored",
+      "tier": "slop",
+      "matchedAnswerId": "nodedotjs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "nod.js",
+    "outcome": {
+      "kind": "scored",
+      "tier": "slop",
+      "matchedAnswerId": "nodedotjs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "nodjes",
+    "outcome": {
+      "kind": "scored",
+      "tier": "slop",
+      "matchedAnswerId": "nodedotjs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "ndoejs",
+    "outcome": {
+      "kind": "scored",
+      "tier": "slop",
+      "matchedAnswerId": "nodedotjs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "nodjs",
+    "outcome": {
+      "kind": "scored",
+      "tier": "slop",
+      "matchedAnswerId": "nodedotjs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "chakrcaore",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "chakracore"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "cahkracore",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "chakracore"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "chakracroe",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "chakracore"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "chakrcore",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "chakracore"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "microsoft hcakracore",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "chakracore"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "mcirosoft chakracore",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "chakracore"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "microsoft chakracroe",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "chakracore"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "microsoft hakracore",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "chakracore"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "gralajs",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "graaljs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "garaljs",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "graaljs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "graajls",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "graaljs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "graljs",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "graaljs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "graalvm jvaascript",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "graaljs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "garalvm javascript",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "graaljs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "graalvm javascrpit",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "graaljs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "graalvm jvascript",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "graaljs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "jscirpt",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "jscript"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "jcsript",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "jscript"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "jscrpit",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "jscript"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "jscipt",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "jscript"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "quikcjs",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "quickjs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "qiuckjs",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "quickjs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "quicjks",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "quickjs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "quikjs",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "quickjs"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "moddabel sdk",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "moddable-sdk"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "mdodable sdk",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "moddable-sdk"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "moddable dsk",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "moddable-sdk"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "moddabe sdk",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "moddable-sdk"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "espriuno",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "espruino"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "epsruino",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "espruino"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "esprunio",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "espruino"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "esprino",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "espruino"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "mozill arhino",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "rhino"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "mzoilla rhino",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "rhino"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "mozilla rhnio",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "rhino"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "mozill rhino",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "rhino"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "jerrycsript",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "jerryscript"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "jreryscript",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "jerryscript"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "jerryscrpit",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "jerryscript"
+    }
+  },
+  {
+    "promptId": "2026-12-17-5",
+    "norm": "jerrycript",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "jerryscript"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "yahoo! (1994",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "yahoo-1994"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "yahoo",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "yahoo-1994"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "yahoo! inc",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "yahoo-1994"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "lycos",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "lycos"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "lycos.com",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "lycos"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "excite",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "excite"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "excite.com",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "excite"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "altavista",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "altavista"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "altavista.com",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "altavista"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "the internet movie database (imdb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-internet-movie-database-imdb"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "imdb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-internet-movie-database-imdb"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "internet movie database",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-internet-movie-database-imdb"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "the world wide web consortium (w3c",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-world-wide-web-consortium-w3c"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "w3c",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-world-wide-web-consortium-w3c"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "w3c.org",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-world-wide-web-consortium-w3c"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "the first amazon.com (1995",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-first-amazondotcom-1995"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "amazon (early",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-first-amazondotcom-1995"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "amazon.com",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-first-amazondotcom-1995"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "ebay (then auctionweb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "ebay-then-auctionweb"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "auctionweb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "ebay-then-auctionweb"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "ebay early",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "ebay-then-auctionweb"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "the first commercial portal: aol (aol.com",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-first-commercial-portal-aol-aoldotcom"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "aol",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-first-commercial-portal-aol-aoldotcom"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "the first search engine: archie",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "the-first-search-engine-archie"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "archie (search",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "the-first-search-engine-archie"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "the first web directory: yahoo! directory",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-first-web-directory-yahoo-directory"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "yahoo directory",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-first-web-directory-yahoo-directory"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "project gutenberg website (1991",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "project-gutenberg-website-1991"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "gutenberg.org",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "project-gutenberg-website-1991"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "hotmail (first webmail service, 1996",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "hotmail-first-webmail-service-1996"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "hotmail.com",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "hotmail-first-webmail-service-1996"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "msn hotmail",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "hotmail-first-webmail-service-1996"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "yahoo!( 1994",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "yahoo-1994"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "yhaoo! (1994",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "yahoo-1994"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "yahoo!(1994",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "yahoo-1994"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "yahoo !inc",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "yahoo-1994"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "yhaoo! inc",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "yahoo-1994"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "yahoo! nic",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "yahoo-1994"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "yahoo inc",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "yahoo-1994"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "lyco.scom",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "lycos"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "lcyos.com",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "lycos"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "lycos.ocm",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "lycos"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "lyco.com",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "lycos"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "exctie",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "excite"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "ecxite",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "excite"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "excte",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "excite"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "excit.ecom",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "excite"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "ecxite.com",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "excite"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "excite.ocm",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "excite"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "excit.com",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "excite"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "altaivsta",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "altavista"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "atlavista",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "altavista"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "altavitsa",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "altavista"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "altaista",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "altavista"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "altavitsa.com",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "altavista"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "atlavista.com",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "altavista"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "altavista.ocm",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "altavista"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "altavita.com",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "altavista"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "the internet movei database (imdb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-internet-movie-database-imdb"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "teh internet movie database (imdb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-internet-movie-database-imdb"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "the internet movie database (idmb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-internet-movie-database-imdb"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "the internet move database (imdb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-internet-movie-database-imdb"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "internet moive database",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-internet-movie-database-imdb"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "itnernet movie database",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-internet-movie-database-imdb"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "internet movie databsae",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-internet-movie-database-imdb"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "internet moie database",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-internet-movie-database-imdb"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "the world wide we bconsortium (w3c",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-world-wide-web-consortium-w3c"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "teh world wide web consortium (w3c",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-world-wide-web-consortium-w3c"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "the world wide web consortium (3wc",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-world-wide-web-consortium-w3c"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "the world wide we consortium (w3c",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-world-wide-web-consortium-w3c"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "w3co.rg",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-world-wide-web-consortium-w3c"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "wc3.org",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-world-wide-web-consortium-w3c"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "w3c.rog",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-world-wide-web-consortium-w3c"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "w3corg",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-world-wide-web-consortium-w3c"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "the first amaozn.com (1995",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-first-amazondotcom-1995"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "teh first amazon.com (1995",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-first-amazondotcom-1995"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "the first amaon.com (1995",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-first-amazondotcom-1995"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "amazon( early",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-first-amazondotcom-1995"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "aamzon (early",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-first-amazondotcom-1995"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "amazon (ealry",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-first-amazondotcom-1995"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "amazon(early",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-first-amazondotcom-1995"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "amazo.ncom",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-first-amazondotcom-1995"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "aamzon.com",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-first-amazondotcom-1995"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "amazon.ocm",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-first-amazondotcom-1995"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "amazo.com",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-first-amazondotcom-1995"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "ebay (thena uctionweb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "ebay-then-auctionweb"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "eaby (then auctionweb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "ebay-then-auctionweb"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "ebay (then auctionewb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "ebay-then-auctionweb"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "ebay (thenauctionweb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "ebay-then-auctionweb"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "auctinoweb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "ebay-then-auctionweb"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "acutionweb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "ebay-then-auctionweb"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "auctionewb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "ebay-then-auctionweb"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "auctinweb",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "ebay-then-auctionweb"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "ebay aerly",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "ebay-then-auctionweb"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "eaby early",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "ebay-then-auctionweb"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "ebay ealry",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "ebay-then-auctionweb"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "ebay arly",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "ebay-then-auctionweb"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "the first commercialp ortal: aol (aol.com",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-first-commercial-portal-aol-aoldotcom"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "teh first commercial portal: aol (aol.com",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-first-commercial-portal-aol-aoldotcom"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "the first commercial portal: aol (aol.ocm",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-first-commercial-portal-aol-aoldotcom"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "the first commercialportal: aol (aol.com",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-first-commercial-portal-aol-aoldotcom"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "the first searc hengine: archie",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "the-first-search-engine-archie"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "teh first search engine: archie",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "the-first-search-engine-archie"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "the first search engine: arcihe",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "the-first-search-engine-archie"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "the first searc engine: archie",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "the-first-search-engine-archie"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "archie s(earch",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "the-first-search-engine-archie"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "acrhie (search",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "the-first-search-engine-archie"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "archie (seacrh",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "the-first-search-engine-archie"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "archie search",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "the-first-search-engine-archie"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "the first web directroy: yahoo! directory",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-first-web-directory-yahoo-directory"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "teh first web directory: yahoo! directory",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-first-web-directory-yahoo-directory"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "the first web directory: yahoo! directroy",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-first-web-directory-yahoo-directory"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "the first web directry: yahoo! directory",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-first-web-directory-yahoo-directory"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "yahoo driectory",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-first-web-directory-yahoo-directory"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "yhaoo directory",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-first-web-directory-yahoo-directory"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "yahoo directroy",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-first-web-directory-yahoo-directory"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "yahoo drectory",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "the-first-web-directory-yahoo-directory"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "project gutenbegr website (1991",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "project-gutenberg-website-1991"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "porject gutenberg website (1991",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "project-gutenberg-website-1991"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "project gutenbeg website (1991",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "project-gutenberg-website-1991"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "gutenbreg.org",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "project-gutenberg-website-1991"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "gtuenberg.org",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "project-gutenberg-website-1991"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "gutenberg.rog",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "project-gutenberg-website-1991"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "gutenbrg.org",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "project-gutenberg-website-1991"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "hotmail (first webamil service, 1996",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "hotmail-first-webmail-service-1996"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "htomail (first webmail service, 1996",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "hotmail-first-webmail-service-1996"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "hotmail (first webail service, 1996",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "hotmail-first-webmail-service-1996"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "hotmali.com",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "hotmail-first-webmail-service-1996"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "htomail.com",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "hotmail-first-webmail-service-1996"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "hotmail.ocm",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "hotmail-first-webmail-service-1996"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "hotmal.com",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "hotmail-first-webmail-service-1996"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "msn htomail",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "hotmail-first-webmail-service-1996"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "mns hotmail",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "hotmail-first-webmail-service-1996"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "msn hotmial",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "hotmail-first-webmail-service-1996"
+    }
+  },
+  {
+    "promptId": "2026-12-17-6",
+    "norm": "msn htmail",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "hotmail-first-webmail-service-1996"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "html",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "html"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "hypertext markup language",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "html"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "xml",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "xml"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "extensible markup language",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "xml"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "markdown",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "markdown"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "md",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "markdown"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "sgml",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "sgml"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "xhtml",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "xhtml"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "yaml",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "yaml"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "json",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "json"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "restructuredtext",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "restructuredtext"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "rest",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "restructuredtext"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "docbook",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "docbook"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "asciidoc",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "asciidoc"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "wikitext",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "wikitext"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "mediawiki markup",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "wikitext"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "rdf/xml",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "rdf-xml"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "svg",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "svg"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "scalable vector graphics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "svg"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "mathml",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "mathml"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "xsl-fo",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "xsl-fo"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "hypertext makrup language",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "html"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "hpyertext markup language",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "html"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "hypertext markup langugae",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "html"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "hypertext makup language",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "html"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "extensible makrup language",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "xml"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "etxensible markup language",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "xml"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "extensible markup langugae",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "xml"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "extensible makup language",
+    "outcome": {
+      "kind": "scored",
+      "tier": "baseline",
+      "matchedAnswerId": "xml"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "markodwn",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "markdown"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "mrakdown",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "markdown"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "markdwon",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "markdown"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "markown",
+    "outcome": {
+      "kind": "scored",
+      "tier": "fine",
+      "matchedAnswerId": "markdown"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "restructruedtext",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "restructuredtext"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "rsetructuredtext",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "restructuredtext"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "restructuredtxet",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "restructuredtext"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "restructredtext",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "restructuredtext"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "docobok",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "docbook"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "dcobook",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "docbook"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "docook",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "docbook"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "ascidioc",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "asciidoc"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "acsiidoc",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "asciidoc"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "asciiodc",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "asciidoc"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "ascidoc",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "asciidoc"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "wikietxt",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "wikitext"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "wkiitext",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "wikitext"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "wikitxet",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "wikitext"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "wikiext",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "wikitext"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "mediawik imarkup",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "wikitext"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "mdeiawiki markup",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "wikitext"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "mediawiki marukp",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "wikitext"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "mediawik markup",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "wikitext"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "rdfx/ml",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "rdf-xml"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "rfd/xml",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "rdf-xml"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "rdf/mxl",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "rdf-xml"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "rdfxml",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "rdf-xml"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "scalable vecotr graphics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "svg"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "saclable vector graphics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "svg"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "scalable vector graphcis",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "svg"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "scalable vecor graphics",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "svg"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "matmhl",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "mathml"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "mtahml",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "mathml"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "matml",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "mathml"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "xslf-o",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "xsl-fo"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "xls-fo",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "xsl-fo"
+    }
+  },
+  {
+    "promptId": "2026-12-17-7",
+    "norm": "xslfo",
+    "outcome": {
+      "kind": "scored",
+      "tier": "emergent",
+      "matchedAnswerId": "xsl-fo"
+    }
+  }
+]

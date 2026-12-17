@@ -168,6 +168,23 @@ const BRIEF_EXAMPLE_PANEL = [
   // The site's meta description (pages/_pages.ts) carries the same phrase.
   // Exact-string, same reason.
   "Hebbel is a daily trivia game about AI and software. Seven typed prompts a day, and the rarer your correct answer, the more your small neural network learns.",
+  // The layout's own asset markup (layouts/Base.astro and layouts/site.ts): the
+  // favicon link, its MIME type and the default share image path. An open day
+  // whose answers are "SVG" or "XML" does not leak via these tokens. Exact
+  // strings: a bare "SVG" or "XML" anywhere else, in text or in another
+  // attribute, still fails.
+  "/favicon.svg",
+  "/og-default.svg",
+  'type="image/svg+xml"',
+  // The inline SVG elements the components render (Mascot, Controls,
+  // TitleScreen): the opening and closing tag tokens only. Same reason.
+  "<svg",
+  "</svg>",
+  // The sitemap route and robots.txt (pages/sitemap.xml.ts, pages/robots.txt.ts):
+  // the file name, the XML declaration and the response content type. Same reason.
+  "/sitemap.xml",
+  "<?xml version",
+  "application/xml",
 ];
 
 function stripAllowlistedCopy(text: string): string {
