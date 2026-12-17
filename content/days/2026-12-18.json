@@ -1,0 +1,1921 @@
+{
+  "schemaVersion": 1,
+  "dayId": "2026-12-18",
+  "number": 7,
+  "status": "published",
+  "contentVersion": "h839fc97ed0aa",
+  "prompts": [
+    {
+      "id": "2026-12-18-1",
+      "dayId": "2026-12-18",
+      "position": 1,
+      "text": "Name a to‑do app",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "todoist",
+          "display": "Todoist",
+          "aliases": [
+            "Todoist"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1954,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Todoist",
+              "title": "Todoist - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-to-do",
+          "display": "Microsoft To Do",
+          "aliases": [
+            "Microsoft To Do",
+            "Microsoft To-Do"
+          ],
+          "tier": "fine",
+          "estShare": 0.1304,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Microsoft_To_Do",
+              "title": "Microsoft To Do - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-tasks",
+          "display": "Google Tasks",
+          "aliases": [
+            "Google Tasks"
+          ],
+          "tier": "fine",
+          "estShare": 0.1196,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Google_Tasks",
+              "title": "Google Tasks - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "anydotdo",
+          "display": "Any.do",
+          "aliases": [
+            "Any.do"
+          ],
+          "tier": "fine",
+          "estShare": 0.0979,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Any.do",
+              "title": "Any.do - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "asana",
+          "display": "Asana",
+          "aliases": [
+            "Asana"
+          ],
+          "tier": "fine",
+          "estShare": 0.0761,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Asana_(software)",
+              "title": "Asana (software) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "trello",
+          "display": "Trello",
+          "aliases": [
+            "Trello"
+          ],
+          "tier": "fine",
+          "estShare": 0.0761,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Trello",
+              "title": "Trello - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "remember-the-milk",
+          "display": "Remember The Milk",
+          "aliases": [
+            "Remember The Milk"
+          ],
+          "tier": "fine",
+          "estShare": 0.0543,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Remember_the_Milk",
+              "title": "Remember the Milk - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "omnifocus",
+          "display": "OmniFocus",
+          "aliases": [
+            "OmniFocus"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0435,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/OmniFocus",
+              "title": "OmniFocus - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "things",
+          "display": "Things",
+          "aliases": [
+            "Things"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0435,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Things_(software)",
+              "title": "Things (software) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "wunderlist",
+          "display": "Wunderlist",
+          "aliases": [
+            "Wunderlist"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0326,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Wunderlist",
+              "title": "Wunderlist - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apple-reminders",
+          "display": "Apple Reminders",
+          "aliases": [
+            "Apple Reminders",
+            "Reminders"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0326,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Reminders_(Apple)",
+              "title": "Reminders (Apple) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "clickup",
+          "display": "ClickUp",
+          "aliases": [
+            "ClickUp"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0326,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ClickUp",
+              "title": "ClickUp - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "basecamp",
+          "display": "Basecamp",
+          "aliases": [
+            "Basecamp"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0218,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Basecamp_(software)",
+              "title": "Basecamp (software) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-planner",
+          "display": "Microsoft Planner",
+          "aliases": [
+            "Microsoft Planner"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0218,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Microsoft_Planner",
+              "title": "Microsoft Planner - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-keep",
+          "display": "Google Keep",
+          "aliases": [
+            "Google Keep"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0218,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Google_Keep",
+              "title": "Google Keep - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known task‑management applications that fit this description"
+    },
+    {
+      "id": "2026-12-18-2",
+      "dayId": "2026-12-18",
+      "position": 2,
+      "text": "Name a computer vision model that performs object detection",
+      "category": "research",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "yolov5",
+          "display": "YOLOv5",
+          "aliases": [
+            "YOLO v5",
+            "YOLOv5"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2226,
+          "sources": [
+            {
+              "url": "https://github.com/ultralytics/yolov5",
+              "title": "YOLOv5"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "yolov8",
+          "display": "YOLOv8",
+          "aliases": [
+            "YOLO v8",
+            "YOLOv8"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1826,
+          "sources": [
+            {
+              "url": "https://github.com/ultralytics/ultralytics",
+              "title": "YOLOv8"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "faster-r-cnn",
+          "display": "Faster R-CNN",
+          "aliases": [
+            "FasterRCNN",
+            "Faster R-CNN"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1522,
+          "sources": [
+            {
+              "url": "https://github.com/facebookresearch/detectron2",
+              "title": "Detectron2"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mask-r-cnn",
+          "display": "Mask R-CNN",
+          "aliases": [
+            "MaskRCNN",
+            "Mask R-CNN"
+          ],
+          "tier": "fine",
+          "estShare": 0.1014,
+          "sources": [
+            {
+              "url": "https://github.com/matterport/Mask_RCNN",
+              "title": "Mask R-CNN"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "retinanet",
+          "display": "RetinaNet",
+          "aliases": [
+            "RetinaNet"
+          ],
+          "tier": "fine",
+          "estShare": 0.0711,
+          "sources": [
+            {
+              "url": "https://github.com/facebookresearch/Detectron",
+              "title": "RetinaNet"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "detr-detection-transformer",
+          "display": "DETR (Detection Transformer)",
+          "aliases": [
+            "DETR"
+          ],
+          "tier": "fine",
+          "estShare": 0.0508,
+          "sources": [
+            {
+              "url": "https://github.com/facebookresearch/detr",
+              "title": "DETR"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "centernet",
+          "display": "CenterNet",
+          "aliases": [
+            "CenterNet"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0406,
+          "sources": [
+            {
+              "url": "https://github.com/xingyizhou/CenterNet",
+              "title": "CenterNet"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "yolov3",
+          "display": "YOLOv3",
+          "aliases": [
+            "YOLO v3",
+            "YOLOv3"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0406,
+          "sources": [
+            {
+              "url": "https://github.com/pjreddie/darknet",
+              "title": "YOLOv3"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "yolov4",
+          "display": "YOLOv4",
+          "aliases": [
+            "YOLO v4",
+            "YOLOv4"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0305,
+          "sources": [
+            {
+              "url": "https://github.com/AlexeyAB/darknet",
+              "title": "YOLOv4"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fcos-fully-convolutional-one-stage",
+          "display": "FCOS (Fully Convolutional One-Stage)",
+          "aliases": [
+            "FCOS"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0203,
+          "sources": [
+            {
+              "url": "https://github.com/tianzhi0549/FCOS",
+              "title": "FCOS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cascade-r-cnn",
+          "display": "Cascade R-CNN",
+          "aliases": [
+            "CascadeRCNN",
+            "Cascade R-CNN"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0203,
+          "sources": [
+            {
+              "url": "https://github.com/open-mmlab/mmdetection",
+              "title": "Cascade R-CNN"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "yolov2",
+          "display": "YOLOv2",
+          "aliases": [
+            "YOLO v2",
+            "YOLOv2"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0152,
+          "sources": [
+            {
+              "url": "https://github.com/pjreddie/darknet",
+              "title": "YOLOv2"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "yolox",
+          "display": "YOLOX",
+          "aliases": [
+            "YOLOX"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0152,
+          "sources": [
+            {
+              "url": "https://github.com/Megvii-BaseDetection/YOLOX",
+              "title": "YOLOX"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sparse-r-cnn",
+          "display": "Sparse R-CNN",
+          "aliases": [
+            "Sparse R-CNN"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0102,
+          "sources": [
+            {
+              "url": "https://github.com/PeizeSun/SparseR-CNN",
+              "title": "Sparse R-CNN"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "atss-adaptive-training-sample-selection",
+          "display": "ATSS (Adaptive Training Sample Selection)",
+          "aliases": [
+            "ATSS"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0102,
+          "sources": [
+            {
+              "url": "https://github.com/yqyao/ATSS",
+              "title": "ATSS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "yolov7",
+          "display": "YOLOv7",
+          "aliases": [
+            "YOLO v7",
+            "YOLOv7"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0081,
+          "sources": [
+            {
+              "url": "https://github.com/WongKinYiu/yolov7",
+              "title": "YOLOv7"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pp-yolo",
+          "display": "PP-YOLO",
+          "aliases": [
+            "PP-YOLO"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0081,
+          "sources": [
+            {
+              "url": "https://github.com/PaddlePaddle/PaddleDetection",
+              "title": "PP-YOLO"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Object detection models include YOLO, Faster R-CNN, and SSD."
+    },
+    {
+      "id": "2026-12-18-3",
+      "dayId": "2026-12-18",
+      "position": 3,
+      "text": "Name an API client library for a web service",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "google-apis-client-library-for-python",
+          "display": "Google APIs Client Library for Python",
+          "aliases": [
+            "google-api-python-client"
+          ],
+          "tier": "fine",
+          "estShare": 0.1126,
+          "sources": [
+            {
+              "url": "https://github.com/googleapis/google-api-python-client",
+              "title": "Google APIs Client Library for Python"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "aws-sdk-for-javascript-v3",
+          "display": "AWS SDK for JavaScript (v3)",
+          "aliases": [
+            "aws-sdk-js",
+            "aws-sdk"
+          ],
+          "tier": "fine",
+          "estShare": 0.1,
+          "sources": [
+            {
+              "url": "https://github.com/aws/aws-sdk-js-v3",
+              "title": "AWS SDK for JavaScript v3"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-azure-sdk-for-dotnet",
+          "display": "Microsoft Azure SDK for .NET",
+          "aliases": [
+            "azure-sdk-for-net"
+          ],
+          "tier": "fine",
+          "estShare": 0.0876,
+          "sources": [
+            {
+              "url": "https://github.com/Azure/azure-sdk-for-net",
+              "title": "Azure SDK for .NET"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "stripe-java-sdk",
+          "display": "Stripe Java SDK",
+          "aliases": [
+            "stripe-java"
+          ],
+          "tier": "fine",
+          "estShare": 0.075,
+          "sources": [
+            {
+              "url": "https://github.com/stripe/stripe-java",
+              "title": "Stripe Java SDK"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "twilio-python-helper-library",
+          "display": "Twilio Python Helper Library",
+          "aliases": [
+            "twilio-python"
+          ],
+          "tier": "fine",
+          "estShare": 0.075,
+          "sources": [
+            {
+              "url": "https://github.com/twilio/twilio-python",
+              "title": "Twilio Python Helper Library"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "slack-web-api-sdk-for-nodedotjs",
+          "display": "Slack Web API SDK for Node.js",
+          "aliases": [
+            "@slack/web-api"
+          ],
+          "tier": "fine",
+          "estShare": 0.0625,
+          "sources": [
+            {
+              "url": "https://github.com/slackapi/node-slack-sdk",
+              "title": "Slack Node SDK"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "github-rest-api-client-for-ruby",
+          "display": "GitHub REST API client for Ruby",
+          "aliases": [
+            "octokit.rb"
+          ],
+          "tier": "fine",
+          "estShare": 0.0625,
+          "sources": [
+            {
+              "url": "https://github.com/octokit/octokit.rb",
+              "title": "Octokit.rb"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sendgrid-csharp-library",
+          "display": "SendGrid C# Library",
+          "aliases": [
+            "sendgrid-csharp"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0499,
+          "sources": [
+            {
+              "url": "https://github.com/sendgrid/sendgrid-csharp",
+              "title": "SendGrid C# Library"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "firebase-admin-sdk-for-java",
+          "display": "Firebase Admin SDK for Java",
+          "aliases": [
+            "firebase-admin-java"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0499,
+          "sources": [
+            {
+              "url": "https://github.com/firebase/firebase-admin-java",
+              "title": "Firebase Admin Java SDK"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-maps-services-javascript-client",
+          "display": "Google Maps Services JavaScript Client",
+          "aliases": [
+            "@googlemaps/google-maps-services-js"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0499,
+          "sources": [
+            {
+              "url": "https://github.com/googlemaps/google-maps-services-js",
+              "title": "Google Maps Services JS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "openai-python-sdk",
+          "display": "OpenAI Python SDK",
+          "aliases": [
+            "openai-python"
+          ],
+          "tier": "fine",
+          "estShare": 0.0876,
+          "sources": [
+            {
+              "url": "https://github.com/openai/openai-python",
+              "title": "OpenAI Python SDK"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dropbox-sdk-for-go",
+          "display": "Dropbox SDK for Go",
+          "aliases": [
+            "dropbox-sdk-go"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0375,
+          "sources": [
+            {
+              "url": "https://github.com/dropbox/dropbox-sdk-go-unofficial",
+              "title": "Dropbox SDK for Go"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "spotify-web-api-node",
+          "display": "Spotify Web API Node",
+          "aliases": [
+            "spotify-web-api-node"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0375,
+          "sources": [
+            {
+              "url": "https://github.com/thelinmichael/spotify-web-api-node",
+              "title": "Spotify Web API Node"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mailchimp-marketing-api-python-sdk",
+          "display": "Mailchimp Marketing API Python SDK",
+          "aliases": [
+            "mailchimp-marketing-python"
+          ],
+          "tier": "emergent",
+          "estShare": 0.025,
+          "sources": [
+            {
+              "url": "https://github.com/mailchimp/mailchimp-marketing-python",
+              "title": "Mailchimp Marketing Python SDK"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "box-java-sdk",
+          "display": "Box Java SDK",
+          "aliases": [
+            "box-java-sdk"
+          ],
+          "tier": "emergent",
+          "estShare": 0.025,
+          "sources": [
+            {
+              "url": "https://github.com/box/box-java-sdk",
+              "title": "Box Java SDK"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "algolia-search-api-client-for-ruby",
+          "display": "Algolia Search API Client for Ruby",
+          "aliases": [
+            "algoliasearch-client-ruby"
+          ],
+          "tier": "emergent",
+          "estShare": 0.025,
+          "sources": [
+            {
+              "url": "https://github.com/algolia/algoliasearch-client-ruby",
+              "title": "Algolia Ruby Client"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-graph-sdk-for-javascript",
+          "display": "Microsoft Graph SDK for JavaScript",
+          "aliases": [
+            "@microsoft/microsoft-graph-client"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0375,
+          "sources": [
+            {
+              "url": "https://github.com/microsoftgraph/msgraph-sdk-javascript",
+              "title": "Microsoft Graph JavaScript SDK"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known client libraries across languages for popular APIs, providing a broad range of answers."
+    },
+    {
+      "id": "2026-12-18-4",
+      "dayId": "2026-12-18",
+      "position": 4,
+      "text": "Name a video editor",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "adobe-premiere-pro",
+          "display": "Adobe Premiere Pro",
+          "aliases": [
+            "Premiere Pro",
+            "Adobe Premiere"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2289,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Adobe_Premiere_Pro",
+              "title": "Adobe Premiere Pro"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "final-cut-pro",
+          "display": "Final Cut Pro",
+          "aliases": [
+            "Final Cut",
+            "Final Cut Pro X"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1875,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Final_Cut_Pro",
+              "title": "Final Cut Pro"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "davinci-resolve",
+          "display": "DaVinci Resolve",
+          "aliases": [
+            "DaVinci Resolve Studio",
+            "Resolve"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1562,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/DaVinci_Resolve",
+              "title": "DaVinci Resolve"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "avid-media-composer",
+          "display": "Avid Media Composer",
+          "aliases": [
+            "Media Composer",
+            "Avid MC"
+          ],
+          "tier": "fine",
+          "estShare": 0.0938,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Avid_Media_Composer",
+              "title": "Avid Media Composer"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sony-vegas-pro",
+          "display": "Sony Vegas Pro",
+          "aliases": [
+            "Vegas Pro",
+            "MAGIX Vegas Pro"
+          ],
+          "tier": "fine",
+          "estShare": 0.0729,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Vegas_Pro",
+              "title": "Vegas Pro"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "openshot",
+          "display": "OpenShot",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0417,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/OpenShot_Video_Editor",
+              "title": "OpenShot"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "imovie",
+          "display": "iMovie",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0417,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/IMovie",
+              "title": "iMovie"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lightworks",
+          "display": "Lightworks",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0417,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Lightworks",
+              "title": "Lightworks"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "filmora",
+          "display": "Filmora",
+          "aliases": [
+            "Wondershare Filmora"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0313,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Filmora",
+              "title": "Filmora"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kdenlive",
+          "display": "Kdenlive",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0313,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Kdenlive",
+              "title": "Kdenlive"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pinnacle-studio",
+          "display": "Pinnacle Studio",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0209,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Pinnacle_Studio",
+              "title": "Pinnacle Studio"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vsdc-free-video-editor",
+          "display": "VSDC Free Video Editor",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0209,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/VSDC_Free_Video_Editor",
+              "title": "VSDC Free Video Editor"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "magix-movie-edit-pro",
+          "display": "Magix Movie Edit Pro",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0104,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Magix_Movie_Edit_Pro",
+              "title": "Magix Movie Edit Pro"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "videopad-video-editor",
+          "display": "VideoPad Video Editor",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0104,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/VideoPad",
+              "title": "VideoPad"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "camtasia",
+          "display": "Camtasia",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0104,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Camtasia",
+              "title": "Camtasia"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known video editing applications ranging from free open‑source tools to professional suites."
+    },
+    {
+      "id": "2026-12-18-5",
+      "dayId": "2026-12-18",
+      "position": 5,
+      "text": "Name a screen recorder",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "obs-studio",
+          "display": "OBS Studio",
+          "aliases": [
+            "Open Broadcaster Software",
+            "OBS"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2035,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/OBS_Studio",
+              "title": "OBS Studio - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "camtasia",
+          "display": "Camtasia",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1353,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Camtasia",
+              "title": "Camtasia - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bandicam",
+          "display": "Bandicam",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1015,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Bandicam",
+              "title": "Bandicam - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "snagit",
+          "display": "Snagit",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0902,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Snagit",
+              "title": "Snagit - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "screenflow",
+          "display": "ScreenFlow",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0789,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ScreenFlow",
+              "title": "ScreenFlow - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sharex",
+          "display": "ShareX",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0789,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ShareX",
+              "title": "ShareX - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "screencast-o-matic",
+          "display": "Screencast-O-Matic",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0677,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Screencast-O-Matic",
+              "title": "Screencast-O-Matic - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "camstudio",
+          "display": "CamStudio",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0451,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/CamStudio",
+              "title": "CamStudio - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "flashback-pro",
+          "display": "FlashBack Pro",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0113,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/FlashBack_Pro",
+              "title": "FlashBack Pro - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "quicktime-player",
+          "display": "QuickTime Player",
+          "aliases": [
+            "QuickTime"
+          ],
+          "tier": "fine",
+          "estShare": 0.0821,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/QuickTime_Player",
+              "title": "QuickTime Player"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "screenrec",
+          "display": "ScreenRec",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0704,
+          "sources": [
+            {
+              "url": "https://screenrec.com/",
+              "title": "ScreenRec – Free Screen Recorder"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ezvid",
+          "display": "Ezvid",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0351,
+          "sources": [
+            {
+              "url": "https://www.ezvid.com/",
+              "title": "Ezvid – Free Screen Recorder"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known screen‑recording applications that can be listed."
+    },
+    {
+      "id": "2026-12-18-6",
+      "dayId": "2026-12-18",
+      "position": 6,
+      "text": "Name an early Internet protocol",
+      "category": "history",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "tcp",
+          "display": "TCP",
+          "aliases": [
+            "Transmission Control Protocol"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1775,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Transmission_Control_Protocol",
+              "title": "Transmission Control Protocol"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ip",
+          "display": "IP",
+          "aliases": [
+            "Internet Protocol"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1613,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Internet_Protocol",
+              "title": "Internet Protocol"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "udp",
+          "display": "UDP",
+          "aliases": [
+            "User Datagram Protocol"
+          ],
+          "tier": "fine",
+          "estShare": 0.0968,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/User_Datagram_Protocol",
+              "title": "User Datagram Protocol"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "http-0dot9",
+          "display": "HTTP/0.9",
+          "aliases": [
+            "Hypertext Transfer Protocol 0.9"
+          ],
+          "tier": "fine",
+          "estShare": 0.0645,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Hypertext_Transfer_Protocol#Version_0.9",
+              "title": "Hypertext Transfer Protocol"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ftp",
+          "display": "FTP",
+          "aliases": [
+            "File Transfer Protocol"
+          ],
+          "tier": "fine",
+          "estShare": 0.0806,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/File_Transfer_Protocol",
+              "title": "File Transfer Protocol"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "smtp",
+          "display": "SMTP",
+          "aliases": [
+            "Simple Mail Transfer Protocol"
+          ],
+          "tier": "fine",
+          "estShare": 0.0726,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Simple_Mail_Transfer_Protocol",
+              "title": "Simple Mail Transfer Protocol"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "telnet",
+          "display": "TELNET",
+          "aliases": [
+            "Telnet"
+          ],
+          "tier": "fine",
+          "estShare": 0.0565,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Telnet",
+              "title": "Telnet"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nntp",
+          "display": "NNTP",
+          "aliases": [
+            "Network News Transfer Protocol"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0323,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Network_News_Transfer_Protocol",
+              "title": "Network News Transfer Protocol"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "arp",
+          "display": "ARP",
+          "aliases": [
+            "Address Resolution Protocol"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0242,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Address_Resolution_Protocol",
+              "title": "Address Resolution Protocol"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "icmp",
+          "display": "ICMP",
+          "aliases": [
+            "Internet Control Message Protocol"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0242,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Internet_Control_Message_Protocol",
+              "title": "Internet Control Message Protocol"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rarp",
+          "display": "RARP",
+          "aliases": [
+            "Reverse Address Resolution Protocol"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0161,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Reverse_Address_Resolution_Protocol",
+              "title": "Reverse Address Resolution Protocol"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ntp",
+          "display": "NTP",
+          "aliases": [
+            "Network Time Protocol"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0161,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Network_Time_Protocol",
+              "title": "Network Time Protocol"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pop3",
+          "display": "POP3",
+          "aliases": [
+            "Post Office Protocol version 3"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0161,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/POP3",
+              "title": "POP3"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "imap4",
+          "display": "IMAP4",
+          "aliases": [
+            "Internet Message Access Protocol version 4"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0161,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/IMAP",
+              "title": "IMAP"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dns",
+          "display": "DNS",
+          "aliases": [
+            "Domain Name System"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0484,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Domain_Name_System",
+              "title": "Domain Name System"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gopher",
+          "display": "Gopher",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0242,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Gopher_(protocol)",
+              "title": "Gopher (protocol)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "slip",
+          "display": "SLIP",
+          "aliases": [
+            "Serial Line Internet Protocol"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0161,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Serial_Line_Internet_Protocol",
+              "title": "Serial Line Internet Protocol"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ppp",
+          "display": "PPP",
+          "aliases": [
+            "Point-to-Point Protocol"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0161,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Point-to-Point_Protocol",
+              "title": "Point-to-Point Protocol"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bgp",
+          "display": "BGP",
+          "aliases": [
+            "Border Gateway Protocol"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0242,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Border_Gateway_Protocol",
+              "title": "Border Gateway Protocol"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ospf",
+          "display": "OSPF",
+          "aliases": [
+            "Open Shortest Path First"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0161,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Open_Shortest_Path_First",
+              "title": "Open Shortest Path First"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many foundational protocols from the 1970s‑1990s that defined the early web."
+    },
+    {
+      "id": "2026-12-18-7",
+      "dayId": "2026-12-18",
+      "position": 7,
+      "text": "Name a linter that checks code style for a specific programming language",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "eslint",
+          "display": "ESLint",
+          "aliases": [
+            "eslint"
+          ],
+          "tier": "fine",
+          "estShare": 0.1134,
+          "sources": [
+            {
+              "url": "https://github.com/eslint/eslint",
+              "title": "ESLint"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pylint",
+          "display": "Pylint",
+          "aliases": [
+            "pylint"
+          ],
+          "tier": "fine",
+          "estShare": 0.1038,
+          "sources": [
+            {
+              "url": "https://pylint.org/",
+              "title": "Pylint"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rubocop",
+          "display": "Rubocop",
+          "aliases": [
+            "rubocop"
+          ],
+          "tier": "fine",
+          "estShare": 0.0849,
+          "sources": [
+            {
+              "url": "https://github.com/rubocop/rubocop",
+              "title": "RuboCop"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "checkstyle",
+          "display": "Checkstyle",
+          "aliases": [
+            "checkstyle"
+          ],
+          "tier": "fine",
+          "estShare": 0.0755,
+          "sources": [
+            {
+              "url": "https://checkstyle.sourceforge.io/",
+              "title": "Checkstyle"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "flake8",
+          "display": "Flake8",
+          "aliases": [
+            "flake8"
+          ],
+          "tier": "fine",
+          "estShare": 0.066,
+          "sources": [
+            {
+              "url": "https://flake8.pycqa.org/",
+              "title": "Flake8"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "stylelint",
+          "display": "Stylelint",
+          "aliases": [
+            "stylelint"
+          ],
+          "tier": "fine",
+          "estShare": 0.066,
+          "sources": [
+            {
+              "url": "https://stylelint.io/",
+              "title": "Stylelint"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "golangci-lint",
+          "display": "golangci-lint",
+          "aliases": [
+            "golangci-lint",
+            "golangci lint"
+          ],
+          "tier": "fine",
+          "estShare": 0.0566,
+          "sources": [
+            {
+              "url": "https://github.com/golangci/golangci-lint",
+              "title": "golangci-lint"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "swiftlint",
+          "display": "SwiftLint",
+          "aliases": [
+            "swiftlint"
+          ],
+          "tier": "fine",
+          "estShare": 0.0566,
+          "sources": [
+            {
+              "url": "https://github.com/realm/SwiftLint",
+              "title": "SwiftLint"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tslint",
+          "display": "TSLint",
+          "aliases": [
+            "tslint"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0472,
+          "sources": [
+            {
+              "url": "https://github.com/palantir/tslint",
+              "title": "TSLint"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "php-codesniffer",
+          "display": "PHP_CodeSniffer",
+          "aliases": [
+            "phpcs",
+            "PHP_CodeSniffer"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0472,
+          "sources": [
+            {
+              "url": "https://github.com/squizlabs/PHP_CodeSniffer",
+              "title": "PHP_CodeSniffer"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "clang-tidy",
+          "display": "clang-tidy",
+          "aliases": [
+            "clang tidy"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0472,
+          "sources": [
+            {
+              "url": "https://clang.llvm.org/extra/clang-tidy/",
+              "title": "clang-tidy"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "shellcheck",
+          "display": "ShellCheck",
+          "aliases": [
+            "shellcheck"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0377,
+          "sources": [
+            {
+              "url": "https://github.com/koalaman/shellcheck",
+              "title": "ShellCheck"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ktlint",
+          "display": "ktlint",
+          "aliases": [
+            "ktlint"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0377,
+          "sources": [
+            {
+              "url": "https://github.com/pinterest/ktlint",
+              "title": "ktlint"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "haskell-hlint",
+          "display": "Haskell HLint",
+          "aliases": [
+            "hlint",
+            "HLint"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0377,
+          "sources": [
+            {
+              "url": "https://github.com/ndmitchell/hlint",
+              "title": "HLint"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "csharpier",
+          "display": "CSharpier",
+          "aliases": [
+            "csharpier"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0283,
+          "sources": [
+            {
+              "url": "https://github.com/belav/csharpier",
+              "title": "CSharpier"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rubocop-rails",
+          "display": "RuboCop Rails",
+          "aliases": [
+            "rubocop-rails"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0283,
+          "sources": [
+            {
+              "url": "https://github.com/rubocop/rubocop-rails",
+              "title": "RuboCop Rails"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "perl-critic",
+          "display": "Perl::Critic",
+          "aliases": [
+            "perl-critic",
+            "Perl::Critic"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0283,
+          "sources": [
+            {
+              "url": "https://metacpan.org/pod/Perl::Critic",
+              "title": "Perl::Critic"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "elm-format",
+          "display": "Elm-format",
+          "aliases": [
+            "elm-format"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0188,
+          "sources": [
+            {
+              "url": "https://github.com/avh4/elm-format",
+              "title": "elm-format"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "clojure-clj-kondo",
+          "display": "Clojure clj-kondo",
+          "aliases": [
+            "clj-kondo"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0188,
+          "sources": [
+            {
+              "url": "https://github.com/clj-kondo/clj-kondo",
+              "title": "clj-kondo"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Linters exist for many languages, such as ESLint for JavaScript or pylint for Python."
+    }
+  ],
+  "createdBy": {
+    "pipelineVersion": "content-v0",
+    "models": [
+      "groq:openai/gpt-oss-120b"
+    ]
+  }
+}
