@@ -1,0 +1,1765 @@
+{
+  "schemaVersion": 1,
+  "dayId": "2026-12-16",
+  "number": 5,
+  "status": "published",
+  "contentVersion": "hea1996ab320a",
+  "prompts": [
+    {
+      "id": "2026-12-16-1",
+      "dayId": "2026-12-16",
+      "position": 1,
+      "text": "Name a transformer architecture model",
+      "category": "research",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "bert",
+          "display": "BERT",
+          "aliases": [
+            "Bidirectional Encoder Representations from Transformers"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1516,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/BERT_(language_model)",
+              "title": "BERT (language model)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gpt-3",
+          "display": "GPT-3",
+          "aliases": [
+            "Generative Pre-trained Transformer 3"
+          ],
+          "tier": "fine",
+          "estShare": 0.1267,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/GPT-3",
+              "title": "GPT-3"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gpt-4",
+          "display": "GPT-4",
+          "aliases": [
+            "Generative Pre-trained Transformer 4"
+          ],
+          "tier": "fine",
+          "estShare": 0.1139,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/GPT-4",
+              "title": "GPT-4"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "t5",
+          "display": "T5",
+          "aliases": [
+            "Text-to-Text Transfer Transformer"
+          ],
+          "tier": "fine",
+          "estShare": 0.1013,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/T5_(language_model)",
+              "title": "T5 (language model)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "roberta",
+          "display": "RoBERTa",
+          "aliases": [
+            "Robustly optimized BERT approach"
+          ],
+          "tier": "fine",
+          "estShare": 0.0887,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/RoBERTa",
+              "title": "RoBERTa"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "distilbert",
+          "display": "DistilBERT",
+          "aliases": [
+            "Distilled BERT"
+          ],
+          "tier": "fine",
+          "estShare": 0.076,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/DistilBERT",
+              "title": "DistilBERT"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "albert",
+          "display": "ALBERT",
+          "aliases": [
+            "A Lite BERT"
+          ],
+          "tier": "fine",
+          "estShare": 0.0633,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ALBERT_(language_model)",
+              "title": "ALBERT (language model)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xlnet",
+          "display": "XLNet",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0633,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/XLNet",
+              "title": "XLNet"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "electra",
+          "display": "Electra",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0506,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ELECTRA_(machine_learning)",
+              "title": "ELECTRA"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "deberta",
+          "display": "DeBERTa",
+          "aliases": [
+            "Decoding-enhanced BERT with Disentangled Attention"
+          ],
+          "tier": "fine",
+          "estShare": 0.0506,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/DeBERTa",
+              "title": "DeBERTa"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vision-transformer",
+          "display": "Vision Transformer",
+          "aliases": [
+            "ViT"
+          ],
+          "tier": "fine",
+          "estShare": 0.0506,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Vision_transformer",
+              "title": "Vision Transformer"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gpt-j",
+          "display": "GPT-J",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.038,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/GPT-J",
+              "title": "GPT-J"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "switch-transformer",
+          "display": "Switch Transformer",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0254,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Switch_transformer",
+              "title": "Switch Transformer"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑documented transformer models, from the original to numerous variants, providing a broad answer set."
+    },
+    {
+      "id": "2026-12-16-2",
+      "dayId": "2026-12-16",
+      "position": 2,
+      "text": "Name a debugger used for software development",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "gdb",
+          "display": "GDB",
+          "aliases": [
+            "GNU Debugger"
+          ],
+          "tier": "fine",
+          "estShare": 0.1452,
+          "sources": [
+            {
+              "url": "https://www.gnu.org/software/gdb/",
+              "title": "GDB – GNU Project"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lldb",
+          "display": "LLDB",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.109,
+          "sources": [
+            {
+              "url": "https://lldb.llvm.org/",
+              "title": "LLDB – LLVM Debugger"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "windbg",
+          "display": "WinDbg",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0971,
+          "sources": [
+            {
+              "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/",
+              "title": "WinDbg – Microsoft Docs"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "visual-studio-debugger",
+          "display": "Visual Studio Debugger",
+          "aliases": [
+            "VS Debugger"
+          ],
+          "tier": "fine",
+          "estShare": 0.1335,
+          "sources": [
+            {
+              "url": "https://learn.microsoft.com/en-us/visualstudio/debugger/",
+              "title": "Debugging in Visual Studio"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xdebug",
+          "display": "Xdebug",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0849,
+          "sources": [
+            {
+              "url": "https://xdebug.org/",
+              "title": "Xdebug – PHP Debugger"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jdb",
+          "display": "JDB",
+          "aliases": [
+            "Java Debugger"
+          ],
+          "tier": "fine",
+          "estShare": 0.0607,
+          "sources": [
+            {
+              "url": "https://docs.oracle.com/javase/8/docs/technotes/guides/jpda/",
+              "title": "Java Platform Debugger Architecture"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pdb",
+          "display": "PDB",
+          "aliases": [
+            "Python Debugger"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0485,
+          "sources": [
+            {
+              "url": "https://docs.python.org/3/library/pdb.html",
+              "title": "pdb – The Python Debugger"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "chrome-devtools",
+          "display": "Chrome DevTools",
+          "aliases": [
+            "Chrome Debugger"
+          ],
+          "tier": "fine",
+          "estShare": 0.0728,
+          "sources": [
+            {
+              "url": "https://developer.chrome.com/docs/devtools/",
+              "title": "Chrome DevTools"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "delve",
+          "display": "Delve",
+          "aliases": [
+            "Go Debugger"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0364,
+          "sources": [
+            {
+              "url": "https://github.com/go-delve/delve",
+              "title": "Delve – Go Debugger"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "intellij-idea-debugger",
+          "display": "IntelliJ IDEA Debugger",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0607,
+          "sources": [
+            {
+              "url": "https://www.jetbrains.com/help/idea/debugging-code.html",
+              "title": "Debugging in IntelliJ IDEA"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "windbg-preview",
+          "display": "WinDbg Preview",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0243,
+          "sources": [
+            {
+              "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/windbg-preview",
+              "title": "WinDbg Preview – Microsoft Docs"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cdb-microsoft-console-debugger",
+          "display": "cdb (Microsoft Console Debugger)",
+          "aliases": [
+            "cdb"
+          ],
+          "tier": "fine",
+          "estShare": 0.0692,
+          "sources": [
+            {
+              "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/cdb",
+              "title": "cdb"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dbgshell",
+          "display": "DbgShell",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0577,
+          "sources": [
+            {
+              "url": "https://github.com/microsoft/DbgShell",
+              "title": "DbgShell"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known debuggers across languages and platforms, providing a range of obvious to obscure options."
+    },
+    {
+      "id": "2026-12-16-3",
+      "dayId": "2026-12-16",
+      "position": 3,
+      "text": "Name a web analytics tool",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "google-analytics",
+          "display": "Google Analytics",
+          "aliases": [
+            "GA",
+            "Google Analytics 4"
+          ],
+          "tier": "slop",
+          "estShare": 0.4382,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Google_Analytics",
+              "title": "Google Analytics - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "matomo",
+          "display": "Matomo",
+          "aliases": [
+            "Piwik"
+          ],
+          "tier": "fine",
+          "estShare": 0.1002,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Matomo",
+              "title": "Matomo - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "adobe-analytics",
+          "display": "Adobe Analytics",
+          "aliases": [
+            "Adobe SiteCatalyst"
+          ],
+          "tier": "fine",
+          "estShare": 0.0877,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Adobe_Analytics",
+              "title": "Adobe Analytics - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mixpanel",
+          "display": "Mixpanel",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0751,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Mixpanel",
+              "title": "Mixpanel - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "statcounter",
+          "display": "Statcounter",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0501,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Statcounter",
+              "title": "Statcounter - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "woopra",
+          "display": "Woopra",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0376,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Woopra",
+              "title": "Woopra - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "plausible-analytics",
+          "display": "Plausible Analytics",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.025,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Plausible_Analytics",
+              "title": "Plausible Analytics - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "open-web-analytics",
+          "display": "Open Web Analytics",
+          "aliases": [
+            "OWA"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0188,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Open_Web_Analytics",
+              "title": "Open Web Analytics - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "yandex-metrica",
+          "display": "Yandex Metrica",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0313,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Yandex_Metrica",
+              "title": "Yandex Metrica - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "chartbeat",
+          "display": "Chartbeat",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.025,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Chartbeat",
+              "title": "Chartbeat - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "webtrends",
+          "display": "Webtrends",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.074,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Webtrends",
+              "title": "Webtrends"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "at-internet",
+          "display": "AT Internet",
+          "aliases": [
+            "AT Internet Analytics"
+          ],
+          "tier": "emergent",
+          "estShare": 0.037,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/AT_Internet",
+              "title": "AT Internet"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Many services provide website traffic and behavior reporting."
+    },
+    {
+      "id": "2026-12-16-4",
+      "dayId": "2026-12-16",
+      "position": 4,
+      "text": "Name a neural network architecture",
+      "category": "research",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "convolutional-neural-network-cnn",
+          "display": "Convolutional Neural Network (CNN)",
+          "aliases": [
+            "CNN",
+            "ConvNet"
+          ],
+          "tier": "fine",
+          "estShare": 0.1252,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Convolutional_neural_network",
+              "title": "Convolutional neural network"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "recurrent-neural-network-rnn",
+          "display": "Recurrent Neural Network (RNN)",
+          "aliases": [
+            "RNN",
+            "Elman network"
+          ],
+          "tier": "fine",
+          "estShare": 0.0938,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Recurrent_neural_network",
+              "title": "Recurrent neural network"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "long-short-term-memory-lstm",
+          "display": "Long Short‑Term Memory (LSTM)",
+          "aliases": [
+            "LSTM"
+          ],
+          "tier": "fine",
+          "estShare": 0.0834,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Long_short-term_memory",
+              "title": "Long short-term memory"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gated-recurrent-unit-gru",
+          "display": "Gated Recurrent Unit (GRU)",
+          "aliases": [
+            "GRU"
+          ],
+          "tier": "fine",
+          "estShare": 0.0625,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Gated_recurrent_unit",
+              "title": "Gated recurrent unit"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "transformer",
+          "display": "Transformer",
+          "aliases": [
+            "Transformer architecture"
+          ],
+          "tier": "fine",
+          "estShare": 0.1146,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Transformer_(machine_learning_model)",
+              "title": "Transformer (machine learning model)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vision-transformer-vit",
+          "display": "Vision Transformer (ViT)",
+          "aliases": [
+            "ViT"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0416,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Vision_transformer",
+              "title": "Vision transformer"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "residual-network-resnet",
+          "display": "Residual Network (ResNet)",
+          "aliases": [
+            "ResNet"
+          ],
+          "tier": "fine",
+          "estShare": 0.073,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Residual_neural_network",
+              "title": "Residual neural network"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "densenet",
+          "display": "DenseNet",
+          "aliases": [
+            "Dense Convolutional Network"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0312,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Densely_connected_convolutional_network",
+              "title": "Densely connected convolutional network"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "inception-googlenet",
+          "display": "Inception (GoogLeNet)",
+          "aliases": [
+            "Inception v1",
+            "GoogLeNet"
+          ],
+          "tier": "fine",
+          "estShare": 0.052,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/GoogLeNet",
+              "title": "GoogLeNet"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mobilenet",
+          "display": "MobileNet",
+          "aliases": [
+            "MobileNetV1",
+            "MobileNetV2"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0416,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MobileNet",
+              "title": "MobileNet"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "efficientnet",
+          "display": "EfficientNet",
+          "aliases": [
+            "EfficientNet-B0"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0312,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/EfficientNet",
+              "title": "EfficientNet"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "u-net",
+          "display": "U‑Net",
+          "aliases": [
+            "U-Net"
+          ],
+          "tier": "fine",
+          "estShare": 0.052,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/U-Net",
+              "title": "U-Net"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "generative-adversarial-network-gan",
+          "display": "Generative Adversarial Network (GAN)",
+          "aliases": [
+            "GAN"
+          ],
+          "tier": "fine",
+          "estShare": 0.073,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Generative_adversarial_network",
+              "title": "Generative adversarial network"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "deep-belief-network-dbn",
+          "display": "Deep Belief Network (DBN)",
+          "aliases": [
+            "DBN"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0208,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Deep_belief_network",
+              "title": "Deep belief network"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "autoencoder",
+          "display": "Autoencoder",
+          "aliases": [
+            "AE"
+          ],
+          "tier": "fine",
+          "estShare": 0.0625,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Autoencoder",
+              "title": "Autoencoder"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "variational-autoencoder-vae",
+          "display": "Variational Autoencoder (VAE)",
+          "aliases": [
+            "VAE"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0416,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Variational_autoencoder",
+              "title": "Variational autoencoder"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "A large variety of network designs are documented in AI literature."
+    },
+    {
+      "id": "2026-12-16-5",
+      "dayId": "2026-12-16",
+      "position": 5,
+      "text": "Name a terminal emulator",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "gnome-terminal",
+          "display": "GNOME Terminal",
+          "aliases": [
+            "gnome-terminal"
+          ],
+          "tier": "fine",
+          "estShare": 0.1465,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/GNOME_Terminal",
+              "title": "GNOME Terminal"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "konsole",
+          "display": "Konsole",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1219,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Konsole",
+              "title": "Konsole"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xterm",
+          "display": "xterm",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1098,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Xterm",
+              "title": "xterm"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "alacritty",
+          "display": "Alacritty",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0976,
+          "sources": [
+            {
+              "url": "https://github.com/alacritty/alacritty",
+              "title": "Alacritty"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "windows-terminal",
+          "display": "Windows Terminal",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0854,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Windows_Terminal",
+              "title": "Windows Terminal"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "iterm2",
+          "display": "iTerm2",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0854,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ITerm2",
+              "title": "iTerm2"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "terminator",
+          "display": "Terminator",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0732,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Terminator_(software)",
+              "title": "Terminator"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rxvt-unicode",
+          "display": "rxvt-unicode",
+          "aliases": [
+            "urxvt"
+          ],
+          "tier": "fine",
+          "estShare": 0.0609,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Rxvt-unicode",
+              "title": "rxvt-unicode"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kitty",
+          "display": "Kitty",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0609,
+          "sources": [
+            {
+              "url": "https://github.com/kovidgoyal/kitty",
+              "title": "Kitty"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hyper",
+          "display": "Hyper",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0487,
+          "sources": [
+            {
+              "url": "https://github.com/vercel/hyper",
+              "title": "Hyper"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "guake",
+          "display": "Guake",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0365,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Guake_(software)",
+              "title": "Guake"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lxterminal",
+          "display": "LXTerminal",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0244,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/LXTerminal",
+              "title": "LXTerminal"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "termux",
+          "display": "Termux",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0244,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Termux",
+              "title": "Termux"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "conemu",
+          "display": "ConEmu",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0244,
+          "sources": [
+            {
+              "url": "https://github.com/Maximus5/ConEmu",
+              "title": "ConEmu"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known terminal emulator programs across platforms, from classic to modern."
+    },
+    {
+      "id": "2026-12-16-6",
+      "dayId": "2026-12-16",
+      "position": 6,
+      "text": "Name a fundamental data structure",
+      "category": "research",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "array",
+          "display": "Array",
+          "aliases": [
+            "Dynamic array",
+            "Vector"
+          ],
+          "tier": "fine",
+          "estShare": 0.1332,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Array_data_structure",
+              "title": "Array (data structure)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "linked-list",
+          "display": "Linked list",
+          "aliases": [
+            "Singly linked list",
+            "Doubly linked list"
+          ],
+          "tier": "fine",
+          "estShare": 0.1091,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Linked_list",
+              "title": "Linked list"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "stack",
+          "display": "Stack",
+          "aliases": [
+            "LIFO stack"
+          ],
+          "tier": "fine",
+          "estShare": 0.0909,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Stack_(abstract_data_type)",
+              "title": "Stack (abstract data type)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "queue",
+          "display": "Queue",
+          "aliases": [
+            "FIFO queue"
+          ],
+          "tier": "fine",
+          "estShare": 0.0849,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Queue_(abstract_data_type)",
+              "title": "Queue (abstract data type)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "binary-tree",
+          "display": "Binary tree",
+          "aliases": [
+            "Binary search tree",
+            "BST"
+          ],
+          "tier": "fine",
+          "estShare": 0.0728,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Binary_tree",
+              "title": "Binary tree"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "heap",
+          "display": "Heap",
+          "aliases": [
+            "Binary heap",
+            "Priority queue"
+          ],
+          "tier": "fine",
+          "estShare": 0.0667,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Heap_(data_structure)",
+              "title": "Heap (data structure)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hash-table",
+          "display": "Hash table",
+          "aliases": [
+            "Hash map",
+            "Dictionary"
+          ],
+          "tier": "fine",
+          "estShare": 0.0788,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Hash_table",
+              "title": "Hash table"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "graph",
+          "display": "Graph",
+          "aliases": [
+            "Adjacency list",
+            "Adjacency matrix"
+          ],
+          "tier": "fine",
+          "estShare": 0.0606,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Graph_(abstract_data_type)",
+              "title": "Graph (abstract data type)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "trie",
+          "display": "Trie",
+          "aliases": [
+            "Prefix tree"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0424,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Trie",
+              "title": "Trie"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "set",
+          "display": "Set",
+          "aliases": [
+            "Mathematical set"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0364,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Set_(abstract_data_type)",
+              "title": "Set (abstract data type)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "deque",
+          "display": "Deque",
+          "aliases": [
+            "Double-ended queue"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0303,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Double-ended_queue",
+              "title": "Double-ended queue"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bloom-filter",
+          "display": "Bloom filter",
+          "aliases": [
+            "Probabilistic set"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0243,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Bloom_filter",
+              "title": "Bloom filter"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "segment-tree",
+          "display": "Segment tree",
+          "aliases": [
+            "Interval tree"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0181,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Segment_tree",
+              "title": "Segment tree"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fenwick-tree",
+          "display": "Fenwick tree",
+          "aliases": [
+            "Binary indexed tree"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0181,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Fenwick_tree",
+              "title": "Fenwick tree"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "skip-list",
+          "display": "Skip list",
+          "aliases": [
+            "Probabilistic list"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0243,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Skip_list",
+              "title": "Skip list"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "disjoint-set",
+          "display": "Disjoint set",
+          "aliases": [
+            "Union‑find"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0303,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Disjoint-set_data_structure",
+              "title": "Disjoint-set data structure"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "b-tree",
+          "display": "B‑tree",
+          "aliases": [
+            "Balanced tree"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0364,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/B-tree",
+              "title": "B‑tree"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "circular-buffer",
+          "display": "Circular buffer",
+          "aliases": [
+            "Ring buffer"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0303,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Circular_buffer",
+              "title": "Circular buffer"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sparse-matrix",
+          "display": "Sparse matrix",
+          "aliases": [
+            "Compressed sparse row"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0121,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Sparse_matrix",
+              "title": "Sparse matrix"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known data structures that can be listed, from basic to advanced."
+    },
+    {
+      "id": "2026-12-16-7",
+      "dayId": "2026-12-16",
+      "position": 7,
+      "text": "Name a historic programming language",
+      "category": "history",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "fortran",
+          "display": "FORTRAN",
+          "aliases": [
+            "FORTRAN"
+          ],
+          "tier": "fine",
+          "estShare": 0.1055,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Fortran",
+              "title": "FORTRAN - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cobol",
+          "display": "COBOL",
+          "aliases": [
+            "COBOL"
+          ],
+          "tier": "fine",
+          "estShare": 0.0965,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/COBOL",
+              "title": "COBOL - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lisp",
+          "display": "LISP",
+          "aliases": [
+            "Lisp"
+          ],
+          "tier": "fine",
+          "estShare": 0.0877,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Lisp_(programming_language)",
+              "title": "Lisp (programming language) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "algol-60",
+          "display": "ALGOL 60",
+          "aliases": [
+            "ALGOL 60",
+            "ALGOL"
+          ],
+          "tier": "fine",
+          "estShare": 0.0789,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ALGOL_60",
+              "title": "ALGOL 60 - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "basic",
+          "display": "BASIC",
+          "aliases": [
+            "BASIC"
+          ],
+          "tier": "fine",
+          "estShare": 0.0789,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/BASIC",
+              "title": "BASIC - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pascal",
+          "display": "Pascal",
+          "aliases": [
+            "Pascal"
+          ],
+          "tier": "fine",
+          "estShare": 0.0702,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Pascal_(programming_language)",
+              "title": "Pascal (programming language) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ada",
+          "display": "Ada",
+          "aliases": [
+            "Ada"
+          ],
+          "tier": "fine",
+          "estShare": 0.0614,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Ada_(programming_language)",
+              "title": "Ada (programming language) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "smalltalk",
+          "display": "Smalltalk",
+          "aliases": [
+            "Smalltalk"
+          ],
+          "tier": "fine",
+          "estShare": 0.0614,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Smalltalk",
+              "title": "Smalltalk - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pl-i",
+          "display": "PL/I",
+          "aliases": [
+            "PL/I"
+          ],
+          "tier": "fine",
+          "estShare": 0.0526,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/PL/I",
+              "title": "PL/I - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "snobol",
+          "display": "SNOBOL",
+          "aliases": [
+            "SNOBOL"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0439,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SNOBOL",
+              "title": "SNOBOL - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "simula",
+          "display": "Simula",
+          "aliases": [
+            "Simula"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0439,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Simula",
+              "title": "Simula - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "algol-68",
+          "display": "ALGOL 68",
+          "aliases": [
+            "ALGOL 68"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0351,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ALGOL_68",
+              "title": "ALGOL 68 - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rpg",
+          "display": "RPG",
+          "aliases": [
+            "RPG"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0351,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/RPG_(programming_language)",
+              "title": "RPG (programming language) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mumps",
+          "display": "MUMPS",
+          "aliases": [
+            "MUMPS"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0263,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MUMPS",
+              "title": "MUMPS - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "forth",
+          "display": "Forth",
+          "aliases": [
+            "Forth"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0263,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Forth_(programming_language)",
+              "title": "Forth (programming language) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "logo",
+          "display": "Logo",
+          "aliases": [
+            "Logo"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0263,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Logo_(programming_language)",
+              "title": "Logo (programming language) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "erlang",
+          "display": "Erlang",
+          "aliases": [
+            "Erlang"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0175,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Erlang_(programming_language)",
+              "title": "Erlang (programming language) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "prolog",
+          "display": "Prolog",
+          "aliases": [
+            "Prolog"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0175,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Prolog",
+              "title": "Prolog - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pl-0",
+          "display": "PL/0",
+          "aliases": [
+            "PL/0"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0175,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/PL/0",
+              "title": "PL/0 - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apl",
+          "display": "APL",
+          "aliases": [
+            "APL"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0175,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/APL_(programming_language)",
+              "title": "APL (programming language) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Early languages that shaped computing are listed in many references."
+    }
+  ],
+  "createdBy": {
+    "pipelineVersion": "content-v0",
+    "models": [
+      "groq:openai/gpt-oss-120b"
+    ]
+  }
+}
