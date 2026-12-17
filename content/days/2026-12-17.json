@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "dayId": "2026-12-17",
-  "number": 6,
+  "number": 16,
   "status": "published",
   "contentVersion": "h70c5e2bc5dec",
   "prompts": [
@@ -17,10 +17,7 @@
         {
           "id": "chatgpt",
           "display": "ChatGPT",
-          "aliases": [
-            "OpenAI ChatGPT",
-            "Chat GPT"
-          ],
+          "aliases": ["OpenAI ChatGPT", "Chat GPT"],
           "tier": "baseline",
           "estShare": 0.2303,
           "sources": [
@@ -34,10 +31,7 @@
         {
           "id": "grammarly",
           "display": "Grammarly",
-          "aliases": [
-            "Grammarly AI",
-            "Grammarly Writing Assistant"
-          ],
+          "aliases": ["Grammarly AI", "Grammarly Writing Assistant"],
           "tier": "fine",
           "estShare": 0.1254,
           "sources": [
@@ -51,10 +45,7 @@
         {
           "id": "jasper",
           "display": "Jasper",
-          "aliases": [
-            "Jasper AI",
-            "Jasper.ai"
-          ],
+          "aliases": ["Jasper AI", "Jasper.ai"],
           "tier": "fine",
           "estShare": 0.094,
           "sources": [
@@ -68,10 +59,7 @@
         {
           "id": "claude",
           "display": "Claude",
-          "aliases": [
-            "Anthropic Claude",
-            "Claude AI"
-          ],
+          "aliases": ["Anthropic Claude", "Claude AI"],
           "tier": "fine",
           "estShare": 0.0836,
           "sources": [
@@ -85,10 +73,7 @@
         {
           "id": "microsoft-copilot",
           "display": "Microsoft Copilot",
-          "aliases": [
-            "Copilot for Word",
-            "Microsoft 365 Copilot"
-          ],
+          "aliases": ["Copilot for Word", "Microsoft 365 Copilot"],
           "tier": "fine",
           "estShare": 0.0731,
           "sources": [
@@ -102,9 +87,7 @@
         {
           "id": "writesonic",
           "display": "Writesonic",
-          "aliases": [
-            "Writesonic AI"
-          ],
+          "aliases": ["Writesonic AI"],
           "tier": "fine",
           "estShare": 0.0627,
           "sources": [
@@ -118,9 +101,7 @@
         {
           "id": "copydotai",
           "display": "Copy.ai",
-          "aliases": [
-            "Copy AI"
-          ],
+          "aliases": ["Copy AI"],
           "tier": "fine",
           "estShare": 0.0522,
           "sources": [
@@ -190,9 +171,7 @@
         {
           "id": "ai21-labs",
           "display": "AI21 Labs",
-          "aliases": [
-            "AI21"
-          ],
+          "aliases": ["AI21"],
           "tier": "fine",
           "estShare": 0.0717,
           "sources": [
@@ -260,10 +239,7 @@
         {
           "id": "apple",
           "display": "Apple",
-          "aliases": [
-            "Apple Inc.",
-            "Apple Computers"
-          ],
+          "aliases": ["Apple Inc.", "Apple Computers"],
           "tier": "baseline",
           "estShare": 0.2333,
           "sources": [
@@ -277,9 +253,7 @@
         {
           "id": "dell",
           "display": "Dell",
-          "aliases": [
-            "Dell Inc."
-          ],
+          "aliases": ["Dell Inc."],
           "tier": "baseline",
           "estShare": 0.1864,
           "sources": [
@@ -293,9 +267,7 @@
         {
           "id": "lenovo",
           "display": "Lenovo",
-          "aliases": [
-            "Lenovo Group Limited"
-          ],
+          "aliases": ["Lenovo Group Limited"],
           "tier": "fine",
           "estShare": 0.1398,
           "sources": [
@@ -309,10 +281,7 @@
         {
           "id": "hp",
           "display": "HP",
-          "aliases": [
-            "Hewlett‑Packard",
-            "HP Inc."
-          ],
+          "aliases": ["Hewlett‑Packard", "HP Inc."],
           "tier": "fine",
           "estShare": 0.1118,
           "sources": [
@@ -326,9 +295,7 @@
         {
           "id": "asus",
           "display": "Asus",
-          "aliases": [
-            "ASUS"
-          ],
+          "aliases": ["ASUS"],
           "tier": "fine",
           "estShare": 0.0746,
           "sources": [
@@ -356,9 +323,7 @@
         {
           "id": "microsoft",
           "display": "Microsoft",
-          "aliases": [
-            "Microsoft Surface"
-          ],
+          "aliases": ["Microsoft Surface"],
           "tier": "fine",
           "estShare": 0.0559,
           "sources": [
@@ -372,9 +337,7 @@
         {
           "id": "msi",
           "display": "MSI",
-          "aliases": [
-            "Micro‑Star International"
-          ],
+          "aliases": ["Micro‑Star International"],
           "tier": "emergent",
           "estShare": 0.0372,
           "sources": [
@@ -402,9 +365,7 @@
         {
           "id": "lg",
           "display": "LG",
-          "aliases": [
-            "LG Electronics"
-          ],
+          "aliases": ["LG Electronics"],
           "tier": "emergent",
           "estShare": 0.0186,
           "sources": [
@@ -432,9 +393,7 @@
         {
           "id": "google",
           "display": "Google",
-          "aliases": [
-            "Pixelbook"
-          ],
+          "aliases": ["Pixelbook"],
           "tier": "emergent",
           "estShare": 0.0139,
           "sources": [
@@ -502,10 +461,7 @@
         {
           "id": "microsoft-windows-phone",
           "display": "Microsoft Windows Phone",
-          "aliases": [
-            "Windows Phone",
-            "Windows Phone OS"
-          ],
+          "aliases": ["Windows Phone", "Windows Phone OS"],
           "tier": "baseline",
           "estShare": 0.1563,
           "sources": [
@@ -519,10 +475,7 @@
         {
           "id": "adobe-flash-player",
           "display": "Adobe Flash Player",
-          "aliases": [
-            "Flash",
-            "Adobe Flash"
-          ],
+          "aliases": ["Flash", "Adobe Flash"],
           "tier": "fine",
           "estShare": 0.1429,
           "sources": [
@@ -536,9 +489,7 @@
         {
           "id": "google-reader",
           "display": "Google Reader",
-          "aliases": [
-            "Google Reader"
-          ],
+          "aliases": ["Google Reader"],
           "tier": "fine",
           "estShare": 0.1168,
           "sources": [
@@ -552,9 +503,7 @@
         {
           "id": "microsoft-zune",
           "display": "Microsoft Zune",
-          "aliases": [
-            "Zune"
-          ],
+          "aliases": ["Zune"],
           "tier": "fine",
           "estShare": 0.0909,
           "sources": [
@@ -568,10 +517,7 @@
         {
           "id": "yahoo-messenger",
           "display": "Yahoo! Messenger",
-          "aliases": [
-            "Yahoo Messenger",
-            "Y! Messenger"
-          ],
+          "aliases": ["Yahoo Messenger", "Y! Messenger"],
           "tier": "fine",
           "estShare": 0.0779,
           "sources": [
@@ -585,9 +531,7 @@
         {
           "id": "google-wave",
           "display": "Google Wave",
-          "aliases": [
-            "Wave"
-          ],
+          "aliases": ["Wave"],
           "tier": "fine",
           "estShare": 0.0649,
           "sources": [
@@ -601,9 +545,7 @@
         {
           "id": "microsoft-frontpage",
           "display": "Microsoft FrontPage",
-          "aliases": [
-            "FrontPage"
-          ],
+          "aliases": ["FrontPage"],
           "tier": "fine",
           "estShare": 0.052,
           "sources": [
@@ -617,9 +559,7 @@
         {
           "id": "netscape-navigator",
           "display": "Netscape Navigator",
-          "aliases": [
-            "Netscape"
-          ],
+          "aliases": ["Netscape"],
           "tier": "fine",
           "estShare": 0.052,
           "sources": [
@@ -633,9 +573,7 @@
         {
           "id": "google-picasa",
           "display": "Google Picasa",
-          "aliases": [
-            "Picasa"
-          ],
+          "aliases": ["Picasa"],
           "tier": "fine",
           "estShare": 0.052,
           "sources": [
@@ -649,9 +587,7 @@
         {
           "id": "adobe-shockwave-player",
           "display": "Adobe Shockwave Player",
-          "aliases": [
-            "Shockwave"
-          ],
+          "aliases": ["Shockwave"],
           "tier": "emergent",
           "estShare": 0.0389,
           "sources": [
@@ -665,9 +601,7 @@
         {
           "id": "google-desktop",
           "display": "Google Desktop",
-          "aliases": [
-            "Google Desktop Search"
-          ],
+          "aliases": ["Google Desktop Search"],
           "tier": "emergent",
           "estShare": 0.0259,
           "sources": [
@@ -681,9 +615,7 @@
         {
           "id": "microsoft-money",
           "display": "Microsoft Money",
-          "aliases": [
-            "Money"
-          ],
+          "aliases": ["Money"],
           "tier": "emergent",
           "estShare": 0.0259,
           "sources": [
@@ -697,9 +629,7 @@
         {
           "id": "apple-aperture",
           "display": "Apple Aperture",
-          "aliases": [
-            "Aperture"
-          ],
+          "aliases": ["Aperture"],
           "tier": "emergent",
           "estShare": 0.0259,
           "sources": [
@@ -713,9 +643,7 @@
         {
           "id": "yahoo-geocities",
           "display": "Yahoo! GeoCities",
-          "aliases": [
-            "GeoCities"
-          ],
+          "aliases": ["GeoCities"],
           "tier": "emergent",
           "estShare": 0.0259,
           "sources": [
@@ -729,9 +657,7 @@
         {
           "id": "microsoft-silverlight",
           "display": "Microsoft Silverlight",
-          "aliases": [
-            "Silverlight"
-          ],
+          "aliases": ["Silverlight"],
           "tier": "emergent",
           "estShare": 0.0259,
           "sources": [
@@ -745,9 +671,7 @@
         {
           "id": "google-code",
           "display": "Google Code",
-          "aliases": [
-            "Google Code"
-          ],
+          "aliases": ["Google Code"],
           "tier": "emergent",
           "estShare": 0.0259,
           "sources": [
@@ -773,9 +697,7 @@
         {
           "id": "cobol",
           "display": "COBOL",
-          "aliases": [
-            "Common Business Oriented Language"
-          ],
+          "aliases": ["Common Business Oriented Language"],
           "tier": "fine",
           "estShare": 0.149,
           "sources": [
@@ -789,9 +711,7 @@
         {
           "id": "fortran-77",
           "display": "FORTRAN 77",
-          "aliases": [
-            "FORTRAN"
-          ],
+          "aliases": ["FORTRAN"],
           "tier": "fine",
           "estShare": 0.1236,
           "sources": [
@@ -805,9 +725,7 @@
         {
           "id": "algol-60",
           "display": "ALGOL 60",
-          "aliases": [
-            "ALGOL"
-          ],
+          "aliases": ["ALGOL"],
           "tier": "fine",
           "estShare": 0.0989,
           "sources": [
@@ -821,9 +739,7 @@
         {
           "id": "pascal",
           "display": "Pascal",
-          "aliases": [
-            "Object Pascal"
-          ],
+          "aliases": ["Object Pascal"],
           "tier": "fine",
           "estShare": 0.1112,
           "sources": [
@@ -837,9 +753,7 @@
         {
           "id": "ada-83",
           "display": "Ada 83",
-          "aliases": [
-            "Ada"
-          ],
+          "aliases": ["Ada"],
           "tier": "fine",
           "estShare": 0.0865,
           "sources": [
@@ -853,10 +767,7 @@
         {
           "id": "lisp-original",
           "display": "Lisp (original)",
-          "aliases": [
-            "Maclisp",
-            "InterLisp"
-          ],
+          "aliases": ["Maclisp", "InterLisp"],
           "tier": "fine",
           "estShare": 0.0741,
           "sources": [
@@ -870,9 +781,7 @@
         {
           "id": "smalltalk-80",
           "display": "Smalltalk-80",
-          "aliases": [
-            "Smalltalk"
-          ],
+          "aliases": ["Smalltalk"],
           "tier": "fine",
           "estShare": 0.0617,
           "sources": [
@@ -886,9 +795,7 @@
         {
           "id": "joss",
           "display": "JOSS",
-          "aliases": [
-            "Johnniac Open Shop System"
-          ],
+          "aliases": ["Johnniac Open Shop System"],
           "tier": "emergent",
           "estShare": 0.0247,
           "sources": [
@@ -902,9 +809,7 @@
         {
           "id": "snobol",
           "display": "SNOBOL",
-          "aliases": [
-            "SNOBOL4"
-          ],
+          "aliases": ["SNOBOL4"],
           "tier": "fine",
           "estShare": 0.0701,
           "sources": [
@@ -960,9 +865,7 @@
         {
           "id": "cpl",
           "display": "CPL",
-          "aliases": [
-            "Combined Programming Language"
-          ],
+          "aliases": ["Combined Programming Language"],
           "tier": "emergent",
           "estShare": 0.04,
           "sources": [
@@ -988,10 +891,7 @@
         {
           "id": "nodedotjs",
           "display": "Node.js",
-          "aliases": [
-            "Node",
-            "nodejs"
-          ],
+          "aliases": ["Node", "nodejs"],
           "tier": "slop",
           "estShare": 0.3066,
           "sources": [
@@ -1033,9 +933,7 @@
         {
           "id": "chakracore",
           "display": "ChakraCore",
-          "aliases": [
-            "Microsoft ChakraCore"
-          ],
+          "aliases": ["Microsoft ChakraCore"],
           "tier": "fine",
           "estShare": 0.0556,
           "sources": [
@@ -1049,9 +947,7 @@
         {
           "id": "graaljs",
           "display": "GraalJS",
-          "aliases": [
-            "GraalVM JavaScript"
-          ],
+          "aliases": ["GraalVM JavaScript"],
           "tier": "fine",
           "estShare": 0.0556,
           "sources": [
@@ -1149,9 +1045,7 @@
         {
           "id": "rhino",
           "display": "Rhino",
-          "aliases": [
-            "Mozilla Rhino"
-          ],
+          "aliases": ["Mozilla Rhino"],
           "tier": "fine",
           "estShare": 0.0876,
           "sources": [
@@ -1191,10 +1085,7 @@
         {
           "id": "yahoo-1994",
           "display": "Yahoo! (1994)",
-          "aliases": [
-            "Yahoo",
-            "Yahoo! Inc."
-          ],
+          "aliases": ["Yahoo", "Yahoo! Inc."],
           "tier": "fine",
           "estShare": 0.0995,
           "sources": [
@@ -1208,9 +1099,7 @@
         {
           "id": "lycos",
           "display": "Lycos",
-          "aliases": [
-            "Lycos.com"
-          ],
+          "aliases": ["Lycos.com"],
           "tier": "fine",
           "estShare": 0.0633,
           "sources": [
@@ -1224,9 +1113,7 @@
         {
           "id": "excite",
           "display": "Excite",
-          "aliases": [
-            "Excite.com"
-          ],
+          "aliases": ["Excite.com"],
           "tier": "fine",
           "estShare": 0.0543,
           "sources": [
@@ -1240,9 +1127,7 @@
         {
           "id": "altavista",
           "display": "AltaVista",
-          "aliases": [
-            "AltaVista.com"
-          ],
+          "aliases": ["AltaVista.com"],
           "tier": "fine",
           "estShare": 0.0633,
           "sources": [
@@ -1256,10 +1141,7 @@
         {
           "id": "the-internet-movie-database-imdb",
           "display": "The Internet Movie Database (IMDb)",
-          "aliases": [
-            "IMDb",
-            "Internet Movie Database"
-          ],
+          "aliases": ["IMDb", "Internet Movie Database"],
           "tier": "fine",
           "estShare": 0.0814,
           "sources": [
@@ -1273,10 +1155,7 @@
         {
           "id": "the-world-wide-web-consortium-w3c",
           "display": "The World Wide Web Consortium (W3C)",
-          "aliases": [
-            "W3C",
-            "W3C.org"
-          ],
+          "aliases": ["W3C", "W3C.org"],
           "tier": "fine",
           "estShare": 0.0723,
           "sources": [
@@ -1290,10 +1169,7 @@
         {
           "id": "the-first-amazondotcom-1995",
           "display": "The first Amazon.com (1995)",
-          "aliases": [
-            "Amazon (early)",
-            "Amazon.com"
-          ],
+          "aliases": ["Amazon (early)", "Amazon.com"],
           "tier": "fine",
           "estShare": 0.0814,
           "sources": [
@@ -1307,10 +1183,7 @@
         {
           "id": "ebay-then-auctionweb",
           "display": "eBay (then AuctionWeb)",
-          "aliases": [
-            "AuctionWeb",
-            "eBay early"
-          ],
+          "aliases": ["AuctionWeb", "eBay early"],
           "tier": "fine",
           "estShare": 0.0633,
           "sources": [
@@ -1324,9 +1197,7 @@
         {
           "id": "the-first-commercial-portal-aol-aoldotcom",
           "display": "The first commercial portal: AOL (AOL.com)",
-          "aliases": [
-            "AOL"
-          ],
+          "aliases": ["AOL"],
           "tier": "fine",
           "estShare": 0.0723,
           "sources": [
@@ -1340,9 +1211,7 @@
         {
           "id": "the-first-search-engine-archie",
           "display": "The first search engine: Archie",
-          "aliases": [
-            "Archie (search)"
-          ],
+          "aliases": ["Archie (search)"],
           "tier": "emergent",
           "estShare": 0.0362,
           "sources": [
@@ -1356,9 +1225,7 @@
         {
           "id": "the-first-web-directory-yahoo-directory",
           "display": "The first web directory: Yahoo! Directory",
-          "aliases": [
-            "Yahoo Directory"
-          ],
+          "aliases": ["Yahoo Directory"],
           "tier": "fine",
           "estShare": 0.0543,
           "sources": [
@@ -1372,9 +1239,7 @@
         {
           "id": "project-gutenberg-website-1991",
           "display": "Project Gutenberg website (1991)",
-          "aliases": [
-            "Gutenberg.org"
-          ],
+          "aliases": ["Gutenberg.org"],
           "tier": "fine",
           "estShare": 0.1477,
           "sources": [
@@ -1388,10 +1253,7 @@
         {
           "id": "hotmail-first-webmail-service-1996",
           "display": "Hotmail (first webmail service, 1996)",
-          "aliases": [
-            "Hotmail.com",
-            "MSN Hotmail"
-          ],
+          "aliases": ["Hotmail.com", "MSN Hotmail"],
           "tier": "fine",
           "estShare": 0.1107,
           "sources": [
@@ -1417,9 +1279,7 @@
         {
           "id": "html",
           "display": "HTML",
-          "aliases": [
-            "HyperText Markup Language"
-          ],
+          "aliases": ["HyperText Markup Language"],
           "tier": "baseline",
           "estShare": 0.2954,
           "sources": [
@@ -1433,9 +1293,7 @@
         {
           "id": "xml",
           "display": "XML",
-          "aliases": [
-            "eXtensible Markup Language"
-          ],
+          "aliases": ["eXtensible Markup Language"],
           "tier": "baseline",
           "estShare": 0.1776,
           "sources": [
@@ -1449,9 +1307,7 @@
         {
           "id": "markdown",
           "display": "Markdown",
-          "aliases": [
-            "MD"
-          ],
+          "aliases": ["MD"],
           "tier": "fine",
           "estShare": 0.142,
           "sources": [
@@ -1521,9 +1377,7 @@
         {
           "id": "restructuredtext",
           "display": "reStructuredText",
-          "aliases": [
-            "reST"
-          ],
+          "aliases": ["reST"],
           "tier": "emergent",
           "estShare": 0.0356,
           "sources": [
@@ -1565,9 +1419,7 @@
         {
           "id": "wikitext",
           "display": "Wikitext",
-          "aliases": [
-            "MediaWiki markup"
-          ],
+          "aliases": ["MediaWiki markup"],
           "tier": "emergent",
           "estShare": 0.0237,
           "sources": [
@@ -1595,9 +1447,7 @@
         {
           "id": "svg",
           "display": "SVG",
-          "aliases": [
-            "Scalable Vector Graphics"
-          ],
+          "aliases": ["Scalable Vector Graphics"],
           "tier": "emergent",
           "estShare": 0.0178,
           "sources": [
@@ -1642,8 +1492,6 @@
   ],
   "createdBy": {
     "pipelineVersion": "content-v0",
-    "models": [
-      "groq:openai/gpt-oss-120b"
-    ]
+    "models": ["groq:openai/gpt-oss-120b"]
   }
 }

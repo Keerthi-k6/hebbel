@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "dayId": "2026-12-16",
-  "number": 5,
+  "number": 15,
   "status": "published",
   "contentVersion": "hea1996ab320a",
   "prompts": [
@@ -33,9 +33,7 @@
         {
           "id": "gpt-3",
           "display": "GPT-3",
-          "aliases": [
-            "Generative Pre-trained Transformer 3"
-          ],
+          "aliases": ["Generative Pre-trained Transformer 3"],
           "tier": "fine",
           "estShare": 0.1267,
           "sources": [
@@ -49,9 +47,7 @@
         {
           "id": "gpt-4",
           "display": "GPT-4",
-          "aliases": [
-            "Generative Pre-trained Transformer 4"
-          ],
+          "aliases": ["Generative Pre-trained Transformer 4"],
           "tier": "fine",
           "estShare": 0.1139,
           "sources": [
@@ -65,9 +61,7 @@
         {
           "id": "t5",
           "display": "T5",
-          "aliases": [
-            "Text-to-Text Transfer Transformer"
-          ],
+          "aliases": ["Text-to-Text Transfer Transformer"],
           "tier": "fine",
           "estShare": 0.1013,
           "sources": [
@@ -81,9 +75,7 @@
         {
           "id": "roberta",
           "display": "RoBERTa",
-          "aliases": [
-            "Robustly optimized BERT approach"
-          ],
+          "aliases": ["Robustly optimized BERT approach"],
           "tier": "fine",
           "estShare": 0.0887,
           "sources": [
@@ -97,9 +89,7 @@
         {
           "id": "distilbert",
           "display": "DistilBERT",
-          "aliases": [
-            "Distilled BERT"
-          ],
+          "aliases": ["Distilled BERT"],
           "tier": "fine",
           "estShare": 0.076,
           "sources": [
@@ -113,9 +103,7 @@
         {
           "id": "albert",
           "display": "ALBERT",
-          "aliases": [
-            "A Lite BERT"
-          ],
+          "aliases": ["A Lite BERT"],
           "tier": "fine",
           "estShare": 0.0633,
           "sources": [
@@ -157,9 +145,7 @@
         {
           "id": "deberta",
           "display": "DeBERTa",
-          "aliases": [
-            "Decoding-enhanced BERT with Disentangled Attention"
-          ],
+          "aliases": ["Decoding-enhanced BERT with Disentangled Attention"],
           "tier": "fine",
           "estShare": 0.0506,
           "sources": [
@@ -173,9 +159,7 @@
         {
           "id": "vision-transformer",
           "display": "Vision Transformer",
-          "aliases": [
-            "ViT"
-          ],
+          "aliases": ["ViT"],
           "tier": "fine",
           "estShare": 0.0506,
           "sources": [
@@ -229,9 +213,7 @@
         {
           "id": "gdb",
           "display": "GDB",
-          "aliases": [
-            "GNU Debugger"
-          ],
+          "aliases": ["GNU Debugger"],
           "tier": "fine",
           "estShare": 0.1452,
           "sources": [
@@ -273,9 +255,7 @@
         {
           "id": "visual-studio-debugger",
           "display": "Visual Studio Debugger",
-          "aliases": [
-            "VS Debugger"
-          ],
+          "aliases": ["VS Debugger"],
           "tier": "fine",
           "estShare": 0.1335,
           "sources": [
@@ -303,9 +283,7 @@
         {
           "id": "jdb",
           "display": "JDB",
-          "aliases": [
-            "Java Debugger"
-          ],
+          "aliases": ["Java Debugger"],
           "tier": "fine",
           "estShare": 0.0607,
           "sources": [
@@ -319,9 +297,7 @@
         {
           "id": "pdb",
           "display": "PDB",
-          "aliases": [
-            "Python Debugger"
-          ],
+          "aliases": ["Python Debugger"],
           "tier": "emergent",
           "estShare": 0.0485,
           "sources": [
@@ -335,9 +311,7 @@
         {
           "id": "chrome-devtools",
           "display": "Chrome DevTools",
-          "aliases": [
-            "Chrome Debugger"
-          ],
+          "aliases": ["Chrome Debugger"],
           "tier": "fine",
           "estShare": 0.0728,
           "sources": [
@@ -351,9 +325,7 @@
         {
           "id": "delve",
           "display": "Delve",
-          "aliases": [
-            "Go Debugger"
-          ],
+          "aliases": ["Go Debugger"],
           "tier": "emergent",
           "estShare": 0.0364,
           "sources": [
@@ -395,9 +367,7 @@
         {
           "id": "cdb-microsoft-console-debugger",
           "display": "cdb (Microsoft Console Debugger)",
-          "aliases": [
-            "cdb"
-          ],
+          "aliases": ["cdb"],
           "tier": "fine",
           "estShare": 0.0692,
           "sources": [
@@ -437,10 +407,7 @@
         {
           "id": "google-analytics",
           "display": "Google Analytics",
-          "aliases": [
-            "GA",
-            "Google Analytics 4"
-          ],
+          "aliases": ["GA", "Google Analytics 4"],
           "tier": "slop",
           "estShare": 0.4382,
           "sources": [
@@ -454,9 +421,7 @@
         {
           "id": "matomo",
           "display": "Matomo",
-          "aliases": [
-            "Piwik"
-          ],
+          "aliases": ["Piwik"],
           "tier": "fine",
           "estShare": 0.1002,
           "sources": [
@@ -470,9 +435,7 @@
         {
           "id": "adobe-analytics",
           "display": "Adobe Analytics",
-          "aliases": [
-            "Adobe SiteCatalyst"
-          ],
+          "aliases": ["Adobe SiteCatalyst"],
           "tier": "fine",
           "estShare": 0.0877,
           "sources": [
@@ -542,9 +505,7 @@
         {
           "id": "open-web-analytics",
           "display": "Open Web Analytics",
-          "aliases": [
-            "OWA"
-          ],
+          "aliases": ["OWA"],
           "tier": "emergent",
           "estShare": 0.0188,
           "sources": [
@@ -600,9 +561,7 @@
         {
           "id": "at-internet",
           "display": "AT Internet",
-          "aliases": [
-            "AT Internet Analytics"
-          ],
+          "aliases": ["AT Internet Analytics"],
           "tier": "emergent",
           "estShare": 0.037,
           "sources": [
@@ -628,10 +587,7 @@
         {
           "id": "convolutional-neural-network-cnn",
           "display": "Convolutional Neural Network (CNN)",
-          "aliases": [
-            "CNN",
-            "ConvNet"
-          ],
+          "aliases": ["CNN", "ConvNet"],
           "tier": "fine",
           "estShare": 0.1252,
           "sources": [
@@ -645,10 +601,7 @@
         {
           "id": "recurrent-neural-network-rnn",
           "display": "Recurrent Neural Network (RNN)",
-          "aliases": [
-            "RNN",
-            "Elman network"
-          ],
+          "aliases": ["RNN", "Elman network"],
           "tier": "fine",
           "estShare": 0.0938,
           "sources": [
@@ -662,9 +615,7 @@
         {
           "id": "long-short-term-memory-lstm",
           "display": "Long Short‑Term Memory (LSTM)",
-          "aliases": [
-            "LSTM"
-          ],
+          "aliases": ["LSTM"],
           "tier": "fine",
           "estShare": 0.0834,
           "sources": [
@@ -678,9 +629,7 @@
         {
           "id": "gated-recurrent-unit-gru",
           "display": "Gated Recurrent Unit (GRU)",
-          "aliases": [
-            "GRU"
-          ],
+          "aliases": ["GRU"],
           "tier": "fine",
           "estShare": 0.0625,
           "sources": [
@@ -694,9 +643,7 @@
         {
           "id": "transformer",
           "display": "Transformer",
-          "aliases": [
-            "Transformer architecture"
-          ],
+          "aliases": ["Transformer architecture"],
           "tier": "fine",
           "estShare": 0.1146,
           "sources": [
@@ -710,9 +657,7 @@
         {
           "id": "vision-transformer-vit",
           "display": "Vision Transformer (ViT)",
-          "aliases": [
-            "ViT"
-          ],
+          "aliases": ["ViT"],
           "tier": "emergent",
           "estShare": 0.0416,
           "sources": [
@@ -726,9 +671,7 @@
         {
           "id": "residual-network-resnet",
           "display": "Residual Network (ResNet)",
-          "aliases": [
-            "ResNet"
-          ],
+          "aliases": ["ResNet"],
           "tier": "fine",
           "estShare": 0.073,
           "sources": [
@@ -742,9 +685,7 @@
         {
           "id": "densenet",
           "display": "DenseNet",
-          "aliases": [
-            "Dense Convolutional Network"
-          ],
+          "aliases": ["Dense Convolutional Network"],
           "tier": "emergent",
           "estShare": 0.0312,
           "sources": [
@@ -758,10 +699,7 @@
         {
           "id": "inception-googlenet",
           "display": "Inception (GoogLeNet)",
-          "aliases": [
-            "Inception v1",
-            "GoogLeNet"
-          ],
+          "aliases": ["Inception v1", "GoogLeNet"],
           "tier": "fine",
           "estShare": 0.052,
           "sources": [
@@ -775,10 +713,7 @@
         {
           "id": "mobilenet",
           "display": "MobileNet",
-          "aliases": [
-            "MobileNetV1",
-            "MobileNetV2"
-          ],
+          "aliases": ["MobileNetV1", "MobileNetV2"],
           "tier": "emergent",
           "estShare": 0.0416,
           "sources": [
@@ -792,9 +727,7 @@
         {
           "id": "efficientnet",
           "display": "EfficientNet",
-          "aliases": [
-            "EfficientNet-B0"
-          ],
+          "aliases": ["EfficientNet-B0"],
           "tier": "emergent",
           "estShare": 0.0312,
           "sources": [
@@ -808,9 +741,7 @@
         {
           "id": "u-net",
           "display": "U‑Net",
-          "aliases": [
-            "U-Net"
-          ],
+          "aliases": ["U-Net"],
           "tier": "fine",
           "estShare": 0.052,
           "sources": [
@@ -824,9 +755,7 @@
         {
           "id": "generative-adversarial-network-gan",
           "display": "Generative Adversarial Network (GAN)",
-          "aliases": [
-            "GAN"
-          ],
+          "aliases": ["GAN"],
           "tier": "fine",
           "estShare": 0.073,
           "sources": [
@@ -840,9 +769,7 @@
         {
           "id": "deep-belief-network-dbn",
           "display": "Deep Belief Network (DBN)",
-          "aliases": [
-            "DBN"
-          ],
+          "aliases": ["DBN"],
           "tier": "emergent",
           "estShare": 0.0208,
           "sources": [
@@ -856,9 +783,7 @@
         {
           "id": "autoencoder",
           "display": "Autoencoder",
-          "aliases": [
-            "AE"
-          ],
+          "aliases": ["AE"],
           "tier": "fine",
           "estShare": 0.0625,
           "sources": [
@@ -872,9 +797,7 @@
         {
           "id": "variational-autoencoder-vae",
           "display": "Variational Autoencoder (VAE)",
-          "aliases": [
-            "VAE"
-          ],
+          "aliases": ["VAE"],
           "tier": "emergent",
           "estShare": 0.0416,
           "sources": [
@@ -900,9 +823,7 @@
         {
           "id": "gnome-terminal",
           "display": "GNOME Terminal",
-          "aliases": [
-            "gnome-terminal"
-          ],
+          "aliases": ["gnome-terminal"],
           "tier": "fine",
           "estShare": 0.1465,
           "sources": [
@@ -1000,9 +921,7 @@
         {
           "id": "rxvt-unicode",
           "display": "rxvt-unicode",
-          "aliases": [
-            "urxvt"
-          ],
+          "aliases": ["urxvt"],
           "tier": "fine",
           "estShare": 0.0609,
           "sources": [
@@ -1112,10 +1031,7 @@
         {
           "id": "array",
           "display": "Array",
-          "aliases": [
-            "Dynamic array",
-            "Vector"
-          ],
+          "aliases": ["Dynamic array", "Vector"],
           "tier": "fine",
           "estShare": 0.1332,
           "sources": [
@@ -1129,10 +1045,7 @@
         {
           "id": "linked-list",
           "display": "Linked list",
-          "aliases": [
-            "Singly linked list",
-            "Doubly linked list"
-          ],
+          "aliases": ["Singly linked list", "Doubly linked list"],
           "tier": "fine",
           "estShare": 0.1091,
           "sources": [
@@ -1146,9 +1059,7 @@
         {
           "id": "stack",
           "display": "Stack",
-          "aliases": [
-            "LIFO stack"
-          ],
+          "aliases": ["LIFO stack"],
           "tier": "fine",
           "estShare": 0.0909,
           "sources": [
@@ -1162,9 +1073,7 @@
         {
           "id": "queue",
           "display": "Queue",
-          "aliases": [
-            "FIFO queue"
-          ],
+          "aliases": ["FIFO queue"],
           "tier": "fine",
           "estShare": 0.0849,
           "sources": [
@@ -1178,10 +1087,7 @@
         {
           "id": "binary-tree",
           "display": "Binary tree",
-          "aliases": [
-            "Binary search tree",
-            "BST"
-          ],
+          "aliases": ["Binary search tree", "BST"],
           "tier": "fine",
           "estShare": 0.0728,
           "sources": [
@@ -1195,10 +1101,7 @@
         {
           "id": "heap",
           "display": "Heap",
-          "aliases": [
-            "Binary heap",
-            "Priority queue"
-          ],
+          "aliases": ["Binary heap", "Priority queue"],
           "tier": "fine",
           "estShare": 0.0667,
           "sources": [
@@ -1212,10 +1115,7 @@
         {
           "id": "hash-table",
           "display": "Hash table",
-          "aliases": [
-            "Hash map",
-            "Dictionary"
-          ],
+          "aliases": ["Hash map", "Dictionary"],
           "tier": "fine",
           "estShare": 0.0788,
           "sources": [
@@ -1229,10 +1129,7 @@
         {
           "id": "graph",
           "display": "Graph",
-          "aliases": [
-            "Adjacency list",
-            "Adjacency matrix"
-          ],
+          "aliases": ["Adjacency list", "Adjacency matrix"],
           "tier": "fine",
           "estShare": 0.0606,
           "sources": [
@@ -1246,9 +1143,7 @@
         {
           "id": "trie",
           "display": "Trie",
-          "aliases": [
-            "Prefix tree"
-          ],
+          "aliases": ["Prefix tree"],
           "tier": "emergent",
           "estShare": 0.0424,
           "sources": [
@@ -1262,9 +1157,7 @@
         {
           "id": "set",
           "display": "Set",
-          "aliases": [
-            "Mathematical set"
-          ],
+          "aliases": ["Mathematical set"],
           "tier": "emergent",
           "estShare": 0.0364,
           "sources": [
@@ -1278,9 +1171,7 @@
         {
           "id": "deque",
           "display": "Deque",
-          "aliases": [
-            "Double-ended queue"
-          ],
+          "aliases": ["Double-ended queue"],
           "tier": "emergent",
           "estShare": 0.0303,
           "sources": [
@@ -1294,9 +1185,7 @@
         {
           "id": "bloom-filter",
           "display": "Bloom filter",
-          "aliases": [
-            "Probabilistic set"
-          ],
+          "aliases": ["Probabilistic set"],
           "tier": "emergent",
           "estShare": 0.0243,
           "sources": [
@@ -1310,9 +1199,7 @@
         {
           "id": "segment-tree",
           "display": "Segment tree",
-          "aliases": [
-            "Interval tree"
-          ],
+          "aliases": ["Interval tree"],
           "tier": "emergent",
           "estShare": 0.0181,
           "sources": [
@@ -1326,9 +1213,7 @@
         {
           "id": "fenwick-tree",
           "display": "Fenwick tree",
-          "aliases": [
-            "Binary indexed tree"
-          ],
+          "aliases": ["Binary indexed tree"],
           "tier": "emergent",
           "estShare": 0.0181,
           "sources": [
@@ -1342,9 +1227,7 @@
         {
           "id": "skip-list",
           "display": "Skip list",
-          "aliases": [
-            "Probabilistic list"
-          ],
+          "aliases": ["Probabilistic list"],
           "tier": "emergent",
           "estShare": 0.0243,
           "sources": [
@@ -1358,9 +1241,7 @@
         {
           "id": "disjoint-set",
           "display": "Disjoint set",
-          "aliases": [
-            "Union‑find"
-          ],
+          "aliases": ["Union‑find"],
           "tier": "emergent",
           "estShare": 0.0303,
           "sources": [
@@ -1374,9 +1255,7 @@
         {
           "id": "b-tree",
           "display": "B‑tree",
-          "aliases": [
-            "Balanced tree"
-          ],
+          "aliases": ["Balanced tree"],
           "tier": "emergent",
           "estShare": 0.0364,
           "sources": [
@@ -1390,9 +1269,7 @@
         {
           "id": "circular-buffer",
           "display": "Circular buffer",
-          "aliases": [
-            "Ring buffer"
-          ],
+          "aliases": ["Ring buffer"],
           "tier": "emergent",
           "estShare": 0.0303,
           "sources": [
@@ -1406,9 +1283,7 @@
         {
           "id": "sparse-matrix",
           "display": "Sparse matrix",
-          "aliases": [
-            "Compressed sparse row"
-          ],
+          "aliases": ["Compressed sparse row"],
           "tier": "emergent",
           "estShare": 0.0121,
           "sources": [
@@ -1434,9 +1309,7 @@
         {
           "id": "fortran",
           "display": "FORTRAN",
-          "aliases": [
-            "FORTRAN"
-          ],
+          "aliases": ["FORTRAN"],
           "tier": "fine",
           "estShare": 0.1055,
           "sources": [
@@ -1450,9 +1323,7 @@
         {
           "id": "cobol",
           "display": "COBOL",
-          "aliases": [
-            "COBOL"
-          ],
+          "aliases": ["COBOL"],
           "tier": "fine",
           "estShare": 0.0965,
           "sources": [
@@ -1466,9 +1337,7 @@
         {
           "id": "lisp",
           "display": "LISP",
-          "aliases": [
-            "Lisp"
-          ],
+          "aliases": ["Lisp"],
           "tier": "fine",
           "estShare": 0.0877,
           "sources": [
@@ -1482,10 +1351,7 @@
         {
           "id": "algol-60",
           "display": "ALGOL 60",
-          "aliases": [
-            "ALGOL 60",
-            "ALGOL"
-          ],
+          "aliases": ["ALGOL 60", "ALGOL"],
           "tier": "fine",
           "estShare": 0.0789,
           "sources": [
@@ -1499,9 +1365,7 @@
         {
           "id": "basic",
           "display": "BASIC",
-          "aliases": [
-            "BASIC"
-          ],
+          "aliases": ["BASIC"],
           "tier": "fine",
           "estShare": 0.0789,
           "sources": [
@@ -1515,9 +1379,7 @@
         {
           "id": "pascal",
           "display": "Pascal",
-          "aliases": [
-            "Pascal"
-          ],
+          "aliases": ["Pascal"],
           "tier": "fine",
           "estShare": 0.0702,
           "sources": [
@@ -1531,9 +1393,7 @@
         {
           "id": "ada",
           "display": "Ada",
-          "aliases": [
-            "Ada"
-          ],
+          "aliases": ["Ada"],
           "tier": "fine",
           "estShare": 0.0614,
           "sources": [
@@ -1547,9 +1407,7 @@
         {
           "id": "smalltalk",
           "display": "Smalltalk",
-          "aliases": [
-            "Smalltalk"
-          ],
+          "aliases": ["Smalltalk"],
           "tier": "fine",
           "estShare": 0.0614,
           "sources": [
@@ -1563,9 +1421,7 @@
         {
           "id": "pl-i",
           "display": "PL/I",
-          "aliases": [
-            "PL/I"
-          ],
+          "aliases": ["PL/I"],
           "tier": "fine",
           "estShare": 0.0526,
           "sources": [
@@ -1579,9 +1435,7 @@
         {
           "id": "snobol",
           "display": "SNOBOL",
-          "aliases": [
-            "SNOBOL"
-          ],
+          "aliases": ["SNOBOL"],
           "tier": "emergent",
           "estShare": 0.0439,
           "sources": [
@@ -1595,9 +1449,7 @@
         {
           "id": "simula",
           "display": "Simula",
-          "aliases": [
-            "Simula"
-          ],
+          "aliases": ["Simula"],
           "tier": "emergent",
           "estShare": 0.0439,
           "sources": [
@@ -1611,9 +1463,7 @@
         {
           "id": "algol-68",
           "display": "ALGOL 68",
-          "aliases": [
-            "ALGOL 68"
-          ],
+          "aliases": ["ALGOL 68"],
           "tier": "emergent",
           "estShare": 0.0351,
           "sources": [
@@ -1627,9 +1477,7 @@
         {
           "id": "rpg",
           "display": "RPG",
-          "aliases": [
-            "RPG"
-          ],
+          "aliases": ["RPG"],
           "tier": "emergent",
           "estShare": 0.0351,
           "sources": [
@@ -1643,9 +1491,7 @@
         {
           "id": "mumps",
           "display": "MUMPS",
-          "aliases": [
-            "MUMPS"
-          ],
+          "aliases": ["MUMPS"],
           "tier": "emergent",
           "estShare": 0.0263,
           "sources": [
@@ -1659,9 +1505,7 @@
         {
           "id": "forth",
           "display": "Forth",
-          "aliases": [
-            "Forth"
-          ],
+          "aliases": ["Forth"],
           "tier": "emergent",
           "estShare": 0.0263,
           "sources": [
@@ -1675,9 +1519,7 @@
         {
           "id": "logo",
           "display": "Logo",
-          "aliases": [
-            "Logo"
-          ],
+          "aliases": ["Logo"],
           "tier": "emergent",
           "estShare": 0.0263,
           "sources": [
@@ -1691,9 +1533,7 @@
         {
           "id": "erlang",
           "display": "Erlang",
-          "aliases": [
-            "Erlang"
-          ],
+          "aliases": ["Erlang"],
           "tier": "emergent",
           "estShare": 0.0175,
           "sources": [
@@ -1707,9 +1547,7 @@
         {
           "id": "prolog",
           "display": "Prolog",
-          "aliases": [
-            "Prolog"
-          ],
+          "aliases": ["Prolog"],
           "tier": "emergent",
           "estShare": 0.0175,
           "sources": [
@@ -1723,9 +1561,7 @@
         {
           "id": "pl-0",
           "display": "PL/0",
-          "aliases": [
-            "PL/0"
-          ],
+          "aliases": ["PL/0"],
           "tier": "emergent",
           "estShare": 0.0175,
           "sources": [
@@ -1739,9 +1575,7 @@
         {
           "id": "apl",
           "display": "APL",
-          "aliases": [
-            "APL"
-          ],
+          "aliases": ["APL"],
           "tier": "emergent",
           "estShare": 0.0175,
           "sources": [
@@ -1758,8 +1592,6 @@
   ],
   "createdBy": {
     "pipelineVersion": "content-v0",
-    "models": [
-      "groq:openai/gpt-oss-120b"
-    ]
+    "models": ["groq:openai/gpt-oss-120b"]
   }
 }
