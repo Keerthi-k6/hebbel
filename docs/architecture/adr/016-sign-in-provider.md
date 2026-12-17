@@ -103,7 +103,7 @@ Decision: ADR-013's passwordless social sign-in is implemented in the Worker (op
 
 Decided on: 2026-12-17
 
-Numbers verified by: owner, on: — . The verify-by date of 2027-01-15 stands: before P2-57 starts, the owner verifies the numbers on the provider's own pages and fills the verify column dates. This decision records the direction, not the verified numbers.
+Numbers verified by: owner, on: pending. The verify-by date of 2027-01-15 stands: before P2-57 starts, the owner verifies the numbers on the provider's own pages and fills the verify column dates. This decision records the direction, not the verified numbers.
 
 ## Consequences
 
