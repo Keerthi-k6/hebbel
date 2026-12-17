@@ -41,6 +41,31 @@ export function canSubmit(
   );
 }
 
+/**
+ * Keeps the answer field focused when a dock button is pressed (P2-70). Pressing a button
+ * moves focus to it, which blurs the field: a phone closes the keyboard, the viewport grows
+ * and the dock slides away under the thumb, so the browser drops the tap. Cancelling the
+ * press stops the focus move; the click still fires, and Enter/Space on a focused button
+ * never goes through here. It is wired to pointerdown and to mousedown, because engines
+ * differ on which of the two carries the focus change.
+ */
+export function keepFieldFocus(e: { preventDefault(): void }): void {
+  e.preventDefault();
+}
+
+/** What the form's submit runs: submits when allowed, then keeps the cursor in a live field. */
+export function submitAndRefocus(
+  e: { preventDefault(): void },
+  canSend: boolean,
+  send: () => void,
+  field: { disabled: boolean; focus(): void } | null,
+): void {
+  e.preventDefault();
+  if (canSend) send();
+  // A disabled (expired) field is left alone: there the keyboard may go.
+  if (field && !field.disabled) field.focus();
+}
+
 export interface InputBarProps {
   value: string;
   onChange: (value: string) => void;
@@ -112,10 +137,14 @@ export function InputBar({
   return (
     <form
       className="hb-inputbar"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (canSubmit(value, secondsLeft, busy)) onSubmit();
-      }}
+      onSubmit={(e) =>
+        submitAndRefocus(
+          e,
+          canSubmit(value, secondsLeft, busy),
+          onSubmit,
+          fieldRef.current,
+        )
+      }
     >
       <div className="hb-msg" id={msgId} role="status" aria-live="polite">
         {noSignal
@@ -165,6 +194,8 @@ export function InputBar({
         <button
           className="hb-send"
           type="submit"
+          onPointerDown={keepFieldFocus}
+          onMouseDown={keepFieldFocus}
           disabled={!canSubmit(value, secondsLeft, busy)}
         >
           Send
@@ -182,6 +213,8 @@ export function InputBar({
           <button
             type="button"
             className="hb-btn hb-k-secondary"
+            onPointerDown={keepFieldFocus}
+            onMouseDown={keepFieldFocus}
             onClick={() => onSendSuggestion(suggestion)}
           >
             Send {suggestion}
@@ -189,6 +222,8 @@ export function InputBar({
           <button
             type="button"
             className="hb-btn hb-k-secondary"
+            onPointerDown={keepFieldFocus}
+            onMouseDown={keepFieldFocus}
             onClick={onKeepEditing}
           >
             Keep editing
