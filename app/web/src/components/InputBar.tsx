@@ -56,7 +56,10 @@ export interface InputBarProps {
    */
   noSignalMessage?: string;
   shakeKey?: number;
-  /** Disable while the answer is being scored. */
+  /**
+   * True while the answer is being scored. The field turns read-only (it keeps focus
+   * and the keyboard) and Send is inert; neither leaves the layout.
+   */
   busy?: boolean;
   /** True while the answer is being scored: the status line says Checking answer…. */
   checking?: boolean;
@@ -148,7 +151,13 @@ export function InputBar({
           autoCorrect="off"
           spellCheck={false}
           enterKeyHint="send"
-          disabled={expired || busy}
+          // While the answer is scored the field is read-only, not disabled (P2-66):
+          // disabling a focused input blurs it and a phone closes the keyboard, which
+          // resizes the viewport and moves Send under the player's thumb. Only an expired
+          // timer disables it, because then the keyboard may go.
+          disabled={expired}
+          readOnly={busy}
+          aria-busy={busy ? "true" : undefined}
           aria-invalid={noSignal ? "true" : undefined}
           aria-describedby={msgId}
           onChange={(e) => onChange(clampAnswer(e.target.value))}
@@ -165,7 +174,7 @@ export function InputBar({
       suggestion !== undefined &&
       onSendSuggestion &&
       onKeepEditing ? (
-        <div className="hb-suggest">
+        <div className="hb-suggest hb-glass">
           {/* The suggestion is server text: React renders it as text, never as HTML. */}
           <p className="hb-suggestline" role="status">
             Did you mean {suggestion}?
