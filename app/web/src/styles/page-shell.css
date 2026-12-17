@@ -114,8 +114,8 @@
 }
 
 /* The player's own run on a day page (P2-49): a panel like the prompt sections,
-   the seven tiles in play order and the points. The island renders nothing at all
-   when this device has no stored run for the day, so there is no empty state. */
+   the seven tiles in play order and the points. A device with no stored run gets one
+   muted line instead (P2-68), and the answer islands stay silent. */
 .site-copy .hb-saved {
   margin: 0 0 var(--hb-space-16);
   padding: var(--hb-space-16);
@@ -134,6 +134,10 @@
   width: 29px;
   height: 29px;
   border-radius: 0;
+}
+.site-copy .hb-saved-note {
+  margin: 0 0 var(--hb-space-16);
+  color: var(--color-hb-muted);
 }
 .site-copy .hb-saved-points {
   margin: var(--hb-space-8) 0 0;

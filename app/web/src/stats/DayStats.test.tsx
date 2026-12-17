@@ -380,6 +380,59 @@ describe("ArchiveDayStats (the archive island)", () => {
   });
 });
 
+describe("the most-common gate (played)", () => {
+  const view = (played?: boolean) =>
+    render(
+      <DayStatsView
+        state={ready(closed())}
+        {...(played === undefined ? {} : { played })}
+      />,
+    );
+
+  it("shows the most-common section when the day was played", () => {
+    expect(view(true)).toContain("Most common answers");
+    expect(view(true)).toContain("Python");
+  });
+
+  it("shows it by default, so the recap is unchanged", () => {
+    expect(view()).toContain("Most common answers");
+  });
+
+  it("hides the section and every answer on an unplayed device, keeping players, bars and percentile (failure path)", () => {
+    const out = view(false);
+    expect(out).not.toContain("Most common answers");
+    expect(out).not.toContain("Python");
+    expect(out).not.toContain("Rust");
+    expect(out).not.toContain("of players");
+    expect(out).toContain("21 players trained on this day");
+    expect(out).toContain('aria-label="Score distribution"');
+    expect(out).toContain(
+      "You matched or beat 62% of the network on this day.",
+    );
+  });
+
+  it("DayStats passes the flag down", () => {
+    const out = render(
+      <DayStats
+        dayId="2026-12-01"
+        initial={ready(closed())}
+        played={false}
+        closed
+      />,
+    );
+    expect(out).not.toContain("Most common answers");
+  });
+
+  it("ArchiveDayStats reads the played flag with the shared helper, not its own history search", () => {
+    const src = readFileSync(
+      new URL("./DayStats.tsx", import.meta.url),
+      "utf8",
+    );
+    expect(src).toContain("findSavedDay(stored, dayId)");
+    expect(src).not.toContain("history.find");
+  });
+});
+
 describe("the archive day page", () => {
   const page = readFileSync(
     new URL("../pages/archive/[day].astro", import.meta.url),

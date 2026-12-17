@@ -8,6 +8,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { fetchDayStats } from "../game/api/stats";
 import "../play/end.css";
+import { findSavedDay } from "../archive/SavedAnswers";
 import { browserStorage, readState } from "../play/saved";
 
 /**
@@ -18,6 +19,8 @@ import { browserStorage, readState } from "../play/saved";
  * Rules it enforces (ADR-012, ADR-013):
  * - mostCommon is rendered only when the parsed response says dayClosed is true. It is never
  *   read off an open response (the fetch module's strict parse already fails one that has it).
+ * - mostCommon also needs `played` (default true, the recap's case): the archive page passes
+ *   whether this device finished the day, and an unplayed device never sees the answers (P2-68).
  * - The estimated flag is always honoured.
  * - Nothing from the response is stored, logged or sent anywhere. Every string from the
  *   response is rendered as text, never as HTML.
@@ -254,10 +257,17 @@ export interface DayStatsViewProps {
   closed?: boolean | undefined;
   /** The player's run total, to mark their bucket. */
   points?: number | null | undefined;
+  /** Whether this device played the day. Gates the most-common answers; defaults to true. */
+  played?: boolean | undefined;
 }
 
 /** The block for a given state. Pure: no fetch, no storage. */
-export function DayStatsView({ state, closed, points }: DayStatsViewProps) {
+export function DayStatsView({
+  state,
+  closed,
+  points,
+  played = true,
+}: DayStatsViewProps) {
   const isClosed = state.kind === "ready" ? state.data.dayClosed : !!closed;
   const status =
     state.kind === "error"
@@ -277,7 +287,7 @@ export function DayStatsView({ state, closed, points }: DayStatsViewProps) {
         {status}
       </p>
       {state.kind === "ready" ? (
-        <DataBlock data={state.data} points={points} />
+        <DataBlock data={state.data} points={points} played={played} />
       ) : null}
     </section>
   );
@@ -286,9 +296,11 @@ export function DayStatsView({ state, closed, points }: DayStatsViewProps) {
 function DataBlock({
   data,
   points,
+  played,
 }: {
   data: StatsResponse;
   points: number | null | undefined;
+  played: boolean;
 }) {
   const closed = data.dayClosed === true;
   const title = closed ? STATS_TITLE_CLOSED : STATS_TITLE_OPEN;
@@ -320,7 +332,7 @@ function DataBlock({
           <p className="hb-stats-line">{pct}</p>
         </>
       ) : null}
-      {data.dayClosed === true ? (
+      {data.dayClosed === true && played ? (
         <MostCommon mostCommon={data.mostCommon} />
       ) : null}
     </>
@@ -335,6 +347,8 @@ export interface DayStatsProps {
   points?: number | null | undefined;
   /** What the page expects, for copy before the data arrives. */
   closed?: boolean | undefined;
+  /** Whether this device played the day. Gates the most-common answers; defaults to true. */
+  played?: boolean | undefined;
   load?: StatsLoader | undefined;
   delayMs?: number | undefined;
   /** Seeds the state (tests, and anything that already has the data). */
@@ -347,6 +361,7 @@ export default function DayStats({
   sessionId,
   points,
   closed,
+  played,
   load,
   delayMs,
   initial,
@@ -367,12 +382,20 @@ export default function DayStats({
       ...(delayMs === undefined ? {} : { delayMs }),
     });
   }, [dayId, sessionId]);
-  return <DayStatsView state={state} closed={closed} points={points} />;
+  return (
+    <DayStatsView
+      state={state}
+      closed={closed}
+      points={points}
+      played={played}
+    />
+  );
 }
 
 /**
  * The archive day page's island (client:visible). It reads this device once after hydration
- * (the stored session id, and the saved run's points for the day) and only then fetches, so
+ * (the stored session id, and the saved run for the day: its points, and whether it exists at
+ * all, which gates the most-common answers) and only then fetches, so
  * the served HTML carries no stats and no request is made before the device is read. Archive
  * pages exist only for closed days. Nothing is written to storage.
  */
@@ -380,12 +403,15 @@ export function ArchiveDayStats({ dayId }: { dayId: string }) {
   const [device, setDevice] = useState<{
     sessionId: string | undefined;
     points: number | null;
+    played: boolean;
   } | null>(null);
   useEffect(() => {
     const stored = readState(browserStorage());
+    const record = findSavedDay(stored, dayId);
     setDevice({
       sessionId: stored?.sessionId,
-      points: stored?.history.find((r) => r.dayId === dayId)?.points ?? null,
+      points: record?.points ?? null,
+      played: record !== null,
     });
   }, [dayId]);
   if (!device) return null;
@@ -394,6 +420,7 @@ export function ArchiveDayStats({ dayId }: { dayId: string }) {
       dayId={dayId}
       sessionId={device.sessionId}
       points={device.points}
+      played={device.played}
       closed
     />
   );

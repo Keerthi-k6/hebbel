@@ -13,13 +13,17 @@ import { browserStorage, readState } from "../play/saved";
  * is read.
  *
  * Until hydration the island renders nothing, so the served HTML carries no player
- * data; a device with no saved run for that day gets no section at all, never an
- * empty "you answered nothing".
+ * data. After hydration a device with no saved run for that day gets one calm line
+ * instead of a section (P2-68): the day's answers reveal only to a device that played
+ * it, and this is the page's single note saying so. Never an empty "you answered nothing".
  */
 
 export const SAVED_HEADING = "Your run on this device";
 
 export const SAVED_POINTS_SUFFIX = "points in total.";
+
+/** The one line an unplayed device sees, once per page, in place of the run and the answers. */
+export const UNPLAYED_LINE = "Answers reveal after you've played this day.";
 
 /** One stored finished day, the shape the player-state contract keeps. */
 type DayRecord = PlayerStateV1["history"][number];
@@ -63,20 +67,26 @@ export function SavedFrame({ record }: { record: DayRecord }) {
   );
 }
 
-/**
- * The section. Renders nothing until hydration has read the device, and nothing at
- * all when this device has no finished run for the day.
- */
-export default function SavedAnswers({ dayId }: { dayId: string }) {
-  const [record, setRecord] = useState<DayRecord | null>(null);
-  useEffect(() => {
-    setRecord(readSavedDay(browserStorage(), dayId));
-  }, [dayId]);
-  if (!record) return null;
+/** The two read states: the filled section, or the one calm line. */
+export function SavedView({ record }: { record: DayRecord | null }) {
+  if (!record) return <p className="hb-saved-note">{UNPLAYED_LINE}</p>;
   return (
     <section className="hb-saved" aria-label={SAVED_HEADING}>
       <h2>{SAVED_HEADING}</h2>
       <SavedFrame record={record} />
     </section>
   );
+}
+
+/**
+ * The slot under the h1. Renders nothing until hydration has read the device; then the
+ * section for a played day, or the unplayed line.
+ */
+export default function SavedAnswers({ dayId }: { dayId: string }) {
+  const [read, setRead] = useState<{ record: DayRecord | null } | null>(null);
+  useEffect(() => {
+    setRead({ record: readSavedDay(browserStorage(), dayId) });
+  }, [dayId]);
+  if (!read) return null;
+  return <SavedView record={read.record} />;
 }
