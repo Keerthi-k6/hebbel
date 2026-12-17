@@ -9,6 +9,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createMemoryStorage } from "@hebbel/game-core";
 import { build } from "astro";
+import { act } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, describe, expect, it } from "vitest";
 import { ApiError } from "../game/api";
@@ -1421,5 +1422,505 @@ describe("production build (P1-58)", () => {
       "<script>window.__hebbelAudio = {}</script>".includes("__hebbelAudio"),
     ).toBe(true);
     expect("continueRow: domBox(sheet)".includes("continueRow")).toBe(true);
+  });
+});
+
+/*
+ * A small fake DOM, enough for React to mount the real PlayView and keep node identity, focus
+ * and events (P2-66). The repo has no jsdom or happy-dom, and node identity is what the
+ * mount test needs: React reconciles against these nodes exactly as it does in a browser.
+ * It has no layout. Disabling the focused field drops focus here, as a phone does.
+ */
+class FNode {
+  childNodes: FNode[] = [];
+  parentNode: FNode | null = null;
+  ownerDocument: unknown = null;
+  nodeType = 1;
+  get firstChild(): FNode | null {
+    return this.childNodes[0] ?? null;
+  }
+  get lastChild(): FNode | null {
+    return this.childNodes[this.childNodes.length - 1] ?? null;
+  }
+  get nextSibling(): FNode | null {
+    const p = this.parentNode;
+    if (!p) return null;
+    return p.childNodes[p.childNodes.indexOf(this) + 1] ?? null;
+  }
+  appendChild(c: FNode) {
+    return this.insertBefore(c, null);
+  }
+  insertBefore(c: FNode, ref: FNode | null) {
+    c.parentNode?.removeChild(c);
+    const i = ref ? this.childNodes.indexOf(ref) : this.childNodes.length;
+    this.childNodes.splice(i, 0, c);
+    c.parentNode = this;
+    return c;
+  }
+  removeChild(c: FNode) {
+    const i = this.childNodes.indexOf(c);
+    if (i >= 0) this.childNodes.splice(i, 1);
+    c.parentNode = null;
+    return c;
+  }
+  listeners = new Map<string, ((e: unknown) => void)[]>();
+  addEventListener(type: string, fn: (e: unknown) => void) {
+    const l = this.listeners.get(type) ?? [];
+    l.push(fn);
+    this.listeners.set(type, l);
+  }
+  removeEventListener(type: string, fn: (e: unknown) => void) {
+    const l = this.listeners.get(type) ?? [];
+    this.listeners.set(
+      type,
+      l.filter((x) => x !== fn),
+    );
+  }
+  contains(n: FNode | null): boolean {
+    for (let x = n; x; x = x.parentNode) if (x === this) return true;
+    return false;
+  }
+}
+class FText extends FNode {
+  nodeType = 3;
+  constructor(public data: string) {
+    super();
+  }
+  get nodeValue() {
+    return this.data;
+  }
+  set nodeValue(v) {
+    this.data = v;
+  }
+  get textContent() {
+    return this.data;
+  }
+  set textContent(v) {
+    this.data = v;
+  }
+}
+let activeEl: FEl | null = null;
+class FEl extends FNode {
+  attrs = new Map<string, string>();
+  style = { setProperty() {}, removeProperty() {} } as Record<string, unknown>;
+  constructor(
+    public tagName: string,
+    public namespaceURI = "http://www.w3.org/1999/xhtml",
+  ) {
+    super();
+  }
+  setAttribute(key: string, v: unknown) {
+    const k = key.toLowerCase();
+    this.attrs.set(k, String(v));
+    // React asks whether the browser supports an event by setting its on-attribute.
+    if (k.startsWith("on"))
+      (this as unknown as Record<string, unknown>)[k] = () => {};
+    if (k === "disabled" && activeEl === this) activeEl = null;
+  }
+  setAttributeNS(_n: string | null, k: string, v: unknown) {
+    this.setAttribute(k, v);
+  }
+  getAttribute(k: string) {
+    return this.attrs.get(k.toLowerCase()) ?? null;
+  }
+  hasAttribute(k: string) {
+    return this.attrs.has(k.toLowerCase());
+  }
+  removeAttribute(k: string) {
+    this.attrs.delete(k.toLowerCase());
+  }
+  removeAttributeNS(_n: string | null, k: string) {
+    this.attrs.delete(k.toLowerCase());
+  }
+  set textContent(v: string) {
+    this.childNodes = [];
+    if (v) this.appendChild(new FText(v));
+  }
+  get textContent(): string {
+    return this.childNodes.map((c) => (c as FText).textContent ?? "").join("");
+  }
+  type = "text";
+  get nodeName() {
+    return this.tagName.toUpperCase();
+  }
+  focus() {
+    if (!this.attrs.has("disabled")) activeEl = this;
+  }
+  blur() {
+    if (activeEl === this) activeEl = null;
+  }
+  get className() {
+    return this.attrs.get("class") ?? "";
+  }
+  set className(v: string) {
+    this.attrs.set("class", v);
+  }
+  get classList() {
+    const s = this;
+    return {
+      add(c: string) {
+        const l = new Set(s.className.split(/\s+/).filter(Boolean));
+        l.add(c);
+        s.className = [...l].join(" ");
+      },
+      remove(c: string) {
+        s.className = s.className
+          .split(/\s+/)
+          .filter((x) => x && x !== c)
+          .join(" ");
+      },
+      toggle(c: string, on?: boolean) {
+        const has = s.className.split(/\s+/).includes(c);
+        const want = on ?? !has;
+        if (want) this.add(c);
+        else this.remove(c);
+        return want;
+      },
+      contains(c: string) {
+        return s.className.split(/\s+/).includes(c);
+      },
+    };
+  }
+  get offsetWidth() {
+    return 0;
+  }
+  querySelector(sel: string): FEl | null {
+    return (
+      this.all().find((e) =>
+        sel.startsWith(".")
+          ? e.classList.contains(sel.slice(1))
+          : e.tagName.toLowerCase() === sel,
+      ) ?? null
+    );
+  }
+  querySelectorAll() {
+    return [];
+  }
+  all(): FEl[] {
+    const out: FEl[] = [];
+    for (const c of this.childNodes)
+      if (c instanceof FEl) out.push(c, ...c.all());
+    return out;
+  }
+  getBoundingClientRect() {
+    return {
+      x: 0,
+      y: 0,
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      width: 0,
+      height: 0,
+    };
+  }
+  select() {}
+  get options() {
+    return this.all().filter((e) => e.tagName === "OPTION");
+  }
+}
+
+function installDom() {
+  const doc: Record<string, unknown> = {};
+  const body = new FEl("body");
+  const html = new FEl("html");
+  Object.assign(doc, {
+    nodeType: 9,
+    body,
+    documentElement: html,
+    head: new FEl("head"),
+    createElement: (t: string) => {
+      const e = new FEl(t.toUpperCase());
+      e.ownerDocument = doc;
+      return e;
+    },
+    createElementNS: (ns: string, t: string) => {
+      const e = new FEl(t, ns);
+      e.ownerDocument = doc;
+      return e;
+    },
+    createTextNode: (d: string) => {
+      const t = new FText(d);
+      t.ownerDocument = doc;
+      return t;
+    },
+    addEventListener() {},
+    removeEventListener() {},
+    querySelector: () => null,
+    querySelectorAll: () => [],
+  });
+  Object.defineProperty(doc, "activeElement", {
+    get: () => activeEl ?? body,
+  });
+  body.ownerDocument = doc;
+  html.ownerDocument = doc;
+  const win = {
+    document: doc,
+    addEventListener() {},
+    removeEventListener() {},
+    history: { pushState() {}, replaceState() {}, state: null },
+    location: { pathname: "/", assign() {} },
+    matchMedia: () => ({
+      matches: false,
+      addEventListener() {},
+      removeEventListener() {},
+    }),
+    scrollTo() {},
+    getComputedStyle: () => ({}),
+    HTMLIFrameElement: class {},
+    visualViewport: undefined,
+    ResizeObserver: undefined,
+    requestAnimationFrame: (f: () => void) => setTimeout(f, 0),
+    cancelAnimationFrame: clearTimeout,
+    innerWidth: 400,
+    innerHeight: 800,
+  };
+  (doc as { defaultView: unknown }).defaultView = win;
+  const names = [
+    "window",
+    "document",
+    "IS_REACT_ACT_ENVIRONMENT",
+    "HTMLElement",
+    "SVGElement",
+    "Element",
+  ];
+  const saved = names.map(
+    (n) => [n, Object.getOwnPropertyDescriptor(globalThis, n)] as const,
+  );
+  Object.assign(globalThis, {
+    window: win,
+    document: doc,
+    IS_REACT_ACT_ENVIRONMENT: true,
+    HTMLElement: FEl,
+    SVGElement: class {},
+    Element: FEl,
+  });
+  return {
+    body,
+    win,
+    restore() {
+      activeEl = null;
+      for (const [n, desc] of saved) {
+        if (desc) Object.defineProperty(globalThis, n, desc);
+        else delete (globalThis as Record<string, unknown>)[n];
+      }
+    },
+  };
+}
+
+function fire(host: FEl, type: string, target: FEl) {
+  const ev = {
+    type,
+    target,
+    srcElement: target,
+    bubbles: true,
+    cancelable: true,
+    defaultPrevented: false,
+    timeStamp: 0,
+    isTrusted: true,
+    preventDefault() {
+      this.defaultPrevented = true;
+    },
+    stopPropagation() {},
+  };
+  for (const l of host.listeners.get(type) ?? []) l(ev);
+}
+const deferred = <T,>() => {
+  let resolve!: (v: T) => void;
+  const promise = new Promise<T>((r) => {
+    resolve = r;
+  });
+  return { promise, resolve };
+};
+
+/** What the send tap tests drive: the real PlayView in the fake DOM above. */
+async function mountPlay() {
+  const dom = installDom();
+  const t = setup();
+  const scene = fakeRenderer();
+  t.director.attach();
+  t.director.setRenderer(scene.r);
+  await t.controller.start();
+  const live: PlayActions = {
+    ...actions,
+    submit: (x) => {
+      void t.controller.submit(x);
+    },
+  };
+  const host = new FEl("div");
+  host.ownerDocument = document;
+  dom.body.appendChild(host);
+  // Loaded only now: react-dom/client reads whether a DOM exists when it first loads.
+  const { createRoot } = await import("react-dom/client");
+  const root = createRoot(host as unknown as Element);
+  const render = () =>
+    act(() => {
+      root.render(<PlayView view={t.director.getView()} actions={live} />);
+    });
+  const byClass = (c: string) =>
+    host.all().find((e) => e.classList.contains(c)) as FEl;
+  t.controller.continue();
+  await render();
+  return {
+    t,
+    render,
+    form: () => host.querySelector("form") as FEl,
+    field: () => byClass("hb-field"),
+    send: () => byClass("hb-send"),
+    phase: () => t.director.getView().snapshot.phase,
+    /** Types like a player: sets the value, then the input event React listens for. */
+    type(text: string) {
+      const f = byClass("hb-field");
+      (f as unknown as { value: string }).value = text;
+      return act(() => fire(host, "input", f));
+    },
+    /** A tap on Send, or Enter: the form's submit event. */
+    tap: () =>
+      act(() => fire(host, "submit", host.querySelector("form") as FEl)),
+    dispose() {
+      act(() => root.unmount());
+      dom.restore();
+    },
+  };
+}
+
+const noSignalReply = {
+  kind: "no_signal",
+  attemptsLeft: 2,
+  reason: "unrecognised",
+} as never;
+
+describe("the send tap survives judging and no signal (P2-66)", () => {
+  it("the form, the field and Send stay the same DOM nodes through submit, judging, no signal and retry", async () => {
+    const m = await mountPlay();
+    try {
+      const form = m.form();
+      const field = m.field();
+      const send = m.send();
+      expect(m.phase()).toBe("prompt");
+      for (let round = 0; round < 2; round++) {
+        const d = deferred<never>();
+        m.t.api.answer.mockReturnValueOnce(d.promise);
+        const p = m.t.controller.submit("zzz");
+        await flush();
+        await m.render();
+        expect(m.phase()).toBe("judging");
+        expect(m.form()).toBe(form);
+        expect(m.field()).toBe(field);
+        expect(m.send()).toBe(send);
+        d.resolve(noSignalReply);
+        await p;
+        await m.render();
+        expect(m.phase()).toBe("no_signal");
+        expect(m.form()).toBe(form);
+        expect(m.field()).toBe(field);
+        expect(m.send()).toBe(send);
+      }
+    } finally {
+      m.dispose();
+    }
+  });
+
+  it("the field keeps focus through judging and no signal, read-only and busy, never disabled", async () => {
+    const m = await mountPlay();
+    try {
+      const field = m.field();
+      field.focus();
+      expect(document.activeElement).toBe(field);
+      const d = deferred<never>();
+      m.t.api.answer.mockReturnValueOnce(d.promise);
+      const p = m.t.controller.submit("zzz");
+      await flush();
+      await m.render();
+      expect(m.phase()).toBe("judging");
+      expect(document.activeElement).toBe(field);
+      expect(field.hasAttribute("disabled")).toBe(false);
+      expect(field.hasAttribute("readonly")).toBe(true);
+      expect(field.getAttribute("aria-busy")).toBe("true");
+      expect(m.send().hasAttribute("disabled")).toBe(true);
+      d.resolve(noSignalReply);
+      await p;
+      await m.render();
+      expect(m.phase()).toBe("no_signal");
+      expect(document.activeElement).toBe(field);
+      expect(field.hasAttribute("readonly")).toBe(false);
+      expect(field.hasAttribute("aria-busy")).toBe(false);
+    } finally {
+      m.dispose();
+    }
+  });
+
+  it("a tap sends once; a second tap during judging sends nothing; the tap after no signal sends again", async () => {
+    const m = await mountPlay();
+    try {
+      await m.type("nevdia");
+      const d1 = deferred<never>();
+      m.t.api.answer.mockReturnValueOnce(d1.promise);
+      await m.tap();
+      await flush();
+      await m.render();
+      expect(m.phase()).toBe("judging");
+      expect(m.t.api.answer).toHaveBeenCalledTimes(1);
+      // The mash guard: Send is inert while busy.
+      await m.tap();
+      await flush();
+      expect(m.t.api.answer).toHaveBeenCalledTimes(1);
+      d1.resolve(noSignalReply);
+      await flush();
+      await m.render();
+      expect(m.phase()).toBe("no_signal");
+      expect(m.send().hasAttribute("disabled")).toBe(false);
+      // One tap after the verdict is one send.
+      const d2 = deferred<never>();
+      m.t.api.answer.mockReturnValueOnce(d2.promise);
+      await m.tap();
+      await flush();
+      await m.render();
+      expect(m.t.api.answer).toHaveBeenCalledTimes(2);
+      expect(m.phase()).toBe("judging");
+    } finally {
+      m.dispose();
+    }
+  });
+});
+
+describe("the answer row keeps its box (P2-66, structural)", () => {
+  const css = readFileSync(
+    fileURLToPath(new URL("../styles/game.css", import.meta.url)),
+    "utf8",
+  );
+  const rule = (selector: string) => {
+    const at = css.indexOf(`\n${selector} {`);
+    expect(at, selector).toBeGreaterThan(-1);
+    return css.slice(at, css.indexOf("}", at));
+  };
+
+  it("the status line reserves two lines, so the text appearing moves nothing", () => {
+    expect(rule(".hb-msg")).toContain("min-height: 2.8em");
+    expect(rule(".hb-msg")).toContain("line-height: 1.4");
+  });
+
+  it("the suggestion block floats above the line instead of pushing the row up", () => {
+    expect(rule(".hb-suggest")).toContain("position: absolute");
+    expect(rule(".hb-suggest")).toContain("bottom: 100%");
+    expect(rule(".hb-inputbar")).toContain("position: relative");
+  });
+
+  it("a read-only field reads as checking, and its fade is switched off by the reduced-motion rules", () => {
+    expect(css).toContain(".hb-field[readonly] {");
+    const reduced = css.slice(css.indexOf("/* Reduced motion:"));
+    expect(reduced).toContain("transition: none !important");
+    expect(reduced).toContain('[data-reduce-effects="true"]');
+    expect(reduced).toContain("prefers-reduced-motion: reduce");
+  });
+
+  it("the view does not remove the row on any round phase (failure path: a stray unmount branch)", () => {
+    const src = readFileSync(
+      fileURLToPath(new URL("./PlayView.tsx", import.meta.url)),
+      "utf8",
+    );
+    // One keyed mount for prompt, judging and no signal; the key holds the prompt, not the phase.
+    expect(src).toContain("<PromptDock key={`${s.dayId}:${s.position}`}");
+    expect(src).not.toMatch(/<PromptDock key=\{[^}]*phase/);
   });
 });

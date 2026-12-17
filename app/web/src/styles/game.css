@@ -241,13 +241,20 @@ body.hb-playing .hb-scene {
 
 /* Input bar. The field is a real input, at least 16px so iOS does not zoom on focus. */
 .hb-inputbar {
+  position: relative;
   width: 100%;
   display: flex;
   flex-direction: column;
   gap: var(--hb-space-4);
 }
 .hb-msg {
-  min-height: 1.4em;
+  /* Two lines are reserved (P2-66): the no-signal line wraps on a phone, and the row must not
+     jump when the text appears or goes. The text sits on the bottom line, next to the row. */
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  line-height: 1.4;
+  min-height: 2.8em;
   text-align: center;
   font-size: var(--hb-text-14);
   color: var(--color-hb-warn);
@@ -263,8 +270,16 @@ body.hb-playing .hb-scene {
   animation: hb-toastin 0.5s ease-out both;
 }
 /* The suggestion line and its two actions (contract change 6): "Did you mean …?" with
-   Send and Keep editing, under the input row. */
+   Send and Keep editing. The dock is anchored to the bottom, so a block in the flow would push
+   the row up the moment the verdict lands (P2-66). It floats above the status line instead, so
+   the row and Send never move. */
 .hb-suggest {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  margin-bottom: var(--hb-space-4);
+  padding: var(--hb-space-8);
   display: flex;
   flex-wrap: wrap;
   gap: var(--hb-space-8);
@@ -338,6 +353,15 @@ body.hb-playing .hb-scene {
 }
 .hb-field[aria-invalid="true"] {
   border-color: var(--color-hb-warn);
+}
+.hb-field {
+  transition: opacity 0.15s;
+}
+/* Read-only while the answer is scored: it reads as "checking", not as broken, and the
+   reduced-motion rules below turn the fade off. */
+.hb-field[readonly] {
+  opacity: 0.7;
+  cursor: progress;
 }
 .hb-field.hb-shake {
   animation: hb-shake 0.4s;
