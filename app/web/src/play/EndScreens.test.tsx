@@ -109,6 +109,61 @@ describe("the recap screen without share deps", () => {
   });
 });
 
+describe("the recap's day stats block (P2-67)", () => {
+  const recap = (stats?: Parameters<typeof RecapScreen>[0]["stats"]) =>
+    renderToStaticMarkup(
+      <RecapScreen
+        share={share()}
+        dayId="2026-12-01"
+        strip={strip}
+        menu={<span>menu</span>}
+        stats={stats}
+        onBackToResult={noop}
+        onHome={noop}
+        onHallOfFame={noop}
+      />,
+    );
+  const data = {
+    dayId: "2026-12-01",
+    dayClosed: false as const,
+    players: 8,
+    estimated: true,
+    distribution: [{ minPoints: 300, maxPoints: 399, count: 8 }],
+    percentile: 75,
+  };
+
+  it("mounts the block between the score block and the actions, quiet until it has something", () => {
+    const html = recap({ load: vi.fn() });
+    expect(html).toContain("hb-daystats");
+    expect(html.indexOf("hb-scoreblock")).toBeLessThan(
+      html.indexOf("hb-daystats"),
+    );
+    expect(html.indexOf("hb-daystats")).toBeLessThan(html.indexOf("Home"));
+    expect(html).toContain('data-state="idle"');
+  });
+
+  it("does not call the loader while rendering (no request in the served markup)", () => {
+    const load = vi.fn();
+    recap({ load });
+    expect(load).not.toHaveBeenCalled();
+  });
+
+  it("shows the seeded data with the player's points marking their bucket", () => {
+    const html = recap({ initial: { kind: "ready", data } });
+    expect(html).toContain("8 players trained today (estimate)");
+    expect(html).toContain("You matched or beat 75% of the network today");
+    expect(html).toContain("your bucket");
+    expect(html).toContain(HOME_LABEL);
+  });
+
+  it("keeps the rest of the recap when the stats fail (failure path)", () => {
+    const html = recap({ initial: { kind: "error" } });
+    expect(html).toContain("load today&#x27;s stats.");
+    expect(html).toContain(`hb-k-secondary">${HOME_LABEL}</button>`);
+    expect(html).toContain('aria-label="Run recap"');
+  });
+});
+
 describe("the menu's Home row", () => {
   it("runs the end screens' own Home when given", () => {
     const onHome = vi.fn();
