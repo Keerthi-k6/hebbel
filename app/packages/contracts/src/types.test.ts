@@ -1,14 +1,25 @@
 import { describe, expectTypeOf, it } from "vitest";
 import type { z } from "zod";
+import type {
+  AccountErrorCode,
+  AccountErrorResponse,
+  DeleteAccountRequest,
+  LinkResponse,
+  MeResponse,
+  SyncPutResponse,
+} from "./account";
 import type { AnswerRequestSchema, ErrorResponseSchema } from "./api";
 import type { ToolsConfig, ToolsEnv } from "./config";
 import type { DaySchema, PublicDaySchema, TierId } from "./content";
 import type { JudgeOutputSchema } from "./judge";
+import type { LeagueRole, StandingsRow } from "./leagues";
 import type {
   ChallengePayloadSchema,
+  PlayerAccount,
   PlayerStateV1Schema,
 } from "./player-state";
 import type { ScoreOutcomeSchema } from "./scoring";
+import type { StatsResponse } from "./stats";
 
 /** Type tests: the inferred types match the drafts in docs/architecture/contracts. Checked by tsc. */
 describe("inferred types match the drafts", () => {
@@ -77,5 +88,75 @@ describe("inferred types match the drafts", () => {
       string | undefined
     >();
     expectTypeOf<ToolsConfig["EVAL_THROTTLE_MS"]>().toEqualTypeOf<number>();
+  });
+  it("PlayerAccount matches the reserved field", () => {
+    expectTypeOf<PlayerAccount>().toEqualTypeOf<{
+      userId: string;
+      syncedAt: string | null;
+    }>();
+    expectTypeOf<
+      NonNullable<z.infer<typeof PlayerStateV1Schema>["account"]>
+    >().toEqualTypeOf<PlayerAccount>();
+  });
+  it("MeResponse is a union on signedIn with no email", () => {
+    expectTypeOf<MeResponse["signedIn"]>().toEqualTypeOf<boolean>();
+    expectTypeOf<Extract<MeResponse, { signedIn: true }>>().not.toHaveProperty(
+      "email",
+    );
+    expectTypeOf<
+      Extract<MeResponse, { signedIn: true }>["methods"]
+    >().toEqualTypeOf<("google" | "github" | "email")[]>();
+    expectTypeOf<Extract<MeResponse, { signedIn: false }>>().toEqualTypeOf<{
+      signedIn: false;
+    }>();
+  });
+  it("link, sync and delete shapes", () => {
+    expectTypeOf<LinkResponse>().toEqualTypeOf<{
+      verifiedDays: number;
+      importedDays: number;
+      alreadyLinked: boolean;
+    }>();
+    expectTypeOf<SyncPutResponse["status"]>().toEqualTypeOf<
+      "saved" | "conflict"
+    >();
+    expectTypeOf<DeleteAccountRequest>().toEqualTypeOf<{ confirm: "delete" }>();
+  });
+  it("AccountErrorCode widens only the account set", () => {
+    expectTypeOf<
+      AccountErrorResponse["error"]["code"]
+    >().toEqualTypeOf<AccountErrorCode>();
+    expectTypeOf<AccountErrorCode>().toEqualTypeOf<
+      | "bad_request"
+      | "not_found"
+      | "day_not_open"
+      | "rate_limited"
+      | "payload_too_large"
+      | "internal"
+      | "unauthorized"
+      | "forbidden"
+      | "conflict"
+    >();
+  });
+  it("league role and a standings row with no answer field", () => {
+    expectTypeOf<LeagueRole>().toEqualTypeOf<"owner" | "member">();
+    expectTypeOf<StandingsRow>().toEqualTypeOf<{
+      nickname: string;
+      points: number;
+      streak: number;
+      bestTier: TierId | null;
+      played: boolean;
+      isYou: boolean;
+    }>();
+    expectTypeOf<StandingsRow>().not.toHaveProperty("answer");
+  });
+  it("StatsResponse: only the closed arm has mostCommon", () => {
+    expectTypeOf<StatsResponse["dayClosed"]>().toEqualTypeOf<boolean>();
+    expectTypeOf<
+      Extract<StatsResponse, { dayClosed: false }>
+    >().not.toHaveProperty("mostCommon");
+    expectTypeOf<Extract<StatsResponse, { dayClosed: true }>>().toHaveProperty(
+      "mostCommon",
+    );
+    expectTypeOf<StatsResponse["percentile"]>().toEqualTypeOf<number | null>();
   });
 });
