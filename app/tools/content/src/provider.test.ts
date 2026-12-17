@@ -640,6 +640,102 @@ describe("daily limit", () => {
     expect(err).toBeInstanceOf(HttpError);
     expect(err.providerRate).toBeNull();
   });
+
+  const rpdBody = () =>
+    JSON.stringify({
+      error: {
+        message:
+          "Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_x` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m2s.",
+      },
+    });
+
+  it("reads a requests-per-day 429 as a request limit, never as tokens (P2-53)", async () => {
+    const fetchImpl: typeof fetch = async () =>
+      new Response(rpdBody(), {
+        status: 429,
+        headers: { "retry-after": "842" },
+      });
+    const provider = providerFromEnv(
+      { GROQ_API_KEY: KEY },
+      { fetch: fetchImpl, sleep: async () => {}, now: () => 1000 },
+    );
+    const err = (await provider
+      ?.complete({ task: "generate", system: "s", user: "u" })
+      .catch((e: unknown) => e)) as DailyLimitError;
+    expect(err).toBeInstanceOf(DailyLimitError);
+    expect(err.providerRate).toEqual({
+      unit: "requests",
+      limitRequests: 100,
+      usedRequests: 100,
+    });
+  });
+
+  it("does not read the token headers into a requests-per-day reply (P2-53)", async () => {
+    const fetchImpl: typeof fetch = async () =>
+      new Response(
+        JSON.stringify({
+          error: { message: "Rate limit reached on requests per day (RPD)" },
+        }),
+        {
+          status: 429,
+          headers: {
+            "retry-after": "20m",
+            "x-ratelimit-limit-tokens": "200000",
+            "x-ratelimit-remaining-tokens": "900",
+          },
+        },
+      );
+    const provider = providerFromEnv(
+      { GROQ_API_KEY: KEY },
+      { fetch: fetchImpl, sleep: async () => {} },
+    );
+    const err = (await provider
+      ?.complete({ task: "generate", system: "s", user: "u" })
+      .catch((e: unknown) => e)) as DailyLimitError;
+    expect(err).toBeInstanceOf(DailyLimitError);
+    expect(err.providerRate).toBeNull();
+  });
+
+  it("keeps a malformed daily reply body as today: no numbers, no unit (P2-53)", async () => {
+    const fetchImpl: typeof fetch = async () =>
+      new Response("not json at all", {
+        status: 429,
+        headers: { "retry-after": "20m" },
+      });
+    const provider = providerFromEnv(
+      { GROQ_API_KEY: KEY },
+      { fetch: fetchImpl, sleep: async () => {} },
+    );
+    const err = (await provider
+      ?.complete({ task: "generate", system: "s", user: "u" })
+      .catch((e: unknown) => e)) as DailyLimitError;
+    expect(err).toBeInstanceOf(DailyLimitError);
+    expect(err.providerRate).toBeNull();
+  });
+
+  it("does not treat a requests-per-minute 429 as a daily request limit (P2-53)", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const fetchImpl: typeof fetch = async () =>
+      new Response(
+        JSON.stringify({
+          error: {
+            message:
+              "Rate limit reached on requests per minute (RPM): Limit 30, Used 30",
+          },
+        }),
+        { status: 429, headers: { "retry-after": "1" } },
+      );
+    const provider = providerFromEnv(
+      { GROQ_API_KEY: KEY },
+      { fetch: fetchImpl, sleep: async () => {} },
+    );
+    const err = (await provider
+      ?.complete({ task: "generate", system: "s", user: "u" })
+      .catch((e: unknown) => e)) as HttpError;
+    expect(err).toBeInstanceOf(HttpError);
+    expect(err).not.toBeInstanceOf(DailyLimitError);
+    expect(err.providerRate).toBeNull();
+  });
 });
 
 describe("request too large (D-104)", () => {

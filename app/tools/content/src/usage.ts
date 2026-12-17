@@ -44,13 +44,34 @@ export interface UsageModelDay {
    * reconciliation add on top of the provider's number.
    */
   providerAdjustment?: number;
+  /**
+   * The calls made today, as the provider counted them (P2-53). Present only
+   * once an RPD 429 reconciled the count; it is the calls' number plus
+   * providerRequestAdjustment, so calls after the reconciliation add on top.
+   */
+  requests?: number;
+  /** The provider's used requests minus the local calls at that moment. */
+  providerRequestAdjustment?: number;
 }
 
 export interface UsageFile {
   days: Record<string, Record<string, UsageModelDay>>;
   /** The limits the provider itself named, overriding DAILY_TOKEN_LIMITS. */
   limits?: Record<string, number>;
+  /**
+   * The requests-per-day limits the provider named (P2-53). Kept beside, never
+   * inside, the token limits: a request count is not a token count.
+   */
+  requestLimits?: Record<string, number>;
 }
+
+/**
+ * A stored token limit below this is not a real tokens-per-day limit (P2-53, an
+ * estimate): the old tracker wrote a requests-per-day number (100) into the
+ * token limits, and a 100-token budget blocks every call. Nothing the provider
+ * sells for these models is this small, so loading ignores such an entry.
+ */
+export const TOKEN_LIMIT_FLOOR = 1000;
 
 export const usagePath = (root: string): string =>
   `${dirs(root).staging}/usage.json`;
@@ -93,10 +114,20 @@ export function loadUsage(root: string): UsageFile {
         typeof record.providerAdjustment === "number"
           ? record.providerAdjustment
           : 0;
+      const requestAdjustment =
+        typeof record.providerRequestAdjustment === "number"
+          ? record.providerRequestAdjustment
+          : null;
       entry[model] = {
         totalTokens: sum + adjustment,
         calls,
         ...(adjustment !== 0 ? { providerAdjustment: adjustment } : {}),
+        ...(requestAdjustment !== null
+          ? {
+              requests: calls.length + requestAdjustment,
+              providerRequestAdjustment: requestAdjustment,
+            }
+          : {}),
       };
     }
     days[day] = entry;
@@ -104,11 +135,26 @@ export function loadUsage(root: string): UsageFile {
   const limits: Record<string, number> = {};
   if (isObj(raw.limits)) {
     for (const [model, value] of Object.entries(raw.limits)) {
-      if (typeof value === "number" && Number.isFinite(value) && value > 0)
+      if (
+        typeof value === "number" &&
+        Number.isFinite(value) &&
+        value >= TOKEN_LIMIT_FLOOR
+      )
         limits[model] = value;
     }
   }
-  return { days, ...(Object.keys(limits).length > 0 ? { limits } : {}) };
+  const requestLimits: Record<string, number> = {};
+  if (isObj(raw.requestLimits)) {
+    for (const [model, value] of Object.entries(raw.requestLimits)) {
+      if (typeof value === "number" && Number.isFinite(value) && value > 0)
+        requestLimits[model] = value;
+    }
+  }
+  return {
+    days,
+    ...(Object.keys(limits).length > 0 ? { limits } : {}),
+    ...(Object.keys(requestLimits).length > 0 ? { requestLimits } : {}),
+  };
 }
 
 /** The UTC day key (YYYY-MM-DD) of a point in time. */
@@ -120,6 +166,20 @@ export function nextUtcMidnight(at: Date): Date {
   d.setUTCHours(0, 0, 0, 0);
   d.setUTCDate(d.getUTCDate() + 1);
   return d;
+}
+
+/**
+ * The resume time for a daily stop (P2-53): the provider's retry-after when it
+ * gave one and it is still ahead, else the next UTC midnight. Never a time
+ * that has already passed, and never more than one UTC day away — a reset
+ * that far out has already happened by the time it would be reached.
+ */
+export function dailyResumeAt(at: Date, retryAfterMs?: number | null): Date {
+  const midnight = nextUtcMidnight(at);
+  const latest = new Date(at.getTime() + 24 * 3_600_000);
+  if (typeof retryAfterMs !== "number" || !(retryAfterMs > 0)) return midnight;
+  const given = new Date(at.getTime() + retryAfterMs);
+  return given.getTime() > latest.getTime() ? latest : given;
 }
 
 /** Adds one returned call to the tracker file and writes it back. */
@@ -137,6 +197,7 @@ export function recordCall(
   day[model] = record;
   record.calls.push({ at: at.toISOString(), totalTokens });
   record.totalTokens += totalTokens;
+  if (record.requests !== undefined) record.requests += 1;
   writeJsonInside(dirs(root).staging, usagePath(root), usage);
 }
 
@@ -159,12 +220,31 @@ export function limitFor(root: string, model: string): number | undefined {
   return typeof override === "number" ? override : DAILY_TOKEN_LIMITS[model];
 }
 
+/** The calls a model has made on the given UTC day (P2-53, requests). */
+export function requestsOn(
+  root: string,
+  model: string,
+  dayKey: string,
+): number {
+  const record = loadUsage(root).days[dayKey]?.[model];
+  return record === undefined ? 0 : (record.requests ?? record.calls.length);
+}
+
+/** The requests-per-day limit the provider named for a model, if it has. */
+export const requestLimitFor = (
+  root: string,
+  model: string,
+): number | undefined => loadUsage(root).requestLimits?.[model];
+
 /**
  * Reconciles the tracker with the provider's own numbers (P2-46): the
  * provider's numbers win, so the running count is set to the provider's used
  * value and the limit to the provider's limit. The used value covers
  * everything the provider counted against the key today — including any calls
  * the local tracker missed — so this corrects under-counting in one step.
+ *
+ * A requests-per-day reply (P2-53) reconciles the request count and the
+ * request limit only; it never touches the token limit or the token total.
  */
 export function reconcileProviderTruth(
   root: string,
@@ -178,14 +258,24 @@ export function reconcileProviderTruth(
   usage.days[dayKey] = day;
   const record = day[model] ?? { totalTokens: 0, calls: [] };
   day[model] = record;
-  const local = record.calls.reduce((sum, c) => sum + c.totalTokens, 0);
-  record.providerAdjustment = rate.usedTokens - local;
-  record.totalTokens = rate.usedTokens;
-  writeJsonInside(dirs(root).staging, usagePath(root), {
-    days: usage.days,
-    limits: { ...(usage.limits ?? {}), [model]: rate.limitTokens },
-  });
+  if (rate.unit === "requests") {
+    record.providerRequestAdjustment = rate.usedRequests - record.calls.length;
+    record.requests = rate.usedRequests;
+    usage.requestLimits = {
+      ...(usage.requestLimits ?? {}),
+      [model]: rate.limitRequests,
+    };
+  } else {
+    const local = record.calls.reduce((sum, c) => sum + c.totalTokens, 0);
+    record.providerAdjustment = rate.usedTokens - local;
+    record.totalTokens = rate.usedTokens;
+    usage.limits = { ...(usage.limits ?? {}), [model]: rate.limitTokens };
+  }
+  writeJsonInside(dirs(root).staging, usagePath(root), usage);
 }
+
+/** The unit a daily limit counts in (P2-53). */
+export type UsageUnit = "tokens" | "requests";
 
 /**
  * The pre-call stop (D-116). Thrown before the request is sent, so nothing is
@@ -195,10 +285,18 @@ export function reconcileProviderTruth(
 export class UsageDailyLimitError extends Error {
   resumeAt: string;
   model: string;
-  constructor(message: string, resumeAt: string, model: string) {
+  /** Which daily limit stopped the run (P2-53). */
+  unit: UsageUnit;
+  constructor(
+    message: string,
+    resumeAt: string,
+    model: string,
+    unit: UsageUnit = "tokens",
+  ) {
     super(message);
     this.resumeAt = resumeAt;
     this.model = model;
+    this.unit = unit;
   }
 }
 
@@ -228,23 +326,45 @@ export function checkDailyLimit(
   at: Date,
   estimate: number,
 ): void {
-  const limit = limitFor(root, model);
-  if (limit === undefined) return;
-  const used = usedTokensOn(root, model, utcDayKey(at));
-  if (used + estimate <= limit * DAILY_LIMIT_EARLY_STOP_FRACTION) return;
-  const resumeAt = nextUtcMidnight(at).toISOString();
-  throw new UsageDailyLimitError(
-    `daily token limit for ${model}: about ${used} of ${limit} tokens are used today (tracked locally, an estimate) and the next call is estimated at ${estimate}, so the run stops before the call at the ${EARLY_STOP_PCT}% early-stop mark instead of risking a mid-step 429 at the provider. Resume at ${resumeAt} (the next UTC midnight); a rerun of the same command continues where it stopped.`,
-    resumeAt,
-    model,
-  );
+  const usage = loadUsage(root);
+  const dayKey = utcDayKey(at);
+  const resumeAt = dailyResumeAt(at).toISOString();
+  const limit = usage.limits?.[model] ?? DAILY_TOKEN_LIMITS[model];
+  if (limit !== undefined) {
+    const used = usage.days[dayKey]?.[model]?.totalTokens ?? 0;
+    if (used + estimate > limit * DAILY_LIMIT_EARLY_STOP_FRACTION)
+      throw new UsageDailyLimitError(
+        `daily token limit for ${model}: about ${used} of ${limit} tokens are used today (tracked locally, an estimate) and the next call is estimated at ${estimate}, so the run stops before the call at the ${EARLY_STOP_PCT}% early-stop mark instead of risking a mid-step 429 at the provider. Resume at ${resumeAt} (the next UTC midnight); a rerun of the same command continues where it stopped.`,
+        resumeAt,
+        model,
+        "tokens",
+      );
+  }
+  const requestLimit = usage.requestLimits?.[model];
+  if (requestLimit !== undefined) {
+    const record = usage.days[dayKey]?.[model];
+    const made = record === undefined ? 0 : requestsOf(record);
+    if (made + 1 > requestLimit * DAILY_LIMIT_EARLY_STOP_FRACTION)
+      throw new UsageDailyLimitError(
+        `daily request limit for ${model}: about ${made} of ${requestLimit} requests are made today (tracked locally, an estimate), so the run stops before the call at the ${EARLY_STOP_PCT}% early-stop mark instead of risking a mid-step 429 at the provider. Resume at ${resumeAt} (the next UTC midnight); a rerun of the same command continues where it stopped.`,
+        resumeAt,
+        model,
+        "requests",
+      );
+  }
 }
+
+/** The calls a model made in one day record: the provider's count when reconciled. */
+const requestsOf = (record: UsageModelDay): number =>
+  record.requests ?? record.calls.length;
 
 /** A limited model whose tracked usage today crossed the early-stop mark. */
 export interface EarlyStopInfo {
   model: string;
   used: number;
   limit: number;
+  /** The unit used and limit count in (P2-53); tokens unless a request limit stopped it. */
+  unit: UsageUnit;
   /** The next UTC midnight, the resume time for a daily limit. */
   resumeAt: string;
 }
@@ -253,29 +373,45 @@ export interface EarlyStopInfo {
  * The first limited model whose tracked usage today crossed the early-stop
  * mark (P2-46, an estimate), or null. The run and the fill check this before
  * each day — and the run before each provider-limit wait — so a day is never
- * started, and no wait is spent, on a budget that cannot finish it.
+ * started, and no wait is spent, on a budget that cannot finish it. A model
+ * with both a token and a request limit stops on whichever passes first, and
+ * the info names the unit (P2-53).
  */
 export function earlyStopModel(root: string, at: Date): EarlyStopInfo | null {
   const dayKey = utcDayKey(at);
   const usage = loadUsage(root);
-  for (const model of Object.keys(DAILY_TOKEN_LIMITS)) {
+  const resumeAt = dailyResumeAt(at).toISOString();
+  const models = new Set([
+    ...Object.keys(DAILY_TOKEN_LIMITS),
+    ...Object.keys(usage.requestLimits ?? {}),
+  ]);
+  for (const model of models) {
     const limit = usage.limits?.[model] ?? DAILY_TOKEN_LIMITS[model];
-    if (limit === undefined) continue;
-    const used = usage.days[dayKey]?.[model]?.totalTokens ?? 0;
-    if (used >= limit * DAILY_LIMIT_EARLY_STOP_FRACTION)
-      return {
-        model,
-        used,
-        limit,
-        resumeAt: nextUtcMidnight(at).toISOString(),
-      };
+    const record = usage.days[dayKey]?.[model];
+    if (limit !== undefined) {
+      const used = record?.totalTokens ?? 0;
+      if (used >= limit * DAILY_LIMIT_EARLY_STOP_FRACTION)
+        return { model, used, limit, unit: "tokens", resumeAt };
+    }
+    const requestLimit = usage.requestLimits?.[model];
+    if (requestLimit !== undefined) {
+      const made = record === undefined ? 0 : requestsOf(record);
+      if (made >= requestLimit * DAILY_LIMIT_EARLY_STOP_FRACTION)
+        return {
+          model,
+          used: made,
+          limit: requestLimit,
+          unit: "requests",
+          resumeAt,
+        };
+    }
   }
   return null;
 }
 
 /** The honest-stop message for an early stop (P2-46): the numbers and the resume time. */
 export const earlyStopReason = (early: EarlyStopInfo): string =>
-  `the daily token estimate for ${early.model} is about ${early.used} of ${early.limit} tokens today (tracked locally, an estimate), past the ${EARLY_STOP_PCT}% early-stop mark, so the run stops here instead of risking a mid-day 429 at the provider. Resume at ${early.resumeAt} (the next UTC midnight).`;
+  `the daily ${early.unit === "requests" ? "request" : "token"} estimate for ${early.model} is about ${early.used} of ${early.limit} ${early.unit} today (tracked locally, an estimate), past the ${EARLY_STOP_PCT}% early-stop mark, so the run stops here instead of risking a mid-day 429 at the provider. Resume at ${early.resumeAt} (the next UTC midnight).`;
 
 /** The one next step for an early stop: rerun after the resume time. */
 export const earlyStopNextStep = (resumeAt: string): string =>
@@ -310,10 +446,16 @@ export function trackingProvider(
       // The provider's numbers win (P2-46): reconcile before the attempt's
       // own tokens are added, so a retried call after a daily 429 lands on
       // top of the provider's used value.
-      if (providerRate !== null)
+      // A requests-per-day reply (P2-53) is the exception: the rejected
+      // attempt is itself a call, so it is recorded first and the provider's
+      // used count then wins over the total.
+      const requestRate = providerRate?.unit === "requests";
+      if (providerRate !== null && !requestRate)
         reconcileProviderTruth(root, model, now(), providerRate);
       if (usage !== null) lastTokens.set(model, usage.totalTokens);
       recordCall(root, model, now(), usage?.totalTokens ?? 0);
+      if (providerRate !== null && requestRate)
+        reconcileProviderTruth(root, model, now(), providerRate);
     });
   }
   const run = async (req: ModelRequest): Promise<CompleteResult> => {
@@ -373,12 +515,24 @@ export function usageLine(root: string, at: Date): string {
   const day = utcDayKey(at);
   const usage = loadUsage(root);
   const dayRecord = usage.days[day] ?? {};
-  const parts = Object.entries(DAILY_TOKEN_LIMITS).map(
-    ([model, tableLimit]) => {
-      const limit = usage.limits?.[model] ?? tableLimit;
+  const models = new Set([
+    ...Object.keys(DAILY_TOKEN_LIMITS),
+    ...Object.keys(usage.requestLimits ?? {}),
+  ]);
+  const parts = [...models].map((model) => {
+    const pieces: string[] = [];
+    const limit = usage.limits?.[model] ?? DAILY_TOKEN_LIMITS[model];
+    if (limit !== undefined) {
       const used = dayRecord[model]?.totalTokens ?? 0;
-      return `${model}: about ${used} of ${limit} tokens today (estimate)`;
-    },
-  );
+      pieces.push(`about ${used} of ${limit} tokens today (estimate)`);
+    }
+    const requestLimit = usage.requestLimits?.[model];
+    if (requestLimit !== undefined) {
+      const record = dayRecord[model];
+      const made = record === undefined ? 0 : requestsOf(record);
+      pieces.push(`about ${made} of ${requestLimit} requests today (estimate)`);
+    }
+    return `${model}: ${pieces.join(", ")}`;
+  });
   return `usage ${day} — ${parts.join("; ")}`;
 }
