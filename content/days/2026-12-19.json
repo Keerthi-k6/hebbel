@@ -1,0 +1,1581 @@
+{
+  "schemaVersion": 1,
+  "dayId": "2026-12-19",
+  "number": 18,
+  "status": "published",
+  "contentVersion": "h74546c650c53",
+  "prompts": [
+    {
+      "id": "2026-12-19-1",
+      "dayId": "2026-12-19",
+      "position": 1,
+      "text": "Name an AI image generator",
+      "category": "ai",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "stable-diffusion",
+          "display": "Stable Diffusion",
+          "aliases": ["stable-diffusion", "StableDiffusion"],
+          "tier": "baseline",
+          "estShare": 0.212,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Stable_Diffusion",
+              "title": "Stable Diffusion - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "midjourney",
+          "display": "Midjourney",
+          "aliases": ["midjourney", "MidJourney"],
+          "tier": "baseline",
+          "estShare": 0.1882,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Midjourney",
+              "title": "Midjourney - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "imagen",
+          "display": "Imagen",
+          "aliases": ["google-imagen", "Imagen"],
+          "tier": "fine",
+          "estShare": 0.0706,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Imagen_(Google)",
+              "title": "Imagen (Google) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "stable-diffusion-xl",
+          "display": "Stable Diffusion XL",
+          "aliases": ["sdxl", "StableDiffusionXL"],
+          "tier": "emergent",
+          "estShare": 0.0235,
+          "sources": [
+            {
+              "url": "https://stability.ai/blog/sdxl",
+              "title": "Stable Diffusion XL – Stability AI"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "openart-ai",
+          "display": "OpenArt AI",
+          "aliases": ["openart", "OpenArtAI"],
+          "tier": "emergent",
+          "estShare": 0.0235,
+          "sources": [
+            {
+              "url": "https://openart.ai/",
+              "title": "OpenArt AI"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "paintschainer",
+          "display": "PaintsChainer",
+          "aliases": ["paints-chainer", "PaintsChainer"],
+          "tier": "emergent",
+          "estShare": 0.0117,
+          "sources": [
+            {
+              "url": "https://github.com/pfnet/PaintsChainer",
+              "title": "PaintsChainer Repository"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "diffusionbee",
+          "display": "DiffusionBee",
+          "aliases": ["diffusionbee", "DiffusionBee"],
+          "tier": "emergent",
+          "estShare": 0.0117,
+          "sources": [
+            {
+              "url": "https://diffusionbee.com/",
+              "title": "DiffusionBee"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "starryai",
+          "display": "StarryAI",
+          "aliases": ["starryai", "StarryAI"],
+          "tier": "emergent",
+          "estShare": 0.0117,
+          "sources": [
+            {
+              "url": "https://starryai.com/",
+              "title": "StarryAI"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fotor-ai-image-generator",
+          "display": "Fotor AI Image Generator",
+          "aliases": ["fotor-ai", "FotorAI"],
+          "tier": "emergent",
+          "estShare": 0.0117,
+          "sources": [
+            {
+              "url": "https://www.fotor.com/features/ai-image-generator/",
+              "title": "Fotor AI Image Generator"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "adobe-firefly",
+          "display": "Adobe Firefly",
+          "aliases": ["Adobe Firefly AI", "Firefly"],
+          "tier": "fine",
+          "estShare": 0.1176,
+          "sources": [
+            {
+              "url": "https://www.adobe.com/sensei/generative-ai/firefly.html",
+              "title": "Adobe Firefly"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "wombo-dream",
+          "display": "Wombo Dream",
+          "aliases": ["Dream by Wombo", "Wombo AI"],
+          "tier": "fine",
+          "estShare": 0.1059,
+          "sources": [
+            {
+              "url": "https://app.wombo.art/",
+              "title": "Wombo Dream"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "deep-dream-generator",
+          "display": "Deep Dream Generator",
+          "aliases": ["DeepDream"],
+          "tier": "fine",
+          "estShare": 0.0824,
+          "sources": [
+            {
+              "url": "https://deepdreamgenerator.com/",
+              "title": "Deep Dream Generator"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pixray",
+          "display": "Pixray",
+          "aliases": ["Pixray AI"],
+          "tier": "fine",
+          "estShare": 0.0706,
+          "sources": [
+            {
+              "url": "https://github.com/pixray/pixray",
+              "title": "Pixray"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-designer",
+          "display": "Microsoft Designer",
+          "aliases": ["Designer by Microsoft"],
+          "tier": "fine",
+          "estShare": 0.0589,
+          "sources": [
+            {
+              "url": "https://designer.microsoft.com/",
+              "title": "Microsoft Designer"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known AI‑powered tools that create images from text prompts."
+    },
+    {
+      "id": "2026-12-19-2",
+      "dayId": "2026-12-19",
+      "position": 2,
+      "text": "Name a hardware maker",
+      "category": "companies",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "intel-corporation",
+          "display": "Intel Corporation",
+          "aliases": ["Intel"],
+          "tier": "fine",
+          "estShare": 0.1034,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Intel",
+              "title": "Intel"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nvidia-corporation",
+          "display": "NVIDIA Corporation",
+          "aliases": ["NVIDIA", "NVidia"],
+          "tier": "fine",
+          "estShare": 0.0948,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/NVIDIA",
+              "title": "NVIDIA"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "advanced-micro-devices",
+          "display": "Advanced Micro Devices",
+          "aliases": ["AMD", "Advanced Micro Devices, Inc."],
+          "tier": "fine",
+          "estShare": 0.0862,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Advanced_Micro_Devices",
+              "title": "Advanced Micro Devices"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apple-incdot",
+          "display": "Apple Inc.",
+          "aliases": ["Apple"],
+          "tier": "fine",
+          "estShare": 0.0776,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Apple_Inc.",
+              "title": "Apple Inc."
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "samsung-electronics",
+          "display": "Samsung Electronics",
+          "aliases": ["Samsung"],
+          "tier": "fine",
+          "estShare": 0.0776,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Samsung_Electronics",
+              "title": "Samsung Electronics"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "qualcomm",
+          "display": "Qualcomm",
+          "aliases": ["Qualcomm Incorporated"],
+          "tier": "fine",
+          "estShare": 0.069,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Qualcomm",
+              "title": "Qualcomm"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "broadcom-incdot",
+          "display": "Broadcom Inc.",
+          "aliases": ["Broadcom"],
+          "tier": "fine",
+          "estShare": 0.0603,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Broadcom_Inc.",
+              "title": "Broadcom Inc."
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "texas-instruments",
+          "display": "Texas Instruments",
+          "aliases": ["TI", "Texas Instruments Incorporated"],
+          "tier": "fine",
+          "estShare": 0.0603,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Texas_Instruments",
+              "title": "Texas Instruments"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "micron-technology",
+          "display": "Micron Technology",
+          "aliases": ["Micron"],
+          "tier": "emergent",
+          "estShare": 0.0431,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Micron_Technology",
+              "title": "Micron Technology"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sony-corporation",
+          "display": "Sony Corporation",
+          "aliases": ["Sony"],
+          "tier": "emergent",
+          "estShare": 0.0431,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Sony",
+              "title": "Sony"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lg-electronics",
+          "display": "LG Electronics",
+          "aliases": ["LG"],
+          "tier": "emergent",
+          "estShare": 0.0345,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/LG_Electronics",
+              "title": "LG Electronics"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "huawei-technologies",
+          "display": "Huawei Technologies",
+          "aliases": ["Huawei"],
+          "tier": "emergent",
+          "estShare": 0.0345,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Huawei",
+              "title": "Huawei"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lenovo-group",
+          "display": "Lenovo Group",
+          "aliases": ["Lenovo"],
+          "tier": "emergent",
+          "estShare": 0.0345,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Lenovo",
+              "title": "Lenovo"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dell-technologies",
+          "display": "Dell Technologies",
+          "aliases": ["Dell"],
+          "tier": "emergent",
+          "estShare": 0.0345,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Dell_Technologies",
+              "title": "Dell Technologies"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hp-incdot",
+          "display": "HP Inc.",
+          "aliases": ["Hewlett-Packard", "HP"],
+          "tier": "emergent",
+          "estShare": 0.0345,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/HP_Inc.",
+              "title": "HP Inc."
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "asml-holding",
+          "display": "ASML Holding",
+          "aliases": ["ASML"],
+          "tier": "emergent",
+          "estShare": 0.0259,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ASML",
+              "title": "ASML Holding"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ibm",
+          "display": "IBM",
+          "aliases": ["International Business Machines"],
+          "tier": "emergent",
+          "estShare": 0.0259,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/IBM",
+              "title": "IBM"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cisco-systems",
+          "display": "Cisco Systems",
+          "aliases": ["Cisco"],
+          "tier": "emergent",
+          "estShare": 0.0259,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Cisco_Systems",
+              "title": "Cisco Systems"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xilinx",
+          "display": "Xilinx",
+          "aliases": ["Xilinx, Inc."],
+          "tier": "emergent",
+          "estShare": 0.0172,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Xilinx",
+              "title": "Xilinx"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "stmicroelectronics",
+          "display": "STMicroelectronics",
+          "aliases": ["STMicro"],
+          "tier": "emergent",
+          "estShare": 0.0172,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/STMicroelectronics",
+              "title": "STMicroelectronics"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Numerous companies design and produce computer hardware components."
+    },
+    {
+      "id": "2026-12-19-3",
+      "dayId": "2026-12-19",
+      "position": 3,
+      "text": "Name a programming paradigm",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "object-oriented-programming",
+          "display": "Object‑oriented programming",
+          "aliases": ["OOP", "Object oriented programming"],
+          "tier": "baseline",
+          "estShare": 0.2266,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Object-oriented_programming",
+              "title": "Object-oriented programming"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "functional-programming",
+          "display": "Functional programming",
+          "aliases": ["FP", "Functional programming"],
+          "tier": "baseline",
+          "estShare": 0.1856,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Functional_programming",
+              "title": "Functional programming"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "procedural-programming",
+          "display": "Procedural programming",
+          "aliases": ["Procedural"],
+          "tier": "fine",
+          "estShare": 0.1237,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Procedural_programming",
+              "title": "Procedural programming"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "declarative-programming",
+          "display": "Declarative programming",
+          "aliases": ["Declarative"],
+          "tier": "fine",
+          "estShare": 0.0928,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Declarative_programming",
+              "title": "Declarative programming"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "logic-programming",
+          "display": "Logic programming",
+          "aliases": ["Logic"],
+          "tier": "fine",
+          "estShare": 0.0721,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Logic_programming",
+              "title": "Logic programming"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "event-driven-programming",
+          "display": "Event‑driven programming",
+          "aliases": ["Event driven", "Event‑driven"],
+          "tier": "fine",
+          "estShare": 0.0618,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Event-driven_programming",
+              "title": "Event-driven programming"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "aspect-oriented-programming",
+          "display": "Aspect‑oriented programming",
+          "aliases": ["AOP", "Aspect oriented programming"],
+          "tier": "fine",
+          "estShare": 0.0516,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Aspect-oriented_programming",
+              "title": "Aspect-oriented programming"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "parallel-programming",
+          "display": "Parallel programming",
+          "aliases": ["Parallel"],
+          "tier": "emergent",
+          "estShare": 0.0413,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Parallel_programming",
+              "title": "Parallel programming"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "reactive-programming",
+          "display": "Reactive programming",
+          "aliases": ["Reactive"],
+          "tier": "emergent",
+          "estShare": 0.0413,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Reactive_programming",
+              "title": "Reactive programming"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dataflow-programming",
+          "display": "Dataflow programming",
+          "aliases": ["Data‑flow"],
+          "tier": "emergent",
+          "estShare": 0.031,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Dataflow_programming",
+              "title": "Dataflow programming"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "imperative-programming",
+          "display": "Imperative programming",
+          "aliases": ["Imperative"],
+          "tier": "emergent",
+          "estShare": 0.031,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Imperative_programming",
+              "title": "Imperative programming"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rule-based-programming",
+          "display": "Rule‑based programming",
+          "aliases": ["Rule based"],
+          "tier": "emergent",
+          "estShare": 0.0206,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Rule-based_programming",
+              "title": "Rule-based programming"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "constraint-programming",
+          "display": "Constraint programming",
+          "aliases": ["Constraint"],
+          "tier": "emergent",
+          "estShare": 0.0103,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Constraint_programming",
+              "title": "Constraint programming"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "array-programming",
+          "display": "Array programming",
+          "aliases": ["Array‑oriented"],
+          "tier": "emergent",
+          "estShare": 0.0103,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Array_programming",
+              "title": "Array programming"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Programming styles are classified into paradigms such as object‑oriented or functional."
+    },
+    {
+      "id": "2026-12-19-4",
+      "dayId": "2026-12-19",
+      "position": 4,
+      "text": "Name a video game franchise",
+      "category": "history",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "mario",
+          "display": "Mario",
+          "aliases": ["Super Mario", "Mario series"],
+          "tier": "fine",
+          "estShare": 0.1137,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Mario",
+              "title": "Mario"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "the-legend-of-zelda",
+          "display": "The Legend of Zelda",
+          "aliases": ["Zelda", "Legend of Zelda"],
+          "tier": "fine",
+          "estShare": 0.0849,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/The_Legend_of_Zelda",
+              "title": "The Legend of Zelda"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "final-fantasy",
+          "display": "Final Fantasy",
+          "aliases": ["Final Fantasy series"],
+          "tier": "fine",
+          "estShare": 0.066,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Final_Fantasy",
+              "title": "Final Fantasy"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "call-of-duty",
+          "display": "Call of Duty",
+          "aliases": ["CoD"],
+          "tier": "fine",
+          "estShare": 0.0755,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Call_of_Duty",
+              "title": "Call of Duty"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "grand-theft-auto",
+          "display": "Grand Theft Auto",
+          "aliases": ["GTA"],
+          "tier": "fine",
+          "estShare": 0.066,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Grand_Theft_Auto",
+              "title": "Grand Theft Auto"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "assassin-s-creed",
+          "display": "Assassin's Creed",
+          "aliases": ["Assassins Creed"],
+          "tier": "fine",
+          "estShare": 0.0566,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Assassin%27s_Creed",
+              "title": "Assassin's Creed"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "resident-evil",
+          "display": "Resident Evil",
+          "aliases": ["Biohazard", "Resident Evil series"],
+          "tier": "emergent",
+          "estShare": 0.0471,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Resident_Evil",
+              "title": "Resident Evil"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "halo",
+          "display": "Halo",
+          "aliases": ["Halo series"],
+          "tier": "emergent",
+          "estShare": 0.0471,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Halo_(franchise)",
+              "title": "Halo"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "the-elder-scrolls",
+          "display": "The Elder Scrolls",
+          "aliases": ["Elder Scrolls"],
+          "tier": "emergent",
+          "estShare": 0.0377,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/The_Elder_Scrolls",
+              "title": "The Elder Scrolls"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "minecraft",
+          "display": "Minecraft",
+          "aliases": ["Minecraft series"],
+          "tier": "fine",
+          "estShare": 0.0566,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Minecraft",
+              "title": "Minecraft"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fifa",
+          "display": "FIFA",
+          "aliases": ["FIFA series", "EA Sports FIFA"],
+          "tier": "fine",
+          "estShare": 0.066,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/FIFA_(video_game_series)",
+              "title": "FIFA (video game series)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mortal-kombat",
+          "display": "Mortal Kombat",
+          "aliases": ["Mortal Kombat series"],
+          "tier": "emergent",
+          "estShare": 0.0377,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Mortal_Kombat",
+              "title": "Mortal Kombat"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "street-fighter",
+          "display": "Street Fighter",
+          "aliases": ["Street Fighter series"],
+          "tier": "emergent",
+          "estShare": 0.0377,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Street_Fighter",
+              "title": "Street Fighter"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "metal-gear",
+          "display": "Metal Gear",
+          "aliases": ["Metal Gear series"],
+          "tier": "emergent",
+          "estShare": 0.0283,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Metal_Gear",
+              "title": "Metal Gear"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "battlefield",
+          "display": "Battlefield",
+          "aliases": ["Battlefield series"],
+          "tier": "emergent",
+          "estShare": 0.0283,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Battlefield_(video_game_series)",
+              "title": "Battlefield (video game series)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "the-sims",
+          "display": "The Sims",
+          "aliases": ["Sims"],
+          "tier": "emergent",
+          "estShare": 0.0471,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/The_Sims",
+              "title": "The Sims"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tomb-raider",
+          "display": "Tomb Raider",
+          "aliases": ["Tomb Raider series"],
+          "tier": "emergent",
+          "estShare": 0.0377,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Tomb_Raider",
+              "title": "Tomb Raider"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "world-of-warcraft",
+          "display": "World of Warcraft",
+          "aliases": ["WoW", "World of Warcraft franchise"],
+          "tier": "emergent",
+          "estShare": 0.0283,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/World_of_Warcraft",
+              "title": "World of Warcraft"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "counter-strike",
+          "display": "Counter-Strike",
+          "aliases": ["CS:GO", "Counter Strike"],
+          "tier": "emergent",
+          "estShare": 0.0377,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Counter-Strike",
+              "title": "Counter-Strike"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Long‑running series have dozens of titles across consoles."
+    },
+    {
+      "id": "2026-12-19-5",
+      "dayId": "2026-12-19",
+      "position": 5,
+      "text": "Name an AI robotics platform",
+      "category": "ai",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "irobot-create-2",
+          "display": "iRobot Create 2",
+          "aliases": ["Create 2", "iRobot Create"],
+          "tier": "fine",
+          "estShare": 0.0896,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Create_2",
+              "title": "Create 2"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nvidia-isaac",
+          "display": "NVIDIA Isaac",
+          "aliases": ["Isaac SDK", "NVIDIA Isaac"],
+          "tier": "fine",
+          "estShare": 0.1152,
+          "sources": [
+            {
+              "url": "https://developer.nvidia.com/isaac",
+              "title": "NVIDIA Isaac"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ros-robot-operating-system",
+          "display": "ROS (Robot Operating System)",
+          "aliases": ["ROS", "Robot Operating System"],
+          "tier": "baseline",
+          "estShare": 0.1924,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Robot_Operating_System",
+              "title": "Robot Operating System"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "universal-robots-ur5",
+          "display": "Universal Robots UR5",
+          "aliases": ["UR5", "Universal Robots"],
+          "tier": "fine",
+          "estShare": 0.0769,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Universal_Robots",
+              "title": "Universal Robots"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "robotics-operating-system-2-ros-2",
+          "display": "Robotics Operating System 2 (ROS 2)",
+          "aliases": ["ROS 2", "ROS2"],
+          "tier": "fine",
+          "estShare": 0.1024,
+          "sources": [
+            {
+              "url": "https://docs.ros.org/en/rolling/",
+              "title": "ROS 2 Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "amazon-aws-robomaker",
+          "display": "Amazon AWS RoboMaker",
+          "aliases": ["AWS RoboMaker", "RoboMaker"],
+          "tier": "fine",
+          "estShare": 0.0896,
+          "sources": [
+            {
+              "url": "https://aws.amazon.com/robomaker/",
+              "title": "AWS RoboMaker"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "anybotics-anymal",
+          "display": "ANYbotics ANYmal",
+          "aliases": ["ANYmal", "ANYbotics"],
+          "tier": "fine",
+          "estShare": 0.0511,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ANYmal",
+              "title": "ANYmal"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bossa-nova-robotics-shelf-scanning-robot",
+          "display": "Bossa Nova Robotics Shelf‑Scanning Robot",
+          "aliases": ["Bossa Nova robot", "Shelf‑Scanning Robot"],
+          "tier": "emergent",
+          "estShare": 0.0128,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Bossa_Nova_Robotics",
+              "title": "Bossa Nova Robotics"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "softbank-pepper",
+          "display": "SoftBank Pepper",
+          "aliases": ["Pepper robot"],
+          "tier": "fine",
+          "estShare": 0.0994,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SoftBank_Robotics#Pepper",
+              "title": "SoftBank Robotics – Pepper"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "icub-humanoid",
+          "display": "iCub humanoid",
+          "aliases": ["iCub"],
+          "tier": "emergent",
+          "estShare": 0.0427,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ICub",
+              "title": "iCub"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "turtlebot-3",
+          "display": "TurtleBot 3",
+          "aliases": ["TurtleBot3"],
+          "tier": "fine",
+          "estShare": 0.0568,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/TurtleBot#TurtleBot_3",
+              "title": "TurtleBot – TurtleBot 3"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "baxter-by-rethink-robotics",
+          "display": "Baxter by Rethink Robotics",
+          "aliases": ["Baxter robot"],
+          "tier": "fine",
+          "estShare": 0.0711,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Baxter_(robot)",
+              "title": "Baxter (robot)"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Lists widely used software platforms that integrate AI for robot control and perception"
+    },
+    {
+      "id": "2026-12-19-6",
+      "dayId": "2026-12-19",
+      "position": 6,
+      "text": "Name an instruction set architecture",
+      "category": "software",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "x86",
+          "display": "x86",
+          "aliases": ["Intel 8086", "IA-32", "x86-64"],
+          "tier": "baseline",
+          "estShare": 0.2328,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/X86",
+              "title": "x86"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "arm",
+          "display": "ARM",
+          "aliases": ["Advanced RISC Machines", "AArch32", "AArch64"],
+          "tier": "baseline",
+          "estShare": 0.1937,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ARM_architecture_family",
+              "title": "ARM architecture family"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mips",
+          "display": "MIPS",
+          "aliases": ["Microprocessor without Interlocked Pipeline Stages"],
+          "tier": "fine",
+          "estShare": 0.0904,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MIPS_architecture",
+              "title": "MIPS architecture"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "risc-v",
+          "display": "RISC‑V",
+          "aliases": ["RISC-V"],
+          "tier": "baseline",
+          "estShare": 0.155,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/RISC-V",
+              "title": "RISC‑V"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "powerpc",
+          "display": "PowerPC",
+          "aliases": ["Power Architecture"],
+          "tier": "fine",
+          "estShare": 0.0646,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/PowerPC",
+              "title": "PowerPC"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sparc",
+          "display": "SPARC",
+          "aliases": ["Scalable Processor Architecture"],
+          "tier": "fine",
+          "estShare": 0.0516,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SPARC",
+              "title": "SPARC"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ia-64",
+          "display": "IA‑64",
+          "aliases": ["Itanium"],
+          "tier": "emergent",
+          "estShare": 0.0388,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/IA-64",
+              "title": "IA‑64"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "alpha",
+          "display": "Alpha",
+          "aliases": ["DEC Alpha"],
+          "tier": "emergent",
+          "estShare": 0.0258,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Alpha_instruction_set_architecture",
+              "title": "Alpha instruction set architecture"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vax",
+          "display": "VAX",
+          "aliases": ["Virtual Address eXtension"],
+          "tier": "emergent",
+          "estShare": 0.0258,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/VAX",
+              "title": "VAX"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "z-architecture",
+          "display": "z/Architecture",
+          "aliases": ["IBM z/OS architecture"],
+          "tier": "emergent",
+          "estShare": 0.0258,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Z/Architecture",
+              "title": "z/Architecture"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "6502",
+          "display": "6502",
+          "aliases": ["MOS 6502"],
+          "tier": "emergent",
+          "estShare": 0.0388,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MOS_6502",
+              "title": "MOS 6502"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "68000",
+          "display": "68000",
+          "aliases": ["Motorola 68000", "m68k"],
+          "tier": "emergent",
+          "estShare": 0.0388,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Motorola_68000",
+              "title": "Motorola 68000"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "superh",
+          "display": "SuperH",
+          "aliases": ["SH-2", "SH-4"],
+          "tier": "emergent",
+          "estShare": 0.013,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SuperH",
+              "title": "SuperH"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nios-ii",
+          "display": "Nios II",
+          "aliases": ["Altera Nios II"],
+          "tier": "frontier",
+          "estShare": 0.0051,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Nios_II",
+              "title": "Nios II"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "ISAs define the low‑level machine language that processors execute."
+    },
+    {
+      "id": "2026-12-19-7",
+      "dayId": "2026-12-19",
+      "position": 7,
+      "text": "Name a voice assistant",
+      "category": "ai",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "amazon-alexa",
+          "display": "Amazon Alexa",
+          "aliases": ["Alexa"],
+          "tier": "baseline",
+          "estShare": 0.2099,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Alexa_(virtual_assistant)",
+              "title": "Alexa (virtual assistant)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-assistant",
+          "display": "Google Assistant",
+          "aliases": ["Google Assistant"],
+          "tier": "baseline",
+          "estShare": 0.196,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Google_Assistant",
+              "title": "Google Assistant"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apple-siri",
+          "display": "Apple Siri",
+          "aliases": ["Siri"],
+          "tier": "baseline",
+          "estShare": 0.1821,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Siri",
+              "title": "Siri"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-cortana",
+          "display": "Microsoft Cortana",
+          "aliases": ["Cortana"],
+          "tier": "fine",
+          "estShare": 0.098,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Cortana_(virtual_assistant)",
+              "title": "Cortana (virtual assistant)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "samsung-bixby",
+          "display": "Samsung Bixby",
+          "aliases": ["Bixby"],
+          "tier": "fine",
+          "estShare": 0.07,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Bixby_(virtual_assistant)",
+              "title": "Bixby (virtual assistant)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "meta-m",
+          "display": "Meta M",
+          "aliases": ["M"],
+          "tier": "emergent",
+          "estShare": 0.028,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/M_(virtual_assistant)",
+              "title": "M (virtual assistant)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "alibaba-aligenie",
+          "display": "Alibaba AliGenie",
+          "aliases": ["AliGenie"],
+          "tier": "emergent",
+          "estShare": 0.028,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/AliGenie",
+              "title": "AliGenie"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mycroft-ai",
+          "display": "Mycroft AI",
+          "aliases": ["Mycroft"],
+          "tier": "emergent",
+          "estShare": 0.014,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Mycroft_AI",
+              "title": "Mycroft AI"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "huawei-celia",
+          "display": "Huawei Celia",
+          "aliases": ["Celia"],
+          "tier": "emergent",
+          "estShare": 0.014,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Celia_(virtual_assistant)",
+              "title": "Celia (virtual assistant)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lg-thinq-ai",
+          "display": "LG ThinQ AI",
+          "aliases": ["ThinQ AI"],
+          "tier": "frontier",
+          "estShare": 0.007,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/LG_ThinQ",
+              "title": "LG ThinQ"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vlingo",
+          "display": "Vlingo",
+          "aliases": ["Vlingo"],
+          "tier": "frontier",
+          "estShare": 0.007,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Vlingo",
+              "title": "Vlingo"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "naver-clova",
+          "display": "Naver Clova",
+          "aliases": ["Clova"],
+          "tier": "fine",
+          "estShare": 0.0681,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Clova_(artificial_intelligence)",
+              "title": "Clova (artificial intelligence)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "openai-chatgpt-voice-mode",
+          "display": "OpenAI ChatGPT (voice mode)",
+          "aliases": ["ChatGPT"],
+          "tier": "fine",
+          "estShare": 0.0779,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ChatGPT",
+              "title": "ChatGPT"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known voice assistants from different companies and platforms, providing a wide range of answer difficulty."
+    }
+  ],
+  "createdBy": {
+    "pipelineVersion": "content-v0",
+    "models": ["groq:openai/gpt-oss-120b"]
+  }
+}
