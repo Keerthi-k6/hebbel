@@ -1,0 +1,1802 @@
+{
+  "schemaVersion": 1,
+  "dayId": "2026-12-25",
+  "number": 24,
+  "status": "published",
+  "contentVersion": "h418552891fca",
+  "prompts": [
+    {
+      "id": "2026-12-25-1",
+      "dayId": "2026-12-25",
+      "position": 1,
+      "text": "Name a cloud computing provider",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "aws",
+          "display": "Amazon Web Services",
+          "aliases": [
+            "aws",
+            "amazon aws"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2993,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Amazon_Web_Services",
+              "title": "Amazon Web Services - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "azure",
+          "display": "Microsoft Azure",
+          "aliases": [
+            "azure"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2528,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Microsoft_Azure",
+              "title": "Microsoft Azure - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-cloud",
+          "display": "Google Cloud",
+          "aliases": [
+            "gcp",
+            "google cloud platform"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1839,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Google_Cloud_Platform",
+              "title": "Google Cloud Platform - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ibm-cloud",
+          "display": "IBM Cloud",
+          "aliases": [
+            "bluemix",
+            "ibm bluemix"
+          ],
+          "tier": "emergent",
+          "estShare": 0.046,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/IBM_Cloud",
+              "title": "IBM Cloud - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "oracle-cloud",
+          "display": "Oracle Cloud",
+          "aliases": [
+            "oci",
+            "oracle cloud infrastructure"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0344,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Oracle_Cloud",
+              "title": "Oracle Cloud - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "alibaba-cloud",
+          "display": "Alibaba Cloud",
+          "aliases": [
+            "aliyun"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0344,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Alibaba_Cloud",
+              "title": "Alibaba Cloud - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "digitalocean",
+          "display": "DigitalOcean",
+          "aliases": [
+            "digital ocean"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0344,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/DigitalOcean",
+              "title": "DigitalOcean - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "linode",
+          "display": "Linode",
+          "aliases": [
+            "akamai cloud",
+            "akamai connected cloud"
+          ],
+          "tier": "emergent",
+          "estShare": 0.023,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Linode",
+              "title": "Linode - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ovhcloud",
+          "display": "OVHcloud",
+          "aliases": [
+            "ovh"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0172,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/OVHcloud",
+              "title": "OVHcloud - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "heroku",
+          "display": "Heroku",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.023,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Heroku",
+              "title": "Heroku - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tencent-cloud",
+          "display": "Tencent Cloud",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0138,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Tencent_Cloud",
+              "title": "Tencent Cloud - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rackspace",
+          "display": "Rackspace Technology",
+          "aliases": [
+            "rackspace"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0115,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Rackspace_Technology",
+              "title": "Rackspace Technology - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "scaleway",
+          "display": "Scaleway",
+          "aliases": [
+            "online.net"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0068,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Scaleway",
+              "title": "Scaleway - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vultr",
+          "display": "Vultr",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0092,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Vultr",
+              "title": "Vultr - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kamatera",
+          "display": "Kamatera",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0046,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Kamatera",
+              "title": "Kamatera - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "netlify",
+          "display": "Netlify",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0057,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Netlify",
+              "title": "Netlify - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Cloud providers rent out computing, storage and networking on demand."
+    },
+    {
+      "id": "2026-12-25-2",
+      "dayId": "2026-12-25",
+      "position": 2,
+      "text": "Name a data visualization library",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "d3js",
+          "display": "D3.js",
+          "aliases": [
+            "d3",
+            "data-driven documents"
+          ],
+          "tier": "slop",
+          "estShare": 0.3734,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/D3.js",
+              "title": "D3.js - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "matplotlib",
+          "display": "Matplotlib",
+          "aliases": [],
+          "tier": "slop",
+          "estShare": 0.3161,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Matplotlib",
+              "title": "Matplotlib - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "chartjs",
+          "display": "Chart.js",
+          "aliases": [
+            "chart js",
+            "chartjs"
+          ],
+          "tier": "fine",
+          "estShare": 0.1006,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Chart.js",
+              "title": "Chart.js - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ggplot2",
+          "display": "ggplot2",
+          "aliases": [
+            "ggplot"
+          ],
+          "tier": "fine",
+          "estShare": 0.0863,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Ggplot2",
+              "title": "Ggplot2 - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vega",
+          "display": "Vega",
+          "aliases": [
+            "vega-lite",
+            "vega lite"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0115,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Vega_and_Vega-Lite_visualisation_grammars",
+              "title": "Vega and Vega-Lite visualisation grammars - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "anychart",
+          "display": "AnyChart",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0086,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/AnyChart",
+              "title": "AnyChart - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "seaborn",
+          "display": "Seaborn",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0115,
+          "sources": [
+            {
+              "url": "https://seaborn.pydata.org/",
+              "title": "seaborn: statistical data visualization"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vega-altair",
+          "display": "Altair",
+          "aliases": [
+            "altair",
+            "vega-altair",
+            "vega altair"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0115,
+          "sources": [
+            {
+              "url": "https://altair-viz.github.io/",
+              "title": "Vega-Altair: Declarative Visualization in Python"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "plotnine",
+          "display": "plotnine",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0115,
+          "sources": [
+            {
+              "url": "https://plotnine.org/",
+              "title": "Plotnine"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "recharts",
+          "display": "Recharts",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0115,
+          "sources": [
+            {
+              "url": "https://github.com/recharts/recharts",
+              "title": "recharts/recharts: Redefined chart library built with React and D3"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apache-echarts",
+          "display": "Apache ECharts",
+          "aliases": [
+            "echarts",
+            "e charts"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0115,
+          "sources": [
+            {
+              "url": "https://echarts.apache.org/en/index.html",
+              "title": "Apache ECharts"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nivo",
+          "display": "nivo",
+          "aliases": [
+            "nivo charts"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0115,
+          "sources": [
+            {
+              "url": "https://nivo.rocks/",
+              "title": "Home | nivo"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "victory-charts",
+          "display": "Victory",
+          "aliases": [
+            "victory charts",
+            "victory js",
+            "formidable victory"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0115,
+          "sources": [
+            {
+              "url": "https://github.com/FormidableLabs/victory",
+              "title": "FormidableLabs/victory: composable React components for building interactive data visualizations"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bokeh",
+          "display": "Bokeh",
+          "aliases": [
+            "bokeh python"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0115,
+          "sources": [
+            {
+              "url": "https://docs.bokeh.org/en/latest/",
+              "title": "Bokeh Documentation — Interactive Data Visualization"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "folium",
+          "display": "Folium",
+          "aliases": [
+            "folium maps"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0115,
+          "sources": [
+            {
+              "url": "https://python-visualization.github.io/folium/latest/",
+              "title": "Folium documentation"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Data visualization libraries turn data into charts, plots and graphs in code."
+    },
+    {
+      "id": "2026-12-25-3",
+      "dayId": "2026-12-25",
+      "position": 3,
+      "text": "Name a search engine",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "google",
+          "display": "Google Search",
+          "aliases": [
+            "google",
+            "google.com"
+          ],
+          "tier": "slop",
+          "estShare": 0.3964,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Google_Search",
+              "title": "Google Search - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bing",
+          "display": "Bing",
+          "aliases": [
+            "microsoft bing"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1982,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Microsoft_Bing",
+              "title": "Microsoft Bing - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "yahoo",
+          "display": "Yahoo Search",
+          "aliases": [
+            "yahoo",
+            "yahoo!"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1524,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Yahoo_Search",
+              "title": "Yahoo Search - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "yandex",
+          "display": "Yandex Search",
+          "aliases": [
+            "yandex"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0458,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Yandex_Search",
+              "title": "Yandex Search - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ecosia",
+          "display": "Ecosia",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0382,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Ecosia",
+              "title": "Ecosia - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "brave-search",
+          "display": "Brave Search",
+          "aliases": [
+            "brave"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0382,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Brave_Search",
+              "title": "Brave Search - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ask",
+          "display": "Ask.com",
+          "aliases": [
+            "ask jeeves",
+            "ask"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0304,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Ask.com",
+              "title": "Ask.com - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "altavista",
+          "display": "AltaVista",
+          "aliases": [
+            "alta vista"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0228,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/AltaVista",
+              "title": "AltaVista - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "startpage",
+          "display": "Startpage",
+          "aliases": [
+            "ixquick",
+            "startpage.com"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0152,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Startpage",
+              "title": "Startpage - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "qwant",
+          "display": "Qwant",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0152,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Qwant",
+              "title": "Qwant - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lycos",
+          "display": "Lycos",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0123,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Lycos",
+              "title": "Lycos - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dogpile",
+          "display": "Dogpile",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0076,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Dogpile",
+              "title": "Dogpile - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mojeek",
+          "display": "Mojeek",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0061,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Mojeek",
+              "title": "Mojeek - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "seznam",
+          "display": "Seznam",
+          "aliases": [
+            "seznam.cz"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0061,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Seznam.cz",
+              "title": "Seznam.cz - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "webcrawler",
+          "display": "WebCrawler",
+          "aliases": [
+            "web crawler"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0061,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/WebCrawler",
+              "title": "WebCrawler - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "infoseek",
+          "display": "Infoseek",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0045,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Infoseek",
+              "title": "Infoseek - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "archie",
+          "display": "Archie",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0045,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Archie_(search_engine)",
+              "title": "Archie (search engine) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Search engines index the web and rank pages for a query."
+    },
+    {
+      "id": "2026-12-25-4",
+      "dayId": "2026-12-25",
+      "position": 4,
+      "text": "Name a mobile operating system",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "android",
+          "display": "Android",
+          "aliases": [
+            "google android"
+          ],
+          "tier": "slop",
+          "estShare": 0.4003,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Android_(operating_system)",
+              "title": "Android (operating system) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ios",
+          "display": "iOS",
+          "aliases": [
+            "iphone os",
+            "apple ios"
+          ],
+          "tier": "slop",
+          "estShare": 0.3857,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/IOS",
+              "title": "IOS - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "windows-phone",
+          "display": "Windows Phone",
+          "aliases": [
+            "wp"
+          ],
+          "tier": "fine",
+          "estShare": 0.0715,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Windows_Phone",
+              "title": "Windows Phone - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "symbian",
+          "display": "Symbian",
+          "aliases": [
+            "symbian os"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0429,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Symbian",
+              "title": "Symbian - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "blackberry-10",
+          "display": "BlackBerry 10",
+          "aliases": [
+            "bb10"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0071,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/BlackBerry_10",
+              "title": "BlackBerry 10 - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "palm-os",
+          "display": "Palm OS",
+          "aliases": [
+            "garnet os"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0215,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Palm_OS",
+              "title": "Palm OS - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "firefox-os",
+          "display": "Firefox OS",
+          "aliases": [
+            "boot to gecko",
+            "b2g"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0142,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Firefox_OS",
+              "title": "Firefox OS - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kaios",
+          "display": "KaiOS",
+          "aliases": [
+            "kai os"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0142,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/KaiOS",
+              "title": "KaiOS - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "windows-mobile",
+          "display": "Windows Mobile",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0142,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Windows_Mobile",
+              "title": "Windows Mobile - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "grapheneos",
+          "display": "GrapheneOS",
+          "aliases": [
+            "graphene os"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0142,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/GrapheneOS",
+              "title": "GrapheneOS - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sailfish-os",
+          "display": "Sailfish OS",
+          "aliases": [
+            "sailfish"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0085,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Sailfish_OS",
+              "title": "Sailfish OS - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "postmarketos",
+          "display": "postmarketOS",
+          "aliases": [
+            "pmos",
+            "nura"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0057,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Nura_(operating_system)",
+              "title": "Nura (operating system) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "A mobile operating system runs on phones and similar handheld devices."
+    },
+    {
+      "id": "2026-12-25-5",
+      "dayId": "2026-12-25",
+      "position": 5,
+      "text": "Name an activation function",
+      "category": "ai",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "relu",
+          "display": "ReLU",
+          "aliases": [
+            "rectified linear unit",
+            "rectifier"
+          ],
+          "tier": "slop",
+          "estShare": 0.4663,
+          "sources": [
+            {
+              "url": "https://keras.io/api/layers/activations/",
+              "title": "Layer activation functions"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sigmoid",
+          "display": "Sigmoid",
+          "aliases": [
+            "logistic function",
+            "logistic"
+          ],
+          "tier": "slop",
+          "estShare": 0.3881,
+          "sources": [
+            {
+              "url": "https://keras.io/api/layers/activations/",
+              "title": "Layer activation functions"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gelu",
+          "display": "GELU",
+          "aliases": [
+            "gaussian error linear unit"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0465,
+          "sources": [
+            {
+              "url": "https://keras.io/api/layers/activations/",
+              "title": "Layer activation functions"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "leaky-relu",
+          "display": "Leaky ReLU",
+          "aliases": [
+            "leaky rectified linear unit"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0311,
+          "sources": [
+            {
+              "url": "https://keras.io/api/layers/activations/",
+              "title": "Layer activation functions"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "selu",
+          "display": "SELU",
+          "aliases": [
+            "scaled exponential linear unit"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0124,
+          "sources": [
+            {
+              "url": "https://keras.io/api/layers/activations/",
+              "title": "Layer activation functions"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "softplus",
+          "display": "Softplus",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0124,
+          "sources": [
+            {
+              "url": "https://keras.io/api/layers/activations/",
+              "title": "Layer activation functions"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "softsign",
+          "display": "Softsign",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0078,
+          "sources": [
+            {
+              "url": "https://keras.io/api/layers/activations/",
+              "title": "Layer activation functions"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mish",
+          "display": "Mish",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0078,
+          "sources": [
+            {
+              "url": "https://keras.io/api/layers/activations/",
+              "title": "Layer activation functions"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "relu6",
+          "display": "ReLU6",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0062,
+          "sources": [
+            {
+              "url": "https://keras.io/api/layers/activations/",
+              "title": "Layer activation functions"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hard-sigmoid",
+          "display": "Hard sigmoid",
+          "aliases": [
+            "hard-sigmoid"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0062,
+          "sources": [
+            {
+              "url": "https://keras.io/api/layers/activations/",
+              "title": "Layer activation functions"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "glu",
+          "display": "Gated linear unit",
+          "aliases": [
+            "glu"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0046,
+          "sources": [
+            {
+              "url": "https://keras.io/api/layers/activations/",
+              "title": "Layer activation functions"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "celu",
+          "display": "CELU",
+          "aliases": [
+            "continuously differentiable exponential linear unit"
+          ],
+          "tier": "frontier",
+          "estShare": 0.003,
+          "sources": [
+            {
+              "url": "https://keras.io/api/layers/activations/",
+              "title": "Layer activation functions"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sparsemax",
+          "display": "Sparsemax",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.003,
+          "sources": [
+            {
+              "url": "https://keras.io/api/layers/activations/",
+              "title": "Layer activation functions"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hard-tanh",
+          "display": "Hard tanh",
+          "aliases": [
+            "hardtanh"
+          ],
+          "tier": "frontier",
+          "estShare": 0.003,
+          "sources": [
+            {
+              "url": "https://keras.io/api/layers/activations/",
+              "title": "Layer activation functions"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "squareplus",
+          "display": "Squareplus",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0016,
+          "sources": [
+            {
+              "url": "https://keras.io/api/layers/activations/",
+              "title": "Layer activation functions"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Activation functions add non-linearity to neural network layers."
+    },
+    {
+      "id": "2026-12-25-6",
+      "dayId": "2026-12-25",
+      "position": 6,
+      "text": "Name a web hosting provider",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "bluehost",
+          "display": "Bluehost",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.2213,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Bluehost",
+              "title": "Bluehost"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hostinger",
+          "display": "Hostinger",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1476,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Hostinger",
+              "title": "Hostinger"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hostgator",
+          "display": "HostGator",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1107,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/HostGator",
+              "title": "HostGator"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "siteground",
+          "display": "SiteGround",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0922,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SiteGround",
+              "title": "SiteGround"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "namecheap",
+          "display": "Namecheap",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0922,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Namecheap",
+              "title": "Namecheap"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dreamhost",
+          "display": "DreamHost",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0554,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/DreamHost",
+              "title": "DreamHost"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "wp-engine",
+          "display": "WP Engine",
+          "aliases": [
+            "wpengine"
+          ],
+          "tier": "fine",
+          "estShare": 0.0554,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/WP_Engine",
+              "title": "WP Engine"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ionos",
+          "display": "IONOS",
+          "aliases": [
+            "1&1 ionos",
+            "1and1"
+          ],
+          "tier": "fine",
+          "estShare": 0.0554,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/IONOS",
+              "title": "IONOS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "geocities",
+          "display": "GeoCities",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0554,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/GeoCities",
+              "title": "GeoCities"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "linode",
+          "display": "Linode",
+          "aliases": [
+            "akamai cloud"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0369,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Linode",
+              "title": "Linode"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tripod",
+          "display": "Tripod",
+          "aliases": [
+            "tripod.com"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0185,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Tripod_(web_hosting)",
+              "title": "Tripod (web hosting)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "angelfire",
+          "display": "Angelfire",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0185,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Angelfire",
+              "title": "Angelfire"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "neocities",
+          "display": "Neocities",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0147,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Neocities",
+              "title": "Neocities"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "strato",
+          "display": "Strato",
+          "aliases": [
+            "strato ag"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0092,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Strato_AG",
+              "title": "Strato AG"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gandi",
+          "display": "Gandi",
+          "aliases": [
+            "gandi.net"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0092,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Gandi",
+              "title": "Gandi"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "webs",
+          "display": "Webs",
+          "aliases": [
+            "freewebs"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0074,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Freewebs",
+              "title": "Webs (web hosting)"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "A web hosting provider rents out server space and infrastructure for websites."
+    },
+    {
+      "id": "2026-12-25-7",
+      "dayId": "2026-12-25",
+      "position": 7,
+      "text": "Name a cryptographic hash function",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "md5",
+          "display": "MD5",
+          "aliases": [],
+          "tier": "slop",
+          "estShare": 0.4531,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MD5",
+              "title": "MD5"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sha-1",
+          "display": "SHA-1",
+          "aliases": [
+            "sha1"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2428,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SHA-1",
+              "title": "SHA-1"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "blake2",
+          "display": "BLAKE2",
+          "aliases": [
+            "blake2b",
+            "blake2s"
+          ],
+          "tier": "fine",
+          "estShare": 0.0566,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/BLAKE_(hash_function)",
+              "title": "BLAKE (hash function)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "blake3",
+          "display": "BLAKE3",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0486,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/BLAKE_(hash_function)",
+              "title": "BLAKE (hash function)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "blake",
+          "display": "BLAKE",
+          "aliases": [
+            "blake-256"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0242,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/BLAKE_(hash_function)",
+              "title": "BLAKE (hash function)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "whirlpool",
+          "display": "Whirlpool",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0324,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Whirlpool_(hash_function)",
+              "title": "Whirlpool (hash function)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ripemd",
+          "display": "RIPEMD",
+          "aliases": [
+            "ripemd-160",
+            "ripemd160"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0324,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/RIPEMD",
+              "title": "RIPEMD"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "md4",
+          "display": "MD4",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0162,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MD4",
+              "title": "MD4"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tiger",
+          "display": "Tiger",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0162,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Tiger_(hash_function)",
+              "title": "Tiger (hash function)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "md2",
+          "display": "MD2",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0129,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MD2_(hash_function)",
+              "title": "MD2 (hash function)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sm3",
+          "display": "SM3",
+          "aliases": [
+            "shangmi 3"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0129,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SM3_(hash_function)",
+              "title": "SM3 (hash function)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gost",
+          "display": "GOST",
+          "aliases": [
+            "gost r 34.11-94",
+            "gost hash"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0097,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/GOST_(hash_function)",
+              "title": "GOST (hash function)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "md6",
+          "display": "MD6",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.008,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MD6",
+              "title": "MD6"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "streebog",
+          "display": "Streebog",
+          "aliases": [
+            "gost r 34.11-2012"
+          ],
+          "tier": "frontier",
+          "estShare": 0.008,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Streebog",
+              "title": "Streebog"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "skein",
+          "display": "Skein",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.008,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Skein_(hash_function)",
+              "title": "Skein (hash function)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "grostl",
+          "display": "Grøstl",
+          "aliases": [
+            "groestl",
+            "grostl"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0065,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Gr%C3%B8stl",
+              "title": "Grøstl"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jh",
+          "display": "JH",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0049,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/JH_(hash_function)",
+              "title": "JH (hash function)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "has-160",
+          "display": "HAS-160",
+          "aliases": [
+            "has160"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0033,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/HAS-160",
+              "title": "HAS-160"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kupyna",
+          "display": "Kupyna",
+          "aliases": [
+            "dstu 7564"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0033,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Kupyna",
+              "title": "Kupyna"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "A cryptographic hash function maps data to a fixed-size digest that is hard to reverse."
+    }
+  ],
+  "createdBy": {
+    "pipelineVersion": "content-v0",
+    "models": [
+      "claude-agents:sonnet"
+    ]
+  }
+}
