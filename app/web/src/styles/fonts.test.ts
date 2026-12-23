@@ -87,6 +87,26 @@ describe("font token", () => {
     const body = blocks("body", read("styles/global.css")).join(";");
     expect(decl(body, "font-family")).toBe("var(--font-hb-mono)");
   });
+  it("replaces Tailwind's sans stack, so its font names never ship in the CSS", () => {
+    // The stack names "Helvetica Neue", which a typeface answer on a day can
+    // match in the live-dist leak guard (2026-12-23). It is never rendered
+    // (the body rule above), so --font-sans and the preflight fallback
+    // --default-font-family are pointed at the one token instead. The second
+    // needs "@theme inline": a plain @theme value leaves preflight's hardcoded
+    // stack as the var() fallback.
+    const css = bare(read("styles/global.css"));
+    const valueIn = (head: string, prop: string) =>
+      [...css.matchAll(new RegExp(`${head}\\s*\\{([^{}]*)\\}`, "g"))].flatMap(
+        (m) =>
+          [
+            ...(m[1] ?? "").matchAll(new RegExp(`${prop}:\\s*([^;]+);`, "g")),
+          ].map((v) => oneLine(v[1] ?? "")),
+      );
+    expect(valueIn("@theme", "--font-sans")).toEqual(["var(--font-hb-mono)"]);
+    expect(valueIn("@theme inline", "--default-font-family")).toEqual([
+      "var(--font-hb-mono, monospace)",
+    ]);
+  });
   it("the game island sets the same token on .hb-root", () => {
     const root = blocks(".hb-root", read("styles/game.css")).join(";");
     expect(decl(root, "font-family")).toBe("var(--font-hb-mono)");
@@ -100,7 +120,9 @@ describe("font token", () => {
     const cssFiles = scanTargets().filter((f) => f.endsWith(".css"));
     expect(cssFiles.length).toBeGreaterThan(2);
     for (const file of cssFiles)
-      for (const m of bare(read(file)).matchAll(/font-family:\s*([^;{}]+)/g))
+      for (const m of bare(read(file)).matchAll(
+        /(?<![\w-])font-family:\s*([^;{}]+)/g,
+      ))
         expect(oneLine(m[1] ?? ""), `${file}: ${m[1]}`).toBe(
           "var(--font-hb-mono)",
         );
