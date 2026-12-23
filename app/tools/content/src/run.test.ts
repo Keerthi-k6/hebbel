@@ -428,15 +428,15 @@ describe("content:run (P2-43)", () => {
   it("runs the range: day 1 staged and passing, day 2 generated, both pass", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
-    await stageFixtureDay(root, "2026-12-01");
-    const run1 = fakeGroq(await dayBodies("2026-12-02"));
+    await stageFixtureDay(root, "2026-12-02");
+    const run1 = fakeGroq(await dayBodies("2026-12-03"));
     const v = verifyFake(root, {
-      "2026-12-01": [{ valid: allValid(12) }],
       "2026-12-02": [{ valid: allValid(12) }],
+      "2026-12-03": [{ valid: allValid(12) }],
     });
     const result = await run(root, {
       provider: run1.provider,
-      from: "2026-12-01",
+      from: "2026-12-02",
       days: 2,
       verify: v.verify,
     });
@@ -448,7 +448,7 @@ describe("content:run (P2-43)", () => {
       steps: ["verify"],
     });
     expect(result.results[1]).toMatchObject({
-      dayId: "2026-12-02",
+      dayId: "2026-12-03",
       status: "passed",
       steps: ["generate", "verify"],
     });
@@ -456,15 +456,58 @@ describe("content:run (P2-43)", () => {
     expect(existsSync(`${dirs(root).staging}/run-summary.md`)).toBe(true);
   });
 
+  it("numbers the days from the day id when the window starts mid-sequence (P2-69)", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    const g = fakeGroq([
+      ...(await dayBodies("2026-12-21")),
+      ...(await dayBodies("2026-12-22")),
+    ]);
+    const v = verifyFake(root, {
+      "2026-12-21": [{ valid: allValid(12) }],
+      "2026-12-22": [{ valid: allValid(12) }],
+    });
+    const result = await run(root, {
+      provider: g.provider,
+      from: "2026-12-21",
+      days: 2,
+      verify: v.verify,
+    });
+    expect(result.stopped).toBeNull();
+    const staged = (dayId: string): Day =>
+      DaySchema.parse(
+        JSON.parse(
+          readFileSync(`${dirs(root).stagingDays}/${dayId}.json`, "utf8"),
+        ),
+      );
+    // 2026-12-21 is Hebbel number 20, not the first day of the window.
+    expect(staged("2026-12-21").number).toBe(20);
+    expect(staged("2026-12-22").number).toBe(21);
+  });
+
+  it("refuses a window that starts before the first Hebbel day, before any provider call (P2-69)", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = tmpRoot();
+    const g = fakeGroq([]);
+    await expect(
+      run(root, {
+        provider: g.provider,
+        from: "2026-12-01",
+        days: 1,
+        verify: verifyFake(root, {}).verify,
+      }),
+    ).rejects.toThrow(/2026-12-01/);
+  });
+
   it("skips a passing day on a rerun, without provider calls or verify calls", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
-    await stageFixtureDay(root, "2026-12-01");
+    await stageFixtureDay(root, "2026-12-02");
     const first = fakeGroq([]);
-    const v1 = verifyFake(root, { "2026-12-01": [{ valid: allValid(12) }] });
+    const v1 = verifyFake(root, { "2026-12-02": [{ valid: allValid(12) }] });
     await run(root, {
       provider: first.provider,
-      from: "2026-12-01",
+      from: "2026-12-02",
       days: 1,
       verify: v1.verify,
     });
@@ -472,7 +515,7 @@ describe("content:run (P2-43)", () => {
     const v2 = verifyFake(root, {});
     const result = await run(root, {
       provider: rerun.provider,
-      from: "2026-12-01",
+      from: "2026-12-02",
       days: 1,
       verify: v2.verify,
     });
@@ -487,12 +530,12 @@ describe("content:run (P2-43)", () => {
       printed.push(a.map(String).join(" "));
     });
     const root = tmpRoot();
-    await stageFixtureDay(root, "2026-12-01");
+    await stageFixtureDay(root, "2026-12-02");
     const clock = fakeClock();
     const resumeAt = new Date(clock.now() + 300_000).toISOString();
     const run1 = fakeGroq([]);
     const v = verifyFake(root, {
-      "2026-12-01": [
+      "2026-12-02": [
         {
           throwable: new UsageDailyLimitError(
             "daily token limit for qwen/qwen3.8-27b",
@@ -505,7 +548,7 @@ describe("content:run (P2-43)", () => {
     });
     const result = await run(root, {
       provider: run1.provider,
-      from: "2026-12-01",
+      from: "2026-12-02",
       days: 1,
       verify: v.verify,
       probe: async () => true,
@@ -527,18 +570,18 @@ describe("content:run (P2-43)", () => {
       printed.push(a.map(String).join(" "));
     });
     const root = tmpRoot();
-    await stageFixtureDay(root, "2026-12-01");
+    await stageFixtureDay(root, "2026-12-02");
     const clock = fakeClock();
     const run1 = fakeGroq([]);
     const v = verifyFake(root, {
-      "2026-12-01": [
+      "2026-12-02": [
         { throwable: new HttpError(429, { retryAfterMs: 30_000 }) },
         { valid: allValid(12) },
       ],
     });
     const result = await run(root, {
       provider: run1.provider,
-      from: "2026-12-01",
+      from: "2026-12-02",
       days: 1,
       verify: v.verify,
       probe: async () => true,
@@ -555,11 +598,11 @@ describe("content:run (P2-43)", () => {
   it("re-probes and waits again when the limit has not cleared yet", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
-    await stageFixtureDay(root, "2026-12-01");
+    await stageFixtureDay(root, "2026-12-02");
     const clock = fakeClock();
     const run1 = fakeGroq([]);
     const v = verifyFake(root, {
-      "2026-12-01": [
+      "2026-12-02": [
         { throwable: new HttpError(429, { retryAfterMs: 30_000 }) },
         { valid: allValid(12) },
       ],
@@ -567,7 +610,7 @@ describe("content:run (P2-43)", () => {
     let probeCalls = 0;
     const result = await run(root, {
       provider: run1.provider,
-      from: "2026-12-01",
+      from: "2026-12-02",
       days: 1,
       verify: v.verify,
       probe: async () => {
@@ -586,17 +629,17 @@ describe("content:run (P2-43)", () => {
   it("stops at the total wait cap when the limit never clears", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
-    await stageFixtureDay(root, "2026-12-01");
+    await stageFixtureDay(root, "2026-12-02");
     const clock = fakeClock();
     const run1 = fakeGroq([]);
     const v = verifyFake(root, {
-      "2026-12-01": [
+      "2026-12-02": [
         { throwable: new HttpError(429, { retryAfterMs: 1_000 }) },
       ],
     });
     const result = await run(root, {
       provider: run1.provider,
-      from: "2026-12-01",
+      from: "2026-12-02",
       days: 1,
       verify: v.verify,
       probe: async () => false,
@@ -607,17 +650,17 @@ describe("content:run (P2-43)", () => {
     expect(result.waits).toBe(RUN_MAX_WAITS);
     expect(result.stopped).toContain("did not clear after 20 waits");
     expect(result.nextStep).toContain("rerun the same command later");
-    expect(result.results[0]).toMatchObject({ dayId: "2026-12-01" });
+    expect(result.results[0]).toMatchObject({ dayId: "2026-12-02" });
   });
 
   it("stops at the daily wait cap when the daily limit outlives its own estimate", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
-    await stageFixtureDay(root, "2026-12-01");
+    await stageFixtureDay(root, "2026-12-02");
     const clock = fakeClock();
     const run1 = fakeGroq([]);
     const v = verifyFake(root, {
-      "2026-12-01": [
+      "2026-12-02": [
         {
           throwable: new UsageDailyLimitError(
             "daily token limit",
@@ -629,7 +672,7 @@ describe("content:run (P2-43)", () => {
     });
     const result = await run(root, {
       provider: run1.provider,
-      from: "2026-12-01",
+      from: "2026-12-02",
       days: 1,
       verify: v.verify,
       probe: async () => false,
@@ -644,30 +687,30 @@ describe("content:run (P2-43)", () => {
   it("stops the whole run when a day fails after its budget, with one next step", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
-    const run1 = fakeGroq(await dayBodies("2026-12-01"));
+    const run1 = fakeGroq(await dayBodies("2026-12-02"));
     const dup: VerifyScript = {
       valid: allValid(12),
       issues: [
         { code: "duplicate_prompt", message: "same text as 2026-11-01-1" },
       ],
     };
-    const v = verifyFake(root, { "2026-12-01": [dup] });
+    const v = verifyFake(root, { "2026-12-02": [dup] });
     const result = await run(root, {
       provider: run1.provider,
-      from: "2026-12-01",
+      from: "2026-12-02",
       days: 2,
       verify: v.verify,
     });
     expect(result.results).toHaveLength(1);
     expect(result.results[0]).toMatchObject({
-      dayId: "2026-12-01",
+      dayId: "2026-12-02",
       status: "failed",
     });
     expect(result.stopped).toContain(
       "still fails after its full repair budget",
     );
     expect(result.nextStep).toContain(
-      "content/staging/reports/2026-12-01.json",
+      "content/staging/reports/2026-12-02.json",
     );
     // day 2 never started: exactly one day of generate calls ran
     expect(run1.requests).toHaveLength(8);
@@ -677,20 +720,20 @@ describe("content:run (P2-43)", () => {
   it("stops at the redraft cap with the manual redraft command as the next step", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
-    await stageFixtureDay(root, "2026-12-01");
+    await stageFixtureDay(root, "2026-12-02");
     const run1 = fakeGroq([
       topUpReply("one"),
-      ...redraftReplies(root, "2026-12-01", "one"),
+      ...redraftReplies(root, "2026-12-02", "one"),
       topUpReply("two"),
-      ...redraftReplies(root, "2026-12-01", "two"),
+      ...redraftReplies(root, "2026-12-02", "two"),
       topUpReply("three"),
     ]);
     const v = verifyFake(root, {
-      "2026-12-01": [{ valid: thinAt(5, 7) }],
+      "2026-12-02": [{ valid: thinAt(5, 7) }],
     });
     const result = await run(root, {
       provider: run1.provider,
-      from: "2026-12-01",
+      from: "2026-12-02",
       days: 2,
       verify: v.verify,
     });
@@ -698,7 +741,7 @@ describe("content:run (P2-43)", () => {
     expect(result.results[0]?.capped).toHaveLength(1);
     expect(result.stopped).toContain("used its 2 redrafts");
     expect(result.nextStep).toContain(
-      "npm run content:generate -- --redraft-prompt 2026-12-01 5",
+      "npm run content:generate -- --redraft-prompt 2026-12-02 5",
     );
     expect(run1.requests).toHaveLength(7);
   });
@@ -706,21 +749,21 @@ describe("content:run (P2-43)", () => {
   it("stops on a guide clash in an already-staged day before spending a token", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
-    const day = await stageFixtureDay(root, "2026-12-01");
+    const day = await stageFixtureDay(root, "2026-12-02");
     const p = day.prompts[0];
     const a = p?.answers[0];
     if (!p || !a) throw new Error("fixture");
     a.display = "Pinecone";
     writeJsonInside(
       dirs(root).staging,
-      `${dirs(root).stagingDays}/2026-12-01.json`,
+      `${dirs(root).stagingDays}/2026-12-02.json`,
       day,
     );
     const run1 = fakeGroq([]);
     const v = verifyFake(root, {});
     const result = await run(root, {
       provider: run1.provider,
-      from: "2026-12-01",
+      from: "2026-12-02",
       days: 2,
       verify: v.verify,
     });
@@ -729,13 +772,13 @@ describe("content:run (P2-43)", () => {
     expect(result.results).toHaveLength(0);
     expect(result.stopped).toContain("guide example panel");
     expect(result.stopped).toContain("Pinecone");
-    expect(result.nextStep).toContain("redraft-prompt 2026-12-01");
+    expect(result.nextStep).toContain("redraft-prompt 2026-12-02");
   });
 
   it("stops on a guide clash in a freshly generated day after it passes", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
-    const prompts = await goodPromptsReply("2026-12-01");
+    const prompts = await goodPromptsReply("2026-12-02");
     const texts = (
       JSON.parse(prompts) as { prompts: { text: string }[] }
     ).prompts.map((p) => p.text);
@@ -758,27 +801,27 @@ describe("content:run (P2-43)", () => {
       { body: chatBody(clashAnswers) },
       ...otherAnswers,
     ]);
-    const v = verifyFake(root, { "2026-12-01": [{ valid: allValid(12) }] });
+    const v = verifyFake(root, { "2026-12-02": [{ valid: allValid(12) }] });
     const result = await run(root, {
       provider: run1.provider,
-      from: "2026-12-01",
+      from: "2026-12-02",
       days: 1,
       verify: v.verify,
     });
     expect(result.results[0]).toMatchObject({ status: "passed" });
     expect(result.stopped).toContain("guide example panel");
-    expect(result.nextStep).toContain("redraft-prompt 2026-12-01");
+    expect(result.nextStep).toContain("redraft-prompt 2026-12-02");
   });
 
   it("never publishes: no content/days and no bank after a run", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
-    await stageFixtureDay(root, "2026-12-01");
+    await stageFixtureDay(root, "2026-12-02");
     const run1 = fakeGroq([]);
-    const v = verifyFake(root, { "2026-12-01": [{ valid: allValid(12) }] });
+    const v = verifyFake(root, { "2026-12-02": [{ valid: allValid(12) }] });
     await run(root, {
       provider: run1.provider,
-      from: "2026-12-01",
+      from: "2026-12-02",
       days: 1,
       verify: v.verify,
     });
@@ -791,18 +834,18 @@ describe("content:run (P2-43)", () => {
   it("carries the provider error on FillStopError so the run can classify it", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
-    await stageFixtureDay(root, "2026-12-01");
+    await stageFixtureDay(root, "2026-12-02");
     const original = new UsageDailyLimitError(
       "daily token limit",
       "2026-12-05T00:00:00.000Z",
       "qwen/qwen3.8-27b",
     );
-    const v = verifyFake(root, { "2026-12-01": [{ throwable: original }] });
+    const v = verifyFake(root, { "2026-12-02": [{ throwable: original }] });
     let caught: unknown = null;
     try {
-      await fillOneDay(root, "2026-12-01", 1, {
+      await fillOneDay(root, "2026-12-02", 1, {
         provider: fakeGroq([]).provider,
-        from: "2026-12-01",
+        from: "2026-12-02",
         days: 1,
         verify: v.verify,
       });
@@ -828,7 +871,7 @@ describe("content:run (P2-43)", () => {
     const v = verifyFake(root, {});
     const result = await run(root, {
       provider: run1.provider,
-      from: "2026-12-01",
+      from: "2026-12-02",
       days: 2,
       verify: v.verify,
       now: clock.now,
@@ -848,7 +891,7 @@ describe("content:run (P2-43)", () => {
   it("stops before a provider-limit wait when the provider's truth crosses the early-stop mark (P2-46)", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
-    await stageFixtureDay(root, "2026-12-01");
+    await stageFixtureDay(root, "2026-12-02");
     const clock = fakeClock();
     // day 1 passes on its staged report; day 2's first call hits the
     // provider's daily 429, whose numbers reconcile the tracker past the
@@ -865,8 +908,8 @@ describe("content:run (P2-43)", () => {
       },
     ]);
     const v = verifyFake(root, {
-      "2026-12-01": [{ valid: allValid(12) }],
       "2026-12-02": [{ valid: allValid(12) }],
+      "2026-12-03": [{ valid: allValid(12) }],
     });
     const tracked = trackingProvider(
       run1.provider,
@@ -875,7 +918,7 @@ describe("content:run (P2-43)", () => {
     );
     const result = await run(root, {
       provider: tracked,
-      from: "2026-12-01",
+      from: "2026-12-02",
       days: 2,
       verify: v.verify,
       probe: async () => true,

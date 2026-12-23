@@ -439,6 +439,102 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
     category: "news",
     match: "licence change",
   },
+  // P2-69: appended at the end, never inserted, so the seeded draw of every
+  // earlier day is unchanged. Each entry has 20 or more citable answers and a
+  // stem no existing stem contains or sits inside (checked in topics.test.ts).
+  // software
+  { topic: "linux distribution", category: "software" },
+  { topic: "python library", category: "software" },
+  { topic: "git command", category: "tools" },
+  {
+    topic: "software design pattern",
+    category: "software",
+    match: "design pattern",
+  },
+  {
+    topic: "image file format",
+    category: "software",
+    match: "image file format",
+  },
+  {
+    topic: "audio file format",
+    category: "software",
+    match: "audio file format",
+  },
+  { topic: "typeface", category: "software" },
+  {
+    topic: "content management system",
+    category: "software",
+    match: "content management",
+  },
+  { topic: "big data framework", category: "software", match: "big data" },
+  // tools
+  {
+    topic: "project management tool",
+    category: "tools",
+    match: "project management",
+  },
+  { topic: "chat app", category: "tools" },
+  {
+    topic: "video conferencing tool",
+    category: "tools",
+    match: "video conferencing",
+  },
+  {
+    topic: "cloud database service",
+    category: "software",
+    match: "cloud database",
+  },
+  { topic: "vpn service", category: "tools", match: "vpn" },
+  {
+    topic: "email marketing tool",
+    category: "tools",
+    match: "email marketing",
+  },
+  { topic: "crm software", category: "tools", match: "crm" },
+  {
+    topic: "online course platform",
+    category: "tools",
+    match: "online course",
+  },
+  // companies
+  {
+    topic: "enterprise software vendor",
+    category: "companies",
+    match: "enterprise software",
+  },
+  { topic: "venture capital firm", category: "companies" },
+  {
+    topic: "it consulting company",
+    category: "companies",
+    match: "consulting",
+  },
+  {
+    topic: "food delivery company",
+    category: "companies",
+    match: "food delivery",
+  },
+  { topic: "tech founder", category: "companies" },
+  // research
+  { topic: "turing award winner", category: "research", match: "turing award" },
+  { topic: "hash function", category: "research" },
+  // history
+  { topic: "macos release", category: "history" },
+  { topic: "defunct social network", category: "history", match: "defunct" },
+  {
+    topic: "failed tech product",
+    category: "history",
+    match: "failed tech",
+  },
+  { topic: "indie game", category: "history" },
+  { topic: "movie about technology", category: "history", match: "movie" },
+  { topic: "fictional ai character", category: "history", match: "fictional" },
+  // tools
+  {
+    topic: "it certification",
+    category: "tools",
+    match: "it certification",
+  },
 ];
 
 /** Prompt slots per day; one assigned topic each (D-110). */
@@ -548,14 +644,7 @@ export function subjectOfPrompt(
   let best: PoolTopic | null = null;
   let bestSpec = -1;
   for (const t of pool) {
-    // The most specific of the topic's stems that hits stands for the topic;
-    // a topic with no hitting stem is out.
-    let spec = -1;
-    for (const stem of stemsOf(t)) {
-      if (!stemHits(stem, toks)) continue;
-      const s = stemSpecificity(stem);
-      if (s > spec) spec = s;
-    }
+    const spec = topicSpecificity(t, (stem) => stemHits(stem, toks));
     if (spec < 0) continue;
     // Strictly greater keeps the earlier pool entry on a tie, so pool order
     // still breaks ties between equally specific stems.
@@ -566,6 +655,30 @@ export function subjectOfPrompt(
   }
   return best === null ? norm(text) : best.topic;
 }
+
+/**
+ * How specifically a text hits a topic, or -1 when it does not (P2-69): the
+ * most specific of the topic's stems that hits stands for the topic. Once a
+ * stem has hit, the topic's own full name also counts if it hits, for this
+ * contest only (the name never makes a topic hit by itself): a text that says
+ * "early programming language" prefers the topic of that name (three words)
+ * over the broader "programming language" (two words), although the narrow
+ * topic's match stem "early programming" is the shorter of the two.
+ */
+const topicSpecificity = (
+  t: PoolTopic,
+  hits: (stem: string) => boolean,
+): number => {
+  let spec = -1;
+  for (const stem of stemsOf(t)) {
+    if (!hits(stem)) continue;
+    const s = stemSpecificity(stem);
+    if (s > spec) spec = s;
+  }
+  if (spec < 0) return -1;
+  const name = norm(t.topic);
+  return hits(name) ? Math.max(spec, stemSpecificity(name)) : spec;
+};
 
 /** How specific a stem is: more words first, then more characters (an estimate). */
 const stemSpecificity = (stem: string): number =>
@@ -625,13 +738,45 @@ const promptTexts = (root: string): string[] => {
  * are skipped, like the avoid list.
  */
 export function usedTopics(root: string): Set<string> {
-  const texts = promptTexts(root);
   const used = new Set<string>();
-  if (texts.length === 0) return used;
-  for (const t of TOPIC_POOL) {
-    const stems = stemsOf(t);
-    if (texts.some((text) => stems.some((stem) => text.includes(stem))))
-      used.add(t.topic);
+  for (const text of promptTexts(root)) {
+    // Every topic with a hitting stem is used, as before. P2-69 drops one
+    // only for the nested-name case: the text contains the full name of a
+    // narrower topic whose own match stem deliberately splits that name
+    // ("early programming" in "early programming language"), and every stem of
+    // the broader topic that hits sits inside that name. A prompt about an
+    // early programming language then marks that topic, not also the broader
+    // "programming language". Two unrelated subjects in one prompt still
+    // mark both, and so do duplicate pairs whose stems agree ("video game
+    // studio" and "game studio").
+    const hits = TOPIC_POOL.flatMap((t) => {
+      const stems = stemsOf(t).filter((stem) => text.includes(stem));
+      return stems.length === 0 ? [] : [{ t, stems }];
+    });
+    const splitNames = hits
+      .map((h) => ({
+        topic: h.t.topic,
+        name: norm(h.t.topic),
+        stems: stemsOf(h.t),
+      }))
+      .filter(
+        (o) =>
+          text.includes(o.name) &&
+          !/ (or|and) /.test(o.name) &&
+          !o.stems.includes(o.name),
+      );
+    for (const h of hits) {
+      const shadowed = h.stems.every((stem) =>
+        splitNames.some(
+          (o) =>
+            o.topic !== h.t.topic &&
+            o.name.length > stem.length &&
+            o.name.includes(stem) &&
+            !o.stems.some((os) => os.includes(stem)),
+        ),
+      );
+      if (!shadowed) used.add(h.t.topic);
+    }
   }
   return used;
 }

@@ -111,16 +111,42 @@ export interface FillOptions {
   verify: (day: Day) => Promise<VerifyReport>;
 }
 
-/** One day of the range: its id and its Hebbel number (1-based in the range). */
+/** One day of the range: its id and its Hebbel number (from the day id). */
 export interface FillDay {
   dayId: string;
   number: number;
 }
 
+/** Day 0 of the Hebbel count: 2026-12-02 is number 1 (P2-69). */
+const HEBBEL_DAY_ZERO = "2026-12-01";
+
+/**
+ * The Hebbel number of a day, from its id alone (P2-69): whole days from
+ * 2026-12-01, so 2026-12-02 is 1 and 2026-12-20 is 19. A resumed batch no
+ * longer restarts at 1. A day before 2026-12-02 has no number.
+ */
+export function hebbelNumberOf(dayId: string): number {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dayId)) {
+    throw new ContentError(`a day id is YYYY-MM-DD, got ${dayId}`);
+  }
+  const ms =
+    Date.parse(`${dayId}T00:00:00Z`) -
+    Date.parse(`${HEBBEL_DAY_ZERO}T00:00:00Z`);
+  const n = Math.round(ms / 86_400_000);
+  if (!Number.isFinite(n) || n < 1) {
+    throw new ContentError(
+      `${dayId} has no Hebbel number: the count starts at 2026-12-02 (number 1)`,
+    );
+  }
+  return n;
+}
+
 /**
  * The days content:fill processes (D-112): n consecutive days from --from, or
- * only day k of that range with --number k (1-based). Validates the flags so
- * a bad range stops before any provider call.
+ * only day k of that range with --number k (1-based position in the window).
+ * Every entry carries its Hebbel number from the day id (P2-69), not from its
+ * place in the window. Validates the flags so a bad range stops before any
+ * provider call.
  */
 export function fillRange(
   from: string,
@@ -143,12 +169,12 @@ export function fillRange(
       `--number must be a day of the range (1..${days}), got ${number}`,
     );
   }
-  if (number !== undefined)
-    return [{ dayId: addDays(from, number - 1), number }];
-  return Array.from({ length: days }, (_, i) => ({
-    dayId: addDays(from, i),
-    number: i + 1,
-  }));
+  const entry = (i: number): FillDay => {
+    const dayId = addDays(from, i);
+    return { dayId, number: hebbelNumberOf(dayId) };
+  };
+  if (number !== undefined) return [entry(number - 1)];
+  return Array.from({ length: days }, (_, i) => entry(i));
 }
 
 /**
