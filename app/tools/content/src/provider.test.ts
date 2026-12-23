@@ -58,7 +58,7 @@ describe("roles", () => {
     ).toBe(`groq:${RECHECK_MODEL}`);
   });
 
-  it("sends the role's model, JSON mode, and reasoning effort only to the generator (D-107)", async () => {
+  it("sends the role's model, JSON mode, and reasoning effort per family (D-107)", async () => {
     const bodies: Record<string, unknown>[] = [];
     const fetchImpl: typeof fetch = async (_url, init) => {
       bodies.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
@@ -73,10 +73,14 @@ describe("roles", () => {
     expect(bodies[0]?.model).toBe(GENERATE_MODEL);
     expect(bodies[1]?.model).toBe(RECHECK_MODEL);
     // the 400 fix (D-107): reasoning_effort is an openai/gpt-oss parameter on
-    // Groq; the qwen family rejects it with HTTP 400, so the recheck call
-    // sends none.
+    // Groq; the qwen family rejects it with HTTP 400. Since the 2026-12-23
+    // recheck swap the recheck model is openai-family too, so it sends the
+    // low effort (the model's default would burn reasoning tokens inside the
+    // recheck's 600-token completion cap); a qwen-family model sends none.
     expect(bodies[0]?.reasoning_effort).toBe(REASONING_EFFORT);
-    expect(bodies[1]?.reasoning_effort).toBeUndefined();
+    expect(bodies[1]?.reasoning_effort).toBe(
+      RECHECK_MODEL.startsWith("openai/") ? REASONING_EFFORT : undefined,
+    );
     for (const b of bodies) {
       expect(b.response_format).toEqual({ type: "json_object" });
     }

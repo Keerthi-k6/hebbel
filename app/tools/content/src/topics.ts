@@ -535,6 +535,55 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
     category: "tools",
     match: "it certification",
   },
+  // Pool extension (2026-12-23, after the 12-22 staging dropped the unused
+  // headroom to 9 against the 14 the D-110 test demands). Same D-114 rule as
+  // every entry: each subject must carry a prompt with at least 20 well-known,
+  // distinct, citable answers.
+  // ai
+  { topic: "ai podcast tool", category: "ai", match: "ai podcast" },
+  { topic: "ai spreadsheet tool", category: "ai", match: "ai spreadsheet" },
+  // software
+  { topic: "desktop environment", category: "software" },
+  {
+    topic: "font rendering engine",
+    category: "software",
+    match: "font rendering",
+  },
+  // tools
+  {
+    topic: "email client for developers",
+    category: "tools",
+    match: "developer email",
+  },
+  { topic: "database gui client", category: "tools", match: "database gui" },
+  // companies
+  {
+    topic: "chip design software company",
+    category: "companies",
+    match: "eda company",
+  },
+  // research
+  {
+    topic: "distributed systems algorithm",
+    category: "research",
+    match: "distributed systems",
+  },
+  {
+    topic: "cognitive science experiment",
+    category: "research",
+    match: "cognitive science",
+  },
+  // history
+  {
+    topic: "nineties tech gadget",
+    category: "history",
+    match: "nineties gadget",
+  },
+  {
+    topic: "home automation pioneer",
+    category: "history",
+    match: "home automation",
+  },
 ];
 
 /** Prompt slots per day; one assigned topic each (D-110). */

@@ -16,8 +16,10 @@ import {
 import { dirs, insideOrThrow } from "./paths.ts";
 import {
   DailyLimitError,
+  GENERATE_MODEL,
   HttpError,
   type ModelProvider,
+  RECHECK_MODEL,
   RequestTooLargeError,
   secsLabel,
 } from "./provider.ts";
@@ -284,6 +286,17 @@ const waitOutLimit = async (
 };
 
 /**
+ * The models this run's next calls go to (D-116): the generator and the
+ * recheck primary. The early-stop sweep is scoped to these, so a spent
+ * fallback behind a fresh primary does not stop the run before its first
+ * call. A fallback is contingency, reached only on a permanent provider
+ * rejection of the primary; if one is ever reached while its quota is spent,
+ * the per-call limit guard stops that call honestly with the resume time.
+ */
+const modelsInUse = (): ReadonlySet<string> =>
+  new Set([GENERATE_MODEL, RECHECK_MODEL]);
+
+/**
  * One day of the range (P2-43): runs the fill chain for the day, waiting out
  * provider limits between attempts and stopping the run when a person is
  * needed. The fill chain itself is unchanged.
@@ -330,7 +343,7 @@ const attemptDay = async (
     if (hit === null)
       throw new Error("unreachable: a provider stop always sets pending");
     const waited = await waitOutLimit(hit.stop, state, probe, now, sleep, () =>
-      earlyStopModel(root, new Date(now())),
+      earlyStopModel(root, new Date(now()), modelsInUse()),
     );
     if (waited.cleared) continue;
     if (waited.early !== null) {
@@ -479,8 +492,9 @@ export async function run(root: string, opts: RunOptions): Promise<RunResult> {
     console.log(usageLine(root, new Date()));
     // The 90% early stop (P2-46, an estimate): before each day, the tracked
     // usage against the early-stop mark — the run stops with the resume time
-    // instead of starting a day it cannot finish under the limit.
-    const budgetStop = earlyStopModel(root, new Date(now()));
+    // instead of starting a day it cannot finish under the limit. Scoped to
+    // the models this run can call (D-116).
+    const budgetStop = earlyStopModel(root, new Date(now()), modelsInUse());
     if (budgetStop !== null) {
       stopped = earlyStopReason(budgetStop);
       nextStep = earlyStopNextStep(budgetStop.resumeAt);
