@@ -67,6 +67,30 @@ describe("claude recheck (D-123)", () => {
     expect(env.CLAUDE_CONFIG_DIR).toBe("/personal");
   });
 
+  it("inherits only ANTHROPIC_* and the config dir when the owner opts in, never the Groq key", async () => {
+    const seen: Record<string, string>[] = [];
+    const p = claudeRecheckProvider(
+      {
+        ...ENV,
+        HEBBEL_CLAUDE_INHERIT_ENV: "1",
+        CLAUDE_CODE_CHILD_SESSION: "1",
+      },
+      async (a, _i, e) => {
+        seen.push(e);
+        return a[0] === "auth" ? '{"loggedIn":true}' : "{}";
+      },
+    );
+    await p.complete({ task: "recheck", system: "s", user: "u" });
+    const e = seen[1] as Record<string, string>;
+    expect(Object.keys(e).sort()).toEqual([
+      "ANTHROPIC_BASE_URL",
+      "CLAUDE_CONFIG_DIR",
+      "HOME",
+      "PATH",
+    ]);
+    expect(e.GROQ_API_KEY).toBeUndefined();
+  });
+
   it("takes no verdict when the CLI is not logged in", async () => {
     let judged = 0;
     const p = claudeRecheckProvider(ENV, async (args) => {

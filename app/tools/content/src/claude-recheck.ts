@@ -60,6 +60,12 @@ export const defaultClaudeRunner: ClaudeRunner = (args, input, env) =>
  * ANTHROPIC_* or CLAUDE_* variables of the session that launched the run, which
  * may point at an employer gateway. A personal login is reached through HOME,
  * or through HEBBEL_CLAUDE_CONFIG_DIR when the owner keeps it elsewhere.
+ *
+ * Owner override (D-123, 2026-12-23): HEBBEL_CLAUDE_INHERIT_ENV=1 also lets the
+ * child see the launching session's ANTHROPIC_* variables and CLAUDE_CONFIG_DIR,
+ * so it answers under that session's login (the enterprise one). The values are
+ * copied through, never read, logged or written; the Groq key and the session
+ * plumbing (CLAUDE_CODE_*) are still left out.
  */
 const childEnv = (
   env: Record<string, string | undefined>,
@@ -68,6 +74,15 @@ const childEnv = (
   for (const k of ["HOME", "PATH", "USER", "LOGNAME", "TMPDIR", "LANG"]) {
     const v = env[k];
     if (v !== undefined) out[k] = v;
+  }
+  if (env.HEBBEL_CLAUDE_INHERIT_ENV === "1") {
+    for (const [k, v] of Object.entries(env)) {
+      if (
+        v !== undefined &&
+        (k.startsWith("ANTHROPIC_") || k === "CLAUDE_CONFIG_DIR")
+      )
+        out[k] = v;
+    }
   }
   if (env.HEBBEL_CLAUDE_CONFIG_DIR)
     out.CLAUDE_CONFIG_DIR = env.HEBBEL_CLAUDE_CONFIG_DIR;
