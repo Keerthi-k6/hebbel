@@ -1,0 +1,1876 @@
+{
+  "schemaVersion": 1,
+  "dayId": "2026-12-20",
+  "number": 19,
+  "status": "published",
+  "contentVersion": "hd712f7e4cf14",
+  "prompts": [
+    {
+      "id": "2026-12-20-1",
+      "dayId": "2026-12-20",
+      "position": 1,
+      "text": "Name a serialization format",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "json",
+          "display": "JSON",
+          "aliases": [
+            "JavaScript Object Notation"
+          ],
+          "tier": "baseline",
+          "estShare": 0.238,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/JSON",
+              "title": "JSON"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xml",
+          "display": "XML",
+          "aliases": [
+            "Extensible Markup Language"
+          ],
+          "tier": "fine",
+          "estShare": 0.1428,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/XML",
+              "title": "XML"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "yaml",
+          "display": "YAML",
+          "aliases": [
+            "YAML Ain't Markup Language"
+          ],
+          "tier": "fine",
+          "estShare": 0.0952,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/YAML",
+              "title": "YAML"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "protocol-buffers",
+          "display": "Protocol Buffers",
+          "aliases": [
+            "Protobuf"
+          ],
+          "tier": "fine",
+          "estShare": 0.0762,
+          "sources": [
+            {
+              "url": "https://developers.google.com/protocol-buffers",
+              "title": "Protocol Buffers"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "messagepack",
+          "display": "MessagePack",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0666,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MessagePack",
+              "title": "MessagePack"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "avro",
+          "display": "Avro",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0571,
+          "sources": [
+            {
+              "url": "https://avro.apache.org/",
+              "title": "Apache Avro"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cbor",
+          "display": "CBOR",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0476,
+          "sources": [
+            {
+              "url": "https://cbor.io/",
+              "title": "CBOR"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "thrift",
+          "display": "Thrift",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0381,
+          "sources": [
+            {
+              "url": "https://thrift.apache.org/",
+              "title": "Apache Thrift"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bson",
+          "display": "BSON",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0381,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/BSON",
+              "title": "BSON"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ini",
+          "display": "INI",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0286,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/INI_file",
+              "title": "INI file"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "toml",
+          "display": "TOML",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0286,
+          "sources": [
+            {
+              "url": "https://toml.io/en/",
+              "title": "TOML"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "csv",
+          "display": "CSV",
+          "aliases": [
+            "Comma‑Separated Values"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0286,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Comma-separated_values",
+              "title": "CSV"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pickle",
+          "display": "Pickle",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0191,
+          "sources": [
+            {
+              "url": "https://docs.python.org/3/library/pickle.html",
+              "title": "Python pickle"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "edn",
+          "display": "EDN",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0191,
+          "sources": [
+            {
+              "url": "https://github.com/edn-format/edn",
+              "title": "EDN format"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "s-expression",
+          "display": "S‑Expression",
+          "aliases": [
+            "S-Expression"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0191,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/S-expression",
+              "title": "S-expression"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "parquet",
+          "display": "Parquet",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0191,
+          "sources": [
+            {
+              "url": "https://parquet.apache.org/",
+              "title": "Apache Parquet"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "flatbuffers",
+          "display": "FlatBuffers",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0191,
+          "sources": [
+            {
+              "url": "https://google.github.io/flatbuffers/",
+              "title": "FlatBuffers"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cap-n-proto",
+          "display": "Cap’n Proto",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0095,
+          "sources": [
+            {
+              "url": "https://capnproto.org/",
+              "title": "Cap’n Proto"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "smile",
+          "display": "SMILE",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0095,
+          "sources": [
+            {
+              "url": "https://github.com/FasterXML/jackson-dataformats-text/tree/master/smile",
+              "title": "SMILE (binary JSON)"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known data serialization standards that can be listed."
+    },
+    {
+      "id": "2026-12-20-2",
+      "dayId": "2026-12-20",
+      "position": 2,
+      "text": "Name a JavaScript library",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "react",
+          "display": "React",
+          "aliases": [
+            "ReactJS",
+            "React.js"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2074,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/React_(JavaScript_library)",
+              "title": "React (JavaScript library)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jquery",
+          "display": "jQuery",
+          "aliases": [
+            "jQuery",
+            "jQuery.js"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1698,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/JQuery",
+              "title": "jQuery"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "angular",
+          "display": "Angular",
+          "aliases": [
+            "AngularJS",
+            "Angular.js"
+          ],
+          "tier": "fine",
+          "estShare": 0.1416,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Angular_(web_framework)",
+              "title": "Angular (web framework)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vuedotjs",
+          "display": "Vue.js",
+          "aliases": [
+            "Vue",
+            "VueJS"
+          ],
+          "tier": "fine",
+          "estShare": 0.1133,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Vue.js",
+              "title": "Vue.js"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lodash",
+          "display": "Lodash",
+          "aliases": [
+            "lodash"
+          ],
+          "tier": "fine",
+          "estShare": 0.066,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Lodash",
+              "title": "Lodash"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "d3dotjs",
+          "display": "D3.js",
+          "aliases": [
+            "D3",
+            "D3js"
+          ],
+          "tier": "fine",
+          "estShare": 0.0566,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/D3.js",
+              "title": "D3.js"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "underscoredotjs",
+          "display": "Underscore.js",
+          "aliases": [
+            "Underscore",
+            "underscore.js"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0377,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Underscore.js",
+              "title": "Underscore.js"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nextdotjs",
+          "display": "Next.js",
+          "aliases": [
+            "Nextjs",
+            "Next.js"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0377,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Next.js",
+              "title": "Next.js"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gatsby",
+          "display": "Gatsby",
+          "aliases": [
+            "GatsbyJS",
+            "Gatsby.js"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0283,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Gatsby_(software)",
+              "title": "Gatsby (software)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "threedotjs",
+          "display": "Three.js",
+          "aliases": [
+            "Threejs",
+            "Three.js"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0283,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Three.js",
+              "title": "Three.js"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "chartdotjs",
+          "display": "Chart.js",
+          "aliases": [
+            "Chartjs",
+            "Chart.js"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0283,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Chart.js",
+              "title": "Chart.js"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "svelte",
+          "display": "Svelte",
+          "aliases": [
+            "Svelte.js"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0283,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Svelte_(framework)",
+              "title": "Svelte (framework)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "emberdotjs",
+          "display": "Ember.js",
+          "aliases": [
+            "Ember",
+            "EmberJS"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0189,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Ember.js",
+              "title": "Ember.js"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "backbonedotjs",
+          "display": "Backbone.js",
+          "aliases": [
+            "Backbone",
+            "BackboneJS"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0189,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Backbone.js",
+              "title": "Backbone.js"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "redux",
+          "display": "Redux",
+          "aliases": [
+            "Redux.js"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0189,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Redux_(JavaScript_library)",
+              "title": "Redux (JavaScript library)"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known JavaScript libraries with documented lists on Wikipedia and official sites."
+    },
+    {
+      "id": "2026-12-20-3",
+      "dayId": "2026-12-20",
+      "position": 3,
+      "text": "Name a home computer released before the year 2000",
+      "category": "history",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "commodore-64",
+          "display": "Commodore 64",
+          "aliases": [
+            "C64"
+          ],
+          "tier": "fine",
+          "estShare": 0.1297,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Commodore_64",
+              "title": "Commodore 64"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apple-ii",
+          "display": "Apple II",
+          "aliases": [
+            "Apple IIe",
+            "Apple IIc"
+          ],
+          "tier": "fine",
+          "estShare": 0.1075,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Apple_II",
+              "title": "Apple II"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sinclair-zx-spectrum",
+          "display": "Sinclair ZX Spectrum",
+          "aliases": [
+            "ZX Spectrum"
+          ],
+          "tier": "fine",
+          "estShare": 0.0967,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ZX_Spectrum",
+              "title": "ZX Spectrum"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "atari-800",
+          "display": "Atari 800",
+          "aliases": [
+            "Atari 800XL"
+          ],
+          "tier": "fine",
+          "estShare": 0.086,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Atari_800",
+              "title": "Atari 800"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "amiga-500",
+          "display": "Amiga 500",
+          "aliases": [
+            "Amiga500"
+          ],
+          "tier": "fine",
+          "estShare": 0.0752,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Amiga_500",
+              "title": "Amiga 500"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "commodore-amiga-1200",
+          "display": "Commodore Amiga 1200",
+          "aliases": [
+            "Amiga 1200"
+          ],
+          "tier": "fine",
+          "estShare": 0.0645,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Amiga_1200",
+              "title": "Amiga 1200"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apple-macintosh-se",
+          "display": "Apple Macintosh SE",
+          "aliases": [
+            "Mac SE"
+          ],
+          "tier": "fine",
+          "estShare": 0.0537,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Macintosh_SE",
+              "title": "Macintosh SE"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nintendo-entertainment-system-nes",
+          "display": "Nintendo Entertainment System (NES)",
+          "aliases": [
+            "Famicom"
+          ],
+          "tier": "fine",
+          "estShare": 0.0537,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Nintendo_Entertainment_System",
+              "title": "Nintendo Entertainment System"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sega-master-system",
+          "display": "Sega Master System",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.043,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Sega_Master_System",
+              "title": "Sega Master System"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tandy-1000",
+          "display": "Tandy 1000",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.043,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Tandy_1000",
+              "title": "Tandy 1000"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "acorn-bbc-micro",
+          "display": "Acorn BBC Micro",
+          "aliases": [
+            "BBC Micro"
+          ],
+          "tier": "emergent",
+          "estShare": 0.043,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/BBC_Micro",
+              "title": "BBC Micro"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sharp-x68000",
+          "display": "Sharp X68000",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0322,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Sharp_X68000",
+              "title": "Sharp X68000"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nec-pc-8801",
+          "display": "NEC PC-8801",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0322,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/NEC_PC-8801",
+              "title": "NEC PC-8801"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "msx2",
+          "display": "MSX2",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0322,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MSX2",
+              "title": "MSX2"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apple-iigs",
+          "display": "Apple IIGS",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0322,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Apple_IIGS",
+              "title": "Apple IIGS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "amstrad-cpc-464",
+          "display": "Amstrad CPC 464",
+          "aliases": [
+            "CPC 464"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0322,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Amstrad_CPC",
+              "title": "Amstrad CPC"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "commodore-pet",
+          "display": "Commodore PET",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0215,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Commodore_PET",
+              "title": "Commodore PET"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "atari-st",
+          "display": "Atari ST",
+          "aliases": [
+            "Atari 520ST"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0215,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Atari_ST",
+              "title": "Atari ST"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Home computers have shaped personal computing since the 1970s."
+    },
+    {
+      "id": "2026-12-20-4",
+      "dayId": "2026-12-20",
+      "position": 4,
+      "text": "Name a tech news site",
+      "category": "companies",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "the-verge",
+          "display": "The Verge",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0965,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/The_Verge",
+              "title": "The Verge"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "techcrunch",
+          "display": "TechCrunch",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0888,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/TechCrunch",
+              "title": "TechCrunch"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cnet",
+          "display": "CNET",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0807,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/CNET",
+              "title": "CNET"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "wired",
+          "display": "Wired",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0726,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Wired_(magazine)",
+              "title": "Wired"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "zdnet",
+          "display": "ZDNet",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0646,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ZDNet",
+              "title": "ZDNet"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "engadget",
+          "display": "Engadget",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0565,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Engadget",
+              "title": "Engadget"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ars-technica",
+          "display": "Ars Technica",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0565,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Ars_Technica",
+              "title": "Ars Technica"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pcmag",
+          "display": "PCMag",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0484,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/PCMag",
+              "title": "PCMag"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tom-s-hardware",
+          "display": "Tom's Hardware",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0404,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Tom%27s_Hardware",
+              "title": "Tom's Hardware"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "digital-trends",
+          "display": "Digital Trends",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0404,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Digital_Trend",
+              "title": "Digital Trends"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "techradar",
+          "display": "TechRadar",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0404,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/TechRadar",
+              "title": "TechRadar"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "venturebeat",
+          "display": "VentureBeat",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0323,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/VentureBeat",
+              "title": "VentureBeat"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mashable",
+          "display": "Mashable",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0323,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Mashable",
+              "title": "Mashable"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gizmodo",
+          "display": "Gizmodo",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0323,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Gizmodo",
+              "title": "Gizmodo"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "business-insider-tech-section",
+          "display": "Business Insider (Tech section)",
+          "aliases": [
+            "Business Insider"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0242,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Business_Insider",
+              "title": "Business Insider"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pcworld",
+          "display": "PCWorld",
+          "aliases": [
+            "PC World"
+          ],
+          "tier": "fine",
+          "estShare": 0.0644,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/PCWorld",
+              "title": "PCWorld"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "anandtech",
+          "display": "AnandTech",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0552,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/AnandTech",
+              "title": "AnandTech"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tom-s-guide",
+          "display": "Tom's Guide",
+          "aliases": [
+            "Toms Guide"
+          ],
+          "tier": "fine",
+          "estShare": 0.0735,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Tom%27s_Guide",
+              "title": "Tom's Guide"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Tech news sites provide coverage of industry developments and corporate announcements."
+    },
+    {
+      "id": "2026-12-20-5",
+      "dayId": "2026-12-20",
+      "position": 5,
+      "text": "Name an observability tool",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "prometheus",
+          "display": "Prometheus",
+          "aliases": [
+            "Prometheus"
+          ],
+          "tier": "fine",
+          "estShare": 0.1337,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Prometheus_(software)",
+              "title": "Prometheus (software)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "grafana",
+          "display": "Grafana",
+          "aliases": [
+            "Grafana"
+          ],
+          "tier": "fine",
+          "estShare": 0.111,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Grafana",
+              "title": "Grafana"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "datadog",
+          "display": "Datadog",
+          "aliases": [
+            "Datadog"
+          ],
+          "tier": "fine",
+          "estShare": 0.1,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Datadog",
+              "title": "Datadog"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "new-relic",
+          "display": "New Relic",
+          "aliases": [
+            "New Relic"
+          ],
+          "tier": "fine",
+          "estShare": 0.0889,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/New_Relic",
+              "title": "New Relic"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "elastic-observability-elastic-stack",
+          "display": "Elastic Observability (Elastic Stack)",
+          "aliases": [
+            "Elastic Observability",
+            "Elastic Stack"
+          ],
+          "tier": "fine",
+          "estShare": 0.0777,
+          "sources": [
+            {
+              "url": "https://www.elastic.co/observability",
+              "title": "Elastic Observability"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "splunk-observability-cloud",
+          "display": "Splunk Observability Cloud",
+          "aliases": [
+            "Splunk Observability",
+            "Splunk"
+          ],
+          "tier": "fine",
+          "estShare": 0.0777,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Splunk#Observability",
+              "title": "Splunk"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "opentelemetry",
+          "display": "OpenTelemetry",
+          "aliases": [
+            "OpenTelemetry"
+          ],
+          "tier": "fine",
+          "estShare": 0.0666,
+          "sources": [
+            {
+              "url": "https://opentelemetry.io/",
+              "title": "OpenTelemetry"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jaeger",
+          "display": "Jaeger",
+          "aliases": [
+            "Jaeger"
+          ],
+          "tier": "fine",
+          "estShare": 0.0556,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Jaeger_(software)",
+              "title": "Jaeger (software)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "zipkin",
+          "display": "Zipkin",
+          "aliases": [
+            "Zipkin"
+          ],
+          "tier": "fine",
+          "estShare": 0.0556,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Zipkin",
+              "title": "Zipkin"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "appdynamics",
+          "display": "AppDynamics",
+          "aliases": [
+            "AppDynamics"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0444,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/AppDynamics",
+              "title": "AppDynamics"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dynatrace",
+          "display": "Dynatrace",
+          "aliases": [
+            "Dynatrace"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0444,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Dynatrace",
+              "title": "Dynatrace"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "signalfx-by-splunk",
+          "display": "SignalFx (by Splunk)",
+          "aliases": [
+            "SignalFx"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0333,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SignalFx",
+              "title": "SignalFx"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "solarwinds-observability",
+          "display": "SolarWinds Observability",
+          "aliases": [
+            "SolarWinds Observability"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0333,
+          "sources": [
+            {
+              "url": "https://www.solarwinds.com/observability",
+              "title": "SolarWinds Observability"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-cloud-operations-formerly-stackdriver",
+          "display": "Google Cloud Operations (formerly Stackdriver)",
+          "aliases": [
+            "Google Cloud Operations",
+            "Stackdriver"
+          ],
+          "tier": "fine",
+          "estShare": 0.0556,
+          "sources": [
+            {
+              "url": "https://cloud.google.com/stackdriver",
+              "title": "Google Cloud Operations"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "victoriametrics",
+          "display": "VictoriaMetrics",
+          "aliases": [
+            "VictoriaMetrics"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0222,
+          "sources": [
+            {
+              "url": "https://github.com/VictoriaMetrics/VictoriaMetrics",
+              "title": "VictoriaMetrics"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many widely used tools for monitoring, tracing, and logging that qualify as observability solutions."
+    },
+    {
+      "id": "2026-12-20-6",
+      "dayId": "2026-12-20",
+      "position": 6,
+      "text": "Name a web server software",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "apache-http-server",
+          "display": "Apache HTTP Server",
+          "aliases": [
+            "Apache",
+            "httpd"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2294,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Apache_HTTP_Server",
+              "title": "Apache HTTP Server"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nginx",
+          "display": "Nginx",
+          "aliases": [
+            "NGINX"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2083,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Nginx",
+              "title": "Nginx"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-internet-information-services",
+          "display": "Microsoft Internet Information Services",
+          "aliases": [
+            "IIS",
+            "Microsoft IIS"
+          ],
+          "tier": "fine",
+          "estShare": 0.125,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Internet_Information_Services",
+              "title": "Internet Information Services"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "litespeed-web-server",
+          "display": "LiteSpeed Web Server",
+          "aliases": [
+            "LiteSpeed",
+            "LSWS"
+          ],
+          "tier": "fine",
+          "estShare": 0.0833,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/LiteSpeed_Web_Server",
+              "title": "LiteSpeed Web Server"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "caddy",
+          "display": "Caddy",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0729,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Caddy_(web_server)",
+              "title": "Caddy (web server)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apache-tomcat",
+          "display": "Apache Tomcat",
+          "aliases": [
+            "Tomcat"
+          ],
+          "tier": "fine",
+          "estShare": 0.0625,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Apache_Tomcat",
+              "title": "Apache Tomcat"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nodedotjs-httpdotserver",
+          "display": "Node.js (http.Server)",
+          "aliases": [
+            "Node.js"
+          ],
+          "tier": "fine",
+          "estShare": 0.0521,
+          "sources": [
+            {
+              "url": "https://nodejs.org/api/http.html",
+              "title": "Node.js HTTP module"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-web-server",
+          "display": "Google Web Server",
+          "aliases": [
+            "GWS"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0417,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Google_Web_Server",
+              "title": "Google Web Server"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "openlitespeed",
+          "display": "OpenLiteSpeed",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0312,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/OpenLiteSpeed",
+              "title": "OpenLiteSpeed"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cherokee",
+          "display": "Cherokee",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0208,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Cherokee_(web_server)",
+              "title": "Cherokee (web server)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hiawatha",
+          "display": "Hiawatha",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0208,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Hiawatha_(web_server)",
+              "title": "Hiawatha (web server)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-azure-app-service-kestrel",
+          "display": "Microsoft Azure App Service (Kestrel)",
+          "aliases": [
+            "Kestrel"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0104,
+          "sources": [
+            {
+              "url": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/kestrel",
+              "title": "Kestrel web server"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "caddy-server",
+          "display": "Caddy Server",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0104,
+          "sources": [
+            {
+              "url": "https://caddyserver.com/",
+              "title": "Caddy"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "zeus-web-server",
+          "display": "Zeus Web Server",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0104,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Zeus_Web_Server",
+              "title": "Zeus Web Server"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "boa-web-server",
+          "display": "Boa Web Server",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0104,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Boa_(web_server)",
+              "title": "Boa (web server)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mongoose",
+          "display": "Mongoose",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0104,
+          "sources": [
+            {
+              "url": "https://github.com/cesanta/mongoose",
+              "title": "Mongoose"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Lists widely used HTTP server programs that can be verified from official sites or Wikipedia."
+    },
+    {
+      "id": "2026-12-20-7",
+      "dayId": "2026-12-20",
+      "position": 7,
+      "text": "Name a dimensionality reduction technique",
+      "category": "research",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "principal-component-analysis",
+          "display": "Principal Component Analysis",
+          "aliases": [
+            "PCA"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2225,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Principal_component_analysis",
+              "title": "Principal component analysis"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "t-distributed-stochastic-neighbor-embedding",
+          "display": "t-Distributed Stochastic Neighbor Embedding",
+          "aliases": [
+            "t-SNE"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1515,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/T-distributed_stochastic_neighbor_embedding",
+              "title": "t-Distributed stochastic neighbor embedding"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "uniform-manifold-approximation-and-projection",
+          "display": "Uniform Manifold Approximation and Projection",
+          "aliases": [
+            "UMAP"
+          ],
+          "tier": "fine",
+          "estShare": 0.1313,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Uniform_Manifold_Approximation_and_Projection",
+              "title": "Uniform manifold approximation and projection"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "linear-discriminant-analysis",
+          "display": "Linear Discriminant Analysis",
+          "aliases": [
+            "LDA"
+          ],
+          "tier": "fine",
+          "estShare": 0.101,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Linear_discriminant_analysis",
+              "title": "Linear discriminant analysis"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "independent-component-analysis",
+          "display": "Independent Component Analysis",
+          "aliases": [
+            "ICA"
+          ],
+          "tier": "fine",
+          "estShare": 0.0707,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Independent_component_analysis",
+              "title": "Independent component analysis"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "multidimensional-scaling",
+          "display": "Multidimensional Scaling",
+          "aliases": [
+            "MDS"
+          ],
+          "tier": "fine",
+          "estShare": 0.0606,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Multidimensional_scaling",
+              "title": "Multidimensional scaling"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "isomap",
+          "display": "Isomap",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0505,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Isomap",
+              "title": "Isomap"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "locally-linear-embedding",
+          "display": "Locally Linear Embedding",
+          "aliases": [
+            "LLE"
+          ],
+          "tier": "fine",
+          "estShare": 0.0505,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Locally_linear_embedding",
+              "title": "Locally linear embedding"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "non-negative-matrix-factorization",
+          "display": "Non-negative Matrix Factorization",
+          "aliases": [
+            "NMF"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0404,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Non-negative_matrix_factorization",
+              "title": "Non-negative matrix factorization"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kernel-pca",
+          "display": "Kernel PCA",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0303,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Kernel_principal_component_analysis",
+              "title": "Kernel principal component analysis"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "autoencoder",
+          "display": "Autoencoder",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0303,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Autoencoder",
+              "title": "Autoencoder"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "diffusion-maps",
+          "display": "Diffusion Maps",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0201,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Diffusion_map",
+              "title": "Diffusion map"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "random-projection",
+          "display": "Random Projection",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0201,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Random_projection",
+              "title": "Random projection"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gaussian-process-latent-variable-model",
+          "display": "Gaussian Process Latent Variable Model",
+          "aliases": [
+            "GPLVM"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0101,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Gaussian_process_latent_variable_model",
+              "title": "Gaussian process latent variable model"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "multilinear-pca",
+          "display": "Multilinear PCA",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0101,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Multilinear_principal_component_analysis",
+              "title": "Multilinear principal component analysis"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many widely used methods, from classic linear approaches to modern nonlinear algorithms."
+    }
+  ],
+  "createdBy": {
+    "pipelineVersion": "content-v0",
+    "models": [
+      "groq:openai/gpt-oss-120b"
+    ]
+  }
+}
