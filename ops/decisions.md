@@ -1231,3 +1231,13 @@ Entry format:
 - answer: option (a) — accept the golden set as judge-chain fixtures, no contract change. The builder verified no golden expectation depends on a tier the rule would move, and the eval gate passes unchanged. Relayed by the corp session, 2026-12-03.
 - answered-by: owner via the corp session
 - applied: 2026-12-03 — no change needed; the golden set and the eval stand as they are.
+
+## D-123 Claude as the second-model check, opt-in (ADR-006 change, owner-answered)
+- task: content tooling (app/tools/content), all days verified while the Groq recheck quota is spent
+- status: answered
+- asked: 2026-12-23
+- question: the free-tier Groq recheck caps at about 100 requests a day per model (qwen, then gpt-oss-20b), so verify, not drafting, stopped the beta from getting a day dated today for three days running. May Claude run the second-model check?
+- recommendation: yes, opt-in only. Claude is a different family from the gpt-oss generator, so the independence ADR-006 asks for holds, and the Groq chain stays the default. Verify must still seal the report: the check changes who judges, never the seal, the guard or the usage counter.
+- answer: approved by the owner in the Mac session on 2026-12-23: "Claude as a recheck model ... do this and publish the other days too". Selected per run with `HEBBEL_RECHECK=claude`. The CLI runs with tools disabled and a scrubbed environment, no Groq key and none of the session's ANTHROPIC_* or CLAUDE_* variables, so the run uses a personal login only (HOME, or `HEBBEL_CLAUDE_CONFIG_DIR`). It must not use an employer gateway. The report records the provider as `claude:<model>`.
+- answered-by: owner (relayed by the assistant), 2026-12-23
+- applied:

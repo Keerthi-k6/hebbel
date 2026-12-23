@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { type Day, MIN_ANSWERS_PER_PROMPT } from "@hebbel/contracts";
+import { useClaudeRecheck } from "./claude-recheck.ts";
 import {
   addDays,
   generate,
@@ -674,7 +675,11 @@ export async function fill(
     const early = earlyStopModel(
       root,
       new Date(),
-      new Set([GENERATE_MODEL, RECHECK_MODEL]),
+      new Set(
+        useClaudeRecheck(process.env)
+          ? [GENERATE_MODEL]
+          : [GENERATE_MODEL, RECHECK_MODEL],
+      ),
     );
     if (early !== null) {
       stopped = earlyStopReason(early);

@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import type { Day } from "@hebbel/contracts";
+import { useClaudeRecheck } from "./claude-recheck.ts";
 import {
   type DayResult,
   FillStopError,
@@ -294,7 +295,11 @@ const waitOutLimit = async (
  * the per-call limit guard stops that call honestly with the resume time.
  */
 const modelsInUse = (): ReadonlySet<string> =>
-  new Set([GENERATE_MODEL, RECHECK_MODEL]);
+  new Set(
+    useClaudeRecheck(process.env)
+      ? [GENERATE_MODEL]
+      : [GENERATE_MODEL, RECHECK_MODEL],
+  );
 
 /**
  * One day of the range (P2-43): runs the fill chain for the day, waiting out
