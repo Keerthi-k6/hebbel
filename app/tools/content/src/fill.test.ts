@@ -8,6 +8,7 @@ import {
   FILL_MAX_CONSECUTIVE_FAILED,
   fill,
   fillRange,
+  hebbelNumberOf,
   REDRAFT_MAX_PER_PROMPT,
   WEAK_ROUND_MIN,
 } from "./fill.ts";
@@ -17,7 +18,7 @@ import {
   generate,
 } from "./generate.ts";
 import { contentHash } from "./hash.ts";
-import { dirs, writeJsonInside } from "./paths.ts";
+import { ContentError, dirs, writeJsonInside } from "./paths.ts";
 import {
   DAILY_TOKEN_LIMITS,
   fixtureProvider,
@@ -266,23 +267,64 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe("hebbelNumberOf (P2-69)", () => {
+  it("counts whole days from 2026-12-01, so 2026-12-02 is number 1", () => {
+    expect(hebbelNumberOf("2026-12-02")).toBe(1);
+    expect(hebbelNumberOf("2026-12-15")).toBe(14);
+    expect(hebbelNumberOf("2026-12-20")).toBe(19);
+    expect(hebbelNumberOf("2026-12-21")).toBe(20);
+    // Across the month and year ends.
+    expect(hebbelNumberOf("2027-01-01")).toBe(31);
+    expect(hebbelNumberOf("2027-03-01")).toBe(31 + 31 + 28);
+  });
+
+  it("refuses a day before 2026-12-02 and names it", () => {
+    expect(() => hebbelNumberOf("2026-12-01")).toThrow(ContentError);
+    expect(() => hebbelNumberOf("2026-12-01")).toThrow(/2026-12-01/);
+    expect(() => hebbelNumberOf("2026-11-30")).toThrow(/2026-11-30/);
+  });
+
+  it("refuses a malformed day id", () => {
+    expect(() => hebbelNumberOf("12-02")).toThrow(ContentError);
+  });
+});
+
 describe("fillRange (D-112)", () => {
   it("expands to n consecutive days, or only day k with --number", () => {
-    expect(fillRange("2026-12-01", 3)).toEqual([
-      { dayId: "2026-12-01", number: 1 },
-      { dayId: "2026-12-02", number: 2 },
-      { dayId: "2026-12-03", number: 3 },
+    expect(fillRange("2026-12-02", 3)).toEqual([
+      { dayId: "2026-12-02", number: 1 },
+      { dayId: "2026-12-03", number: 2 },
+      { dayId: "2026-12-04", number: 3 },
     ]);
-    expect(fillRange("2026-12-01", 3, 2)).toEqual([
-      { dayId: "2026-12-02", number: 2 },
+    expect(fillRange("2026-12-02", 3, 2)).toEqual([
+      { dayId: "2026-12-03", number: 2 },
+    ]);
+  });
+
+  it("numbers a window that resumes mid-sequence from the day id, not from 1 (P2-69)", () => {
+    expect(fillRange("2026-12-21", 3)).toEqual([
+      { dayId: "2026-12-21", number: 20 },
+      { dayId: "2026-12-22", number: 21 },
+      { dayId: "2026-12-23", number: 22 },
+    ]);
+  });
+
+  it("keeps --number k as the position in the window, stamping the day's own number (P2-69)", () => {
+    expect(fillRange("2026-12-18", 4, 3)).toEqual([
+      { dayId: "2026-12-20", number: 19 },
     ]);
   });
 
   it("rejects a bad range before any provider call", () => {
     expect(() => fillRange("12-01", 3)).toThrow(/--from/);
-    expect(() => fillRange("2026-12-01", 0)).toThrow(/--days/);
-    expect(() => fillRange("2026-12-01", 3, 4)).toThrow(/--number/);
-    expect(() => fillRange("2026-12-01", 3, 0)).toThrow(/--number/);
+    expect(() => fillRange("2026-12-02", 0)).toThrow(/--days/);
+    expect(() => fillRange("2026-12-02", 3, 4)).toThrow(/--number/);
+    expect(() => fillRange("2026-12-02", 3, 0)).toThrow(/--number/);
+  });
+
+  it("refuses a window that starts before the first Hebbel day, naming it (P2-69)", () => {
+    expect(() => fillRange("2026-12-01", 3)).toThrow(/2026-12-01/);
+    expect(() => fillRange("2026-11-30", 1)).toThrow(ContentError);
   });
 });
 
@@ -292,7 +334,7 @@ describe("dayPasses (D-112)", () => {
   const report = (valid: number, passed = true) =>
     ({
       passed,
-      validAnswers: { "2026-12-01-1": valid },
+      validAnswers: { "2026-12-02-1": valid },
     }) as unknown as VerifyReport;
 
   it("needs the sealed report to pass and every prompt at 12", () => {
@@ -306,26 +348,26 @@ describe("content:fill (D-112)", () => {
   it("runs the full chain for a fresh day: generate, verify, pass", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
-    const run = fakeGroq(await dayBodies("2026-12-01"));
+    const run = fakeGroq(await dayBodies("2026-12-02"));
     const v = verifyFake(root, {
-      "2026-12-01": [{ valid: allValid(12) }],
+      "2026-12-02": [{ valid: allValid(12) }],
     });
     const result = await fill(root, {
       provider: run.provider,
-      from: "2026-12-01",
+      from: "2026-12-02",
       days: 1,
       verify: v.verify,
     });
     expect(result.stopped).toBeNull();
     expect(result.results[0]).toMatchObject({
-      dayId: "2026-12-01",
+      dayId: "2026-12-02",
       status: "passed",
       steps: ["generate", "verify"],
     });
     expect(run.requests).toHaveLength(8);
     expect(v.calls).toHaveLength(1);
-    expect(existsSync(`${dirs(root).stagingDays}/2026-12-01.json`)).toBe(true);
-    expect(existsSync(`${dirs(root).stagingReports}/2026-12-01.json`)).toBe(
+    expect(existsSync(`${dirs(root).stagingDays}/2026-12-02.json`)).toBe(true);
+    expect(existsSync(`${dirs(root).stagingReports}/2026-12-02.json`)).toBe(
       true,
     );
   });
@@ -333,13 +375,13 @@ describe("content:fill (D-112)", () => {
   it("skips a day whose sealed report already passes, without provider calls", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
-    const first = fakeGroq(await dayBodies("2026-12-01"));
+    const first = fakeGroq(await dayBodies("2026-12-02"));
     const v1 = verifyFake(root, {
-      "2026-12-01": [{ valid: allValid(12) }],
+      "2026-12-02": [{ valid: allValid(12) }],
     });
     await fill(root, {
       provider: first.provider,
-      from: "2026-12-01",
+      from: "2026-12-02",
       days: 1,
       verify: v1.verify,
     });
@@ -349,14 +391,14 @@ describe("content:fill (D-112)", () => {
     const v2 = verifyFake(root, {});
     const result = await fill(root, {
       provider: rerun.provider,
-      from: "2026-12-01",
+      from: "2026-12-02",
       days: 1,
       verify: v2.verify,
     });
     expect(rerun.requests).toHaveLength(0);
     expect(v2.calls).toHaveLength(0);
     expect(result.results[0]).toMatchObject({
-      dayId: "2026-12-01",
+      dayId: "2026-12-02",
       status: "skipped",
       steps: [],
     });
@@ -366,25 +408,25 @@ describe("content:fill (D-112)", () => {
   it("with --number k processes only day k of the range, with its number", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
-    const run = fakeGroq(await dayBodies("2026-12-02"));
+    const run = fakeGroq(await dayBodies("2026-12-03"));
     const v = verifyFake(root, {
-      "2026-12-02": [{ valid: allValid(12) }],
+      "2026-12-03": [{ valid: allValid(12) }],
     });
     const result = await fill(root, {
       provider: run.provider,
-      from: "2026-12-01",
+      from: "2026-12-02",
       days: 3,
       number: 2,
       verify: v.verify,
     });
     expect(result.results).toHaveLength(1);
-    expect(result.results[0]?.dayId).toBe("2026-12-02");
+    expect(result.results[0]?.dayId).toBe("2026-12-03");
     const d = dirs(root);
-    expect(existsSync(`${d.stagingDays}/2026-12-01.json`)).toBe(false);
-    expect(existsSync(`${d.stagingDays}/2026-12-02.json`)).toBe(true);
-    expect(existsSync(`${d.stagingDays}/2026-12-03.json`)).toBe(false);
+    expect(existsSync(`${d.stagingDays}/2026-12-02.json`)).toBe(false);
+    expect(existsSync(`${d.stagingDays}/2026-12-03.json`)).toBe(true);
+    expect(existsSync(`${d.stagingDays}/2026-12-04.json`)).toBe(false);
     const staged = DaySchema.parse(
-      JSON.parse(readFileSync(`${d.stagingDays}/2026-12-02.json`, "utf8")),
+      JSON.parse(readFileSync(`${d.stagingDays}/2026-12-03.json`, "utf8")),
     );
     expect(staged.number).toBe(2);
   });
@@ -392,15 +434,15 @@ describe("content:fill (D-112)", () => {
   it("redrafts at once after a top-up round that gains fewer than 3 valid answers, and passes after the re-verify", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
-    const day = await stageFixtureDay(root, "2026-12-01");
+    const day = await stageFixtureDay(root, "2026-12-02");
     const run = fakeGroq([
       topUpReply("one"),
-      ...redraftReplies(root, "2026-12-01", "one"),
+      ...redraftReplies(root, "2026-12-02", "one"),
     ]);
     // verify calls: initial, after the top-up (still 2 valid: the round gained
     // nothing, so it is weak), after the redraft (passes)
     const v = verifyFake(root, {
-      "2026-12-01": [
+      "2026-12-02": [
         { valid: thinAt(5, 2) },
         { valid: thinAt(5, 2) },
         { valid: allValid(12) },
@@ -408,13 +450,13 @@ describe("content:fill (D-112)", () => {
     });
     const result = await fill(root, {
       provider: run.provider,
-      from: "2026-12-01",
+      from: "2026-12-02",
       days: 1,
       verify: v.verify,
     });
     expect(result.stopped).toBeNull();
     expect(result.results[0]).toMatchObject({
-      dayId: "2026-12-01",
+      dayId: "2026-12-02",
       status: "passed",
       steps: ["verify", "top-up p5 x1", "verify", "redraft p5 x1", "verify"],
     });
@@ -422,7 +464,7 @@ describe("content:fill (D-112)", () => {
     expect(run.requests).toHaveLength(3);
     const staged = DaySchema.parse(
       JSON.parse(
-        readFileSync(`${dirs(root).stagingDays}/2026-12-01.json`, "utf8"),
+        readFileSync(`${dirs(root).stagingDays}/2026-12-02.json`, "utf8"),
       ),
     );
     expect(staged.prompts[4]?.text).toBe("Name a fixture redraft zztone one");
@@ -433,15 +475,15 @@ describe("content:fill (D-112)", () => {
   it("redrafts at once after a round that merges fewer than 3 new distinct answers, instead of a second top-up round", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
-    await stageFixtureDay(root, "2026-12-01");
+    await stageFixtureDay(root, "2026-12-02");
     const run = fakeGroq([
       topUpReply("one", 2),
-      ...redraftReplies(root, "2026-12-01", "one"),
+      ...redraftReplies(root, "2026-12-02", "one"),
     ]);
     // verify calls: initial, after the top-up (the two merged answers did not
     // lift the prompt: the round is weak), after the redraft
     const v = verifyFake(root, {
-      "2026-12-01": [
+      "2026-12-02": [
         { valid: thinAt(1, 10) },
         { valid: thinAt(1, 10) },
         { valid: allValid(12) },
@@ -449,12 +491,12 @@ describe("content:fill (D-112)", () => {
     });
     const result = await fill(root, {
       provider: run.provider,
-      from: "2026-12-01",
+      from: "2026-12-02",
       days: 1,
       verify: v.verify,
     });
     expect(result.results[0]).toMatchObject({
-      dayId: "2026-12-01",
+      dayId: "2026-12-02",
       status: "passed",
       steps: ["verify", "top-up p1 x1", "verify", "redraft p1 x1", "verify"],
     });
@@ -466,22 +508,22 @@ describe("content:fill (D-112)", () => {
   it("does not redraft after a strong top-up round", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
-    await stageFixtureDay(root, "2026-12-01");
+    await stageFixtureDay(root, "2026-12-02");
     const run = fakeGroq([topUpReply("one")]);
     const v = verifyFake(root, {
-      "2026-12-01": [
+      "2026-12-02": [
         { valid: thinAt(1, 10) },
         { valid: { ...allValid(12), 1: 13 } },
       ],
     });
     const result = await fill(root, {
       provider: run.provider,
-      from: "2026-12-01",
+      from: "2026-12-02",
       days: 1,
       verify: v.verify,
     });
     expect(result.results[0]).toMatchObject({
-      dayId: "2026-12-01",
+      dayId: "2026-12-02",
       status: "passed",
       steps: ["verify", "top-up p1 x1", "verify"],
     });
@@ -492,28 +534,28 @@ describe("content:fill (D-112)", () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
     const run = fakeGroq([
-      ...(await dayBodies("2026-12-01")),
-      topUpReply("one"),
-      ...redraftReplies(root, "2026-12-01", "one"),
-      topUpReply("two"),
-      ...redraftReplies(root, "2026-12-01", "two"),
       ...(await dayBodies("2026-12-02")),
+      topUpReply("one"),
+      ...redraftReplies(root, "2026-12-02", "one"),
+      topUpReply("two"),
+      ...redraftReplies(root, "2026-12-02", "two"),
       ...(await dayBodies("2026-12-03")),
+      ...(await dayBodies("2026-12-04")),
     ]);
     const v = verifyFake(root, {
-      "2026-12-01": [{ valid: thinAt(5, 2) }],
-      "2026-12-02": [{ valid: allValid(12) }],
+      "2026-12-02": [{ valid: thinAt(5, 2) }],
       "2026-12-03": [{ valid: allValid(12) }],
+      "2026-12-04": [{ valid: allValid(12) }],
     });
     const result = await fill(root, {
       provider: run.provider,
-      from: "2026-12-01",
+      from: "2026-12-02",
       days: 3,
       verify: v.verify,
     });
     expect(result.stopped).toBeNull();
     expect(result.results[0]).toMatchObject({
-      dayId: "2026-12-01",
+      dayId: "2026-12-02",
       status: "failed",
       // D-116: the redrafted subject gets one top-up round; still under the
       // hopeless bar, it is the slot's second failed subject, so the day ends
@@ -530,44 +572,44 @@ describe("content:fill (D-112)", () => {
     });
     expect(result.results[0]?.reason).toContain("two failed subjects");
     expect(result.results[1]).toMatchObject({
-      dayId: "2026-12-02",
-      status: "passed",
-    });
-    expect(result.results[2]).toMatchObject({
       dayId: "2026-12-03",
       status: "passed",
     });
+    expect(result.results[2]).toMatchObject({
+      dayId: "2026-12-04",
+      status: "passed",
+    });
     expect(result.summary).toContain(
-      "npm run content:generate -- --redraft-prompt 2026-12-01 5",
+      "npm run content:generate -- --redraft-prompt 2026-12-02 5",
     );
   });
 
   it("fails the day after two failed subjects in one slot, and records both (D-116)", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
-    const day = await stageFixtureDay(root, "2026-12-01");
+    const day = await stageFixtureDay(root, "2026-12-02");
     // give the slot a pool-topic subject so the failures can be recorded
     const p = day.prompts[4];
     if (!p) throw new Error("fixture");
     p.text = "Name a query language";
     const d = dirs(root);
-    writeJsonInside(d.staging, `${d.stagingDays}/2026-12-01.json`, day);
+    writeJsonInside(d.staging, `${d.stagingDays}/2026-12-02.json`, day);
     const run = fakeGroq([
       topUpReply("one"),
-      ...redraftReplies(root, "2026-12-01", "one"),
+      ...redraftReplies(root, "2026-12-02", "one"),
       topUpReply("two"),
     ]);
     const v = verifyFake(root, {
-      "2026-12-01": [{ valid: thinAt(5, 2) }],
+      "2026-12-02": [{ valid: thinAt(5, 2) }],
     });
     const result = await fill(root, {
       provider: run.provider,
-      from: "2026-12-01",
+      from: "2026-12-02",
       days: 1,
       verify: v.verify,
     });
     expect(result.results[0]).toMatchObject({
-      dayId: "2026-12-01",
+      dayId: "2026-12-02",
       status: "failed",
       steps: [
         "verify",
@@ -584,7 +626,7 @@ describe("content:fill (D-112)", () => {
     // redraft once two subjects have failed
     expect(run.requests).toHaveLength(4);
     expect(result.summary).toContain(
-      "npm run content:generate -- --redraft-prompt 2026-12-01 5",
+      "npm run content:generate -- --redraft-prompt 2026-12-02 5",
     );
     // both subjects are on the git-ignored failed list
     const failed = loadFailedSubjects(root);
@@ -592,7 +634,7 @@ describe("content:fill (D-112)", () => {
     // the pool never offers a failed subject again: nothing else would stop
     // the draw from picking it here (the used set is empty)
     const drawn = drawTopics(
-      "2026-12-09",
+      "2026-12-10",
       new Set(),
       TOPIC_POOL,
       new Set(failed.map((f) => f.topic)),
@@ -612,18 +654,18 @@ describe("content:fill (D-112)", () => {
       ],
     };
     const run = fakeGroq([
-      ...(await dayBodies("2026-12-01")),
       ...(await dayBodies("2026-12-02")),
       ...(await dayBodies("2026-12-03")),
+      ...(await dayBodies("2026-12-04")),
     ]);
     const v = verifyFake(root, {
-      "2026-12-01": [dup],
       "2026-12-02": [dup],
       "2026-12-03": [dup],
+      "2026-12-04": [dup],
     });
     const result = await fill(root, {
       provider: run.provider,
-      from: "2026-12-01",
+      from: "2026-12-02",
       days: 4,
       verify: v.verify,
     });
@@ -643,14 +685,14 @@ describe("content:fill (D-112)", () => {
     const v = verifyFake(root, {});
     const result = await fill(root, {
       provider: run.provider,
-      from: "2026-12-01",
+      from: "2026-12-02",
       days: 2,
       verify: v.verify,
     });
     expect(run.requests).toHaveLength(1);
     expect(result.results).toHaveLength(1);
     expect(result.results[0]).toMatchObject({
-      dayId: "2026-12-01",
+      dayId: "2026-12-02",
       status: "failed",
       steps: [],
     });
@@ -667,20 +709,20 @@ describe("content:fill (D-112)", () => {
     });
     const root = tmpRoot();
     const run = fakeGroq([
-      ...(await dayBodies("2026-12-01")),
       ...(await dayBodies("2026-12-02")),
+      ...(await dayBodies("2026-12-03")),
       topUpReply("one"),
-      ...redraftReplies(root, "2026-12-02", "one"),
+      ...redraftReplies(root, "2026-12-03", "one"),
       topUpReply("two"),
-      ...redraftReplies(root, "2026-12-02", "two"),
+      ...redraftReplies(root, "2026-12-03", "two"),
     ]);
     const v = verifyFake(root, {
-      "2026-12-01": [{ valid: allValid(12) }],
-      "2026-12-02": [{ valid: thinAt(1, 10) }],
+      "2026-12-02": [{ valid: allValid(12) }],
+      "2026-12-03": [{ valid: thinAt(1, 10) }],
     });
     const result = await fill(root, {
       provider: run.provider,
-      from: "2026-12-01",
+      from: "2026-12-02",
       days: 2,
       verify: v.verify,
     });
@@ -688,28 +730,28 @@ describe("content:fill (D-112)", () => {
     expect(text).toContain(
       "| day | status | steps | valid answers per prompt |",
     );
-    expect(text).toContain("| 2026-12-01 | passed |");
-    expect(text).toContain("| 2026-12-02 | failed |");
+    expect(text).toContain("| 2026-12-02 | passed |");
+    expect(text).toContain("| 2026-12-03 | failed |");
     expect(text).toContain(
       "generate, verify, top-up p1 x1, verify, redraft p1 x1, verify, top-up p1 x2, verify, redraft p1 x2, verify",
     );
     expect(text).toContain("Follow-up commands:");
-    expect(text).toContain("npm run content:generate -- --top-up 2026-12-02");
+    expect(text).toContain("npm run content:generate -- --top-up 2026-12-03");
     const path = `${dirs(root).staging}/fill-summary.md`;
     expect(existsSync(path)).toBe(true);
     const written = readFileSync(path, "utf8");
     expect(written).toBe(result.summary);
-    expect(written).toContain("| 2026-12-02 | failed |");
+    expect(written).toContain("| 2026-12-03 | failed |");
     expect(written).toContain("1: 10");
   });
 
   it("writes the summary from the last verified state when the run stops mid-day", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
-    await stageFixtureDay(root, "2026-12-01");
+    await stageFixtureDay(root, "2026-12-02");
     const run = fakeGroq([topUpReply("one")]);
     const v = verifyFake(root, {
-      "2026-12-01": [
+      "2026-12-02": [
         { valid: thinAt(3, 4) },
         {
           // never read: this call throws at the provider
@@ -721,7 +763,7 @@ describe("content:fill (D-112)", () => {
     });
     const result = await fill(root, {
       provider: run.provider,
-      from: "2026-12-01",
+      from: "2026-12-02",
       days: 2,
       verify: v.verify,
     });
@@ -730,7 +772,7 @@ describe("content:fill (D-112)", () => {
     expect(result.stopped).toContain("second-model check is unavailable");
     expect(result.results).toHaveLength(1);
     expect(result.results[0]).toMatchObject({
-      dayId: "2026-12-01",
+      dayId: "2026-12-02",
       status: "failed",
       steps: ["verify", "top-up p3 x1"],
     });
@@ -739,7 +781,7 @@ describe("content:fill (D-112)", () => {
       `${dirs(root).staging}/fill-summary.md`,
       "utf8",
     );
-    expect(written).toContain("| 2026-12-01 | failed |");
+    expect(written).toContain("| 2026-12-02 | failed |");
     expect(written).toContain("3: 4");
     expect(written).toContain("Stopped before the range finished");
   });
@@ -747,13 +789,13 @@ describe("content:fill (D-112)", () => {
   it("never publishes: no content/days and no bank after a run", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
-    const run = fakeGroq(await dayBodies("2026-12-01"));
+    const run = fakeGroq(await dayBodies("2026-12-02"));
     const v = verifyFake(root, {
-      "2026-12-01": [{ valid: allValid(12) }],
+      "2026-12-02": [{ valid: allValid(12) }],
     });
     await fill(root, {
       provider: run.provider,
-      from: "2026-12-01",
+      from: "2026-12-02",
       days: 1,
       verify: v.verify,
     });
@@ -774,23 +816,23 @@ describe("content:fill (D-112)", () => {
   it("stops at the redraft cap with a clear follow-up line instead of drifting (P2-40)", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
-    await stageFixtureDay(root, "2026-12-01");
+    await stageFixtureDay(root, "2026-12-02");
     // The slot sits at 7 valid: above the hopeless bar, so no subject is ever
     // marked failed, and every top-up round is weak, so each one redrafts.
     // After the second redraft the cap stops the loop.
     const run = fakeGroq([
       topUpReply("one"),
-      ...redraftReplies(root, "2026-12-01", "one"),
+      ...redraftReplies(root, "2026-12-02", "one"),
       topUpReply("two"),
-      ...redraftReplies(root, "2026-12-01", "two"),
+      ...redraftReplies(root, "2026-12-02", "two"),
       topUpReply("three"),
     ]);
     const v = verifyFake(root, {
-      "2026-12-01": [{ valid: thinAt(5, 7) }],
+      "2026-12-02": [{ valid: thinAt(5, 7) }],
     });
     const result = await fill(root, {
       provider: run.provider,
-      from: "2026-12-01",
+      from: "2026-12-02",
       days: 1,
       verify: v.verify,
     });
@@ -798,10 +840,10 @@ describe("content:fill (D-112)", () => {
     expect(day?.status).toBe("failed");
     expect(day?.capped).toHaveLength(1);
     expect(day?.capped[0]).toMatchObject({
-      promptId: "2026-12-01-5",
+      promptId: "2026-12-02-5",
       position: 5,
       valid: 7,
-      command: "npm run content:generate -- --redraft-prompt 2026-12-01 5",
+      command: "npm run content:generate -- --redraft-prompt 2026-12-02 5",
     });
     // exactly the budgeted calls: three top-ups, two redrafts (two calls each)
     expect(run.requests).toHaveLength(7);
@@ -809,7 +851,7 @@ describe("content:fill (D-112)", () => {
       `Redraft cap reached (${REDRAFT_MAX_PER_PROMPT} redrafts per prompt this run)`,
     );
     expect(result.summary).toContain(
-      "2026-12-01-5 (prompt 5, 7 valid) used its 2 redrafts this run and still fails: npm run content:generate -- --redraft-prompt 2026-12-01 5",
+      "2026-12-02-5 (prompt 5, 7 valid) used its 2 redrafts this run and still fails: npm run content:generate -- --redraft-prompt 2026-12-02 5",
     );
   });
 
@@ -822,7 +864,7 @@ describe("content:fill (D-112)", () => {
     const v = verifyFake(root, {});
     const result = await fill(root, {
       provider: run1.provider,
-      from: "2026-12-01",
+      from: "2026-12-02",
       days: 2,
       verify: v.verify,
     });
@@ -850,14 +892,14 @@ describe("content:fill (D-112)", () => {
     ]);
     for (const t of TOPIC_POOL) {
       if (!keep.has(t.topic))
-        recordFailedSubject(root, t.topic, "2026-12-01", new Date(0));
+        recordFailedSubject(root, t.topic, "2026-12-02", new Date(0));
     }
     // No replies queued: any provider call would fail the test.
     const run = fakeGroq([]);
     const v = verifyFake(root, {});
     const result = await fill(root, {
       provider: run.provider,
-      from: "2026-12-02",
+      from: "2026-12-03",
       days: 2,
       verify: v.verify,
     });

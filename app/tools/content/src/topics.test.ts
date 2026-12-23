@@ -33,12 +33,13 @@ const contentRoots = (): string[] => {
 };
 
 describe("topic pool (D-110)", () => {
-  it("holds about 230 concrete topics across the allowed categories", () => {
+  it("holds about 260 concrete topics across the allowed categories", () => {
     // The bound follows the real capacity need: the published and staged corpus
     // keeps growing, and the 14-day capacity test draws against what remains
     // after excluding every used subject and near-duplicate text (P2-47).
     expect(TOPIC_POOL.length).toBeGreaterThanOrEqual(220);
-    expect(TOPIC_POOL.length).toBeLessThanOrEqual(240);
+    // P2-69 added 31 topics at the end, so the upper bound moved from 240.
+    expect(TOPIC_POOL.length).toBeLessThanOrEqual(270);
     const topics = new Set(TOPIC_POOL.map((t) => t.topic));
     expect(topics.size).toBe(TOPIC_POOL.length);
     for (const t of TOPIC_POOL) {
@@ -267,6 +268,117 @@ describe("pool size (D-110)", () => {
       }
     }
     expect(drawn.size - used.size).toBe(98);
+    // Headroom (P2-69, an estimate): at least 14 unused topics are left after
+    // the 14 days, so the pool is not one published day from running dry again.
+    expect(TOPIC_POOL.length - drawn.size).toBeGreaterThanOrEqual(14);
+  });
+});
+
+describe("pool growth (P2-69)", () => {
+  /** The pool size before P2-69; entries from here on are the appended ones. */
+  const ORIGINAL_POOL_SIZE = 228;
+  const squash = (s: string): string =>
+    s
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+  const stemsOfTopic = (t: PoolTopic): string[] =>
+    [t.match ?? t.topic, ...(t.synonyms ?? [])].map(squash);
+  /** True when one stem contains the other, as text or as a set of words. */
+  const clash = (a: string, b: string): boolean => {
+    const wa = a.split(" ");
+    const wb = b.split(" ");
+    return (
+      a.includes(b) ||
+      b.includes(a) ||
+      wa.every((w) => wb.includes(w)) ||
+      wb.every((w) => wa.includes(w))
+    );
+  };
+
+  it("appends at least 30 topics and keeps the original entries in place", () => {
+    expect(TOPIC_POOL.length - ORIGINAL_POOL_SIZE).toBeGreaterThanOrEqual(30);
+    // The draw is seeded by the day id: the first entry and the last original
+    // one must not have moved.
+    expect(TOPIC_POOL[0]?.topic).toBe("ai assistant");
+    expect(TOPIC_POOL[ORIGINAL_POOL_SIZE - 1]?.topic).toBe(
+      "open-source licence change",
+    );
+  });
+
+  it("gives every new topic a stem no existing stem contains or sits inside", () => {
+    TOPIC_POOL.slice(ORIGINAL_POOL_SIZE).forEach((added, i) => {
+      TOPIC_POOL.forEach((other, j) => {
+        if (j === ORIGINAL_POOL_SIZE + i) return;
+        for (const a of stemsOfTopic(added)) {
+          for (const b of stemsOfTopic(other)) {
+            expect(
+              clash(a, b),
+              `"${added.topic}" (${a}) clashes with "${other.topic}" (${b})`,
+            ).toBe(false);
+          }
+        }
+      });
+    });
+  });
+
+  it("catches a clashing stem (failure path of the check itself)", () => {
+    expect(clash("programming language", "early programming language")).toBe(
+      true,
+    );
+    expect(clash("early programming", "programming language")).toBe(false);
+    expect(clash("data breach", "major data breach")).toBe(true);
+    expect(clash("ipo", "notable tech ipo")).toBe(true);
+  });
+});
+
+describe("longest stem wins (P2-69)", () => {
+  /** Stages a day whose second prompt (the fixture's "programming language") says `text`. */
+  const stage = (text: string): string => {
+    const root = tmpRoot();
+    const d = dirs(root);
+    const day = testDay();
+    const p = day.prompts[1];
+    if (!p) throw new Error("fixture");
+    p.text = text;
+    writeJsonInside(d.staging, `${d.stagingDays}/2026-12-20.json`, day);
+    return root;
+  };
+
+  it("maps an early programming language to its own topic, not the broader one", () => {
+    expect(subjectOfPrompt("Name an early programming language")).toBe(
+      "early programming language",
+    );
+    expect(subjectOfPrompt("Name a programming language")).toBe(
+      "programming language",
+    );
+  });
+
+  it("does not clash the assigned subject with a used 'programming language' (the 12-20 case)", () => {
+    const root = stage("Name a programming language");
+    const used = usedSubjects(root);
+    expect(used.has("programming language")).toBe(true);
+    // The assigned subject is outside the used set, so the draw may hand it out...
+    expect(used.has("early programming language")).toBe(false);
+    // ...and the drafted prompt about it is classed as that subject, not a clash.
+    const drafted = subjectOfPrompt("Name an early programming language");
+    expect(used.has(drafted)).toBe(false);
+    // A drafted prompt about the broad topic still clashes with the used one.
+    expect(used.has(subjectOfPrompt("Name a programming language"))).toBe(true);
+  });
+
+  it("marks only the narrower topic used when a text is about it", () => {
+    const root = stage("Name an early programming language");
+    const used = usedTopics(root);
+    expect(used.has("early programming language")).toBe(true);
+    expect(used.has("programming language")).toBe(false);
+  });
+
+  it("marks only the broader topic used when a text is about it", () => {
+    const root = stage("Name a programming language");
+    const used = usedTopics(root);
+    expect(used.has("programming language")).toBe(true);
+    expect(used.has("early programming language")).toBe(false);
   });
 });
 
