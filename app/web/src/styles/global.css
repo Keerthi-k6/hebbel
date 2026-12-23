@@ -9,6 +9,24 @@
   --color-hebbel-bg: #0b0f1a;
   --color-hebbel-fg: #d7e3ff;
   --color-hebbel-accent: #7cf5c4;
+  /*
+   * Tailwind's default sans stack never renders here (D-073, the body rule below), but it
+   * shipped in the CSS and names "Helvetica Neue". The live-dist leak guard matches closed
+   * and open day answers anywhere outside the archive, and a typeface answer on a day
+   * (12-22) tripped it on 2026-12-23. Pointing --font-sans at the site's own token keeps
+   * the stack out of dist; fix the build input, never the guard.
+   */
+  --font-sans: var(--font-hb-mono);
+}
+
+/*
+ * Preflight's html rule is font-family: --theme(--default-font-family, <the same stack>),
+ * and a plain @theme value still leaves that hardcoded stack as the var() fallback. The
+ * inline form makes --theme() substitute this value itself. The explicit second argument
+ * keeps a one-argument var() from having the stack injected again.
+ */
+@theme inline {
+  --default-font-family: var(--font-hb-mono, monospace);
 }
 
 /*
