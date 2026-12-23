@@ -1,0 +1,1929 @@
+{
+  "schemaVersion": 1,
+  "dayId": "2026-12-24",
+  "number": 23,
+  "status": "published",
+  "contentVersion": "hcf3f889f10b1",
+  "prompts": [
+    {
+      "id": "2026-12-24-1",
+      "dayId": "2026-12-24",
+      "position": 1,
+      "text": "Name a time tracker used by professionals",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "clockify",
+          "display": "Clockify",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1253,
+          "sources": [
+            {
+              "url": "https://clockify.me",
+              "title": "Clockify™ - Time Tracking Software"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "toggl-track",
+          "display": "Toggl Track",
+          "aliases": [
+            "Toggl"
+          ],
+          "tier": "baseline",
+          "estShare": 0.157,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Toggl",
+              "title": "Toggl Track - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "harvest",
+          "display": "Harvest",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.094,
+          "sources": [
+            {
+              "url": "https://www.getharvest.com",
+              "title": "Time Tracking Software With Invoicing | Harvest"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rescuetime",
+          "display": "RescueTime",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0732,
+          "sources": [
+            {
+              "url": "https://www.rescuetime.com",
+              "title": "Take Control of Your Time: Automatic time tracking with RescueTime!"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hubstaff",
+          "display": "Hubstaff",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0628,
+          "sources": [
+            {
+              "url": "https://hubstaff.com",
+              "title": "Time Tracking and Workforce Intelligence Software | Hubstaff"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "timely",
+          "display": "Timely",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0523,
+          "sources": [
+            {
+              "url": "https://www.timely.com/",
+              "title": "AI timesheets that write themselves"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "everhour",
+          "display": "Everhour",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0419,
+          "sources": [
+            {
+              "url": "https://everhour.com",
+              "title": "Time Tracking with Billing & Budget Management | Everhour"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "clicktime",
+          "display": "ClickTime",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0419,
+          "sources": [
+            {
+              "url": "https://www.clicktime.com",
+              "title": "ClickTime: Finance-Ready Time Tracking Across Teams at Scale."
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "time-doctor",
+          "display": "Time Doctor",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0523,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Time_Doctor",
+              "title": "Time Doctor - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "paymo",
+          "display": "Paymo",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0313,
+          "sources": [
+            {
+              "url": "https://paymoapp.com",
+              "title": "Paymo™ - Affordable Time Tracking Software with Project Management and Invoicing"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tmetric",
+          "display": "TMetric",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0313,
+          "sources": [
+            {
+              "url": "https://tmetric.com",
+              "title": "TMetric: Time Tracker & Time Tracking Software for Teams"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "atracker",
+          "display": "ATracker",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0209,
+          "sources": [
+            {
+              "url": "https://atracker.pro",
+              "title": "ATracker - Daily Task and Time Tracking"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "actitime",
+          "display": "actiTIME",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0209,
+          "sources": [
+            {
+              "url": "https://www.actitime.com",
+              "title": "Project Time Tracking and Billing Software with Invoicing | actiTIME"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "manictime",
+          "display": "ManicTime",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0209,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ManicTime",
+              "title": "ManicTime"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "timecamp",
+          "display": "TimeCamp",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0419,
+          "sources": [
+            {
+              "url": "https://www.timecamp.com",
+              "title": "Time Tracking Software - Free Automated Time Tracker TimeCamp"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "replicon",
+          "display": "Replicon",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0209,
+          "sources": [
+            {
+              "url": "https://www.deltek.com/products/replicon/",
+              "title": "Deltek Replicon: AI-Powered Time Tracking Software | Deltek"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "quickbooks-time-formerly-tsheets",
+          "display": "QuickBooks Time (formerly TSheets)",
+          "aliases": [
+            "QuickBooks Time",
+            "TSheets"
+          ],
+          "tier": "fine",
+          "estShare": 0.0732,
+          "sources": [
+            {
+              "url": "https://quickbooks.intuit.com/time-tracking/",
+              "title": "Employee Time Tracking Software | QuickBooks"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "desktime",
+          "display": "DeskTime",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0217,
+          "sources": [
+            {
+              "url": "https://desktime.com",
+              "title": "Automatic time tracking software for productivity insights"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "my-hours",
+          "display": "My Hours",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0163,
+          "sources": [
+            {
+              "url": "https://myhours.com",
+              "title": "Free Time Tracking for your Projects and Tasks | My Hours"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known time‑tracking applications with extensive lists."
+    },
+    {
+      "id": "2026-12-24-2",
+      "dayId": "2026-12-24",
+      "position": 2,
+      "text": "Name a famous hacker from computing history",
+      "category": "history",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "kevin-mitnick",
+          "display": "Kevin Mitnick",
+          "aliases": [
+            "Mitnick"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2098,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Kevin_Mitnick",
+              "title": "Kevin Mitnick - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "adrian-lamo",
+          "display": "Adrian Lamo",
+          "aliases": [
+            "Lamo"
+          ],
+          "tier": "fine",
+          "estShare": 0.1397,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Adrian_Lamo",
+              "title": "Adrian Lamo - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gary-mckinnon",
+          "display": "Gary McKinnon",
+          "aliases": [
+            "McKinnon"
+          ],
+          "tier": "fine",
+          "estShare": 0.1223,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Gary_McKinnon",
+              "title": "Gary McKinnon - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "robert-tappan-morris",
+          "display": "Robert Tappan Morris",
+          "aliases": [
+            "Bob Morris",
+            "Morris Worm creator"
+          ],
+          "tier": "fine",
+          "estShare": 0.1048,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Robert_Tappan_Morris",
+              "title": "Robert Tappan Morris - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "albert-gonzalez",
+          "display": "Albert Gonzalez",
+          "aliases": [
+            "Gonzalez"
+          ],
+          "tier": "fine",
+          "estShare": 0.0872,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Albert_Gonzalez",
+              "title": "Albert Gonzalez"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "john-draper",
+          "display": "John Draper",
+          "aliases": [
+            "Captain Crunch"
+          ],
+          "tier": "fine",
+          "estShare": 0.0697,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/John_Draper",
+              "title": "John Draper"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kevin-poulsen",
+          "display": "Kevin Poulsen",
+          "aliases": [
+            "Darkside"
+          ],
+          "tier": "fine",
+          "estShare": 0.0523,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Kevin_Poulsen",
+              "title": "Kevin Poulsen"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jonathan-james",
+          "display": "Jonathan James",
+          "aliases": [
+            "c0mrade"
+          ],
+          "tier": "fine",
+          "estShare": 0.0523,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Jonathan_James",
+              "title": "Jonathan James - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "markus-hess",
+          "display": "Markus Hess",
+          "aliases": [
+            "Hess"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0349,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Markus_Hess",
+              "title": "Markus Hess"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "michael-calce",
+          "display": "Michael Calce",
+          "aliases": [
+            "Mafiaboy"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0339,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Michael_Calce",
+              "title": "Michael Calce"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mark-abene",
+          "display": "Mark Abene",
+          "aliases": [
+            "Phiber Optik"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0254,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Mark_Abene",
+              "title": "Mark Abene"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "loyd-blankenship",
+          "display": "Loyd Blankenship",
+          "aliases": [
+            "The Mentor"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0254,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Loyd_Blankenship",
+              "title": "Loyd Blankenship"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dan-kaminsky",
+          "display": "Dan Kaminsky",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0254,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Dan_Kaminsky",
+              "title": "Dan Kaminsky - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ehud-tenenbaum",
+          "display": "Ehud Tenenbaum",
+          "aliases": [
+            "Tenenbaum"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0169,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Ehud_Tenenbaum",
+              "title": "Ehud Tenenbaum"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Numerous individuals are recognized for their hacking activities and are documented in historical sources."
+    },
+    {
+      "id": "2026-12-24-3",
+      "dayId": "2026-12-24",
+      "position": 3,
+      "text": "Name a software design pattern",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "singleton",
+          "display": "Singleton",
+          "aliases": [
+            "singleton pattern"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1712,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Singleton_pattern",
+              "title": "Singleton pattern"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "observer",
+          "display": "Observer",
+          "aliases": [
+            "observer pattern"
+          ],
+          "tier": "fine",
+          "estShare": 0.1143,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Observer_pattern",
+              "title": "Observer pattern"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "factory-method",
+          "display": "Factory Method",
+          "aliases": [
+            "factory method pattern",
+            "factory"
+          ],
+          "tier": "fine",
+          "estShare": 0.0953,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Factory_method_pattern",
+              "title": "Factory method pattern - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "strategy",
+          "display": "Strategy",
+          "aliases": [
+            "strategy pattern"
+          ],
+          "tier": "fine",
+          "estShare": 0.0857,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Strategy_pattern",
+              "title": "Strategy pattern"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "decorator",
+          "display": "Decorator",
+          "aliases": [
+            "decorator pattern"
+          ],
+          "tier": "fine",
+          "estShare": 0.0762,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Decorator_pattern",
+              "title": "Decorator pattern"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "adapter",
+          "display": "Adapter",
+          "aliases": [
+            "adapter pattern"
+          ],
+          "tier": "fine",
+          "estShare": 0.0667,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Adapter_pattern",
+              "title": "Adapter pattern"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "facade",
+          "display": "Facade",
+          "aliases": [
+            "facade pattern"
+          ],
+          "tier": "fine",
+          "estShare": 0.0572,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Facade_pattern",
+              "title": "Facade pattern"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "command",
+          "display": "Command",
+          "aliases": [
+            "command pattern"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0476,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Command_pattern",
+              "title": "Command pattern"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "proxy",
+          "display": "Proxy",
+          "aliases": [
+            "proxy pattern"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0476,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Proxy_pattern",
+              "title": "Proxy pattern"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "builder",
+          "display": "Builder",
+          "aliases": [
+            "builder pattern"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0381,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Builder_pattern",
+              "title": "Builder pattern"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "template-method",
+          "display": "Template Method",
+          "aliases": [
+            "template method pattern"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0381,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Template_method_pattern",
+              "title": "Template method pattern"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mediator",
+          "display": "Mediator",
+          "aliases": [
+            "mediator pattern"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0286,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Mediator_pattern",
+              "title": "Mediator pattern"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "state",
+          "display": "State",
+          "aliases": [
+            "state pattern"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0286,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/State_pattern",
+              "title": "State pattern"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "composite",
+          "display": "Composite",
+          "aliases": [
+            "composite pattern"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0286,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Composite_pattern",
+              "title": "Composite pattern"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "flyweight",
+          "display": "Flyweight",
+          "aliases": [
+            "flyweight pattern"
+          ],
+          "tier": "emergent",
+          "estShare": 0.019,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Flyweight_pattern",
+              "title": "Flyweight pattern (Wikipedia)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "chain-of-responsibility",
+          "display": "Chain of Responsibility",
+          "aliases": [
+            "chain of responsibility pattern"
+          ],
+          "tier": "emergent",
+          "estShare": 0.019,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Chain-of-responsibility_pattern",
+              "title": "Chain-of-responsibility pattern (Wikipedia)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "visitor",
+          "display": "Visitor",
+          "aliases": [
+            "visitor pattern"
+          ],
+          "tier": "emergent",
+          "estShare": 0.019,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Visitor_pattern",
+              "title": "Visitor pattern"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "memento",
+          "display": "Memento",
+          "aliases": [
+            "memento pattern"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0096,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Memento_pattern",
+              "title": "Memento pattern"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "interpreter",
+          "display": "Interpreter",
+          "aliases": [
+            "interpreter pattern"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0096,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Interpreter_pattern",
+              "title": "Interpreter pattern - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Design pattern catalogs contain dozens of widely referenced patterns."
+    },
+    {
+      "id": "2026-12-24-4",
+      "dayId": "2026-12-24",
+      "position": 4,
+      "text": "Name a video conferencing service",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "zoom",
+          "display": "Zoom",
+          "aliases": [
+            "zoom meetings",
+            "zoom video"
+          ],
+          "tier": "slop",
+          "estShare": 0.5289,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Zoom_Communications",
+              "title": "Zoom Communications - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-meet",
+          "display": "Google Meet",
+          "aliases": [
+            "meet",
+            "gmeet"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2646,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Google_Meet",
+              "title": "Google Meet - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "webex",
+          "display": "Webex",
+          "aliases": [
+            "cisco webex",
+            "webex by cisco"
+          ],
+          "tier": "fine",
+          "estShare": 0.0794,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Webex",
+              "title": "Webex"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jitsi",
+          "display": "Jitsi",
+          "aliases": [
+            "jitsi meet"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0265,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Jitsi",
+              "title": "Jitsi"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gotomeeting",
+          "display": "GoTo Meeting",
+          "aliases": [
+            "gotomeeting"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0265,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/GoToMeeting",
+              "title": "GoTo Meeting - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bluejeans",
+          "display": "BlueJeans",
+          "aliases": [
+            "blue jeans",
+            "bluejeans by verizon"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0198,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/BlueJeans",
+              "title": "BlueJeans - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "skype-for-business",
+          "display": "Skype for Business",
+          "aliases": [
+            "lync"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0132,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Skype_for_Business",
+              "title": "Skype for Business"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "netmeeting",
+          "display": "Microsoft NetMeeting",
+          "aliases": [
+            "netmeeting"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0106,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Microsoft_NetMeeting",
+              "title": "NetMeeting"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cu-seeme",
+          "display": "CU-SeeMe",
+          "aliases": [
+            "cuseeme",
+            "see you see me"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0053,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/CU-SeeMe",
+              "title": "CU-SeeMe"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ekiga",
+          "display": "Ekiga",
+          "aliases": [
+            "gnomemeeting"
+          ],
+          "tier": "frontier",
+          "estShare": 0.004,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Ekiga",
+              "title": "Ekiga"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "alfaview",
+          "display": "alfaview",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0106,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Alfaview",
+              "title": "Alfaview - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "starleaf",
+          "display": "StarLeaf",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0106,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/StarLeaf",
+              "title": "StarLeaf - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Video conferencing services let people meet face to face over the internet."
+    },
+    {
+      "id": "2026-12-24-5",
+      "dayId": "2026-12-24",
+      "position": 5,
+      "text": "Name a git command",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "git-commit",
+          "display": "git commit",
+          "aliases": [
+            "commit"
+          ],
+          "tier": "fine",
+          "estShare": 0.0951,
+          "sources": [
+            {
+              "url": "https://git-scm.com/docs/git-commit",
+              "title": "Git - git-commit Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "git-push",
+          "display": "git push",
+          "aliases": [
+            "push"
+          ],
+          "tier": "fine",
+          "estShare": 0.087,
+          "sources": [
+            {
+              "url": "https://git-scm.com/docs/git-push",
+              "title": "Git - git-push Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "git-pull",
+          "display": "git pull",
+          "aliases": [
+            "pull"
+          ],
+          "tier": "fine",
+          "estShare": 0.0792,
+          "sources": [
+            {
+              "url": "https://git-scm.com/docs/git-pull",
+              "title": "Git - git-pull Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "git-clone",
+          "display": "git clone",
+          "aliases": [
+            "clone"
+          ],
+          "tier": "fine",
+          "estShare": 0.0712,
+          "sources": [
+            {
+              "url": "https://git-scm.com/docs/git-clone",
+              "title": "Git - git-clone Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "git-status",
+          "display": "git status",
+          "aliases": [
+            "status"
+          ],
+          "tier": "fine",
+          "estShare": 0.0712,
+          "sources": [
+            {
+              "url": "https://git-scm.com/docs/git-status",
+              "title": "Git - git-status Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "git-add",
+          "display": "git add",
+          "aliases": [
+            "add"
+          ],
+          "tier": "fine",
+          "estShare": 0.0633,
+          "sources": [
+            {
+              "url": "https://git-scm.com/docs/git-add",
+              "title": "Git - git-add Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "git-checkout",
+          "display": "git checkout",
+          "aliases": [
+            "checkout"
+          ],
+          "tier": "fine",
+          "estShare": 0.0554,
+          "sources": [
+            {
+              "url": "https://git-scm.com/docs/git-checkout",
+              "title": "Git - git-checkout Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "git-merge",
+          "display": "git merge",
+          "aliases": [
+            "merge"
+          ],
+          "tier": "fine",
+          "estShare": 0.0554,
+          "sources": [
+            {
+              "url": "https://git-scm.com/docs/git-merge",
+              "title": "Git - git-merge Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "git-rebase",
+          "display": "git rebase",
+          "aliases": [
+            "rebase"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0475,
+          "sources": [
+            {
+              "url": "https://git-scm.com/docs/git-rebase",
+              "title": "Git - git-rebase Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "git-fetch",
+          "display": "git fetch",
+          "aliases": [
+            "fetch"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0395,
+          "sources": [
+            {
+              "url": "https://git-scm.com/docs/git-fetch",
+              "title": "Git - git-fetch Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "git-branch",
+          "display": "git branch",
+          "aliases": [
+            "branch"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0395,
+          "sources": [
+            {
+              "url": "https://git-scm.com/docs/git-branch",
+              "title": "Git - git-branch Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "git-log",
+          "display": "git log",
+          "aliases": [
+            "log"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0395,
+          "sources": [
+            {
+              "url": "https://git-scm.com/docs/git-log",
+              "title": "Git - git-log Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "git-reset",
+          "display": "git reset",
+          "aliases": [
+            "reset"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0317,
+          "sources": [
+            {
+              "url": "https://git-scm.com/docs/git-reset",
+              "title": "Git - git-reset Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "git-revert",
+          "display": "git revert",
+          "aliases": [
+            "revert"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0317,
+          "sources": [
+            {
+              "url": "https://git-scm.com/docs/git-revert",
+              "title": "Git - git-revert Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "git-stash",
+          "display": "git stash",
+          "aliases": [
+            "stash"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0317,
+          "sources": [
+            {
+              "url": "https://git-scm.com/docs/git-stash",
+              "title": "Git - git-stash Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "git-tag",
+          "display": "git tag",
+          "aliases": [
+            "tag"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0237,
+          "sources": [
+            {
+              "url": "https://git-scm.com/docs/git-tag",
+              "title": "Git - git-tag Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "git-remote",
+          "display": "git remote",
+          "aliases": [
+            "remote"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0237,
+          "sources": [
+            {
+              "url": "https://git-scm.com/docs/git-remote",
+              "title": "Git - git-remote Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "git-show",
+          "display": "git show",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0158,
+          "sources": [
+            {
+              "url": "https://git-scm.com/docs/git-show",
+              "title": "Git - git-show Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "git-diff",
+          "display": "git diff",
+          "aliases": [
+            "diff"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0158,
+          "sources": [
+            {
+              "url": "https://git-scm.com/docs/git-diff",
+              "title": "Git - git-diff Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "git-cherry-pick",
+          "display": "git cherry-pick",
+          "aliases": [
+            "cherry-pick"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0079,
+          "sources": [
+            {
+              "url": "https://git-scm.com/docs/git-cherry-pick",
+              "title": "Git - git-cherry-pick Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "git-init",
+          "display": "git init",
+          "aliases": [
+            "init"
+          ],
+          "tier": "emergent",
+          "estShare": 0.037,
+          "sources": [
+            {
+              "url": "https://git-scm.com/docs/git-init",
+              "title": "Git - git-init Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "git-bisect",
+          "display": "git bisect",
+          "aliases": [
+            "bisect"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0093,
+          "sources": [
+            {
+              "url": "https://git-scm.com/docs/git-bisect",
+              "title": "Git - git-bisect Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "git-blame",
+          "display": "git blame",
+          "aliases": [
+            "blame"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0093,
+          "sources": [
+            {
+              "url": "https://git-scm.com/docs/git-blame",
+              "title": "Git - git-blame Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "git-switch",
+          "display": "git switch",
+          "aliases": [
+            "switch"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0093,
+          "sources": [
+            {
+              "url": "https://git-scm.com/docs/git-switch",
+              "title": "Git - git-switch Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "git-restore",
+          "display": "git restore",
+          "aliases": [
+            "restore"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0093,
+          "sources": [
+            {
+              "url": "https://git-scm.com/docs/git-restore",
+              "title": "Git - git-restore Documentation"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Git’s command set includes many distinct commands that are well documented."
+    },
+    {
+      "id": "2026-12-24-6",
+      "dayId": "2026-12-24",
+      "position": 6,
+      "text": "Name a computing pioneer",
+      "category": "history",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "alan-turing",
+          "display": "Alan Turing",
+          "aliases": [
+            "A. M. Turing",
+            "Alan Mathison Turing"
+          ],
+          "tier": "baseline",
+          "estShare": 0.167,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Alan_Turing",
+              "title": "Alan Turing (Wikipedia)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "grace-hopper",
+          "display": "Grace Hopper",
+          "aliases": [
+            "Rear Admiral Hopper",
+            "Grace Murray Hopper"
+          ],
+          "tier": "fine",
+          "estShare": 0.125,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Grace_Hopper",
+              "title": "Grace Hopper - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "donald-knuth",
+          "display": "Donald Knuth",
+          "aliases": [
+            "D. E. Knuth",
+            "Donald Ervin Knuth"
+          ],
+          "tier": "fine",
+          "estShare": 0.0972,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Donald_Knuth",
+              "title": "Donald Knuth - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ken-thompson",
+          "display": "Ken Thompson",
+          "aliases": [
+            "Ken Thompson (computer scientist)"
+          ],
+          "tier": "fine",
+          "estShare": 0.0832,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Ken_Thompson",
+              "title": "Ken Thompson - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dennis-ritchie",
+          "display": "Dennis Ritchie",
+          "aliases": [
+            "Dennis M. Ritchie"
+          ],
+          "tier": "fine",
+          "estShare": 0.0832,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Dennis_Ritchie",
+              "title": "Dennis Ritchie - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tim-berners-lee",
+          "display": "Tim Berners-Lee",
+          "aliases": [
+            "Sir Tim Berners-Lee"
+          ],
+          "tier": "fine",
+          "estShare": 0.0696,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Tim_Berners-Lee",
+              "title": "Tim Berners-Lee - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "linus-torvalds",
+          "display": "Linus Torvalds",
+          "aliases": [
+            "Linus Benedict Torvalds"
+          ],
+          "tier": "fine",
+          "estShare": 0.0556,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Linus_Torvalds",
+              "title": "Linus Torvalds"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "john-mccarthy",
+          "display": "John McCarthy",
+          "aliases": [
+            "John W. McCarthy"
+          ],
+          "tier": "fine",
+          "estShare": 0.0556,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/John_McCarthy_(computer_scientist)",
+              "title": "John McCarthy (computer scientist) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vint-cerf",
+          "display": "Vint Cerf",
+          "aliases": [
+            "Victor Cerf"
+          ],
+          "tier": "fine",
+          "estShare": 0.0556,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Vint_Cerf",
+              "title": "Vint Cerf"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "edsger-dijkstra",
+          "display": "Edsger Dijkstra",
+          "aliases": [
+            "E. W. Dijkstra"
+          ],
+          "tier": "fine",
+          "estShare": 0.0556,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Edsger_W._Dijkstra",
+              "title": "Edsger W. Dijkstra - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "barbara-liskov",
+          "display": "Barbara Liskov",
+          "aliases": [
+            "Barbara Jane Liskov"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0416,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Barbara_Liskov",
+              "title": "Barbara Liskov"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "john-backus",
+          "display": "John Backus",
+          "aliases": [
+            "John W. Backus"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0416,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/John_Backus",
+              "title": "John Backus"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "steve-wozniak",
+          "display": "Steve Wozniak",
+          "aliases": [
+            "Stephen Gary Wozniak"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0416,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Steve_Wozniak",
+              "title": "Steve Wozniak"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "margaret-hamilton",
+          "display": "Margaret Hamilton",
+          "aliases": [
+            "Margaret Heafield Hamilton"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0276,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Margaret_Hamilton_(software_engineer)",
+              "title": "Margaret Hamilton (software engineer) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Historical records list many early contributors to computing with notable achievements."
+    },
+    {
+      "id": "2026-12-24-7",
+      "dayId": "2026-12-24",
+      "position": 7,
+      "text": "Name a continuous integration service",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "gitlab-ci",
+          "display": "GitLab CI/CD",
+          "aliases": [
+            "gitlab ci",
+            "gitlab",
+            "gitlab pipelines"
+          ],
+          "tier": "slop",
+          "estShare": 0.4498,
+          "sources": [
+            {
+              "url": "https://docs.gitlab.com/ci/",
+              "title": "Get started with GitLab CI/CD"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "travis-ci",
+          "display": "Travis CI",
+          "aliases": [
+            "travis",
+            "travisci"
+          ],
+          "tier": "baseline",
+          "estShare": 0.173,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Travis_CI",
+              "title": "Travis CI"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "teamcity",
+          "display": "TeamCity",
+          "aliases": [
+            "team city",
+            "jetbrains teamcity"
+          ],
+          "tier": "fine",
+          "estShare": 0.1038,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/TeamCity",
+              "title": "TeamCity"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bitbucket-pipelines",
+          "display": "Bitbucket Pipelines",
+          "aliases": [
+            "bitbucket",
+            "bitbucket ci"
+          ],
+          "tier": "fine",
+          "estShare": 0.0519,
+          "sources": [
+            {
+              "url": "https://support.atlassian.com/bitbucket-cloud/docs/get-started-with-bitbucket-pipelines/",
+              "title": "Get started with Bitbucket Pipelines"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "buildkite",
+          "display": "Buildkite",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0346,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Buildkite",
+              "title": "Buildkite"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "drone",
+          "display": "Drone",
+          "aliases": [
+            "drone ci",
+            "drone io"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0346,
+          "sources": [
+            {
+              "url": "https://docs.drone.io/",
+              "title": "Drone CI / CD | Drone"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "appveyor",
+          "display": "AppVeyor",
+          "aliases": [
+            "app veyor"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0277,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/AppVeyor",
+              "title": "AppVeyor"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "concourse",
+          "display": "Concourse CI",
+          "aliases": [
+            "concourse"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0277,
+          "sources": [
+            {
+              "url": "https://concourse-ci.org/",
+              "title": "Concourse CI - Concourse"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cruisecontrol",
+          "display": "CruiseControl",
+          "aliases": [
+            "cruise control"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0277,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Continuous_integration",
+              "title": "Continuous integration - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "buildbot",
+          "display": "Buildbot",
+          "aliases": [
+            "build bot"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0208,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Buildbot",
+              "title": "Buildbot"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hudson",
+          "display": "Hudson",
+          "aliases": [
+            "eclipse hudson"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0208,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Hudson_(software)",
+              "title": "Hudson (software)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apache-continuum",
+          "display": "Apache Continuum",
+          "aliases": [
+            "continuum"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0138,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Apache_Continuum",
+              "title": "Apache Continuum"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "woodpecker-ci",
+          "display": "Woodpecker CI",
+          "aliases": [
+            "woodpecker"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0138,
+          "sources": [
+            {
+              "url": "https://woodpecker-ci.org/docs/intro",
+              "title": "Welcome to Woodpecker | Woodpecker CI"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Continuous integration services build and test code automatically on every change."
+    }
+  ],
+  "createdBy": {
+    "pipelineVersion": "content-v0",
+    "models": [
+      "groq:openai/gpt-oss-120b",
+      "claude-agents:sonnet"
+    ]
+  }
+}
