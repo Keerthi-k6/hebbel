@@ -58,10 +58,14 @@ After this task a resumed fill or run batch numbers its days correctly on its ow
 
 ## Allowed files
 
-- `app/tools/content/src/fill.ts` and `fill.test.ts`
-- `app/tools/content/src/run.ts` and its test file (`run.test.ts`, if it exists)
-- `app/tools/content/src/topics.ts` and `topics.test.ts`
-- `app/tools/content/src/generate.ts` and `generate.test.ts`
+- `app/tools/content/src/fill.ts`
+- `app/tools/content/src/fill.test.ts`
+- `app/tools/content/src/run.ts`
+- `app/tools/content/src/run.test.ts`
+- `app/tools/content/src/topics.ts`
+- `app/tools/content/src/topics.test.ts`
+- `app/tools/content/src/generate.ts`
+- `app/tools/content/src/generate.test.ts`
 - `tasks/todo/P2-69-content-tooling-fixes.md` (this file, as the queue moves it)
 
 Nothing else. `publish.ts`, the contracts and `content/` are out of scope.
