@@ -190,7 +190,15 @@ export interface AttemptUsage {
  * The next retirement is a change here, in one place.
  */
 export const GENERATE_MODEL = "openai/gpt-oss-120b";
-export const RECHECK_MODEL = "qwen/qwen3.8-27b";
+/**
+ * Emergency swap (2026-12-23, owner's instruction not to wait for the quota
+ * reset): qwen/qwen3.8-27b hit its 100-requests-per-day limit mid-run with the
+ * beta dark, so the recheck moves to gpt-oss-20b, which has a fresh daily
+ * budget. Still a different model from the generator's 120b, and gpt-oss is
+ * the family D-104 already named as the recheck fallback. Revert to qwen once
+ * its quota resets unless the owner prefers to stay.
+ */
+export const RECHECK_MODEL = "openai/gpt-oss-20b";
 
 /**
  * The recheck fallback list (D-116): tried in order when the primary recheck
@@ -200,8 +208,10 @@ export const RECHECK_MODEL = "qwen/qwen3.8-27b";
  * switched (D-116).
  */
 export const RECHECK_MODEL_FALLBACKS: readonly string[] = [
-  // A different family from the primary (D-104 named it as the fallback family).
-  "openai/gpt-oss-120b",
+  // A different family from the primary (D-104/D-116). Since the 2026-12-23
+  // emergency swap the primary is gpt-oss-20b, so the alternate family is qwen;
+  // this is also the revert path once its request quota resets.
+  "qwen/qwen3.8-27b",
 ];
 
 /** The whole recheck chain: the primary first, then the fallbacks in order. */
@@ -225,6 +235,10 @@ export const DAILY_TOKEN_LIMITS: Readonly<Record<string, number>> = {
   // day ("Limit 200000, Used 199118", 2026-12-04). The old 1000000 was a
   // wrong free-tier estimate that let a run sail into a surprise 429.
   "openai/gpt-oss-120b": 200_000,
+  // openai/gpt-oss-20b: no 429 has named its number yet, so this is an
+  // estimate at the same free-tier TPD tier as the 120b on this key; the
+  // tracker reconciles with the provider's truth at the first daily 429 (P2-46).
+  "openai/gpt-oss-20b": 200_000,
 };
 
 /** Both live model families reason; low effort keeps answers fast and cheap. */
@@ -636,21 +650,25 @@ export function providerFromEnv(
         model,
         temperature: req.task === "generate" ? 0.7 : 0,
         /**
-         * The 400 fix (D-107): reasoning_effort goes to the generate role only.
-         * The owner's run failed on the first recheck call with HTTP 400 while
-         * every generate call on the same endpoint, key and pacing succeeded,
-         * so the cause is a field only the recheck body carried differently.
-         * Of the four fields that differ between the roles (model, temperature,
-         * the token cap, reasoning_effort), reasoning_effort is the one the
-         * qwen family does not accept: on Groq it is an openai/gpt-oss
-         * parameter, and the qwen3 family controls reasoning through its own
-         * reply format instead (D-104 already flagged "reasoning_effort values
-         * accepted by qwen3.8-27b" as the first suspect). The recheck gets none
-         * (D-104: "low or none"), and its system prompt already demands JSON.
-         * If a 400 still shows up, the sanitised provider text now printed with
-         * it names the field; response_format is the next one to drop.
+         * The 400 fix (D-107): reasoning_effort goes to the openai/gpt-oss
+         * family only. The owner's run failed on the first recheck call with
+         * HTTP 400 while every generate call on the same endpoint, key and
+         * pacing succeeded, so the cause is a field only the recheck body
+         * carried differently. Of the four fields that differ between the
+         * roles (model, temperature, the token cap, reasoning_effort),
+         * reasoning_effort is the one the qwen family does not accept: on Groq
+         * it is an openai/gpt-oss parameter, and the qwen3 family controls
+         * reasoning through its own reply format instead (D-104 already
+         * flagged "reasoning_effort values accepted by qwen3.8-27b" as the
+         * first suspect). Since the 2026-12-23 recheck swap to gpt-oss-20b the
+         * recheck is openai-family too, so it also sends the low effort: the
+         * model's default would burn reasoning tokens inside the recheck's
+         * 600-token completion cap (D-104) and truncate the reply. A qwen
+         * recheck (if reverted) sends none; its system prompt demands JSON.
+         * If a 400 still shows up, the sanitised provider text now printed
+         * with it names the field; response_format is the next one to drop.
          */
-        ...(req.task === "generate"
+        ...(model.startsWith("openai/")
           ? { reasoning_effort: REASONING_EFFORT }
           : {}),
         response_format: { type: "json_object" },

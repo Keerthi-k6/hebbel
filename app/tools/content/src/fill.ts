@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { type Day, MIN_ANSWERS_PER_PROMPT } from "@hebbel/contracts";
+import { useClaudeRecheck } from "./claude-recheck.ts";
 import {
   addDays,
   generate,
@@ -10,7 +11,12 @@ import {
   topUpPrompt,
 } from "./generate.ts";
 import { ContentError, dirs, insideOrThrow } from "./paths.ts";
-import { HttpError, type ModelProvider } from "./provider.ts";
+import {
+  GENERATE_MODEL,
+  HttpError,
+  type ModelProvider,
+  RECHECK_MODEL,
+} from "./provider.ts";
 import { recordFailedSubject, subjectOfPrompt } from "./topics.ts";
 import {
   earlyStopModel,
@@ -663,8 +669,18 @@ export async function fill(
     console.log(usageLine(root, new Date()));
     // The 90% early stop (P2-46, an estimate): before each day, the tracked
     // usage against the early-stop mark — the fill stops with the resume time
-    // instead of starting a day it cannot finish under the limit.
-    const early = earlyStopModel(root, new Date());
+    // instead of starting a day it cannot finish under the limit. Scoped to
+    // the models the next calls go to (D-116): the generator and the recheck
+    // primary; a spent fallback is contingency the per-call guard covers.
+    const early = earlyStopModel(
+      root,
+      new Date(),
+      new Set(
+        useClaudeRecheck(process.env)
+          ? [GENERATE_MODEL]
+          : [GENERATE_MODEL, RECHECK_MODEL],
+      ),
+    );
     if (early !== null) {
       stopped = earlyStopReason(early);
       break;

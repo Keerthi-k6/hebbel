@@ -1231,3 +1231,14 @@ Entry format:
 - answer: option (a) — accept the golden set as judge-chain fixtures, no contract change. The builder verified no golden expectation depends on a tier the rule would move, and the eval gate passes unchanged. Relayed by the corp session, 2026-12-03.
 - answered-by: owner via the corp session
 - applied: 2026-12-03 — no change needed; the golden set and the eval stand as they are.
+
+## D-123 Claude as the second-model check, opt-in (ADR-006 change, owner-answered)
+- task: content tooling (app/tools/content), all days verified while the Groq recheck quota is spent
+- status: answered
+- asked: 2026-12-23
+- question: the free-tier Groq recheck caps at about 100 requests a day per model (qwen, then gpt-oss-20b), so verify, not drafting, stopped the beta from getting a day dated today for three days running. May Claude run the second-model check?
+- recommendation: yes, opt-in only. Claude is a different family from the gpt-oss generator, so the independence ADR-006 asks for holds, and the Groq chain stays the default. Verify must still seal the report: the check changes who judges, never the seal, the guard or the usage counter.
+- answer: approved by the owner in the Mac session on 2026-12-23: "Claude as a recheck model ... do this and publish the other days too". Selected per run with `HEBBEL_RECHECK=claude`. The CLI runs with tools disabled and a scrubbed environment, no Groq key and none of the session's ANTHROPIC_* or CLAUDE_* variables, so the run uses a personal login only (HOME, or `HEBBEL_CLAUDE_CONFIG_DIR`). It must not use an employer gateway. The report records the provider as `claude:<model>`.
+- answered-by: owner (relayed by the assistant), 2026-12-23
+- applied:
+- amendment 2026-12-23: the owner then said "no use this enterprise claude", overriding the personal-login choice and the standing personal-accounts-only rule for this one use, and added a project-local permission rule so auto mode allows it. Opt-in switch: `HEBBEL_CLAUDE_INHERIT_ENV=1` lets the recheck process inherit the launching session's ANTHROPIC_* variables and CLAUDE_CONFIG_DIR (copied through, never read or logged; the Groq key and CLAUDE_CODE_* stay out). The fail-closed login check still gates every verdict. Only content text (public source excerpts and trivia answers) is sent; no repo code and no secrets. Revisit if the owner wants the personal login instead.

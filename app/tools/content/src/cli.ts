@@ -2,6 +2,11 @@ import { existsSync, readdirSync } from "node:fs";
 import { type Day, DaySchema } from "@hebbel/contracts";
 import { bankPublished } from "./bank.ts";
 import { writeBankSql } from "./bank-sql.ts";
+import {
+  recheckChainToPreflight,
+  recheckProviderFromEnv,
+  trackedRecheck,
+} from "./claude-recheck.ts";
 import { fill } from "./fill.ts";
 import { generate, rangeFor, redraftPrompt, topUp } from "./generate.ts";
 import {
@@ -17,8 +22,6 @@ import {
   type ModelProvider,
   preflightModels,
   providerFromEnv,
-  RECHECK_MODEL_CHAIN,
-  recheckProviderWithFallback,
 } from "./provider.ts";
 import { publishDay } from "./publish.ts";
 import { rederiveStagedTiers } from "./rarity.ts";
@@ -104,7 +107,7 @@ async function main(): Promise<number> {
           );
           return 1;
         }
-        const recheck = recheckProviderWithFallback(process.env);
+        const recheck = recheckProviderFromEnv(process.env);
         if (!recheck) {
           console.error(
             "No model key for the second-model check. Failing closed.",
@@ -115,14 +118,18 @@ async function main(): Promise<number> {
         // fallback id also stops in one second.
         await preflightModels(process.env, [
           GENERATE_MODEL,
-          ...RECHECK_MODEL_CHAIN,
+          ...recheckChainToPreflight(process.env),
         ]);
         if (topUpDay !== undefined) {
           const result = await topUp(root, {
             provider: trackingProvider(provider, root),
             dayId: topUpDay,
             verify: (day) =>
-              verifyOneDay(root, day, trackingProvider(recheck, root)),
+              verifyOneDay(
+                root,
+                day,
+                trackedRecheck(recheck, root, process.env),
+              ),
           });
           return result.report.passed ? 0 : 1;
         }
@@ -211,7 +218,7 @@ async function main(): Promise<number> {
       const useFixture = args.includes("--fixture");
       const recheck = useFixture
         ? fixtureProvider()
-        : recheckProviderWithFallback(process.env);
+        : recheckProviderFromEnv(process.env);
       if (!recheck) {
         console.error(
           "No model key for the second-model check. Failing closed; use --fixture for a dry run.",
@@ -220,7 +227,9 @@ async function main(): Promise<number> {
       }
       // The whole recheck chain is preflighted (D-116), fallbacks included.
       if (!useFixture)
-        await preflightModels(process.env, [...RECHECK_MODEL_CHAIN]);
+        await preflightModels(process.env, [
+          ...recheckChainToPreflight(process.env),
+        ]);
       // Resumable run (D-103): a day whose report is current is skipped unless
       // --force, and the reader only fetches sources for the days still to do.
       const force = args.includes("--force");
@@ -244,7 +253,9 @@ async function main(): Promise<number> {
           pending,
           {
             extracts,
-            recheck: useFixture ? recheck : trackingProvider(recheck, root),
+            recheck: useFixture
+              ? recheck
+              : trackedRecheck(recheck, root, process.env),
             history,
           },
           { stagingDir: d.staging, reportsDir: d.stagingReports },
@@ -273,7 +284,7 @@ async function main(): Promise<number> {
         );
         return 1;
       }
-      const recheck = recheckProviderWithFallback(process.env);
+      const recheck = recheckProviderFromEnv(process.env);
       if (!recheck) {
         console.error(
           "No model key for the second-model check. Failing closed.",
@@ -283,7 +294,7 @@ async function main(): Promise<number> {
       // The whole recheck chain is preflighted (D-116), fallbacks included.
       await preflightModels(process.env, [
         GENERATE_MODEL,
-        ...RECHECK_MODEL_CHAIN,
+        ...recheckChainToPreflight(process.env),
       ]);
       const numberFlag = flag("number");
       const result = await fill(root, {
@@ -292,7 +303,7 @@ async function main(): Promise<number> {
         days: Number(flag("days") ?? "14"),
         number: numberFlag === undefined ? undefined : Number(numberFlag),
         verify: (day) =>
-          verifyOneDay(root, day, trackingProvider(recheck, root)),
+          verifyOneDay(root, day, trackedRecheck(recheck, root, process.env)),
       });
       return result.stopped === null &&
         result.results.every((r) => r.status !== "failed")
@@ -311,7 +322,7 @@ async function main(): Promise<number> {
         );
         return 1;
       }
-      const recheck = recheckProviderWithFallback(process.env);
+      const recheck = recheckProviderFromEnv(process.env);
       if (!recheck) {
         console.error(
           "No model key for the second-model check. Failing closed.",
@@ -321,14 +332,14 @@ async function main(): Promise<number> {
       // The whole recheck chain is preflighted (D-116), fallbacks included.
       await preflightModels(process.env, [
         GENERATE_MODEL,
-        ...RECHECK_MODEL_CHAIN,
+        ...recheckChainToPreflight(process.env),
       ]);
       const result = await run(root, {
         provider: trackingProvider(provider, root),
         from: flag("from") ?? new Date().toISOString().slice(0, 10),
         days: Number(flag("days") ?? "14"),
         verify: (day) =>
-          verifyOneDay(root, day, trackingProvider(recheck, root)),
+          verifyOneDay(root, day, trackedRecheck(recheck, root, process.env)),
       });
       return result.stopped === null ? 0 : 1;
     }

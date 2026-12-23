@@ -1,0 +1,1699 @@
+{
+  "schemaVersion": 1,
+  "dayId": "2026-12-23",
+  "number": 22,
+  "status": "published",
+  "contentVersion": "h53dd9650da3b",
+  "prompts": [
+    {
+      "id": "2026-12-23-1",
+      "dayId": "2026-12-23",
+      "position": 1,
+      "text": "Name a documentation generator",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "doxygen",
+          "display": "Doxygen",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1462,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Doxygen",
+              "title": "Doxygen"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sphinx",
+          "display": "Sphinx",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1342,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Sphinx_(documentation_generator)",
+              "title": "Sphinx (documentation generator)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "javadoc",
+          "display": "Javadoc",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1097,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Javadoc",
+              "title": "Javadoc"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jsdoc",
+          "display": "JSDoc",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0854,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/JSDoc",
+              "title": "JSDoc"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mkdocs",
+          "display": "MkDocs",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0854,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MkDocs",
+              "title": "MkDocs"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "docfx",
+          "display": "DocFX",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0732,
+          "sources": [
+            {
+              "url": "https://github.com/dotnet/docfx",
+              "title": "DocFX"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "swagger-ui",
+          "display": "Swagger UI",
+          "aliases": [
+            "swagger",
+            "swagger-ui"
+          ],
+          "tier": "fine",
+          "estShare": 0.061,
+          "sources": [
+            {
+              "url": "https://swagger.io/tools/swagger-ui/",
+              "title": "Swagger UI"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "redoc",
+          "display": "Redoc",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0487,
+          "sources": [
+            {
+              "url": "https://github.com/Redocly/redoc",
+              "title": "Redoc"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "typedoc",
+          "display": "Typedoc",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0487,
+          "sources": [
+            {
+              "url": "https://typedoc.org/",
+              "title": "TypeDoc"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "natural-docs",
+          "display": "Natural Docs",
+          "aliases": [
+            "natural-docs"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0366,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Natural_Docs",
+              "title": "Natural Docs"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rdoc",
+          "display": "RDoc",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0366,
+          "sources": [
+            {
+              "url": "https://github.com/ruby/rdoc",
+              "title": "RDoc"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sandcastle",
+          "display": "Sandcastle",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0245,
+          "sources": [
+            {
+              "url": "https://github.com/EWSoftware/SHFB",
+              "title": "Sandcastle Help File Builder"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "docco",
+          "display": "Docco",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0245,
+          "sources": [
+            {
+              "url": "https://github.com/jashkenas/docco",
+              "title": "Docco"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "haddock",
+          "display": "Haddock",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0245,
+          "sources": [
+            {
+              "url": "https://github.com/haskell/haddock",
+              "title": "Haddock"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pdoc",
+          "display": "Pdoc",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0245,
+          "sources": [
+            {
+              "url": "https://pdoc.dev/",
+              "title": "pdoc"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "slate",
+          "display": "Slate",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0121,
+          "sources": [
+            {
+              "url": "https://github.com/lord/slate",
+              "title": "Slate"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gitbook",
+          "display": "GitBook",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0121,
+          "sources": [
+            {
+              "url": "https://www.gitbook.com/",
+              "title": "GitBook"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "docusaurus",
+          "display": "Docusaurus",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0121,
+          "sources": [
+            {
+              "url": "https://docusaurus.io/",
+              "title": "Docusaurus"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Many languages have dedicated tools for creating API docs from source code."
+    },
+    {
+      "id": "2026-12-23-2",
+      "dayId": "2026-12-23",
+      "position": 2,
+      "text": "Name a screenshot tool",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "snipping-tool",
+          "display": "Snipping Tool",
+          "aliases": [
+            "Snip & Sketch",
+            "Snipping Tool (Windows)"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1623,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Snipping_Tool",
+              "title": "Snipping Tool"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "greenshot",
+          "display": "Greenshot",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1218,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Greenshot",
+              "title": "Greenshot"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lightshot",
+          "display": "Lightshot",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1083,
+          "sources": [
+            {
+              "url": "https://app.prntscr.com/en/",
+              "title": "Lightshot"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sharex",
+          "display": "ShareX",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1489,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ShareX",
+              "title": "ShareX"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "picpick",
+          "display": "PicPick",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0812,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/PicPick",
+              "title": "PicPick"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "flameshot",
+          "display": "Flameshot",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0677,
+          "sources": [
+            {
+              "url": "https://github.com/flameshot-org/flameshot",
+              "title": "Flameshot"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "monosnap",
+          "display": "Monosnap",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0542,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Monosnap",
+              "title": "Monosnap"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "shutter",
+          "display": "Shutter",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0407,
+          "sources": [
+            {
+              "url": "https://shutter-project.org/",
+              "title": "Shutter"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "screenshot-captor",
+          "display": "Screenshot Captor",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.027,
+          "sources": [
+            {
+              "url": "https://www.donationcoder.com/software/mouser/popular-apps/screenshot-captor",
+              "title": "Screenshot Captor"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "spectacle",
+          "display": "Spectacle",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.027,
+          "sources": [
+            {
+              "url": "https://apps.kde.org/spectacle/",
+              "title": "Spectacle"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ksnip",
+          "display": "Ksnip",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0339,
+          "sources": [
+            {
+              "url": "https://github.com/ksnip/ksnip",
+              "title": "Ksnip"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "snagit",
+          "display": "Snagit",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0535,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Snagit",
+              "title": "Snagit"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gyazo",
+          "display": "Gyazo",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0401,
+          "sources": [
+            {
+              "url": "https://gyazo.com/",
+              "title": "Gyazo"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "faststone-capture",
+          "display": "FastStone Capture",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.02,
+          "sources": [
+            {
+              "url": "https://www.faststone.org/FSCaptureDetail.htm",
+              "title": "FastStone Capture"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "scrot",
+          "display": "scrot",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0134,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Scrot",
+              "title": "scrot"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Various applications let users capture screen images on different platforms."
+    },
+    {
+      "id": "2026-12-23-3",
+      "dayId": "2026-12-23",
+      "position": 3,
+      "text": "Name a Python library",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "numpy",
+          "display": "NumPy",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.1598,
+          "sources": [
+            {
+              "url": "https://numpy.org/",
+              "title": "NumPy"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pandas",
+          "display": "Pandas",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1467,
+          "sources": [
+            {
+              "url": "https://pandas.pydata.org/",
+              "title": "pandas"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "matplotlib",
+          "display": "Matplotlib",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1067,
+          "sources": [
+            {
+              "url": "https://matplotlib.org/",
+              "title": "Matplotlib"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "scikit-learn",
+          "display": "Scikit-learn",
+          "aliases": [
+            "sklearn",
+            "scikit learn"
+          ],
+          "tier": "fine",
+          "estShare": 0.0933,
+          "sources": [
+            {
+              "url": "https://scikit-learn.org/",
+              "title": "scikit-learn: machine learning in Python"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "flask",
+          "display": "Flask",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.08,
+          "sources": [
+            {
+              "url": "https://flask.palletsprojects.com/",
+              "title": "Welcome to Flask"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "django",
+          "display": "Django",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.08,
+          "sources": [
+            {
+              "url": "https://www.djangoproject.com/",
+              "title": "Django"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sqlalchemy",
+          "display": "SQLAlchemy",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0668,
+          "sources": [
+            {
+              "url": "https://www.sqlalchemy.org/",
+              "title": "SQLAlchemy"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pillow",
+          "display": "Pillow",
+          "aliases": [
+            "pil"
+          ],
+          "tier": "fine",
+          "estShare": 0.0533,
+          "sources": [
+            {
+              "url": "https://python-pillow.org/",
+              "title": "Pillow"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pytest",
+          "display": "Pytest",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0533,
+          "sources": [
+            {
+              "url": "https://docs.pytest.org/",
+              "title": "pytest"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "click",
+          "display": "Click",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://click.palletsprojects.com/",
+              "title": "Click"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fastapi",
+          "display": "FastAPI",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://fastapi.tiangolo.com/",
+              "title": "FastAPI"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "plotly",
+          "display": "Plotly",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0267,
+          "sources": [
+            {
+              "url": "https://plotly.com/python/",
+              "title": "Plotly Python"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bokeh",
+          "display": "Bokeh",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0267,
+          "sources": [
+            {
+              "url": "https://bokeh.org/",
+              "title": "Bokeh"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "scrapy",
+          "display": "Scrapy",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0267,
+          "sources": [
+            {
+              "url": "https://scrapy.org/",
+              "title": "Scrapy"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Python’s ecosystem includes hundreds of reusable packages for diverse tasks."
+    },
+    {
+      "id": "2026-12-23-4",
+      "dayId": "2026-12-23",
+      "position": 4,
+      "text": "Name a loss function",
+      "category": "research",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "cross-entropy-loss",
+          "display": "Cross‑Entropy Loss",
+          "aliases": [
+            "Log loss",
+            "Softmax loss"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2118,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Cross-entropy",
+              "title": "Cross-entropy"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "huber-loss",
+          "display": "Huber Loss",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1347,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Huber_loss",
+              "title": "Huber loss"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hinge-loss",
+          "display": "Hinge Loss",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1153,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Hinge_loss",
+              "title": "Hinge loss"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "binary-cross-entropy",
+          "display": "Binary Cross‑Entropy",
+          "aliases": [
+            "Logistic loss"
+          ],
+          "tier": "fine",
+          "estShare": 0.1153,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Cross-entropy",
+              "title": "Cross-entropy"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "contrastive-loss",
+          "display": "Contrastive Loss",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0577,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Siamese_neural_network",
+              "title": "Siamese neural network"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "focal-loss",
+          "display": "Focal Loss",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0577,
+          "sources": [
+            {
+              "url": "https://arxiv.org/abs/1708.02002",
+              "title": "Focal Loss for Dense Object Detection"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "wasserstein-loss",
+          "display": "Wasserstein Loss",
+          "aliases": [
+            "Earth Mover's Distance"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0384,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Wasserstein_GAN",
+              "title": "Wasserstein GAN"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "negative-log-likelihood-loss",
+          "display": "Negative Log Likelihood Loss",
+          "aliases": [
+            "NLLLoss"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0384,
+          "sources": [
+            {
+              "url": "https://docs.pytorch.org/docs/stable/generated/torch.nn.NLLLoss.html",
+              "title": "NLLLoss"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hamming-loss",
+          "display": "Hamming Loss",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0192,
+          "sources": [
+            {
+              "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.hamming_loss.html",
+              "title": "hamming_loss"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "squared-hinge-loss",
+          "display": "Squared Hinge Loss",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0271,
+          "sources": [
+            {
+              "url": "https://keras.io/api/losses/hinge_losses/",
+              "title": "Hinge losses"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mean-squared-logarithmic-error",
+          "display": "Mean Squared Logarithmic Error",
+          "aliases": [
+            "MSLE"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0362,
+          "sources": [
+            {
+              "url": "https://keras.io/api/losses/regression_losses/",
+              "title": "Regression losses"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mean-absolute-percentage-error",
+          "display": "Mean Absolute Percentage Error",
+          "aliases": [
+            "MAPE"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0362,
+          "sources": [
+            {
+              "url": "https://keras.io/api/losses/regression_losses/",
+              "title": "Regression losses"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pinball-loss",
+          "display": "Pinball Loss",
+          "aliases": [
+            "Quantile loss"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0271,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Quantile_regression",
+              "title": "Quantile regression"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "brier-score",
+          "display": "Brier Score",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0271,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Brier_score",
+              "title": "Brier score"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "zero-one-loss",
+          "display": "Zero-One Loss",
+          "aliases": [
+            "0-1 loss"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0216,
+          "sources": [
+            {
+              "url": "https://scikit-learn.org/stable/modules/model_evaluation.html",
+              "title": "Metrics and scoring"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "exponential-loss",
+          "display": "Exponential Loss",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0181,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Loss_functions_for_classification",
+              "title": "Loss functions for classification"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "log-cosh",
+          "display": "Log-Cosh",
+          "aliases": [
+            "Log-Cosh Loss",
+            "LogCosh"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0181,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Loss_function",
+              "title": "Loss function"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Machine‑learning models are trained by minimizing a variety of error measures."
+    },
+    {
+      "id": "2026-12-23-5",
+      "dayId": "2026-12-23",
+      "position": 5,
+      "text": "Name an agent framework",
+      "category": "ai",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "botpress",
+          "display": "Botpress",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0874,
+          "sources": [
+            {
+              "url": "https://github.com/botpress/botpress",
+              "title": "botpress/botpress"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "langchain",
+          "display": "LangChain",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.2853,
+          "sources": [
+            {
+              "url": "https://github.com/langchain-ai/langchain",
+              "title": "langchain-ai/langchain"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "autogen",
+          "display": "AutoGen",
+          "aliases": [
+            "Microsoft AutoGen"
+          ],
+          "tier": "fine",
+          "estShare": 0.1284,
+          "sources": [
+            {
+              "url": "https://github.com/microsoft/autogen",
+              "title": "microsoft/autogen"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "crewai",
+          "display": "CrewAI",
+          "aliases": [
+            "Crew AI"
+          ],
+          "tier": "fine",
+          "estShare": 0.1284,
+          "sources": [
+            {
+              "url": "https://github.com/crewAIInc/crewAI",
+              "title": "crewAIInc/crewAI"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "langgraph",
+          "display": "LangGraph",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0999,
+          "sources": [
+            {
+              "url": "https://github.com/langchain-ai/langgraph",
+              "title": "langchain-ai/langgraph"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "autogpt",
+          "display": "AutoGPT",
+          "aliases": [
+            "Auto-GPT"
+          ],
+          "tier": "fine",
+          "estShare": 0.0855,
+          "sources": [
+            {
+              "url": "https://github.com/Significant-Gravitas/AutoGPT",
+              "title": "Significant-Gravitas/AutoGPT"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "openai-agents-sdk",
+          "display": "OpenAI Agents SDK",
+          "aliases": [
+            "Agents SDK"
+          ],
+          "tier": "fine",
+          "estShare": 0.057,
+          "sources": [
+            {
+              "url": "https://github.com/openai/openai-agents-python",
+              "title": "openai/openai-agents-python"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "haystack",
+          "display": "Haystack",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0285,
+          "sources": [
+            {
+              "url": "https://github.com/deepset-ai/haystack",
+              "title": "deepset-ai/haystack"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "agent-development-kit",
+          "display": "Agent Development Kit",
+          "aliases": [
+            "Google ADK",
+            "ADK"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0285,
+          "sources": [
+            {
+              "url": "https://github.com/google/adk-python",
+              "title": "google/adk-python"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-agent-framework",
+          "display": "Microsoft Agent Framework",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0285,
+          "sources": [
+            {
+              "url": "https://github.com/microsoft/agent-framework",
+              "title": "microsoft/agent-framework"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "metagpt",
+          "display": "MetaGPT",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0213,
+          "sources": [
+            {
+              "url": "https://github.com/geekan/MetaGPT",
+              "title": "geekan/MetaGPT"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pydantic-ai",
+          "display": "Pydantic AI",
+          "aliases": [
+            "PydanticAI"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0213,
+          "sources": [
+            {
+              "url": "https://github.com/pydantic/pydantic-ai",
+              "title": "pydantic/pydantic-ai"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Agent frameworks are software libraries that help build autonomous AI agents, and many well‑known options exist."
+    },
+    {
+      "id": "2026-12-23-6",
+      "dayId": "2026-12-23",
+      "position": 6,
+      "text": "Name a sorting algorithm",
+      "category": "research",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "quicksort",
+          "display": "QuickSort",
+          "aliases": [
+            "quick sort"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1953,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Quicksort",
+              "title": "Quicksort"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "merge-sort",
+          "display": "Merge Sort",
+          "aliases": [
+            "Mergesort"
+          ],
+          "tier": "fine",
+          "estShare": 0.1333,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Merge_sort",
+              "title": "Merge sort"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "heap-sort",
+          "display": "Heap Sort",
+          "aliases": [
+            "Heapsort"
+          ],
+          "tier": "fine",
+          "estShare": 0.1066,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Heapsort",
+              "title": "Heapsort"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bubble-sort",
+          "display": "Bubble Sort",
+          "aliases": [
+            "Bubblesort"
+          ],
+          "tier": "fine",
+          "estShare": 0.0978,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Bubble_sort",
+              "title": "Bubble sort"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "insertion-sort",
+          "display": "Insertion Sort",
+          "aliases": [
+            "Insertionsort"
+          ],
+          "tier": "fine",
+          "estShare": 0.08,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Insertion_sort",
+              "title": "Insertion sort"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "selection-sort",
+          "display": "Selection Sort",
+          "aliases": [
+            "Selectionsort"
+          ],
+          "tier": "fine",
+          "estShare": 0.0711,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Selection_sort",
+              "title": "Selection sort"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "shell-sort",
+          "display": "Shell Sort",
+          "aliases": [
+            "Shellsort"
+          ],
+          "tier": "fine",
+          "estShare": 0.0622,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Shellsort",
+              "title": "Shellsort"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "radix-sort",
+          "display": "Radix Sort",
+          "aliases": [
+            "Radixsort"
+          ],
+          "tier": "fine",
+          "estShare": 0.0534,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Radix_sort",
+              "title": "Radix sort"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "counting-sort",
+          "display": "Counting Sort",
+          "aliases": [
+            "Countingsort"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0445,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Counting_sort",
+              "title": "Counting sort"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bucket-sort",
+          "display": "Bucket Sort",
+          "aliases": [
+            "Bucketsort"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0355,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Bucket_sort",
+              "title": "Bucket sort"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tim-sort",
+          "display": "Tim Sort",
+          "aliases": [
+            "Timsort"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0355,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Timsort",
+              "title": "Timsort"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cocktail-shaker-sort",
+          "display": "Cocktail Shaker Sort",
+          "aliases": [
+            "Cocktail sort",
+            "shaker sort"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0179,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Cocktail_shaker_sort",
+              "title": "Cocktail shaker sort"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "comb-sort",
+          "display": "Comb Sort",
+          "aliases": [
+            "Combsort"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0179,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Comb_sort",
+              "title": "Comb sort"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gnome-sort",
+          "display": "Gnome Sort",
+          "aliases": [
+            "Gnomesort"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0179,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Gnome_sort",
+              "title": "Gnome sort"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "stooge-sort",
+          "display": "Stooge Sort",
+          "aliases": [
+            "Stoogesort"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0089,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Stooge_sort",
+              "title": "Stooge sort"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bitonic-sort",
+          "display": "Bitonic Sort",
+          "aliases": [
+            "Bitonicsort"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0089,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Bitonic_sorter",
+              "title": "Bitonic sorter"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cycle-sort",
+          "display": "Cycle Sort",
+          "aliases": [
+            "Cyclesort"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0089,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Cycle_sort",
+              "title": "Cycle sort"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "patience-sorting",
+          "display": "Patience Sorting",
+          "aliases": [
+            "Patience sort"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0044,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Patience_sorting",
+              "title": "Patience sorting"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Classic and modern algorithms provide ways to order collections of items."
+    },
+    {
+      "id": "2026-12-23-7",
+      "dayId": "2026-12-23",
+      "position": 7,
+      "text": "Name a diffusion model",
+      "category": "ai",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "stable-diffusion",
+          "display": "Stable Diffusion",
+          "aliases": [
+            "stable-diffusion",
+            "StableDiffusion"
+          ],
+          "tier": "slop",
+          "estShare": 0.4575,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Stable_Diffusion",
+              "title": "Stable Diffusion"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "stable-diffusion-xl",
+          "display": "Stable Diffusion XL",
+          "aliases": [
+            "SDXL",
+            "Stable Diffusion XL 1.0"
+          ],
+          "tier": "fine",
+          "estShare": 0.1097,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Stable_Diffusion",
+              "title": "Stable Diffusion"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "stable-diffusion-1dot5",
+          "display": "Stable Diffusion 1.5",
+          "aliases": [
+            "SD 1.5"
+          ],
+          "tier": "fine",
+          "estShare": 0.0914,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Stable_Diffusion",
+              "title": "Stable Diffusion"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "openjourney",
+          "display": "Openjourney",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0732,
+          "sources": [
+            {
+              "url": "https://github.com/prompthero/openjourney",
+              "title": "prompthero/openjourney"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "deepfloyd-if",
+          "display": "DeepFloyd IF",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0732,
+          "sources": [
+            {
+              "url": "https://github.com/deep-floyd/IF",
+              "title": "deep-floyd/IF"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "glide",
+          "display": "GLIDE",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0548,
+          "sources": [
+            {
+              "url": "https://arxiv.org/abs/2112.10741",
+              "title": "GLIDE: Towards Photorealistic Image Generation and Editing with Text-Guided Diffusion Models"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "stable-diffusion-2dot0",
+          "display": "Stable Diffusion 2.0",
+          "aliases": [
+            "SD 2.0"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0366,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Stable_Diffusion",
+              "title": "Stable Diffusion"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "latent-diffusion-model",
+          "display": "Latent Diffusion Model",
+          "aliases": [
+            "LDM"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0294,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Diffusion_model",
+              "title": "Diffusion model"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "denoising-diffusion-probabilistic-model",
+          "display": "Denoising Diffusion Probabilistic Model",
+          "aliases": [
+            "DDPM"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0234,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Diffusion_model",
+              "title": "Diffusion model"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kandinsky",
+          "display": "Kandinsky",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0127,
+          "sources": [
+            {
+              "url": "https://huggingface.co/kandinsky-community/kandinsky-2-2-decoder",
+              "title": "Kandinsky"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pixart-alpha",
+          "display": "PixArt-alpha",
+          "aliases": [
+            "PixArt-α",
+            "PixArt"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0127,
+          "sources": [
+            {
+              "url": "https://huggingface.co/PixArt-alpha/PixArt-XL-2-1024-MS",
+              "title": "PixArt-alpha"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "wuerstchen",
+          "display": "Wuerstchen",
+          "aliases": [
+            "Würstchen"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0127,
+          "sources": [
+            {
+              "url": "https://huggingface.co/warp-ai/wuerstchen",
+              "title": "Wuerstchen"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kolors",
+          "display": "Kolors",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0127,
+          "sources": [
+            {
+              "url": "https://huggingface.co/Kwai-Kolors/Kolors",
+              "title": "Kolors"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Generative diffusion architectures have become prominent for image synthesis."
+    }
+  ],
+  "createdBy": {
+    "pipelineVersion": "content-v0",
+    "models": [
+      "groq:openai/gpt-oss-120b"
+    ]
+  }
+}

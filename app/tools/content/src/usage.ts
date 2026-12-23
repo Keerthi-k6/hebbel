@@ -370,21 +370,35 @@ export interface EarlyStopInfo {
 }
 
 /**
- * The first limited model whose tracked usage today crossed the early-stop
- * mark (P2-46, an estimate), or null. The run and the fill check this before
- * each day — and the run before each provider-limit wait — so a day is never
- * started, and no wait is spent, on a budget that cannot finish it. A model
- * with both a token and a request limit stops on whichever passes first, and
- * the info names the unit (P2-53).
+ * The first limited model in `inUse` whose tracked usage today crossed the
+ * early-stop mark (P2-46, an estimate), or null. The run and the fill check
+ * this before each day — and the run before each provider-limit wait — so a
+ * day is never started, and no wait is spent, on a budget that cannot finish
+ * it. A model with both a token and a request limit stops on whichever passes
+ * first, and the info names the unit (P2-53).
+ *
+ * Since the 2026-12-23 recheck swap the sweep is scoped to the models the
+ * command will actually call (D-116): a recheck fallback whose quota is spent
+ * must not stop a run whose primary has a full budget, because the fallback
+ * is only reached on a permanent provider rejection, never on a rate limit —
+ * the sweep over every limited model stopped the run before the first call.
+ * `inUse` defaults to every limited model, the old behaviour, for callers
+ * that genuinely want the broad sweep.
  */
-export function earlyStopModel(root: string, at: Date): EarlyStopInfo | null {
+export function earlyStopModel(
+  root: string,
+  at: Date,
+  inUse?: ReadonlySet<string>,
+): EarlyStopInfo | null {
   const dayKey = utcDayKey(at);
   const usage = loadUsage(root);
   const resumeAt = dailyResumeAt(at).toISOString();
-  const models = new Set([
+  const all = new Set([
     ...Object.keys(DAILY_TOKEN_LIMITS),
     ...Object.keys(usage.requestLimits ?? {}),
   ]);
+  const models =
+    inUse === undefined ? all : new Set([...all].filter((m) => inUse.has(m)));
   for (const model of models) {
     const limit = usage.limits?.[model] ?? DAILY_TOKEN_LIMITS[model];
     const record = usage.days[dayKey]?.[model];

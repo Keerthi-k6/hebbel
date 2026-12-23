@@ -1,0 +1,2130 @@
+{
+  "schemaVersion": 1,
+  "dayId": "2026-12-22",
+  "number": 21,
+  "status": "published",
+  "contentVersion": "hde0f5c193b4e",
+  "prompts": [
+    {
+      "id": "2026-12-22-1",
+      "dayId": "2026-12-22",
+      "position": 1,
+      "text": "Name a typeface",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "helvetica",
+          "display": "Helvetica",
+          "aliases": [
+            "Helvetica Neue"
+          ],
+          "tier": "fine",
+          "estShare": 0.113,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Helvetica",
+              "title": "Helvetica"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "times-new-roman",
+          "display": "Times New Roman",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1038,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Times_New_Roman",
+              "title": "Times New Roman"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "arial",
+          "display": "Arial",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0944,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Arial",
+              "title": "Arial"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "courier-new",
+          "display": "Courier New",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0755,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Courier_New",
+              "title": "Courier (typeface)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "georgia",
+          "display": "Georgia",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.066,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Georgia_(typeface)",
+              "title": "Georgia (typeface)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "verdana",
+          "display": "Verdana",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.066,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Verdana",
+              "title": "Verdana"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "futura",
+          "display": "Futura",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0566,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Futura_(typeface)",
+              "title": "Futura (typeface)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "garamond",
+          "display": "Garamond",
+          "aliases": [
+            "Adobe Garamond"
+          ],
+          "tier": "fine",
+          "estShare": 0.0566,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Garamond",
+              "title": "Garamond"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "baskerville",
+          "display": "Baskerville",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0471,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Baskerville_(typeface)",
+              "title": "Baskerville"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "comic-sans-ms",
+          "display": "Comic Sans MS",
+          "aliases": [
+            "Comic Sans"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0471,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Comic_Sans",
+              "title": "Comic Sans"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "impact",
+          "display": "Impact",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0378,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Impact_(typeface)",
+              "title": "Impact (typeface)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "palatino",
+          "display": "Palatino",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0378,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Palatino",
+              "title": "Palatino"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "trebuchet-ms",
+          "display": "Trebuchet MS",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0378,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Trebuchet_MS",
+              "title": "Trebuchet MS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "calibri",
+          "display": "Calibri",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0378,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Calibri",
+              "title": "Calibri"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cambria",
+          "display": "Cambria",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0283,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Cambria_(typeface)",
+              "title": "Cambria (typeface)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rockwell",
+          "display": "Rockwell",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0283,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Rockwell_(typeface)",
+              "title": "Rockwell (typeface)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "century-gothic",
+          "display": "Century Gothic",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0283,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Century_Gothic",
+              "title": "Century Gothic"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gill-sans",
+          "display": "Gill Sans",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0189,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Gill_Sans",
+              "title": "Gill Sans"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "optima",
+          "display": "Optima",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0189,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Optima_(typeface)",
+              "title": "Optima"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many widely recognized typefaces, from classic to modern, that can be listed by anyone familiar with design."
+    },
+    {
+      "id": "2026-12-22-2",
+      "dayId": "2026-12-22",
+      "position": 2,
+      "text": "Name an AI‑powered legal service",
+      "category": "ai",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "donotpay",
+          "display": "DoNotPay",
+          "aliases": [
+            "DoNot Pay",
+            "DoNotPay.com"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1592,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/DoNotPay",
+              "title": "DoNotPay"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ross-intelligence",
+          "display": "Ross Intelligence",
+          "aliases": [
+            "Ross",
+            "Ross AI"
+          ],
+          "tier": "fine",
+          "estShare": 0.1064,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Thomson_Reuters",
+              "title": "Thomson Reuters"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "luminance",
+          "display": "Luminance",
+          "aliases": [
+            "Luminance AI"
+          ],
+          "tier": "fine",
+          "estShare": 0.0665,
+          "sources": [
+            {
+              "url": "https://www.luminance.com",
+              "title": "Accelerate legal work with Contract Intelligence | Luminance"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lawgeex",
+          "display": "LawGeex",
+          "aliases": [
+            "LawGeex AI"
+          ],
+          "tier": "fine",
+          "estShare": 0.0798,
+          "sources": [
+            {
+              "url": "https://www.lawgeex.com",
+              "title": "Lawgeex - Conquer Your Contracts"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "casetext-cocounsel",
+          "display": "Casetext CoCounsel",
+          "aliases": [
+            "CoCounsel"
+          ],
+          "tier": "fine",
+          "estShare": 0.093,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Thomson_Reuters",
+              "title": "Thomson Reuters"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "neota-logic",
+          "display": "Neota Logic",
+          "aliases": [
+            "Neota",
+            "Neota Logic AI"
+          ],
+          "tier": "fine",
+          "estShare": 0.053,
+          "sources": [
+            {
+              "url": "https://www.neotalogic.com",
+              "title": "Neota Logic | Governed AI Platform for Legal Teams"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lexion",
+          "display": "Lexion",
+          "aliases": [
+            "Lexion AI"
+          ],
+          "tier": "emergent",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://lexion.ai",
+              "title": "The Fastest Way To Get Contracts Done Right - Lexion"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "thoughtriver",
+          "display": "ThoughtRiver",
+          "aliases": [
+            "ThoughtRiver AI"
+          ],
+          "tier": "emergent",
+          "estShare": 0.04,
+          "sources": [
+            {
+              "url": "https://www.thoughtriver.com",
+              "title": "ThoughtRiver | Contract Review In-House Legal | Free 28-Day Trial"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "legal-robot",
+          "display": "Legal Robot",
+          "aliases": [
+            "LegalRobot"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0265,
+          "sources": [
+            {
+              "url": "https://legalrobot.com",
+              "title": "Legal Robot — Coming soon"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ravel-law",
+          "display": "Ravel Law",
+          "aliases": [
+            "RavelLaw"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0265,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Ravel_Law",
+              "title": "Ravel Law"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "clearbrief",
+          "display": "Clearbrief",
+          "aliases": [
+            "ClearBrief AI"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0265,
+          "sources": [
+            {
+              "url": "https://clearbrief.com",
+              "title": "Clearbrief—Legal AI with proof built in, inside Microsoft Word"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "legalmation",
+          "display": "LegalMation",
+          "aliases": [
+            "LegalMation AI"
+          ],
+          "tier": "fine",
+          "estShare": 0.0838,
+          "sources": [
+            {
+              "url": "https://www.legalmation.com",
+              "title": "LegalMation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "premonition",
+          "display": "Premonition",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.048,
+          "sources": [
+            {
+              "url": "https://premonition.ai",
+              "title": "Premonition.ai"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "predictice",
+          "display": "Predictice",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.048,
+          "sources": [
+            {
+              "url": "https://www.predictice.com",
+              "title": "Predictice"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "harvey",
+          "display": "Harvey",
+          "aliases": [
+            "Harvey AI"
+          ],
+          "tier": "fine",
+          "estShare": 0.0823,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Harvey_(software)",
+              "title": "Harvey (software)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lex-machina",
+          "display": "Lex Machina",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0205,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Lex_Machina",
+              "title": "Lex Machina"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑documented AI legal platforms that can be listed as answers"
+    },
+    {
+      "id": "2026-12-22-3",
+      "dayId": "2026-12-22",
+      "position": 3,
+      "text": "Name an AI game‑playing system",
+      "category": "ai",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "alphago",
+          "display": "AlphaGo",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1466,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/AlphaGo",
+              "title": "AlphaGo"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "alphazero",
+          "display": "AlphaZero",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1224,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/AlphaZero",
+              "title": "AlphaZero"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "muzero",
+          "display": "MuZero",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.098,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MuZero",
+              "title": "MuZero"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "openai-five",
+          "display": "OpenAI Five",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0857,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/OpenAI_Five",
+              "title": "OpenAI Five"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "alphastar",
+          "display": "AlphaStar",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0857,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/AlphaStar_(software)",
+              "title": "AlphaStar (software)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "leela-chess-zero",
+          "display": "Leela Chess Zero",
+          "aliases": [
+            "LCZero"
+          ],
+          "tier": "fine",
+          "estShare": 0.0735,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Leela_Chess_Zero",
+              "title": "Leela Chess Zero"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "katago",
+          "display": "KataGo",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0612,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/KataGo",
+              "title": "KataGo"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "deepblue",
+          "display": "DeepBlue",
+          "aliases": [
+            "Deep Blue"
+          ],
+          "tier": "fine",
+          "estShare": 0.0612,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Deep_Blue_(chess_computer)",
+              "title": "Deep Blue (chess computer)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "deepmind-gato",
+          "display": "DeepMind Gato",
+          "aliases": [
+            "Gato"
+          ],
+          "tier": "emergent",
+          "estShare": 0.049,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Gato_(DeepMind)",
+              "title": "Gato (DeepMind)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ibm-watson-jeopardy",
+          "display": "IBM Watson (Jeopardy)",
+          "aliases": [
+            "Watson"
+          ],
+          "tier": "emergent",
+          "estShare": 0.049,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Watson_(computer)",
+              "title": "IBM Watson"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "deepmind-alphago-zero",
+          "display": "DeepMind AlphaGo Zero",
+          "aliases": [
+            "AlphaGo Zero"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0367,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/AlphaGo_Zero",
+              "title": "AlphaGo Zero"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "deepmind-atari-dqn",
+          "display": "DeepMind Atari DQN",
+          "aliases": [
+            "DQN"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0245,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Deep_Q-learning",
+              "title": "Q-learning"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "stockfish",
+          "display": "Stockfish",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0426,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Stockfish_(chess)",
+              "title": "Stockfish (chess)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "libratus",
+          "display": "Libratus",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.016,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Libratus",
+              "title": "Libratus"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pluribus",
+          "display": "Pluribus",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.016,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Pluribus_(poker_bot)",
+              "title": "Pluribus (poker bot)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "td-gammon",
+          "display": "TD-Gammon",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0106,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/TD-Gammon",
+              "title": "TD-Gammon"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "chinook",
+          "display": "Chinook",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0128,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Chinook_(draughts_player)",
+              "title": "Chinook (computer program)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "deep-fritz",
+          "display": "Deep Fritz",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0085,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Deep_Fritz",
+              "title": "Fritz (chess)"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known AI agents that play games, from classic board games to video games, providing a broad range of answers."
+    },
+    {
+      "id": "2026-12-22-4",
+      "dayId": "2026-12-22",
+      "position": 4,
+      "text": "Name a Turing Award laureate",
+      "category": "research",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "donald-knuth",
+          "display": "Donald Knuth",
+          "aliases": [
+            "D. Knuth",
+            "Donald E. Knuth"
+          ],
+          "tier": "fine",
+          "estShare": 0.1049,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Turing_Award",
+              "title": "Turing Award"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Donald_Knuth",
+              "title": "Donald Knuth"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "john-mccarthy",
+          "display": "John McCarthy",
+          "aliases": [
+            "J. McCarthy",
+            "John McCarthy (computer scientist)"
+          ],
+          "tier": "fine",
+          "estShare": 0.0787,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Turing_Award",
+              "title": "Turing Award"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/John_McCarthy_(computer_scientist)",
+              "title": "John McCarthy (computer scientist)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "marvin-minsky",
+          "display": "Marvin Minsky",
+          "aliases": [
+            "M. Minsky",
+            "Marvin Lee Minsky"
+          ],
+          "tier": "fine",
+          "estShare": 0.0699,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Turing_Award",
+              "title": "Turing Award"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Marvin_Minsky",
+              "title": "Marvin Minsky"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "edsger-wdot-dijkstra",
+          "display": "Edsger W. Dijkstra",
+          "aliases": [
+            "E. Dijkstra",
+            "Edsger Dijkstra"
+          ],
+          "tier": "fine",
+          "estShare": 0.0611,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Turing_Award",
+              "title": "Turing Award"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Edsger_W._Dijkstra",
+              "title": "Edsger W. Dijkstra"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "barbara-liskov",
+          "display": "Barbara Liskov",
+          "aliases": [
+            "B. Liskov",
+            "Barbara Jane Liskov"
+          ],
+          "tier": "fine",
+          "estShare": 0.0611,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Turing_Award",
+              "title": "Turing Award"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Barbara_Liskov",
+              "title": "Barbara Liskov"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tim-berners-lee",
+          "display": "Tim Berners-Lee",
+          "aliases": [
+            "T. Berners-Lee",
+            "Sir Tim Berners-Lee"
+          ],
+          "tier": "fine",
+          "estShare": 0.0611,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Turing_Award",
+              "title": "Turing Award"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Tim_Berners-Lee",
+              "title": "Tim Berners-Lee"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "shafi-goldwasser",
+          "display": "Shafi Goldwasser",
+          "aliases": [
+            "S. Goldwasser"
+          ],
+          "tier": "fine",
+          "estShare": 0.0524,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Turing_Award",
+              "title": "Turing Award"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Shafi_Goldwasser",
+              "title": "Shafi Goldwasser"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "leslie-lamport",
+          "display": "Leslie Lamport",
+          "aliases": [
+            "L. Lamport"
+          ],
+          "tier": "fine",
+          "estShare": 0.0524,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Turing_Award",
+              "title": "Turing Award"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Leslie_Lamport",
+              "title": "Leslie Lamport"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "judea-pearl",
+          "display": "Judea Pearl",
+          "aliases": [
+            "J. Pearl"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0437,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Turing_Award",
+              "title": "Turing Award"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Judea_Pearl",
+              "title": "Judea Pearl"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "john-backus",
+          "display": "John Backus",
+          "aliases": [
+            "J. Backus"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0437,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Turing_Award",
+              "title": "Turing Award"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/John_Backus",
+              "title": "John Backus"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "robert-wdot-floyd",
+          "display": "Robert W. Floyd",
+          "aliases": [
+            "R. Floyd",
+            "Robert Floyd"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0437,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Turing_Award",
+              "title": "Turing Award"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Robert_W._Floyd",
+              "title": "Robert W. Floyd"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ken-thompson",
+          "display": "Ken Thompson",
+          "aliases": [
+            "K. Thompson"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0437,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Turing_Award",
+              "title": "Turing Award"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Ken_Thompson",
+              "title": "Ken Thompson"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dennis-ritchie",
+          "display": "Dennis Ritchie",
+          "aliases": [
+            "D. Ritchie"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0437,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Turing_Award",
+              "title": "Turing Award"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Dennis_Ritchie",
+              "title": "Dennis Ritchie"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "john-hennessy",
+          "display": "John Hennessy",
+          "aliases": [
+            "J. Hennessy",
+            "John L. Hennessy"
+          ],
+          "tier": "emergent",
+          "estShare": 0.035,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Turing_Award",
+              "title": "Turing Award"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/John_L._Hennessy",
+              "title": "John L. Hennessy"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "david-adot-patterson",
+          "display": "David A. Patterson",
+          "aliases": [
+            "D. Patterson",
+            "David Patterson"
+          ],
+          "tier": "emergent",
+          "estShare": 0.035,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Turing_Award",
+              "title": "Turing Award"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/David_Patterson_(computer_scientist)",
+              "title": "David Patterson (computer scientist)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "frances-edot-allen",
+          "display": "Frances E. Allen",
+          "aliases": [
+            "F. Allen",
+            "Frances Allen"
+          ],
+          "tier": "emergent",
+          "estShare": 0.035,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Turing_Award",
+              "title": "Turing Award"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Frances_E._Allen",
+              "title": "Frances Allen"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "yoshua-bengio",
+          "display": "Yoshua Bengio",
+          "aliases": [
+            "Y. Bengio"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0262,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Turing_Award",
+              "title": "Turing Award"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Yoshua_Bengio",
+              "title": "Yoshua Bengio"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "geoffrey-hinton",
+          "display": "Geoffrey Hinton",
+          "aliases": [
+            "G. Hinton"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0262,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Turing_Award",
+              "title": "Turing Award"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Geoffrey_Hinton",
+              "title": "Geoffrey Hinton"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "yann-lecun",
+          "display": "Yann LeCun",
+          "aliases": [
+            "Y. LeCun"
+          ],
+          "tier": "fine",
+          "estShare": 0.0516,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Turing_Award",
+              "title": "Turing Award"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Yann_LeCun",
+              "title": "Yann LeCun"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vint-cerf",
+          "display": "Vint Cerf",
+          "aliases": [
+            "Vinton Cerf"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0206,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Turing_Award",
+              "title": "Turing Award"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Vint_Cerf",
+              "title": "Vint Cerf"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "whitfield-diffie",
+          "display": "Whitfield Diffie",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0103,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Turing_Award",
+              "title": "Turing Award"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Whitfield_Diffie",
+              "title": "Whitfield Diffie"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known winners, from Alan Turing Award history pages, providing a clear list of at least 20 individuals."
+    },
+    {
+      "id": "2026-12-22-5",
+      "dayId": "2026-12-22",
+      "position": 5,
+      "text": "Name a classic arcade game released before 1985",
+      "category": "history",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "pac-man",
+          "display": "Pac-Man",
+          "aliases": [
+            "Pacman"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1556,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Pac-Man",
+              "title": "Pac-Man"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "space-invaders",
+          "display": "Space Invaders",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1034,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Space_Invaders",
+              "title": "Space Invaders"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "donkey-kong",
+          "display": "Donkey Kong",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0862,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Donkey_Kong",
+              "title": "Donkey Kong"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "galaga",
+          "display": "Galaga",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0776,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Galaga",
+              "title": "Galaga"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "asteroids",
+          "display": "Asteroids",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.069,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Asteroids_(video_game)",
+              "title": "Asteroids (video game)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "centipede",
+          "display": "Centipede",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0603,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Centipede_(video_game)",
+              "title": "Centipede (video game)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "defender",
+          "display": "Defender",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0603,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Defender_(video_game)",
+              "title": "Defender (video game)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "frogger",
+          "display": "Frogger",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0517,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Frogger",
+              "title": "Frogger"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "msdot-pac-man",
+          "display": "Ms. Pac-Man",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0517,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Ms._Pac-Man",
+              "title": "Ms. Pac-Man"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "q-bert",
+          "display": "Q*bert",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0431,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Q*bert",
+              "title": "Q*bert"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tempest",
+          "display": "Tempest",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0345,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Tempest_(video_game)",
+              "title": "Tempest (video game)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "joust",
+          "display": "Joust",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0345,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Joust_(video_game)",
+              "title": "Joust (video game)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "berzerk",
+          "display": "Berzerk",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0345,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Berzerk_(video_game)",
+              "title": "Berzerk (video game)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "moon-patrol",
+          "display": "Moon Patrol",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0258,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Moon_Patrol",
+              "title": "Moon Patrol"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pole-position",
+          "display": "Pole Position",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0258,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Pole_Position",
+              "title": "Pole Position"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "burgertime",
+          "display": "BurgerTime",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0258,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/BurgerTime",
+              "title": "BurgerTime"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dig-dug",
+          "display": "Dig Dug",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0258,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Dig_Dug",
+              "title": "Dig Dug"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "robotron-2084",
+          "display": "Robotron: 2084",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0172,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Robotron:_2084",
+              "title": "Robotron: 2084"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xevious",
+          "display": "Xevious",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0172,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Xevious",
+              "title": "Xevious"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Iconic titles from the golden age of arcades are well documented."
+    },
+    {
+      "id": "2026-12-22-6",
+      "dayId": "2026-12-22",
+      "position": 6,
+      "text": "Name a regular expression engine used in a major programming language or tool",
+      "category": "research",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "pcre-perl-compatible-regular-expressions",
+          "display": "PCRE (Perl Compatible Regular Expressions)",
+          "aliases": [
+            "PCRE"
+          ],
+          "tier": "baseline",
+          "estShare": 0.171,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Perl_Compatible_Regular_Expressions",
+              "title": "Perl Compatible Regular Expressions"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "re2",
+          "display": "RE2",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1141,
+          "sources": [
+            {
+              "url": "https://github.com/google/re2",
+              "title": "GitHub - google/re2"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "java-javadotutildotregex",
+          "display": "Java java.util.regex",
+          "aliases": [
+            "java.util.regex"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1569,
+          "sources": [
+            {
+              "url": "https://docs.oracle.com/javase/8/docs/api/java/util/regex/Pattern.html",
+              "title": "Pattern (Java Platform SE 8)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "python-re-module",
+          "display": "Python re module",
+          "aliases": [
+            "re"
+          ],
+          "tier": "fine",
+          "estShare": 0.1426,
+          "sources": [
+            {
+              "url": "https://docs.python.org/3/library/re.html",
+              "title": "re — Regular expression operations"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "boostdotregex",
+          "display": "Boost.Regex",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.057,
+          "sources": [
+            {
+              "url": "https://www.boost.org/doc/libs/release/libs/regex/",
+              "title": "Boost.Regex"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "oniguruma",
+          "display": "Oniguruma",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0428,
+          "sources": [
+            {
+              "url": "https://github.com/kkos/oniguruma",
+              "title": "GitHub - kkos/oniguruma: regular expression library"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pcre2",
+          "display": "PCRE2",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0428,
+          "sources": [
+            {
+              "url": "https://www.pcre.org/current/doc/html/",
+              "title": "Perl-compatible Regular Expressions (PCRE2 API)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "perl-regex-engine",
+          "display": "Perl regex engine",
+          "aliases": [
+            "Perl"
+          ],
+          "tier": "fine",
+          "estShare": 0.0713,
+          "sources": [
+            {
+              "url": "https://perldoc.perl.org/perlre.html",
+              "title": "perlre - Perl regular expressions"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "system-text-regularexpressions",
+          "display": "System.Text.RegularExpressions",
+          "aliases": [
+            ".NET Regex"
+          ],
+          "tier": "fine",
+          "estShare": 0.0535,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Comparison_of_regular_expression_engines",
+              "title": "Comparison of regular expression engines"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "onigmo",
+          "display": "Onigmo",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0178,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Comparison_of_regular_expression_engines",
+              "title": "Comparison of regular expression engines"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "irregexp",
+          "display": "Irregexp",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0143,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Comparison_of_regular_expression_engines",
+              "title": "Comparison of regular expression engines"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "yarr",
+          "display": "YARR",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0089,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Comparison_of_regular_expression_engines",
+              "title": "Comparison of regular expression engines"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hyperscan",
+          "display": "Hyperscan",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0178,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Comparison_of_regular_expression_engines",
+              "title": "Comparison of regular expression engines"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tre",
+          "display": "TRE",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0107,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Comparison_of_regular_expression_engines",
+              "title": "Comparison of regular expression engines"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "qregularexpression",
+          "display": "QRegularExpression",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0143,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Comparison_of_regular_expression_engines",
+              "title": "Comparison of regular expression engines"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "regex-crate",
+          "display": "regex crate",
+          "aliases": [
+            "Rust regex"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0357,
+          "sources": [
+            {
+              "url": "https://docs.rs/regex/latest/regex/",
+              "title": "regex - Rust"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gnu-regex",
+          "display": "GNU regex",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0178,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Comparison_of_regular_expression_engines",
+              "title": "Comparison of regular expression engines"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xregexp",
+          "display": "XRegExp",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0107,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Comparison_of_regular_expression_engines",
+              "title": "Comparison of regular expression engines"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Different languages implement distinct regex engines."
+    },
+    {
+      "id": "2026-12-22-7",
+      "dayId": "2026-12-22",
+      "position": 7,
+      "text": "Name a venture capital firm",
+      "category": "companies",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "sequoia-capital",
+          "display": "Sequoia Capital",
+          "aliases": [
+            "Sequoia"
+          ],
+          "tier": "fine",
+          "estShare": 0.1184,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Sequoia_Capital",
+              "title": "Sequoia Capital"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "andreessen-horowitz",
+          "display": "Andreessen Horowitz",
+          "aliases": [
+            "a16z"
+          ],
+          "tier": "fine",
+          "estShare": 0.1084,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Andreessen_Horowitz",
+              "title": "Andreessen Horowitz"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "accel-partners",
+          "display": "Accel Partners",
+          "aliases": [
+            "Accel"
+          ],
+          "tier": "fine",
+          "estShare": 0.0886,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Accel_(company)",
+              "title": "Accel (company)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kleiner-perkins",
+          "display": "Kleiner Perkins",
+          "aliases": [
+            "Kleiner Perkins Caufield & Byers"
+          ],
+          "tier": "fine",
+          "estShare": 0.0788,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Kleiner_Perkins",
+              "title": "Kleiner Perkins"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "benchmark-capital",
+          "display": "Benchmark Capital",
+          "aliases": [
+            "Benchmark"
+          ],
+          "tier": "fine",
+          "estShare": 0.0689,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Benchmark_(venture_capital_firm)",
+              "title": "Benchmark (venture capital firm)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lightspeed-venture-partners",
+          "display": "Lightspeed Venture Partners",
+          "aliases": [
+            "Lightspeed"
+          ],
+          "tier": "fine",
+          "estShare": 0.0689,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Lightspeed_Venture_Partners",
+              "title": "Lightspeed Venture Partners"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gv-formerly-google-ventures",
+          "display": "GV (formerly Google Ventures)",
+          "aliases": [
+            "Google Ventures"
+          ],
+          "tier": "fine",
+          "estShare": 0.0689,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/GV_(company)",
+              "title": "GV (company)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "insight-partners",
+          "display": "Insight Partners",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0492,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Insight_Partners",
+              "title": "Insight Partners"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "first-round-capital",
+          "display": "First Round Capital",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0393,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/First_Round_Capital",
+              "title": "First Round Capital"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "redpoint-ventures",
+          "display": "Redpoint Ventures",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0296,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Redpoint_Ventures",
+              "title": "Redpoint Ventures"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "greylock-partners",
+          "display": "Greylock Partners",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0296,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Greylock_Partners",
+              "title": "Greylock Partners"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dcm-ventures",
+          "display": "DCM Ventures",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0296,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/DCM_Ventures",
+              "title": "DCM Ventures"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "social-capital",
+          "display": "Social Capital",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0197,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Social_Capital_(venture_capital)",
+              "title": "Social Capital (venture capital firm)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "institutional-venture-partners",
+          "display": "Institutional Venture Partners",
+          "aliases": [
+            "IVP"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0212,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Institutional_Venture_Partners",
+              "title": "Institutional Venture Partners"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "khosla-ventures",
+          "display": "Khosla Ventures",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0426,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Khosla_Ventures",
+              "title": "Khosla Ventures"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "thrive-capital",
+          "display": "Thrive Capital",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0319,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Thrive_Capital",
+              "title": "Thrive Capital"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "founders-fund",
+          "display": "Founders Fund",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0426,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Founders_Fund",
+              "title": "Founders Fund"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "general-catalyst",
+          "display": "General Catalyst",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0426,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/General_Catalyst",
+              "title": "General Catalyst"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "spark-capital",
+          "display": "Spark Capital",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0212,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Spark_Capital",
+              "title": "Spark Capital"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Many VC firms maintain portfolios with AI‑focused companies."
+    }
+  ],
+  "createdBy": {
+    "pipelineVersion": "content-v0",
+    "models": [
+      "groq:openai/gpt-oss-120b"
+    ]
+  }
+}
