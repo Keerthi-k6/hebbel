@@ -30,6 +30,7 @@ describe("claude recheck (D-123)", () => {
       env: Record<string, string>;
     } | null = null;
     const p = claudeRecheckProvider(ENV, async (args, input, env) => {
+      if (args[0] === "auth") return '{"loggedIn":true}';
       seen = { args, input, env };
       return '{"supported":["a"]}';
     });
@@ -56,7 +57,8 @@ describe("claude recheck (D-123)", () => {
     let env: Record<string, string> = {};
     const p = claudeRecheckProvider(
       { ...ENV, HEBBEL_CLAUDE_CONFIG_DIR: "/personal" },
-      async (_a, _i, e) => {
+      async (a, _i, e) => {
+        if (a[0] === "auth") return '{"loggedIn":true}';
         env = e;
         return "{}";
       },
@@ -65,8 +67,28 @@ describe("claude recheck (D-123)", () => {
     expect(env.CLAUDE_CONFIG_DIR).toBe("/personal");
   });
 
+  it("takes no verdict when the CLI is not logged in", async () => {
+    let judged = 0;
+    const p = claudeRecheckProvider(ENV, async (args) => {
+      if (args[0] === "auth") return '{"loggedIn":false}';
+      judged++;
+      return '{"supported":[]}';
+    });
+    await expect(
+      p.complete({ task: "recheck", system: "s", user: "u" }),
+    ).rejects.toThrow(/not logged in/);
+    expect(judged).toBe(0);
+    const broken = claudeRecheckProvider(ENV, async () => {
+      throw new Error("x");
+    });
+    await expect(
+      broken.complete({ task: "recheck", system: "s", user: "u" }),
+    ).rejects.toThrow(/not logged in/);
+  });
+
   it("refuses the generator role and surfaces a failed call", async () => {
-    const p = claudeRecheckProvider(ENV, async () => {
+    const p = claudeRecheckProvider(ENV, async (args) => {
+      if (args[0] === "auth") return '{"loggedIn":true}';
       throw new Error("the Claude recheck call failed");
     });
     await expect(

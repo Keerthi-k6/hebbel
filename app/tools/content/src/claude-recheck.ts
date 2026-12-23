@@ -97,11 +97,35 @@ export function claudeRecheckProvider(
   run: ClaudeRunner = defaultClaudeRunner,
 ): ModelProvider {
   const model = env.HEBBEL_RECHECK_CLAUDE_MODEL || CLAUDE_RECHECK_MODEL;
+  // Fail closed (D-123): no verdict is taken from a CLI that is not logged in
+  // under the scrubbed environment, so a report can never be sealed by an
+  // account the owner did not choose. Checked once, on the first call.
+  let loginChecked: Promise<void> | null = null;
+  const assertLogin = async (): Promise<void> => {
+    let out = "";
+    try {
+      out = await run(["auth", "status"], "", childEnv(env));
+    } catch {
+      // handled below: no readable status means not logged in
+    }
+    let loggedIn = false;
+    try {
+      loggedIn = (JSON.parse(out) as { loggedIn?: unknown }).loggedIn === true;
+    } catch {
+      // not JSON: treated as not logged in
+    }
+    if (!loggedIn)
+      throw new Error(
+        "the Claude recheck is not logged in under the personal login (HOME or HEBBEL_CLAUDE_CONFIG_DIR); no verdict was taken. Log in, then rerun.",
+      );
+  };
   return {
     name: `claude:${model}`,
     async complete(req: ModelRequest): Promise<string> {
       if (req.task !== "recheck")
         throw new Error("the Claude provider only serves the recheck role");
+      loginChecked ??= assertLogin();
+      await loginChecked;
       return run(
         [
           "-p",
