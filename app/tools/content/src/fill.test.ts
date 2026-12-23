@@ -405,30 +405,36 @@ describe("content:fill (D-112)", () => {
     expect(result.results[0]?.valid[0]).toEqual({ position: 1, valid: 12 });
   });
 
-  it("with --number k processes only day k of the range, with its number", async () => {
+  it("with --number k processes only day k of the window and stamps the day's own number (P2-69)", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = tmpRoot();
-    const run = fakeGroq(await dayBodies("2026-12-03"));
+    const run = fakeGroq(await dayBodies("2026-12-20"));
     const v = verifyFake(root, {
-      "2026-12-03": [{ valid: allValid(12) }],
+      "2026-12-20": [{ valid: allValid(12) }],
     });
     const result = await fill(root, {
       provider: run.provider,
-      from: "2026-12-02",
-      days: 3,
-      number: 2,
+      from: "2026-12-18",
+      days: 4,
+      number: 3,
       verify: v.verify,
     });
     expect(result.results).toHaveLength(1);
-    expect(result.results[0]?.dayId).toBe("2026-12-03");
+    expect(result.results[0]?.dayId).toBe("2026-12-20");
     const d = dirs(root);
-    expect(existsSync(`${d.stagingDays}/2026-12-02.json`)).toBe(false);
-    expect(existsSync(`${d.stagingDays}/2026-12-03.json`)).toBe(true);
-    expect(existsSync(`${d.stagingDays}/2026-12-04.json`)).toBe(false);
+    expect(existsSync(`${d.stagingDays}/2026-12-18.json`)).toBe(false);
+    expect(existsSync(`${d.stagingDays}/2026-12-20.json`)).toBe(true);
+    expect(existsSync(`${d.stagingDays}/2026-12-21.json`)).toBe(false);
     const staged = DaySchema.parse(
-      JSON.parse(readFileSync(`${d.stagingDays}/2026-12-03.json`, "utf8")),
+      JSON.parse(readFileSync(`${d.stagingDays}/2026-12-20.json`, "utf8")),
     );
-    expect(staged.number).toBe(2);
+    // The day carries its Hebbel number; the resume hint keeps the window
+    // position, so the same command reproduces the same single day.
+    expect(staged.number).toBe(19);
+    expect(result.number).toBe(3);
+    expect(result.summary).toContain(
+      "Run: --from 2026-12-18 --days 4 --number 3",
+    );
   });
 
   it("redrafts at once after a top-up round that gains fewer than 3 valid answers, and passes after the re-verify", async () => {

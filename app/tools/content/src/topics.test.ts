@@ -367,6 +367,36 @@ describe("longest stem wins (P2-69)", () => {
     expect(used.has(subjectOfPrompt("Name a programming language"))).toBe(true);
   });
 
+  it("still marks both subjects of a compound prompt used", () => {
+    const root = stage(
+      "Name a linter that checks code style for a specific programming language",
+    );
+    const used = usedTopics(root);
+    expect(used.has("linter")).toBe(true);
+    expect(used.has("programming language")).toBe(true);
+  });
+
+  it("keeps duplicate-pair topics used together", () => {
+    const root = stage("Name a retro game console");
+    const used = usedTopics(root);
+    expect(used.has("retro game console")).toBe(true);
+    expect(used.has("retro gaming console")).toBe(true);
+  });
+
+  it("holds on the real published and staged days (the 12-20 used set)", () => {
+    const used = new Set<string>();
+    for (const root of contentRoots()) {
+      for (const s of usedSubjects(root)) used.add(s);
+    }
+    // The real days use the broad topic; a draft about the assigned narrow
+    // topic must not be classed as it, and a draft about the broad one still is.
+    if (!used.has("programming language")) return;
+    expect(subjectOfPrompt("Name an early programming language")).toBe(
+      "early programming language",
+    );
+    expect(used.has(subjectOfPrompt("Name a programming language"))).toBe(true);
+  });
+
   it("marks only the narrower topic used when a text is about it", () => {
     const root = stage("Name an early programming language");
     const used = usedTopics(root);

@@ -445,7 +445,7 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
   // software
   { topic: "linux distribution", category: "software" },
   { topic: "python library", category: "software" },
-  { topic: "network protocol", category: "software" },
+  { topic: "git command", category: "tools" },
   {
     topic: "software design pattern",
     category: "software",
@@ -481,9 +481,9 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
     match: "video conferencing",
   },
   {
-    topic: "integrated development environment",
-    category: "tools",
-    match: "development environment",
+    topic: "cloud database service",
+    category: "software",
+    match: "cloud database",
   },
   { topic: "vpn service", category: "tools", match: "vpn" },
   {
@@ -738,23 +738,45 @@ const promptTexts = (root: string): string[] => {
  * are skipped, like the avoid list.
  */
 export function usedTopics(root: string): Set<string> {
-  const texts = promptTexts(root);
   const used = new Set<string>();
-  for (const text of texts) {
-    // Only the most specific topic(s) a text hits count as used (P2-69): a
-    // prompt about an early programming language marks that topic, not also
-    // the broader "programming language" whose stem sits inside its text.
-    let bestSpec = -1;
-    let hit: string[] = [];
-    for (const t of TOPIC_POOL) {
-      const spec = topicSpecificity(t, (stem) => text.includes(stem));
-      if (spec < 0) continue;
-      if (spec > bestSpec) {
-        bestSpec = spec;
-        hit = [t.topic];
-      } else if (spec === bestSpec) hit.push(t.topic);
+  for (const text of promptTexts(root)) {
+    // Every topic with a hitting stem is used, as before. P2-69 drops one
+    // only for the nested-name case: the text contains the full name of a
+    // narrower topic whose own match stem deliberately splits that name
+    // ("early programming" in "early programming language"), and every stem of
+    // the broader topic that hits sits inside that name. A prompt about an
+    // early programming language then marks that topic, not also the broader
+    // "programming language". Two unrelated subjects in one prompt still
+    // mark both, and so do duplicate pairs whose stems agree ("video game
+    // studio" and "game studio").
+    const hits = TOPIC_POOL.flatMap((t) => {
+      const stems = stemsOf(t).filter((stem) => text.includes(stem));
+      return stems.length === 0 ? [] : [{ t, stems }];
+    });
+    const splitNames = hits
+      .map((h) => ({
+        topic: h.t.topic,
+        name: norm(h.t.topic),
+        stems: stemsOf(h.t),
+      }))
+      .filter(
+        (o) =>
+          text.includes(o.name) &&
+          !/ (or|and) /.test(o.name) &&
+          !o.stems.includes(o.name),
+      );
+    for (const h of hits) {
+      const shadowed = h.stems.every((stem) =>
+        splitNames.some(
+          (o) =>
+            o.topic !== h.t.topic &&
+            o.name.length > stem.length &&
+            o.name.includes(stem) &&
+            !o.stems.some((os) => os.includes(stem)),
+        ),
+      );
+      if (!shadowed) used.add(h.t.topic);
     }
-    for (const topic of hit) used.add(topic);
   }
   return used;
 }
