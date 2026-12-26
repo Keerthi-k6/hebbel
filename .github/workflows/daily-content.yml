@@ -1,0 +1,85 @@
+name: Daily trivia content
+
+on:
+  schedule:
+    - cron: '30 12 * * *' # 18:00 IST; rollover is at 05:30 IST.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-content
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main' && vars.HEBBEL_CONTENT_PAUSED != '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write # Final step pushes only the checked content files to dev.
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+          persist-credentials: false
+      - name: Find missing game dates
+        id: dates
+        run: |
+          set -eu
+          test ! -e ops/STOP
+          today=$(date -u +%F)
+          missing=()
+          for offset in 0 1 2; do
+            day=$(date -u -d "$today +$offset days" +%F)
+            if [[ ! -e content/days/$day.json ]]; then missing+=("$day"); fi
+          done
+          printf 'missing=%s\n' "${missing[*]}" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        if: steps.dates.outputs.missing != ''
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Install locked dependencies on the runner
+        if: steps.dates.outputs.missing != ''
+        working-directory: app
+        run: npm ci
+      - name: Prepare verified days
+        if: steps.dates.outputs.missing != ''
+        working-directory: app
+        env:
+          DAYS: ${{ steps.dates.outputs.missing }}
+          GROQ_API_KEY: ${{ secrets.HEBBEL_CONTENT_GROQ_KEY }}
+        run: |
+          set -eu
+          : "${GROQ_API_KEY:?Set the content-only HEBBEL_CONTENT_GROQ_KEY Actions secret}"
+          for day in $DAYS; do
+            npm run content:fill -w @hebbel/tool-content -- --from "$day" --days 1
+            npm run content:publish -w @hebbel/tool-content -- "$day" --approved-by 'daily-content (standing authorization: keerthi-k6)'
+          done
+      - name: Rebuild and check content
+        if: steps.dates.outputs.missing != ''
+        working-directory: app
+        run: |
+          set -eu
+          npm run content:bank
+          npm run content:bank-sql
+          npm run content:build -w @hebbel/api
+          npm run ci
+          npm run build:live -w @hebbel/web
+      - name: Push checked content to dev
+        if: steps.dates.outputs.missing != ''
+        env:
+          DAYS: ${{ steps.dates.outputs.missing }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          test ! -e ops/STOP
+          for day in $DAYS; do git add -- "content/days/$day.json" "content/bank/$day.json"; done
+          git add -- content/bank/bank.sql app/api/src/content/bundled.generated.ts
+          git diff --cached --check
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "content: publish verified games for $DAYS"
+          gh auth setup-git
+          git push origin HEAD:refs/heads/dev
