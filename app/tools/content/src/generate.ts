@@ -611,6 +611,8 @@ const buildPrompt = (
   };
 };
 
+class AnswerSchemaRetriesExhausted extends ContentError {}
+
 /**
  * Stage two (D-109): one call per prompt drafts its answers, repaired per
  * prompt, so one bad prompt never redrafts the day. A truncated reply is a
@@ -628,6 +630,7 @@ const draftPromptAnswersWithRepair = async (
   let target = DRAFT_ANSWERS_PER_PROMPT;
   const failed: AttemptRecord[] = [];
   let truncated = false;
+  let schemaFailures = 0;
   for (let attempt = 1; attempt <= 1 + REPAIR_RETRIES; attempt++) {
     const record: AttemptRecord = {
       attempt,
@@ -661,6 +664,7 @@ const draftPromptAnswersWithRepair = async (
           .slice(0, 3)
           .map((i) => `${i.path.join(".")}: ${i.message}`)
           .join("; ");
+        schemaFailures++;
         record.error = `prompt ${pid} fails the content schema: ${why}`;
         console.log(`${label} ${describeRecord(record)}`);
         failed.push(record);
@@ -685,9 +689,11 @@ const draftPromptAnswersWithRepair = async (
     );
   }
   const lines = failed.map(describeRecord).join("; ");
-  throw new ContentError(
-    `draft ${meta.dayId} failed after ${failed.length} attempt${failed.length > 1 ? "s" : ""} on prompt ${pid} and nothing was staged for it: ${lines}. Run content:generate again.`,
-  );
+  const message = `draft ${meta.dayId} failed after ${failed.length} attempt${failed.length > 1 ? "s" : ""} on prompt ${pid} and nothing was staged for it: ${lines}. Run content:generate again.`;
+  if (schemaFailures === failed.length) {
+    throw new AnswerSchemaRetriesExhausted(message);
+  }
+  throw new ContentError(message);
 };
 
 /**
@@ -787,9 +793,52 @@ export async function generate(
     // Stage two: the answers, one call per prompt (D-109).
     const prompts: Prompt[] = [];
     for (const [index, t] of texts.entries()) {
-      prompts.push(
-        await draftPromptAnswersWithRepair(opts.provider, meta, t, index),
-      );
+      try {
+        prompts.push(
+          await draftPromptAnswersWithRepair(opts.provider, meta, t, index),
+        );
+      } catch (error) {
+        if (!(error instanceof AnswerSchemaRetriesExhausted)) throw error;
+        const excludeTexts = [...avoid, ...texts.map((p) => p.text)];
+        const exclude = new Set([
+          ...used,
+          ...drawnUsed,
+          ...excludeTexts.map((text) => subjectOfPrompt(text)),
+        ]);
+        const [topic] = drawTopics(
+          dayId,
+          exclude,
+          TOPIC_POOL,
+          failed,
+          excludeTexts,
+          1,
+        );
+        if (!topic) throw new ContentError("No fresh replacement topic");
+        console.log(
+          `draft ${dayId} prompt ${index + 1}: answer schema retries exhausted; switching to ${topic.topic}`,
+        );
+        const replacement = await redraftPromptTextWithRepair(
+          opts.provider,
+          dayId,
+          index + 1,
+          topic,
+          excludeTexts,
+          [...exclude],
+          t.accessible,
+        );
+        // Keep the new subject in later slots' exclusions. Do not recursively
+        // replace the replacement: its failure leaves the day unstaged.
+        texts[index] = replacement;
+        drawnUsed.add(topic.topic);
+        prompts.push(
+          await draftPromptAnswersWithRepair(
+            opts.provider,
+            meta,
+            replacement,
+            index,
+          ),
+        );
+      }
     }
     // Assemble the day and validate it against the content schema as today;
     // draftDay is the single gate for metadata hygiene and the day schema.

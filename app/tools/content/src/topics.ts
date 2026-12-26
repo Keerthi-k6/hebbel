@@ -932,6 +932,7 @@ export function drawTopics(
   pool: readonly PoolTopic[] = TOPIC_POOL,
   failed: ReadonlySet<string> = new Set(),
   usedTexts: readonly string[] = [],
+  count: 1 | typeof PROMPT_SLOTS = PROMPT_SLOTS,
 ): readonly PoolTopic[] {
   const available = pool.filter(
     (t) =>
@@ -939,9 +940,9 @@ export function drawTopics(
       !failed.has(t.topic) &&
       !textCollision(t, usedTexts),
   );
-  if (available.length < PROMPT_SLOTS) {
+  if (available.length < count) {
     throw new ContentError(
-      `the topic pool has ${available.length} unused, unfailed topics left for ${dayId} after excluding the used subjects and near-duplicate texts, but ${PROMPT_SLOTS} are needed; extend the pool in app/tools/content/src/topics.ts`,
+      `the topic pool has ${available.length} unused, unfailed topics left for ${dayId} after excluding the used subjects and near-duplicate texts, but ${count} are needed; extend the pool in app/tools/content/src/topics.ts`,
     );
   }
   // A linear congruential generator seeded from the day id: deterministic,
@@ -953,7 +954,7 @@ export function drawTopics(
   };
   const remaining = [...available];
   const picked: PoolTopic[] = [];
-  while (picked.length < PROMPT_SLOTS) {
+  while (picked.length < count) {
     const i = next() % remaining.length;
     picked.push(remaining.splice(i, 1)[0] as PoolTopic);
   }

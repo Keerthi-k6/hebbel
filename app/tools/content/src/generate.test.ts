@@ -370,6 +370,84 @@ describe("per-prompt repair (D-109)", () => {
     expect(userText(requests[8])).toContain(`Prompt: ${texts[6]}`);
   });
 
+  it.each([false, true])(
+    "replaces one exhausted slot only (replacement fails: %s)",
+    async (fails) => {
+      vi.spyOn(console, "log").mockImplementation(() => {});
+      const dayId = "2026-12-26";
+      const texts = await promptTextsOf(dayId);
+      const answers = JSON.parse(await goodAnswersReply(texts[1] as string));
+      answers.answers[0].display = "x".repeat(61);
+      const bad = chatBody(JSON.stringify(answers));
+      const rejected = new Set(
+        drawTopics(dayId, new Set()).map((p) => p.topic),
+      );
+      const [topic] = drawTopics(
+        dayId,
+        rejected,
+        TOPIC_POOL,
+        new Set(),
+        texts,
+        1,
+      );
+      if (!topic) throw new Error("missing test topic");
+      const replacement = `Name a ${topic.topic}`;
+      const { provider, requests } = fakeGroq([
+        chatBody(await goodPromptsReply(dayId)),
+        chatBody(await goodAnswersReply(texts[0] as string)),
+        ...Array(4).fill(bad),
+        chatBody(
+          JSON.stringify({
+            prompts: [
+              {
+                text: replacement,
+                category: topic.category,
+                accessible: true,
+                evergreen: true,
+                explanation: "Replacement explanation.",
+              },
+            ],
+          }),
+        ),
+        ...(fails
+          ? Array(4).fill(bad)
+          : await Promise.all(
+              [replacement, ...texts.slice(2)].map((t) =>
+                goodAnswersReply(t).then(chatBody),
+              ),
+            )),
+      ]);
+      const root = tmpRoot();
+      const draft = generate(root, {
+        provider,
+        from: dayId,
+        days: 1,
+        firstNumber: 25,
+      });
+      if (fails) {
+        await expect(draft).rejects.toThrow(/failed after 4 attempts/);
+        expect(existsSync(`${dirs(root).stagingDays}/${dayId}.json`)).toBe(
+          false,
+        );
+        expect(requests).toHaveLength(11);
+      } else {
+        const [file] = await draft;
+        const day = DaySchema.parse(
+          JSON.parse(readFileSync(file as string, "utf8")),
+        );
+        expect(day.prompts.map((p) => p.text)).toEqual([
+          texts[0],
+          replacement,
+          ...texts.slice(2),
+        ]);
+        expect(requests).toHaveLength(13);
+      }
+      expect(userText(requests[6])).toContain(
+        `Assigned subject: ${topic.topic}`,
+      );
+    },
+  );
+
   it("repairs answers that break the schema, naming the problem", async () => {
     const spy = vi.spyOn(console, "log").mockImplementation(() => {});
     const texts = await promptTextsOf("2026-12-01");
