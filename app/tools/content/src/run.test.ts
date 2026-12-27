@@ -29,7 +29,7 @@ import {
   waitMsFor,
 } from "./run.ts";
 import { tmpRoot } from "./testkit.ts";
-import { drawTopics, usedTopics } from "./topics.ts";
+import { drawTopics, TOPIC_POOL, usedTopics } from "./topics.ts";
 import {
   limitFor,
   nextUtcMidnight,
@@ -155,8 +155,14 @@ const redraftReplies = (
   root: string,
   dayId: string,
   prefix: string,
+  finalRepair = false,
 ): Reply[] => {
-  const topic = drawTopics(dayId, usedTopics(root))[0];
+  const pool = finalRepair
+    ? TOPIC_POOL.filter(
+        (t) => t.category === "software" || t.category === "tools",
+      )
+    : TOPIC_POOL;
+  const topic = drawTopics(dayId, usedTopics(root), pool)[0];
   if (topic === undefined) throw new Error("fixture");
   return [
     {
@@ -725,7 +731,7 @@ describe("content:run (P2-43)", () => {
       topUpReply("one"),
       ...redraftReplies(root, "2026-12-02", "one"),
       topUpReply("two"),
-      ...redraftReplies(root, "2026-12-02", "two"),
+      ...redraftReplies(root, "2026-12-02", "two", true),
       topUpReply("three"),
     ]);
     const v = verifyFake(root, {
