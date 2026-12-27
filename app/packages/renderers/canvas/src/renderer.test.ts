@@ -1831,27 +1831,28 @@ describe("shine pass: the demo look constants (D-061 item 3)", () => {
     });
     // The tunnel canvas carries the chase scene (D-068), so its alphas are checked too.
     const tunnelCanvas = host.children[1];
-    const tunnelSets =
-      tunnelCanvas instanceof RecordingCanvas ? tunnelCanvas.sets : null;
+    if (!(tunnelCanvas instanceof RecordingCanvas))
+      throw new Error("no tunnel canvas");
+    const recordings = [canvas.sets, tunnelCanvas.sets];
+    let maxAlpha = -Infinity;
     let frames = 0;
     // The chase flight scales with the route's length (D-068), so a frontier batch runs
     // longer than the old warp flight; the cap only guards against a runaway loop.
     while (!done && frames < 1200) {
       await clock.frame();
       frames++;
-      for (const s of canvas.sets) {
-        const a = alphaOf(s.value);
-        if (a !== null) expect(a).toBeLessThanOrEqual(1.0001);
+      for (const sets of recordings) {
+        for (const s of sets) {
+          const a = alphaOf(s.value);
+          if (a !== null) maxAlpha = Math.max(maxAlpha, a);
+        }
+        sets.length = 0;
       }
-      for (const s of tunnelSets ?? []) {
-        const a = alphaOf(s.value);
-        if (a !== null) expect(a).toBeLessThanOrEqual(1.0001);
-      }
-      canvas.sets.length = 0;
-      if (tunnelSets) tunnelSets.length = 0;
     }
+    expect(done, `batch did not finish after ${frames} frames`).toBe(true);
     await run;
-    expect(done).toBe(true);
+    expect(Number.isFinite(maxAlpha)).toBe(true);
+    expect(maxAlpha).toBeLessThanOrEqual(1.0001);
   });
 });
 
