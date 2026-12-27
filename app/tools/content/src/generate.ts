@@ -28,8 +28,8 @@ import {
   type PoolTopic,
   PROMPT_SLOTS,
   subjectOfPrompt,
-  textCollision,
   TOPIC_POOL,
+  textCollision,
   usedSubjects,
 } from "./topics.ts";
 import { wrapUntrusted } from "./untrusted.ts";
