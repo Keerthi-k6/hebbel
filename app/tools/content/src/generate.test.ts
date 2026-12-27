@@ -36,6 +36,7 @@ import { testDay, tmpRoot } from "./testkit.ts";
 import {
   drawTopics,
   recordFailedSubject,
+  subjectOfPrompt,
   TOPIC_POOL,
   usedSubjects,
   usedTopics,
@@ -1415,6 +1416,79 @@ describe("redraft-prompt (D-111)", () => {
       "run content:verify --only 2026-12-01 --force",
     );
   });
+
+  it.each([false, true])(
+    "tries one alternate after repeated duplicate aliases (alternate fails: %s)",
+    async (fails) => {
+      vi.spyOn(console, "log").mockImplementation(() => {});
+      const root = tmpRoot();
+      const day = await stageFixtureDay(root);
+      const used = usedSubjects(root);
+      const [first] = drawTopics(day.dayId, used);
+      if (!first) throw new Error("fixture");
+      used.add(first.topic);
+      const firstText = `Name a ${first.topic}`;
+      used.add(subjectOfPrompt(firstText));
+      const avoid = [
+        ...day.prompts.filter((p) => p.position !== 5).map((p) => p.text),
+        firstText,
+      ];
+      const [alt] = drawTopics(
+        day.dayId,
+        used,
+        TOPIC_POOL,
+        new Set(),
+        avoid,
+        1,
+      );
+      if (!alt) throw new Error("fixture");
+      const textReply = (topic: NonNullable<typeof first>) =>
+        chatBody(
+          JSON.stringify({
+            prompts: [
+              {
+                text: `Name a ${topic.topic}`,
+                category: topic.category,
+                evergreen: true,
+                accessible: true,
+              },
+            ],
+          }),
+        );
+      const good = await goodAnswersReply(firstText);
+      const bad = JSON.parse(good);
+      bad.answers[1].aliases = bad.answers[0].aliases;
+      const badAttempts = Array(4).fill(chatBody(JSON.stringify(bad)));
+      const run = fakeGroq([
+        textReply(first),
+        ...badAttempts,
+        textReply(alt),
+        ...(fails ? badAttempts : [chatBody(good)]),
+      ]);
+      const path = `${dirs(root).stagingDays}/${day.dayId}.json`;
+      const before = readFileSync(path, "utf8");
+      const result = redraftPrompt(root, {
+        provider: run.provider,
+        dayId: day.dayId,
+        position: 5,
+      });
+      if (fails) {
+        await expect(result).rejects.toThrow(/alias not unique/);
+        expect(readFileSync(path, "utf8")).toBe(before);
+        expect(run.requests).toHaveLength(10);
+      } else {
+        const updated = await result;
+        expect(updated.prompts[4]?.text).toBe(`Name a ${alt.topic}`);
+        expect(updated.prompts.filter((p) => p.position !== 5)).toEqual(
+          day.prompts.filter((p) => p.position !== 5),
+        );
+        expect(run.requests).toHaveLength(7);
+      }
+      expect(userText(run.requests[5])).toContain(
+        `Assigned subject: ${alt.topic}`,
+      );
+    },
+  );
 
   it("repairs a redraft that repeats a kept prompt, naming the collision", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
