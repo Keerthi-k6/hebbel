@@ -1,0 +1,50 @@
+name: Publish one game day to dev
+description: Verify, build and push one missing day before attempting another.
+inputs:
+  day:
+    description: UTC game date selected by the daily workflow
+    required: true
+  groq-key:
+    description: Content-only Groq credential
+    required: true
+  push-token:
+    description: Token for the final push to dev
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Prepare verified day
+      shell: bash
+      working-directory: app
+      env:
+        DAY: ${{ inputs.day }}
+        GROQ_API_KEY: ${{ inputs.groq-key }}
+      run: |
+        set -euo pipefail
+        test ! -e ../ops/STOP
+        : "${GROQ_API_KEY:?Set the content-only HEBBEL_CONTENT_GROQ_KEY Actions secret}"
+        npm run content:fill -w @hebbel/tool-content -- --from "$DAY" --days 1
+        npm run content:publish -w @hebbel/tool-content -- "$DAY" --approved-by 'daily-content (standing authorization: keerthi-k6)'
+    - name: Rebuild and check content
+      shell: bash
+      working-directory: app
+      run: |
+        set -euo pipefail
+        npm run content:bank
+        npm run content:bank-sql
+        npm run content:build -w @hebbel/api
+        npm run ci
+        npm run build:live -w @hebbel/web
+    - name: Push checked day to dev
+      shell: bash
+      env:
+        DAY: ${{ inputs.day }}
+        GH_TOKEN: ${{ inputs.push-token }}
+      run: |
+        set -euo pipefail
+        test ! -e ops/STOP
+        git add -- "content/days/$DAY.json" "content/bank/$DAY.json" content/bank/bank.sql app/api/src/content/bundled.generated.ts
+        git diff --cached --check
+        git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "content: publish verified game for $DAY"
+        gh auth setup-git
+        git push origin HEAD:refs/heads/dev
