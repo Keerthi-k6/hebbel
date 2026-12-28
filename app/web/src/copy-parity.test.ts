@@ -60,6 +60,11 @@ const DEVIATIONS: readonly Deviation[] = [
     reason:
       "P1-77: the leave confirmation's second button reads 'Leave round'.",
   },
+  {
+    match: "neurons strengthen their connection when they fire together",
+    reason:
+      "2026-12-28: the 12-28 answer 'Fire' (a chess engine) matched the word in the how-to-play copy and the open-day leak guard fails on it, so the FAQ says 'are active together'.",
+  },
   { match: "Restart this run", reason: RESTART_REASON },
   { match: "Restart run", reason: RESTART_REASON },
   { match: "Watch the fly-through", reason: SAMPLE_REASON },
