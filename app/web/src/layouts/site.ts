@@ -131,7 +131,7 @@ export const HOW_TO_PLAY_FAQ: readonly Faq[] = [
   {
     question: "How can I play with friends?",
     answer:
-      "Training Party is not available yet. When it lands, everyone gets the same prompts on the same clock. If you’ve already finished a solo run, use Challenge a friend to send a score-to-beat link. They can play the same set whenever they’re ready.",
+      "Training Party is not available yet. When it lands, everyone gets the same prompts on the same clock. If you’ve already finished a solo run, use Challenge a friend to share a link with your score. They can play the same set whenever they’re ready.",
   },
   {
     question: "How do I get into the Hall of Fame?",
