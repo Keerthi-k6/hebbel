@@ -1,0 +1,1617 @@
+{
+  "schemaVersion": 1,
+  "dayId": "2026-12-28",
+  "number": 27,
+  "status": "published",
+  "contentVersion": "hf12a9fa6aa0c",
+  "prompts": [
+    {
+      "id": "2026-12-28-1",
+      "dayId": "2026-12-28",
+      "position": 1,
+      "text": "Name a geographic information system (GIS) tool",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "arcgis",
+          "display": "ArcGIS",
+          "aliases": [
+            "ArcGIS Desktop",
+            "Esri ArcGIS"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2185,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ArcGIS",
+              "title": "ArcGIS - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "qgis",
+          "display": "QGIS",
+          "aliases": [
+            "Quantum GIS",
+            "QGIS Desktop"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1789,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/QGIS",
+              "title": "QGIS - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "grass-gis",
+          "display": "GRASS GIS",
+          "aliases": [
+            "GRASS"
+          ],
+          "tier": "fine",
+          "estShare": 0.0696,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/GRASS_GIS",
+              "title": "GRASS GIS - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mapinfo-professional",
+          "display": "MapInfo Professional",
+          "aliases": [
+            "MapInfo"
+          ],
+          "tier": "fine",
+          "estShare": 0.0597,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MapInfo_Professional",
+              "title": "MapInfo Professional - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-earth-engine",
+          "display": "Google Earth Engine",
+          "aliases": [
+            "GEE"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0497,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Google_Earth_Engine",
+              "title": "Google Earth Engine - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "esri-arcgis-pro",
+          "display": "Esri ArcGIS Pro",
+          "aliases": [
+            "ArcGIS Pro"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0497,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ArcGIS_Pro",
+              "title": "ArcGIS Pro - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "geoserver",
+          "display": "GeoServer",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0398,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/GeoServer",
+              "title": "GeoServer - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "saga-gis",
+          "display": "SAGA GIS",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0299,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SAGA_(GIS)",
+              "title": "SAGA GIS - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "supermap-gis",
+          "display": "SuperMap GIS",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0199,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SuperMap",
+              "title": "SuperMap GIS - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fme-desktop",
+          "display": "FME Desktop",
+          "aliases": [
+            "Feature Manipulation Engine"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0099,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/FME_(software)",
+              "title": "FME (software) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "geoda",
+          "display": "GeoDa",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0099,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/GeoDa",
+              "title": "GeoDa - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "erdas-imagine",
+          "display": "ERDAS IMAGINE",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1134,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ERDAS_IMAGINE",
+              "title": "ERDAS IMAGINE"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "udig",
+          "display": "uDig",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.085,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/UDig",
+              "title": "uDig"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ilwis",
+          "display": "ILWIS",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0661,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ILWIS",
+              "title": "ILWIS"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many GIS applications ranging from open‑source to commercial."
+    },
+    {
+      "id": "2026-12-28-2",
+      "dayId": "2026-12-28",
+      "position": 2,
+      "text": "Name a classic cognitive science experiment",
+      "category": "research",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "stroop-color-word-task",
+          "display": "Stroop Color‑Word Task",
+          "aliases": [
+            "Stroop test",
+            "Stroop effect"
+          ],
+          "tier": "fine",
+          "estShare": 0.1435,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Stroop_effect",
+              "title": "Stroop effect"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bobo-doll-experiment",
+          "display": "Bobo Doll Experiment",
+          "aliases": [
+            "Bandura Bobo doll",
+            "Bobo doll study"
+          ],
+          "tier": "fine",
+          "estShare": 0.1077,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Bobo_doll_experiment",
+              "title": "Bobo doll experiment"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "wason-selection-task",
+          "display": "Wason Selection Task",
+          "aliases": [
+            "Wason task",
+            "Wason logical reasoning test"
+          ],
+          "tier": "fine",
+          "estShare": 0.0717,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Wason_selection_task",
+              "title": "Wason selection task"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ishihara-color-test",
+          "display": "Ishihara Color Test",
+          "aliases": [
+            "Ishihara plates",
+            "Ishihara color vision test"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0478,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Ishihara_test",
+              "title": "Ishihara test"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hick-s-law-reaction-time-experiment",
+          "display": "Hick’s Law Reaction‑Time Experiment",
+          "aliases": [
+            "Hick's law",
+            "Hick reaction time"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0478,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Hick%27s_law",
+              "title": "Hick's law"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "posner-cueing-paradigm",
+          "display": "Posner Cueing Paradigm",
+          "aliases": [
+            "Posner attention task",
+            "Posner cueing"
+          ],
+          "tier": "fine",
+          "estShare": 0.0836,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Posner_cueing_task",
+              "title": "Posner cueing task"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "change-blindness-flicker-test",
+          "display": "Change Blindness Flicker Test",
+          "aliases": [
+            "Change blindness experiment",
+            "Rensink flicker"
+          ],
+          "tier": "fine",
+          "estShare": 0.0599,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Change_blindness",
+              "title": "Change blindness"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "montreal-cognitive-assessment-moca",
+          "display": "Montreal Cognitive Assessment (MoCA)",
+          "aliases": [
+            "MoCA test",
+            "Montreal cognitive assessment"
+          ],
+          "tier": "emergent",
+          "estShare": 0.036,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Montreal_Cognitive_Assessment",
+              "title": "Montreal Cognitive Assessment"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tower-of-hanoi-problem",
+          "display": "Tower of Hanoi Problem",
+          "aliases": [
+            "Tower of Hanoi puzzle",
+            "Hanoi towers"
+          ],
+          "tier": "fine",
+          "estShare": 0.0599,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Tower_of_Hanoi",
+              "title": "Tower of Hanoi"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lexical-decision-task",
+          "display": "Lexical Decision Task",
+          "aliases": [
+            "LDT",
+            "Lexical decision experiment"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0478,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Lexical_decision_task",
+              "title": "Lexical decision task"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pavlov-s-classical-conditioning-dog-salivation",
+          "display": "Pavlov’s Classical Conditioning (Dog Salivation)",
+          "aliases": [
+            "Pavlov dog experiment",
+            "Pavlovian conditioning"
+          ],
+          "tier": "fine",
+          "estShare": 0.1077,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Conditioned_reflex",
+              "title": "Conditioned reflex"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "stanford-prison-experiment",
+          "display": "Stanford Prison Experiment",
+          "aliases": [
+            "Stanford prison study",
+            "Zimbardo prison experiment"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1866,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Stanford_prison_experiment",
+              "title": "Stanford prison experiment"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known experiments in cognitive science that a beginner can recall, from memory tests to perception studies."
+    },
+    {
+      "id": "2026-12-28-3",
+      "dayId": "2026-12-28",
+      "position": 3,
+      "text": "Name a distributed systems algorithm",
+      "category": "research",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "paxos",
+          "display": "Paxos",
+          "aliases": [
+            "Paxos algorithm"
+          ],
+          "tier": "fine",
+          "estShare": 0.1482,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Paxos_(computer_science)",
+              "title": "Paxos (computer science)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "raft-consensus-algorithm",
+          "display": "Raft consensus algorithm",
+          "aliases": [
+            "Raft"
+          ],
+          "tier": "fine",
+          "estShare": 0.1358,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Raft_(computer_science)",
+              "title": "Raft (computer science)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "two-phase-commit-2pc",
+          "display": "Two-phase commit (2PC)",
+          "aliases": [
+            "2PC",
+            "Two phase commit"
+          ],
+          "tier": "fine",
+          "estShare": 0.1111,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Two-phase_commit_protocol",
+              "title": "Two-phase commit protocol"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "three-phase-commit-3pc",
+          "display": "Three-phase commit (3PC)",
+          "aliases": [
+            "3PC",
+            "Three phase commit"
+          ],
+          "tier": "fine",
+          "estShare": 0.0865,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Three-phase_commit_protocol",
+              "title": "Three-phase commit protocol"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "practical-byzantine-fault-tolerance-pbft",
+          "display": "Practical Byzantine Fault Tolerance (PBFT)",
+          "aliases": [
+            "PBFT"
+          ],
+          "tier": "fine",
+          "estShare": 0.074,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Practical_Byzantine_Fault_Tolerance",
+              "title": "Practical Byzantine Fault Tolerance"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "chandra-toueg-consensus",
+          "display": "Chandra–Toueg consensus",
+          "aliases": [
+            "Chandra-Toueg"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0494,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Chandra%E2%80%93Toueg_consensus_algorithm",
+              "title": "Chandra–Toueg consensus algorithm"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lamport-s-logical-clocks",
+          "display": "Lamport's logical clocks",
+          "aliases": [
+            "Lamport clocks"
+          ],
+          "tier": "fine",
+          "estShare": 0.0617,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Lamport_timestamp",
+              "title": "Lamport timestamp"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vector-clocks",
+          "display": "Vector clocks",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0617,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Vector_clock",
+              "title": "Vector clock"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gossip-protocol",
+          "display": "Gossip protocol",
+          "aliases": [
+            "Epidemic protocol"
+          ],
+          "tier": "fine",
+          "estShare": 0.074,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Gossip_protocol",
+              "title": "Gossip protocol"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "consistent-hashing",
+          "display": "Consistent hashing",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0494,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Consistent_hashing",
+              "title": "Consistent hashing"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mapreduce",
+          "display": "MapReduce",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0494,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MapReduce",
+              "title": "MapReduce"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bulk-synchronous-parallel-bsp",
+          "display": "Bulk Synchronous Parallel (BSP)",
+          "aliases": [
+            "BSP model"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0371,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Bulk_synchronous_parallel",
+              "title": "Bulk synchronous parallel"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "paxosplus-multi-paxos",
+          "display": "Paxos+ (Multi-Paxos)",
+          "aliases": [
+            "Multi-Paxos"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0371,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Mult Paxos",
+              "title": "Multi-Paxos"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "spanner-truetime-algorithm",
+          "display": "Spanner TrueTime algorithm",
+          "aliases": [
+            "TrueTime"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0246,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Spanner_(database)#TrueTime",
+              "title": "Spanner TrueTime"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known algorithms for coordination, consensus, replication, and fault tolerance in distributed systems."
+    },
+    {
+      "id": "2026-12-28-4",
+      "dayId": "2026-12-28",
+      "position": 4,
+      "text": "Name an audio file format",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "mp3",
+          "display": "MP3",
+          "aliases": [
+            "MPEG-1 Audio Layer III",
+            "mp3"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2155,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MP3",
+              "title": "MP3"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "wav",
+          "display": "WAV",
+          "aliases": [
+            "Waveform Audio File Format",
+            "wav"
+          ],
+          "tier": "fine",
+          "estShare": 0.1471,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/WAV",
+              "title": "WAV"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "aac",
+          "display": "AAC",
+          "aliases": [
+            "Advanced Audio Coding",
+            "aac"
+          ],
+          "tier": "fine",
+          "estShare": 0.1177,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Advanced_Audio_Coding",
+              "title": "Advanced Audio Coding"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "flac",
+          "display": "FLAC",
+          "aliases": [
+            "Free Lossless Audio Codec",
+            "flac"
+          ],
+          "tier": "fine",
+          "estShare": 0.098,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/FLAC",
+              "title": "FLAC"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ogg",
+          "display": "OGG",
+          "aliases": [
+            "Ogg Vorbis",
+            "ogg"
+          ],
+          "tier": "fine",
+          "estShare": 0.0784,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Ogg",
+              "title": "Ogg"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "alac",
+          "display": "ALAC",
+          "aliases": [
+            "Apple Lossless Audio Codec",
+            "alac"
+          ],
+          "tier": "fine",
+          "estShare": 0.0588,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Apple_Lossless_Audio_Codec",
+              "title": "Apple Lossless Audio Codec"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "wma",
+          "display": "WMA",
+          "aliases": [
+            "Windows Media Audio",
+            "wma"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0491,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Windows_Media_Audio",
+              "title": "Windows Media Audio"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "opus",
+          "display": "Opus",
+          "aliases": [
+            "opus"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0393,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Opus_(audio_format)",
+              "title": "Opus (audio format)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pcm",
+          "display": "PCM",
+          "aliases": [
+            "Pulse-code modulation",
+            "pcm"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0393,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Pulse-code_modulation",
+              "title": "Pulse-code modulation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "m4a",
+          "display": "M4A",
+          "aliases": [
+            "MPEG-4 Audio",
+            "m4a"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0294,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/M4A",
+              "title": "M4A"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "amr",
+          "display": "AMR",
+          "aliases": [
+            "Adaptive Multi-Rate",
+            "amr"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0294,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Adaptive_Multi-Rate_audio_codec",
+              "title": "Adaptive Multi-Rate audio codec"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "au",
+          "display": "AU",
+          "aliases": [
+            "Sun/NeXT audio file",
+            "au"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0196,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/AU_file_format",
+              "title": "AU file format"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dsd",
+          "display": "DSD",
+          "aliases": [
+            "Direct Stream Digital",
+            "dsd"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0196,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Direct_Stream_Digital",
+              "title": "Direct Stream Digital"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ra",
+          "display": "RA",
+          "aliases": [
+            "RealAudio",
+            "ra"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0196,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/RealAudio",
+              "title": "RealAudio"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "m4b",
+          "display": "M4B",
+          "aliases": [
+            "MPEG-4 Audio Book",
+            "m4b"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0098,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/M4B",
+              "title": "M4B"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "3gp",
+          "display": "3GP",
+          "aliases": [
+            "3GPP audio",
+            "3gp"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0098,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/3GP#Audio_codecs",
+              "title": "3GP"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ape",
+          "display": "APE",
+          "aliases": [
+            "Monkey's Audio",
+            "ape"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0098,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Monkey%27s_Audio",
+              "title": "Monkey's Audio"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "midi",
+          "display": "MIDI",
+          "aliases": [
+            "Musical Instrument Digital Interface",
+            "midi"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0098,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MIDI",
+              "title": "MIDI"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Audio formats are widely used for storing and streaming sound."
+    },
+    {
+      "id": "2026-12-28-5",
+      "dayId": "2026-12-28",
+      "position": 5,
+      "text": "Name a computer chess engine",
+      "category": "software",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "alphazero",
+          "display": "AlphaZero",
+          "aliases": [
+            "alphazero"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1905,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/AlphaZero",
+              "title": "AlphaZero"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "leela-chess-zero",
+          "display": "Leela Chess Zero",
+          "aliases": [
+            "lc0",
+            "Leela Chess Zero"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1586,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Leela_Chess_Zero",
+              "title": "Leela Chess Zero"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "komodo",
+          "display": "Komodo",
+          "aliases": [
+            "komodo"
+          ],
+          "tier": "fine",
+          "estShare": 0.127,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Komodo_(chess)",
+              "title": "Komodo (chess)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "houdini",
+          "display": "Houdini",
+          "aliases": [
+            "houdini"
+          ],
+          "tier": "fine",
+          "estShare": 0.1111,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Houdini_(chess_engine)",
+              "title": "Houdini (chess engine)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fritz",
+          "display": "Fritz",
+          "aliases": [
+            "fritz"
+          ],
+          "tier": "fine",
+          "estShare": 0.0952,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Fritz_(chess)",
+              "title": "Fritz (chess)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rybka",
+          "display": "Rybka",
+          "aliases": [
+            "rybka"
+          ],
+          "tier": "fine",
+          "estShare": 0.0793,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Rybka_(chess_engine)",
+              "title": "Rybka (chess engine)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "shredder",
+          "display": "Shredder",
+          "aliases": [
+            "shredder"
+          ],
+          "tier": "fine",
+          "estShare": 0.0634,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Shredder_(chess)",
+              "title": "Shredder (chess)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "junior",
+          "display": "Junior",
+          "aliases": [
+            "junior"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0477,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Junior_(chess_engine)",
+              "title": "Junior (chess engine)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "crafty",
+          "display": "Crafty",
+          "aliases": [
+            "crafty"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0477,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Crafty_(chess)",
+              "title": "Crafty (chess)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fire",
+          "display": "Fire",
+          "aliases": [
+            "fire"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0318,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Fire_(chess_engine)",
+              "title": "Fire (chess engine)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "zappa",
+          "display": "Zappa",
+          "aliases": [
+            "zappa"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0318,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Zappa_(chess_engine)",
+              "title": "Zappa (chess engine)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ethereal",
+          "display": "Ethereal",
+          "aliases": [
+            "ethereal"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0159,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Ethereal_(chess_engine)",
+              "title": "Ethereal (chess engine)"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Chess engines are software programs that analyze positions and play moves."
+    },
+    {
+      "id": "2026-12-28-6",
+      "dayId": "2026-12-28",
+      "position": 6,
+      "text": "Name a webhook service",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "zapier",
+          "display": "Zapier",
+          "aliases": [
+            "Zapier"
+          ],
+          "tier": "fine",
+          "estShare": 0.1354,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Zapier",
+              "title": "Zapier - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ifttt",
+          "display": "IFTTT",
+          "aliases": [
+            "IFTTT"
+          ],
+          "tier": "fine",
+          "estShare": 0.124,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/IFTTT",
+              "title": "IFTTT - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-power-automate",
+          "display": "Microsoft Power Automate",
+          "aliases": [
+            "Power Automate",
+            "Microsoft Flow"
+          ],
+          "tier": "fine",
+          "estShare": 0.1015,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Microsoft_Power_Automate",
+              "title": "Microsoft Power Automate - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "integromat-make",
+          "display": "Integromat (Make)",
+          "aliases": [
+            "Make",
+            "Integromat"
+          ],
+          "tier": "fine",
+          "estShare": 0.0901,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Make_(software)",
+              "title": "Make (software) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "workato",
+          "display": "Workato",
+          "aliases": [
+            "Workato"
+          ],
+          "tier": "fine",
+          "estShare": 0.0789,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Workato",
+              "title": "Workato - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "n8n",
+          "display": "n8n",
+          "aliases": [
+            "n8n"
+          ],
+          "tier": "fine",
+          "estShare": 0.0676,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/N8n",
+              "title": "n8n - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hookdeck",
+          "display": "Hookdeck",
+          "aliases": [
+            "Hookdeck"
+          ],
+          "tier": "fine",
+          "estShare": 0.0562,
+          "sources": [
+            {
+              "url": "https://hookdeck.com",
+              "title": "Hookdeck Official Site"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "webhookdotsite",
+          "display": "Webhook.site",
+          "aliases": [
+            "Webhook.site"
+          ],
+          "tier": "fine",
+          "estShare": 0.0562,
+          "sources": [
+            {
+              "url": "https://webhook.site",
+              "title": "Webhook.site Official Site"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gitlab-webhooks",
+          "display": "GitLab Webhooks",
+          "aliases": [
+            "GitLab"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0451,
+          "sources": [
+            {
+              "url": "https://docs.gitlab.com/ee/user/project/integrations/webhooks.html",
+              "title": "GitLab Webhooks Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bitbucket-webhooks",
+          "display": "Bitbucket Webhooks",
+          "aliases": [
+            "Bitbucket"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0339,
+          "sources": [
+            {
+              "url": "https://support.atlassian.com/bitbucket-cloud/docs/manage-webhooks/",
+              "title": "Bitbucket Cloud Webhooks"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "discord-webhooks",
+          "display": "Discord Webhooks",
+          "aliases": [
+            "Discord"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0339,
+          "sources": [
+            {
+              "url": "https://support.discord.com/hc/en-us/articles/228383668-Intro-to-Webhooks",
+              "title": "Discord Webhooks"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "aws-eventbridge",
+          "display": "AWS EventBridge",
+          "aliases": [
+            "Amazon EventBridge"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1772,
+          "sources": [
+            {
+              "url": "https://aws.amazon.com/eventbridge/",
+              "title": "Amazon EventBridge"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known webhook providers that can be listed, from major cloud platforms to specialized services."
+    },
+    {
+      "id": "2026-12-28-7",
+      "dayId": "2026-12-28",
+      "position": 7,
+      "text": "Name a virtual reality headset (historical)",
+      "category": "history",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "oculus-rift",
+          "display": "Oculus Rift",
+          "aliases": [
+            "Rift"
+          ],
+          "tier": "fine",
+          "estShare": 0.1432,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Oculus_Rift",
+              "title": "Oculus Rift"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "htc-vive",
+          "display": "HTC Vive",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1309,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/HTC_Vive",
+              "title": "HTC Vive"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "playstation-vr",
+          "display": "PlayStation VR",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.119,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/PlayStation_VR",
+              "title": "PlayStation VR"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "valve-index",
+          "display": "Valve Index",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1071,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Valve_Index",
+              "title": "Valve Index"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "samsung-gear-vr",
+          "display": "Samsung Gear VR",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0952,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Gear_VR",
+              "title": "Gear VR"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-cardboard",
+          "display": "Google Cardboard",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0833,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Google_Cardboard",
+              "title": "Google Cardboard"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "oculus-quest",
+          "display": "Oculus Quest",
+          "aliases": [
+            "Quest"
+          ],
+          "tier": "fine",
+          "estShare": 0.0714,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Oculus_Quest",
+              "title": "Oculus Quest"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "oculus-go",
+          "display": "Oculus Go",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0595,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Oculus_Go",
+              "title": "Oculus Go"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pimax-8k",
+          "display": "Pimax 8K",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0476,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Pimax",
+              "title": "Pimax"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sony-playstation-vr2",
+          "display": "Sony PlayStation VR2",
+          "aliases": [
+            "PS VR2"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0476,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/PlayStation_VR2",
+              "title": "PlayStation VR2"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "meta-quest-pro",
+          "display": "Meta Quest Pro",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0476,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Meta_Quest_Pro",
+              "title": "Meta Quest Pro"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "oculus-dk2",
+          "display": "Oculus DK2",
+          "aliases": [
+            "Development Kit 2"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0238,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Oculus_Developer_Kit_2",
+              "title": "Oculus DK2"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "htc-vive-pro",
+          "display": "HTC Vive Pro",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0238,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/HTC_Vive_Pro",
+              "title": "HTC Vive Pro"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "VR headsets have evolved over decades, with many early models now obsolete."
+    }
+  ],
+  "createdBy": {
+    "pipelineVersion": "content-v0",
+    "models": [
+      "groq:openai/gpt-oss-120b"
+    ]
+  }
+}

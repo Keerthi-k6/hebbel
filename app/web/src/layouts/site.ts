@@ -121,7 +121,7 @@ export const HOW_TO_PLAY_FAQ: readonly Faq[] = [
   {
     question: "Why Hebbel? What is the pixel learning?",
     answer:
-      "Hebbel is Hebb + pixel. Hebb’s idea was that neurons strengthen their connection when they fire together. We turned that into a game you can see. The little pixel starts dim and keeps a bit of every answer that reaches it. By the last round the lit wires are a record of how you played. Its charge is your score as a percentage of 700. The learning happens inside the game.",
+      "Hebbel is Hebb + pixel. Hebb’s idea was that neurons strengthen their connection when they are active together. We turned that into a game you can see. The little pixel starts dim and keeps a bit of every answer that reaches it. By the last round the lit wires are a record of how you played. Its charge is your score as a percentage of 700. The learning happens inside the game.",
   },
   {
     question: "What can I share after a run?",
