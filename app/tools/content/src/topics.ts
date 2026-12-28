@@ -584,6 +584,86 @@ export const TOPIC_POOL: readonly PoolTopic[] = [
     category: "history",
     match: "home automation",
   },
+  {
+    topic: "music notation software",
+    category: "software",
+    match: "music notation",
+  },
+  { topic: "software synthesizer", category: "software" },
+  { topic: "digital audio workstation", category: "software" },
+  { topic: "screen reader", category: "tools" },
+  {
+    topic: "reference management software",
+    category: "tools",
+    match: "reference management",
+  },
+  { topic: "genealogy software", category: "tools", match: "genealogy" },
+  {
+    topic: "computer chess engine",
+    category: "software",
+    match: "chess engine",
+  },
+  {
+    topic: "flight simulation game",
+    category: "software",
+    match: "flight simulation",
+  },
+  { topic: "traditional roguelike", category: "history", match: "roguelike" },
+  { topic: "rhythm game", category: "software" },
+  { topic: "pinball video game", category: "history", match: "pinball" },
+  {
+    topic: "point and click adventure",
+    category: "history",
+    match: "point and click",
+  },
+  {
+    topic: "virtual reality headset",
+    category: "history",
+    match: "reality headset",
+  },
+  {
+    topic: "graphing calculator model",
+    category: "history",
+    match: "graphing calculator",
+  },
+  {
+    topic: "single board computer",
+    category: "history",
+    match: "single board",
+  },
+  { topic: "drum machine model", category: "history", match: "drum machine" },
+  {
+    topic: "geographic information system",
+    category: "tools",
+    match: "geographic information",
+  },
+  {
+    topic: "printed circuit board design tool",
+    category: "tools",
+    match: "circuit board",
+  },
+  {
+    topic: "raster graphics editor",
+    category: "software",
+    match: "raster graphics",
+  },
+  {
+    topic: "accounting software package",
+    category: "tools",
+    match: "accounting",
+  },
+  { topic: "bittorrent client", category: "software", match: "bittorrent" },
+  { topic: "subtitle file format", category: "software", match: "subtitle" },
+  {
+    topic: "lossless compression algorithm",
+    category: "research",
+    match: "lossless compression",
+  },
+  {
+    topic: "astronomical data catalog",
+    category: "research",
+    match: "astronomical catalog",
+  },
 ];
 
 /** Prompt slots per day; one assigned topic each (D-110). */
