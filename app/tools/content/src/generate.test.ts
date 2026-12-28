@@ -36,6 +36,7 @@ import { testDay, tmpRoot } from "./testkit.ts";
 import {
   drawTopics,
   recordFailedSubject,
+  subjectOfPrompt,
   TOPIC_POOL,
   usedSubjects,
   usedTopics,
@@ -1354,67 +1355,157 @@ describe("top-up (D-111)", () => {
 });
 
 describe("redraft-prompt (D-111)", () => {
-  it("redrafts only the named prompt on a fresh pool subject", async () => {
-    const spy = vi.spyOn(console, "log").mockImplementation(() => {});
-    const root = tmpRoot();
-    const day = await stageFixtureDay(root);
-    const position = 5;
-    // the same deterministic draw the command uses
-    const topic = drawTopics(day.dayId, usedSubjects(root))[0];
-    if (topic === undefined) throw new Error("fixture");
-    const single = chatBody(
-      JSON.stringify({
-        prompts: [
-          {
-            text: "Name a fixture redraft prompt",
-            category: topic.category,
-            evergreen: true,
-            accessible: true,
-            explanation: "Fresh subject.",
-          },
-        ],
-      }),
-    );
-    const answers = await goodAnswersReply(
-      "Name a fixture redraft prompt",
-    ).then(chatBody);
-    const run = fakeGroq([single, answers]);
-    const updated = await redraftPrompt(root, {
-      provider: run.provider,
-      dayId: day.dayId,
-      position,
-    });
-    // two calls: the single-prompt text call, then its answers call
-    expect(run.requests).toHaveLength(2);
-    expect(systemText(run.requests[0] as Record<string, unknown>)).toContain(
-      '{"prompts":[1 item]}',
-    );
-    expect(userText(run.requests[0] as Record<string, unknown>)).toContain(
-      `Assigned subject: ${topic.topic}`,
-    );
-    expect(userText(run.requests[1] as Record<string, unknown>)).toContain(
-      "Prompt: Name a fixture redraft prompt",
-    );
-    // only prompt 5 changed; the other six keep text and answers
-    expect(updated.prompts[4]?.text).toBe("Name a fixture redraft prompt");
-    expect(updated.prompts[4]?.answers).toHaveLength(18);
-    for (const i of [0, 1, 2, 3, 5, 6]) {
-      expect(updated.prompts[i]?.text).toBe(day.prompts[i]?.text);
-      expect(updated.prompts[i]?.answers).toHaveLength(18);
-    }
-    // staged with a new content version
-    const staged = DaySchema.parse(
-      JSON.parse(
-        readFileSync(`${dirs(root).stagingDays}/2026-12-01.json`, "utf8"),
-      ),
-    );
-    expect(staged.prompts[4]?.text).toBe("Name a fixture redraft prompt");
-    expect(staged.contentVersion).not.toBe(day.contentVersion);
-    expect(printedLines(spy)).toContain(`new subject "${topic.topic}"`);
-    expect(printedLines(spy)).toContain(
-      "run content:verify --only 2026-12-01 --force",
-    );
-  });
+  it.each([false, true])(
+    "redrafts only the named prompt (prefer projects: %s)",
+    async (preferProjectTopics) => {
+      const spy = vi.spyOn(console, "log").mockImplementation(() => {});
+      const root = tmpRoot();
+      const day = await stageFixtureDay(root);
+      const position = 5;
+      // the same deterministic draw the command uses
+      const topic = preferProjectTopics
+        ? drawTopics(
+            day.dayId,
+            usedSubjects(root),
+            TOPIC_POOL.filter(
+              (t) => t.category === "software" || t.category === "tools",
+            ),
+            new Set(),
+            day.prompts
+              .filter((p) => p.position !== position)
+              .map((p) => p.text),
+            1,
+          )[0]
+        : drawTopics(day.dayId, usedSubjects(root))[0];
+      if (topic === undefined) throw new Error("fixture");
+      const single = chatBody(
+        JSON.stringify({
+          prompts: [
+            {
+              text: "Name a fixture redraft prompt",
+              category: topic.category,
+              evergreen: true,
+              accessible: true,
+              explanation: "Fresh subject.",
+            },
+          ],
+        }),
+      );
+      const answers = await goodAnswersReply(
+        "Name a fixture redraft prompt",
+      ).then(chatBody);
+      const run = fakeGroq([single, answers]);
+      const updated = await redraftPrompt(root, {
+        provider: run.provider,
+        dayId: day.dayId,
+        position,
+        preferProjectTopics,
+      });
+      // two calls: the single-prompt text call, then its answers call
+      expect(run.requests).toHaveLength(2);
+      expect(systemText(run.requests[0] as Record<string, unknown>)).toContain(
+        '{"prompts":[1 item]}',
+      );
+      expect(userText(run.requests[0] as Record<string, unknown>)).toContain(
+        `Assigned subject: ${topic.topic}`,
+      );
+      expect(userText(run.requests[1] as Record<string, unknown>)).toContain(
+        "Prompt: Name a fixture redraft prompt",
+      );
+      // only prompt 5 changed; the other six keep text and answers
+      expect(updated.prompts[4]?.text).toBe("Name a fixture redraft prompt");
+      expect(updated.prompts[4]?.answers).toHaveLength(18);
+      for (const i of [0, 1, 2, 3, 5, 6]) {
+        expect(updated.prompts[i]?.text).toBe(day.prompts[i]?.text);
+        expect(updated.prompts[i]?.answers).toHaveLength(18);
+      }
+      // staged with a new content version
+      const staged = DaySchema.parse(
+        JSON.parse(
+          readFileSync(`${dirs(root).stagingDays}/2026-12-01.json`, "utf8"),
+        ),
+      );
+      expect(staged.prompts[4]?.text).toBe("Name a fixture redraft prompt");
+      expect(staged.contentVersion).not.toBe(day.contentVersion);
+      expect(printedLines(spy)).toContain(`new subject "${topic.topic}"`);
+      expect(printedLines(spy)).toContain(
+        "run content:verify --only 2026-12-01 --force",
+      );
+    },
+  );
+
+  it.each([false, true])(
+    "tries one alternate after repeated duplicate aliases (alternate fails: %s)",
+    async (fails) => {
+      vi.spyOn(console, "log").mockImplementation(() => {});
+      const root = tmpRoot();
+      const day = await stageFixtureDay(root);
+      const used = usedSubjects(root);
+      const [first] = drawTopics(day.dayId, used);
+      if (!first) throw new Error("fixture");
+      used.add(first.topic);
+      const firstText = `Name a ${first.topic}`;
+      used.add(subjectOfPrompt(firstText));
+      const avoid = [
+        ...day.prompts.filter((p) => p.position !== 5).map((p) => p.text),
+        firstText,
+      ];
+      const [alt] = drawTopics(
+        day.dayId,
+        used,
+        TOPIC_POOL,
+        new Set(),
+        avoid,
+        1,
+      );
+      if (!alt) throw new Error("fixture");
+      const textReply = (topic: NonNullable<typeof first>) =>
+        chatBody(
+          JSON.stringify({
+            prompts: [
+              {
+                text: `Name a ${topic.topic}`,
+                category: topic.category,
+                evergreen: true,
+                accessible: true,
+              },
+            ],
+          }),
+        );
+      const good = await goodAnswersReply(firstText);
+      const bad = JSON.parse(good);
+      bad.answers[1].aliases = bad.answers[0].aliases;
+      const badAttempts = Array(4).fill(chatBody(JSON.stringify(bad)));
+      const run = fakeGroq([
+        textReply(first),
+        ...badAttempts,
+        textReply(alt),
+        ...(fails ? badAttempts : [chatBody(good)]),
+      ]);
+      const path = `${dirs(root).stagingDays}/${day.dayId}.json`;
+      const before = readFileSync(path, "utf8");
+      const result = redraftPrompt(root, {
+        provider: run.provider,
+        dayId: day.dayId,
+        position: 5,
+      });
+      if (fails) {
+        await expect(result).rejects.toThrow(/alias not unique/);
+        expect(readFileSync(path, "utf8")).toBe(before);
+        expect(run.requests).toHaveLength(10);
+      } else {
+        const updated = await result;
+        expect(updated.prompts[4]?.text).toBe(`Name a ${alt.topic}`);
+        expect(updated.prompts.filter((p) => p.position !== 5)).toEqual(
+          day.prompts.filter((p) => p.position !== 5),
+        );
+        expect(run.requests).toHaveLength(7);
+      }
+      expect(userText(run.requests[5])).toContain(
+        `Assigned subject: ${alt.topic}`,
+      );
+    },
+  );
 
   it("repairs a redraft that repeats a kept prompt, naming the collision", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});

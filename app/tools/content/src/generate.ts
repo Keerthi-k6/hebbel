@@ -29,6 +29,7 @@ import {
   PROMPT_SLOTS,
   subjectOfPrompt,
   TOPIC_POOL,
+  textCollision,
   usedSubjects,
 } from "./topics.ts";
 import { wrapUntrusted } from "./untrusted.ts";
@@ -1399,6 +1400,8 @@ const redraftPromptTextWithRepair = async (
 };
 
 export interface RedraftPromptOptions {
+  /** Final fill repair: prefer subjects whose answers name software projects. */
+  preferProjectTopics?: boolean;
   provider: ModelProvider;
   dayId: string;
   /** The prompt slot to redraft, 1..7. */
@@ -1438,17 +1441,30 @@ export async function redraftPrompt(
   // being redrafted; that is the draw's own guard (D-110). Failed subjects
   // (D-116) are never offered, so a redraft always lands on a fresh subject.
   const failed = new Set(loadFailedSubjects(root).map((f) => f.topic));
-  const topic = drawTopics(opts.dayId, used, TOPIC_POOL, failed)[0];
-  if (topic === undefined) {
+  const others = day.prompts.filter((p) => p.position !== opts.position);
+  const avoid = [...avoidTexts(root, day.dayId), ...others.map((p) => p.text)];
+  // On the last verification repair, prefer concrete software/tools over
+  // surveys or events. Keep the same duplicate and failed-subject gates.
+  const projectTopics = TOPIC_POOL.filter(
+    (t) => t.category === "software" || t.category === "tools",
+  );
+  const projectAvailable =
+    opts.preferProjectTopics &&
+    projectTopics.some(
+      (t) =>
+        !used.has(t.topic) && !failed.has(t.topic) && !textCollision(t, avoid),
+    );
+  const firstTopic = projectAvailable
+    ? drawTopics(opts.dayId, used, projectTopics, failed, avoid, 1)[0]
+    : drawTopics(opts.dayId, used, TOPIC_POOL, failed)[0];
+  if (firstTopic === undefined) {
     throw new ContentError(
       "the topic pool drew no topic; extend it in app/tools/content/src/topics.ts",
     );
   }
   // The duplicate-subject guard (P2-40): rejected here, before any model call
   // is spent, so a drifted draw can never cost a call.
-  assertFreshTopic(topic, used);
-  const others = day.prompts.filter((p) => p.position !== opts.position);
-  const avoid = [...avoidTexts(root, day.dayId), ...others.map((p) => p.text)];
+  assertFreshTopic(firstTopic, used);
   // If the kept prompts leave the day under the accessible minimum, the
   // redrafted slot has to carry an accessible prompt.
   const mustBeAccessible =
@@ -1458,23 +1474,52 @@ export async function redraftPrompt(
     number: day.number,
     model: opts.provider.name,
   };
-  const t = await redraftPromptTextWithRepair(
-    opts.provider,
-    day.dayId,
-    opts.position,
-    topic,
-    avoid,
-    [...used].sort(),
-    mustBeAccessible,
-  );
-  // Stage two machinery unchanged (D-109): the answers call with its repair
-  // and truncation handling, validated against the prompt schema.
-  const rebuilt = await draftPromptAnswersWithRepair(
-    opts.provider,
-    meta,
-    t,
-    opts.position - 1,
-  );
+  let topic = firstTopic;
+  let rebuilt: Prompt;
+  for (;;) {
+    const t = await redraftPromptTextWithRepair(
+      opts.provider,
+      day.dayId,
+      opts.position,
+      topic,
+      avoid,
+      [...used].sort(),
+      mustBeAccessible,
+    );
+    try {
+      rebuilt = await draftPromptAnswersWithRepair(
+        opts.provider,
+        meta,
+        t,
+        opts.position - 1,
+      );
+      break;
+    } catch (error) {
+      // A staged repair gets one alternate subject, not another whole fill run.
+      if (
+        topic !== firstTopic ||
+        !(error instanceof AnswerSchemaRetriesExhausted)
+      )
+        throw error;
+      used.add(topic.topic);
+      used.add(subjectOfPrompt(t.text));
+      avoid.push(t.text);
+      const [alternate] = drawTopics(
+        day.dayId,
+        used,
+        TOPIC_POOL,
+        failed,
+        avoid,
+        1,
+      );
+      if (!alternate) throw new ContentError("No fresh replacement topic");
+      assertFreshTopic(alternate, used);
+      topic = alternate;
+      console.log(
+        `redraft ${day.dayId} prompt ${opts.position}: answer schema retries exhausted; switching to ${topic.topic}`,
+      );
+    }
+  }
   const candidate = {
     ...day,
     prompts: day.prompts.map((p) =>

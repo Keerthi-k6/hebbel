@@ -1,0 +1,1933 @@
+{
+  "schemaVersion": 1,
+  "dayId": "2026-12-27",
+  "number": 26,
+  "status": "published",
+  "contentVersion": "hb3e6d5d3cbbc",
+  "prompts": [
+    {
+      "id": "2026-12-27-1",
+      "dayId": "2026-12-27",
+      "position": 1,
+      "text": "Name an image file format",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "jpeg",
+          "display": "JPEG",
+          "aliases": [
+            "JPG",
+            "Joint Photographic Experts Group"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2158,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/JPEG",
+              "title": "JPEG"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "png",
+          "display": "PNG",
+          "aliases": [
+            "Portable Network Graphics"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1764,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Portable_Network_Graphics",
+              "title": "PNG"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gif",
+          "display": "GIF",
+          "aliases": [
+            "Graphics Interchange Format"
+          ],
+          "tier": "fine",
+          "estShare": 0.1177,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/GIF",
+              "title": "GIF"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bmp",
+          "display": "BMP",
+          "aliases": [
+            "Bitmap Image File"
+          ],
+          "tier": "fine",
+          "estShare": 0.0687,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/BMP_file_format",
+              "title": "BMP"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tiff",
+          "display": "TIFF",
+          "aliases": [
+            "Tagged Image File Format"
+          ],
+          "tier": "fine",
+          "estShare": 0.0882,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/TIFF",
+              "title": "TIFF"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "webp",
+          "display": "WebP",
+          "aliases": [
+            "Web Picture format"
+          ],
+          "tier": "fine",
+          "estShare": 0.0588,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/WebP",
+              "title": "WebP"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "heif",
+          "display": "HEIF",
+          "aliases": [
+            "High Efficiency Image File Format"
+          ],
+          "tier": "emergent",
+          "estShare": 0.049,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/HEIF",
+              "title": "HEIF"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "svg",
+          "display": "SVG",
+          "aliases": [
+            "Scalable Vector Graphics"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0392,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SVG",
+              "title": "SVG"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "psd",
+          "display": "PSD",
+          "aliases": [
+            "Adobe Photoshop Document"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0392,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Adobe_Photoshop#File_formats",
+              "title": "PSD"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ico",
+          "display": "ICO",
+          "aliases": [
+            "Windows Icon"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0294,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ICO_(file_format)",
+              "title": "ICO"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "avif",
+          "display": "AVIF",
+          "aliases": [
+            "AV1 Image File Format"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0196,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/AVIF",
+              "title": "AVIF"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jp2",
+          "display": "JP2",
+          "aliases": [
+            "JPEG 2000"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0196,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/JPEG_2000",
+              "title": "JPEG 2000"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "exr",
+          "display": "EXR",
+          "aliases": [
+            "OpenEXR"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0098,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/OpenEXR",
+              "title": "EXR"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dng",
+          "display": "DNG",
+          "aliases": [
+            "Digital Negative"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0098,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Digital_Negative",
+              "title": "DNG"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "heic",
+          "display": "HEIC",
+          "aliases": [
+            "High Efficiency Image Container"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0196,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/HEIC",
+              "title": "HEIC"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ppm",
+          "display": "PPM",
+          "aliases": [
+            "Portable Pixmap"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0098,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Netpbm_format#PPM",
+              "title": "PPM"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tga",
+          "display": "TGA",
+          "aliases": [
+            "Targa Graphic"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0098,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Truevision_TGA",
+              "title": "TGA"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "jxr",
+          "display": "JXR",
+          "aliases": [
+            "JPEG XR"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0098,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/JPEG_XR",
+              "title": "JXR"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apng",
+          "display": "APNG",
+          "aliases": [
+            "Animated PNG"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0098,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/APNG",
+              "title": "APNG"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many widely used image formats, from common to specialized, each with its own specifications."
+    },
+    {
+      "id": "2026-12-27-2",
+      "dayId": "2026-12-27",
+      "position": 2,
+      "text": "Name an early programming language",
+      "category": "history",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "fortran",
+          "display": "Fortran",
+          "aliases": [
+            "FORTRAN"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1697,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Fortran",
+              "title": "Fortran - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lisp",
+          "display": "Lisp",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1132,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Lisp_(programming_language)",
+              "title": "Lisp (programming language) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cobol",
+          "display": "COBOL",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1038,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/COBOL",
+              "title": "COBOL - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "algol-60",
+          "display": "ALGOL 60",
+          "aliases": [
+            "ALGOL"
+          ],
+          "tier": "fine",
+          "estShare": 0.0849,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ALGOL_60",
+              "title": "ALGOL 60 - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "assembly-language",
+          "display": "Assembly language",
+          "aliases": [
+            "Assembly"
+          ],
+          "tier": "fine",
+          "estShare": 0.0755,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Assembly_language",
+              "title": "Assembly language - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "basic",
+          "display": "BASIC",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.066,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/BASIC",
+              "title": "BASIC - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apl",
+          "display": "APL",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0472,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/APL_(programming_language)",
+              "title": "APL (programming language) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pascal",
+          "display": "Pascal",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0472,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Pascal_(programming_language)",
+              "title": "Pascal (programming language) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pl-i",
+          "display": "PL/I",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0377,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/PL/I",
+              "title": "PL/I - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "simula",
+          "display": "Simula",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0377,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Simula",
+              "title": "Simula - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "snobol",
+          "display": "SNOBOL",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0283,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SNOBOL",
+              "title": "SNOBOL - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "joss",
+          "display": "JOSS",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0283,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/JOSS",
+              "title": "JOSS - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mumps",
+          "display": "MUMPS",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0283,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MUMPS",
+              "title": "MUMPS - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "forth",
+          "display": "Forth",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0283,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Forth_(programming_language)",
+              "title": "Forth (programming language) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ada",
+          "display": "Ada",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0189,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Ada_(programming_language)",
+              "title": "Ada (programming language) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "erlang",
+          "display": "Erlang",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0189,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Erlang_(programming_language)",
+              "title": "Erlang (programming language) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "smalltalk",
+          "display": "Smalltalk",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0189,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Smalltalk",
+              "title": "Smalltalk - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "prolog",
+          "display": "Prolog",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0189,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Prolog",
+              "title": "Prolog - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "c",
+          "display": "C",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0189,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/C_(programming_language)",
+              "title": "C (programming language) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bcpl",
+          "display": "BCPL",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0094,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/BCPL",
+              "title": "BCPL - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Foundational languages from the 1950s‑70s shaped modern software development."
+    },
+    {
+      "id": "2026-12-27-3",
+      "dayId": "2026-12-27",
+      "position": 3,
+      "text": "Name a smartphone maker",
+      "category": "companies",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "apple",
+          "display": "Apple",
+          "aliases": [
+            "Apple Inc.",
+            "Apple "
+          ],
+          "tier": "baseline",
+          "estShare": 0.1819,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Apple_Inc.",
+              "title": "Apple Inc."
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "samsung",
+          "display": "Samsung",
+          "aliases": [
+            "Samsung Electronics",
+            "삼성"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1515,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Samsung_Electronics",
+              "title": "Samsung Electronics"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "xiaomi",
+          "display": "Xiaomi",
+          "aliases": [
+            "Xiaomi Corporation",
+            "小米"
+          ],
+          "tier": "fine",
+          "estShare": 0.0808,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Xiaomi",
+              "title": "Xiaomi"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "oppo",
+          "display": "Oppo",
+          "aliases": [
+            "OPPO"
+          ],
+          "tier": "fine",
+          "estShare": 0.0707,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Oppo",
+              "title": "Oppo"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "huawei",
+          "display": "Huawei",
+          "aliases": [
+            "Huawei Technologies",
+            "华为"
+          ],
+          "tier": "fine",
+          "estShare": 0.0707,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Huawei",
+              "title": "Huawei"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google",
+          "display": "Google",
+          "aliases": [
+            "Google Pixel",
+            "Google "
+          ],
+          "tier": "fine",
+          "estShare": 0.0606,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Google_Pixel",
+              "title": "Google Pixel"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "oneplus",
+          "display": "OnePlus",
+          "aliases": [
+            "OnePlus Technology"
+          ],
+          "tier": "fine",
+          "estShare": 0.0505,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/OnePlus",
+              "title": "OnePlus"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "motorola",
+          "display": "Motorola",
+          "aliases": [
+            "Motorola Mobility",
+            "Motorola "
+          ],
+          "tier": "fine",
+          "estShare": 0.0505,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Motorola",
+              "title": "Motorola"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sony",
+          "display": "Sony",
+          "aliases": [
+            "Sony Mobile",
+            "Sony "
+          ],
+          "tier": "emergent",
+          "estShare": 0.0404,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Sony_Mobile_Communications",
+              "title": "Sony Mobile Communications"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lg",
+          "display": "LG",
+          "aliases": [
+            "LG Electronics"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0404,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/LG_Electronics",
+              "title": "LG Electronics"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nokia",
+          "display": "Nokia",
+          "aliases": [
+            "Nokia Corporation"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0404,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Nokia",
+              "title": "Nokia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "realme",
+          "display": "Realme",
+          "aliases": [
+            "Realme "
+          ],
+          "tier": "emergent",
+          "estShare": 0.0303,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Realme",
+              "title": "Realme"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lenovo",
+          "display": "Lenovo",
+          "aliases": [
+            "Lenovo Group"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0303,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Lenovo",
+              "title": "Lenovo"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "zte",
+          "display": "ZTE",
+          "aliases": [
+            "ZTE Corporation"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0202,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ZTE",
+              "title": "ZTE"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "asus",
+          "display": "ASUS",
+          "aliases": [
+            "ASUS Mobile",
+            "ASUSTeK Computer"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0202,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Asus",
+              "title": "ASUS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vivo",
+          "display": "Vivo",
+          "aliases": [
+            "Vivo Communication Technology"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0202,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Vivo_(company)",
+              "title": "Vivo (company)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tecno",
+          "display": "Tecno",
+          "aliases": [
+            "Tecno Mobile"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0101,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Tecno_Mobile",
+              "title": "Tecno Mobile"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "infinix",
+          "display": "Infinix",
+          "aliases": [
+            "Infinix Mobile"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0101,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Infinix_Mobile",
+              "title": "Infinix Mobile"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sharp",
+          "display": "Sharp",
+          "aliases": [
+            "Sharp Corporation"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0101,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Sharp_Corporation",
+              "title": "Sharp Corporation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "honor",
+          "display": "Honor",
+          "aliases": [
+            "Honor Mobile"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0101,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Honor_(company)",
+              "title": "Honor (company)"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Numerous manufacturers produce mobile phones worldwide."
+    },
+    {
+      "id": "2026-12-27-4",
+      "dayId": "2026-12-27",
+      "position": 4,
+      "text": "Name a multimodal model",
+      "category": "research",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "gpt-4o",
+          "display": "GPT-4o",
+          "aliases": [
+            "GPT-4o",
+            "GPT-4o (Omni)"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1794,
+          "sources": [
+            {
+              "url": "https://openai.com/gpt-4",
+              "title": "OpenAI GPT-4"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "llava",
+          "display": "LLaVA",
+          "aliases": [
+            "LLaVA",
+            "Large Language and Vision Assistant"
+          ],
+          "tier": "fine",
+          "estShare": 0.1194,
+          "sources": [
+            {
+              "url": "https://github.com/haotian-liu/LLaVA",
+              "title": "LLaVA GitHub"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "minigpt-4",
+          "display": "MiniGPT-4",
+          "aliases": [
+            "MiniGPT-4"
+          ],
+          "tier": "fine",
+          "estShare": 0.1044,
+          "sources": [
+            {
+              "url": "https://github.com/Vision-CAIR/MiniGPT-4",
+              "title": "MiniGPT-4 GitHub"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kosmos-2",
+          "display": "Kosmos-2",
+          "aliases": [
+            "Kosmos-2"
+          ],
+          "tier": "fine",
+          "estShare": 0.0896,
+          "sources": [
+            {
+              "url": "https://github.com/microsoft/kosmos-2",
+              "title": "Kosmos-2 GitHub"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "blip-2",
+          "display": "BLIP-2",
+          "aliases": [
+            "BLIP-2"
+          ],
+          "tier": "fine",
+          "estShare": 0.0896,
+          "sources": [
+            {
+              "url": "https://github.com/salesforce/BLIP",
+              "title": "BLIP-2 GitHub"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "visual-chatgpt",
+          "display": "Visual ChatGPT",
+          "aliases": [
+            "Visual ChatGPT"
+          ],
+          "tier": "fine",
+          "estShare": 0.0746,
+          "sources": [
+            {
+              "url": "https://github.com/microsoft/visual-chatgpt",
+              "title": "Visual ChatGPT GitHub"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "qwen-vl",
+          "display": "Qwen-VL",
+          "aliases": [
+            "Qwen-VL",
+            "Qwen Vision Language"
+          ],
+          "tier": "fine",
+          "estShare": 0.0746,
+          "sources": [
+            {
+              "url": "https://github.com/QwenLM/Qwen-VL",
+              "title": "Qwen-VL GitHub"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "deepseek-vl",
+          "display": "DeepSeek-VL",
+          "aliases": [
+            "DeepSeek-VL"
+          ],
+          "tier": "fine",
+          "estShare": 0.0596,
+          "sources": [
+            {
+              "url": "https://github.com/deepseek-ai/DeepSeek-VL",
+              "title": "DeepSeek-VL GitHub"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "llama-adapter-v2",
+          "display": "LLaMA-Adapter-V2",
+          "aliases": [
+            "LLaMA-Adapter-V2"
+          ],
+          "tier": "fine",
+          "estShare": 0.0596,
+          "sources": [
+            {
+              "url": "https://github.com/OpenGVLab/LLaMA-Adapter",
+              "title": "LLaMA-Adapter GitHub"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "internvl",
+          "display": "InternVL",
+          "aliases": [
+            "InternVL"
+          ],
+          "tier": "fine",
+          "estShare": 0.0596,
+          "sources": [
+            {
+              "url": "https://github.com/OpenGVLab/InternVL",
+              "title": "InternVL GitHub"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "flamingo",
+          "display": "Flamingo",
+          "aliases": [
+            "Flamingo (DeepMind)"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0448,
+          "sources": [
+            {
+              "url": "https://deepmind.com/research/publications/flamingo",
+              "title": "Flamingo DeepMind"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vila",
+          "display": "VILA",
+          "aliases": [
+            "VILA"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0448,
+          "sources": [
+            {
+              "url": "https://github.com/allenai/vila",
+              "title": "VILA GitHub"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Models that process text, images, audio, or video together are increasingly common."
+    },
+    {
+      "id": "2026-12-27-5",
+      "dayId": "2026-12-27",
+      "position": 5,
+      "text": "Name a UML diagram tool",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "staruml",
+          "display": "StarUML",
+          "aliases": [
+            "StarUML"
+          ],
+          "tier": "fine",
+          "estShare": 0.14,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/StarUML",
+              "title": "StarUML"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "enterprise-architect",
+          "display": "Enterprise Architect",
+          "aliases": [
+            "EA",
+            "Enterprise Architect"
+          ],
+          "tier": "fine",
+          "estShare": 0.1278,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Enterprise_Architect_(software)",
+              "title": "Enterprise Architect (software)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lucidchart",
+          "display": "Lucidchart",
+          "aliases": [
+            "Lucidchart"
+          ],
+          "tier": "fine",
+          "estShare": 0.1046,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Lucidchart",
+              "title": "Lucidchart"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "drawdotio-diagramsdotnet",
+          "display": "draw.io (diagrams.net)",
+          "aliases": [
+            "draw.io",
+            "diagrams.net"
+          ],
+          "tier": "fine",
+          "estShare": 0.093,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Diagrams.net",
+              "title": "Diagrams.net"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-visio",
+          "display": "Microsoft Visio",
+          "aliases": [
+            "Visio"
+          ],
+          "tier": "fine",
+          "estShare": 0.0814,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Microsoft_Visio",
+              "title": "Microsoft Visio"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "argouml",
+          "display": "ArgoUML",
+          "aliases": [
+            "ArgoUML"
+          ],
+          "tier": "fine",
+          "estShare": 0.0697,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ArgoUML",
+              "title": "ArgoUML"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "plantuml",
+          "display": "PlantUML",
+          "aliases": [
+            "PlantUML"
+          ],
+          "tier": "fine",
+          "estShare": 0.0697,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/PlantUML",
+              "title": "PlantUML"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "modelio",
+          "display": "Modelio",
+          "aliases": [
+            "Modelio"
+          ],
+          "tier": "fine",
+          "estShare": 0.0581,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Modelio",
+              "title": "Modelio"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "umlet",
+          "display": "UMLet",
+          "aliases": [
+            "UMLet"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0465,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/UMLet",
+              "title": "UMLet"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "astah-professional",
+          "display": "Astah Professional",
+          "aliases": [
+            "Astah"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0465,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Astah",
+              "title": "Astah"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ibm-rational-rose",
+          "display": "IBM Rational Rose",
+          "aliases": [
+            "Rational Rose"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0349,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Rational_Rose",
+              "title": "Rational Rose"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gliffy",
+          "display": "Gliffy",
+          "aliases": [
+            "Gliffy"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0349,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Gliffy",
+              "title": "Gliffy"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "creately",
+          "display": "Creately",
+          "aliases": [
+            "Creately"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0349,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Creately",
+              "title": "Creately"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cacoo",
+          "display": "Cacoo",
+          "aliases": [
+            "Cacoo"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0232,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Cacoo",
+              "title": "Cacoo"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "omnigraffle",
+          "display": "OmniGraffle",
+          "aliases": [
+            "OmniGraffle"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0232,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/OmniGraffle",
+              "title": "OmniGraffle"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sparx-systems-uml-designer",
+          "display": "Sparx Systems UML Designer",
+          "aliases": [
+            "UML Designer"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0116,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Sparx_Systems_UML_Designer",
+              "title": "Sparx Systems UML Designer"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Various applications help create Unified Modeling Language diagrams."
+    },
+    {
+      "id": "2026-12-27-6",
+      "dayId": "2026-12-27",
+      "position": 6,
+      "text": "Name a static analysis tool",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "sonarqube",
+          "display": "SonarQube",
+          "aliases": [
+            "Sonar"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1643,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SonarQube",
+              "title": "SonarQube"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "eslint",
+          "display": "ESLint",
+          "aliases": [],
+          "tier": "baseline",
+          "estShare": 0.1507,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ESLint",
+              "title": "ESLint"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pylint",
+          "display": "Pylint",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1233,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Pylint",
+              "title": "Pylint"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "findbugs-spotbugs",
+          "display": "FindBugs (SpotBugs)",
+          "aliases": [
+            "FindBugs",
+            "SpotBugs"
+          ],
+          "tier": "fine",
+          "estShare": 0.1096,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SpotBugs",
+              "title": "SpotBugs"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cppcheck",
+          "display": "Cppcheck",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0959,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Cppcheck",
+              "title": "Cppcheck"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pmd",
+          "display": "PMD",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0959,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/PMD_(software)",
+              "title": "PMD"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "checkstyle",
+          "display": "Checkstyle",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0822,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Checkstyle",
+              "title": "Checkstyle"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "stylecop",
+          "display": "StyleCop",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0548,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/StyleCop",
+              "title": "StyleCop"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "detekt",
+          "display": "Detekt",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0411,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Detekt",
+              "title": "Detekt"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "codeql",
+          "display": "CodeQL",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0274,
+          "sources": [
+            {
+              "url": "https://github.com/github/codeql",
+              "title": "CodeQL"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sonarlint",
+          "display": "SonarLint",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0274,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SonarLint",
+              "title": "SonarLint"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fxcop",
+          "display": "FxCop",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0274,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/FxCop",
+              "title": "FxCop"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Static analyzers examine source code for bugs and style issues without running it."
+    },
+    {
+      "id": "2026-12-27-7",
+      "dayId": "2026-12-27",
+      "position": 7,
+      "text": "Name a Linux distribution",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "ubuntu",
+          "display": "Ubuntu",
+          "aliases": [
+            "Ubuntu Linux"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2117,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Ubuntu",
+              "title": "Ubuntu"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "debian",
+          "display": "Debian",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1154,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Debian",
+              "title": "Debian"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fedora",
+          "display": "Fedora",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0865,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Fedora_(operating_system)",
+              "title": "Fedora (operating system)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "linux-mint",
+          "display": "Linux Mint",
+          "aliases": [
+            "Mint"
+          ],
+          "tier": "fine",
+          "estShare": 0.0769,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Linux_Mint",
+              "title": "Linux Mint"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "arch-linux",
+          "display": "Arch Linux",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0673,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Arch_Linux",
+              "title": "Arch Linux"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "opensuse",
+          "display": "openSUSE",
+          "aliases": [
+            "openSUSE Leap",
+            "openSUSE Tumbleweed"
+          ],
+          "tier": "fine",
+          "estShare": 0.0577,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/OpenSUSE",
+              "title": "openSUSE"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "manjaro",
+          "display": "Manjaro",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0481,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Manjaro_(Linux_distribution)",
+              "title": "Manjaro"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "centos",
+          "display": "CentOS",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0481,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/CentOS",
+              "title": "CentOS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "red-hat-enterprise-linux",
+          "display": "Red Hat Enterprise Linux",
+          "aliases": [
+            "RHEL"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0385,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Red_Hat_Enterprise_Linux",
+              "title": "Red Hat Enterprise Linux"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kali-linux",
+          "display": "Kali Linux",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0385,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Kali_Linux",
+              "title": "Kali Linux"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pop-os",
+          "display": "Pop!_OS",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0385,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Pop!_OS",
+              "title": "Pop!_OS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "elementary-os",
+          "display": "Elementary OS",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0288,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Elementary_OS",
+              "title": "Elementary OS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gentoo",
+          "display": "Gentoo",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0288,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Gentoo_Linux",
+              "title": "Gentoo Linux"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "slackware",
+          "display": "Slackware",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0192,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Slackware",
+              "title": "Slackware"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "zorin-os",
+          "display": "Zorin OS",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0192,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Zorin_OS",
+              "title": "Zorin OS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mx-linux",
+          "display": "MX Linux",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0192,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MX_Linux",
+              "title": "MX Linux"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "deepin",
+          "display": "Deepin",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0192,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Deepin",
+              "title": "Deepin"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "alpine-linux",
+          "display": "Alpine Linux",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0192,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Alpine_Linux",
+              "title": "Alpine Linux"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "parrot-os",
+          "display": "Parrot OS",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0096,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Parrot_OS",
+              "title": "Parrot OS"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rocky-linux",
+          "display": "Rocky Linux",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0096,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Rocky_Linux",
+              "title": "Rocky Linux"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known Linux distributions, from mainstream to niche, each listed on sources like Wikipedia."
+    }
+  ],
+  "createdBy": {
+    "pipelineVersion": "content-v0",
+    "models": [
+      "groq:openai/gpt-oss-120b"
+    ]
+  }
+}

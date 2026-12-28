@@ -249,8 +249,10 @@ const redraftAndVerify = async (
   opts: FillOptions,
   dayId: string,
   position: number,
+  preferProjectTopics: boolean,
 ): Promise<{ day: Day; report: VerifyReport }> => {
   const day = await redraftPrompt(root, {
+    preferProjectTopics,
     provider: opts.provider,
     dayId,
     position,
@@ -366,7 +368,13 @@ export const fillOneDay = async (
       const count = (redraftsUsed.get(position) ?? 0) + 1;
       redraftsUsed.set(position, count);
       steps.push(`redraft p${position} x${count}`);
-      const next = await redraftAndVerify(root, opts, dayId, position);
+      const next = await redraftAndVerify(
+        root,
+        opts,
+        dayId,
+        position,
+        count === REDRAFT_MAX_PER_PROMPT,
+      );
       steps.push("verify");
       return next;
     };
@@ -466,10 +474,20 @@ export const fillOneDay = async (
       }
     }
     const capped = cappedPrompts(day, report, redraftsUsed);
-    for (const a of capped)
+    for (const a of capped) {
+      const reasons = new Map<string, number>();
+      for (const issue of report.dropped) {
+        if (issue.promptId === a.promptId)
+          reasons.set(issue.code, (reasons.get(issue.code) ?? 0) + 1);
+      }
       console.log(
         `redraft cap: ${a.promptId} (prompt ${a.position}, ${a.valid} valid) used its ${REDRAFT_MAX_PER_PROMPT} redrafts this run and still fails — fix it manually: ${a.command}`,
       );
+      if (reasons.size)
+        console.log(
+          `rejection counts: ${a.promptId}: ${JSON.stringify(Object.fromEntries(reasons))}`,
+        );
+    }
     const reason =
       twoSubjectsPosition !== null
         ? `two failed subjects for prompt ${twoSubjectsPosition}: the day is recorded failed and the run moves on (D-116)`

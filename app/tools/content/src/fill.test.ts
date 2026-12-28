@@ -154,8 +154,14 @@ const redraftReplies = (
   root: string,
   dayId: string,
   prefix: string,
+  finalRepair = false,
 ): Reply[] => {
-  const topic = drawTopics(dayId, usedTopics(root))[0];
+  const pool = finalRepair
+    ? TOPIC_POOL.filter(
+        (t) => t.category === "software" || t.category === "tools",
+      )
+    : TOPIC_POOL;
+  const topic = drawTopics(dayId, usedTopics(root), pool)[0];
   if (topic === undefined) throw new Error("fixture");
   return [
     {
@@ -720,7 +726,7 @@ describe("content:fill (D-112)", () => {
       topUpReply("one"),
       ...redraftReplies(root, "2026-12-03", "one"),
       topUpReply("two"),
-      ...redraftReplies(root, "2026-12-03", "two"),
+      ...redraftReplies(root, "2026-12-03", "two", true),
     ]);
     const v = verifyFake(root, {
       "2026-12-02": [{ valid: allValid(12) }],
@@ -830,7 +836,7 @@ describe("content:fill (D-112)", () => {
       topUpReply("one"),
       ...redraftReplies(root, "2026-12-02", "one"),
       topUpReply("two"),
-      ...redraftReplies(root, "2026-12-02", "two"),
+      ...redraftReplies(root, "2026-12-02", "two", true),
       topUpReply("three"),
     ]);
     const v = verifyFake(root, {
