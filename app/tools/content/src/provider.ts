@@ -191,14 +191,12 @@ export interface AttemptUsage {
  */
 export const GENERATE_MODEL = "openai/gpt-oss-120b";
 /**
- * Emergency swap (2026-12-23, owner's instruction not to wait for the quota
- * reset): qwen/qwen3.8-27b hit its 100-requests-per-day limit mid-run with the
- * beta dark, so the recheck moves to gpt-oss-20b, which has a fresh daily
- * budget. Still a different model from the generator's 120b, and gpt-oss is
- * the family D-104 already named as the recheck fallback. Revert to qwen once
- * its quota resets unless the owner prefers to stay.
+ * Back on qwen (2026-12-28): gpt-oss-20b is also the live judge, and the daily
+ * content runs used up its 100-requests-per-day limit (HTTP 429 on RPD), which
+ * stopped every run at the recheck. qwen has its own daily budget, which resets
+ * at 00:00 UTC, and is a different family from the generator's 120b.
  */
-export const RECHECK_MODEL = "openai/gpt-oss-20b";
+export const RECHECK_MODEL = "qwen/qwen3.8-27b";
 
 /**
  * The recheck fallback list (D-116): tried in order when the primary recheck
@@ -208,10 +206,9 @@ export const RECHECK_MODEL = "openai/gpt-oss-20b";
  * switched (D-116).
  */
 export const RECHECK_MODEL_FALLBACKS: readonly string[] = [
-  // A different family from the primary (D-104/D-116). Since the 2026-12-23
-  // emergency swap the primary is gpt-oss-20b, so the alternate family is qwen;
-  // this is also the revert path once its request quota resets.
-  "qwen/qwen3.8-27b",
+  // A different family from the primary (D-104/D-116): gpt-oss-20b, used when
+  // qwen is rejected outright. It shares the live judge's quota, so it is last.
+  "openai/gpt-oss-20b",
 ];
 
 /** The whole recheck chain: the primary first, then the fallbacks in order. */
