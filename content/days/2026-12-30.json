@@ -1,0 +1,1780 @@
+{
+  "schemaVersion": 1,
+  "dayId": "2026-12-30",
+  "number": 29,
+  "status": "published",
+  "contentVersion": "h29b19a731f08",
+  "prompts": [
+    {
+      "id": "2026-12-30-1",
+      "dayId": "2026-12-30",
+      "position": 1,
+      "text": "Name an AI customer support agent or platform that companies use to handle customer service conversations",
+      "category": "ai",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "zendesk-ai",
+          "display": "Zendesk AI",
+          "aliases": [
+            "Zendesk AI agents",
+            "Zendesk bots",
+            "Zendesk"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2168,
+          "sources": [
+            {
+              "url": "https://www.zendesk.com/service/ai-agents/",
+              "title": "Zendesk AI agents"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tidio",
+          "display": "Tidio",
+          "aliases": [
+            "Tidio Lyro",
+            "Lyro AI"
+          ],
+          "tier": "fine",
+          "estShare": 0.1,
+          "sources": [
+            {
+              "url": "https://www.tidio.com",
+              "title": "Tidio — AI customer service platform"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "freshworks-freddy-ai",
+          "display": "Freshworks Freddy AI",
+          "aliases": [
+            "Freddy AI",
+            "Freshdesk AI",
+            "Freshworks"
+          ],
+          "tier": "fine",
+          "estShare": 0.1,
+          "sources": [
+            {
+              "url": "https://www.freshworks.com/freddy-ai/",
+              "title": "Freddy AI — Freshworks"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "salesforce-agentforce",
+          "display": "Salesforce Agentforce",
+          "aliases": [
+            "Agentforce",
+            "Einstein AI",
+            "Salesforce Einstein"
+          ],
+          "tier": "fine",
+          "estShare": 0.1,
+          "sources": [
+            {
+              "url": "https://www.salesforce.com/agentforce/",
+              "title": "Agentforce — Salesforce"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "liveperson",
+          "display": "LivePerson",
+          "aliases": [
+            "LivePerson AI",
+            "LivePerson conversational AI"
+          ],
+          "tier": "fine",
+          "estShare": 0.0833,
+          "sources": [
+            {
+              "url": "https://www.liveperson.com",
+              "title": "LivePerson — conversational AI platform"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "koredotai",
+          "display": "Kore.ai",
+          "aliases": [
+            "Kore.ai Agent Platform",
+            "Kore AI"
+          ],
+          "tier": "fine",
+          "estShare": 0.0833,
+          "sources": [
+            {
+              "url": "https://kore.ai",
+              "title": "Kore.ai — Enterprise AI platform"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cognigy",
+          "display": "Cognigy",
+          "aliases": [
+            "Cognigy.AI",
+            "Cognigy AI"
+          ],
+          "tier": "fine",
+          "estShare": 0.0667,
+          "sources": [
+            {
+              "url": "https://www.cognigy.com",
+              "title": "Cognigy — AI customer service automation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "polyai",
+          "display": "PolyAI",
+          "aliases": [
+            "Poly AI"
+          ],
+          "tier": "fine",
+          "estShare": 0.05,
+          "sources": [
+            {
+              "url": "https://polyai.com",
+              "title": "PolyAI — conversational AI for customer service"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "forethought",
+          "display": "Forethought",
+          "aliases": [
+            "Forethought AI"
+          ],
+          "tier": "fine",
+          "estShare": 0.05,
+          "sources": [
+            {
+              "url": "https://www.forethought.ai",
+              "title": "Forethought — AI customer service platform"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "yellowdotai",
+          "display": "Yellow.ai",
+          "aliases": [
+            "Yellow AI",
+            "Yellow Messenger"
+          ],
+          "tier": "fine",
+          "estShare": 0.05,
+          "sources": [
+            {
+              "url": "https://yellow.ai",
+              "title": "Yellow.ai — AI-first customer service automation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "help-scout",
+          "display": "Help Scout",
+          "aliases": [
+            "Help Scout AI",
+            "Help Scout Assist"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0333,
+          "sources": [
+            {
+              "url": "https://www.helpscout.com",
+              "title": "Help Scout — customer service platform"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "parloa",
+          "display": "Parloa",
+          "aliases": [
+            "Parloa AI",
+            "Parloa AMPLIFY"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0333,
+          "sources": [
+            {
+              "url": "https://www.parloa.com",
+              "title": "Parloa — AI agent management platform"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "genesys",
+          "display": "Genesys",
+          "aliases": [
+            "Genesys Cloud AI",
+            "Genesys DX"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0333,
+          "sources": [
+            {
+              "url": "https://www.genesys.com",
+              "title": "Genesys — AI-powered customer experience platform"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "A growing number of vendors such as Intercom, Zendesk, Ada and Sierra sell AI agents for support tickets, all documented on their official sites."
+    },
+    {
+      "id": "2026-12-30-2",
+      "dayId": "2026-12-30",
+      "position": 2,
+      "text": "Name an AI coding assistant that helps developers write or complete source code",
+      "category": "ai",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "github-copilot",
+          "display": "GitHub Copilot",
+          "aliases": [
+            "Copilot",
+            "Github Copilot"
+          ],
+          "tier": "slop",
+          "estShare": 0.4735,
+          "sources": [
+            {
+              "url": "https://github.com/features/copilot",
+              "title": "GitHub Copilot · Your AI pair programmer"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/GitHub_Copilot",
+              "title": "GitHub Copilot - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cursor",
+          "display": "Cursor",
+          "aliases": [
+            "Cursor AI",
+            "Anysphere Cursor"
+          ],
+          "tier": "baseline",
+          "estShare": 0.221,
+          "sources": [
+            {
+              "url": "https://cursor.com",
+              "title": "Cursor · The AI Code Editor"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "claude-code",
+          "display": "Claude Code",
+          "aliases": [
+            "Anthropic Claude Code"
+          ],
+          "tier": "fine",
+          "estShare": 0.0948,
+          "sources": [
+            {
+              "url": "https://www.anthropic.com/claude-code",
+              "title": "Claude Code · Anthropic"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "amazon-q-developer",
+          "display": "Amazon Q Developer",
+          "aliases": [
+            "CodeWhisperer",
+            "Amazon CodeWhisperer",
+            "AWS CodeWhisperer"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0473,
+          "sources": [
+            {
+              "url": "https://aws.amazon.com/q/developer/",
+              "title": "Amazon Q Developer"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Amazon_CodeWhisperer",
+              "title": "Amazon CodeWhisperer - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sourcegraph-cody",
+          "display": "Sourcegraph Cody",
+          "aliases": [
+            "Cody",
+            "Sourcegraph Cody AI"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0316,
+          "sources": [
+            {
+              "url": "https://sourcegraph.com/cody",
+              "title": "Cody · AI coding assistant by Sourcegraph"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "openai-codex",
+          "display": "OpenAI Codex",
+          "aliases": [
+            "Codex"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0316,
+          "sources": [
+            {
+              "url": "https://openai.com/codex",
+              "title": "Codex · OpenAI"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/OpenAI_Codex",
+              "title": "OpenAI Codex - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "aider",
+          "display": "Aider",
+          "aliases": [
+            "Aider AI"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0316,
+          "sources": [
+            {
+              "url": "https://aider.chat",
+              "title": "Aider · AI pair programming in your terminal"
+            },
+            {
+              "url": "https://github.com/Aider-AI/aider",
+              "title": "Aider-AI/aider · GitHub"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "devin",
+          "display": "Devin",
+          "aliases": [
+            "Devin AI",
+            "Cognition Devin"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0237,
+          "sources": [
+            {
+              "url": "https://devin.ai",
+              "title": "Devin · AI software engineer"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Devin_AI",
+              "title": "Devin AI - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tabby",
+          "display": "Tabby",
+          "aliases": [
+            "TabbyML",
+            "tabby-ai"
+          ],
+          "tier": "emergent",
+          "estShare": 0.012,
+          "sources": [
+            {
+              "url": "https://github.com/TabbyML/tabby",
+              "title": "TabbyML/tabby: Self-hosted AI coding assistant"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "refactdotai",
+          "display": "Refact.ai",
+          "aliases": [
+            "Refact",
+            "smallcloud Refact"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0075,
+          "sources": [
+            {
+              "url": "https://github.com/smallcloudai/refact",
+              "title": "smallcloudai/refact: AI coding assistant"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "augment-code",
+          "display": "Augment Code",
+          "aliases": [
+            "Augment",
+            "augmentcode"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0075,
+          "sources": [
+            {
+              "url": "https://www.augmentcode.com",
+              "title": "Augment Code — AI coding assistant"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "openhands",
+          "display": "OpenHands",
+          "aliases": [
+            "OpenDevin",
+            "All-Hands-AI OpenHands"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0059,
+          "sources": [
+            {
+              "url": "https://github.com/All-Hands-AI/OpenHands",
+              "title": "All-Hands-AI/OpenHands"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "v0",
+          "display": "v0",
+          "aliases": [
+            "v0.dev",
+            "Vercel v0"
+          ],
+          "tier": "emergent",
+          "estShare": 0.012,
+          "sources": [
+            {
+              "url": "https://v0.dev",
+              "title": "v0 by Vercel"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Tools like GitHub Copilot, Cursor and Tabnine are widely covered on their official pages and in developer media."
+    },
+    {
+      "id": "2026-12-30-3",
+      "dayId": "2026-12-30",
+      "position": 3,
+      "text": "Name a digital audio workstation used for recording and producing music",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "ableton-live",
+          "display": "Ableton Live",
+          "aliases": [
+            "Ableton"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1714,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Ableton_Live",
+              "title": "Ableton Live - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fl-studio",
+          "display": "FL Studio",
+          "aliases": [
+            "Fruity Loops",
+            "FruityLoops"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1714,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/FL_Studio",
+              "title": "FL Studio - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "logic-pro",
+          "display": "Logic Pro",
+          "aliases": [
+            "Logic Pro X",
+            "Apple Logic Pro",
+            "Logic"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1572,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Logic_Pro",
+              "title": "Logic Pro - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "garageband",
+          "display": "GarageBand",
+          "aliases": [
+            "Garage Band"
+          ],
+          "tier": "fine",
+          "estShare": 0.1286,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/GarageBand",
+              "title": "GarageBand - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pro-tools",
+          "display": "Pro Tools",
+          "aliases": [
+            "Avid Pro Tools",
+            "Digidesign Pro Tools"
+          ],
+          "tier": "fine",
+          "estShare": 0.1286,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Pro_Tools",
+              "title": "Pro Tools - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "studio-one",
+          "display": "Studio One",
+          "aliases": [
+            "PreSonus Studio One"
+          ],
+          "tier": "fine",
+          "estShare": 0.0714,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/PreSonus_Studio_One",
+              "title": "PreSonus Studio One - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bitwig-studio",
+          "display": "Bitwig Studio",
+          "aliases": [
+            "Bitwig"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0428,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Bitwig_Studio",
+              "title": "Bitwig Studio - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "reason",
+          "display": "Reason",
+          "aliases": [
+            "Propellerhead Reason",
+            "Reason Studios"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0428,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Reason_(software)",
+              "title": "Reason (software) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "adobe-audition",
+          "display": "Adobe Audition",
+          "aliases": [
+            "Audition",
+            "Cool Edit Pro"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0428,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Adobe_Audition",
+              "title": "Adobe Audition - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "digital-performer",
+          "display": "Digital Performer",
+          "aliases": [
+            "MOTU Digital Performer"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0143,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Digital_Performer",
+              "title": "Digital Performer - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lmms",
+          "display": "LMMS",
+          "aliases": [
+            "Linux Multimedia Studio"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0143,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/LMMS",
+              "title": "LMMS - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tracktion-waveform",
+          "display": "Tracktion Waveform",
+          "aliases": [
+            "Waveform",
+            "Traction Waveform"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0072,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Tracktion",
+              "title": "Tracktion - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "qtractor",
+          "display": "Qtractor",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0072,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Qtractor",
+              "title": "Qtractor - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Well-known DAWs like GarageBand, FL Studio, Ableton Live and Logic Pro are widely citable, and even newcomers can name one."
+    },
+    {
+      "id": "2026-12-30-4",
+      "dayId": "2026-12-30",
+      "position": 4,
+      "text": "Name a software program used to build and track family trees",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "family-tree-maker",
+          "display": "Family Tree Maker",
+          "aliases": [
+            "FTM"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2182,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Family_Tree_Maker",
+              "title": "Family Tree Maker - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "myheritage",
+          "display": "MyHeritage",
+          "aliases": [
+            "MyHeritage Family Tree Builder",
+            "Family Tree Builder"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1818,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MyHeritage",
+              "title": "MyHeritage - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rootsmagic",
+          "display": "RootsMagic",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1273,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/RootsMagic",
+              "title": "RootsMagic - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "legacy-family-tree",
+          "display": "Legacy Family Tree",
+          "aliases": [
+            "Legacy",
+            "Legacy Family Tree 9"
+          ],
+          "tier": "fine",
+          "estShare": 0.0909,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Legacy_Family_Tree",
+              "title": "Legacy Family Tree - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "geni",
+          "display": "Geni",
+          "aliases": [
+            "Geni.com"
+          ],
+          "tier": "fine",
+          "estShare": 0.0727,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Geni",
+              "title": "Geni (website) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "wikitree",
+          "display": "WikiTree",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0727,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/WikiTree",
+              "title": "WikiTree - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "webtrees",
+          "display": "webtrees",
+          "aliases": [
+            "webtrees genealogy"
+          ],
+          "tier": "fine",
+          "estShare": 0.0545,
+          "sources": [
+            {
+              "url": "https://webtrees.net/",
+              "title": "webtrees - online genealogy"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "macfamilytree",
+          "display": "MacFamilyTree",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0545,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MacFamilyTree",
+              "title": "MacFamilyTree - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ahnenblatt",
+          "display": "Ahnenblatt",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0364,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Ahnenblatt",
+              "title": "Ahnenblatt - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "reunion",
+          "display": "Reunion",
+          "aliases": [
+            "Reunion (genealogy software)",
+            "LeisterPro Reunion"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0364,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Reunion_(genealogy_software)",
+              "title": "Reunion (genealogy software) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tng",
+          "display": "TNG",
+          "aliases": [
+            "The Next Generation of Genealogy Sitebuilding"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0182,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/The_Next_Generation_of_Genealogy_Sitebuilding",
+              "title": "The Next Generation of Genealogy Sitebuilding - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "genealogyj",
+          "display": "GenealogyJ",
+          "aliases": [
+            "GenJ"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0182,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/GenealogyJ",
+              "title": "GenealogyJ - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "phpgedview",
+          "display": "PhpGedView",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0182,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/PhpGedView",
+              "title": "PhpGedView - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Well-known genealogy programs such as Ancestry's Family Tree Maker, Gramps, RootsMagic, Legacy Family Tree, and MyHeritage Family Tree Builder are listed on Wikipedia's genealogy software page."
+    },
+    {
+      "id": "2026-12-30-5",
+      "dayId": "2026-12-30",
+      "position": 5,
+      "text": "Name a server or framework used to serve large language model inference",
+      "category": "ai",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "vllm",
+          "display": "vLLM",
+          "aliases": [
+            "vllm"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2829,
+          "sources": [
+            {
+              "url": "https://github.com/vllm-project/vllm",
+              "title": "vLLM: A high-throughput and memory-efficient LLM inference and serving engine"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ollama",
+          "display": "Ollama",
+          "aliases": [
+            "ollama"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1616,
+          "sources": [
+            {
+              "url": "https://github.com/ollama/ollama",
+              "title": "ollama/ollama: Get up and running with large language models"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "llamadotcpp",
+          "display": "llama.cpp",
+          "aliases": [
+            "llama-cpp",
+            "llamacpp"
+          ],
+          "tier": "fine",
+          "estShare": 0.1111,
+          "sources": [
+            {
+              "url": "https://github.com/ggml-org/llama.cpp",
+              "title": "ggml-org/llama.cpp: LLM inference in C/C++"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "text-generation-inference",
+          "display": "Text Generation Inference",
+          "aliases": [
+            "TGI",
+            "text-generation-inference",
+            "Hugging Face TGI"
+          ],
+          "tier": "fine",
+          "estShare": 0.0606,
+          "sources": [
+            {
+              "url": "https://github.com/huggingface/text-generation-inference",
+              "title": "huggingface/text-generation-inference: Large Language Model serving"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tensorrt-llm",
+          "display": "TensorRT-LLM",
+          "aliases": [
+            "NVIDIA TensorRT-LLM",
+            "tensorrt_llm"
+          ],
+          "tier": "fine",
+          "estShare": 0.0606,
+          "sources": [
+            {
+              "url": "https://github.com/NVIDIA/TensorRT-LLM",
+              "title": "NVIDIA/TensorRT-LLM: TensorRT-LLM provides users an easy-to-use Python API"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sglang",
+          "display": "SGLang",
+          "aliases": [
+            "sglang"
+          ],
+          "tier": "fine",
+          "estShare": 0.0505,
+          "sources": [
+            {
+              "url": "https://github.com/sgl-project/sglang",
+              "title": "sgl-project/sglang: Fast serving framework for LLMs"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "triton-inference-server",
+          "display": "Triton Inference Server",
+          "aliases": [
+            "NVIDIA Triton",
+            "Triton Server",
+            "triton-inference-server"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0404,
+          "sources": [
+            {
+              "url": "https://github.com/triton-inference-server/server",
+              "title": "triton-inference-server/server: Open source inference serving platform"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lmdeploy",
+          "display": "LMDeploy",
+          "aliases": [
+            "lmdeploy"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0303,
+          "sources": [
+            {
+              "url": "https://github.com/InternLM/lmdeploy",
+              "title": "InternLM/lmdeploy: LMDeploy is a toolkit for compressing and deploying LLMs"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ray-serve",
+          "display": "Ray Serve",
+          "aliases": [
+            "RayServe",
+            "ray serve",
+            "Ray"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0303,
+          "sources": [
+            {
+              "url": "https://docs.ray.io/en/latest/serve/index.html",
+              "title": "Ray Serve: Scalable and Programmable Serving"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "openllm",
+          "display": "OpenLLM",
+          "aliases": [
+            "openllm",
+            "bentoml OpenLLM"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0202,
+          "sources": [
+            {
+              "url": "https://github.com/bentoml/OpenLLM",
+              "title": "bentoml/OpenLLM: Run and serve open-source LLMs"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kserve",
+          "display": "KServe",
+          "aliases": [
+            "kserve",
+            "KFServing"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0202,
+          "sources": [
+            {
+              "url": "https://github.com/kserve/kserve",
+              "title": "kserve/kserve: Serving and deploying ML models"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mlserver",
+          "display": "MLServer",
+          "aliases": [
+            "mlserver",
+            "Seldon MLServer"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0202,
+          "sources": [
+            {
+              "url": "https://github.com/SeldonIO/mlserver",
+              "title": "SeldonIO/mlserver: MLServer serves ML models"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "deepspeed-mii",
+          "display": "DeepSpeed-MII",
+          "aliases": [
+            "MII",
+            "deepspeed-mii",
+            "DeepSpeed Inference"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0202,
+          "sources": [
+            {
+              "url": "https://github.com/microsoft/DeepSpeed-MII",
+              "title": "microsoft/DeepSpeed-MII: MII makes fast low-cost inference"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "localai",
+          "display": "LocalAI",
+          "aliases": [
+            "localai",
+            "Local AI"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0202,
+          "sources": [
+            {
+              "url": "https://github.com/mudler/LocalAI",
+              "title": "mudler/LocalAI: Open source OpenAI alternative"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ctranslate2",
+          "display": "CTranslate2",
+          "aliases": [
+            "ctranslate2"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0202,
+          "sources": [
+            {
+              "url": "https://github.com/OpenNMT/CTranslate2",
+              "title": "OpenNMT/CTranslate2: Fast inference engine for transformer models"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bentoml",
+          "display": "BentoML",
+          "aliases": [
+            "bentoml"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0202,
+          "sources": [
+            {
+              "url": "https://github.com/bentoml/BentoML",
+              "title": "bentoml/BentoML: Build and ship AI applications"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "lightllm",
+          "display": "LightLLM",
+          "aliases": [
+            "lightllm"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0101,
+          "sources": [
+            {
+              "url": "https://github.com/ModelTC/lightllm",
+              "title": "ModelTC/lightllm: A pure python LLM inference and serving framework"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mosec",
+          "display": "Mosec",
+          "aliases": [
+            "mosec"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0101,
+          "sources": [
+            {
+              "url": "https://github.com/mosecorg/mosec",
+              "title": "mosecorg/mosec: A high-performance serving framework for ML models"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "llamafile",
+          "display": "llamafile",
+          "aliases": [
+            "llamafiles"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0101,
+          "sources": [
+            {
+              "url": "https://github.com/Mozilla-Ocho/llamafile",
+              "title": "Mozilla-Ocho/llamafile: Distribute and run LLMs with a single file"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Inference servers such as vLLM, Ollama and NVIDIA Triton are documented on their official project sites."
+    },
+    {
+      "id": "2026-12-30-6",
+      "dayId": "2026-12-30",
+      "position": 6,
+      "text": "Name a major annual developer conference where tech companies announce new software, tools, or hardware",
+      "category": "news",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "apple-wwdc",
+          "display": "Apple WWDC",
+          "aliases": [
+            "wwdc",
+            "worldwide developers conference",
+            "apple wwdc",
+            "apple developer conference"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2944,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Worldwide_Developers_Conference",
+              "title": "Worldwide Developers Conference - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-i-o",
+          "display": "Google I/O",
+          "aliases": [
+            "google io",
+            "googleio",
+            "i/o",
+            "google i/o 2025"
+          ],
+          "tier": "baseline",
+          "estShare": 0.268,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Google_I/O",
+              "title": "Google I/O - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-build",
+          "display": "Microsoft Build",
+          "aliases": [
+            "ms build",
+            "build 2025",
+            "build conference",
+            "microsoft build conference"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1608,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Microsoft_Build",
+              "title": "Microsoft Build - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "game-developers-conference",
+          "display": "Game Developers Conference",
+          "aliases": [
+            "gdc",
+            "gdc 2026",
+            "game developers conference 2025",
+            "gdc conference"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0401,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Game_Developers_Conference",
+              "title": "Game Developers Conference - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "adobe-max",
+          "display": "Adobe MAX",
+          "aliases": [
+            "adobe max 2025",
+            "max conference",
+            "adobe max conference"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0268,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Adobe_MAX",
+              "title": "Adobe MAX - Wikipedia"
+            },
+            {
+              "url": "https://max.adobe.com",
+              "title": "Adobe MAX - The Creativity Conference"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-ignite",
+          "display": "Microsoft Ignite",
+          "aliases": [
+            "ignite",
+            "ms ignite",
+            "microsoft ignite 2025"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0268,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Microsoft_Ignite",
+              "title": "Microsoft Ignite - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "openai-devday",
+          "display": "OpenAI DevDay",
+          "aliases": [
+            "devday",
+            "openai dev day",
+            "openai developer day",
+            "devday 2025"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0268,
+          "sources": [
+            {
+              "url": "https://openai.com/devday",
+              "title": "OpenAI DevDay"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kubecon",
+          "display": "KubeCon",
+          "aliases": [
+            "kubecon + cloudnativecon",
+            "kubecon cloudnativecon",
+            "kubecon north america",
+            "kubecon eu"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0268,
+          "sources": [
+            {
+              "url": "https://www.cncf.io/kubecon-cloudnativecon-events/",
+              "title": "KubeCon + CloudNativeCon - CNCF"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ibm-think",
+          "display": "IBM Think",
+          "aliases": [
+            "ibm think 2025",
+            "ibm think conference"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0135,
+          "sources": [
+            {
+              "url": "https://www.ibm.com/events/think",
+              "title": "IBM Think - IBM's flagship conference"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "samsung-developer-conference",
+          "display": "Samsung Developer Conference",
+          "aliases": [
+            "sdc",
+            "samsung sdc",
+            "samsung developer conference 2025"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0135,
+          "sources": [
+            {
+              "url": "https://developer.samsung.com/sdc",
+              "title": "Samsung Developer Conference"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vmworld-vmware-explore",
+          "display": "VMworld (VMware Explore)",
+          "aliases": [
+            "VMworld",
+            "VMware Explore",
+            "VMware VMworld"
+          ],
+          "tier": "emergent",
+          "estShare": 0.032,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/VMworld",
+              "title": "VMworld - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "javaone",
+          "display": "JavaOne",
+          "aliases": [
+            "Oracle Code One",
+            "Java One conference"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0257,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/JavaOne",
+              "title": "JavaOne - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pycon",
+          "display": "PyCon",
+          "aliases": [
+            "PyCon US",
+            "Python Conference"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0192,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/PyCon",
+              "title": "PyCon - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "databricks-data-plus-ai-summit",
+          "display": "Databricks Data + AI Summit",
+          "aliases": [
+            "Data AI Summit",
+            "Data + AI Summit",
+            "Spark Summit"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0128,
+          "sources": [
+            {
+              "url": "https://www.databricks.com/dataaisummit",
+              "title": "Data + AI Summit | Databricks"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "developerweek",
+          "display": "DeveloperWeek",
+          "aliases": [
+            "Developer Week",
+            "DeveloperWeek conference"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0128,
+          "sources": [
+            {
+              "url": "https://developerweek.com/",
+              "title": "DeveloperWeek"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well-known recurring developer conferences, such as Apple's WWDC, Google I/O, and Microsoft Build, each documented on its official site or Wikipedia."
+    },
+    {
+      "id": "2026-12-30-7",
+      "dayId": "2026-12-30",
+      "position": 7,
+      "text": "Name an email marketing tool or service used to send campaigns and newsletters",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "mailchimp",
+          "display": "Mailchimp",
+          "aliases": [
+            "MailChimp",
+            "mailchimp.com"
+          ],
+          "tier": "slop",
+          "estShare": 0.5624,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Mailchimp",
+              "title": "Mailchimp - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "klaviyo",
+          "display": "Klaviyo",
+          "aliases": [
+            "klaviyo.com"
+          ],
+          "tier": "fine",
+          "estShare": 0.0669,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Klaviyo",
+              "title": "Klaviyo - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "getresponse",
+          "display": "GetResponse",
+          "aliases": [
+            "Get Response"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0401,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/GetResponse",
+              "title": "GetResponse - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sendgrid",
+          "display": "SendGrid",
+          "aliases": [
+            "Twilio SendGrid"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0267,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SendGrid",
+              "title": "SendGrid - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mailgun",
+          "display": "Mailgun",
+          "aliases": [
+            "mailgun.com",
+            "MailGun"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0267,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Mailgun",
+              "title": "Mailgun - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "omnisend",
+          "display": "Omnisend",
+          "aliases": [
+            "omnisend.com"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0267,
+          "sources": [
+            {
+              "url": "https://www.omnisend.com/",
+              "title": "Omnisend - Email & SMS Marketing Platform"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "moosend",
+          "display": "Moosend",
+          "aliases": [
+            "moosend.com"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0267,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Moosend",
+              "title": "Moosend - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "zoho-campaigns",
+          "display": "Zoho Campaigns",
+          "aliases": [
+            "ZohoCampaigns",
+            "Zoho Mail campaigns"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0267,
+          "sources": [
+            {
+              "url": "https://www.zoho.com/campaigns/",
+              "title": "Zoho Campaigns - Email Marketing Software"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "benchmark-email",
+          "display": "Benchmark Email",
+          "aliases": [
+            "BenchmarkEmail",
+            "Benchmark"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0134,
+          "sources": [
+            {
+              "url": "https://www.benchmarkemail.com/",
+              "title": "Benchmark Email - Email Marketing Software"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "listmonk",
+          "display": "Listmonk",
+          "aliases": [
+            "listmonk.app",
+            "listmonk"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0134,
+          "sources": [
+            {
+              "url": "https://github.com/knadh/listmonk",
+              "title": "listmonk - High performance, self-hosted newsletter and mailing list manager"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "substack",
+          "display": "Substack",
+          "aliases": [
+            "substack.com"
+          ],
+          "tier": "fine",
+          "estShare": 0.0786,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Substack",
+              "title": "Substack - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mailjet",
+          "display": "Mailjet",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0524,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Mailjet",
+              "title": "Mailjet - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "keap",
+          "display": "Keap",
+          "aliases": [
+            "Infusionsoft",
+            "Keap Infusionsoft"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0393,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Keap",
+              "title": "Keap - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Services like Mailchimp, Constant Contact and Brevo each have official sites listing their features."
+    }
+  ],
+  "createdBy": {
+    "pipelineVersion": "content-v0",
+    "models": [
+      "groq:glm-5.3"
+    ]
+  }
+}
