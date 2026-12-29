@@ -1,0 +1,1631 @@
+{
+  "schemaVersion": 1,
+  "dayId": "2026-12-29",
+  "number": 28,
+  "status": "published",
+  "contentVersion": "h971629f5579e",
+  "prompts": [
+    {
+      "id": "2026-12-29-1",
+      "dayId": "2026-12-29",
+      "position": 1,
+      "text": "Name a point-and-click adventure game released before the year 2000",
+      "category": "history",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "myst",
+          "display": "Myst",
+          "aliases": [
+            "mist"
+          ],
+          "tier": "slop",
+          "estShare": 0.3234,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Myst",
+              "title": "Myst (video game) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "the-secret-of-monkey-island",
+          "display": "The Secret of Monkey Island",
+          "aliases": [
+            "secret of monkey island",
+            "monkey island"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1765,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/The_Secret_of_Monkey_Island",
+              "title": "The Secret of Monkey Island - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "grim-fandango",
+          "display": "Grim Fandango",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1324,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Grim_Fandango",
+              "title": "Grim Fandango - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "day-of-the-tentacle",
+          "display": "Day of the Tentacle",
+          "aliases": [
+            "dott",
+            "maniac mansion 2"
+          ],
+          "tier": "fine",
+          "estShare": 0.1029,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Day_of_the_Tentacle",
+              "title": "Day of the Tentacle - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sam-max-hit-the-road",
+          "display": "Sam & Max Hit the Road",
+          "aliases": [
+            "sam and max hit the road",
+            "sam and max"
+          ],
+          "tier": "fine",
+          "estShare": 0.0589,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Sam_%26_Max_Hit_the_Road",
+              "title": "Sam & Max Hit the Road - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "simon-the-sorcerer",
+          "display": "Simon the Sorcerer",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0294,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Simon_the_Sorcerer_(video_game)",
+              "title": "Simon the Sorcerer (video game) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "full-throttle",
+          "display": "Full Throttle",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0441,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Full_Throttle_(1995_video_game)",
+              "title": "Full Throttle (1995 video game) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gabriel-knight-sins-of-the-fathers",
+          "display": "Gabriel Knight: Sins of the Fathers",
+          "aliases": [
+            "gabriel knight"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0294,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Gabriel_Knight:_Sins_of_the_Fathers",
+              "title": "Gabriel Knight: Sins of the Fathers - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "beneath-a-steel-sky",
+          "display": "Beneath a Steel Sky",
+          "aliases": [
+            "bass",
+            "beneath a steel sky revolution"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0294,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Beneath_a_Steel_Sky",
+              "title": "Beneath a Steel Sky - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "indiana-jones-and-the-fate-of-atlantis",
+          "display": "Indiana Jones and the Fate of Atlantis",
+          "aliases": [
+            "fate of atlantis",
+            "indy fate of atlantis"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0294,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Indiana_Jones_and_the_Fate_of_Atlantis",
+              "title": "Indiana Jones and the Fate of Atlantis - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "maniac-mansion",
+          "display": "Maniac Mansion",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0294,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Maniac_Mansion",
+              "title": "Maniac Mansion - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "loom",
+          "display": "Loom",
+          "aliases": [
+            "loom game"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0148,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Loom_(video_game)",
+              "title": "Loom (video game) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Classic point-and-click adventures like the Monkey Island and King's Quest series are well documented on Wikipedia and gaming sites."
+    },
+    {
+      "id": "2026-12-29-2",
+      "dayId": "2026-12-29",
+      "position": 2,
+      "text": "Name a small language model with fewer than 3 billion parameters",
+      "category": "research",
+      "evergreen": false,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "llama-3dot2-1b",
+          "display": "Llama 3.2 1B",
+          "aliases": [
+            "Llama 3.2",
+            "LLaMA 3.2 1B",
+            "Meta Llama 3.2 1B"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2675,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Llama_(language_model)",
+              "title": "Llama (language model) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tinyllama-1dot1b",
+          "display": "TinyLlama 1.1B",
+          "aliases": [
+            "TinyLlama"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1874,
+          "sources": [
+            {
+              "url": "https://github.com/jzhang38/TinyLlama",
+              "title": "jzhang38/TinyLlama: The TinyLlama project"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "qwen2dot5-1dot5b",
+          "display": "Qwen2.5-1.5B",
+          "aliases": [
+            "Qwen 2.5 1.5B",
+            "Qwen2.5-0.5B",
+            "Qwen 1.8B"
+          ],
+          "tier": "fine",
+          "estShare": 0.1338,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Qwen",
+              "title": "Qwen - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "smollm2-1dot7b",
+          "display": "SmolLM2-1.7B",
+          "aliases": [
+            "SmolLM2",
+            "SmolLM"
+          ],
+          "tier": "fine",
+          "estShare": 0.1069,
+          "sources": [
+            {
+              "url": "https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B",
+              "title": "HuggingFaceTB/SmolLM2-1.7B - Hugging Face"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "falcon-rw-1b",
+          "display": "Falcon-RW-1B",
+          "aliases": [
+            "Falcon 1B",
+            "Falcon-RW-1b",
+            "Falcon"
+          ],
+          "tier": "fine",
+          "estShare": 0.0536,
+          "sources": [
+            {
+              "url": "https://huggingface.co/tiiuae/falcon-rw-1b",
+              "title": "tiiuae/falcon-rw-1b - Hugging Face"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mobilellm-350m",
+          "display": "MobileLLM (350M)",
+          "aliases": [
+            "MobileLLM",
+            "Meta MobileLLM",
+            "MobileLLM-600M"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0269,
+          "sources": [
+            {
+              "url": "https://github.com/facebookresearch/MobileLLM",
+              "title": "facebookresearch/MobileLLM"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "qwen3-0dot6b",
+          "display": "Qwen3-0.6B",
+          "aliases": [
+            "Qwen3 0.6B",
+            "Qwen 3 0.6 billion"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0497,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Qwen",
+              "title": "Qwen - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bert-large-340m",
+          "display": "BERT-large (340M)",
+          "aliases": [
+            "BERT large",
+            "BERT-large uncased"
+          ],
+          "tier": "fine",
+          "estShare": 0.0746,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/BERT_(language_model)",
+              "title": "BERT (language model) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gpt-neo-125m",
+          "display": "GPT-Neo-125M",
+          "aliases": [
+            "GPT Neo 125M",
+            "EleutherAI GPT-Neo 125M"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0249,
+          "sources": [
+            {
+              "url": "https://github.com/EleutherAI/gpt-neo",
+              "title": "EleutherAI/gpt-neo: GPT-Neo"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pythia-70m",
+          "display": "Pythia-70M",
+          "aliases": [
+            "Pythia 70M",
+            "EleutherAI Pythia 70M"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0249,
+          "sources": [
+            {
+              "url": "https://github.com/EleutherAI/pythia",
+              "title": "EleutherAI/pythia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "smollm2-360m",
+          "display": "SmolLM2-360M",
+          "aliases": [
+            "SmolLM2 360M",
+            "SmolLM2-360M-Instruct"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0249,
+          "sources": [
+            {
+              "url": "https://huggingface.co/HuggingFaceTB/SmolLM2-360M",
+              "title": "HuggingFaceTB/SmolLM2-360M - Hugging Face"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "stablelm-2-1dot6b",
+          "display": "StableLM 2 1.6B",
+          "aliases": [
+            "stablelm-2-1_6b",
+            "StableLM 2 1.6B Zephyr"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0249,
+          "sources": [
+            {
+              "url": "https://huggingface.co/stabilityai/stablelm-2-1_6b",
+              "title": "stabilityai/stablelm-2-1_6b - Hugging Face"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Compact models such as the Phi, Gemma, and TinyLlama families have model cards and documentation listing their parameter counts."
+    },
+    {
+      "id": "2026-12-29-3",
+      "dayId": "2026-12-29",
+      "position": 3,
+      "text": "Name a startup founded in the last ten years that focuses on artificial intelligence",
+      "category": "companies",
+      "evergreen": false,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "openai",
+          "display": "OpenAI",
+          "aliases": [
+            "Open AI",
+            "OpenAI Inc"
+          ],
+          "tier": "slop",
+          "estShare": 0.4311,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/OpenAI",
+              "title": "OpenAI - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "perplexity-ai",
+          "display": "Perplexity AI",
+          "aliases": [
+            "Perplexity"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1569,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Perplexity_AI",
+              "title": "Perplexity AI - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hugging-face",
+          "display": "Hugging Face",
+          "aliases": [
+            "HuggingFace"
+          ],
+          "tier": "fine",
+          "estShare": 0.0785,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Hugging_Face",
+              "title": "Hugging Face - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "scale-ai",
+          "display": "Scale AI",
+          "aliases": [
+            "ScaleAI"
+          ],
+          "tier": "fine",
+          "estShare": 0.0588,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Scale_AI",
+              "title": "Scale AI - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "characterdotai",
+          "display": "Character.AI",
+          "aliases": [
+            "Character AI",
+            "CharacterAI"
+          ],
+          "tier": "fine",
+          "estShare": 0.0588,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Character.AI",
+              "title": "Character.AI - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cohere",
+          "display": "Cohere",
+          "aliases": [
+            "Cohere AI"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0392,
+          "sources": [
+            {
+              "url": "https://cohere.com/",
+              "title": "Cohere - Official Site"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "stability-ai",
+          "display": "Stability AI",
+          "aliases": [
+            "StabilityAI",
+            "Stable Diffusion maker"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0392,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Stability_AI",
+              "title": "Stability AI - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "elevenlabs",
+          "display": "ElevenLabs",
+          "aliases": [
+            "Eleven Labs",
+            "11Labs"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0392,
+          "sources": [
+            {
+              "url": "https://elevenlabs.io/",
+              "title": "ElevenLabs - Official Site"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "runway",
+          "display": "Runway",
+          "aliases": [
+            "RunwayML",
+            "Runway ML",
+            "Runway AI"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0392,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Runway_(company)",
+              "title": "Runway (company) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sambanova-systems",
+          "display": "SambaNova Systems",
+          "aliases": [
+            "SambaNova"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0197,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SambaNova_Systems",
+              "title": "SambaNova Systems - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "figure-ai",
+          "display": "Figure AI",
+          "aliases": [
+            "Figure",
+            "Figure Robotics"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0197,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Figure_AI",
+              "title": "Figure AI - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "together-ai",
+          "display": "Together AI",
+          "aliases": [
+            "Together"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0197,
+          "sources": [
+            {
+              "url": "https://www.together.ai/",
+              "title": "Together AI - Official Site"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Companies like Anthropic, Perplexity, and Runway are widely covered AI startups with Wikipedia pages and news coverage."
+    },
+    {
+      "id": "2026-12-29-4",
+      "dayId": "2026-12-29",
+      "position": 4,
+      "text": "Name an embedding model used to convert text into vectors",
+      "category": "ai",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "text-embedding-ada-002",
+          "display": "text-embedding-ada-002",
+          "aliases": [
+            "ada-002",
+            "OpenAI ada-002",
+            "text-embedding-ada-002 (OpenAI)"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2174,
+          "sources": [
+            {
+              "url": "https://platform.openai.com/docs/guides/embeddings",
+              "title": "OpenAI Embeddings Guide"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "text-embedding-3-small",
+          "display": "text-embedding-3-small",
+          "aliases": [
+            "OpenAI text-embedding-3-small",
+            "embedding-3-small"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1884,
+          "sources": [
+            {
+              "url": "https://platform.openai.com/docs/guides/embeddings",
+              "title": "OpenAI Embeddings Guide"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "word2vec",
+          "display": "word2vec",
+          "aliases": [
+            "Word2Vec",
+            "word2vec (Google)",
+            "Google word2vec"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1739,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Word2vec",
+              "title": "Word2vec - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "glove",
+          "display": "GloVe",
+          "aliases": [
+            "GloVe (Global Vectors)",
+            "global vectors for word representation"
+          ],
+          "tier": "fine",
+          "estShare": 0.087,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/GloVe",
+              "title": "GloVe - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "all-minilm-l6-v2",
+          "display": "all-MiniLM-L6-v2",
+          "aliases": [
+            "MiniLM",
+            "all-MiniLM-L6",
+            "sentence-transformers/all-MiniLM-L6-v2"
+          ],
+          "tier": "fine",
+          "estShare": 0.087,
+          "sources": [
+            {
+              "url": "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2",
+              "title": "sentence-transformers/all-MiniLM-L6-v2 - Hugging Face"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "text-embedding-3-large",
+          "display": "text-embedding-3-large",
+          "aliases": [
+            "OpenAI text-embedding-3-large",
+            "embedding-3-large"
+          ],
+          "tier": "fine",
+          "estShare": 0.0579,
+          "sources": [
+            {
+              "url": "https://platform.openai.com/docs/guides/embeddings",
+              "title": "OpenAI Embeddings Guide"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "bge",
+          "display": "BGE",
+          "aliases": [
+            "bge-large-en-v1.5",
+            "BAAI bge",
+            "bge-m3"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0434,
+          "sources": [
+            {
+              "url": "https://huggingface.co/BAAI/bge-large-en-v1.5",
+              "title": "BAAI/bge-large-en-v1.5 - Hugging Face"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "e5",
+          "display": "E5",
+          "aliases": [
+            "e5-large",
+            "intfloat/e5",
+            "microsoft e5"
+          ],
+          "tier": "emergent",
+          "estShare": 0.029,
+          "sources": [
+            {
+              "url": "https://huggingface.co/intfloat/e5-large-v2",
+              "title": "intfloat/e5-large-v2 - Hugging Face"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cohere-embed",
+          "display": "Cohere Embed",
+          "aliases": [
+            "embed-english-v3.0",
+            "cohere-embed",
+            "embed-v3"
+          ],
+          "tier": "emergent",
+          "estShare": 0.029,
+          "sources": [
+            {
+              "url": "https://docs.cohere.com/reference/embed",
+              "title": "Cohere Embed API Reference"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "elmo",
+          "display": "ELMo",
+          "aliases": [
+            "ELMo (Embeddings from Language Models)",
+            "Deep contextualized word representations"
+          ],
+          "tier": "emergent",
+          "estShare": 0.029,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ELMo",
+              "title": "ELMo - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "labse",
+          "display": "LaBSE",
+          "aliases": [
+            "Language-agnostic BERT Sentence Embedding",
+            "Google LaBSE"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0145,
+          "sources": [
+            {
+              "url": "https://huggingface.co/sentence-transformers/LaBSE",
+              "title": "sentence-transformers/LaBSE - Hugging Face"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gte",
+          "display": "GTE",
+          "aliases": [
+            "gte-large",
+            "Alibaba GTE",
+            "general text embeddings"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0145,
+          "sources": [
+            {
+              "url": "https://huggingface.co/thenlper/gte-large",
+              "title": "thenlper/gte-large - Hugging Face"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "voyage-embeddings",
+          "display": "Voyage embeddings",
+          "aliases": [
+            "voyage-3",
+            "voyage-2",
+            "Voyage AI embeddings"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0145,
+          "sources": [
+            {
+              "url": "https://docs.voyageai.com/docs/embeddings",
+              "title": "Voyage AI Embeddings Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nomic-embed",
+          "display": "Nomic Embed",
+          "aliases": [
+            "nomic-embed-text",
+            "nomic-embed-text-v1.5",
+            "nomic embed"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0145,
+          "sources": [
+            {
+              "url": "https://huggingface.co/nomic-ai/nomic-embed-text-v1.5",
+              "title": "nomic-ai/nomic-embed-text-v1.5 - Hugging Face"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Models from word2vec to sentence-transformers checkpoints like all-MiniLM-L6-v2 are documented on their project sites and model cards."
+    },
+    {
+      "id": "2026-12-29-5",
+      "dayId": "2026-12-29",
+      "position": 5,
+      "text": "Name a company that manufactures semiconductor chips",
+      "category": "companies",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "tsmc",
+          "display": "TSMC",
+          "aliases": [
+            "Taiwan Semiconductor Manufacturing Company",
+            "TSMC",
+            "Taiwan Semiconductor"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1736,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Taiwan_Semiconductor_Manufacturing_Company",
+              "title": "Taiwan Semiconductor Manufacturing Company - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "amd",
+          "display": "AMD",
+          "aliases": [
+            "Advanced Micro Devices",
+            "AMD"
+          ],
+          "tier": "fine",
+          "estShare": 0.1496,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Advanced_Micro_Devices",
+              "title": "Advanced Micro Devices - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "qualcomm",
+          "display": "Qualcomm",
+          "aliases": [
+            "Qualcomm"
+          ],
+          "tier": "fine",
+          "estShare": 0.1277,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Qualcomm",
+              "title": "Qualcomm - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "texas-instruments",
+          "display": "Texas Instruments",
+          "aliases": [
+            "TI",
+            "Texas Instruments"
+          ],
+          "tier": "fine",
+          "estShare": 0.1004,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Texas_Instruments",
+              "title": "Texas Instruments - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "micron-technology",
+          "display": "Micron Technology",
+          "aliases": [
+            "Micron"
+          ],
+          "tier": "fine",
+          "estShare": 0.0913,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Micron_Technology",
+              "title": "Micron Technology - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "broadcom",
+          "display": "Broadcom",
+          "aliases": [
+            "Broadcom Inc."
+          ],
+          "tier": "fine",
+          "estShare": 0.0766,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Broadcom_Inc.",
+              "title": "Broadcom Inc. - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "globalfoundries",
+          "display": "GlobalFoundries",
+          "aliases": [
+            "GlobalFoundries",
+            "GF"
+          ],
+          "tier": "fine",
+          "estShare": 0.0547,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/GlobalFoundries",
+              "title": "GlobalFoundries - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "stmicroelectronics",
+          "display": "STMicroelectronics",
+          "aliases": [
+            "STMicro",
+            "STM",
+            "ST Microelectronics"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0456,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/STMicroelectronics",
+              "title": "STMicroelectronics - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "infineon-technologies",
+          "display": "Infineon Technologies",
+          "aliases": [
+            "Infineon"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0401,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Infineon_Technologies",
+              "title": "Infineon Technologies - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nxp-semiconductors",
+          "display": "NXP Semiconductors",
+          "aliases": [
+            "NXP"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0364,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/NXP_Semiconductors",
+              "title": "NXP Semiconductors - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "analog-devices",
+          "display": "Analog Devices",
+          "aliases": [
+            "ADI",
+            "Analog Devices Inc."
+          ],
+          "tier": "emergent",
+          "estShare": 0.0328,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Analog_Devices",
+              "title": "Analog Devices - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "smic",
+          "display": "SMIC",
+          "aliases": [
+            "Semiconductor Manufacturing International Corporation",
+            "SMIC"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0237,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Semiconductor_Manufacturing_International_Corporation",
+              "title": "Semiconductor Manufacturing International Corporation - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "renesas-electronics",
+          "display": "Renesas Electronics",
+          "aliases": [
+            "Renesas"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0182,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Renesas_Electronics",
+              "title": "Renesas Electronics - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "onsemi",
+          "display": "onsemi",
+          "aliases": [
+            "ON Semiconductor",
+            "onsemi"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0165,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ON_Semiconductor",
+              "title": "ON Semiconductor - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "united-microelectronics-corporation",
+          "display": "United Microelectronics Corporation",
+          "aliases": [
+            "UMC",
+            "United Microelectronics"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0128,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/United_Microelectronics_Corporation",
+              "title": "United Microelectronics Corporation - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Chip makers such as Intel, NVIDIA, and TSMC are household names with extensive Wikipedia coverage."
+    },
+    {
+      "id": "2026-12-29-6",
+      "dayId": "2026-12-29",
+      "position": 6,
+      "text": "Name an AI-powered tool used in healthcare or medicine",
+      "category": "ai",
+      "evergreen": false,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "med-palm-google-s-medical-llm",
+          "display": "Med-PaLM (Google's medical LLM)",
+          "aliases": [
+            "MedPaLM",
+            "Med-PaLM 2",
+            "Med Gemini",
+            "Med-Gemini"
+          ],
+          "tier": "baseline",
+          "estShare": 0.298,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Med-PaLM",
+              "title": "Med-PaLM - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "k-health",
+          "display": "K Health",
+          "aliases": [
+            "KHealth",
+            "K Health app"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1787,
+          "sources": [
+            {
+              "url": "https://khealth.com/",
+              "title": "K Health - AI-powered primary care"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vizdotai-stroke-detection",
+          "display": "Viz.ai (stroke detection)",
+          "aliases": [
+            "Viz.ai",
+            "Viz AI",
+            "Viz LVO"
+          ],
+          "tier": "fine",
+          "estShare": 0.1492,
+          "sources": [
+            {
+              "url": "https://www.viz.ai/",
+              "title": "Viz.ai - AI-powered care coordination"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "abridge-ai-clinical-documentation",
+          "display": "Abridge (AI clinical documentation)",
+          "aliases": [
+            "Abridge AI",
+            "Abridge app"
+          ],
+          "tier": "fine",
+          "estShare": 0.0594,
+          "sources": [
+            {
+              "url": "https://www.abridge.com/",
+              "title": "Abridge - AI for healthcare"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "suki-ai-medical-scribe",
+          "display": "Suki AI (medical scribe)",
+          "aliases": [
+            "Suki",
+            "Suki Assistant",
+            "Suki AI"
+          ],
+          "tier": "fine",
+          "estShare": 0.0594,
+          "sources": [
+            {
+              "url": "https://suki.ai/",
+              "title": "Suki - AI healthcare assistant"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "eko-health-ai-stethoscope",
+          "display": "Eko Health (AI stethoscope)",
+          "aliases": [
+            "Eko",
+            "Eko Devices",
+            "Eko CORE"
+          ],
+          "tier": "fine",
+          "estShare": 0.0709,
+          "sources": [
+            {
+              "url": "https://ekohealth.com/",
+              "title": "Eko Health | AI-powered cardiac disease detection"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "arterys-medical-imaging-ai",
+          "display": "Arterys (medical imaging AI)",
+          "aliases": [
+            "Arterys",
+            "Arterys Cardio AI"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0236,
+          "sources": [
+            {
+              "url": "https://arterys.com/",
+              "title": "Arterys | AI-powered medical imaging platform"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "rapidai-stroke-imaging",
+          "display": "RapidAI (stroke imaging)",
+          "aliases": [
+            "RapidAI",
+            "Rapid CTA",
+            "Rapid",
+            "iSchemaView"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0236,
+          "sources": [
+            {
+              "url": "https://www.rapidai.com/",
+              "title": "RapidAI | AI-powered clinical decision support"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ultromics-ai-echocardiography",
+          "display": "Ultromics (AI echocardiography)",
+          "aliases": [
+            "Ultromics",
+            "Ultromics EchoGo"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0142,
+          "sources": [
+            {
+              "url": "https://ultromics.com/",
+              "title": "Ultromics | AI heart disease detection"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "eyenuk-eyeart-diabetic-retinopathy-ai",
+          "display": "Eyenuk EyeArt (diabetic retinopathy AI)",
+          "aliases": [
+            "Eyenuk",
+            "EyeArt"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0142,
+          "sources": [
+            {
+              "url": "https://eyenuk.com/",
+              "title": "Eyenuk | AI screening for diabetic retinopathy"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "paige-ai-digital-pathology",
+          "display": "Paige AI (digital pathology)",
+          "aliases": [
+            "Paige",
+            "Paige.AI",
+            "Paige Prostate"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0142,
+          "sources": [
+            {
+              "url": "https://paige.ai/",
+              "title": "Paige | AI-powered digital pathology"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hippocratic-ai-healthcare-llm",
+          "display": "Hippocratic AI (healthcare LLM)",
+          "aliases": [
+            "Hippocratic AI",
+            "HippocraticAI"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0473,
+          "sources": [
+            {
+              "url": "https://www.hippocraticai.com/",
+              "title": "Hippocratic AI | Safety-focused generative AI for healthcare"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nabla-ai-medical-scribe",
+          "display": "Nabla (AI medical scribe)",
+          "aliases": [
+            "Nabla",
+            "Nabla Copilot"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0473,
+          "sources": [
+            {
+              "url": "https://www.nabla.com/",
+              "title": "Nabla | AI assistant for clinicians"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Tools like Viz.ai, Tempus, and Nuance DAX are documented on their company sites and in medical technology coverage."
+    },
+    {
+      "id": "2026-12-29-7",
+      "dayId": "2026-12-29",
+      "position": 7,
+      "text": "Name a screen reader that helps blind or visually impaired users access computers",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "jaws-job-access-with-speech",
+          "display": "JAWS (Job Access With Speech)",
+          "aliases": [
+            "JAWS",
+            "Job Access With Speech",
+            "Jaws screen reader"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2761,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/JAWS_(screen_reader)",
+              "title": "JAWS (screen reader) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "nvda-nonvisual-desktop-access",
+          "display": "NVDA (NonVisual Desktop Access)",
+          "aliases": [
+            "NVDA",
+            "NonVisual Desktop Access",
+            "NV Access"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2531,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/NonVisual_Desktop_Access",
+              "title": "NonVisual Desktop Access - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "voiceover",
+          "display": "VoiceOver",
+          "aliases": [
+            "Apple VoiceOver",
+            "macOS VoiceOver",
+            "iOS VoiceOver"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2071,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/VoiceOver",
+              "title": "VoiceOver - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-narrator",
+          "display": "Microsoft Narrator",
+          "aliases": [
+            "Narrator",
+            "Windows Narrator"
+          ],
+          "tier": "fine",
+          "estShare": 0.1035,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Microsoft_Narrator",
+              "title": "Microsoft Narrator - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "android-talkback",
+          "display": "Android TalkBack",
+          "aliases": [
+            "TalkBack",
+            "Google TalkBack"
+          ],
+          "tier": "fine",
+          "estShare": 0.0806,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/TalkBack",
+              "title": "TalkBack - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "chromevox",
+          "display": "ChromeVox",
+          "aliases": [
+            "ChromeVox",
+            "Chrome Vox"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0345,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ChromeVox",
+              "title": "ChromeVox - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "brltty",
+          "display": "BRLTTY",
+          "aliases": [
+            "BRLTTY",
+            "Braille TTY"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0093,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/BRLTTY",
+              "title": "BRLTTY - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "speakup",
+          "display": "Speakup",
+          "aliases": [
+            "Speakup",
+            "Speakup screen reader",
+            "Linux Speakup"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0057,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Speakup",
+              "title": "Speakup - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cobra-baum",
+          "display": "Cobra (Baum)",
+          "aliases": [
+            "Cobra",
+            "Cobra screen reader",
+            "Baum Cobra"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0047,
+          "sources": [
+            {
+              "url": "https://de.wikipedia.org/wiki/Cobra_(Screenreader)",
+              "title": "Cobra (Screenreader) - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "system-access",
+          "display": "System Access",
+          "aliases": [
+            "System Access",
+            "Serotek System Access",
+            "SA To Go",
+            "System Access To Go"
+          ],
+          "tier": "frontier",
+          "estShare": 0.0034,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Serotek",
+              "title": "Serotek - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "webanywhere",
+          "display": "WebAnywhere",
+          "aliases": [
+            "Web Anywhere"
+          ],
+          "tier": "emergent",
+          "estShare": 0.011,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Comparison_of_screen_readers",
+              "title": "Comparison of screen readers"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ibm-home-page-reader",
+          "display": "IBM Home Page Reader",
+          "aliases": [
+            "Home Page Reader",
+            "HPR"
+          ],
+          "tier": "emergent",
+          "estShare": 0.011,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/IBM_Home_Page_Reader",
+              "title": "IBM Home Page Reader"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Screen readers such as JAWS, NVDA, and VoiceOver are listed on Wikipedia's list of screen readers and their official sites."
+    }
+  ],
+  "createdBy": {
+    "pipelineVersion": "content-v0",
+    "models": [
+      "groq:glm-5.3"
+    ]
+  }
+}
