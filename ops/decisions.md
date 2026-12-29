@@ -1242,3 +1242,14 @@ Entry format:
 - answered-by: owner (relayed by the assistant), 2026-12-23
 - applied:
 - amendment 2026-12-23: the owner then said "no use this enterprise claude", overriding the personal-login choice and the standing personal-accounts-only rule for this one use, and added a project-local permission rule so auto mode allows it. Opt-in switch: `HEBBEL_CLAUDE_INHERIT_ENV=1` lets the recheck process inherit the launching session's ANTHROPIC_* variables and CLAUDE_CONFIG_DIR (copied through, never read or logged; the Groq key and CLAUDE_CODE_* stay out). The fail-closed login check still gates every verdict. Only content text (public source excerpts and trivia answers) is sent; no repo code and no secrets. Revisit if the owner wants the personal login instead.
+
+## D-124 Local publisher on the owner's Mac through the Autodesk gateway (owner exception)
+- task: content tooling (app/tools/content, app/tools/local-publish)
+- status: answered
+- asked: 2026-12-28
+- question: the free-tier Groq limits (about 100 requests a day per model) stopped the daily GitHub workflow for days, and the gateway key only works on the Autodesk VPN, so it cannot be an Actions secret. May content generation run on the owner's Mac through the gateway?
+- recommendation: yes, for content generation and the second-model check only, never for the live judge (a 5 s test call on glm-5.3-flash is over the judge's 2.5 s limit, and a company key does not belong in the public Worker). Keep the Groq workflow as the fallback.
+- answer: approved by the owner in the Mac session on 2026-12-28: use the gateway key "only for content generation", run on the laptop on a schedule and publish to main. The key lives in the macOS Keychain, never in a file or in GitHub. Deploy stays a human gate. This is a second exception to the personal-accounts-only rule, next to D-123.
+- answered-by: owner (relayed by the assistant), 2026-12-28
+- applied: `app/tools/local-publish/` (run.sh, build-day.sh, launchd template), `playbook/local-publish.md`, and the HEBBEL_GATEWAY_URL, HEBBEL_GENERATE_MODEL and HEBBEL_RECHECK_MODEL overrides in `app/tools/content/src/provider.ts`.
+- note: the gateway key was pasted into the session transcript once on 2026-12-28; rotating it is advisable.

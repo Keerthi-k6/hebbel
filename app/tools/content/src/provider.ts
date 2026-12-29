@@ -189,14 +189,16 @@ export interface AttemptUsage {
  * check are different model families on purpose, so the check is independent.
  * The next retirement is a change here, in one place.
  */
-export const GENERATE_MODEL = "openai/gpt-oss-120b";
+export const GENERATE_MODEL =
+  process.env.HEBBEL_GENERATE_MODEL || "openai/gpt-oss-120b";
 /**
  * Back on qwen (2026-12-28): gpt-oss-20b is also the live judge, and the daily
  * content runs used up its 100-requests-per-day limit (HTTP 429 on RPD), which
  * stopped every run at the recheck. qwen has its own daily budget, which resets
  * at 00:00 UTC, and is a different family from the generator's 120b.
  */
-export const RECHECK_MODEL = "qwen/qwen3.8-27b";
+export const RECHECK_MODEL =
+  process.env.HEBBEL_RECHECK_MODEL || "qwen/qwen3.8-27b";
 
 /**
  * The recheck fallback list (D-116): tried in order when the primary recheck
@@ -205,11 +207,15 @@ export const RECHECK_MODEL = "qwen/qwen3.8-27b";
  * still stops in one second before any work. The generator model is never
  * switched (D-116).
  */
-export const RECHECK_MODEL_FALLBACKS: readonly string[] = [
-  // A different family from the primary (D-104/D-116): gpt-oss-20b, used when
-  // qwen is rejected outright. It shares the live judge's quota, so it is last.
-  "openai/gpt-oss-20b",
-];
+export const RECHECK_MODEL_FALLBACKS: readonly string[] = process.env
+  .HEBBEL_RECHECK_MODEL
+  ? [] // a pinned gateway model has no Groq fallback (D-124)
+  : [
+      // A different family from the primary (D-104/D-116): gpt-oss-20b, used
+      // when qwen is rejected outright. It shares the live judge's quota, so
+      // it is last.
+      "openai/gpt-oss-20b",
+    ];
 
 /** The whole recheck chain: the primary first, then the fallbacks in order. */
 export const RECHECK_MODEL_CHAIN: readonly string[] = [
@@ -336,8 +342,17 @@ export function parseDurationMs(raw: string, nowMs: number): number | null {
   return total > 0 ? total : null;
 }
 
-export const GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions";
-export const GROQ_MODELS_URL = "https://api.groq.com/openai/v1/models";
+/**
+ * D-124 (owner exception, 2026-12-28): HEBBEL_GATEWAY_URL points the same
+ * OpenAI-style calls at the owner's gateway instead of Groq, for the local
+ * publisher only. The key still travels in GROQ_API_KEY, so nothing else
+ * changes. Unset, everything goes to Groq as before.
+ */
+const API_BASE = (
+  process.env.HEBBEL_GATEWAY_URL || "https://api.groq.com/openai/v1"
+).replace(/\/+$/, "");
+export const GROQ_CHAT_URL = `${API_BASE}/chat/completions`;
+export const GROQ_MODELS_URL = `${API_BASE}/models`;
 
 /**
  * The model a task's call goes to. `override` pins a specific model id (the
@@ -525,6 +540,8 @@ export function providerFromEnv(
    * estimate before the first one.
    */
   const paceCall = async (task: ModelTask): Promise<void> => {
+    // D-124: the free-tier pacing is for Groq's token window, not the gateway.
+    if (process.env.HEBBEL_GATEWAY_URL) return;
     const role = pace[task];
     const budget = tokenBudgetFor(task);
     const estimate = role.lastTokens ?? callEstimateFor(task);
