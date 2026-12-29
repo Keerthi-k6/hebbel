@@ -5,7 +5,7 @@
 #
 # Needs the gateway reachable (Autodesk VPN), the key in the macOS Keychain
 # (service hebbel-gateway-key, set once at a hidden prompt, never in a file), and
-# `npm ci` run once in .worktrees/publisher/app. Safe to run often: a day that
+# the packages copied into .worktrees/publisher/app once (playbook step 2). Safe to run often: a day that
 # already exists is skipped, and every step stops at the first failure.
 # Never force-pushes. ops/STOP is the kill switch.
 set -euo pipefail
@@ -60,8 +60,8 @@ fi
 git -C "$W" checkout -q --detach origin/dev
 git -C "$W" reset -q --hard origin/dev
 if [ ! -d "$W/app/node_modules" ]; then
-  say "run 'npm ci' once in .worktrees/publisher/app (see playbook/local-publish.md)"
-  notify "Publisher needs npm ci once"
+  say "the publisher worktree has no packages; copy them in (see playbook/local-publish.md, step 2)"
+  notify "Publisher worktree needs its packages"
   exit 4
 fi
 

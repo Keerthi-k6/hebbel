@@ -22,12 +22,13 @@ Models (override with `HEBBEL_GENERATE_MODEL` and `HEBBEL_RECHECK_MODEL`): `glm-
    ```
    security add-generic-password -a "$USER" -s hebbel-gateway-url -w
    ```
-2. Create the worktree and install its packages once (this is the only package install):
+2. Create the worktree and give it the packages the main checkout already has. This copies them (the workspace links inside are relative, so the copy stays self-contained) and downloads nothing. On 2026-12-28 `npm ci` hung for two hours with the VPN up, because the registry reset the connection, so the copy is the default:
    ```
    cd <repo>
    git fetch origin && git worktree add --detach .worktrees/publisher origin/dev
-   cd .worktrees/publisher/app && npm ci
+   cd app && find . -name node_modules -type d -prune -not -path './node_modules/*' -not -path '*/.cache/*' | while read d; do mkdir -p "../.worktrees/publisher/app/$(dirname "$d")" && cp -Rc "$d" "../.worktrees/publisher/app/$d"; done
    ```
+   When the main checkout's dependencies change (a new package or a version bump), redo the copy. If the registry is reachable, `npm ci` inside `.worktrees/publisher/app` also works.
 3. Try one run by hand, with the VPN up, and read the log:
    ```
    bash app/tools/local-publish/run.sh; tail -20 ops/local-publish/$(date -u +%F).log
