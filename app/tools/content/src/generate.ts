@@ -709,6 +709,38 @@ const draftPromptAnswersWithRepair = async (
  * with the extend-the-pool message instead of drafting a duplicate.
  * Returns the written file paths.
  */
+/**
+ * How many prompts the first answer pass drafts side by side (D-124). Unset or
+ * 1 keeps the old one-at-a-time order, which the Groq runs and the scripted test
+ * providers rely on. The local publisher sets it for the gateway.
+ */
+export function draftConcurrency(
+  env: Record<string, string | undefined> = process.env,
+): number {
+  const n = Number.parseInt(env.HEBBEL_CONCURRENCY ?? "", 10);
+  return Number.isFinite(n) && n > 1 ? Math.min(n, PROMPT_SLOTS) : 1;
+}
+
+/** Maps `items` with at most `limit` calls in flight; results keep the input order. */
+export async function mapWithLimit<T, R>(
+  items: readonly T[],
+  limit: number,
+  fn: (item: T, index: number) => Promise<R>,
+): Promise<R[]> {
+  const results: R[] = new Array(items.length);
+  let next = 0;
+  const worker = async (): Promise<void> => {
+    while (next < items.length) {
+      const index = next++;
+      results[index] = await fn(items[index] as T, index);
+    }
+  };
+  await Promise.all(
+    Array.from({ length: Math.min(limit, items.length) }, worker),
+  );
+  return results;
+}
+
 export async function generate(
   root: string,
   opts: GenerateOptions,
@@ -791,55 +823,76 @@ export async function generate(
       baseUser,
       avoid,
     );
-    // Stage two: the answers, one call per prompt (D-109).
+    // Stage two: the answers, one call per prompt (D-109). With
+    // HEBBEL_CONCURRENCY above 1 (D-124, the local publisher) the first pass runs
+    // the prompts side by side; the replacement path below stays sequential so
+    // its topic draws keep their order.
     const prompts: Prompt[] = [];
-    for (const [index, t] of texts.entries()) {
+    const attempt = async (
+      t: (typeof texts)[number],
+      index: number,
+    ): Promise<Prompt | AnswerSchemaRetriesExhausted> => {
       try {
-        prompts.push(
-          await draftPromptAnswersWithRepair(opts.provider, meta, t, index),
+        return await draftPromptAnswersWithRepair(
+          opts.provider,
+          meta,
+          t,
+          index,
         );
       } catch (error) {
-        if (!(error instanceof AnswerSchemaRetriesExhausted)) throw error;
-        const excludeTexts = [...avoid, ...texts.map((p) => p.text)];
-        const exclude = new Set([
-          ...used,
-          ...drawnUsed,
-          ...excludeTexts.map((text) => subjectOfPrompt(text)),
-        ]);
-        const [topic] = drawTopics(
-          dayId,
-          exclude,
-          TOPIC_POOL,
-          failed,
-          excludeTexts,
-          1,
-        );
-        if (!topic) throw new ContentError("No fresh replacement topic");
-        console.log(
-          `draft ${dayId} prompt ${index + 1}: answer schema retries exhausted; switching to ${topic.topic}`,
-        );
-        const replacement = await redraftPromptTextWithRepair(
-          opts.provider,
-          dayId,
-          index + 1,
-          topic,
-          excludeTexts,
-          [...exclude],
-          t.accessible,
-        );
-        // Keep the new subject in later slots' exclusions. Do not recursively
-        // replace the replacement: its failure leaves the day unstaged.
-        texts[index] = replacement;
-        drawnUsed.add(topic.topic);
-        prompts.push(
-          await draftPromptAnswersWithRepair(
-            opts.provider,
-            meta,
-            replacement,
-            index,
-          ),
-        );
+        if (error instanceof AnswerSchemaRetriesExhausted) return error;
+        throw error;
       }
+    };
+    const concurrency = draftConcurrency();
+    const firstPass =
+      concurrency > 1 ? await mapWithLimit(texts, concurrency, attempt) : null;
+    for (const [index, t] of texts.entries()) {
+      const first = firstPass ? firstPass[index] : await attempt(t, index);
+      if (first === undefined) throw new ContentError("No draft result");
+      if (!(first instanceof AnswerSchemaRetriesExhausted)) {
+        prompts.push(first);
+        continue;
+      }
+      const excludeTexts = [...avoid, ...texts.map((p) => p.text)];
+      const exclude = new Set([
+        ...used,
+        ...drawnUsed,
+        ...excludeTexts.map((text) => subjectOfPrompt(text)),
+      ]);
+      const [topic] = drawTopics(
+        dayId,
+        exclude,
+        TOPIC_POOL,
+        failed,
+        excludeTexts,
+        1,
+      );
+      if (!topic) throw new ContentError("No fresh replacement topic");
+      console.log(
+        `draft ${dayId} prompt ${index + 1}: answer schema retries exhausted; switching to ${topic.topic}`,
+      );
+      const replacement = await redraftPromptTextWithRepair(
+        opts.provider,
+        dayId,
+        index + 1,
+        topic,
+        excludeTexts,
+        [...exclude],
+        t.accessible,
+      );
+      // Keep the new subject in later slots' exclusions. Do not recursively
+      // replace the replacement: its failure leaves the day unstaged.
+      texts[index] = replacement;
+      drawnUsed.add(topic.topic);
+      prompts.push(
+        await draftPromptAnswersWithRepair(
+          opts.provider,
+          meta,
+          replacement,
+          index,
+        ),
+      );
     }
     // Assemble the day and validate it against the content schema as today;
     // draftDay is the single gate for metadata hygiene and the day schema.

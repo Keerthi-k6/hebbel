@@ -540,6 +540,8 @@ export function providerFromEnv(
    * estimate before the first one.
    */
   const paceCall = async (task: ModelTask): Promise<void> => {
+    // D-124: the free-tier pacing is for Groq's token window, not the gateway.
+    if (process.env.HEBBEL_GATEWAY_URL) return;
     const role = pace[task];
     const budget = tokenBudgetFor(task);
     const estimate = role.lastTokens ?? callEstimateFor(task);

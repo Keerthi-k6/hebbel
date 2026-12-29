@@ -11,7 +11,7 @@ npm run content:fill -w @hebbel/tool-content -- --from "$D" --days 1
 npm run content:publish -w @hebbel/tool-content -- "$D" \
   --approved-by 'local-publisher (standing authorization: keerthi-k6)'
 # The key is only for generating; the checks below never need it.
-unset GROQ_API_KEY HEBBEL_GATEWAY_URL HEBBEL_GENERATE_MODEL HEBBEL_RECHECK_MODEL
+unset GROQ_API_KEY HEBBEL_GATEWAY_URL HEBBEL_GENERATE_MODEL HEBBEL_RECHECK_MODEL HEBBEL_CONCURRENCY
 npm run content:bank
 npm run content:bank-sql
 npm run content:build -w @hebbel/api

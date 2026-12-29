@@ -75,6 +75,7 @@ for n in 0 1 2; do
   say "publishing $d"
   if ! GROQ_API_KEY="$KEY" HEBBEL_GATEWAY_URL="$GATEWAY" \
     HEBBEL_GENERATE_MODEL="$GENERATE" HEBBEL_RECHECK_MODEL="$RECHECK" \
+    HEBBEL_CONCURRENCY="${HEBBEL_CONCURRENCY:-4}" \
     bash "$HERE/build-day.sh" "$W" "$d"; then
     say "$d failed; nothing was pushed for it. Earlier days this run stay pushed."
     notify "Publishing $d failed, see ops/local-publish"
