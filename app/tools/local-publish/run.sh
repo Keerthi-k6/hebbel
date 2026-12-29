@@ -59,6 +59,9 @@ if [ ! -e "$W/.git" ]; then
 fi
 git -C "$W" checkout -q --detach origin/dev
 git -C "$W" reset -q --hard origin/dev
+# A failed run leaves its day's files untracked; without this the next run would
+# call the day "already published" and never push it.
+git -C "$W" clean -fdq -- content app/api/src
 if [ ! -d "$W/app/node_modules" ]; then
   say "the publisher worktree has no packages; copy them in (see playbook/local-publish.md, step 2)"
   notify "Publisher worktree needs its packages"
