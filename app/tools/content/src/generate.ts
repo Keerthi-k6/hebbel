@@ -1243,6 +1243,49 @@ export async function topUpPrompt(
   };
 }
 
+export interface DropSuspectResult {
+  day: Day;
+  /** Answers removed because every source they had was a suspect page. */
+  dropped: number;
+  /** Source entries removed from answers that kept another source. */
+  stripped: number;
+}
+
+/**
+ * Takes suspect source pages (the verifier's injection_suspected urls) out of
+ * the staged day (D-124). An answer that still has another source keeps it; an
+ * answer left with none is dropped, because the schema needs one source and a
+ * suspect page is never used as evidence. The check that flags the page is
+ * unchanged. Writes the staged day only when something changed.
+ */
+export function dropSuspectSources(
+  root: string,
+  day: Day,
+  urls: readonly string[],
+): DropSuspectResult {
+  const suspect = new Set(urls);
+  let dropped = 0;
+  let stripped = 0;
+  const prompts = day.prompts.map((p) => ({
+    ...p,
+    answers: p.answers.flatMap((a) => {
+      const kept = a.sources.filter((s) => !suspect.has(s.url));
+      if (kept.length === a.sources.length) return [a];
+      if (kept.length === 0) {
+        dropped++;
+        return [];
+      }
+      stripped += a.sources.length - kept.length;
+      return [{ ...a, sources: kept }];
+    }),
+  }));
+  if (dropped === 0 && stripped === 0) return { day, dropped, stripped };
+  const next: Day = { ...day, prompts };
+  const d = dirs(root);
+  writeJsonInside(d.staging, `${d.stagingDays}/${next.dayId}.json`, next);
+  return { day: next, dropped, stripped };
+}
+
 export interface TopUpOptions {
   provider: ModelProvider;
   dayId: string;

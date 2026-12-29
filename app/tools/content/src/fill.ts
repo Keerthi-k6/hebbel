@@ -3,6 +3,7 @@ import { type Day, MIN_ANSWERS_PER_PROMPT } from "@hebbel/contracts";
 import { useClaudeRecheck } from "./claude-recheck.ts";
 import {
   addDays,
+  dropSuspectSources,
   generate,
   loadStagedDay,
   redraftPrompt,
@@ -195,6 +196,20 @@ export function dayPasses(report: VerifyReport): boolean {
   );
 }
 
+/** At most this many drop-and-reverify rounds for suspect sources (D-124). */
+export const SUSPECT_ROUNDS_MAX = 3;
+
+/** The source pages a report flagged as carrying instructions (injection_suspected). */
+export function suspectUrls(report: VerifyReport): string[] {
+  const urls = new Set<string>();
+  for (const issue of report.issues) {
+    if (issue.code !== "injection_suspected") continue;
+    const m = /(https?:\/\/\S+)$/.exec(issue.message);
+    if (m?.[1]) urls.add(m[1]);
+  }
+  return [...urls];
+}
+
 const validByPosition = (
   day: Day,
   validAnswers: Record<string, number>,
@@ -345,6 +360,7 @@ export const fillOneDay = async (
     // never offered again; after FAILED_SUBJECTS_PER_SLOT failed subjects in
     // one slot the day is recorded failed and the run moves on.
     const roundsUsed = new Map<number, number>();
+    let suspectRounds = 0;
     const failedCount = new Map<number, number>();
     /** Top-up rounds ever run on the slot, for the step label only. */
     const topUpTotal = new Map<number, number>();
@@ -380,6 +396,23 @@ export const fillOneDay = async (
     };
     for (;;) {
       if (day === null || report === null) break; // both are set before the loop
+      // A flagged source page is never kept as evidence (D-124): take it out of
+      // the day and verify again, instead of failing the whole day on one answer.
+      const suspects = suspectUrls(report);
+      if (suspects.length > 0 && suspectRounds < SUSPECT_ROUNDS_MAX) {
+        suspectRounds++;
+        const res = dropSuspectSources(root, day, suspects);
+        if (res.dropped > 0 || res.stripped > 0) {
+          console.log(
+            `dropped ${res.dropped} answer(s) and ${res.stripped} source(s) that cite a suspect page`,
+          );
+          day = res.day;
+          steps.push(`drop suspect sources x${suspectRounds}`);
+          report = await opts.verify(day);
+          steps.push("verify");
+          continue;
+        }
+      }
       if (report.passed) break;
       if (twoSubjectsPosition !== null) break;
       const currentDay: Day = day;
