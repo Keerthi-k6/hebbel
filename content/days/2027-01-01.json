@@ -1,0 +1,1620 @@
+{
+  "schemaVersion": 1,
+  "dayId": "2027-01-01",
+  "number": 31,
+  "status": "published",
+  "contentVersion": "h0968848c0e9f",
+  "prompts": [
+    {
+      "id": "2027-01-01-1",
+      "dayId": "2027-01-01",
+      "position": 1,
+      "text": "Name a sampling method used in research",
+      "category": "research",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "simple-random-sampling",
+          "display": "Simple random sampling",
+          "aliases": [
+            "SRS"
+          ],
+          "tier": "fine",
+          "estShare": 0.1236,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Simple_random_sample",
+              "title": "Simple random sample"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "stratified-sampling",
+          "display": "Stratified sampling",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1134,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Stratified_sampling",
+              "title": "Stratified sampling"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cluster-sampling",
+          "display": "Cluster sampling",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1031,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Cluster_sampling",
+              "title": "Cluster sampling"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "systematic-sampling",
+          "display": "Systematic sampling",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0928,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Systematic_sampling",
+              "title": "Systematic sampling"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "convenience-sampling",
+          "display": "Convenience sampling",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0928,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Convenience_sampling",
+              "title": "Convenience sampling"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "quota-sampling",
+          "display": "Quota sampling",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0824,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Quota_sampling",
+              "title": "Quota sampling"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "purposive-sampling",
+          "display": "Purposive sampling",
+          "aliases": [
+            "Judgmental sampling"
+          ],
+          "tier": "fine",
+          "estShare": 0.0722,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Purposive_sampling",
+              "title": "Purposive sampling"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "snowball-sampling",
+          "display": "Snowball sampling",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0722,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Snowball_sampling",
+              "title": "Snowball sampling"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "multistage-sampling",
+          "display": "Multistage sampling",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0619,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Multistage_sampling",
+              "title": "Multistage sampling"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "systematic-random-sampling",
+          "display": "Systematic random sampling",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0412,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Systematic_sampling",
+              "title": "Systematic sampling"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "stratified-random-sampling",
+          "display": "Stratified random sampling",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0412,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Stratified_sampling",
+              "title": "Stratified sampling"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "random-digit-dialing",
+          "display": "Random digit dialing",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0309,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Random_digit_dialing",
+              "title": "Random digit dialing"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "adaptive-sampling",
+          "display": "Adaptive sampling",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0309,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Adaptive_sampling",
+              "title": "Adaptive sampling"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sequential-sampling",
+          "display": "Sequential sampling",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0207,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Sequential_sampling",
+              "title": "Sequential sampling"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "two-stage-sampling",
+          "display": "Two-stage sampling",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0207,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Multistage_sampling",
+              "title": "Multistage sampling"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑documented sampling techniques, from simple random to stratified, that can be listed from textbooks and scholarly sources."
+    },
+    {
+      "id": "2027-01-01-2",
+      "dayId": "2027-01-01",
+      "position": 2,
+      "text": "Name a database GUI client",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "pgadmin",
+          "display": "pgAdmin",
+          "aliases": [
+            "pgadmin",
+            "PgAdmin"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1514,
+          "sources": [
+            {
+              "url": "https://www.pgadmin.org/",
+              "title": "pgAdmin – PostgreSQL Tools"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mysql-workbench",
+          "display": "MySQL Workbench",
+          "aliases": [
+            "MySQLWorkbench",
+            "MySQL Workbench"
+          ],
+          "tier": "fine",
+          "estShare": 0.1392,
+          "sources": [
+            {
+              "url": "https://www.mysql.com/products/workbench/",
+              "title": "MySQL Workbench"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dbeaver",
+          "display": "DBeaver",
+          "aliases": [
+            "dbeaver"
+          ],
+          "tier": "fine",
+          "estShare": 0.1266,
+          "sources": [
+            {
+              "url": "https://dbeaver.io/",
+              "title": "DBeaver – Free Multi‑Platform Database Tool"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "heidisql",
+          "display": "HeidiSQL",
+          "aliases": [
+            "heidisql"
+          ],
+          "tier": "fine",
+          "estShare": 0.1013,
+          "sources": [
+            {
+              "url": "https://www.heidisql.com/",
+              "title": "HeidiSQL – Free MySQL, MariaDB, PostgreSQL and MSSQL client"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "datagrip",
+          "display": "DataGrip",
+          "aliases": [
+            "datagrip"
+          ],
+          "tier": "fine",
+          "estShare": 0.1139,
+          "sources": [
+            {
+              "url": "https://www.jetbrains.com/datagrip/",
+              "title": "DataGrip – IDE for Databases"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sql-server-management-studio",
+          "display": "SQL Server Management Studio",
+          "aliases": [
+            "SSMS",
+            "SQLServerManagementStudio"
+          ],
+          "tier": "fine",
+          "estShare": 0.0886,
+          "sources": [
+            {
+              "url": "https://learn.microsoft.com/en-us/sql/ssms/sql-server-management-studio-ssms",
+              "title": "SQL Server Management Studio (SSMS)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sequel-pro",
+          "display": "Sequel Pro",
+          "aliases": [
+            "sequelpro"
+          ],
+          "tier": "fine",
+          "estShare": 0.0506,
+          "sources": [
+            {
+              "url": "https://www.sequelpro.com/",
+              "title": "Sequel Pro – MySQL Database Management"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tableplus",
+          "display": "TablePlus",
+          "aliases": [
+            "tableplus"
+          ],
+          "tier": "fine",
+          "estShare": 0.0506,
+          "sources": [
+            {
+              "url": "https://tableplus.com/",
+              "title": "TablePlus – Modern, Native Database GUI"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "aqua-data-studio",
+          "display": "Aqua Data Studio",
+          "aliases": [
+            "aqua",
+            "AquaDataStudio"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0254,
+          "sources": [
+            {
+              "url": "https://www.aquafold.com/aquadatastudio/",
+              "title": "Aqua Data Studio – Database IDE"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "razorsql",
+          "display": "RazorSQL",
+          "aliases": [
+            "razorsql"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0254,
+          "sources": [
+            {
+              "url": "https://razorsql.com/",
+              "title": "RazorSQL – Database Query Tool"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "sqlyog",
+          "display": "SQLyog",
+          "aliases": [
+            "sqlyog"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0254,
+          "sources": [
+            {
+              "url": "https://www.webyog.com/product/sqlyog",
+              "title": "SQLyog – MySQL GUI"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dbvisualizer",
+          "display": "DbVisualizer",
+          "aliases": [
+            "dbvisualizer"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0254,
+          "sources": [
+            {
+              "url": "https://www.dbvis.com/",
+              "title": "DbVisualizer – Database Management Tool"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "oracle-sql-developer",
+          "display": "Oracle SQL Developer",
+          "aliases": [
+            "SQLDeveloper",
+            "OracleSQLDeveloper"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0254,
+          "sources": [
+            {
+              "url": "https://www.oracle.com/database/technologies/appdev/sql-developer.html",
+              "title": "Oracle SQL Developer"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "adminer",
+          "display": "Adminer",
+          "aliases": [
+            "adminer"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0254,
+          "sources": [
+            {
+              "url": "https://www.adminer.org/",
+              "title": "Adminer – Database Management in a Single PHP File"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "beekeeper-studio",
+          "display": "Beekeeper Studio",
+          "aliases": [
+            "beekeeperstudio"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0254,
+          "sources": [
+            {
+              "url": "https://www.beekeeperstudio.io/",
+              "title": "Beekeeper Studio – Open‑Source SQL Editor"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many graphical front‑ends for interacting with databases, ranging from open‑source to commercial products."
+    },
+    {
+      "id": "2027-01-01-3",
+      "dayId": "2027-01-01",
+      "position": 3,
+      "text": "Name a VPN service used by developers",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "tunnelbear",
+          "display": "TunnelBear",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0776,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/TunnelBear",
+              "title": "TunnelBear - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "cisco-anyconnect-secure-mobility-client",
+          "display": "Cisco AnyConnect Secure Mobility Client",
+          "aliases": [
+            "Cisco AnyConnect"
+          ],
+          "tier": "fine",
+          "estShare": 0.0776,
+          "sources": [
+            {
+              "url": "https://www.cisco.com/c/en/us/products/security/anyconnect-secure-mobility-client/index.html",
+              "title": "Cisco AnyConnect Secure Mobility Client"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "aws-client-vpn",
+          "display": "AWS Client VPN",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0623,
+          "sources": [
+            {
+              "url": "https://aws.amazon.com/vpn/client-vpn/",
+              "title": "AWS Client VPN"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "azure-vpn-gateway",
+          "display": "Azure VPN Gateway",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0465,
+          "sources": [
+            {
+              "url": "https://learn.microsoft.com/en-us/azure/vpn-gateway/",
+              "title": "Azure VPN Gateway Documentation"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "wireguard",
+          "display": "WireGuard",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0623,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/WireGuard",
+              "title": "WireGuard - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "softether-vpn",
+          "display": "SoftEther VPN",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0311,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SoftEther_VPN",
+              "title": "SoftEther VPN - Wikipedia"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tailscale",
+          "display": "Tailscale",
+          "aliases": [
+            "Tailscale Inc."
+          ],
+          "tier": "fine",
+          "estShare": 0.1022,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Tailscale",
+              "title": "Tailscale"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "strongswan",
+          "display": "StrongSwan",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0731,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/StrongSwan",
+              "title": "StrongSwan"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "globalprotect",
+          "display": "GlobalProtect",
+          "aliases": [
+            "Palo Alto GlobalProtect"
+          ],
+          "tier": "fine",
+          "estShare": 0.0731,
+          "sources": [
+            {
+              "url": "https://www.paloaltonetworks.com/network-security/globalprotect",
+              "title": "GlobalProtect"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "atlas-vpn",
+          "display": "Atlas VPN",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0731,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Atlas_VPN",
+              "title": "Atlas VPN"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vpn-unlimited",
+          "display": "VPN Unlimited",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0585,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/VPN_Unlimited",
+              "title": "VPN Unlimited"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "safervpn",
+          "display": "SaferVPN",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0437,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/SaferVPN",
+              "title": "SaferVPN"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "norton-secure-vpn",
+          "display": "Norton Secure VPN",
+          "aliases": [
+            "Norton VPN"
+          ],
+          "tier": "fine",
+          "estShare": 0.0585,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Norton_Secure_VPN",
+              "title": "Norton Secure VPN"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "avast-secureline-vpn",
+          "display": "Avast SecureLine VPN",
+          "aliases": [
+            "Avast VPN"
+          ],
+          "tier": "fine",
+          "estShare": 0.0731,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Avast_SecureLine_VPN",
+              "title": "Avast SecureLine VPN"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "tunnelblick",
+          "display": "Tunnelblick",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0291,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Tunnelblick",
+              "title": "Tunnelblick"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "openconnect",
+          "display": "OpenConnect",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0291,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/OpenConnect",
+              "title": "OpenConnect"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "keepsolid-vpn-unlimited",
+          "display": "KeepSolid VPN Unlimited",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0291,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/KeepSolid_VPN_Unlimited",
+              "title": "KeepSolid VPN Unlimited"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "VPNs provide secure network access and are popular among remote engineering teams."
+    },
+    {
+      "id": "2027-01-01-4",
+      "dayId": "2027-01-01",
+      "position": 4,
+      "text": "Name a column‑store database engine",
+      "category": "software",
+      "evergreen": true,
+      "accessible": false,
+      "answers": [
+        {
+          "id": "clickhouse",
+          "display": "ClickHouse",
+          "aliases": [
+            "clickhouse"
+          ],
+          "tier": "fine",
+          "estShare": 0.1363,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/ClickHouse",
+              "title": "ClickHouse"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "amazon-redshift",
+          "display": "Amazon Redshift",
+          "aliases": [
+            "redshift",
+            "Amazon Redshift"
+          ],
+          "tier": "fine",
+          "estShare": 0.125,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Amazon_Redshift",
+              "title": "Amazon Redshift"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "google-bigquery",
+          "display": "Google BigQuery",
+          "aliases": [
+            "BigQuery",
+            "Google BigQuery"
+          ],
+          "tier": "fine",
+          "estShare": 0.1136,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/BigQuery",
+              "title": "Google BigQuery"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "vertica",
+          "display": "Vertica",
+          "aliases": [
+            "vertica"
+          ],
+          "tier": "fine",
+          "estShare": 0.091,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Vertica",
+              "title": "Vertica"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apache-druid",
+          "display": "Apache Druid",
+          "aliases": [
+            "druid"
+          ],
+          "tier": "fine",
+          "estShare": 0.0795,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Apache_Druid",
+              "title": "Apache Druid"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mariadb-columnstore",
+          "display": "MariaDB ColumnStore",
+          "aliases": [
+            "MariaDB ColumnStore"
+          ],
+          "tier": "fine",
+          "estShare": 0.0682,
+          "sources": [
+            {
+              "url": "https://mariadb.com/kb/en/columnstore/",
+              "title": "MariaDB ColumnStore"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "monetdb",
+          "display": "MonetDB",
+          "aliases": [
+            "monetdb"
+          ],
+          "tier": "fine",
+          "estShare": 0.0682,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MonetDB",
+              "title": "MonetDB"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apache-kudu",
+          "display": "Apache Kudu",
+          "aliases": [
+            "kudu"
+          ],
+          "tier": "fine",
+          "estShare": 0.0568,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Apache_Kudu",
+              "title": "Apache Kudu"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "hp-vertica-vertica",
+          "display": "HP Vertica (Vertica)",
+          "aliases": [
+            "HP Vertica"
+          ],
+          "tier": "fine",
+          "estShare": 0.0568,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Vertica",
+              "title": "Vertica"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "infinidb-now-mariadb-columnstore",
+          "display": "InfiniDB (now MariaDB ColumnStore)",
+          "aliases": [
+            "InfiniDB"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0455,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/InfiniDB",
+              "title": "InfiniDB"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "exasol",
+          "display": "Exasol",
+          "aliases": [
+            "exasol"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0455,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Exasol",
+              "title": "Exasol"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "greenplum-database-columnar-mode",
+          "display": "Greenplum Database (columnar mode)",
+          "aliases": [
+            "Greenplum"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0341,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Greenplum",
+              "title": "Greenplum Database"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "teradata-vantage-columnar",
+          "display": "Teradata Vantage (columnar)",
+          "aliases": [
+            "Teradata"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0341,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Teradata",
+              "title": "Teradata"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "citus-postgresql-extension-with-columnar",
+          "display": "Citus (PostgreSQL extension with columnar)",
+          "aliases": [
+            "citus"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0227,
+          "sources": [
+            {
+              "url": "https://citusdata.com/",
+              "title": "Citus"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "duckdb-columnar-execution",
+          "display": "DuckDB (columnar execution)",
+          "aliases": [
+            "duckdb"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0227,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/DuckDB",
+              "title": "DuckDB"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Columnar storage is a common architecture for analytical workloads."
+    },
+    {
+      "id": "2027-01-01-5",
+      "dayId": "2027-01-01",
+      "position": 5,
+      "text": "Identify a job scheduler for distributed workloads",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "apache-hadoop-yarn",
+          "display": "Apache Hadoop YARN",
+          "aliases": [
+            "YARN",
+            "Hadoop YARN"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1911,
+          "sources": [
+            {
+              "url": "https://hadoop.apache.org/docs/current/hadoop-yarn/hadoop-yarn-site/ResourceManager.html",
+              "title": "Apache Hadoop YARN"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kubernetes",
+          "display": "Kubernetes",
+          "aliases": [
+            "K8s"
+          ],
+          "tier": "baseline",
+          "estShare": 0.2393,
+          "sources": [
+            {
+              "url": "https://kubernetes.io/docs/concepts/scheduling-eviction/",
+              "title": "Kubernetes Scheduling"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apache-mesos",
+          "display": "Apache Mesos",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1273,
+          "sources": [
+            {
+              "url": "https://mesos.apache.org/",
+              "title": "Apache Mesos"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "slurm-workload-manager",
+          "display": "Slurm Workload Manager",
+          "aliases": [
+            "Slurm"
+          ],
+          "tier": "fine",
+          "estShare": 0.1114,
+          "sources": [
+            {
+              "url": "https://slurm.schedmd.com/",
+              "title": "Slurm Workload Manager"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "apache-spark-standalone-scheduler",
+          "display": "Apache Spark Standalone Scheduler",
+          "aliases": [
+            "Spark Standalone"
+          ],
+          "tier": "fine",
+          "estShare": 0.0796,
+          "sources": [
+            {
+              "url": "https://spark.apache.org/docs/latest/spark-standalone.html",
+              "title": "Apache Spark Standalone"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "airflow",
+          "display": "Airflow",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0637,
+          "sources": [
+            {
+              "url": "https://airflow.apache.org/",
+              "title": "Apache Airflow"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "aws-batch",
+          "display": "AWS Batch",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0477,
+          "sources": [
+            {
+              "url": "https://aws.amazon.com/batch/",
+              "title": "AWS Batch"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "azure-batch",
+          "display": "Azure Batch",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0318,
+          "sources": [
+            {
+              "url": "https://azure.microsoft.com/en-us/services/batch/",
+              "title": "Azure Batch"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ibm-spectrum-lsf",
+          "display": "IBM Spectrum LSF",
+          "aliases": [
+            "LSF"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0318,
+          "sources": [
+            {
+              "url": "https://www.ibm.com/products/spectrum-lsf",
+              "title": "IBM Spectrum LSF"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "dagster",
+          "display": "Dagster",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0159,
+          "sources": [
+            {
+              "url": "https://dagster.io/",
+              "title": "Dagster"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "argo-workflows",
+          "display": "Argo Workflows",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0159,
+          "sources": [
+            {
+              "url": "https://argoproj.github.io/argo-workflows/",
+              "title": "Argo Workflows"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "chronos",
+          "display": "Chronos",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0159,
+          "sources": [
+            {
+              "url": "https://github.com/mesos/chronos",
+              "title": "Chronos"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "luigi",
+          "display": "Luigi",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0159,
+          "sources": [
+            {
+              "url": "https://luigi.readthedocs.io/en/stable/",
+              "title": "Luigi"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "htcondor",
+          "display": "HTCondor",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0127,
+          "sources": [
+            {
+              "url": "https://research.cs.wisc.edu/htcondor/",
+              "title": "HTCondor"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "Job schedulers allocate compute resources across clusters and clouds."
+    },
+    {
+      "id": "2027-01-01-6",
+      "dayId": "2027-01-01",
+      "position": 6,
+      "text": "Name a raster graphics editor",
+      "category": "software",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "adobe-photoshop",
+          "display": "Adobe Photoshop",
+          "aliases": [
+            "Photoshop"
+          ],
+          "tier": "slop",
+          "estShare": 0.3339,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Adobe_Photoshop",
+              "title": "Adobe Photoshop"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "gimp",
+          "display": "GIMP",
+          "aliases": [
+            "GNU Image Manipulation Program"
+          ],
+          "tier": "baseline",
+          "estShare": 0.228,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/GIMP",
+              "title": "GIMP"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "corel-paintshop-pro",
+          "display": "Corel PaintShop Pro",
+          "aliases": [
+            "PaintShop Pro"
+          ],
+          "tier": "fine",
+          "estShare": 0.1064,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Corel_PaintShop_Pro",
+              "title": "Corel PaintShop Pro"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "microsoft-paint",
+          "display": "Microsoft Paint",
+          "aliases": [
+            "MS Paint",
+            "Paint"
+          ],
+          "tier": "fine",
+          "estShare": 0.076,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Microsoft_Paint",
+              "title": "Microsoft Paint"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "pixelmator-pro",
+          "display": "Pixelmator Pro",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0608,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Pixelmator_Pro",
+              "title": "Pixelmator Pro"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "paintdotnet",
+          "display": "Paint.NET",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0608,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Paint.NET",
+              "title": "Paint.NET"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "adobe-photoshop-elements",
+          "display": "Adobe Photoshop Elements",
+          "aliases": [
+            "Photoshop Elements"
+          ],
+          "tier": "emergent",
+          "estShare": 0.0456,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Adobe_Photoshop_Elements",
+              "title": "Adobe Photoshop Elements"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "acorn",
+          "display": "Acorn",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0304,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Acorn_(software)",
+              "title": "Acorn (software)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "seashore",
+          "display": "Seashore",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0153,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Seashore_(software)",
+              "title": "Seashore (software)"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "mypaint",
+          "display": "MyPaint",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0153,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/MyPaint",
+              "title": "MyPaint"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "artweaver",
+          "display": "Artweaver",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0153,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Artweaver",
+              "title": "Artweaver"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "grafx2",
+          "display": "GrafX2",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0076,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/GrafX2",
+              "title": "GrafX2"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "aseprite",
+          "display": "Aseprite",
+          "aliases": [],
+          "tier": "frontier",
+          "estShare": 0.0046,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Aseprite",
+              "title": "Aseprite"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known programs for editing pixel‑based images."
+    },
+    {
+      "id": "2027-01-01-7",
+      "dayId": "2027-01-01",
+      "position": 7,
+      "text": "Name a printed circuit board design tool",
+      "category": "tools",
+      "evergreen": true,
+      "accessible": true,
+      "answers": [
+        {
+          "id": "altium-designer",
+          "display": "Altium Designer",
+          "aliases": [
+            "Altium"
+          ],
+          "tier": "baseline",
+          "estShare": 0.1794,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Altium_Designer",
+              "title": "Altium Designer"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "kicad",
+          "display": "KiCad",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1343,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/KiCad",
+              "title": "KiCad"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "orcad-pcb-designer",
+          "display": "OrCAD PCB Designer",
+          "aliases": [
+            "OrCAD"
+          ],
+          "tier": "fine",
+          "estShare": 0.1194,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/OrCAD",
+              "title": "OrCAD"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "proteus-design-suite",
+          "display": "Proteus Design Suite",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.1045,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Proteus_Design_Suite",
+              "title": "Proteus Design Suite"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "diptrace",
+          "display": "DipTrace",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0896,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/DipTrace",
+              "title": "DipTrace"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "circuitmaker",
+          "display": "CircuitMaker",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0746,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/CircuitMaker",
+              "title": "CircuitMaker"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "designspark-pcb",
+          "display": "DesignSpark PCB",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0746,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/DesignSpark_PCB",
+              "title": "DesignSpark PCB"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "easyeda",
+          "display": "EasyEDA",
+          "aliases": [],
+          "tier": "fine",
+          "estShare": 0.0746,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/EasyEDA",
+              "title": "EasyEDA"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "target-3001",
+          "display": "Target 3001!",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0447,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Target_3001%21",
+              "title": "Target 3001!"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "zuken-cr-8000",
+          "display": "Zuken CR-8000",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0447,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/CR-8000",
+              "title": "CR-8000"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "ultiboard",
+          "display": "Ultiboard",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0298,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Ultiboard",
+              "title": "Ultiboard"
+            }
+          ],
+          "origin": "curated"
+        },
+        {
+          "id": "fritzing",
+          "display": "Fritzing",
+          "aliases": [],
+          "tier": "emergent",
+          "estShare": 0.0298,
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/wiki/Fritzing",
+              "title": "Fritzing"
+            }
+          ],
+          "origin": "curated"
+        }
+      ],
+      "explanation": "There are many well‑known PCB design applications ranging from open‑source to professional suites."
+    }
+  ],
+  "createdBy": {
+    "pipelineVersion": "content-v0",
+    "models": [
+      "groq:openai/gpt-oss-120b"
+    ]
+  }
+}
